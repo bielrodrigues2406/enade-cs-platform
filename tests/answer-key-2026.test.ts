@@ -1,0 +1,70 @@
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import {
+  BOOKLETS,
+  DISCURSIVE_QUESTION,
+  OBJECTIVE_QUESTIONS,
+  areaBreakdown,
+  normalizeForSearch,
+  scoreMarks,
+  searchableText,
+} from "../apps/web/src/answer-key-2026.js";
+import { LETTERS } from "../apps/web/src/answer-key-2026.types.js";
+
+// Gabarito extraoficial do ENADE 2026 (GAB-26): integridade da transcrição do
+// caderno 3103 e das contas que a página mostra.
+
+test("the booklet has 45 objective items in order, 15 general and 30 specific", () => {
+  assert.deepEqual(OBJECTIVE_QUESTIONS.map((q) => q.number), Array.from({ length: 45 }, (_, i) => i + 1));
+  assert.equal(OBJECTIVE_QUESTIONS.filter((q) => q.part === "geral").length, 15);
+  assert.ok(OBJECTIVE_QUESTIONS.every((q) => (q.number <= 15) === (q.part === "geral")));
+});
+
+test("every item has four options, an answer among them, a topic and an AI comment", () => {
+  for (const q of OBJECTIVE_QUESTIONS) {
+    assert.deepEqual(Object.keys(q.options).sort(), [...LETTERS], `questão ${q.number}`);
+    assert.ok(LETTERS.includes(q.answer), `questão ${q.number}`);
+    assert.ok(q.topic.length > 3 && q.reasoning.length > 40 && q.stem.length > 10, `questão ${q.number}`);
+  }
+  assert.deepEqual(
+    OBJECTIVE_QUESTIONS.filter((q) => q.confidence === "media").map((q) => q.number),
+    [10, 14, 28, 45],
+  );
+  assert.deepEqual(DISCURSIVE_QUESTION.items.map((i) => [i.letter, i.points]), [["a", 3], ["b", 2], ["c", 5]]);
+});
+
+test("figures referenced by the transcription exist as public files", async () => {
+  const { existsSync } = await import("node:fs");
+  const figures = [...OBJECTIVE_QUESTIONS.flatMap((q) => q.blocks), ...DISCURSIVE_QUESTION.items.flatMap((i) => i.expected)]
+    .flatMap((b) => (b.kind === "figure" ? [b.src] : []));
+  assert.equal(figures.length, 4);
+  for (const src of figures) assert.ok(existsSync(`apps/web/public/${src}`), src);
+});
+
+test("area breakdown counts the 30 specific items, most frequent first", () => {
+  const areas = areaBreakdown(OBJECTIVE_QUESTIONS.filter((q) => q.part === "especifico"));
+  assert.equal(areas.reduce((sum, a) => sum + a.numbers.length, 0), 30);
+  assert.deepEqual(areas[0], { area: "Matemática", numbers: [16, 24, 27, 37] });
+  assert.deepEqual(areas.find((a) => a.area === "Redes")?.numbers, [20]);
+  assert.deepEqual(areas.find((a) => a.area === "Segurança")?.numbers, [21, 34, 40]);
+  for (let i = 1; i < areas.length; i++) assert.ok(areas[i - 1].numbers.length >= areas[i].numbers.length);
+});
+
+test("score counts only marked items, by part", () => {
+  const score = scoreMarks(OBJECTIVE_QUESTIONS, { 1: "B", 5: "D", 20: "C" });
+  assert.deepEqual([score.right, score.answered, score.total], [2, 3, 45]);
+  assert.deepEqual(score.parts.map((p) => [p.part, p.right, p.answered, p.total]), [["geral", 1, 2, 15], ["especifico", 1, 1, 30]]);
+  assert.equal(scoreMarks(OBJECTIVE_QUESTIONS, {}).answered, 0);
+});
+
+test("search ignores accents and case and reaches options and tables", () => {
+  assert.equal(normalizeForSearch("Vigenère PÁGINA"), "vigenere pagina");
+  const find = (term: string) => OBJECTIVE_QUESTIONS.filter((q) => searchableText(q).includes(term)).map((q) => q.number);
+  assert.deepEqual(find("vigenere"), [40]);
+  assert.ok(find("2001:db8:1234::/48").includes(20));
+  assert.ok(find("pretexting").includes(21));
+});
+
+test("only booklet 3103 is ready; the others wait for photos", () => {
+  assert.deepEqual(BOOKLETS.map((b) => [b.code, b.ready]), [["3103", true], ["3105", false], ["outro", false]]);
+});
