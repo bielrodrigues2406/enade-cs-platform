@@ -82,6 +82,12 @@
             } @placeholder {
               <p role="status">Carregando as discursivas…</p>
             }
+          } @else if (answerKeyView()) {
+            @defer (on immediate) {
+              <app-answer-key-2026 />
+            } @placeholder {
+              <p role="status">Carregando o gabarito…</p>
+            }
           } @else if (studyView() === "conquistas") {
             @defer (on immediate) {
               <app-progress [sessionMode]="session().mode" (study)="back()" (register)="openAccount('register')" />
@@ -156,6 +162,7 @@
                 (login)="openAccount('login')"
                 (register)="openAccount('register')"
                 (browseYear)="browseYear($event)"
+                (answerKey)="openAnswerKey()"
               />
             } @placeholder (minimum 0ms) {
               <div class="landing-placeholder" aria-hidden="true"></div>
@@ -164,6 +171,7 @@
             <app-home
               [sessionMode]="session().mode"
               (browse)="back()"
+              (answerKey)="openAnswerKey()"
               (review)="openReview()"
               (register)="openAccount('register')"
               (openQuestion)="open($event)"

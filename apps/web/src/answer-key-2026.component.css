@@ -1,0 +1,448 @@
+/*
+ * Gabarito extraoficial do ENADE 2026. A página imita a mesa de correção:
+ * capa azul do caderno no alto, folhas brancas sobre o papel, carimbo de
+ * "extraoficial" e as respostas circuladas pela caneta de correção.
+ */
+:host {
+  display: block;
+  --ak-measure: 880px;
+}
+.ak {
+  max-width: var(--ak-measure);
+  margin: 0 auto;
+  padding-bottom: var(--space-16);
+}
+
+/* Faixa de aviso: o primeiro texto da página diz que é extraoficial. */
+.ak-band {
+  margin: 0 0 var(--space-5);
+  padding: var(--space-3) var(--space-4);
+  border: 1.5px dashed var(--color-danger-border);
+  border-radius: var(--radius-sm);
+  background: var(--color-danger-bg);
+  color: var(--color-danger-text);
+  line-height: var(--leading-ui);
+}
+.ak-band strong {
+  font-family: var(--font-mono);
+  letter-spacing: var(--tracking-label);
+  text-transform: uppercase;
+}
+
+/* Capa: o mesmo azul, brilho e quadriculado da página inicial pública. */
+.ak-cover {
+  --color-focus: var(--color-highlight);
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 200px;
+  gap: var(--space-6);
+  align-items: end;
+  padding: clamp(var(--space-6), 5vw, var(--space-12));
+  border-radius: 20px;
+  background:
+    radial-gradient(70% 90% at 85% 15%, color-mix(in srgb, var(--blue-600) 60%, transparent), transparent 70%),
+    radial-gradient(50% 60% at 0% 100%, color-mix(in srgb, var(--blue-700) 70%, transparent), transparent 70%),
+    var(--color-cover);
+  color: var(--color-on-cover);
+  box-shadow: 0 30px 60px -44px rgb(15 31 61 / 0.7);
+}
+.ak-cover-grid {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background-image:
+    linear-gradient(color-mix(in srgb, var(--color-on-cover) 7%, transparent) 1px, transparent 1px),
+    linear-gradient(90deg, color-mix(in srgb, var(--color-on-cover) 7%, transparent) 1px, transparent 1px);
+  background-size: 40px 40px;
+  mask-image: radial-gradient(90% 80% at 70% 30%, #000 25%, transparent 85%);
+}
+.ak-eyebrow {
+  margin: 0 0 var(--space-4);
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  letter-spacing: var(--tracking-label);
+  text-transform: uppercase;
+  color: var(--color-on-cover-muted);
+}
+.ak-cover h1 {
+  margin: 0;
+  font-family: var(--font-reading);
+  font-size: clamp(2.4rem, 1.5rem + 3.6vw, 4.25rem);
+  font-weight: 650;
+  font-optical-sizing: auto;
+  line-height: 1;
+  letter-spacing: -0.025em;
+}
+.ak-title-line {
+  display: block;
+  animation: ak-rise var(--spring-gentle-duration) var(--spring-gentle) both;
+}
+.ak-title-mark {
+  color: var(--color-highlight);
+  animation-delay: 90ms;
+}
+.ak-lead {
+  max-width: 50ch;
+  margin: var(--space-5) 0 0;
+  font-size: var(--text-lg);
+  line-height: var(--leading-ui);
+  color: color-mix(in srgb, var(--color-on-cover) 86%, transparent);
+}
+@keyframes ak-rise {
+  from { opacity: 0; transform: translateY(14px); }
+  to { opacity: 1; transform: none; }
+}
+
+/* Abas dos cadernos: pílulas de vidro sobre a capa. */
+.ak-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin-top: var(--space-8);
+}
+.ak-tab {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: 44px;
+  padding: 0 var(--space-4);
+  border: 1px solid color-mix(in srgb, var(--color-on-cover) 30%, transparent);
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--color-on-cover) 8%, transparent);
+  color: var(--color-on-cover);
+  font-weight: var(--weight-semibold);
+}
+.ak-tab:hover:not(:disabled) {
+  border-color: var(--color-on-cover);
+  background: color-mix(in srgb, var(--color-on-cover) 16%, transparent);
+}
+.ak-tab[aria-selected="true"],
+.ak-tab[aria-selected="true"]:hover:not(:disabled) {
+  border-color: var(--color-on-cover);
+  background: var(--color-on-cover);
+  color: var(--color-cover);
+}
+.ak-tab:focus-visible { outline: 2px solid var(--color-highlight); outline-offset: 3px; }
+
+.ak-cover-art {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  align-self: center;
+}
+/* Carimbo de borracha em amarelo de marca-texto: borda dupla, levemente torto. */
+.ak-stamp {
+  position: absolute;
+  right: 0;
+  bottom: 4px;
+  padding: 5px 11px;
+  border: 3px double var(--color-highlight);
+  border-radius: 6px;
+  background: color-mix(in srgb, var(--color-cover) 55%, transparent);
+  color: var(--color-highlight);
+  font-family: var(--font-mono);
+  font-size: var(--text-sm);
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  transform: rotate(-9deg);
+  animation: ak-stamp 520ms var(--spring-snappy) 380ms both;
+}
+@keyframes ak-stamp {
+  from { opacity: 0; transform: rotate(-9deg) scale(1.7); }
+  to { opacity: 1; transform: rotate(-9deg) scale(1); }
+}
+
+/* Logo abaixo da capa: números e as duas ações principais. */
+.ak-summary {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-5) var(--space-8);
+  margin-top: var(--space-6);
+  padding: 0 var(--space-2);
+}
+.ak-facts {
+  display: flex;
+  gap: var(--space-8);
+  margin: 0;
+}
+.ak-facts div { display: flex; flex-direction: column-reverse; }
+.ak-facts dt {
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  color: var(--color-text-muted);
+}
+.ak-facts dd {
+  margin: 0;
+  font-family: var(--font-reading);
+  font-size: var(--text-3xl);
+  font-weight: 650;
+  line-height: 1.1;
+  font-variant-numeric: tabular-nums;
+}
+.ak-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+}
+
+.ak-section {
+  margin-top: var(--space-16);
+  scroll-margin-top: calc(var(--header-height) + var(--space-4));
+}
+.ak-section-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-2) var(--space-4);
+  margin-bottom: var(--space-6);
+}
+.ak-section h2 {
+  margin: 0;
+  font-family: var(--font-reading);
+  font-size: var(--text-3xl);
+  font-weight: 650;
+  line-height: var(--leading-tight);
+  scroll-margin-top: calc(var(--header-height) + var(--space-4));
+}
+.ak-section-head p {
+  margin: 0;
+  color: var(--color-text-muted);
+}
+/* Os títulos recebem foco ao rolar até eles; o contorno só aparece pelo teclado. */
+.ak h2:focus { outline: none; }
+.ak h2:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 4px; }
+
+.ak-legend {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin: var(--space-4) 0 0;
+  font-size: var(--text-sm);
+  color: var(--color-text-muted);
+}
+.ak-legend-dot {
+  flex: none;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--color-warning-border);
+}
+.ak-booklet {
+  margin: var(--space-4) 0 0;
+  padding: var(--space-3) var(--space-4);
+  border-left: 3px solid var(--color-accent);
+  background: var(--color-accent-soft);
+  line-height: var(--leading-ui);
+}
+
+/* O Dudu do quadro fica à direita do título, alinhado à base. */
+.ak-areas-head { align-items: flex-end; flex-wrap: nowrap; }
+.ak-areas-head > div { display: grid; gap: var(--space-2); }
+
+/* Áreas: barras de uma só cor, com a contagem escrita ao lado (a lista é a própria tabela). */
+.ak-areas {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.ak-areas li {
+  display: grid;
+  grid-template-columns: minmax(10rem, 15rem) minmax(0, 1fr) 2.5rem;
+  grid-template-areas: "name bar count" "name numbers numbers";
+  align-items: center;
+  column-gap: var(--space-4);
+  padding: var(--space-3) 0;
+  border-bottom: var(--border-thin) solid var(--color-border);
+}
+.ak-area-name { grid-area: name; font-weight: var(--weight-semibold); line-height: 1.3; }
+.ak-area-bar {
+  grid-area: bar;
+  height: 10px;
+  border-radius: 999px;
+  background: var(--color-surface-sunken);
+}
+.ak-area-bar span {
+  display: block;
+  width: calc(var(--share) * 100%);
+  height: 100%;
+  border-radius: 999px;
+  background: var(--color-accent);
+  transform-origin: left;
+  animation: ak-grow 700ms var(--ease-out) both;
+}
+@keyframes ak-grow {
+  from { transform: scaleX(0); }
+  to { transform: scaleX(1); }
+}
+.ak-area-count {
+  grid-area: count;
+  font-family: var(--font-reading);
+  font-size: var(--text-2xl);
+  font-weight: 700;
+  line-height: 1;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+.ak-area-numbers {
+  grid-area: numbers;
+  margin-top: var(--space-1);
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  color: var(--color-text-muted);
+}
+.ak-areas-notes {
+  display: grid;
+  gap: var(--space-2);
+  margin: var(--space-6) 0 0;
+  padding-left: 1.2em;
+  line-height: var(--leading-ui);
+  color: var(--color-text-muted);
+}
+.ak-areas-notes strong { color: var(--color-text); }
+
+/* Conferência: placar na cor da capa, cartão-resposta embaixo. */
+.ak-score {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--space-2) var(--space-6);
+  margin-bottom: var(--space-4);
+  padding: var(--space-4) var(--space-5);
+  border-radius: var(--radius-md);
+  background: var(--color-cover);
+  color: var(--color-on-cover);
+}
+.ak-score-main { margin: 0; font-size: var(--text-lg); }
+.ak-score-main strong {
+  font-family: var(--font-reading);
+  font-size: var(--text-3xl);
+  line-height: 1;
+  color: var(--color-highlight);
+}
+.ak-score-parts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1) var(--space-4);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: var(--text-sm);
+  color: var(--color-on-cover-muted);
+}
+.ak-card-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2) var(--space-4);
+  margin-top: var(--space-4);
+  font-size: var(--text-sm);
+  color: var(--color-text-muted);
+}
+.ak-card-foot p { margin: 0; max-width: 60ch; }
+
+.ak-search {
+  display: grid;
+  gap: var(--space-2);
+  max-width: 28rem;
+  margin-bottom: var(--space-4);
+  font-weight: var(--weight-medium);
+}
+.ak-search input {
+  min-height: 44px;
+  padding: 0 var(--space-3);
+  border: var(--border-thin) solid var(--color-border-control);
+  border-radius: var(--radius-sm);
+  background: var(--color-surface);
+  color: var(--color-text);
+}
+.ak-search input:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 1px; }
+.ak-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin-bottom: var(--space-6);
+}
+.ak-chip {
+  min-height: 44px;
+  padding: 0 var(--space-4);
+  border: var(--border-thin) solid var(--color-border-control);
+  border-radius: 999px;
+  background: var(--color-surface);
+  color: var(--color-text);
+  font-weight: var(--weight-medium);
+}
+.ak-chip:hover:not(:disabled) {
+  border-color: var(--color-accent);
+  background: var(--color-accent-soft);
+}
+.ak-chip.is-active,
+.ak-chip.is-active:hover:not(:disabled) {
+  border-color: var(--color-text);
+  background: var(--color-text);
+  color: var(--color-surface);
+}
+.ak-sheets {
+  display: grid;
+  /* minmax(0, …): o código e as tabelas rolam dentro da folha, sem alargar a página. */
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-8);
+}
+.ak-sheets app-answer-key-question { scroll-margin-top: calc(var(--header-height) + var(--space-4)); }
+.ak-empty {
+  padding: var(--space-8);
+  border: 1px dashed var(--color-border-control);
+  border-radius: var(--radius-md);
+  text-align: center;
+  color: var(--color-text-muted);
+}
+
+.ak-method {
+  padding-top: var(--space-8);
+  border-top: var(--border-thin) solid var(--color-border);
+}
+.ak-method h2 { font-size: var(--text-2xl); margin-bottom: var(--space-4); }
+.ak-method ul {
+  display: grid;
+  gap: var(--space-3);
+  margin: 0;
+  padding-left: 1.2em;
+  line-height: var(--leading-ui);
+}
+.ak-method-date {
+  margin: var(--space-6) 0 0;
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  color: var(--color-text-muted);
+}
+
+@media (max-width: 640px) {
+  .ak-cover { grid-template-columns: minmax(0, 1fr); padding-top: var(--space-4); }
+  /* Dudu menor no alto da capa; a margem negativa devolve o espaço que a escala libera. */
+  .ak-cover-art {
+    grid-row: 1;
+    justify-self: start;
+    margin-bottom: -84px;
+    transform: scale(0.6);
+    transform-origin: top left;
+  }
+  .ak-tabs { margin-top: var(--space-6); }
+  .ak-areas-head app-mascot { display: none; }
+  .ak-section { margin-top: var(--space-12); }
+  .ak-section h2 { font-size: var(--text-2xl); }
+  .ak-areas li {
+    grid-template-columns: minmax(0, 1fr) 2.5rem;
+    grid-template-areas: "name count" "bar bar" "numbers numbers";
+    row-gap: var(--space-2);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ak-title-line, .ak-stamp, .ak-area-bar span { animation: none; }
+}

@@ -29,6 +29,7 @@ import { ProgressComponent } from "./progress.component";
 import { LibraryComponent } from "./library.component";
 import { QuestionConceptsComponent } from "./question-concepts.component";
 import { FlashcardsComponent } from "./flashcards.component";
+import { AnswerKey2026Component } from "./answer-key-2026.component";
 import { ChoiceDialogComponent, ChoiceService } from "./choice-dialog";
 import { requestPractice, type PracticeRequest } from "./practice-request";
 import {
@@ -149,6 +150,7 @@ type Question = Summary & {
     LibraryComponent,
     QuestionConceptsComponent,
     FlashcardsComponent,
+    AnswerKey2026Component,
   ],
   templateUrl: "./app.component.html",
   styleUrl: "./app-shell.css",
@@ -170,6 +172,7 @@ class App {
       case "caderno": this.openReview(); break;
       case "treino": case "provas": this.openPractice(destination); break;
       case "discursivas": this.openDiscursive(); break;
+      case "gabarito": this.openAnswerKey(); break;
       case "biblioteca": case "flashcards": case "conquistas": this.openStudy(destination); break;
       case "aulas": this.openLessons(); break;
       case "perfil": this.openProfile(); break;
@@ -246,6 +249,8 @@ class App {
   adminView = signal(false);
   lessonsView = signal(false);
   discursiveView = signal(false);
+  /** Gabarito extraoficial do ENADE 2026: página pública, aberta também a visitantes. */
+  answerKeyView = signal(false);
   /** Seções de estudo complementar: conquistas, biblioteca e flashcards. */
   studyView = signal<StudyView | null>(null);
   /** Caminho dentro da Biblioteca (área, lição ou ficha); a Biblioteca só o lê (R9). */
@@ -464,6 +469,7 @@ class App {
     if (this.adminView()) return "Administração";
     if (this.lessonsView()) return "Aulas";
     if (this.discursiveView()) return "Discursivas";
+    if (this.answerKeyView()) return "Gabarito ENADE 2026";
     if (this.studyView()) return STUDY_LABELS[this.studyView()!];
     if (this.curationView()) return "Curadoria";
     if (this.practiceView()) return this.practiceSection() === "provas" ? "Provas completas" : "Treino parcial";
@@ -814,6 +820,7 @@ class App {
     this.curationView.set(destination === "curadoria" && !this.accountView());
     this.profileView.set(destination === "perfil" && !this.accountView());
     this.discursiveView.set(destination === "discursivas");
+    this.answerKeyView.set(destination === "gabarito");
     this.studyView.set(destination === "biblioteca" || destination === "flashcards" || destination === "conquistas" ? destination : null);
     if (this.practiceView()) {
       this.practiceSection.set(destination === "provas" ? "provas" : "treino");
@@ -980,6 +987,24 @@ class App {
       this.discursiveView.set(true);
     });
     this.setPath("/discursivas");
+    this.focusMain();
+  }
+  openAnswerKey(event?: Event) {
+    event?.preventDefault();
+    if (this.saving() || this.authBusy() || this.curationBusy() || this.practiceBusy() || !this.leaveExam(() => this.openAnswerKey())) return;
+    this.beginSectionChange();
+    this.swapView(() => {
+      this.question.set(null);
+      this.accountView.set(null);
+      this.curationView.set(false);
+      this.reviewView.set(false);
+      this.reviewReturn.set(false);
+      this.practiceView.set(false);
+      // Sai da apresentação: sem isto, um visitante vindo de "/" ficaria no modo da página pública.
+      this.homeView.set(false);
+      this.answerKeyView.set(true);
+    });
+    this.setPath(SECTION_PATHS.gabarito);
     this.focusMain();
   }
   /** Área cujo baralho os flashcards abrem direto; só vale para a abertura vinda da Biblioteca. */
@@ -1271,7 +1296,9 @@ class App {
       if (generation !== this.identityGeneration || section !== this.sectionGeneration || !stillCurrent()) return;
       this.adminView.set(false);
       this.lessonsView.set(false);
-      this.discursiveView.set(false);      this.studyView.set(null);
+      this.discursiveView.set(false);
+      this.answerKeyView.set(false);
+      this.studyView.set(null);
       this.profileView.set(false);
       update();
     };

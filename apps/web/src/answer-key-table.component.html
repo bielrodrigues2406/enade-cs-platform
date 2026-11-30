@@ -1,0 +1,32 @@
+<div class="folha">
+  <p class="folha-title">Gabarito extraoficial · Caderno {{ booklet() }}</p>
+  <div class="folha-columns">
+    @for (column of columns(); track $index) {
+      <table>
+        <thead>
+          <tr><th scope="col">Item</th><th scope="col">Gabarito</th></tr>
+        </thead>
+        <tbody>
+          @for (row of column; track row.label) {
+            @if (row.kind === "objetiva") {
+              <tr [class.is-caution]="row.caution">
+                <th scope="row">
+                  <button type="button" (click)="open.emit(row.number)" [attr.aria-label]="row.label + ', abrir o comentário'">{{ row.label }}</button>
+                </th>
+                <td>
+                  {{ row.answer }}
+                  @if (row.caution) { <span class="caution-dot" title="Com ressalva"><span class="visually-hidden">, com ressalva</span></span> }
+                </td>
+              </tr>
+            } @else {
+              <tr class="is-discursive">
+                <th scope="row">{{ row.label }}</th>
+                <td><span aria-hidden="true">***</span><span class="visually-hidden">discursiva, sem letra</span></td>
+              </tr>
+            }
+          }
+        </tbody>
+      </table>
+    }
+  </div>
+</div>

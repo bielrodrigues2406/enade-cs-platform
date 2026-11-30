@@ -1,0 +1,21 @@
+<app-answer-key-sheet heading="Questão discursiva" headingId="discursiva-title" [meta]="'Componente específico · ' + question().area">
+  <app-answer-key-blocks [blocks]="question().blocks" />
+
+  <ol class="items">
+    @for (item of question().items; track item.letter) {
+      <li>
+        <p class="item-prompt">
+          <span class="item-letter">{{ item.letter }})</span>
+          <span><app-inline [text]="item.text" /> <span class="item-points">(valor: {{ item.points }},0 pontos)</span></span>
+        </p>
+        <details class="expected">
+          <summary>Roteiro de resposta do item {{ item.letter }}</summary>
+          <div class="expected-body">
+            <app-answer-key-blocks [blocks]="item.expected" />
+            <p class="ai-tag">Roteiro gerado por IA, sem revisão de professor. Não é o padrão de resposta do Inep.</p>
+          </div>
+        </details>
+      </li>
+    }
+  </ol>
+</app-answer-key-sheet>

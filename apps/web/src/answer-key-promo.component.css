@@ -1,0 +1,55 @@
+/* Cartão-link com o carimbo de "extraoficial": o aviso vem antes do título. */
+:host { display: block; }
+.promo {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--space-3) var(--space-4);
+  min-height: 44px;
+  padding: var(--space-3) var(--space-4);
+  border: var(--border-thin) solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  color: var(--color-text);
+  text-decoration: none;
+  transition: border-color var(--duration-fast) var(--ease-out), transform var(--spring-snappy-duration) var(--spring-snappy);
+}
+.promo:hover { border-color: var(--color-accent); }
+.promo:hover .promo-arrow { transform: translateX(3px); }
+.promo:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 3px; }
+.promo-dudu { align-self: center; }
+.promo-stamp {
+  justify-self: start;
+  margin-bottom: var(--space-1);
+  padding: 2px 7px;
+  border: 2px double var(--color-danger-text);
+  border-radius: 4px;
+  color: var(--color-danger-text);
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  transform: rotate(-4deg);
+}
+.promo-text { display: grid; gap: 2px; line-height: var(--leading-ui); }
+.promo-text strong { font-weight: var(--weight-semibold); }
+.promo-text span { font-size: var(--text-sm); color: var(--color-text-muted); }
+.promo-arrow {
+  font-size: var(--text-xl);
+  color: var(--color-accent);
+  transition: transform var(--duration-base) var(--ease-out);
+}
+/* Na capa azul: cartão claro em vidro, carimbo em amarelo de marca-texto. */
+:host(.on-cover) .promo {
+  border-color: color-mix(in srgb, var(--color-on-cover) 28%, transparent);
+  background: color-mix(in srgb, var(--color-on-cover) 10%, transparent);
+  color: var(--color-on-cover);
+}
+:host(.on-cover) .promo:hover { border-color: var(--color-highlight); }
+:host(.on-cover) .promo-stamp { border-color: var(--color-highlight); color: var(--color-highlight); }
+:host(.on-cover) .promo-text span { color: var(--color-on-cover-muted); }
+:host(.on-cover) .promo-arrow { color: var(--color-highlight); }
+@media (prefers-reduced-motion: reduce) {
+  .promo, .promo-arrow { transition: none; }
+}

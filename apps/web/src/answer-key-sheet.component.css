@@ -1,0 +1,34 @@
+/* Papel branco, borda fina e o título em mono sublinhado por um traço forte, como no caderno. */
+.sheet {
+  padding: clamp(var(--space-5), 4vw, var(--space-10));
+  border: var(--border-thin) solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  box-shadow: 0 1px 0 var(--color-border), 0 18px 40px -32px rgb(15 31 61 / 0.35);
+}
+.sheet-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-2) var(--space-4);
+  margin-bottom: var(--space-6);
+  padding-bottom: var(--space-3);
+  border-bottom: 2px solid var(--color-text);
+}
+h3 {
+  margin: 0;
+  font-family: var(--font-mono);
+  font-size: var(--text-base);
+  font-weight: 700;
+  letter-spacing: var(--tracking-label);
+  text-transform: uppercase;
+}
+.sheet-meta {
+  margin: 0;
+  font-size: var(--text-sm);
+  color: var(--color-text-muted);
+}
+/* O título recebe foco quando a grade do gabarito leva até a questão. */
+h3:focus { outline: none; }
+h3:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 4px; }

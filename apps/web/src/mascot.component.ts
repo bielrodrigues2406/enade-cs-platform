@@ -10,7 +10,8 @@ import type { MascotEyes, MascotMotion } from "./mascot.types";
 export type MascotPose =
   | "acenando" | "comemorando" | "sequencia" | "medalha" | "ouvindo" | "contente" | "lupa"
   | "relogio" | "cartoes" | "dormindo" | "lendo" | "em-obras" | "boiando" | "bug"
-  | "novidade" | "plano" | "forca";
+  | "novidade" | "plano" | "forca"
+  | "gabarito" | "carimbo" | "cadernos" | "prova-entregue" | "grafico";
 
 /** Texto alternativo de cada pose, para quando a imagem não é só decoração. */
 export const MASCOT_ALT: Record<MascotPose, string> = {
@@ -31,6 +32,11 @@ export const MASCOT_ALT: Record<MascotPose, string> = {
   novidade: "Dudu mostrando um caderno aberto",
   plano: "Dudu apontando para um calendário",
   forca: "Dudu fazendo sinal de positivo",
+  gabarito: "Dudu corrigindo uma folha de respostas com caneta vermelha",
+  carimbo: "Dudu batendo um carimbo numa folha",
+  cadernos: "Dudu segurando três cadernos de prova",
+  "prova-entregue": "Dudu aliviado, abraçando o caderno da prova",
+  grafico: "Dudu apontando para um quadro com barras",
 };
 
 @Component({

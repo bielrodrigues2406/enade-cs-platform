@@ -1,0 +1,1 @@
+<!-- Sem espaços entre os blocos: qualquer espaço aqui apareceria no meio da frase. -->@for (segment of text() | inline; track $index) {@switch (segment.style) {@case ("em") {<em>{{ segment.text }}</em>}@case ("strong") {<strong>{{ segment.text }}</strong>}@case ("code") {<code>{{ segment.text }}</code>}@default {<ng-container>{{ segment.text }}</ng-container>}}}

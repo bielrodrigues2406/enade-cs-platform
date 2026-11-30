@@ -7,6 +7,7 @@ import {
   signal,
 } from "@angular/core";
 import { MascotService } from "./mascot.service";
+import { AnswerKeyPromoComponent } from "./answer-key-promo.component";
 
 // Página pública (HOME-2): apresenta a preparação a quem ainda não entrou.
 // Usa só dados reais do catálogo; nada de métricas, depoimentos ou contagens
@@ -34,6 +35,7 @@ const EXAM_DATE = new Date(2026, 10, 29);
 
 @Component({
   selector: "app-landing",
+  imports: [AnswerKeyPromoComponent],
   templateUrl: "./landing.component.html",
   styleUrl: "./landing.component.css",
 })
@@ -43,6 +45,7 @@ export class LandingComponent {
   @Output() login = new EventEmitter<void>();
   @Output() register = new EventEmitter<void>();
   @Output() browseYear = new EventEmitter<number>();
+  @Output() answerKey = new EventEmitter<void>();
 
   readonly demoOptions = [
     { letter: "A", text: "UDP" },

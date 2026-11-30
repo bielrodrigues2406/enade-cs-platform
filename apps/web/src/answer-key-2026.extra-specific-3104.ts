@@ -1,0 +1,202 @@
+import type { PoolQuestion } from "./answer-key-2026.types";
+
+// Componente específico que não está no caderno 3103: são as questões
+// 36 a 45 do caderno 3104 (também 26 a 35 do 3105). Transcritas das fotos;
+// respostas e justificativas são resolução nossa, escrita com IA.
+
+export const EXTRA_SPECIFIC_3104: PoolQuestion[] = [
+  {
+    id: "ce-busca",
+    area: "Algoritmos",
+    topic: "Busca sequencial × busca binária",
+    blocks: [
+      { kind: "paragraph", text: "Em um sistema de biblioteca digital, deseja-se escolher o algoritmo de busca mais adequado para localizar livros. Em alguns casos, os registros estão organizados em ordem crescente pelo código do livro, em outros, os registros foram inseridos sem qualquer ordenação." },
+    ],
+    stem: "Considerando-se os requisitos e o desempenho dos algoritmos de busca, qual tipo de busca poderia ser utilizada na situação apresentada?",
+    options: {
+      A: "A busca sequencial e a busca binária, pois apresentam o mesmo desempenho assintótico em grandes volumes de dados, diferindo apenas na forma de implementação utilizada.",
+      B: "A busca sequencial, que pode ser utilizada em conjuntos ordenados, pois reduz o número de comparações em relação à busca binária em grandes volumes de dados.",
+      C: "A busca sequencial, pois é mais indicada para grandes conjuntos não ordenados por ter complexidade logarítmica, enquanto a busca binária apresenta complexidade linear em conjuntos não ordenados.",
+      D: "A busca binária, pois é mais eficiente em grandes conjuntos ordenados devido à redução sucessiva do espaço de busca, enquanto a busca sequencial pode ser utilizada mesmo quando os dados não estão ordenados.",
+    },
+    answer: "D",
+    confidence: "alta",
+    reasoning: "A busca binária exige dados ordenados e faz O(log n) comparações, cortando o intervalo pela metade. A sequencial faz O(n), mas funciona em qualquer ordem. A troca as complexidades por iguais, e B e C invertem quem é linear e quem é logarítmico.",
+  },
+  {
+    id: "ce-automato",
+    area: "Teoria da computação",
+    topic: "Autômato de detecção de ataques",
+    blocks: [
+      { kind: "paragraph", text: "Para automatizar a detecção de comportamentos suspeitos em sessões de acesso, uma equipe de segurança da informação desenvolveu o autômato finito apresentado a seguir, sendo as entradas Σ = {NOR, INC, ATK, FP, BLK} e os estados Q = {I, N, S, A, B}, e os estados finais F = {N, B}. Os estados são representados por I (início), N (normal), S (suspeito), A (ataque) e B (bloqueado), e os símbolos por NOR (atividade normal), INC (atividade incomum), ATK (ataque detectado), FP (falso positivo) e BLK (bloqueio automático)." },
+      { kind: "paragraph", text: "Após uma semana de operação, o sistema processou 1 000 cadeias de símbolos representando sessões de acesso, com as seguintes frequências observadas." },
+      { kind: "figure", src: "enade-2026/automato-ataques.svg", alt: "Autômato finito. Estado inicial I. Transições: I com NOR vai para N; I com INC vai para S; S com FP vai para N; S com ATK vai para A; A com FP vai para N; A com BLK vai para B. N e B são estados finais (círculo duplo).", width: 640, height: 300 },
+      { kind: "table", header: ["Cadeia de símbolos", "Frequência"], rows: [
+        ["<NOR>", "250"],
+        ["<INC, FP>", "300"],
+        ["<INC, ATK>", "150"],
+        ["<INC, ATK, BLK>", "300"],
+      ] },
+    ],
+    stem: "Considerando o autômato e as frequências observadas na situação hipotética, assinale a opção que apresenta o percentual das cadeias aceitas pelo autômato.",
+    options: { A: "15%", B: "30%", C: "70%", D: "85%" },
+    answer: "D",
+    confidence: "alta",
+    reasoning: "<NOR> termina em N (aceita, 250); <INC, FP> vai de S para N (aceita, 300); <INC, ATK> para em A, que não é final (rejeita, 150); <INC, ATK, BLK> termina em B (aceita, 300). Aceitas: 850 de 1 000, ou 85%. O erro comum é rejeitar a cadeia de bloqueio, mas B é final.",
+  },
+  {
+    id: "ce-intervalos",
+    area: "Algoritmos",
+    topic: "Grafo de conflitos e coloração",
+    blocks: [
+      { kind: "paragraph", text: "Em um ambiente de alta performance de um *data center* sustentável, o gerenciamento eficiente da infraestrutura é vital para a integridade dos equipamentos. O sistema de gestão térmica impõe uma restrição de operação crítica: para prevenir a dissipação excessiva de calor e o sobreaquecimento dos *racks* de processamento, servidores que apresentem qualquer sobreposição temporal em seus ciclos de atividade não podem ser alocados no mesmo turno de energia. Os intervalos de processamento (fechados) para a execução das tarefas de cinco servidores distintos são apresentados a seguir." },
+      { kind: "table", header: ["Servidor", "Intervalo"], rows: [
+        ["V1", "08:00 – 10:30"],
+        ["V2", "09:30 – 12:00"],
+        ["V3", "10:00 – 13:00"],
+        ["V4", "12:30 – 15:00"],
+        ["V5", "14:00 – 16:30"],
+      ] },
+    ],
+    stem: "Ao modelar esse cenário hipotético como um grafo de conflitos (G), no qual cada vértice representa um servidor e cada aresta representa uma sobreposição temporal, assinale a opção que apresenta a estratégia correta.",
+    options: {
+      A: "O escalonamento eficiente, constituído por ciclos ímpares, exigindo quatro turnos de energia.",
+      B: "O escalonamento eficiente, visto que a dependência mútua entre os servidores cria um grafo completo, exigindo cinco turnos de energia.",
+      C: "O grafo de conflitos, pois apresenta uma estrutura bipartida, permitindo que a alocação de todos os servidores seja realizada com apenas dois turnos de energia.",
+      D: "O clique máximo do grafo que apresenta tamanho 3 (K3), impondo a necessidade mínima de três turnos de energia para viabilizar o processamento sem violação das regras.",
+    },
+    answer: "D",
+    confidence: "alta",
+    reasoning: "Arestas: V1–V2, V1–V3, V2–V3, V3–V4 e V4–V5. V1, V2 e V3 se sobrepõem entre 10:00 e 10:30, formando um triângulo (K3), então são precisos pelo menos três turnos; e três bastam (V1, V4 | V2, V5 | V3). O triângulo descarta o grafo bipartido (C), e o grafo não é completo (B).",
+  },
+  {
+    id: "ce-cisc-risc",
+    area: "Arquitetura de computadores",
+    topic: "CISC × RISC e tempo de execução",
+    blocks: [
+      { kind: "paragraph", text: "Um dos objetivos da arquitetura de um processador é permitir a execução dos programas o mais rapidamente possível. Há várias técnicas empregadas para isso, mas, de uma forma simplificada, o tempo de execução de um programa pode ser definido pela equação: Tp = Ci × Tc × Ni, na qual Tp é o tempo de execução do programa; Ci é o número total de ciclos gastos em média para executar cada instrução; Tc é o tempo de duração de um ciclo de relógio; e Ni é o número total de instruções executadas do programa. Os processadores com tecnologia CISC e RISC adotaram estratégias diferentes para otimizar o desempenho do processador." },
+      { kind: "source", text: "SILVA, G. P.; BORGES, J. A. S. **Arquitetura e organização de computadores**: uma introdução. Rio de Janeiro: LTC, 2024 (adaptado)." },
+    ],
+    stem: "Considerando o texto apresentado, em relação às estratégias de otimização de desempenho, é correto afirmar que",
+    options: {
+      A: "os processadores CISC otimizam o tempo de execução de um programa (Tp) ao reduzir o número de formatos de suas instruções, eliminando o impacto negativo no tempo de duração de um ciclo (Tc).",
+      B: "os processadores CISC baseiam-se na redução acentuada dos ciclos gastos por instrução (Ci), pelo uso de instruções de tamanho fixo e de execução rápida, ideais para a implementação da técnica de *pipeline*.",
+      C: "os processadores RISC buscam diminuir o número total de instruções (Ni) de um programa utilizando um conjunto sofisticado de instruções microprogramadas, o mais próximo possível da linguagem de alto nível.",
+      D: "os processadores RISC compensam o eventual aumento no número de instruções (Ni) com uma redução drástica no tempo de ciclo (Tc) e nos ciclos médios por instrução (Ci), utilizando instruções simples, de tamanho fixo e com poucos modos de endereçamento.",
+    },
+    answer: "D",
+    confidence: "alta",
+    reasoning: "RISC usa mais instruções (Ni maior), mas simples e de tamanho fixo, o que reduz Ci e Tc e favorece o pipeline. B atribui ao CISC características do RISC, e C atribui ao RISC a estratégia do CISC (instruções complexas e microprogramadas, Ni menor).",
+  },
+  {
+    id: "ce-cg-3d",
+    area: "Computação gráfica",
+    topic: "Coordenadas homogêneas em 3D",
+    blocks: [
+      { kind: "paragraph", text: "Em Computação Gráfica 3D, é comum representar pontos por vetores-coluna e aplicar transformações geométricas por multiplicação de matrizes." },
+    ],
+    stem: "Considerando a convenção em que um ponto transformado é escrito como p′ = M · p, com o ponto em coordenadas homogêneas, assinale a opção correta.",
+    options: {
+      A: "Um ponto deve ser primeiro rotacionado (R) e depois transladado (T), se a matriz composta é escrita como M = R · T, pois a primeira transformação aplicada aparece mais à esquerda no produto.",
+      B: "Um ponto 3D pode ser representado em coordenadas homogêneas como um vetor-coluna 4 × 1, na forma [x y z 1]ᵀ, o que permite que translações e rotações sejam tratadas no mesmo encadeamento de matrizes 4 × 4.",
+      C: "Uma rotação 3D em torno de um eixo que passa pela origem altera o afastamento relativo entre os pontos do objeto, o que pode, de modo análogo à escala, produzir mudanças em suas dimensões espaciais originais.",
+      D: "Uma translação 3D desloca um ponto nos eixos (x), (y) e (z), sendo representada diretamente por uma matriz 3 × 3 multiplicada pelo vetor [x y z]ᵀ, de modo semelhante à representação usual de rotações em torno da origem.",
+    },
+    answer: "B",
+    confidence: "alta",
+    reasoning: "Com a coordenada extra w = 1, a translação vira uma multiplicação de matriz 4 × 4, como a rotação. A erra a ordem: em p′ = R·T·p a translação é aplicada primeiro. C é falsa porque rotação preserva distâncias, e D porque translação não é linear em 3 × 3.",
+  },
+  {
+    id: "ce-sequencias",
+    area: "Algoritmos",
+    topic: "Crescimento de kⁿ sequências",
+    blocks: [
+      { kind: "paragraph", text: "Uma empresa de tecnologia está desenvolvendo um sistema para catalogar todas as possíveis combinações de acesso de um novo cofre digital. O sistema utiliza um algoritmo recursivo eficiente que gera todas as sequências possíveis de comprimento *n* a partir de um conjunto fixo de *k* símbolos. Cada sequência gerada é copiada para uma lista alocada dinamicamente na memória principal (*heap*), na qual permanece armazenada até o término da execução, para posterior análise. Durante os testes, observou-se que o desempenho do sistema se degrada rapidamente à medida que o valor de *n* aumenta." },
+    ],
+    stem: "Nesse cenário, considerando-se exclusivamente a análise assintótica do algoritmo, o recurso computacional que tende a se tornar o principal gargalo à medida que o valor de *n* aumenta é",
+    options: {
+      A: "o armazenamento das sequências, cujo crescimento assintótico é Θ(n · kⁿ).",
+      B: "o armazenamento das sequências, cujo crescimento assintótico é Θ(kⁿ).",
+      C: "a geração das sequências, cujo crescimento assintótico é Θ(n · kⁿ).",
+      D: "a geração das sequências, cujo crescimento assintótico é Θ(kⁿ).",
+    },
+    answer: "A",
+    confidence: "media",
+    reasoning: "Há kⁿ sequências, cada uma com n símbolos, e todas ficam no heap até o fim: o espaço ocupado é Θ(n · kⁿ), e a memória acaba antes do tempo. B esquece o tamanho de cada sequência. Ressalva: gerar e copiar as sequências também custa Θ(n · kⁿ) de tempo, então C pode ter sido a leitura do Inep.",
+  },
+  {
+    id: "ce-scrum",
+    area: "Engenharia de software",
+    topic: "Scrum e o papel do Product Owner",
+    blocks: [
+      { kind: "paragraph", text: "Os princípios do *Scrum* são coerentes com o manifesto ágil e são usados para orientar as atividades de desenvolvimento dentro de um processo que incorpora as seguintes atividades metodológicas: requisitos, análise, projeto, evolução e entrega." },
+      { kind: "source", text: "PRESSMAN, R. S.; MAXIM, B. R. **Engenharia de software**: uma abordagem profissional. 9. ed. Porto Alegre: Bookman, 2021. ISBN 978-65-5804-011-8." },
+      { kind: "paragraph", text: "O patrocinador de um projeto específico, ao ouvir alguém comentar sobre as vantagens do *Scrum*, demandou prontamente que ele fosse usado pela equipe no desenvolvimento de um novo software. Na análise final do projeto, verificou-se que não houve refinamento do *backlog*, o *roadmap* não comunicou adequadamente os próximos passos, além das soluções não corresponderem com os requisitos, que se mostraram incompletos. Essas ações eram de responsabilidade do PO (*Product Owner*), o qual tem a visão sistêmica sobre o produto." },
+    ],
+    stem: "A partir das informações precedentes e considerando a situação hipotética descrita, assinale a opção que apresenta o fator que pode ter impactado negativamente a adoção do *Scrum*.",
+    options: {
+      A: "Baixa prioridade para documentação.",
+      B: "Frequentes mudanças nos requisitos.",
+      C: "Alta necessidade de entrega contínua.",
+      D: "Pouco envolvimento do representante do cliente.",
+    },
+    answer: "D",
+    confidence: "alta",
+    reasoning: "Todas as falhas citadas (backlog sem refinamento, roadmap confuso, requisitos incompletos) são tarefas do Product Owner, que representa o cliente no Scrum. Mudança de requisitos (B) e entrega contínua (C) são coisas que o Scrum acomoda, não causas de fracasso.",
+  },
+  {
+    id: "ce-osi-tcpip",
+    area: "Redes",
+    topic: "Modelo OSI × arquitetura TCP/IP",
+    blocks: [
+      { kind: "paragraph", text: "As redes de computadores são organizadas em camadas. Os dois modelos mais conhecidos são o OSI (*Open Systems Interconnection*), proposto pela ISO (*International Organization for Standardization*), e a arquitetura TCP (*Transmission Control Protocol*)/IP (*Internet Protocol*). O modelo OSI foi criado com o propósito de servir como uma referência para a padronização da comunicação entre sistemas. O modelo OSI oferece uma visão conceitual e organizada dos processos envolvidos na troca de informações em uma rede. Por outro lado, a arquitetura TCP/IP nasceu das necessidades práticas das redes que deram origem à internet. O desenvolvimento da arquitetura TCP/IP priorizou a criação de uma solução funcional e interoperável para a comunicação entre computadores, característica que contribuiu para sua ampla adoção e consolidação como base das redes modernas." },
+    ],
+    stem: "A partir das informações apresentadas, assinale a opção que indica corretamente características desses dois modelos.",
+    options: {
+      A: "O endereço da placa de rede é utilizado por protocolos na camada de enlace do modelo OSI e da arquitetura TCP/IP.",
+      B: "A arquitetura TCP/IP unifica algumas camadas do módulo OSI, como, por exemplo, as camadas em que os protocolos TCP e IP operam.",
+      C: "Os campos “endereço de rede” e “físico da origem e do destino” são mantidos durante todo o processo de roteamento nos dois modelos.",
+      D: "Os roteadores atuam na camada de rede nos dois modelos, enquanto os repetidores e os *switches* operam na camada de enlace de ambos.",
+    },
+    answer: "A",
+    confidence: "media",
+    reasoning: "O endereço MAC é usado na camada de enlace (por exemplo, no Ethernet e no ARP). B erra: o TCP/IP une as camadas de cima, não as de transporte e rede; C erra porque os endereços físicos mudam a cada salto; D erra porque repetidores são da camada física. Ressalva: o TCP/IP original chama essa camada de “acesso à rede”.",
+  },
+  {
+    id: "ce-nuvem",
+    area: "Redes",
+    topic: "Latência entre nuvem e banco local",
+    blocks: [
+      { kind: "paragraph", text: "Uma empresa decidiu migrar parte de sua infraestrutura para a computação em nuvem. Por isso, os servidores de aplicação passaram a operar em um ambiente de nuvem pública, enquanto o banco de dados permaneceu no *data center* local da organização. Após a migração, observou-se que algumas operações da aplicação apresentavam maior tempo de resposta, principalmente quando era necessário acessar informações armazenadas no banco de dados local." },
+    ],
+    stem: "Considerando-se a situação hipotética apresentada e fatores relacionados à infraestrutura de rede, o aumento do tempo de resposta, observado após a migração para nuvem, ocorre em razão da",
+    options: {
+      A: "comunicação entre a aplicação na nuvem e o banco de dados local, que passa a depender de enlaces de rede externos, sujeitos à latência e limitações de largura de banda.",
+      B: "virtualização utilizada em ambientes de nuvem, a qual reduz a possibilidade de comunicação simultânea entre múltiplos serviços para evitar sobrecarga em cada requisição.",
+      C: "comunicação entre componentes distribuídos em ambientes de nuvem, que envolve protocolos de aplicação mais complexos do que aqueles utilizados em *data centers* locais.",
+      D: "replicação de dados e mecanismos de *cache* em ambientes de nuvem, o que aumenta a quantidade de mensagens trocadas entre aplicação e banco de dados, bem como eleva a latência.",
+    },
+    answer: "A",
+    confidence: "alta",
+    reasoning: "Antes, aplicação e banco estavam na mesma rede local; agora cada consulta atravessa a internet até o data center, com latência e banda limitadas. Cache (D) reduziria a latência, e nem a virtualização (B) nem os protocolos (C) mudam com a migração.",
+  },
+  {
+    id: "ce-chatgpt",
+    area: "Segurança",
+    topic: "Vazamento do ChatGPT em 2023",
+    blocks: [
+      { kind: "paragraph", text: "Em março de 2023, uma notícia relacionada à Segurança de Sistemas chamou a atenção no cenário mundial. Uma empresa de tecnologia descobriu uma vulnerabilidade que expôs títulos do histórico de conversas de alguns usuários e informações de pagamento de assinantes. O problema foi causado por uma falha em uma biblioteca de código aberto utilizada pelo sistema. Após o incidente, a empresa corrigiu a vulnerabilidade, notificou os usuários afetados e reforçou medidas de segurança, evidenciando a importância da proteção de dados e da responsabilidade das empresas no desenvolvimento de sistemas de inteligência artificial." },
+      { kind: "source", text: "Disponível em: https://openai.com/blog/march-20-chatgpt-outage. Acesso em: 20 jun. 2026 (adaptado)." },
+    ],
+    stem: "Com base no incidente apresentado e nos conceitos de segurança e dependabilidade em sistemas computacionais, esse incidente caracteriza uma falha de",
+    options: {
+      A: "confiabilidade, visto que decorreu da utilização de uma biblioteca de código aberto cujo comportamento em cenários específicos de concorrência não foi adequadamente validado.",
+      B: "disponibilidade, pois a interrupção temporária do serviço comprometeu o acesso contínuo dos usuários ao sistema, afetando a principal propriedade de segurança envolvida nesse evento.",
+      C: "confidencialidade, visto que a vulnerabilidade presente na biblioteca possibilitou o acesso por usuários de outras sessões a informações sensíveis, originalmente restritas aos respectivos titulares.",
+      D: "integridade, pois o compartilhamento indevido de dados entre diferentes sessões comprometeu a consistência das informações, fazendo com que fossem exibidos dados vinculados a cada usuário.",
+    },
+    answer: "C",
+    confidence: "alta",
+    reasoning: "Usuários viram títulos de conversas e dados de pagamento de outras pessoas: informação exposta a quem não deveria vê-la, que é quebra de confidencialidade. Os dados não foram alterados (D) e o texto não fala de indisponibilidade (B).",
+  },
+];

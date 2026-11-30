@@ -1,0 +1,104 @@
+/* Cartão-resposta: bolhas como no papel da prova, tinta azul na marcação. */
+.card {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 272px), 1fr));
+  gap: 0 var(--space-8);
+}
+.row {
+  display: grid;
+  grid-template-columns: 34px auto 1fr;
+  align-items: center;
+  gap: var(--space-2);
+  margin: 0;
+  padding: var(--space-1) 0;
+  border: 0;
+  border-bottom: var(--border-thin) solid var(--color-border);
+}
+legend {
+  float: left;
+  padding: 0;
+  font-family: var(--font-mono);
+  font-size: var(--text-sm);
+  font-weight: 700;
+  color: var(--color-text-muted);
+}
+.bubbles {
+  display: flex;
+  gap: 2px;
+}
+.bubble {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  cursor: pointer;
+}
+.bubble input {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+.bubble > span[aria-hidden] {
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border: 1.5px solid var(--color-border-control);
+  border-radius: 50%;
+  font-size: var(--text-sm);
+  font-weight: var(--weight-semibold);
+  color: var(--color-text-muted);
+  transition: background var(--duration-fast) var(--ease-out), border-color var(--duration-fast) var(--ease-out), transform var(--spring-snappy-duration) var(--spring-snappy);
+}
+.bubble:hover > span[aria-hidden] { border-color: var(--color-accent); color: var(--color-accent); }
+.bubble input:checked + span {
+  border-color: var(--color-accent);
+  background: var(--color-accent);
+  color: var(--color-on-accent);
+  transform: scale(1.04);
+}
+.bubble input:focus-visible + span {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 2px;
+}
+.is-wrong .bubble input:checked + span {
+  border-color: var(--color-danger-text);
+  background: var(--color-danger-text);
+}
+.is-right .bubble input:checked + span {
+  border-color: var(--color-success-text);
+  background: var(--color-success-text);
+}
+.result {
+  display: inline-flex;
+  justify-content: flex-end;
+  min-width: 28px;
+  font-weight: 700;
+}
+.result svg {
+  width: 20px;
+  height: 20px;
+  fill: none;
+  stroke: var(--color-success-text);
+  stroke-width: 2.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.is-wrong .result {
+  color: var(--color-success-text);
+  text-decoration: underline;
+  text-decoration-color: var(--color-success-border);
+  text-underline-offset: 4px;
+}
+@media (prefers-reduced-motion: reduce) {
+  .bubble > span[aria-hidden] { transition: none; }
+}
+.result-key {
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  font-weight: var(--weight-regular);
+  color: var(--color-text-muted);
+}

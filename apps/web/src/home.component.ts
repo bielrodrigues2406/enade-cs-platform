@@ -11,6 +11,7 @@ import { EngagementService } from "./engagement.service";
 import { NewsService } from "./news.service";
 import { ResumeService, type ResumePlace } from "./resume.service";
 import { originLabel } from "./origin-label";
+import { AnswerKeyPromoComponent } from "./answer-key-promo.component";
 
 type CatalogRow = {
   id: string;
@@ -49,6 +50,7 @@ export function forgetHomeSnapshot() {
 // Data de aplicação para bacharelados/CST segundo o Inep (MASTER-SPEC §2).
 // Revalidar a cada edição; a página informa a fonte.
 const EXAM_DATE = new Date(2026, 10, 29);
+const AFTER_EXAM_DAYS = 14;
 const EXAM_SOURCE =
   "https://www.gov.br/inep/pt-br/acesso-a-informacao/perguntas-frequentes/exame-nacional-de-desempenho-dos-estudantes-enade";
 const DAY = 86400000;
@@ -78,7 +80,7 @@ const monday = (date: Date) => {
  * Usa somente dados reais da pessoa; não estima nota do ENADE.
  */
 @Component({
-  imports: [MascotComponent, FormsModule],
+  imports: [MascotComponent, FormsModule, AnswerKeyPromoComponent],
   selector: "app-home",
   templateUrl: "./home.component.html",
   styleUrl: "./home.component.css",
@@ -89,6 +91,7 @@ export class HomeComponent {
   readonly introPose = signal<MascotPose | null>(null);
   @Input() sessionMode: "guest" | "account" = "guest";
   @Output() browse = new EventEmitter<void>();
+  @Output() answerKey = new EventEmitter<void>();
   @Output() review = new EventEmitter<void>();
   @Output() register = new EventEmitter<void>();
   @Output() openQuestion = new EventEmitter<string>();
@@ -283,6 +286,11 @@ export class HomeComponent {
     const date = new Date(iso);
     return `${String(date.getDate()).padStart(2, "0")}/${String(date.getMonth() + 1).padStart(2, "0")}`;
   }
+  /** Até duas semanas depois da prova o painel lembra do gabarito extraoficial. */
+  justAfterExam() {
+    const daysSince = Math.round((startOfDay(this.now).getTime() - EXAM_DATE.getTime()) / DAY);
+    return daysSince >= 1 && daysSince <= AFTER_EXAM_DAYS;
+  }
   daysLeft() {
     const days = Math.round(
       (EXAM_DATE.getTime() - startOfDay(this.now).getTime()) / DAY,
@@ -335,7 +343,7 @@ export class HomeComponent {
     if (progress) this.progress.set(progress);
     if (catalog) this.catalog.set(catalog);
     // Escolhe a pose com os dados resolvidos, antes do primeiro gesto.
-    this.introPose.set(this.active() ? "relogio" : this.readyErrors() ? "lupa" : "contente");
+    this.introPose.set(this.active() ? "relogio" : this.readyErrors() ? "lupa" : this.justAfterExam() ? "prova-entregue" : "contente");
     if (catalog && notebook && progress) lastHome = { catalog, notebook, progress };
   }
 

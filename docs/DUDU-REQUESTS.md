@@ -241,3 +241,45 @@ O Dudu em pé, de frente, olhando para cima, curioso e levemente surpreso, para 
    - camadas reduzidas para cerca de 384×576, de 40 a 60 kB no total;
    - poses em WebP de cerca de 600 px de altura e 15 a 35 kB cada;
    - originais guardados fora do Git, com o SHA-256 registrado.
+
+## 4. Poses novas propostas para o gabarito e o pós-prova (30/11/2026)
+
+Proposta de Claude para a página `/gabarito-2026` e para o período depois da prova. **Recebidas de Gabriel em 30/11 (`dudu-poses.zip`) e publicadas** como `apps/web/public/mascot/{gabarito,carimbo,cadernos,prova-entregue,grafico}.webp`; hashes das fontes em `design/mascot/v3/provenance.json`.
+
+| Arquivo | Onde entra |
+| --- | --- |
+| `pose-gabarito.png` | Capa do gabarito, no lugar da `lupa` |
+| `pose-carimbo.png` | Chamada do gabarito na página inicial e no painel |
+| `pose-cadernos.png` | Aba de caderno ainda sem fotos (3105 e o terceiro) |
+| `pose-prova-entregue.png` | Painel de quem tem conta nos dias seguintes à prova |
+| `pose-grafico.png` | Seção "Quanto caiu de cada área" |
+
+### `pose-gabarito.png`
+
+```text
+O Dudu de pé, de três quartos virado para a direita de quem olha, segurando com a asa da frente uma caneta vermelha de correção e, com a outra asa, uma folha de respostas branca com fileiras de bolinhas (sem letras nem números legíveis). Algumas bolinhas pintadas de azul-marinho e uma delas circulada em vermelho. Expressão concentrada e satisfeita, sobrancelhas levemente erguidas. Lápis atrás da cabeça, à direita de quem olha, como na base.
+```
+
+### `pose-carimbo.png`
+
+```text
+O Dudu batendo um carimbo de borracha de cabo de madeira sobre uma folha branca apoiada à frente dele, as duas asas segurando o cabo, corpo levemente inclinado para a frente no gesto. Na folha, uma marca retangular de tinta vermelha com borda dupla, SEM texto dentro (deixe a marca vazia; o texto é colocado pelo site). Expressão alegre e decidida.
+```
+
+### `pose-cadernos.png`
+
+```text
+O Dudu segurando três cadernos de prova fechados, abertos em leque como cartas de baralho, nas cores azul-marinho #0F285A, azul #1649AE e amarelo #F6C945, capas lisas sem texto. Ele olha para os cadernos com curiosidade, cabeça levemente inclinada. Pés apoiados na mesma linha da base.
+```
+
+### `pose-prova-entregue.png`
+
+```text
+O Dudu aliviado depois da prova: abraça um caderno de prova fechado contra a barriga, olhos fechados de alegria (como na pose contente), pequena gota de suor estilizada ao lado da cabeça, sorriso tranquilo. Postura relaxada, ombros caídos de alívio, pés na mesma linha da base.
+```
+
+### `pose-grafico.png`
+
+```text
+O Dudu apontando com a asa direita (à direita de quem olha) para um pequeno quadro branco ao lado dele, com três barras horizontais azuis de tamanhos diferentes, sem números nem letras. A outra asa na cintura. Expressão de professor animado explicando algo, bico levemente aberto.
+```

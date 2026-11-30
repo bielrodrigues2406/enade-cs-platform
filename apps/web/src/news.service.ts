@@ -5,7 +5,7 @@ import { requestJson } from "./api-request";
 // viu guardado no servidor. Falha silenciosa: é aviso, não bloqueia o estudo.
 // O aviso automático é um cartão que some sozinho; o diálogo só abre a pedido.
 
-export type NewsDestination = "inicio" | "questoes" | "geradas" | "biblioteca" | "flashcards" | "conquistas" | "provas" | "treino";
+export type NewsDestination = "inicio" | "questoes" | "geradas" | "gabarito" | "biblioteca" | "flashcards" | "conquistas" | "provas" | "treino";
 export type NewsItem = {
   id: string; date: string; title: string; summary: string; seen: boolean;
   action: { label: string; destination: NewsDestination } | null;

@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 300" width="560" height="300" role="img" aria-labelledby="t">
+  <title id="t">Grafo de transições: S0, S1, S2 e G, com rótulos ação/recompensa</title>
+  <!-- Resposta sugerida para o item b da discursiva do ENADE 2026 (caderno 3103). -->
+  <style>
+    .edge { fill: none; stroke: #505868; stroke-width: 1.8; }
+    .node circle { fill: #edf4ff; stroke: #0f285a; stroke-width: 1.6; }
+    .goal circle { fill: #e4f9ea; stroke: #106c3e; }
+    text { font-family: "Figtree Variable", Figtree, "Helvetica Neue", Arial, sans-serif; fill: #151e2f; text-anchor: middle; dominant-baseline: central; }
+    .name { font-size: 18px; font-weight: 650; }
+    .label { font-family: "JetBrains Mono Variable", "JetBrains Mono", Menlo, Consolas, monospace; font-size: 14px; }
+    .label-bg { fill: #ffffff; }
+    .hint { font-size: 12px; fill: #505868; }
+  </style>
+  <defs>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0 0 10 5 0 10z" fill="#505868" />
+    </marker>
+  </defs>
+  <rect width="560" height="300" fill="#ffffff" />
+
+  <!-- Seta de entrada no estado inicial. -->
+  <path class="edge" d="M20 150 H62" marker-end="url(#a)" />
+  <text class="hint" x="40" y="132">início</text>
+
+  <g marker-end="url(#a)">
+    <path class="edge" d="M118 136 L238 78" />
+    <path class="edge" d="M118 164 L238 222" />
+    <path class="edge" d="M302 64 H426" />
+    <!-- Laço de S2 sobre si mesmo. -->
+    <path class="edge" d="M294 222 C 368 186, 368 286, 296 252" />
+  </g>
+
+  <rect class="label-bg" x="138" y="86" width="52" height="22" rx="4" />
+  <text class="label" x="164" y="97">A1/0</text>
+  <rect class="label-bg" x="138" y="192" width="52" height="22" rx="4" />
+  <text class="label" x="164" y="203">A2/+1</text>
+  <rect class="label-bg" x="334" y="40" width="64" height="22" rx="4" />
+  <text class="label" x="366" y="51">A3/+10</text>
+  <rect class="label-bg" x="362" y="225" width="52" height="22" rx="4" />
+  <text class="label" x="388" y="236">A4/+1</text>
+
+  <g class="node"><circle cx="90" cy="150" r="28" /><text class="name" x="90" y="150">S0</text></g>
+  <g class="node"><circle cx="270" cy="64" r="28" /><text class="name" x="270" y="64">S1</text></g>
+  <g class="node"><circle cx="270" cy="236" r="28" /><text class="name" x="270" y="236">S2</text></g>
+  <g class="node goal">
+    <circle cx="460" cy="64" r="32" />
+    <circle cx="460" cy="64" r="25" />
+    <text class="name" x="460" y="64">G</text>
+  </g>
+  <text class="hint" x="460" y="114">final</text>
+</svg>

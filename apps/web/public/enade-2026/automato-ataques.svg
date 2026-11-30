@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 300" width="640" height="300" role="img" aria-labelledby="t">
+  <title id="t">Autômato finito de detecção de ataques</title>
+  <!-- Redesenho do autômato da questão de autômatos do ENADE 2026 (cadernos 3104 e 3105). -->
+  <style>
+    .edge { fill: none; stroke: #505868; stroke-width: 1.8; }
+    .state circle { fill: #edf4ff; stroke: #0f285a; stroke-width: 1.6; }
+    .final circle { fill: #e4f9ea; stroke: #106c3e; }
+    text { font-family: "Figtree Variable", Figtree, "Helvetica Neue", Arial, sans-serif; fill: #151e2f; text-anchor: middle; dominant-baseline: central; }
+    .name { font-size: 18px; font-weight: 650; }
+    .label { font-family: "JetBrains Mono Variable", "JetBrains Mono", Menlo, Consolas, monospace; font-size: 13px; }
+    .label-bg { fill: #ffffff; }
+  </style>
+  <defs>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0 0 10 5 0 10z" fill="#505868" />
+    </marker>
+  </defs>
+  <rect width="640" height="300" fill="#ffffff" />
+  <path class="edge" d="M28 60 H70" marker-end="url(#a)" />
+  <g marker-end="url(#a)">
+    <path class="edge" d="M128 60 H412" />
+    <path class="edge" d="M115 84 L222 214" />
+    <path class="edge" d="M268 214 L422 84" />
+    <path class="edge" d="M278 240 H392" />
+    <path class="edge" d="M440 212 V94" />
+    <path class="edge" d="M448 240 H552" />
+  </g>
+  <rect class="label-bg" x="246" y="49" width="44" height="22" rx="4" /><text class="label" x="268" y="60">NOR</text>
+  <rect class="label-bg" x="140" y="140" width="40" height="22" rx="4" /><text class="label" x="160" y="151">INC</text>
+  <rect class="label-bg" x="326" y="140" width="32" height="22" rx="4" /><text class="label" x="342" y="151">FP</text>
+  <rect class="label-bg" x="314" y="216" width="40" height="22" rx="4" /><text class="label" x="334" y="227">ATK</text>
+  <rect class="label-bg" x="448" y="142" width="32" height="22" rx="4" /><text class="label" x="464" y="153">FP</text>
+  <rect class="label-bg" x="480" y="216" width="40" height="22" rx="4" /><text class="label" x="500" y="227">BLK</text>
+  <g class="state"><circle cx="100" cy="60" r="28" /><text class="name" x="100" y="60">I</text></g>
+  <g class="state final"><circle cx="440" cy="60" r="32" /><circle cx="440" cy="60" r="25" /><text class="name" x="440" y="60">N</text></g>
+  <g class="state"><circle cx="250" cy="240" r="28" /><text class="name" x="250" y="240">S</text></g>
+  <g class="state"><circle cx="420" cy="240" r="28" /><text class="name" x="420" y="240">A</text></g>
+  <g class="state final"><circle cx="586" cy="240" r="32" /><circle cx="586" cy="240" r="25" /><text class="name" x="586" y="240">B</text></g>
+</svg>

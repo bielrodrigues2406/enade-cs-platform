@@ -1,0 +1,43 @@
+<app-answer-key-sheet [heading]="'Questão ' + label()" [headingId]="'q-' + label() + '-title'" [meta]="meta()">
+  @if (crossReference()) { <p class="cross-ref">{{ crossReference() }}</p> }
+
+  <app-answer-key-blocks [blocks]="question().blocks" />
+  <p class="stem"><app-inline [text]="question().stem" /></p>
+
+  <ol class="options" [class.options-code]="question().optionsAsCode">
+    @for (letter of letters; track letter) {
+      <li [class.is-answer]="letter === question().answer" [class.is-marked]="letter === mark()">
+        <span class="option-letter" aria-hidden="true">{{ letter }}</span>
+        <div class="option-text">
+          <span class="visually-hidden">Alternativa {{ letter }}{{ letter === question().answer ? ", resposta do gabarito extraoficial" : "" }}{{ letter === mark() ? ", sua marcação" : "" }}: </span>
+          @if (question().optionsAsCode) {
+            <pre tabindex="0"><code>{{ question().options[letter] }}</code></pre>
+          } @else {
+            <app-inline [text]="question().options[letter]" />
+          }
+        </div>
+        @if (letter === question().answer) {
+          <svg class="pen-circle" viewBox="0 0 300 60" preserveAspectRatio="none" aria-hidden="true" focusable="false">
+            <path d="M24 9C90 2 230 3 284 12c16 4 15 32-6 39C214 60 70 59 20 50 0 45 1 20 21 12c20-7 60-8 92-8" pathLength="1" />
+          </svg>
+        }
+        @if (letter === mark() && letter !== question().answer) {
+          <span class="mark-tag" aria-hidden="true">sua marcação</span>
+        }
+      </li>
+    }
+  </ol>
+
+  <section class="verdict" [class.is-caution]="question().confidence === 'media'" [attr.aria-label]="'Comentário da questão ' + label()">
+    <p class="verdict-answer">
+      Resposta: <strong>{{ question().answer }}</strong>
+      @if (outcome() === "right") { <span class="outcome is-right">você marcou {{ mark() }}, acertou</span> }
+      @if (outcome() === "wrong") { <span class="outcome is-wrong">você marcou {{ mark() }}</span> }
+    </p>
+    @if (question().confidence === "media") {
+      <p class="caution">Com ressalva: confira esta questão quando o Inep publicar o gabarito oficial.</p>
+    }
+    <p class="reasoning"><app-inline [text]="question().reasoning" /></p>
+    <p class="ai-tag">Comentário gerado por IA, sem revisão de professor.</p>
+  </section>
+</app-answer-key-sheet>
