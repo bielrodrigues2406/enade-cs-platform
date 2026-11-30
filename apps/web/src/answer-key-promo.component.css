@@ -17,8 +17,11 @@
 .promo:hover { border-color: var(--color-accent); }
 .promo:hover .promo-arrow { transform: translateX(3px); }
 .promo:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 3px; }
+.promo-dudu { align-self: center; }
 .promo-stamp {
-  padding: 3px 8px;
+  justify-self: start;
+  margin-bottom: var(--space-1);
+  padding: 2px 7px;
   border: 2px double var(--color-danger-text);
   border-radius: 4px;
   color: var(--color-danger-text);
@@ -47,10 +50,6 @@
 :host(.on-cover) .promo-stamp { border-color: var(--color-highlight); color: var(--color-highlight); }
 :host(.on-cover) .promo-text span { color: var(--color-on-cover-muted); }
 :host(.on-cover) .promo-arrow { color: var(--color-highlight); }
-@media (max-width: 480px) {
-  .promo { grid-template-columns: minmax(0, 1fr) auto; }
-  .promo-stamp { grid-column: 1 / -1; justify-self: start; }
-}
 @media (prefers-reduced-motion: reduce) {
   .promo, .promo-arrow { transition: none; }
 }

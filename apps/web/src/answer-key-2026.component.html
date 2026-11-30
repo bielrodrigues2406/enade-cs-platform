@@ -36,7 +36,7 @@
       </div>
     </div>
     <div class="ak-cover-art" aria-hidden="true">
-      <app-mascot [pose]="booklet().ready ? 'lupa' : 'relogio'" [size]="176" motion="pop" />
+      <app-mascot [pose]="booklet().ready ? 'gabarito' : 'cadernos'" [size]="184" motion="pop" />
       <span class="ak-stamp">Extraoficial</span>
     </div>
   </section>
@@ -70,9 +70,12 @@
       </section>
 
       <section class="ak-section" aria-labelledby="ak-areas-title">
-        <div class="ak-section-head">
-          <h2 id="ak-areas-title">Quanto caiu de cada área</h2>
-          <p>As {{ specific.length }} objetivas do componente específico.</p>
+        <div class="ak-section-head ak-areas-head">
+          <div>
+            <h2 id="ak-areas-title">Quanto caiu de cada área</h2>
+            <p>As {{ specific.length }} objetivas do componente específico.</p>
+          </div>
+          <app-mascot pose="grafico" [size]="112" motion="none" />
         </div>
         <ol class="ak-areas">
           @for (row of areas; track row.area) {

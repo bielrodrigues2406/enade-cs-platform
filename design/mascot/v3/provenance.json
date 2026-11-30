@@ -1,0 +1,34 @@
+{
+ "received": "dudu-poses.zip, enviado por Gabriel em 30/11/2026",
+ "generator": "GPT Image, prompts de docs/DUDU-REQUESTS.md §4, com a referência design/mascot/articulated/reference.png",
+ "processing": "recorte pelo canal alfa (> 8) com margem de 24 px, altura 630 px, WebP qualidade 86",
+ "outputs": {
+  "gabarito": [
+   432,
+   630
+  ],
+  "carimbo": [
+   433,
+   630
+  ],
+  "cadernos": [
+   405,
+   630
+  ],
+  "prova-entregue": [
+   441,
+   630
+  ],
+  "grafico": [
+   580,
+   630
+  ]
+ },
+ "sources": {
+  "pose-gabarito.png": "146054145c4c5e3425fc74d59ebf4f6dc823d9b52b2b96635f729d508df0b56d",
+  "pose-carimbo.png": "78fc6d9c5549788620257d1df2d5ed9ac4f88be7912775602557d1f1ea1e02c1",
+  "pose-cadernos.png": "5ed8c9252ecec0981ef5208ff569086a942cb7fd6e71df793fbb56164c908756",
+  "pose-prova-entregue.png": "be45543c80ae03e207aa15cfb82a570e4a08d655d0f7a62ecf4fe7c949c7cdc3",
+  "pose-grafico.png": "b208bcf0316fbb338cf9e930f51f3785bf16b9c9bd464c043f0f560d873ad58f"
+ }
+}

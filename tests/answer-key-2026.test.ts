@@ -65,6 +65,12 @@ test("search ignores accents and case and reaches options and tables", () => {
   assert.ok(find("pretexting").includes(21));
 });
 
+test("the Dudu poses made for the answer key are published", async () => {
+  const { existsSync } = await import("node:fs");
+  for (const pose of ["gabarito", "carimbo", "cadernos", "prova-entregue", "grafico"])
+    assert.ok(existsSync(`apps/web/public/mascot/${pose}.webp`), pose);
+});
+
 test("only booklet 3103 is ready; the others wait for photos", () => {
   assert.deepEqual(BOOKLETS.map((b) => [b.code, b.ready]), [["3103", true], ["3105", false], ["outro", false]]);
 });

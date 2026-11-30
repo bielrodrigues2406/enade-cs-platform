@@ -83,6 +83,7 @@
       <span>
         @if (progress()?.active) { Seu treino está salvo. Retome quando estiver pronto. }
         @else if (readyErrors()) { Há conceitos esperando uma nova tentativa no caderno. }
+        @else if (justAfterExam()) { A prova passou. Confira o gabarito extraoficial e veja quanto você acertou. }
         @else if (engagement.state(); as goal) {
           @if (goal.today < goal.goal) { Faltam {{ goal.goal - goal.today }} questões para sua meta de hoje. }
           @else { Sua meta de hoje está feita. Volte quando quiser. }

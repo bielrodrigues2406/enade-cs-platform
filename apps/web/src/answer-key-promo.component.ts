@@ -1,4 +1,5 @@
 import { Component, input, output } from "@angular/core";
+import { MascotComponent } from "./mascot.component";
 // Só o caminho: importar o módulo do gabarito traria as 45 questões para o pacote inicial.
 import { SECTION_PATHS } from "./study-navigation";
 
@@ -8,6 +9,7 @@ import { SECTION_PATHS } from "./study-navigation";
  */
 @Component({
   selector: "app-answer-key-promo",
+  imports: [MascotComponent],
   templateUrl: "./answer-key-promo.component.html",
   styleUrl: "./answer-key-promo.component.css",
   host: { "[class.on-cover]": "tone() === 'cover'" },

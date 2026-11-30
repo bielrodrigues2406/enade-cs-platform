@@ -253,6 +253,10 @@
   line-height: var(--leading-ui);
 }
 
+/* O Dudu do quadro fica à direita do título, alinhado à base. */
+.ak-areas-head { align-items: flex-end; flex-wrap: nowrap; }
+.ak-areas-head > div { display: grid; gap: var(--space-2); }
+
 /* Áreas: barras de uma só cor, com a contagem escrita ao lado (a lista é a própria tabela). */
 .ak-areas {
   display: grid;
@@ -455,6 +459,7 @@
     transform-origin: top left;
   }
   .ak-tabs { margin-top: var(--space-6); }
+  .ak-areas-head app-mascot { display: none; }
   .ak-section { margin-top: var(--space-12); }
   .ak-section h2, .ak-pending h2 { font-size: var(--text-2xl); }
   .ak-areas li {
