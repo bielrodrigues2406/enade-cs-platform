@@ -72,3 +72,6 @@
   .lp-duck h2 { font-size: clamp(1.9rem, 1.2rem + 3vw, 2.4rem); }
   .lp-duck-text p:last-child { margin-top: var(--space-3); font-size: 1rem; line-height: 1.55; }
 }
+
+/* Chamada do gabarito extraoficial no herói, depois da prova. */
+.lp-promo { max-width: 34rem; margin-top: var(--space-8); }

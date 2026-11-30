@@ -1,0 +1,40 @@
+@for (block of blocks(); track $index) {
+  @switch (block.kind) {
+    @case ("paragraph") { <p><app-inline [text]="block.text" /></p> }
+    @case ("label") { <p class="block-label">{{ block.text }}</p> }
+    @case ("source") { <p class="block-source"><app-inline [text]="block.text" /></p> }
+    @case ("list") {
+      <ul>
+        @for (item of block.items; track $index) { <li><app-inline [text]="item" /></li> }
+      </ul>
+    }
+    @case ("code") {
+      <figure class="block-code">
+        @if (block.title) { <figcaption>{{ block.title }}</figcaption> }
+        <pre tabindex="0"><code>{{ block.text }}</code></pre>
+      </figure>
+    }
+    @case ("table") {
+      <figure class="block-table">
+        @if (block.title) { <figcaption>{{ block.title }}</figcaption> }
+        <div class="table-scroll" tabindex="0">
+          <table>
+            <thead>
+              <tr>@for (cell of block.header; track $index) { <th scope="col">{{ cell }}</th> }</tr>
+            </thead>
+            <tbody>
+              @for (row of block.rows; track $index) {
+                <tr>@for (cell of row; track $index) { <td>{{ cell }}</td> }</tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      </figure>
+    }
+    @case ("figure") {
+      <figure class="block-figure">
+        <img [src]="block.src" [alt]="block.alt" [width]="block.width" [height]="block.height" loading="lazy" decoding="async" />
+      </figure>
+    }
+  }
+}

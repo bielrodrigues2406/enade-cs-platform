@@ -19,6 +19,9 @@
           Criar conta
         </button>
       </div>
+      @if (daysCount() === null) {
+        <app-answer-key-promo class="lp-promo lp-rise" tone="cover" (open)="answerKey.emit()" />
+      }
       @if (daysLeft(); as days) {
         <p class="lp-status lp-rise">
           <span class="lp-dot" aria-hidden="true"></span>
@@ -56,10 +59,17 @@
       <dt>áreas da Computação</dt>
       <dd>{{ catalog() ? areasCovered() : "–" }}</dd>
     </div>
-    <div>
-      <dt>dias até a prova</dt>
-      <dd>{{ daysCount() ?? "–" }}</dd>
-    </div>
+    @if (daysCount() !== null) {
+      <div>
+        <dt>dias até a prova</dt>
+        <dd>{{ daysCount() }}</dd>
+      </div>
+    } @else {
+      <div>
+        <dt>questões comentadas do ENADE 2026</dt>
+        <dd>45</dd>
+      </div>
+    }
   </dl>
 </section>
 
@@ -215,7 +225,11 @@
 }
 
 <section class="lp-cta" aria-labelledby="lp-cta" data-reveal>
-  <h2 id="lp-cta">Faltam {{ daysCount() ?? "poucos" }} dias. Comece pela próxima questão.</h2>
+  @if (daysCount() !== null) {
+    <h2 id="lp-cta">Faltam {{ daysCount() }} dias. Comece pela próxima questão.</h2>
+  } @else {
+    <h2 id="lp-cta">A prova de 2026 passou. Confira o gabarito e siga estudando.</h2>
+  }
   <div class="lp-actions">
     <button class="lp-primary" (click)="start.emit()">
       Começar a estudar <span aria-hidden="true">→</span>

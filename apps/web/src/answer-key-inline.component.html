@@ -1,0 +1,8 @@
+@for (segment of text() | inline; track $index) {
+  @switch (segment.style) {
+    @case ("em") { <em>{{ segment.text }}</em> }
+    @case ("strong") { <strong>{{ segment.text }}</strong> }
+    @case ("code") { <code>{{ segment.text }}</code> }
+    @default { {{ segment.text }} }
+  }
+}

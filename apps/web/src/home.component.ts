@@ -11,6 +11,7 @@ import { EngagementService } from "./engagement.service";
 import { NewsService } from "./news.service";
 import { ResumeService, type ResumePlace } from "./resume.service";
 import { originLabel } from "./origin-label";
+import { AnswerKeyPromoComponent } from "./answer-key-promo.component";
 
 type CatalogRow = {
   id: string;
@@ -78,7 +79,7 @@ const monday = (date: Date) => {
  * Usa somente dados reais da pessoa; não estima nota do ENADE.
  */
 @Component({
-  imports: [MascotComponent, FormsModule],
+  imports: [MascotComponent, FormsModule, AnswerKeyPromoComponent],
   selector: "app-home",
   templateUrl: "./home.component.html",
   styleUrl: "./home.component.css",
@@ -89,6 +90,7 @@ export class HomeComponent {
   readonly introPose = signal<MascotPose | null>(null);
   @Input() sessionMode: "guest" | "account" = "guest";
   @Output() browse = new EventEmitter<void>();
+  @Output() answerKey = new EventEmitter<void>();
   @Output() review = new EventEmitter<void>();
   @Output() register = new EventEmitter<void>();
   @Output() openQuestion = new EventEmitter<string>();

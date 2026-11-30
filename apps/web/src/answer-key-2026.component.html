@@ -1,0 +1,159 @@
+<div class="ak">
+  <p class="ak-band" role="note">
+    <strong>Extraoficial.</strong>
+    Resolução da equipe do Caderno, sem vínculo com o Inep. Quando o gabarito oficial sair, vale o oficial.
+  </p>
+
+  <section class="ak-hero" aria-labelledby="ak-title">
+    <div class="ak-hero-text">
+      <p class="ak-eyebrow">{{ exam.title }} · {{ exam.course }} · Caderno {{ exam.booklet }}</p>
+      <h1 id="ak-title">Gabarito extraoficial</h1>
+      <p class="ak-lead">
+        As 45 questões objetivas da prova de {{ exam.appliedOn }}, com a resposta e um comentário em cada
+        uma, e um roteiro para a discursiva. Marque o que você respondeu e veja quantas acertou.
+      </p>
+      <div class="ak-actions">
+        <button type="button" (click)="goToSection('ak-card-title')">Conferir minha prova</button>
+        <button type="button" class="outline" (click)="goToSection('ak-questions-title')">Ver as questões</button>
+      </div>
+      <dl class="ak-facts">
+        <div><dt>objetivas</dt><dd>45</dd></div>
+        <div><dt>discursiva</dt><dd>1</dd></div>
+        <div><dt>com ressalva</dt><dd>{{ cautionCount }}</dd></div>
+      </dl>
+    </div>
+    <div class="ak-hero-art" aria-hidden="true">
+      <app-mascot pose="lupa" [size]="168" motion="pop" />
+      <span class="ak-stamp">Extraoficial</span>
+    </div>
+  </section>
+
+  <section class="ak-section" aria-labelledby="ak-key-title">
+    <div class="ak-section-head">
+      <h2 id="ak-key-title">Gabarito</h2>
+      <p>Toque no número para ver a questão comentada.</p>
+    </div>
+    <p class="ak-booklet">
+      <strong>Numeração do caderno {{ exam.booklet }}.</strong>
+      Há outros cadernos de Ciência da Computação, como o 3105. Se no seu a ordem for diferente, ache a questão
+      pelo assunto ou busque pelo começo do enunciado em Questões comentadas.
+    </p>
+    @for (group of groups; track $index) {
+      <h3 class="ak-group-title">{{ partLabel[group[0].part] }} <span>{{ label(group[0].number) }} a {{ label(group[group.length - 1].number) }}</span></h3>
+      <ol class="ak-grid">
+        @for (question of group; track question.number) {
+          <li>
+            <button
+              type="button"
+              class="ak-cell"
+              [class.is-caution]="question.confidence === 'media'"
+              (click)="goToQuestion(question.number)"
+              [attr.aria-label]="'Questão ' + label(question.number) + ': ' + question.answer + (question.confidence === 'media' ? ', com ressalva' : '') + '. Abrir comentário'"
+            >
+              <span class="ak-cell-number">{{ label(question.number) }}</span>
+              <span class="ak-cell-letter">{{ question.answer }}</span>
+            </button>
+          </li>
+        }
+      </ol>
+    }
+    <p class="ak-legend"><span class="ak-legend-dot" aria-hidden="true"></span> Com ressalva: a resolução pede uma segunda leitura; confira com o gabarito oficial.</p>
+  </section>
+
+  <section class="ak-section" aria-labelledby="ak-areas-title">
+    <div class="ak-section-head">
+      <h2 id="ak-areas-title">Quanto caiu de cada área</h2>
+      <p>As {{ specific.length }} objetivas do componente específico.</p>
+    </div>
+    <ol class="ak-areas">
+      @for (row of areas; track row.area) {
+        <li>
+          <span class="ak-area-name">{{ row.area }}</span>
+          <span class="ak-area-bar" aria-hidden="true"><span [style.--share]="row.numbers.length / largestArea"></span></span>
+          <span class="ak-area-count">{{ row.numbers.length }} <span class="visually-hidden">{{ row.numbers.length === 1 ? "questão" : "questões" }}</span></span>
+          <span class="ak-area-numbers">{{ row.numbers.length === 1 ? "Questão" : "Questões" }} {{ row.numbersLabel }}</span>
+        </li>
+      }
+    </ol>
+    <ul class="ak-areas-notes">
+      <li><strong>Formação Geral:</strong> {{ general.length }} objetivas sobre atualidades, como IA no trabalho, LGPD, ECA Digital, COP 30 e minerais críticos.</li>
+      <li><strong>Discursiva:</strong> inteligência artificial (aprendizado por reforço e busca gulosa), com um item de gestão de risco.</li>
+      <li>A área de cada questão é classificação nossa; algumas tocam mais de uma, como a 34 (segurança com lógica de predicados).</li>
+    </ul>
+  </section>
+
+  <section class="ak-section" aria-labelledby="ak-card-title">
+    <div class="ak-section-head">
+      <h2 id="ak-card-title">Confira a sua prova</h2>
+      <p>Marque o que você respondeu. Fica guardado só neste navegador.</p>
+    </div>
+    <div class="ak-score" aria-live="polite">
+      @if (score().answered) {
+        <p class="ak-score-main"><strong>{{ score().right }}</strong> de {{ score().answered }} {{ score().answered === 1 ? "marcada" : "marcadas" }}</p>
+        <ul class="ak-score-parts">
+          @for (part of score().parts; track part.part) {
+            <li>{{ partLabel[part.part] }}: {{ part.right }}/{{ part.total }}</li>
+          }
+        </ul>
+      } @else {
+        <p class="ak-score-main">Nenhuma questão marcada ainda.</p>
+      }
+    </div>
+    <app-answer-key-card [questions]="questions" [marks]="marks()" (markChange)="setMark($event)" />
+    <div class="ak-card-foot">
+      <p>A nota oficial pondera as partes e inclui a discursiva. Aqui contamos só os acertos nas objetivas.</p>
+      @if (score().answered) {
+        <button type="button" class="text-button" (click)="clearMarks()">Limpar marcações</button>
+      }
+    </div>
+  </section>
+
+  <section class="ak-section" aria-labelledby="ak-questions-title">
+    <div class="ak-section-head">
+      <h2 id="ak-questions-title">Questões comentadas</h2>
+      <p>Enunciados transcritos do caderno, com a resposta circulada.</p>
+    </div>
+    <label class="ak-search">
+      <span>Buscar no enunciado</span>
+      <input type="search" [value]="query()" (input)="search($event)" placeholder="Ex.: pipeline, Vigenère, LGPD" autocomplete="off" />
+    </label>
+    <div class="ak-filters" role="group" aria-label="Filtrar questões">
+      @for (option of filters; track option.id) {
+        <button
+          type="button"
+          class="ak-chip"
+          [class.is-active]="filter() === option.id"
+          [attr.aria-pressed]="filter() === option.id"
+          (click)="filter.set(option.id)"
+        >{{ option.label }}</button>
+      }
+    </div>
+    <p class="visually-hidden" aria-live="polite">{{ visibleQuestions().length }} questões na lista.</p>
+    <div class="ak-sheets">
+      @for (question of visibleQuestions(); track question.number) {
+        <app-answer-key-question [question]="question" [mark]="marks()[question.number]" />
+      } @empty {
+        <p class="ak-empty">Nenhuma questão com esse texto. Tente outra palavra do enunciado.</p>
+      }
+    </div>
+  </section>
+
+  <section class="ak-section" aria-labelledby="ak-discursive-title">
+    <div class="ak-section-head">
+      <h2 id="ak-discursive-title">Discursiva</h2>
+      <p>Tente responder antes de abrir o roteiro de cada item.</p>
+    </div>
+    <app-answer-key-discursive [question]="discursive" />
+  </section>
+
+  <section class="ak-section ak-method" aria-labelledby="ak-method-title">
+    <h2 id="ak-method-title">Como fizemos</h2>
+    <ul>
+      <li>Os enunciados foram transcritos das fotos do caderno {{ exam.booklet }}, de Ciência da Computação, com as marcações a lápis removidas. Os mapas das questões 10 e 11 foram recortados das fotos; os diagramas foram redesenhados.</li>
+      <li>As respostas e os comentários são resolução nossa, escrita com IA e ainda sem revisão de professor. Eles não são o gabarito nem o padrão de resposta do Inep.</li>
+      <li>As questões marcadas com ressalva são as que admitem outra leitura. Na 42, a tabela impressa repete o ano 2023 para Tocantins; pelo total da consulta, a linha deve ser de 2024.</li>
+      <li>Quando o Inep publicar o gabarito oficial, esta página será conferida e corrigida onde houver diferença.</li>
+    </ul>
+    <p class="ak-method-date">Publicado em {{ exam.publishedOn }}.</p>
+  </section>
+</div>

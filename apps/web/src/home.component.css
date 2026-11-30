@@ -213,3 +213,6 @@
 /* Novidades no início: até três títulos, o novo com a marca. */
 .home-news ul { display: grid; gap: var(--space-2); margin: var(--space-3) 0 var(--space-4); padding: 0; list-style: none; }
 .home-news li { display: flex; gap: var(--space-2); align-items: baseline; line-height: 1.45; }
+
+/* Gabarito extraoficial do ENADE 2026, logo abaixo da capa depois da prova. */
+.home-answer-key { margin-top: var(--space-4); }

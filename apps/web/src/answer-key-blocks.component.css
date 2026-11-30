@@ -1,0 +1,83 @@
+/* Texto-base no estilo da folha impressa: serifa de leitura, código e tabelas sóbrios. */
+:host {
+  display: block;
+  font-family: var(--font-reading);
+  font-size: var(--text-reading);
+  line-height: var(--leading-reading);
+  color: var(--color-text);
+}
+p, ul, figure { margin: 0 0 var(--space-4); }
+ul { padding-left: 1.3em; }
+li + li { margin-top: var(--space-2); }
+.block-label {
+  margin-top: var(--space-6);
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  letter-spacing: var(--tracking-label);
+  text-transform: uppercase;
+  color: var(--color-text-muted);
+}
+.block-source {
+  margin-top: calc(-1 * var(--space-2));
+  font-family: var(--font-ui);
+  font-size: var(--text-sm);
+  line-height: var(--leading-ui);
+  text-align: right;
+  color: var(--color-text-muted);
+  overflow-wrap: anywhere;
+}
+figcaption {
+  margin-bottom: var(--space-2);
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  color: var(--color-text-muted);
+}
+.block-code pre {
+  margin: 0;
+  padding: var(--space-4);
+  overflow-x: auto;
+  border: var(--border-thin) solid var(--color-border);
+  border-radius: var(--radius-sm);
+  background: var(--color-surface-sunken);
+  font-family: var(--font-mono);
+  font-size: var(--text-md);
+  line-height: 1.55;
+  tab-size: 4;
+}
+.table-scroll {
+  overflow-x: auto;
+  border: var(--border-thin) solid var(--color-border);
+  border-radius: var(--radius-sm);
+}
+table {
+  width: 100%;
+  border-collapse: collapse;
+  font-family: var(--font-ui);
+  font-size: var(--text-md);
+  line-height: 1.4;
+  font-variant-numeric: tabular-nums;
+}
+th, td {
+  padding: var(--space-2) var(--space-3);
+  border-bottom: var(--border-thin) solid var(--color-border);
+  text-align: left;
+  vertical-align: top;
+}
+th {
+  background: var(--color-surface-sunken);
+  font-weight: var(--weight-semibold);
+}
+tbody tr:last-child td { border-bottom: 0; }
+.block-figure img {
+  display: block;
+  width: 100%;
+  max-width: 720px;
+  height: auto;
+  margin: 0 auto;
+  border-radius: var(--radius-sm);
+  background: var(--paper-0);
+}
+pre:focus-visible, .table-scroll:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 2px;
+}

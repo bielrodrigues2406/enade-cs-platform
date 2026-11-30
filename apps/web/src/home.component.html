@@ -68,6 +68,10 @@
       }
     </section>
 
+    @if (!daysLeft()) {
+      <app-answer-key-promo class="home-answer-key" (open)="answerKey.emit()" />
+    }
+
     <p class="mascot-intro">
       @if (mascot.enabled()) {
         <span class="home-mascot-slot" aria-hidden="true">
