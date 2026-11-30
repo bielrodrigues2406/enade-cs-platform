@@ -68,9 +68,9 @@
 /* Volta de caneta em torno da alternativa do gabarito. */
 .pen-circle {
   position: absolute;
-  inset: -6px -8px;
-  width: calc(100% + 16px);
-  height: calc(100% + 12px);
+  inset: -10px -10px;
+  width: calc(100% + 20px);
+  height: calc(100% + 20px);
   overflow: visible;
   pointer-events: none;
   color: var(--color-success-border);

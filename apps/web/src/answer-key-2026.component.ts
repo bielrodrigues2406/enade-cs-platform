@@ -3,8 +3,10 @@ import { MascotComponent } from "./mascot.component";
 import { AnswerKeyCardComponent, type MarkChange } from "./answer-key-card.component";
 import { AnswerKeyDiscursiveComponent } from "./answer-key-discursive.component";
 import { AnswerKeyQuestionComponent } from "./answer-key-question.component";
+import { AnswerKeyTableComponent } from "./answer-key-table.component";
 import {
   ANSWER_KEY_EXAM,
+  BOOKLETS,
   DISCURSIVE_QUESTION,
   OBJECTIVE_QUESTIONS,
   PART_LABEL,
@@ -32,12 +34,16 @@ const FILTERS: { id: Filter; label: string }[] = [
 
 @Component({
   selector: "app-answer-key-2026",
-  imports: [MascotComponent, AnswerKeyCardComponent, AnswerKeyQuestionComponent, AnswerKeyDiscursiveComponent],
+  imports: [MascotComponent, AnswerKeyCardComponent, AnswerKeyQuestionComponent, AnswerKeyDiscursiveComponent, AnswerKeyTableComponent],
   templateUrl: "./answer-key-2026.component.html",
   styleUrl: "./answer-key-2026.component.css",
 })
 export class AnswerKey2026Component {
   readonly exam = ANSWER_KEY_EXAM;
+  readonly booklets = BOOKLETS;
+  /** Caderno da aba aberta; só o 3103 tem gabarito por enquanto. */
+  readonly bookletCode = signal(BOOKLETS[0].code);
+  readonly booklet = computed(() => BOOKLETS.find((b) => b.code === this.bookletCode())!);
   readonly questions = OBJECTIVE_QUESTIONS;
   readonly discursive = DISCURSIVE_QUESTION;
   readonly filters = FILTERS;
@@ -46,8 +52,6 @@ export class AnswerKey2026Component {
 
   readonly general = this.questions.filter((q) => q.part === "geral");
   readonly specific = this.questions.filter((q) => q.part === "especifico");
-  /** Formação Geral e componente específico, nesta ordem, para a grade do gabarito. */
-  readonly groups = [this.general, this.specific];
   readonly cautionCount = this.questions.filter((q) => q.confidence === "media").length;
   readonly areas = areaBreakdown(this.specific).map((row) => ({ ...row, numbersLabel: row.numbers.map(questionLabel).join(", ") }));
   readonly largestArea = Math.max(...this.areas.map((a) => a.numbers.length));
@@ -63,6 +67,17 @@ export class AnswerKey2026Component {
     return this.questions.filter((q) => matchesFilter(q, this.filter())
       && terms.every((term) => this.searchIndex.get(q.number)!.includes(term)));
   });
+
+  /** Abas no padrão WAI: setas, Home e End movem o foco e já abrem o caderno. */
+  bookletKeydown(event: KeyboardEvent, index: number) {
+    const last = BOOKLETS.length - 1;
+    const next = { ArrowRight: index + 1, ArrowLeft: index - 1, Home: 0, End: last }[event.key];
+    if (next === undefined) return;
+    event.preventDefault();
+    const target = next < 0 ? last : next > last ? 0 : next;
+    this.bookletCode.set(BOOKLETS[target].code);
+    document.getElementById(`ak-tab-${BOOKLETS[target].code}`)?.focus();
+  }
 
   search(event: Event) {
     this.query.set((event.target as HTMLInputElement).value);

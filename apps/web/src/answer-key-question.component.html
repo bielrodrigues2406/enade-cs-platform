@@ -1,4 +1,4 @@
-<app-answer-key-sheet [heading]="'Questão ' + label()" [headingId]="'q-' + label() + '-title'" [meta]="partLabel() + ' · ' + question().area + ' · ' + question().topic">
+<app-answer-key-sheet [heading]="'Questão ' + label()" [headingId]="'q-' + label() + '-title'" [meta]="meta()">
 
   <app-answer-key-blocks [blocks]="question().blocks" />
   <p class="stem"><app-inline [text]="question().stem" /></p>

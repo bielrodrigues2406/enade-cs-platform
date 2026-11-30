@@ -19,7 +19,12 @@ export class AnswerKeyQuestionComponent {
 
   readonly letters = LETTERS;
   readonly label = computed(() => questionLabel(this.question().number));
-  readonly partLabel = computed(() => PART_LABEL[this.question().part]);
+  /** Parte, área e assunto; na Formação Geral a área repete a parte e sai da linha. */
+  readonly meta = computed(() => {
+    const { part, area, topic } = this.question();
+    const parts = PART_LABEL[part] === area ? [area, topic] : [PART_LABEL[part], area, topic];
+    return parts.join(" · ");
+  });
   readonly outcome = computed(() => {
     const mark = this.mark();
     if (!mark) return null;
