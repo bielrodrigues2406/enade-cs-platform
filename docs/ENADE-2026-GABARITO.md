@@ -4,16 +4,24 @@ Pedido de Gabriel em 30/11/2026, dia seguinte à prova. Página pública `/gabar
 
 ## Estado (branch `claude/elegant-einstein-u5hxy5`)
 
-- **Fonte:** fotos do caderno 3103 (Ciência da Computação) no Drive de Gabriel, pasta "enade 2026". Enunciados transcritos para `apps/web/src/answer-key-2026.{general,specific,discursive}.ts`; os rabiscos a lápis não foram transcritos.
+- **Fontes:** fotos dos cadernos 3103, 3104 e 3105 (Ciência da Computação) no Drive de Gabriel, pastas "enade 2026", "enade3104" e "enade3105". Os rabiscos a lápis não foram transcritos.
+- **Composição dos cadernos (conferida nas fotos):** os três compartilham um acervo e trocam blocos, sem embaralhar as alternativas. A discursiva é a mesma.
+
+  | Caderno | Formação Geral (01–15) | Específico (16–45) |
+  | --- | --- | --- |
+  | 3103 | 3103 01–15 | 3103 16–45 |
+  | 3104 | 3103 06–15 + 5 novas | 3103 26–45 + 10 novas |
+  | 3105 | 3103 11–15 + as 5 novas do 3104 + 5 novas | 3103 36–45 + as 10 novas do 3104 + 10 novas |
+
+  Código: `answer-key-2026.{general,specific}.ts` (3103), `answer-key-2026.extra-*.ts` (novas) e a ordem em `answer-key-2026.booklets.ts`.
 - **Figuras:** mapas das questões 10 e 11 recortados das fotos, com perspectiva corrigida e papel branqueado (`apps/web/public/enade-2026/*.webp`); árvore da questão 39 e grafo da discursiva redesenhados em SVG.
-- **Respostas e comentários:** resolução nossa, escrita com IA, sem revisão de professor. Rotulados na tela. Quatro com ressalva (10, 14, 28 e 45).
+- **Respostas e comentários:** resolução nossa, escrita com IA, sem revisão de professor. Rotulados na tela. Ressalvas: no 3103, 10, 14, 28 e 45; nas novas, bets, kⁿ sequências e OSI × TCP/IP.
 - **Página:** aviso de extraoficial, capa com abas por caderno, folha de gabarito no formato do Inep (Item | Gabarito, discursiva com `***`), contagem por área, cartão para conferir a própria prova (marcações só no `localStorage`), 45 folhas comentadas com busca e filtros, discursiva com roteiro por item, "Como fizemos". Chamada na página pública e no painel, e uma novidade com destino `gabarito`.
 - **Código:** dados em `answer-key-2026*.ts` (tipos, questões, contas puras), componentes de apresentação `answer-key-*.component.*` (folha, cartão, questão, discursiva, trecho com itálico/código, chamada). Carregados sob demanda; o pacote inicial só ganha a chamada (~7 kB).
 - **Testes:** `tests/answer-key-2026.test.ts` (dados e contas) e `tests/browser/answer-key.spec.ts` (fluxo público, folha, conferência, busca, abas e 320 px).
 
 ## Pendências
 
-1. **Outros cadernos:** as abas do 3105 e do terceiro caderno já existem (`BOOKLETS` em `answer-key-2026.ts`, `ready: false`). Com as fotos, transcrever ou mapear a numeração de cada caderno para a do 3103 e marcar `ready: true`.
 2. **Poses do Dudu:** feitas (30/11). `gabarito` na capa, `cadernos` nas abas sem fotos, `grafico` nas áreas, `carimbo` na chamada e `prova-entregue` no painel até 14 dias depois da prova.
 3. **Gabarito oficial:** quando o Inep publicar o preliminar e o definitivo, comparar, corrigir e mostrar as divergências (ideia abaixo).
 4. **Revisão humana** das respostas e comentários por um professor.
