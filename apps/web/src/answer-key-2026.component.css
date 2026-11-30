@@ -125,17 +125,6 @@
   color: var(--color-cover);
 }
 .ak-tab:focus-visible { outline: 2px solid var(--color-highlight); outline-offset: 3px; }
-.ak-tab-soon {
-  padding: 1px 6px;
-  border-radius: 999px;
-  background: color-mix(in srgb, var(--color-on-cover) 18%, transparent);
-  font-family: var(--font-mono);
-  font-size: 10px;
-  font-weight: var(--weight-regular);
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-}
-.ak-tab[aria-selected="true"] .ak-tab-soon { background: var(--color-accent-soft); color: var(--color-accent); }
 
 .ak-cover-art {
   position: relative;
@@ -213,8 +202,7 @@
   gap: var(--space-2) var(--space-4);
   margin-bottom: var(--space-6);
 }
-.ak-section h2,
-.ak-pending h2 {
+.ak-section h2 {
   margin: 0;
   font-family: var(--font-reading);
   font-size: var(--text-3xl);
@@ -435,19 +423,6 @@
   color: var(--color-text-muted);
 }
 
-/* Caderno sem fotos ainda: folha pontilhada, como um espaço reservado. */
-.ak-pending {
-  margin-top: var(--space-8);
-  padding: clamp(var(--space-6), 5vw, var(--space-12));
-  border: 1.5px dashed var(--color-border-control);
-  border-radius: var(--radius-md);
-  background: var(--color-surface);
-  line-height: var(--leading-ui);
-}
-.ak-pending h2 { font-size: var(--text-2xl); margin-bottom: var(--space-4); }
-.ak-pending p { max-width: 60ch; margin: 0 0 var(--space-3); color: var(--color-text-muted); }
-.ak-pending button { margin-top: var(--space-3); }
-
 @media (max-width: 640px) {
   .ak-cover { grid-template-columns: minmax(0, 1fr); padding-top: var(--space-4); }
   /* Dudu menor no alto da capa; a margem negativa devolve o espaço que a escala libera. */
@@ -461,7 +436,7 @@
   .ak-tabs { margin-top: var(--space-6); }
   .ak-areas-head app-mascot { display: none; }
   .ak-section { margin-top: var(--space-12); }
-  .ak-section h2, .ak-pending h2 { font-size: var(--text-2xl); }
+  .ak-section h2 { font-size: var(--text-2xl); }
   .ak-areas li {
     grid-template-columns: minmax(0, 1fr) 2.5rem;
     grid-template-areas: "name count" "bar bar" "numbers numbers";

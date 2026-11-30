@@ -2,6 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import {
   BOOKLETS,
+  otherBookletNumbers,
   DISCURSIVE_QUESTION,
   OBJECTIVE_QUESTIONS,
   areaBreakdown,
@@ -38,6 +39,8 @@ test("figures referenced by the transcription exist as public files", async () =
   const figures = [...OBJECTIVE_QUESTIONS.flatMap((q) => q.blocks), ...DISCURSIVE_QUESTION.items.flatMap((i) => i.expected)]
     .flatMap((b) => (b.kind === "figure" ? [b.src] : []));
   assert.equal(figures.length, 4);
+  const extra = BOOKLETS.flatMap((b) => b.questions).flatMap((q) => q.blocks).flatMap((b) => (b.kind === "figure" ? [b.src] : []));
+  for (const src of extra) assert.ok(existsSync(`apps/web/public/${src}`), src);
   for (const src of figures) assert.ok(existsSync(`apps/web/public/${src}`), src);
 });
 
@@ -71,6 +74,31 @@ test("the Dudu poses made for the answer key are published", async () => {
     assert.ok(existsSync(`apps/web/public/mascot/${pose}.webp`), pose);
 });
 
-test("only booklet 3103 is ready; the others wait for photos", () => {
-  assert.deepEqual(BOOKLETS.map((b) => [b.code, b.ready]), [["3103", true], ["3105", false], ["outro", false]]);
+// Respostas conferidas na resolução de cada caderno (notas de 30/11).
+const EXPECTED: Record<string, string> = {
+  "3103": "BABBCDCBCCDABDD" + "BCDACBABDCDABBDCCCDCCDCDBDAAAD",
+  "3104": "DCBCCDABDDCAABA" + "DABBDCCCDCCDCDBDAAADDDDDBADAAC",
+  "3105": "DABDDCAABADDCAB" + "CDCDBDAAADDDDDBADAACAADBCACADB",
+};
+
+test("each booklet has 45 items and the expected unofficial answers", () => {
+  assert.deepEqual(BOOKLETS.map((b) => b.code), ["3103", "3104", "3105"]);
+  for (const booklet of BOOKLETS) {
+    assert.equal(booklet.questions.length, 45, booklet.code);
+    assert.equal(booklet.questions.map((q) => q.answer).join(""), EXPECTED[booklet.code], booklet.code);
+    assert.equal(booklet.questions.filter((q) => q.part === "geral").length, 15, booklet.code);
+    assert.equal(new Set(booklet.ids).size, 45, `${booklet.code}: questão repetida`);
+  }
+});
+
+test("shared questions keep their number mapping across booklets", () => {
+  const [b3103, b3104, b3105] = BOOKLETS;
+  // Vigenère: 40 no 3103, 30 no 3104, 20 no 3105.
+  assert.deepEqual(otherBookletNumbers(b3103, 40), [{ code: "3104", number: 30 }, { code: "3105", number: 20 }]);
+  assert.equal(b3104.questions[29].topic, b3103.questions[39].topic);
+  // As cinco primeiras do 3103 só existem nele.
+  assert.deepEqual(otherBookletNumbers(b3103, 1), []);
+  // Autômato: 37 no 3104 e 27 no 3105.
+  assert.deepEqual(otherBookletNumbers(b3104, 37), [{ code: "3105", number: 27 }]);
+  assert.equal(b3105.questions[26].topic, "Autômato de detecção de ataques");
 });

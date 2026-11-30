@@ -3,14 +3,15 @@ import { isLetter, type Marks } from "./answer-key-2026";
 // As marcações de quem confere a própria prova ficam só neste navegador:
 // a página é pública, não exige conta e não envia nada ao servidor.
 
-const STORAGE_KEY = "enade-2026-gabarito:marcacoes";
+/** Uma chave por caderno: a mesma questão tem números diferentes em cada um. */
+const storageKey = (booklet: string) => `enade-2026-gabarito:marcacoes:${booklet}`;
 const FIRST_QUESTION = 1;
 const LAST_QUESTION = 45;
 
 /** Lê as marcações guardadas, descartando qualquer entrada inválida. */
-export function readMarks(): Marks {
+export function readMarks(booklet: string): Marks {
   try {
-    const parsed: unknown = JSON.parse(localStorage.getItem(STORAGE_KEY) ?? "{}");
+    const parsed: unknown = JSON.parse(localStorage.getItem(storageKey(booklet)) ?? "{}");
     if (!parsed || typeof parsed !== "object") return {};
     const marks: Record<number, Marks[number]> = {};
     for (const [key, value] of Object.entries(parsed)) {
@@ -25,9 +26,9 @@ export function readMarks(): Marks {
   }
 }
 
-export function writeMarks(marks: Marks): void {
+export function writeMarks(booklet: string, marks: Marks): void {
   try {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(marks));
+    localStorage.setItem(storageKey(booklet), JSON.stringify(marks));
   } catch {
     // Sem armazenamento, a conferência funciona até fechar a aba.
   }

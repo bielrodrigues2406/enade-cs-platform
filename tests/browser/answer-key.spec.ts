@@ -49,15 +49,25 @@ test("marks are scored, kept in this browser and searchable by text", async ({ p
   await expect(page.getByRole("article", { name: "Questão 40" })).toBeVisible();
 });
 
-test("other booklets wait for photos and the tabs follow the keyboard", async ({ page }) => {
+test("each booklet tab shows its own key, keeps its own marks and follows the keyboard", async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 800 });
   await page.goto("/gabarito-2026");
-  await page.getByRole("tab", { name: /Caderno 3103/ }).focus();
+  await page.getByRole("tab", { name: "Caderno 3103" }).focus();
   await page.keyboard.press("ArrowRight");
-  await expect(page.getByRole("tab", { name: /Caderno 3105/ })).toHaveAttribute("aria-selected", "true");
-  await expect(page.getByRole("heading", { name: "Caderno 3105: gabarito em preparação" })).toBeVisible();
+  await expect(page.getByRole("tab", { name: "Caderno 3104" })).toHaveAttribute("aria-selected", "true");
+  await expect(page).toHaveURL(/caderno=3104/);
+  const sheet = page.locator("app-answer-key-table");
+  await expect(sheet.getByRole("row", { name: /Questão 37,/ })).toContainText("D");
+  await page.getByRole("group", { name: "Questão 01" }).getByRole("radio", { name: "D", exact: true }).check();
+  await expect(page.locator(".ak-score")).toContainText("1 de 1 marcada");
+  await expect(page.getByRole("article", { name: "Questão 37" })).toContainText("Também no 3105 (questão 27).");
   expect(await noHorizontalScroll(page)).toBe(true);
-  await page.getByRole("button", { name: "Abrir o caderno 3103" }).click();
-  await expect(page.locator("app-answer-key-table")).toBeVisible();
+
+  await page.reload();
+  await expect(page.getByRole("tab", { name: "Caderno 3104" })).toHaveAttribute("aria-selected", "true");
+  await expect(page.locator(".ak-score")).toContainText("1 de 1 marcada");
+  await page.getByRole("tab", { name: "Caderno 3105" }).click();
+  await expect(page.locator(".ak-score")).toContainText("Nenhuma questão marcada ainda.");
+  await expect(sheet.getByRole("row", { name: /Questão 45,/ })).toContainText("B");
   expect(await noHorizontalScroll(page)).toBe(true);
 });

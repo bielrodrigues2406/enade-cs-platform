@@ -16,6 +16,8 @@ export class AnswerKeyQuestionComponent {
   readonly question = input.required<ObjectiveQuestion>();
   /** Marcação de quem confere a própria prova, se houver. */
   readonly mark = input<Letter | undefined>(undefined);
+  /** Número da mesma questão nos outros cadernos. */
+  readonly crossReference = input("");
 
   readonly letters = LETTERS;
   readonly label = computed(() => questionLabel(this.question().number));

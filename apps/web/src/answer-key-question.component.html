@@ -1,4 +1,5 @@
 <app-answer-key-sheet [heading]="'Questão ' + label()" [headingId]="'q-' + label() + '-title'" [meta]="meta()">
+  @if (crossReference()) { <p class="cross-ref">{{ crossReference() }}</p> }
 
   <app-answer-key-blocks [blocks]="question().blocks" />
   <p class="stem"><app-inline [text]="question().stem" /></p>

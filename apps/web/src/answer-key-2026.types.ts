@@ -43,6 +43,10 @@ export type ObjectiveQuestion = {
   reasoning: string;
 };
 
+/** Questão no acervo comum aos cadernos: o número e a parte vêm do caderno em que aparece. */
+export type QuestionContent = Omit<ObjectiveQuestion, "number" | "part">;
+export type PoolQuestion = QuestionContent & { id: string };
+
 export type DiscursiveItem = {
   letter: string;
   text: string;

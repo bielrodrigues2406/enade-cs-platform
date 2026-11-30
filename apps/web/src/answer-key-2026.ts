@@ -1,30 +1,22 @@
+import { BOOKLETS } from "./answer-key-2026.booklets";
 import { DISCURSIVE_QUESTION } from "./answer-key-2026.discursive";
-import { GENERAL_QUESTIONS } from "./answer-key-2026.general";
-import { SPECIFIC_QUESTIONS } from "./answer-key-2026.specific";
 import { LETTERS, type ExamPart, type Letter, type ObjectiveQuestion } from "./answer-key-2026.types";
 
-// Ponto de entrada do gabarito extraoficial: dados da prova, questões
-// em ordem e a conferência das marcações de quem fez a prova.
+// Ponto de entrada do gabarito extraoficial: dados da prova, cadernos
+// e as contas puras da página (placar, áreas e busca).
 
 export const ANSWER_KEY_EXAM = {
   title: "ENADE 2026",
   course: "Ciência da Computação (Bacharelado)",
-  booklet: "3103",
   appliedOn: "29 de novembro de 2026",
   appliedShort: "29/11/2026",
   publishedOn: "30 de novembro de 2026",
 } as const;
 
-/** Cadernos de Ciência da Computação: só o 3103 tem fotos; os outros aguardam. */
-export type Booklet = { code: string; label: string; ready: boolean };
-export const BOOKLETS: readonly Booklet[] = [
-  { code: "3103", label: "Caderno 3103", ready: true },
-  { code: "3105", label: "Caderno 3105", ready: false },
-  { code: "outro", label: "Outro caderno", ready: false },
-];
-
-/** As 45 objetivas na ordem do caderno: Formação Geral, depois o específico. */
-export const OBJECTIVE_QUESTIONS: readonly ObjectiveQuestion[] = [...GENERAL_QUESTIONS, ...SPECIFIC_QUESTIONS];
+export { BOOKLETS, bookletByCode, otherBookletNumbers, type Booklet } from "./answer-key-2026.booklets";
+/** As 45 objetivas do caderno 3103, na ordem do caderno. */
+export const OBJECTIVE_QUESTIONS: readonly ObjectiveQuestion[] = BOOKLETS[0].questions;
+/** A discursiva é a mesma nos três cadernos. */
 export { DISCURSIVE_QUESTION };
 
 export const PART_LABEL: Record<ExamPart, string> = {
