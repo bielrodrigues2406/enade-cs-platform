@@ -244,7 +244,7 @@ O Dudu em pé, de frente, olhando para cima, curioso e levemente surpreso, para 
 
 ## 4. Poses novas propostas para o gabarito e o pós-prova (30/11/2026)
 
-Proposta de Claude para a página `/gabarito-2026` e para o período depois da prova. Mesmo processo das seções anteriores: anexe a `dudu-base.png`, cole o **bloco fixo** e depois o prompt do item. Até as imagens chegarem, a página usa `lupa` (caderno pronto) e `relogio` (caderno aguardando fotos).
+Proposta de Claude para a página `/gabarito-2026` e para o período depois da prova. **Recebidas de Gabriel em 30/11 (`dudu-poses.zip`) e publicadas** como `apps/web/public/mascot/{gabarito,carimbo,cadernos,prova-entregue,grafico}.webp`; hashes das fontes em `design/mascot/v3/provenance.json`.
 
 | Arquivo | Onde entra |
 | --- | --- |

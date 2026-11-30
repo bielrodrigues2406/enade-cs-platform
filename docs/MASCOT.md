@@ -38,7 +38,13 @@ Poses: `acenando`, `comemorando`, `sequencia` (chama), `medalha`, `ouvindo`, `co
 `boiando`, `bug` (besourinho na cabeça). Textos alternativos em `MASCOT_ALT`.
 
 Poses novas (07/11): `novidade` (caderno aberto), `plano` (calendário) e `forca` (joinha, no
-resultado abaixo de 40%). Desde a versão 2 as poses têm transparência real e funcionam também
+resultado abaixo de 40%).
+
+Poses do gabarito (30/11, [DUDU-REQUESTS §4](DUDU-REQUESTS.md), procedência em `design/mascot/v3/`):
+`gabarito` (caneta vermelha na folha de respostas, capa do gabarito), `carimbo` (chamada do
+gabarito na página inicial e no painel), `cadernos` (aba de caderno ainda sem fotos),
+`prova-entregue` (painel nas duas semanas depois da prova) e `grafico` (seção "Quanto caiu de
+cada área"). Desde a versão 2 as poses têm transparência real e funcionam também
 sobre fundo escuro.
 
 ## 3. Regras

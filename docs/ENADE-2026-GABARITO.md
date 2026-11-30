@@ -14,7 +14,7 @@ Pedido de Gabriel em 30/11/2026, dia seguinte à prova. Página pública `/gabar
 ## Pendências
 
 1. **Outros cadernos:** as abas do 3105 e do terceiro caderno já existem (`BOOKLETS` em `answer-key-2026.ts`, `ready: false`). Com as fotos, transcrever ou mapear a numeração de cada caderno para a do 3103 e marcar `ready: true`.
-2. **Poses do Dudu:** propostas em [DUDU-REQUESTS §4](DUDU-REQUESTS.md); trocar `lupa`/`relogio` quando as imagens chegarem.
+2. **Poses do Dudu:** feitas (30/11). `gabarito` na capa, `cadernos` nas abas sem fotos, `grafico` nas áreas, `carimbo` na chamada e `prova-entregue` no painel até 14 dias depois da prova.
 3. **Gabarito oficial:** quando o Inep publicar o preliminar e o definitivo, comparar, corrigir e mostrar as divergências (ideia abaixo).
 4. **Revisão humana** das respostas e comentários por um professor.
 
