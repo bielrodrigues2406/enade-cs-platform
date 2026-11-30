@@ -12,7 +12,7 @@ import { requireIdentity } from "./session.js";
 const ROOT = process.env.STUDY_CONTENT_DIR || path.resolve("data");
 const ID = /^[a-z0-9-]{3,80}$/;
 /** Destinos que a tela sabe abrir; "geradas" é o banco filtrado pelas questões geradas. */
-export const NEWS_DESTINATIONS = ["inicio", "questoes", "geradas", "biblioteca", "flashcards", "conquistas", "provas", "treino"] as const;
+export const NEWS_DESTINATIONS = ["inicio", "questoes", "geradas", "gabarito", "biblioteca", "flashcards", "conquistas", "provas", "treino"] as const;
 export type NewsItem = {
   id: string; date: string; title: string; summary: string;
   action: { label: string; destination: (typeof NEWS_DESTINATIONS)[number] } | null;
