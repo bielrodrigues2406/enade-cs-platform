@@ -74,31 +74,40 @@ test("the Dudu poses made for the answer key are published", async () => {
     assert.ok(existsSync(`apps/web/public/mascot/${pose}.webp`), pose);
 });
 
-// Respostas conferidas na resolução de cada caderno (notas de 30/11).
+// Gabaritos extraoficiais fixados depois da conferência da ordem nas fotos.
 const EXPECTED: Record<string, string> = {
+  "3101": "CAABADDCABBABBC" + "DDDDBADAACAADBCACADBBCDACBABDC",
   "3103": "BABBCDCBCCDABDD" + "BCDACBABDCDABBDCCCDCCDCDBDAAAD",
   "3104": "DCBCCDABDDCAABA" + "DABBDCCCDCCDCDBDAAADDDDDBADAAC",
   "3105": "DABDDCAABADDCAB" + "CDCDBDAAADDDDDBADAACAADBCACADB",
 };
 
 test("each booklet has 45 items and the expected unofficial answers", () => {
-  assert.deepEqual(BOOKLETS.map((b) => b.code), ["3103", "3104", "3105"]);
+  assert.deepEqual(BOOKLETS.map((b) => b.code), ["3101", "3103", "3104", "3105"]);
   for (const booklet of BOOKLETS) {
     assert.equal(booklet.questions.length, 45, booklet.code);
     assert.equal(booklet.questions.map((q) => q.answer).join(""), EXPECTED[booklet.code], booklet.code);
     assert.equal(booklet.questions.filter((q) => q.part === "geral").length, 15, booklet.code);
     assert.equal(new Set(booklet.ids).size, 45, `${booklet.code}: questão repetida`);
   }
+  assert.equal(new Set(BOOKLETS.flatMap((booklet) => booklet.ids)).size, 75);
 });
 
 test("shared questions keep their number mapping across booklets", () => {
-  const [b3103, b3104, b3105] = BOOKLETS;
+  const [b3101, b3103, b3104, b3105] = BOOKLETS;
+  assert.equal(OBJECTIVE_QUESTIONS, b3103.questions);
+  // Ordem fotografada do 3101: dois blocos finais de cada parte, depois o bloco inicial do 3103.
+  assert.deepEqual(b3101.ids, [
+    ...b3104.ids.slice(10, 15), ...b3105.ids.slice(10, 15), ...b3103.ids.slice(0, 5),
+    ...b3104.ids.slice(35, 45), ...b3105.ids.slice(35, 45), ...b3103.ids.slice(15, 25),
+  ]);
+  // Meu SUS Digital: 01 no 3101, 11 no 3104 e 06 no 3105.
+  assert.deepEqual(otherBookletNumbers(b3101, 1), [{ code: "3104", number: 11 }, { code: "3105", number: 6 }]);
   // Vigenère: 40 no 3103, 30 no 3104, 20 no 3105.
   assert.deepEqual(otherBookletNumbers(b3103, 40), [{ code: "3104", number: 30 }, { code: "3105", number: 20 }]);
   assert.equal(b3104.questions[29].topic, b3103.questions[39].topic);
-  // As cinco primeiras do 3103 só existem nele.
-  assert.deepEqual(otherBookletNumbers(b3103, 1), []);
-  // Autômato: 37 no 3104 e 27 no 3105.
-  assert.deepEqual(otherBookletNumbers(b3104, 37), [{ code: "3105", number: 27 }]);
+  assert.deepEqual(otherBookletNumbers(b3103, 1), [{ code: "3101", number: 11 }]);
+  // Autômato: 17 no 3101, 37 no 3104 e 27 no 3105.
+  assert.deepEqual(otherBookletNumbers(b3104, 37), [{ code: "3101", number: 17 }, { code: "3105", number: 27 }]);
   assert.equal(b3105.questions[26].topic, "Autômato de detecção de ataques");
 });

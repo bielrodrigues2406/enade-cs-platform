@@ -7,6 +7,7 @@ import { AnswerKeyTableComponent } from "./answer-key-table.component";
 import {
   ANSWER_KEY_EXAM,
   BOOKLETS,
+  DEFAULT_BOOKLET,
   DISCURSIVE_QUESTION,
   PART_LABEL,
   areaBreakdown,
@@ -35,6 +36,7 @@ const FILTERS: { id: Filter; label: string }[] = [
   { id: "ressalva", label: "Com ressalva" },
 ];
 const BOOKLET_PARAM = "caderno";
+const bookletList = new Intl.ListFormat("pt-BR");
 
 @Component({
   selector: "app-answer-key-2026",
@@ -45,7 +47,7 @@ const BOOKLET_PARAM = "caderno";
 export class AnswerKey2026Component {
   readonly exam = ANSWER_KEY_EXAM;
   readonly booklets = BOOKLETS;
-  readonly bookletCodes = BOOKLETS.map((b) => b.code).join(", ");
+  readonly bookletCodes = bookletList.format(BOOKLETS.map((b) => b.code));
   readonly discursive = DISCURSIVE_QUESTION;
   readonly filters = FILTERS;
   readonly label = questionLabel;
@@ -77,7 +79,7 @@ export class AnswerKey2026Component {
   crossReference(question: ObjectiveQuestion): string {
     const matches = otherBookletNumbers(this.booklet(), question.number);
     if (!matches.length) return `Só no caderno ${this.booklet().code}.`;
-    return "Também " + matches.map((m) => `no ${m.code} (questão ${questionLabel(m.number)})`).join(" e ") + ".";
+    return `Também ${bookletList.format(matches.map((m) => `no ${m.code} (questão ${questionLabel(m.number)})`))}.`;
   }
 
   selectBooklet(code: string) {
@@ -147,16 +149,16 @@ function matchesFilter(question: ObjectiveQuestion, filter: Filter): boolean {
   return question.part === filter;
 }
 
-/** Caderno pedido no endereço; sem pedido válido, o primeiro (3103). */
+/** Caderno pedido no endereço ou o caderno padrão (3103). */
 function bookletFromAddress(): Booklet {
   const code = new URLSearchParams(location.search).get(BOOKLET_PARAM) ?? "";
-  return bookletByCode(code) ?? BOOKLETS[0];
+  return bookletByCode(code) ?? DEFAULT_BOOKLET;
 }
 
 /** Troca só o parâmetro, sem nova entrada no histórico: a aba não é uma seção nova. */
 function writeBookletToAddress(code: string) {
   const params = new URLSearchParams(location.search);
-  if (code === BOOKLETS[0].code) params.delete(BOOKLET_PARAM);
+  if (code === DEFAULT_BOOKLET.code) params.delete(BOOKLET_PARAM);
   else params.set(BOOKLET_PARAM, code);
   const query = params.toString();
   history.replaceState(history.state, "", location.pathname + (query ? `?${query}` : ""));

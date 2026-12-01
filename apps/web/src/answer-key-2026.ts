@@ -1,4 +1,4 @@
-import { BOOKLETS } from "./answer-key-2026.booklets";
+import { DEFAULT_BOOKLET } from "./answer-key-2026.booklets";
 import { DISCURSIVE_QUESTION } from "./answer-key-2026.discursive";
 import { LETTERS, type ExamPart, type Letter, type ObjectiveQuestion } from "./answer-key-2026.types";
 
@@ -13,10 +13,10 @@ export const ANSWER_KEY_EXAM = {
   publishedOn: "30 de novembro de 2026",
 } as const;
 
-export { BOOKLETS, bookletByCode, otherBookletNumbers, type Booklet } from "./answer-key-2026.booklets";
+export { BOOKLETS, DEFAULT_BOOKLET, bookletByCode, otherBookletNumbers, type Booklet } from "./answer-key-2026.booklets";
 /** As 45 objetivas do caderno 3103, na ordem do caderno. */
-export const OBJECTIVE_QUESTIONS: readonly ObjectiveQuestion[] = BOOKLETS[0].questions;
-/** A discursiva é a mesma nos três cadernos. */
+export const OBJECTIVE_QUESTIONS: readonly ObjectiveQuestion[] = DEFAULT_BOOKLET.questions;
+/** A discursiva é compartilhada entre os cadernos. */
 export { DISCURSIVE_QUESTION };
 
 export const PART_LABEL: Record<ExamPart, string> = {

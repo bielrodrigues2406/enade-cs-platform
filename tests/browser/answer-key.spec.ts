@@ -60,7 +60,7 @@ test("each booklet tab shows its own key, keeps its own marks and follows the ke
   await expect(sheet.getByRole("row", { name: /Questão 37,/ })).toContainText("D");
   await page.getByRole("group", { name: "Questão 01" }).getByRole("radio", { name: "D", exact: true }).check();
   await expect(page.locator(".ak-score")).toContainText("1 de 1 marcada");
-  await expect(page.getByRole("article", { name: "Questão 37" })).toContainText("Também no 3105 (questão 27).");
+  await expect(page.getByRole("article", { name: "Questão 37" })).toContainText("Também no 3101 (questão 17) e no 3105 (questão 27).");
   expect(await noHorizontalScroll(page)).toBe(true);
 
   await page.reload();
@@ -70,4 +70,29 @@ test("each booklet tab shows its own key, keeps its own marks and follows the ke
   await expect(page.locator(".ak-score")).toContainText("Nenhuma questão marcada ainda.");
   await expect(sheet.getByRole("row", { name: /Questão 45,/ })).toContainText("B");
   expect(await noHorizontalScroll(page)).toBe(true);
+});
+
+test("caderno 3101 has a direct link, its own marks and a complete key", async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 800 });
+  await page.goto("/gabarito-2026?caderno=3101");
+  const tab = page.getByRole("tab", { name: "Caderno 3101" });
+  await expect(tab).toHaveAttribute("aria-selected", "true");
+  const sheet = page.locator("app-answer-key-table");
+  await expect(sheet.getByRole("row")).toHaveCount(49);
+  await expect(sheet.getByRole("row", { name: /Questão 45,/ }).getByRole("cell", { name: "C", exact: true })).toBeVisible();
+  await expect(page.getByRole("article", { name: "Questão 01" })).toContainText("Também no 3104 (questão 11) e no 3105 (questão 06).");
+  expect(await noHorizontalScroll(page)).toBe(true);
+
+  await page.getByRole("group", { name: "Questão 01" }).getByRole("radio", { name: "C", exact: true }).check();
+  await expect(page.locator(".ak-score")).toContainText("1 de 1 marcada");
+  await tab.focus();
+  await page.keyboard.press("ArrowRight");
+  await expect(page.getByRole("tab", { name: "Caderno 3103" })).toBeFocused();
+  await expect(page).toHaveURL(/\/gabarito-2026$/);
+  await expect(page.locator(".ak-score")).toContainText("Nenhuma questão marcada ainda.");
+  await page.keyboard.press("Home");
+  await expect(tab).toBeFocused();
+  await expect(page).toHaveURL(/caderno=3101/);
+  await page.reload();
+  await expect(page.locator(".ak-score")).toContainText("1 de 1 marcada");
 });
