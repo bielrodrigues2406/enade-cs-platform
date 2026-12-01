@@ -1,7 +1,7 @@
 import type { PoolQuestion } from "./answer-key-2026.types";
 
-// Formação Geral que não está no caderno 3103: aparece nos cadernos 3104
-// e 3105. Transcrita das fotos desses cadernos; respostas e justificativas
+// Formação Geral dos blocos que aparecem nos cadernos 3101, 3104 e 3105.
+// Transcrita das fotos de 3104 e 3105; respostas e justificativas
 // são resolução nossa, escrita com IA, e não o gabarito do Inep.
 
 export const EXTRA_GENERAL_QUESTIONS: PoolQuestion[] = [
@@ -102,7 +102,7 @@ export const EXTRA_GENERAL_QUESTIONS: PoolQuestion[] = [
     },
     answer: "A",
     confidence: "media",
-    reasoning: "O texto põe lado a lado uma escolha individual muito difundida (15% da população apostou) e um custo social de R$ 38,8 bilhões, bancado em grande parte por todos. Empregos (B), apostas premiadas (C) e patrocínio esportivo (D) não aparecem no texto. A liberdade de escolha está implícita, por isso a ressalva.",
+    reasoning: "O texto põe lado a lado uma prática individual difundida (15% da população apostou) e um custo social estimado em R$ 38,8 bilhões por ano. Isso sustenta a alternativa A, embora a liberdade de escolha esteja implícita. Empregos (B), apostas premiadas (C) e patrocínio esportivo (D) ficam fora do recorte do texto.",
   },
   {
     id: "fg-anuncios",
@@ -165,7 +165,7 @@ export const EXTRA_GENERAL_QUESTIONS: PoolQuestion[] = [
     },
     answer: "C",
     confidence: "alta",
-    reasoning: "Os idosos passaram de 4,0% para 10,9% da população, e a tendência continua: isso pressiona a saúde e a previdência. B é falsa pelos próprios dados (15 a 64 anos ainda são 69,3%), A não tem base no texto e D é uma compensação que o texto não sustenta.",
+    reasoning: "A população de 65 anos ou mais passou de 4,0% para 10,9% entre 1980 e 2022. O envelhecimento projetado exige adaptar as políticas de saúde e previdência. O gráfico mostra apenas faixas etárias, insuficientes para comparar contribuintes e aposentados como propõe B. As afirmações sobre direitos (A) e compensação de gastos (D) vão além dos dados.",
   },
   {
     id: "fg-simuladores",

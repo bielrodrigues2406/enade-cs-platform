@@ -1,6 +1,6 @@
 // Tipos do gabarito extraoficial do ENADE 2026 (Ciência da Computação).
-// O conteúdo vem da transcrição das fotos do caderno 3103, feita para esta
-// página; a resolução é nossa, não do Inep (ver docs/ENADE-2026-GABARITO.md).
+// O conteúdo vem das fotos dos cadernos. A resolução é da equipe do CadernoCC
+// (ver docs/ENADE-2026-GABARITO.md).
 
 /** A prova de 2026 tem quatro alternativas por questão objetiva. */
 export type Letter = "A" | "B" | "C" | "D";

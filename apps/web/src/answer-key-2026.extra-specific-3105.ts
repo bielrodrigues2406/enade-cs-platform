@@ -1,6 +1,6 @@
 import type { PoolQuestion } from "./answer-key-2026.types";
 
-// Componente específico que só aparece no caderno 3105 (questões 36 a 45).
+// Componente específico: questões 26 a 35 do 3101 e 36 a 45 do 3105.
 // Transcrito das fotos do caderno; respostas e justificativas são
 // resolução nossa, escrita com IA.
 
@@ -41,7 +41,7 @@ export const EXTRA_SPECIFIC_3105: PoolQuestion[] = [
     },
     answer: "A",
     confidence: "alta",
-    reasoning: "Huffman monta a árvore juntando os símbolos menos prováveis, então precisa das probabilidades (ou frequências) antes de codificar. É compressão sem perda (B errada) e de tamanho variável: símbolos frequentes recebem códigos curtos (C errada).",
+    reasoning: "O Huffman estático, presumido no item, constrói a árvore juntando os símbolos menos prováveis. A construção usa frequências ou probabilidades conhecidas antes da codificação. O código é sem perdas e tem comprimento variável. Na variante adaptativa, as frequências são atualizadas durante o processamento.",
   },
   {
     id: "ce-ddl",
@@ -93,7 +93,7 @@ CREATE TABLE tb_pedidos (
     },
     answer: "D",
     confidence: "alta",
-    reasoning: "`fk_clientes_estados` exige que toda UF de cliente exista em `tb_estados`: é integridade referencial, e o SGBD recusa a inserção. A confunde CHECK com chave; B ignora o CHECK do status (e `id_produto` é NOT NULL); C erra porque UNIQUE não é integridade de entidade e, no padrão SQL, aceita vários NULL.",
+    reasoning: "`fk_clientes_estados` exige que a sigla informada exista em `tb_estados`. O SGBD recusa a inserção se ela estiver ausente. O preço e o status são validados por `CHECK`, e `id_produto` tem `NOT NULL`. Já `tx_cpf` tem `UNIQUE` e admite `NULL`; o tratamento de múltiplos nulos nessa restrição depende do SGBD.",
   },
   {
     id: "ce-semaforo",
@@ -187,7 +187,7 @@ CREATE TABLE tb_pedidos (
     },
     answer: "C",
     confidence: "alta",
-    reasoning: "Como o modelo cabe numa GPU, o caminho é replicá-lo e distribuir as consultas conforme a carga de cada GPU, acabando com a ociosidade. Dividir as camadas (A, B) só se justifica quando o modelo não cabe, e D concentra tudo numa GPU, reproduzindo o problema.",
+    reasoning: "Como o modelo cabe em cada GPU, réplicas completas atendem às requisições de forma independente. A distribuição dinâmica reduz o desequilíbrio entre filas sem exigir comunicação entre partições do modelo para cada requisição. A estratégia D mantém uma GPU principal e concentra nela a demanda até o limite.",
   },
   {
     id: "ce-mealy-moore",

@@ -5,7 +5,7 @@ import { GENERAL_QUESTIONS } from "./answer-key-2026.general";
 import { SPECIFIC_QUESTIONS } from "./answer-key-2026.specific";
 import type { ObjectiveQuestion, QuestionContent } from "./answer-key-2026.types";
 
-// Os três cadernos de Ciência da Computação de 2026 compartilham um acervo de
+// Os cadernos de Ciência da Computação de 2026 compartilham um acervo de
 // questões em ordens e blocos diferentes. Cada caderno é uma lista de ids do
 // acervo; o número e a parte (FG até a 15) saem da posição na lista.
 
@@ -30,6 +30,7 @@ const CE_3105 = EXTRA_SPECIFIC_3105.map((q) => q.id);
 
 /** Ordem de cada caderno, conferida nas fotos (ver docs/ENADE-2026-GABARITO.md). */
 const BOOKLET_ORDER: Record<string, string[]> = {
+  "3101": [...FG_3104, ...FG_3105, ...from3103(1, 5), ...CE_3104, ...CE_3105, ...from3103(16, 25)],
   "3103": [...from3103(1, 45)],
   "3104": [...from3103(6, 15), ...FG_3104, ...from3103(26, 45), ...CE_3104],
   "3105": [...from3103(11, 15), ...FG_3104, ...FG_3105, ...from3103(36, 45), ...CE_3104, ...CE_3105],
@@ -55,6 +56,7 @@ function buildBooklet(code: string, ids: string[]): Booklet {
 }
 
 export const BOOKLETS: readonly Booklet[] = Object.entries(BOOKLET_ORDER).map(([code, ids]) => buildBooklet(code, ids));
+export const DEFAULT_BOOKLET = BOOKLETS.find((booklet) => booklet.code === "3103")!;
 
 export function bookletByCode(code: string): Booklet | undefined {
   return BOOKLETS.find((b) => b.code === code);
