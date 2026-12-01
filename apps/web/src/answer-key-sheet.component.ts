@@ -10,4 +10,6 @@ export class AnswerKeySheetComponent {
   readonly heading = input.required<string>();
   readonly headingId = input.required<string>();
   readonly meta = input("");
+  /** Número da folha no caderno paginado (ex.: "Folha 20 de 46"). */
+  readonly pageLabel = input("");
 }

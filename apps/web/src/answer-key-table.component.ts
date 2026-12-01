@@ -1,10 +1,10 @@
 import { Component, computed, input, output } from "@angular/core";
-import { questionLabel } from "./answer-key-2026";
+import { questionLabel, type Marks } from "./answer-key-2026";
 import type { ObjectiveQuestion } from "./answer-key-2026.types";
 
 /** Linha da folha: uma objetiva (com a letra) ou a discursiva (gabarito "***", como o Inep publica). */
 type SheetRow =
-  | { kind: "objetiva"; number: number; label: string; answer: string; caution: boolean }
+  | { kind: "objetiva"; number: number; shortNum: string; label: string; answer: string; caution: boolean; status: "right" | "wrong" | null }
   | { kind: "discursiva"; label: string };
 
 /** Quantas linhas por coluna da folha: 01–15 + discursiva, 16–30, 31–45. */
@@ -22,14 +22,21 @@ const COLUMN_BREAKS = [16, 31];
 export class AnswerKeyTableComponent {
   readonly questions = input.required<readonly ObjectiveQuestion[]>();
   readonly booklet = input.required<string>();
+  /** Marcações locais, para sinalizar na própria folha o que já foi conferido. */
+  readonly marks = input<Marks>({});
   readonly open = output<number>();
+  readonly openDiscursive = output<void>();
 
   readonly columns = computed(() => {
+    const marks = this.marks();
     const rows: SheetRow[] = [];
     for (const question of this.questions()) {
+      const mark = marks[question.number];
+      const status = !mark ? null : mark === question.answer ? "right" : "wrong";
+      const shortNum = questionLabel(question.number);
       rows.push({
-        kind: "objetiva", number: question.number, label: `Questão ${questionLabel(question.number)}`,
-        answer: question.answer, caution: question.confidence === "media",
+        kind: "objetiva", number: question.number, shortNum, label: `Questão ${shortNum}`,
+        answer: question.answer, caution: question.confidence === "media", status,
       });
       if (question.number === 15) rows.push({ kind: "discursiva", label: "Questão discursiva 1" });
     }

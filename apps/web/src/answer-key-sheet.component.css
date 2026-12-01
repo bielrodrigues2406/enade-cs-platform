@@ -1,10 +1,23 @@
-/* Papel branco, borda fina e o título em mono sublinhado por um traço forte, como no caderno. */
+/* Folha branca do caderno: borda fina e leve aresta de folhas empilhadas abaixo, sem sombra borrada. */
 .sheet {
-  padding: clamp(var(--space-5), 4vw, var(--space-10));
+  position: relative;
+  padding: clamp(var(--space-5), 3.5vw, var(--space-8));
   border: var(--border-thin) solid var(--color-border);
-  border-radius: var(--radius-md);
+  border-radius: var(--radius-sm);
   background: var(--color-surface);
-  box-shadow: 0 1px 0 var(--color-border), 0 18px 40px -32px rgb(15 31 61 / 0.35);
+}
+.sheet::after {
+  content: "";
+  position: absolute;
+  left: var(--space-2);
+  right: var(--space-2);
+  bottom: -5px;
+  height: 5px;
+  border: var(--border-thin) solid var(--color-border);
+  border-top: 0;
+  border-radius: 0 0 var(--radius-sm) var(--radius-sm);
+  background: var(--color-surface);
+  pointer-events: none;
 }
 .sheet-head {
   display: flex;
@@ -12,9 +25,15 @@
   align-items: baseline;
   justify-content: space-between;
   gap: var(--space-2) var(--space-4);
-  margin-bottom: var(--space-6);
+  margin-bottom: var(--space-5);
   padding-bottom: var(--space-3);
-  border-bottom: 2px solid var(--color-text);
+  border-bottom: 2px solid var(--color-border-strong);
+}
+.sheet-title-group {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--space-2) var(--space-3);
 }
 h3 {
   margin: 0;
@@ -23,12 +42,20 @@ h3 {
   font-weight: 700;
   letter-spacing: var(--tracking-label);
   text-transform: uppercase;
+  /* Evita que o cabeçalho fixo de 64 px cubra o título ao receber foco/scroll. */
+  scroll-margin-top: calc(var(--header-height) + var(--space-8));
+}
+.sheet-page {
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  color: var(--color-text-muted);
+  font-variant-numeric: tabular-nums;
 }
 .sheet-meta {
   margin: 0;
   font-size: var(--text-sm);
   color: var(--color-text-muted);
 }
-/* O título recebe foco quando a grade do gabarito leva até a questão. */
+/* O título recebe foco ao abrir a questão pela folha do gabarito ou índice. */
 h3:focus { outline: none; }
 h3:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 4px; }

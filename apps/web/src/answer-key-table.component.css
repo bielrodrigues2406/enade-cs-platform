@@ -1,16 +1,15 @@
 /*
  * Folha branca com tabelas de borda fina, como o gabarito impresso do Inep:
- * cabeçalho escuro, "QUESTÃO NN" em versalete mono e a letra centralizada.
+ * cabeçalho escuro, item em mono e a letra centralizada.
  */
 .folha {
-  padding: clamp(var(--space-4), 3vw, var(--space-8));
+  padding: clamp(var(--space-3), 3vw, var(--space-6));
   border: var(--border-thin) solid var(--color-border);
-  border-radius: var(--radius-md);
+  border-radius: var(--radius-sm);
   background: var(--color-surface);
-  box-shadow: 0 1px 0 var(--color-border), 0 24px 48px -36px rgb(15 31 61 / 0.4);
 }
 .folha-title {
-  margin: 0 0 var(--space-5);
+  margin: 0 0 var(--space-4);
   font-family: var(--font-mono);
   font-size: var(--text-sm);
   font-weight: 700;
@@ -20,20 +19,20 @@
 }
 .folha-columns {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr));
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   align-items: start;
   gap: var(--space-4);
 }
 table {
   width: 100%;
   border-collapse: collapse;
-  border: 1.5px solid var(--color-text);
+  border: 1.5px solid var(--color-border-strong);
   font-family: var(--font-mono);
   font-size: var(--text-sm);
   font-variant-numeric: tabular-nums;
 }
 thead th {
-  padding: var(--space-1) var(--space-2);
+  padding: var(--space-2);
   background: var(--color-text);
   color: var(--color-surface);
   font-family: var(--font-ui);
@@ -42,15 +41,15 @@ thead th {
   letter-spacing: 0.04em;
 }
 tbody th, tbody td {
-  border-top: var(--border-thin) solid var(--color-text);
+  border-top: var(--border-thin) solid var(--color-border-strong);
   font-weight: var(--weight-regular);
 }
-tbody th { width: 62%; padding: 0; border-right: var(--border-thin) solid var(--color-text); text-align: center; }
+tbody th { width: 62%; padding: 0; border-right: var(--border-thin) solid var(--color-border-strong); text-align: center; }
 tbody td { position: relative; text-align: center; font-weight: 700; font-size: var(--text-base); }
 tbody button {
   display: block;
   width: 100%;
-  min-height: 32px;
+  min-height: 40px;
   padding: var(--space-1) var(--space-2);
   border: 0;
   border-radius: 0;
@@ -59,12 +58,16 @@ tbody button {
   font: inherit;
   font-weight: var(--weight-regular);
   text-transform: uppercase;
+  white-space: nowrap;
 }
 tbody button:hover:not(:disabled) { background: var(--color-accent-soft); color: var(--color-accent); }
 tbody button:focus-visible { outline: 2px solid var(--color-focus); outline-offset: -2px; }
 tbody button:active:not(:disabled) { transform: none; background: var(--color-accent-tint); }
-.is-discursive th { padding: var(--space-1) var(--space-2); text-transform: uppercase; color: var(--color-text-muted); }
+.item-short { display: none; }
+.is-discursive button { color: var(--color-text-muted); }
 .is-discursive td { color: var(--color-text-muted); letter-spacing: 0.1em; }
+.is-right td { background: var(--color-success-bg); color: var(--color-success-text); }
+.is-wrong td { background: var(--color-danger-bg); color: var(--color-danger-text); }
 .caution-dot {
   position: absolute;
   top: 50%;
@@ -75,7 +78,36 @@ tbody button:active:not(:disabled) { transform: none; background: var(--color-ac
   background: var(--color-warning-border);
   transform: translateY(-50%);
 }
-/* No celular cada linha tem 44 px de toque. */
-@media (max-width: 640px) {
+/* Em telas touch até 1024 px, cada linha mantém alvo mínimo de 44 px. */
+@media (max-width: 1024px) {
   tbody button { min-height: 44px; }
+}
+/*
+ * Mantém as 3 colunas oficiais do Inep (01–15 | 16–30 | 31–45) sem deixar a terceira
+ * tabela órfã: abaixo de 720 px, os rótulos compactam visualmente ("Q01", "Gab.", "Disc. 1")
+ * preservando o texto integral para leitores de tela e impressão.
+ */
+@media (max-width: 720px) {
+  .folha { padding: var(--space-3); }
+  .folha-columns { gap: var(--space-2); }
+  .item-long { display: none; }
+  .item-short { display: inline; }
+  thead th { padding: var(--space-1) var(--space-1); }
+  tbody th { width: 56%; }
+  tbody button { padding: var(--space-1) 2px; font-size: var(--text-xs); }
+  tbody td { font-size: var(--text-sm); }
+  .caution-dot { right: 3px; width: 5px; height: 5px; }
+}
+@media (max-width: 359px) {
+  .folha { padding: var(--space-2); }
+  .folha-columns { gap: 4px; }
+  tbody button { font-size: 0.7rem; }
+  tbody td { font-size: var(--text-xs); }
+}
+@media print {
+  .folha { border: 0; padding: 0; }
+  .folha-columns { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-4); }
+  .item-long { display: inline; }
+  .item-short { display: none; }
+  tbody button { min-height: 26px; font-size: 11px; }
 }

@@ -1,8 +1,7 @@
 import { Component, computed, signal } from "@angular/core";
 import { MascotComponent } from "./mascot.component";
 import { AnswerKeyCardComponent, type MarkChange } from "./answer-key-card.component";
-import { AnswerKeyDiscursiveComponent } from "./answer-key-discursive.component";
-import { AnswerKeyQuestionComponent } from "./answer-key-question.component";
+import { AnswerKeyNotebookComponent, type NotebookFilter, type NotebookLeaf } from "./answer-key-notebook.component";
 import { AnswerKeyTableComponent } from "./answer-key-table.component";
 import {
   ANSWER_KEY_EXAM,
@@ -21,26 +20,20 @@ import {
   type Marks,
 } from "./answer-key-2026";
 import { readMarks, writeMarks } from "./answer-key-2026.marks";
-import type { ExamPart, ObjectiveQuestion } from "./answer-key-2026.types";
+import type { ObjectiveQuestion } from "./answer-key-2026.types";
 
 // Página pública do gabarito extraoficial do ENADE 2026 (/gabarito-2026).
 // Tudo vem de dados estáticos do pacote: não chama a API nem exige conta.
-// O caderno aberto fica no endereço (?caderno=3104) para o link ser compartilhável.
+// Caderno (?caderno=3101) e folha aberta (?q=20 ou ?q=discursiva) ficam no endereço.
 
-type Filter = "todas" | ExamPart | "ressalva";
-
-const FILTERS: { id: Filter; label: string }[] = [
-  { id: "todas", label: "Todas" },
-  { id: "geral", label: PART_LABEL.geral },
-  { id: "especifico", label: PART_LABEL.especifico },
-  { id: "ressalva", label: "Com ressalva" },
-];
 const BOOKLET_PARAM = "caderno";
+const QUESTION_PARAM = "q";
+const DEFAULT_LEAF: NotebookLeaf = { kind: "objective", number: 1 };
 const bookletList = new Intl.ListFormat("pt-BR");
 
 @Component({
   selector: "app-answer-key-2026",
-  imports: [MascotComponent, AnswerKeyCardComponent, AnswerKeyQuestionComponent, AnswerKeyDiscursiveComponent, AnswerKeyTableComponent],
+  imports: [MascotComponent, AnswerKeyCardComponent, AnswerKeyNotebookComponent, AnswerKeyTableComponent],
   templateUrl: "./answer-key-2026.component.html",
   styleUrl: "./answer-key-2026.component.css",
 })
@@ -49,38 +42,39 @@ export class AnswerKey2026Component {
   readonly booklets = BOOKLETS;
   readonly bookletCodes = bookletList.format(BOOKLETS.map((b) => b.code));
   readonly discursive = DISCURSIVE_QUESTION;
-  readonly filters = FILTERS;
   readonly label = questionLabel;
   readonly partLabel = PART_LABEL;
 
   readonly booklet = signal<Booklet>(bookletFromAddress());
+  readonly activeLeaf = signal<NotebookLeaf>(leafFromAddress());
   readonly questions = computed(() => this.booklet().questions);
   readonly general = computed(() => this.questions().filter((q) => q.part === "geral"));
   readonly specific = computed(() => this.questions().filter((q) => q.part === "especifico"));
   readonly cautionCount = computed(() => this.questions().filter((q) => q.confidence === "media").length);
-  readonly areas = computed(() => areaBreakdown(this.specific())
-    .map((row) => ({ ...row, numbersLabel: row.numbers.map(questionLabel).join(", ") })));
+  readonly areas = computed(() => areaBreakdown(this.specific()));
   readonly largestArea = computed(() => Math.max(...this.areas().map((a) => a.numbers.length)));
   /** Texto normalizado de cada questão do caderno, montado uma vez por caderno para a busca. */
   private readonly searchIndex = computed(() => new Map(this.questions().map((q) => [q.number, searchableText(q)])));
 
   readonly marks = signal<Marks>(readMarks(this.booklet().code));
-  readonly filter = signal<Filter>("todas");
+  readonly filter = signal<NotebookFilter>("todas");
   readonly query = signal("");
   readonly score = computed(() => scoreMarks(this.questions(), this.marks()));
   readonly visibleQuestions = computed(() => {
     const terms = normalizeForSearch(this.query()).split(/\s+/).filter(Boolean);
     const index = this.searchIndex();
-    return this.questions().filter((q) => matchesFilter(q, this.filter())
+    const marks = this.marks();
+    const activeFilter = this.filter();
+    return this.questions().filter((q) => matchesFilter(q, activeFilter, marks)
       && terms.every((term) => index.get(q.number)!.includes(term)));
   });
 
-  /** "Também no 3104 (21) e no 3105 (16)", para quem confere com o caderno de um colega. */
-  crossReference(question: ObjectiveQuestion): string {
+  /** "Também no 3104 (questão 21) e no 3105 (questão 16)", para cruzar com o caderno de um colega. */
+  readonly crossReference = (question: ObjectiveQuestion): string => {
     const matches = otherBookletNumbers(this.booklet(), question.number);
     if (!matches.length) return `Só no caderno ${this.booklet().code}.`;
     return `Também ${bookletList.format(matches.map((m) => `no ${m.code} (questão ${questionLabel(m.number)})`))}.`;
-  }
+  };
 
   selectBooklet(code: string) {
     const booklet = bookletByCode(code);
@@ -89,7 +83,8 @@ export class AnswerKey2026Component {
     this.marks.set(readMarks(code));
     this.filter.set("todas");
     this.query.set("");
-    writeBookletToAddress(code);
+    this.activeLeaf.set(DEFAULT_LEAF);
+    writeAddress(code, DEFAULT_LEAF);
   }
 
   /** Abas no padrão WAI: setas, Home e End movem o foco e já abrem o caderno. */
@@ -103,33 +98,53 @@ export class AnswerKey2026Component {
     document.getElementById(`ak-tab-${BOOKLETS[target].code}`)?.focus();
   }
 
-  search(event: Event) {
-    this.query.set((event.target as HTMLInputElement).value);
+  setLeaf(leaf: NotebookLeaf) {
+    this.activeLeaf.set(leaf);
+    writeAddress(this.booklet().code, leaf);
   }
 
   setMark(change: MarkChange) {
-    this.marks.update((marks) => ({ ...marks, [change.number]: change.letter }));
+    this.marks.update((marks) => {
+      const next = { ...marks };
+      if (change.letter === null) delete next[change.number];
+      else next[change.number] = change.letter;
+      return next;
+    });
     writeMarks(this.booklet().code, this.marks());
   }
 
   clearMarks() {
     this.marks.set({});
     writeMarks(this.booklet().code, {});
+    if (this.filter() === "erradas") this.filter.set("todas");
   }
 
-  /** Vai até a folha da questão; se o filtro a esconde, mostra todas antes. */
+  /** Abre a folha da questão no caderno paginado, rola até o título e move o foco. */
   goToQuestion(number: number) {
     const question = this.questions().find((q) => q.number === number);
     if (question && !this.visibleQuestions().includes(question)) {
       this.filter.set("todas");
       this.query.set("");
     }
-    // Espera o Angular desenhar a lista nova antes de rolar.
+    this.setLeaf({ kind: "objective", number });
     setTimeout(() => this.scrollToAndFocus(`q-${questionLabel(number)}-title`), 0);
+  }
+
+  goToDiscursive() {
+    if (this.filter() !== "todas" || this.query()) {
+      this.filter.set("todas");
+      this.query.set("");
+    }
+    this.setLeaf({ kind: "discursive" });
+    setTimeout(() => this.scrollToAndFocus("discursiva-title"), 0);
   }
 
   goToSection(id: string) {
     this.scrollToAndFocus(id);
+  }
+
+  printSheet() {
+    window.print();
   }
 
   private scrollToAndFocus(id: string) {
@@ -143,9 +158,13 @@ export class AnswerKey2026Component {
   }
 }
 
-function matchesFilter(question: ObjectiveQuestion, filter: Filter): boolean {
+function matchesFilter(question: ObjectiveQuestion, filter: NotebookFilter, marks: Marks): boolean {
   if (filter === "todas") return true;
   if (filter === "ressalva") return question.confidence === "media";
+  if (filter === "erradas") {
+    const mark = marks[question.number];
+    return !!mark && mark !== question.answer;
+  }
   return question.part === filter;
 }
 
@@ -155,11 +174,23 @@ function bookletFromAddress(): Booklet {
   return bookletByCode(code) ?? DEFAULT_BOOKLET;
 }
 
-/** Troca só o parâmetro, sem nova entrada no histórico: a aba não é uma seção nova. */
-function writeBookletToAddress(code: string) {
+/** Folha pedida no endereço (?q=20 ou ?q=discursiva); sem pedido válido, questão 01. */
+function leafFromAddress(): NotebookLeaf {
+  const raw = (new URLSearchParams(location.search).get(QUESTION_PARAM) ?? "").trim().toLowerCase();
+  if (raw === "discursiva") return { kind: "discursive" };
+  const num = Number(raw);
+  if (Number.isInteger(num) && num >= 1 && num <= 45) return { kind: "objective", number: num };
+  return DEFAULT_LEAF;
+}
+
+/** Atualiza apenas os parâmetros na URL, sem criar nova entrada no histórico. */
+function writeAddress(code: string, leaf: NotebookLeaf) {
   const params = new URLSearchParams(location.search);
   if (code === DEFAULT_BOOKLET.code) params.delete(BOOKLET_PARAM);
   else params.set(BOOKLET_PARAM, code);
+  if (leaf.kind === "discursive") params.set(QUESTION_PARAM, "discursiva");
+  else if (leaf.number === 1) params.delete(QUESTION_PARAM);
+  else params.set(QUESTION_PARAM, String(leaf.number));
   const query = params.toString();
   history.replaceState(history.state, "", location.pathname + (query ? `?${query}` : ""));
 }

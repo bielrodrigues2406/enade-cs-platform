@@ -1,6 +1,9 @@
 <article class="sheet" [attr.aria-labelledby]="headingId()">
   <div class="sheet-head">
-    <h3 [id]="headingId()">{{ heading() }}</h3>
+    <div class="sheet-title-group">
+      <h3 [id]="headingId()">{{ heading() }}</h3>
+      @if (pageLabel()) { <span class="sheet-page">{{ pageLabel() }}</span> }
+    </div>
     @if (meta()) { <p class="sheet-meta">{{ meta() }}</p> }
   </div>
   <ng-content />

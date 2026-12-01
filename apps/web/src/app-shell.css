@@ -64,3 +64,6 @@
 @media (max-width: 600px) { .news-trigger-label { display: none; } }
 
 /* Tema no rodapé: três opções, a escolhida sublinhada em negrito. */
+@media print {
+  .layout:has(app-study-navigation) { display: block; }
+}
