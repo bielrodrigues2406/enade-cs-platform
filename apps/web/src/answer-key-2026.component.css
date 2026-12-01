@@ -1,11 +1,12 @@
 /*
- * Gabarito extraoficial do ENADE 2026: direção editorial sobre papel.
- * Sem capa promocional nem segunda superfície escura: o conteúdo útil
- * (seletor de caderno e folha de gabarito) aparece logo na primeira dobra.
+ * Gabarito extraoficial do ENADE 2026: edição impressa sobre papel.
+ * Masthead tipográfico com duplo fio, abas de caderno em estilo dossiê,
+ * folha do gabarito na primeira dobra, caderno paginado físico,
+ * cartão-resposta óptico com placar estável e colofão editorial.
  */
 :host {
   display: block;
-  --ak-measure: 1020px;
+  --ak-measure: 1040px;
 }
 .ak {
   max-width: var(--ak-measure);
@@ -13,10 +14,30 @@
   padding-bottom: var(--space-16);
 }
 
-/* Cabeçalho editorial direto sobre o papel. */
+/* Masthead editorial: duplo fio superior, título serifa óptico e carimbo extraoficial. */
 .ak-header {
   padding-bottom: var(--space-6);
-  border-bottom: var(--border-thin) solid var(--color-border);
+  border-bottom: var(--border-thin) solid var(--color-border-control);
+  border-bottom-color: color-mix(in srgb, var(--color-border-control) 50%, var(--color-border));
+}
+.ak-masthead-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-1) var(--space-4);
+  margin-bottom: var(--space-5);
+  padding: var(--space-2) 0;
+  border-top: 2px solid var(--color-border-strong);
+  border-bottom: var(--border-thin) solid var(--color-border-strong);
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  color: var(--color-text-muted);
+  font-variant-numeric: tabular-nums;
+}
+.ak-masthead-date {
+  color: var(--color-text);
+  font-weight: 600;
 }
 .ak-header-main {
   display: flex;
@@ -27,71 +48,103 @@
 .ak-header-copy {
   min-width: 0;
 }
-.ak-meta {
-  margin: 0 0 var(--space-2);
-  font-size: var(--text-sm);
-  color: var(--color-text-muted);
-}
 .ak-header h1 {
   margin: 0;
   font-family: var(--font-reading);
-  font-size: clamp(1.85rem, 1.35rem + 1.6vw, 2.65rem);
-  font-weight: 580;
+  font-size: clamp(2.05rem, 1.4rem + 2.2vw, 3.25rem);
+  font-weight: 560;
   font-optical-sizing: auto;
-  line-height: 1.08;
-  letter-spacing: -0.02em;
+  line-height: 1.04;
+  letter-spacing: -0.025em;
   text-wrap: balance;
 }
 .ak-note {
-  max-width: 64ch;
+  max-width: 66ch;
   margin: var(--space-3) 0 0;
   font-size: var(--text-md);
-  line-height: var(--leading-ui);
+  line-height: 1.55;
   color: var(--color-text-muted);
+  text-wrap: pretty;
 }
-.ak-note strong {
+/* Carimbo tipográfico monocromático + sublinhado raro de marca-texto no texto extraoficial. */
+.ak-stamp {
+  display: inline-block;
+  margin-right: var(--space-2);
+  padding: 1px 6px;
+  border: 1.5px solid var(--color-border-strong);
+  border-radius: 3px;
+  background: var(--color-highlight);
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
   color: var(--color-text);
-  font-weight: var(--weight-semibold);
+  vertical-align: 1px;
 }
 .ak-header-art {
   flex: none;
   line-height: 0;
 }
 
-/* Barra de seleção do caderno + fatos e ações na mesma linha editorial. */
+/* Abas de caderno em estilo ficha/dossiê com filete superior de tinta azul no ativo. */
 .ak-toolbar {
   display: grid;
   gap: var(--space-4);
-  margin-top: var(--space-5);
+  margin-top: var(--space-6);
 }
 .ak-tabs {
   display: inline-grid;
-  grid-template-columns: repeat(4, minmax(0, auto));
-  gap: var(--space-1);
-  justify-self: start;
-  padding: var(--space-1);
-  border: var(--border-thin) solid var(--color-border);
-  border-radius: var(--radius-sm);
-  background: var(--color-surface);
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--space-2);
+  width: min(100%, 38rem);
 }
 .ak-tab {
-  min-height: 44px;
-  padding: 0 var(--space-4);
-  border: 0;
-  border-radius: calc(var(--radius-sm) - 2px);
-  background: transparent;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 1px;
+  min-height: 52px;
+  padding: var(--space-2) var(--space-4);
+  border: var(--border-thin) solid var(--color-border);
+  border-radius: 4px;
+  background: var(--color-surface);
   color: var(--color-text-muted);
-  font-size: var(--text-md);
-  font-weight: var(--weight-semibold);
-  white-space: nowrap;
+  text-align: left;
+  transition: border-color var(--duration-fast) var(--ease-out), background-color var(--duration-fast) var(--ease-out), color var(--duration-fast) var(--ease-out);
+}
+.ak-tab-prefix {
+  font-family: var(--font-ui);
+  font-size: 0.7rem;
+  font-weight: var(--weight-medium);
+  line-height: 1.1;
+  color: var(--color-text-muted);
+}
+.ak-tab-code {
+  font-family: var(--font-mono);
+  font-size: var(--text-base);
+  font-weight: 700;
+  line-height: 1.15;
+  color: var(--color-text);
+  font-variant-numeric: tabular-nums;
 }
 .ak-tab:hover:not(:disabled) {
-  background: var(--color-surface-sunken);
-  color: var(--color-text);
+  border-color: var(--color-border-control);
+  background: var(--color-surface);
 }
 .ak-tab[aria-selected="true"],
 .ak-tab[aria-selected="true"]:hover:not(:disabled) {
+  border-color: var(--color-text);
   background: var(--color-text);
+  color: var(--color-surface);
+  box-shadow: inset 0 3px 0 0 var(--color-accent);
+}
+.ak-tab[aria-selected="true"] .ak-tab-prefix {
+  color: color-mix(in srgb, var(--color-surface) 74%, transparent);
+}
+.ak-tab[aria-selected="true"] .ak-tab-code {
   color: var(--color-surface);
 }
 .ak-tab:active:not(:disabled) { transform: none; }
@@ -131,7 +184,7 @@
   font-size: var(--text-sm);
 }
 
-/* Seções: ritmo limpo; a folha de gabarito abre logo após o cabeçalho. */
+/* Seções numeradas editorialmente (01–04). */
 .ak-section {
   margin-top: var(--space-16);
   scroll-margin-top: calc(var(--header-height) + var(--space-4));
@@ -156,9 +209,11 @@
 .ak-section h2 {
   margin: 0;
   font-family: var(--font-reading);
-  font-size: var(--text-2xl);
-  font-weight: 600;
+  font-size: clamp(1.45rem, 1.25rem + 0.65vw, 1.85rem);
+  font-weight: 580;
+  font-optical-sizing: auto;
   line-height: var(--leading-tight);
+  letter-spacing: -0.015em;
   scroll-margin-top: calc(var(--header-height) + var(--space-4));
 }
 .ak-section-head p {
@@ -173,7 +228,7 @@
 .ak-table-notes {
   display: grid;
   gap: var(--space-3);
-  margin-top: var(--space-4);
+  margin-top: var(--space-5);
 }
 .ak-legend {
   display: flex;
@@ -190,7 +245,6 @@
   border-radius: 50%;
   background: var(--color-warning-border);
 }
-/* Nota editorial limpa sem border-left colorido (DESIGN-QUALITY §3.1). */
 .ak-booklet {
   max-width: var(--measure-reading);
   margin: 0;
@@ -202,7 +256,7 @@
 }
 .ak-booklet strong { color: var(--color-text); }
 
-/* Placar do cartão-resposta: superfície clara, sticky abaixo do header e altura fixa (0 px de salto ao marcar). */
+/* Placar do cartão-resposta: superfície clara, sticky, trilha segmentada de 45 questões e altura fixa (0 px de salto). */
 .ak-score {
   position: sticky;
   top: calc(var(--header-height) + var(--space-2));
@@ -211,14 +265,15 @@
   align-items: center;
   justify-content: space-between;
   gap: var(--space-4);
-  min-height: 54px;
+  min-height: 58px;
   margin-bottom: var(--space-5);
-  padding: var(--space-3) var(--space-4);
-  border: var(--border-thin) solid var(--color-border);
-  border-radius: var(--radius-sm);
+  padding: var(--space-3) var(--space-4) calc(var(--space-3) + 4px);
+  border: var(--border-thin) solid color-mix(in srgb, var(--color-border-control) 55%, var(--color-border));
+  border-radius: 4px;
   background: var(--color-surface);
   color: var(--color-text);
   font-variant-numeric: tabular-nums;
+  overflow: hidden;
 }
 .ak-score-main {
   display: flex;
@@ -250,6 +305,26 @@
   line-height: 20px;
   color: var(--color-text-muted);
 }
+/* Trilha de progresso real das 45 questões na borda inferior do placar (GPU scaleX, 0 px de salto). */
+.ak-score-track {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 4px;
+  background: var(--color-surface-sunken);
+}
+.ak-track-right,
+.ak-track-wrong {
+  position: absolute;
+  inset: 0;
+  transform-origin: left;
+  transform: scaleX(var(--share, 0));
+  transition: transform 240ms var(--ease-out);
+}
+.ak-track-right { background: var(--color-success-border); }
+.ak-track-wrong { background: var(--color-danger-border); }
+
 .ak-card-foot {
   display: flex;
   flex-wrap: wrap;
@@ -262,7 +337,7 @@
 }
 .ak-card-foot p { margin: 0; max-width: 60ch; }
 
-/* Áreas: barras limpas com números clicáveis que abrem direto a folha da questão. */
+/* Áreas: barras limpas, percentual real dos 30 itens e números clicáveis com status ao vivo. */
 .ak-areas-head { align-items: flex-end; flex-wrap: nowrap; }
 .ak-areas-head > div { display: grid; gap: var(--space-1); }
 .ak-areas {
@@ -270,11 +345,11 @@
   margin: 0;
   padding: 0;
   list-style: none;
-  border-top: var(--border-thin) solid var(--color-border);
+  border-top: 2px solid var(--color-border-strong);
 }
 .ak-areas li {
   display: grid;
-  grid-template-columns: minmax(10rem, 15rem) minmax(0, 1fr) 2.5rem;
+  grid-template-columns: minmax(10.5rem, 15.5rem) minmax(0, 1fr) 5.2rem;
   grid-template-areas: "name bar count" "name numbers numbers";
   align-items: center;
   column-gap: var(--space-4);
@@ -285,14 +360,14 @@
 .ak-area-bar {
   grid-area: bar;
   height: 8px;
-  border-radius: 4px;
+  border-radius: 2px;
   background: var(--color-surface-sunken);
 }
 .ak-area-bar span {
   display: block;
   width: calc(var(--share) * 100%);
   height: 100%;
-  border-radius: 4px;
+  border-radius: 2px;
   background: var(--color-accent);
   transform-origin: left;
   animation: ak-grow 500ms var(--ease-out) both;
@@ -303,12 +378,22 @@
 }
 .ak-area-count {
   grid-area: count;
+  display: inline-flex;
+  align-items: baseline;
+  justify-content: flex-end;
+  gap: var(--space-2);
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+.ak-area-count strong {
   font-family: var(--font-reading);
   font-size: var(--text-xl);
-  font-weight: 650;
-  line-height: 1;
-  text-align: right;
-  font-variant-numeric: tabular-nums;
+  font-weight: 620;
+}
+.ak-area-pct {
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  color: var(--color-text-muted);
 }
 .ak-area-numbers {
   grid-area: numbers;
@@ -330,7 +415,7 @@
 }
 .ak-area-jump {
   min-height: 28px;
-  padding: 0;
+  padding: 0 2px;
   border: 0;
   border-radius: 3px;
   background: transparent;
@@ -339,6 +424,18 @@
   font-weight: var(--weight-semibold);
   text-decoration: underline;
   text-underline-offset: 3px;
+}
+.ak-area-jump.is-right {
+  padding: 0 4px;
+  background: var(--color-success-bg);
+  color: var(--color-success-text);
+  text-decoration: none;
+}
+.ak-area-jump.is-wrong {
+  padding: 0 4px;
+  background: var(--color-danger-bg);
+  color: var(--color-danger-text);
+  text-decoration: none;
 }
 .ak-area-jump:hover:not(:disabled) {
   background: var(--color-accent-soft);
@@ -359,26 +456,54 @@
 }
 .ak-areas-notes strong { color: var(--color-text); }
 
-/* Colofão: como fizemos. */
+/* Colofão editorial em duas colunas no desktop. */
 .ak-method {
   padding-top: var(--space-8);
-  border-top: var(--border-thin) solid var(--color-border);
+  border-top: 2px solid var(--color-border-strong);
 }
-.ak-method h2 { font-size: var(--text-xl); margin-bottom: var(--space-4); }
-.ak-method ul {
-  display: grid;
-  gap: var(--space-3);
-  max-width: var(--measure-reading);
-  margin: 0;
-  padding-left: 1.2em;
-  font-size: var(--text-md);
-  line-height: var(--leading-ui);
+.ak-method-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-2) var(--space-4);
+  margin-bottom: var(--space-6);
 }
+.ak-method h2 { font-size: var(--text-xl); margin: 0; }
 .ak-method-date {
-  margin: var(--space-5) 0 0;
+  margin: 0;
   font-family: var(--font-mono);
   font-size: var(--text-xs);
   color: var(--color-text-muted);
+}
+.ak-colophon {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-6) var(--space-8);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.ak-colophon li {
+  display: grid;
+  gap: var(--space-2);
+  align-content: start;
+  padding-top: var(--space-3);
+  border-top: var(--border-thin) solid var(--color-border);
+}
+.ak-colophon h3 {
+  margin: 0;
+  font-family: var(--font-ui);
+  font-size: var(--text-sm);
+  font-weight: var(--weight-semibold);
+  color: var(--color-text);
+}
+.ak-colophon p {
+  margin: 0;
+  font-size: var(--text-sm);
+  line-height: 1.6;
+  color: var(--color-text-muted);
+  text-wrap: pretty;
 }
 
 @media (max-width: 760px) {
@@ -386,10 +511,14 @@
   .ak-score {
     display: grid;
     gap: var(--space-1);
-    min-height: 76px;
+    min-height: 80px;
   }
   .ak-score-parts {
     gap: 2px var(--space-4);
+  }
+  .ak-colophon {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-4);
   }
 }
 @media (max-width: 720px) {
@@ -406,19 +535,21 @@
     order: 3;
   }
   .ak-areas li {
-    grid-template-columns: minmax(0, 1fr) 2.5rem;
+    grid-template-columns: minmax(0, 1fr) 5.2rem;
     grid-template-areas: "name count" "bar bar" "numbers numbers";
     row-gap: var(--space-2);
   }
 }
 @media (max-width: 560px) {
   /* Os quatro cadernos em grade 2×2 e ações pareadas cabem inteiros na primeira dobra até em 320 px. */
+  .ak-masthead-bar { margin-bottom: var(--space-4); }
   .ak-tabs {
     display: grid;
     width: 100%;
     grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-2);
   }
-  .ak-tab { padding: 0 var(--space-2); font-size: var(--text-sm); }
+  .ak-tab { min-height: 48px; padding: var(--space-2) var(--space-3); }
   .ak-facts {
     gap: var(--space-1) var(--space-3);
     font-size: var(--text-xs);
@@ -440,6 +571,7 @@
 }
 @media (prefers-reduced-motion: reduce) {
   .ak-area-bar span { animation: none; }
+  .ak-track-right, .ak-track-wrong { transition: none; }
 }
 @media print {
   .ak-header, .ak-section:not(.ak-first-section), .ak-section-head p, .ak-print-btn, .ak-table-notes { display: none; }

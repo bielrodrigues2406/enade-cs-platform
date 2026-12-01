@@ -37,8 +37,9 @@ figcaption {
   margin: 0;
   padding: var(--space-4);
   overflow-x: auto;
-  border: var(--border-thin) solid var(--color-border);
-  border-radius: var(--radius-sm);
+  border: var(--border-thin) solid color-mix(in srgb, var(--color-border-control) 45%, var(--color-border));
+  border-top: 2px solid var(--color-border-strong);
+  border-radius: 3px;
   background: var(--color-surface-sunken);
   font-family: var(--font-mono);
   font-size: var(--text-md);
@@ -47,8 +48,8 @@ figcaption {
 }
 .table-scroll {
   overflow-x: auto;
-  border: var(--border-thin) solid var(--color-border);
-  border-radius: var(--radius-sm);
+  border: var(--border-thin) solid color-mix(in srgb, var(--color-border-control) 50%, var(--color-border));
+  border-radius: 3px;
 }
 table {
   width: 100%;
@@ -65,8 +66,12 @@ th, td {
   vertical-align: top;
 }
 th {
+  border-bottom: 1.5px solid var(--color-border-strong);
   background: var(--color-surface-sunken);
   font-weight: var(--weight-semibold);
+}
+tbody tr:nth-child(even) td {
+  background: color-mix(in srgb, var(--color-bg) 45%, var(--color-surface));
 }
 tbody tr:last-child td { border-bottom: 0; }
 .block-figure img {

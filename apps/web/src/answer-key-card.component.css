@@ -1,12 +1,38 @@
 /*
- * Cartão-resposta em colunas verticais (01–15, 16–30, 31–45).
- * Usa container-type para reagir à largura real da coluna (com ou sem sidebar)
- * e <div> com role="group" em vez de <fieldset> em grid, evitando colapso no WebKit/Safari.
+ * Cartão-resposta óptico (folha de respostas impressa):
+ * marcas de registro nos quatro cantos, agrupamento de 5 em 5 linhas,
+ * container queries para 3 → 2 → 1 colunas e <div role="group"> seguro no WebKit.
  */
 :host {
   display: block;
   container-type: inline-size;
 }
+.card-sheet {
+  position: relative;
+  padding: clamp(var(--space-6), 3.4vw, var(--space-8));
+  border: var(--border-thin) solid color-mix(in srgb, var(--color-border-control) 55%, var(--color-border));
+  border-radius: 4px;
+  background: var(--color-surface);
+  box-shadow:
+    0 3px 0 -1px var(--color-surface),
+    0 4px 0 -1px var(--color-border);
+}
+/* Marcas ópticas monocromáticas nos 4 cantos (referência direta à folha de respostas do ENADE). */
+.crop-mark {
+  position: absolute;
+  width: 11px;
+  height: 11px;
+  border-color: var(--color-border-strong);
+  border-style: solid;
+  border-width: 0;
+  opacity: 0.45;
+  pointer-events: none;
+}
+.crop-mark.is-tl { top: 10px; left: 10px; border-top-width: 1.5px; border-left-width: 1.5px; }
+.crop-mark.is-tr { top: 10px; right: 10px; border-top-width: 1.5px; border-right-width: 1.5px; }
+.crop-mark.is-bl { bottom: 10px; left: 10px; border-bottom-width: 1.5px; border-left-width: 1.5px; }
+.crop-mark.is-br { bottom: 10px; right: 10px; border-bottom-width: 1.5px; border-right-width: 1.5px; }
+
 .card {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -19,10 +45,11 @@
 .card-col-head {
   margin: 0 0 var(--space-2);
   padding-bottom: var(--space-2);
-  border-bottom: 1.5px solid var(--color-border-strong);
+  border-bottom: 2px solid var(--color-border-strong);
   font-family: var(--font-mono);
   font-size: var(--text-xs);
-  color: var(--color-text-muted);
+  font-weight: 600;
+  color: var(--color-text);
 }
 .row {
   display: grid;
@@ -33,6 +60,9 @@
   padding: 2px 0;
   border-bottom: var(--border-thin) solid var(--color-border);
 }
+.row.is-block-end {
+  border-bottom: 1.5px solid color-mix(in srgb, var(--color-border-strong) 45%, var(--color-border));
+}
 .row-number {
   display: inline-flex;
   align-items: center;
@@ -41,7 +71,7 @@
   min-height: 44px;
   padding: 0;
   border: 0;
-  border-radius: var(--radius-sm);
+  border-radius: 4px;
   background: transparent;
   color: var(--color-text-muted);
   font-family: var(--font-mono);
@@ -52,6 +82,8 @@
 .row-number:hover:not(:disabled) {
   background: var(--color-accent-soft);
   color: var(--color-accent);
+  text-decoration: underline;
+  text-underline-offset: 3px;
 }
 .row-number:active:not(:disabled) {
   transform: none;
@@ -87,16 +119,22 @@
   height: 30px;
   border: 1.5px solid var(--color-border-control);
   border-radius: 50%;
+  background: var(--color-surface);
   font-size: var(--text-sm);
   font-weight: var(--weight-semibold);
   color: var(--color-text-muted);
-  transition: background-color var(--duration-fast) var(--ease-out), border-color var(--duration-fast) var(--ease-out), color var(--duration-fast) var(--ease-out);
+  transition:
+    background-color var(--duration-fast) var(--ease-out),
+    border-color var(--duration-fast) var(--ease-out),
+    color var(--duration-fast) var(--ease-out),
+    transform 240ms var(--spring-snappy);
 }
 .bubble:hover > span[aria-hidden] { border-color: var(--color-accent); color: var(--color-accent); }
 .bubble input:checked + span {
   border-color: var(--color-accent);
   background: var(--color-accent);
   color: var(--color-on-accent);
+  animation: bubble-stamp 260ms var(--spring-snappy);
 }
 .bubble input:focus-visible + span {
   outline: 2px solid var(--color-focus);
@@ -109,6 +147,10 @@
 .is-right .bubble input:checked + span {
   border-color: var(--color-success-text);
   background: var(--color-success-text);
+}
+@keyframes bubble-stamp {
+  0% { transform: scale(0.82); }
+  100% { transform: scale(1); }
 }
 .result {
   display: inline-flex;
@@ -138,16 +180,23 @@
   color: var(--color-text-muted);
 }
 
-/* Abaixo de 820 px no contêiner, duas colunas para nunca espremer bolhas nem quebrar o retorno. */
-@container (max-width: 819px) {
+/* Abaixo de 860 px no contêiner, duas colunas para nunca espremer bolhas nem quebrar o retorno. */
+@container (max-width: 859px) {
   .card { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-5); }
   .bubble { width: 44px; }
 }
-@container (max-width: 559px) {
+@container (max-width: 580px) {
+  .card-sheet { padding: var(--space-6) var(--space-4); }
+  .crop-mark { width: 9px; height: 9px; }
+  .crop-mark.is-tl { top: 8px; left: 8px; }
+  .crop-mark.is-tr { top: 8px; right: 8px; }
+  .crop-mark.is-bl { bottom: 8px; left: 8px; }
+  .crop-mark.is-br { bottom: 8px; right: 8px; }
   .card { grid-template-columns: minmax(0, 1fr); gap: var(--space-6); }
   .row { grid-template-columns: 36px auto minmax(44px, 1fr); gap: var(--space-2); }
   .bubble { width: 44px; }
 }
 @media (prefers-reduced-motion: reduce) {
   .bubble > span[aria-hidden] { transition: none; }
+  .bubble input:checked + span { animation: none; }
 }

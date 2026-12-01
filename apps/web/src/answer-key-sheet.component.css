@@ -1,51 +1,81 @@
-/* Folha branca do caderno: borda fina e leve aresta de folhas empilhadas abaixo, sem sombra borrada. */
+/*
+ * Folha física do caderno de prova: papel limpo com pilha real de folhas abaixo
+ * (arestas secas de 1 px, sem sombra borrada), fólio superior com fio de progresso
+ * em tinta azul e lombada central no modo "Duas páginas".
+ */
 .sheet {
   position: relative;
-  padding: clamp(var(--space-5), 3.5vw, var(--space-8));
-  border: var(--border-thin) solid var(--color-border);
-  border-radius: var(--radius-sm);
+  padding: clamp(var(--space-5), 3.6vw, var(--space-10));
+  border: var(--border-thin) solid var(--color-border-control);
+  border-color: color-mix(in srgb, var(--color-border-control) 55%, var(--color-border));
+  border-radius: 4px;
   background: var(--color-surface);
+  /* Pilha física de duas folhas sob a página atual: zero desfoque, traço seco de papel. */
+  box-shadow:
+    0 3px 0 -1px var(--color-surface),
+    0 4px 0 -1px var(--color-border),
+    0 7px 0 -2px var(--color-surface),
+    0 8px 0 -2px var(--color-border);
 }
-.sheet::after {
-  content: "";
-  position: absolute;
-  left: var(--space-2);
-  right: var(--space-2);
-  bottom: -5px;
-  height: 5px;
-  border: var(--border-thin) solid var(--color-border);
-  border-top: 0;
-  border-radius: 0 0 var(--radius-sm) var(--radius-sm);
-  background: var(--color-surface);
-  pointer-events: none;
+
+/* Modo "Duas páginas": folhas empilhadas nas duas bordas externas como caderno aberto sobre a mesa. */
+.sheet.is-spread {
+  padding: clamp(var(--space-6), 3.4vw, var(--space-10)) clamp(var(--space-6), 3.6vw, var(--space-10));
+  box-shadow:
+    -4px 0 0 -1px var(--color-surface),
+    -5px 0 0 -1px var(--color-border),
+    4px 0 0 -1px var(--color-surface),
+    5px 0 0 -1px var(--color-border),
+    0 3px 0 -1px var(--color-surface),
+    0 4px 0 -1px var(--color-border);
 }
+
 .sheet-head {
+  position: relative;
   display: flex;
   flex-wrap: wrap;
   align-items: baseline;
   justify-content: space-between;
   gap: var(--space-2) var(--space-4);
-  margin-bottom: var(--space-5);
-  padding-bottom: var(--space-3);
+  margin-bottom: var(--space-6);
+  padding-bottom: var(--space-4);
   border-bottom: 2px solid var(--color-border-strong);
+}
+.sheet-progress {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -2px;
+  height: 2px;
+  background: var(--color-accent);
+  transform-origin: left;
+  transform: scaleX(var(--folio-progress, 0));
+  transition: transform 260ms var(--ease-out);
+  pointer-events: none;
 }
 .sheet-title-group {
   display: flex;
   flex-wrap: wrap;
-  align-items: baseline;
+  align-items: center;
   gap: var(--space-2) var(--space-3);
 }
 h3 {
   margin: 0;
   font-family: var(--font-mono);
-  font-size: var(--text-base);
+  font-size: var(--text-lg);
   font-weight: 700;
-  letter-spacing: var(--tracking-label);
+  letter-spacing: 0.06em;
   text-transform: uppercase;
   /* Evita que o cabeçalho fixo de 64 px cubra o título ao receber foco/scroll. */
   scroll-margin-top: calc(var(--header-height) + var(--space-8));
 }
 .sheet-page {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px var(--space-2);
+  border: var(--border-thin) solid var(--color-border);
+  border-radius: 3px;
+  background: var(--color-bg);
   font-family: var(--font-mono);
   font-size: var(--text-xs);
   color: var(--color-text-muted);
@@ -59,3 +89,17 @@ h3 {
 /* O título recebe foco ao abrir a questão pela folha do gabarito ou índice. */
 h3:focus { outline: none; }
 h3:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 4px; }
+
+@media (max-width: 1099px) {
+  .sheet.is-spread {
+    background: var(--color-surface);
+    box-shadow:
+      0 3px 0 -1px var(--color-surface),
+      0 4px 0 -1px var(--color-border),
+      0 7px 0 -2px var(--color-surface),
+      0 8px 0 -2px var(--color-border);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .sheet-progress { transition: none; }
+}

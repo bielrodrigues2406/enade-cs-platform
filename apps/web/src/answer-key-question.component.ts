@@ -21,6 +21,8 @@ export class AnswerKeyQuestionComponent {
   readonly crossReference = input("");
   /** Rótulo de paginação no topo da folha (ex.: "Folha 20 de 46"). */
   readonly pageLabel = input("");
+  /** Progresso de leitura no caderno (0 a 1). */
+  readonly progress = input(0);
   /** Modo de revisão sem spoiler: oculta gabarito até marcar ou revelar. */
   readonly hideKey = input(false);
   /** Modo caderno aberto em duas páginas (enunciado à esquerda, alternativas e comentário à direita). */

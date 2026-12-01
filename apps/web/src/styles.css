@@ -208,6 +208,9 @@
   --duration-base: 250ms;
 
   color-scheme: light;
+  caret-color: var(--color-accent);
+  accent-color: var(--color-accent);
+  scrollbar-color: var(--color-border-control) transparent;
   font-family: var(--font-ui);
   font-size: 16px;
   line-height: var(--leading-ui);
@@ -215,6 +218,10 @@
   background: var(--color-bg);
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
+}
+::selection {
+  background: var(--color-highlight);
+  color: var(--color-text);
 }
 
 @supports not (transition-timing-function: linear(0, 1)) {
@@ -4638,7 +4645,7 @@ button.danger:hover {
 .ai-flag-tag { font-family: var(--font-mono); font-size: var(--text-xs); font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--color-warning-text); }
 
 @media print {
-  body { background: #fff; }
+  body { background: var(--color-surface); }
   header, app-study-navigation, .layout > aside, .skip-link, .site-footer { display: none; }
   .layout, .layout:has(app-study-navigation) { display: block; }
   main { padding: 0; max-width: none; }

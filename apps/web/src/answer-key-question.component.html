@@ -3,16 +3,20 @@
   [headingId]="'q-' + label() + '-title'"
   [meta]="meta()"
   [pageLabel]="pageLabel()"
+  [progress]="progress()"
+  [spread]="spread()"
 >
   @if (crossReference()) { <p class="cross-ref">{{ crossReference() }}</p> }
 
   <div class="sheet-body" [class.is-spread]="spread()">
     <div class="sheet-prompt">
+      @if (spread()) { <p class="spread-folio" aria-hidden="true">Enunciado</p> }
       <app-answer-key-blocks [blocks]="question().blocks" />
       <p class="stem"><app-inline [text]="question().stem" /></p>
     </div>
 
     <div class="sheet-resolution">
+      @if (spread()) { <p class="spread-folio" aria-hidden="true">Alternativas e resolução</p> }
       <p class="options-hint">Toque na letra para marcar o que você respondeu (toque de novo para limpar).</p>
       <ol class="options" [class.options-code]="question().optionsAsCode">
         @for (letter of letters; track letter) {
@@ -28,8 +32,8 @@
             >
               <span class="option-letter" aria-hidden="true">{{ letter }}</span>
               @if (isAnswer) {
-                <svg class="pen-ring" viewBox="0 0 42 42" aria-hidden="true" focusable="false">
-                  <path d="M9 7C17 2 32 3 37 12c4 8 2 21-7 25-9 4-22 3-26-7-4-9 0-20 11-23" pathLength="1" />
+                <svg class="pen-ring" viewBox="0 0 44 44" aria-hidden="true" focusable="false">
+                  <path d="M10 8C18 2 34 3 39 13c4 8 2 22-8 26-9 4-23 3-27-8-4-9 0-21 12-24 6-1.5 13-.5 18 2.5" pathLength="1" />
                 </svg>
               }
             </button>
@@ -51,12 +55,13 @@
       @if (keyVisible()) {
         <section class="verdict" [class.is-caution]="question().confidence === 'media'" [attr.aria-label]="'Comentário da questão ' + label()">
           <p class="verdict-answer">
-            Resposta: <strong>{{ question().answer }}</strong>
+            <span class="verdict-label">{{ "Resposta: " }}</span>
+            <strong class="verdict-seal">{{ question().answer }}</strong>
             @if (outcome() === "right") { <span class="outcome is-right">você marcou {{ mark() }}, acertou</span> }
             @if (outcome() === "wrong") { <span class="outcome is-wrong">você marcou {{ mark() }}</span> }
           </p>
           @if (question().confidence === "media") {
-            <p class="caution">Com ressalva: confira esta questão quando o Inep publicar o gabarito oficial.</p>
+            <p class="caution"><span class="caution-dot" aria-hidden="true"></span>Com ressalva: confira esta questão quando o Inep publicar o gabarito oficial.</p>
           }
           <p class="reasoning"><app-inline [text]="question().reasoning" /></p>
           <p class="ai-tag">Comentário gerado por IA, sem revisão de professor.</p>

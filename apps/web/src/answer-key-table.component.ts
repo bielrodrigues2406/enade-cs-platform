@@ -24,8 +24,24 @@ export class AnswerKeyTableComponent {
   readonly booklet = input.required<string>();
   /** Marcações locais, para sinalizar na própria folha o que já foi conferido. */
   readonly marks = input<Marks>({});
+  /** Número da questão atualmente aberta no caderno (ou null se na discursiva). */
+  readonly activeNumber = input<number | null>(null);
+  readonly activeDiscursive = input(false);
   readonly open = output<number>();
   readonly openDiscursive = output<void>();
+
+  readonly tally = computed(() => {
+    const marks = this.marks();
+    let answered = 0;
+    let right = 0;
+    for (const q of this.questions()) {
+      const m = marks[q.number];
+      if (!m) continue;
+      answered++;
+      if (m === q.answer) right++;
+    }
+    return { answered, right };
+  });
 
   readonly columns = computed(() => {
     const marks = this.marks();

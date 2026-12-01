@@ -14,4 +14,5 @@ import type { DiscursiveQuestion } from "./answer-key-2026.types";
 export class AnswerKeyDiscursiveComponent {
   readonly question = input.required<DiscursiveQuestion>();
   readonly pageLabel = input("");
+  readonly progress = input(0);
 }

@@ -125,11 +125,25 @@ export class AnswerKeyNotebookComponent {
     return index >= 0 && index < seq.length - 1 ? seq[index + 1] : null;
   });
 
+  readonly pageNumber = computed(() => {
+    const leaf = this.currentLeaf();
+    if (!leaf) return 0;
+    return leaf.kind === "discursive" ? 16 : leaf.number <= 15 ? leaf.number : leaf.number + 1;
+  });
+
+  readonly pageProgress = computed(() => this.pageNumber() / TOTAL_LEAVES);
+
   readonly pageLabel = computed(() => {
+    const page = this.pageNumber();
+    return page ? `Folha ${questionLabel(page)} de ${TOTAL_LEAVES}` : "";
+  });
+
+  readonly activeTopic = computed(() => {
     const leaf = this.currentLeaf();
     if (!leaf) return "";
-    const page = leaf.kind === "discursive" ? 16 : leaf.number <= 15 ? leaf.number : leaf.number + 1;
-    return `Folha ${questionLabel(page)} de ${TOTAL_LEAVES}`;
+    if (leaf.kind === "discursive") return `Discursiva · ${this.discursive().area}`;
+    const q = this.currentQuestion();
+    return q ? `Q${questionLabel(q.number)} · ${q.topic}` : "";
   });
 
   readonly mobileLeafTitle = computed(() => {

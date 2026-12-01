@@ -1,16 +1,20 @@
 <div class="ak">
   <section class="ak-header" aria-labelledby="ak-title">
+    <div class="ak-masthead-bar">
+      <span>{{ exam.course }}</span>
+      <span class="ak-masthead-date">Prova de {{ exam.appliedShort }}</span>
+    </div>
+
     <div class="ak-header-main">
       <div class="ak-header-copy">
-        <p class="ak-meta">{{ exam.course }} — prova de {{ exam.appliedShort }}</p>
         <h1 id="ak-title">Gabarito extraoficial {{ exam.title }}</h1>
         <p class="ak-note" role="note">
-          <strong>Extraoficial.</strong>
+          <span class="ak-stamp">Extraoficial</span>
           Resolução da equipe do Caderno, sem vínculo com o Inep. Quando o gabarito oficial sair, vale o oficial.
         </p>
       </div>
       <div class="ak-header-art" aria-hidden="true">
-        <app-mascot pose="gabarito" [size]="96" motion="pop" />
+        <app-mascot pose="gabarito" [size]="108" motion="pop" />
       </div>
     </div>
 
@@ -28,7 +32,7 @@
             (click)="selectBooklet(item.code)"
             (keydown)="bookletKeydown($event, i)"
           >
-            {{ item.label }}
+            <span class="ak-tab-prefix">Caderno </span><span class="ak-tab-code">{{ item.code }}</span>
           </button>
         }
       </div>
@@ -58,6 +62,8 @@
         [questions]="questions()"
         [booklet]="booklet().code"
         [marks]="marks()"
+        [activeNumber]="activeQuestionNumber()"
+        [activeDiscursive]="activeLeaf().kind === 'discursive'"
         (open)="goToQuestion($event)"
         (openDiscursive)="goToDiscursive()"
       />
@@ -112,6 +118,10 @@
             <li>{{ partLabel[part.part] }}: {{ part.right }}/{{ part.answered }}</li>
           }
         </ul>
+        <div class="ak-score-track" aria-hidden="true">
+          <span class="ak-track-wrong" [style.--share]="rightShare() + wrongShare()"></span>
+          <span class="ak-track-right" [style.--share]="rightShare()"></span>
+        </div>
       </div>
 
       <app-answer-key-card
@@ -142,11 +152,16 @@
           <li>
             <span class="ak-area-name">{{ row.area }}</span>
             <span class="ak-area-bar" aria-hidden="true"><span [style.--share]="row.numbers.length / largestArea()"></span></span>
-            <span class="ak-area-count">{{ row.numbers.length }} <span class="visually-hidden">{{ row.numbers.length === 1 ? "questão" : "questões" }}</span></span>
+            <span class="ak-area-count">
+              <strong>{{ row.numbers.length }}</strong>
+              <span class="visually-hidden"> {{ row.numbers.length === 1 ? "questão" : "questões" }}</span>
+              <span class="ak-area-pct" aria-hidden="true">{{ areaPercent(row.numbers.length) }}%</span>
+            </span>
             <span class="ak-area-numbers">
               <span>{{ row.numbers.length === 1 ? "Questão " : "Questões " }}</span>
               @for (num of row.numbers; track num; let last = $last) {
-                <span class="ak-area-item"><button type="button" class="ak-area-jump" (click)="goToQuestion(num)">{{ label(num) }}</button>@if (!last) {,&#32;}</span>
+                @let st = questionStatus(num);
+                <span class="ak-area-item"><button type="button" class="ak-area-jump" [class.is-right]="st === 'right'" [class.is-wrong]="st === 'wrong'" (click)="goToQuestion(num)">{{ label(num) }}</button>@if (!last) {,&#32;}</span>
               }
             </span>
           </li>
@@ -160,14 +175,28 @@
     </section>
 
     <section class="ak-section ak-method" aria-labelledby="ak-method-title">
-      <h2 id="ak-method-title">Como fizemos</h2>
-      <ul>
-        <li>Os enunciados foram transcritos das fotos dos cadernos {{ bookletCodes }}, de Ciência da Computação, com as marcações a lápis removidas. Os dois mapas foram recortados das fotos; os diagramas foram redesenhados e os gráficos viraram tabelas com os mesmos valores.</li>
-        <li>As respostas e os comentários são resolução nossa, escrita com IA e ainda sem revisão de professor. Eles não são o gabarito nem o padrão de resposta do Inep.</li>
-        <li>As questões marcadas com ressalva são as que admitem outra leitura. Na questão do desmatamento (SQL), a tabela impressa repete o ano 2023 para Tocantins; pelo total da consulta, a linha deve ser de 2024.</li>
-        <li>Quando o Inep publicar o gabarito oficial, esta página será conferida e corrigida onde houver diferença.</li>
+      <div class="ak-method-head">
+        <h2 id="ak-method-title">Como fizemos</h2>
+        <p class="ak-method-date">Publicado em {{ exam.publishedOn }}</p>
+      </div>
+      <ul class="ak-colophon">
+        <li>
+          <h3>Transcrição e figuras</h3>
+          <p>Os enunciados foram transcritos das fotos dos cadernos {{ bookletCodes }}, de Ciência da Computação, com as marcações a lápis removidas. Os dois mapas foram recortados das fotos; os diagramas foram redesenhados e os gráficos viraram tabelas com os mesmos valores.</p>
+        </li>
+        <li>
+          <h3>Resolução e autoria</h3>
+          <p>As respostas e os comentários são resolução nossa, escrita com IA e ainda sem revisão de professor. Eles não são o gabarito nem o padrão de resposta do Inep.</p>
+        </li>
+        <li>
+          <h3>Questões com ressalva</h3>
+          <p>As questões marcadas com ressalva são as que admitem outra leitura. Na questão do desmatamento (SQL), a tabela impressa repete o ano 2023 para Tocantins; pelo total da consulta, a linha deve ser de 2024.</p>
+        </li>
+        <li>
+          <h3>Conferência oficial</h3>
+          <p>Quando o Inep publicar o gabarito oficial, esta página será conferida e corrigida onde houver diferença.</p>
+        </li>
       </ul>
-      <p class="ak-method-date">Publicado em {{ exam.publishedOn }}.</p>
     </section>
   </div>
 </div>

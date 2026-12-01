@@ -60,6 +60,13 @@ export class AnswerKey2026Component {
   readonly filter = signal<NotebookFilter>("todas");
   readonly query = signal("");
   readonly score = computed(() => scoreMarks(this.questions(), this.marks()));
+  readonly rightShare = computed(() => this.score().right / this.questions().length);
+  readonly wrongShare = computed(() => (this.score().answered - this.score().right) / this.questions().length);
+  readonly activeQuestionNumber = computed(() => {
+    const leaf = this.activeLeaf();
+    return leaf.kind === "objective" ? leaf.number : null;
+  });
+  private readonly answerByNumber = computed(() => new Map(this.questions().map((q) => [q.number, q.answer])));
   readonly visibleQuestions = computed(() => {
     const terms = normalizeForSearch(this.query()).split(/\s+/).filter(Boolean);
     const index = this.searchIndex();
@@ -68,6 +75,17 @@ export class AnswerKey2026Component {
     return this.questions().filter((q) => matchesFilter(q, activeFilter, marks)
       && terms.every((term) => index.get(q.number)!.includes(term)));
   });
+
+  questionStatus(number: number): "right" | "wrong" | null {
+    const mark = this.marks()[number];
+    if (!mark) return null;
+    return mark === this.answerByNumber().get(number) ? "right" : "wrong";
+  }
+
+  areaPercent(count: number): number {
+    const total = this.specific().length;
+    return total ? Math.round((count / total) * 100) : 0;
+  }
 
   /** "Também no 3104 (questão 21) e no 3105 (questão 16)", para cruzar com o caderno de um colega. */
   readonly crossReference = (question: ObjectiveQuestion): string => {

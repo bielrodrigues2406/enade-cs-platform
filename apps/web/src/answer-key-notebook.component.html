@@ -2,7 +2,7 @@
   <div class="nb-controls">
     <div class="nb-search-row">
       <label class="nb-search">
-        <span>Buscar no enunciado</span>
+        <span class="nb-search-label">Buscar no enunciado</span>
         <div class="nb-search-field">
           <input
             type="search"
@@ -18,7 +18,7 @@
       </label>
 
       <div class="nb-toggles">
-        <label class="nb-toggle">
+        <label class="nb-toggle" [class.is-active]="hideKey()">
           <input type="checkbox" [checked]="hideKey()" (change)="toggleHideKey($event)" />
           <span>Ocultar gabarito</span>
         </label>
@@ -29,7 +29,11 @@
           [attr.aria-pressed]="spread()"
           (click)="toggleSpread()"
         >
-          Duas páginas
+          <svg class="nb-book-icon" viewBox="0 0 18 18" aria-hidden="true" focusable="false">
+            <path d="M2 4.5C2 3.7 2.7 3 3.5 3H8a2 2 0 0 1 1 .3 2 2 0 0 1 1-.3h4.5c.8 0 1.5.7 1.5 1.5v9c0 .8-.7 1.5-1.5 1.5H10a2 2 0 0 0-1 .3 2 2 0 0 0-1-.3H3.5C2.7 15 2 14.3 2 13.5v-9Z" />
+            <path d="M9 3.3V15" />
+          </svg>
+          <span>Duas páginas</span>
         </button>
       </div>
     </div>
@@ -92,13 +96,14 @@
               [mark]="marks()[question.number]"
               [crossReference]="crossReferenceFn()(question)"
               [pageLabel]="pageLabel()"
+              [progress]="pageProgress()"
               [hideKey]="hideKey()"
               [spread]="spread()"
               (markChange)="markChange.emit($event)"
             />
           }
         } @else if (leaf.kind === "discursive") {
-          <app-answer-key-discursive [question]="discursive()" [pageLabel]="pageLabel()" />
+          <app-answer-key-discursive [question]="discursive()" [pageLabel]="pageLabel()" [progress]="pageProgress()" />
         }
 
         <nav class="nb-pager" aria-label="Virar folha do caderno">
@@ -151,6 +156,10 @@
             [attr.aria-label]="nextLeaf() ? 'Próxima folha: ' + leafShortLabel(nextLeaf()) : 'Última folha'"
           >→</button>
         </div>
+      </div>
+
+      <div class="nb-index-meter" aria-hidden="true">
+        <span [style.--folio-progress]="pageProgress()"></span>
       </div>
 
       <p class="nb-index-label">Formação Geral (01–15)</p>
@@ -207,6 +216,9 @@
         }
       </div>
 
+      @if (activeTopic()) {
+        <p class="nb-index-topic">{{ activeTopic() }}</p>
+      }
       <p class="nb-index-legend">
         <span class="leg-ok">acertou</span>
         <span class="leg-err">errou</span>

@@ -1,4 +1,4 @@
-<app-answer-key-sheet heading="Questão discursiva" headingId="discursiva-title" [meta]="'Componente específico · ' + question().area" [pageLabel]="pageLabel()">
+<app-answer-key-sheet heading="Questão discursiva" headingId="discursiva-title" [meta]="'Componente específico · ' + question().area" [pageLabel]="pageLabel()" [progress]="progress()">
   <p class="discursive-hint">Tente responder antes de abrir o roteiro de cada item.</p>
   <app-answer-key-blocks [blocks]="question().blocks" />
 
