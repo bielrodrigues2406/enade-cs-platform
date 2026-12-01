@@ -245,7 +245,7 @@ export class AnswerKeyNotebookComponent {
       if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT") return;
       if (active.getAttribute("role") === "tab" || active.isContentEditable) return;
     }
-    if (this.drawerRef()?.nativeElement.open) return;
+    if (document.querySelector("dialog[open]")) return;
     const target = event.key === "ArrowLeft" ? this.prevLeaf() : this.nextLeaf();
     if (!target) return;
     event.preventDefault();

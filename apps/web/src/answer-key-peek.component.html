@@ -1,0 +1,59 @@
+<dialog
+  #peekDialog
+  class="peek"
+  [attr.aria-labelledby]="dialogTitleId()"
+  (close)="onDialogClose()"
+  (click)="onBackdropClick($event)"
+>
+  @if (leaf(); as active) {
+    <div class="peek-frame">
+      <div class="peek-bar">
+        <div class="peek-bar-nav">
+          <button
+            type="button"
+            class="outline peek-step"
+            [disabled]="!prevLeaf()"
+            (click)="step('prev')"
+            [attr.aria-label]="prevLeaf() ? 'Espiar folha anterior: ' + leafShortLabel(prevLeaf()) : 'Primeira folha'"
+          >←</button>
+          <button
+            type="button"
+            class="outline peek-step"
+            [disabled]="!nextLeaf()"
+            (click)="step('next')"
+            [attr.aria-label]="nextLeaf() ? 'Espiar próxima folha: ' + leafShortLabel(nextLeaf()) : 'Última folha'"
+          >→</button>
+          <span class="peek-meta">Caderno {{ bookletCode() }}</span>
+        </div>
+
+        <div class="peek-bar-actions">
+          <button type="button" class="text-button peek-open-btn" (click)="openFull()">Abrir no caderno</button>
+          <button type="button" class="outline peek-close-btn" (click)="requestClose()">Fechar</button>
+        </div>
+      </div>
+
+      <div class="peek-body">
+        @if (active.kind === "objective" && currentQuestion(); as question) {
+          @for (key of ['peek-' + bookletCode() + '-' + question.number]; track key) {
+            <app-answer-key-question
+              [question]="question"
+              [mark]="marks()[question.number]"
+              [crossReference]="crossReferenceFn()(question)"
+              [pageLabel]="pageLabel()"
+              [progress]="pageProgress()"
+              idPrefix="peek-"
+              (markChange)="markChange.emit($event)"
+            />
+          }
+        } @else if (active.kind === "discursive") {
+          <app-answer-key-discursive
+            [question]="discursive()"
+            [pageLabel]="pageLabel()"
+            [progress]="pageProgress()"
+            idPrefix="peek-"
+          />
+        }
+      </div>
+    </div>
+  }
+</dialog>

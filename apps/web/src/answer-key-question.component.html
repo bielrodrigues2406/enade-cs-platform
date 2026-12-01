@@ -1,6 +1,6 @@
 <app-answer-key-sheet
   [heading]="'Questão ' + label()"
-  [headingId]="'q-' + label() + '-title'"
+  [headingId]="idPrefix() + 'q-' + label() + '-title'"
   [meta]="meta()"
   [pageLabel]="pageLabel()"
   [progress]="progress()"

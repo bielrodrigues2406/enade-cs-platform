@@ -17,7 +17,7 @@ export class AnswerKeyCardComponent {
   readonly questions = input.required<readonly ObjectiveQuestion[]>();
   readonly marks = input.required<Marks>();
   readonly markChange = output<MarkChange>();
-  /** Abre a folha da questão no caderno paginado ao clicar no número. */
+  /** Abre a resolução da questão no painel rápido ao clicar no número. */
   readonly open = output<number>();
 
   readonly letters = LETTERS;

@@ -2,6 +2,7 @@ import { Component, computed, signal } from "@angular/core";
 import { MascotComponent } from "./mascot.component";
 import { AnswerKeyCardComponent, type MarkChange } from "./answer-key-card.component";
 import { AnswerKeyNotebookComponent, type NotebookFilter, type NotebookLeaf } from "./answer-key-notebook.component";
+import { AnswerKeyPeekComponent } from "./answer-key-peek.component";
 import { AnswerKeyTableComponent } from "./answer-key-table.component";
 import {
   ANSWER_KEY_EXAM,
@@ -25,6 +26,10 @@ import type { ObjectiveQuestion } from "./answer-key-2026.types";
 // Página pública do gabarito extraoficial do ENADE 2026 (/gabarito-2026).
 // Tudo vem de dados estáticos do pacote: não chama a API nem exige conta.
 // Caderno (?caderno=3101) e folha aberta (?q=20 ou ?q=discursiva) ficam no endereço.
+// Arquitetura A: mesa única de conferência no topo (Folha de gabarito | Marcar minha prova)
+// com painel rápido de resolução sem perder a rolagem, seguida pelo Caderno comentado.
+
+type CheckMode = "folha" | "cartao";
 
 const BOOKLET_PARAM = "caderno";
 const QUESTION_PARAM = "q";
@@ -33,7 +38,7 @@ const bookletList = new Intl.ListFormat("pt-BR");
 
 @Component({
   selector: "app-answer-key-2026",
-  imports: [MascotComponent, AnswerKeyCardComponent, AnswerKeyNotebookComponent, AnswerKeyTableComponent],
+  imports: [MascotComponent, AnswerKeyCardComponent, AnswerKeyNotebookComponent, AnswerKeyPeekComponent, AnswerKeyTableComponent],
   templateUrl: "./answer-key-2026.component.html",
   styleUrl: "./answer-key-2026.component.css",
 })
@@ -46,7 +51,10 @@ export class AnswerKey2026Component {
   readonly partLabel = PART_LABEL;
 
   readonly booklet = signal<Booklet>(bookletFromAddress());
+  readonly checkMode = signal<CheckMode>("folha");
   readonly activeLeaf = signal<NotebookLeaf>(leafFromAddress());
+  /** Folha aberta no painel rápido (espiada a partir da Folha ou do Cartão, sem rolar a página). */
+  readonly peekLeaf = signal<NotebookLeaf | null>(null);
   readonly questions = computed(() => this.booklet().questions);
   readonly general = computed(() => this.questions().filter((q) => q.part === "geral"));
   readonly specific = computed(() => this.questions().filter((q) => q.part === "especifico"));
@@ -63,9 +71,10 @@ export class AnswerKey2026Component {
   readonly rightShare = computed(() => this.score().right / this.questions().length);
   readonly wrongShare = computed(() => (this.score().answered - this.score().right) / this.questions().length);
   readonly activeQuestionNumber = computed(() => {
-    const leaf = this.activeLeaf();
+    const leaf = this.peekLeaf() ?? this.activeLeaf();
     return leaf.kind === "objective" ? leaf.number : null;
   });
+  readonly activeDiscursive = computed(() => (this.peekLeaf() ?? this.activeLeaf()).kind === "discursive");
   private readonly answerByNumber = computed(() => new Map(this.questions().map((q) => [q.number, q.answer])));
   readonly visibleQuestions = computed(() => {
     const terms = normalizeForSearch(this.query()).split(/\s+/).filter(Boolean);
@@ -101,6 +110,7 @@ export class AnswerKey2026Component {
     this.marks.set(readMarks(code));
     this.filter.set("todas");
     this.query.set("");
+    this.peekLeaf.set(null);
     this.activeLeaf.set(DEFAULT_LEAF);
     writeAddress(code, DEFAULT_LEAF);
   }
@@ -114,6 +124,25 @@ export class AnswerKey2026Component {
     const target = next < 0 ? last : next > last ? 0 : next;
     this.selectBooklet(BOOKLETS[target].code);
     document.getElementById(`ak-tab-${BOOKLETS[target].code}`)?.focus();
+  }
+
+  setCheckMode(mode: CheckMode) {
+    this.checkMode.set(mode);
+  }
+
+  openCardMode() {
+    this.checkMode.set("cartao");
+    setTimeout(() => this.scrollToAndFocus("ak-key-title"), 0);
+  }
+
+  openPeek(leaf: NotebookLeaf) {
+    this.peekLeaf.set(leaf);
+  }
+
+  openFromPeek(leaf: NotebookLeaf) {
+    this.peekLeaf.set(null);
+    if (leaf.kind === "discursive") this.goToDiscursive();
+    else this.goToQuestion(leaf.number);
   }
 
   setLeaf(leaf: NotebookLeaf) {
@@ -162,7 +191,8 @@ export class AnswerKey2026Component {
   }
 
   printSheet() {
-    window.print();
+    this.checkMode.set("folha");
+    setTimeout(() => window.print(), 0);
   }
 
   private scrollToAndFocus(id: string) {

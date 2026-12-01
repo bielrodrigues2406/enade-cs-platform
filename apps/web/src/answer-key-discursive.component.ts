@@ -15,4 +15,5 @@ export class AnswerKeyDiscursiveComponent {
   readonly question = input.required<DiscursiveQuestion>();
   readonly pageLabel = input("");
   readonly progress = input(0);
+  readonly idPrefix = input("");
 }

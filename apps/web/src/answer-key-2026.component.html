@@ -44,7 +44,7 @@
           <span><strong>{{ cautionCount() }}</strong> com ressalva</span>
         </p>
         <div class="ak-actions">
-          <button type="button" (click)="goToSection('ak-card-title')">Conferir minha prova</button>
+          <button type="button" (click)="openCardMode()">Conferir minha prova</button>
           <button type="button" class="outline" (click)="goToSection('ak-questions-title')">Abrir caderno</button>
         </div>
       </div>
@@ -52,35 +52,103 @@
   </section>
 
   <div id="ak-panel" role="tabpanel" [attr.aria-labelledby]="'ak-tab-' + booklet().code">
+    <!-- Bloco 1 unificado: Folha do Gabarito e Cartão-resposta no mesmo lugar, com painel rápido sem perder a rolagem. -->
     <section class="ak-section ak-first-section" aria-labelledby="ak-key-title">
-      <div class="ak-section-head ak-key-head">
-        <h2 id="ak-key-title">Gabarito</h2>
-        <p>Toque na questão para abrir a folha comentada no caderno.</p>
-        <button type="button" class="text-button ak-print-btn" (click)="printSheet()">Imprimir folha</button>
-      </div>
-      <app-answer-key-table
-        [questions]="questions()"
-        [booklet]="booklet().code"
-        [marks]="marks()"
-        [activeNumber]="activeQuestionNumber()"
-        [activeDiscursive]="activeLeaf().kind === 'discursive'"
-        (open)="goToQuestion($event)"
-        (openDiscursive)="goToDiscursive()"
-      />
-      <div class="ak-table-notes">
-        <p class="ak-legend"><span class="ak-legend-dot" aria-hidden="true"></span> Com ressalva: a resolução pede uma segunda leitura; confira com o gabarito oficial.</p>
-        <p class="ak-booklet">
-          <strong>Numeração do caderno {{ booklet().code }}.</strong>
-          Os cadernos {{ bookletCodes }} trazem blocos de questões em ordens diferentes. Confira o número do seu
-          na capa e escolha a aba certa; cada folha comentada diz em que número ela aparece nos outros cadernos.
+      <div class="ak-desk-head">
+        <div class="ak-desk-top">
+          <h2 id="ak-key-title">{{ checkMode() === "folha" ? "Gabarito" : "Confira a sua prova" }}</h2>
+          <div class="ak-mode-switch" role="group" aria-label="Modo de conferência">
+            <button
+              type="button"
+              class="ak-mode-btn"
+              [class.is-active]="checkMode() === 'folha'"
+              [attr.aria-pressed]="checkMode() === 'folha'"
+              (click)="setCheckMode('folha')"
+            >Folha de gabarito</button>
+            <button
+              type="button"
+              class="ak-mode-btn"
+              [class.is-active]="checkMode() === 'cartao'"
+              [attr.aria-pressed]="checkMode() === 'cartao'"
+              (click)="setCheckMode('cartao')"
+            >
+              <span>Marcar minha prova</span>
+              @if (score().answered > 0) {
+                <span class="ak-mode-badge">{{ score().right }}/{{ score().answered }}</span>
+              }
+            </button>
+          </div>
+          @if (checkMode() === "folha") {
+            <button type="button" class="text-button ak-print-btn" (click)="printSheet()">Imprimir folha</button>
+          }
+        </div>
+        <p class="ak-desk-hint">
+          @if (checkMode() === "folha") {
+            Toque em qualquer questão para abrir a resolução ao lado sem sair da folha.
+          } @else {
+            Marque o que você respondeu no caderno {{ booklet().code }}. Toque no número para ver a resolução sem perder a linha; fica guardado só neste navegador.
+          }
         </p>
       </div>
+
+      @if (checkMode() === "folha") {
+        <app-answer-key-table
+          [questions]="questions()"
+          [booklet]="booklet().code"
+          [marks]="marks()"
+          [activeNumber]="activeQuestionNumber()"
+          [activeDiscursive]="activeDiscursive()"
+          (open)="openPeek({ kind: 'objective', number: $event })"
+          (openDiscursive)="openPeek({ kind: 'discursive' })"
+        />
+        <div class="ak-table-notes">
+          <p class="ak-legend"><span class="ak-legend-dot" aria-hidden="true"></span> Com ressalva: a resolução pede uma segunda leitura; confira com o gabarito oficial.</p>
+          <p class="ak-booklet">
+            <strong>Numeração do caderno {{ booklet().code }}.</strong>
+            Os cadernos {{ bookletCodes }} trazem blocos de questões em ordens diferentes. Confira o número do seu
+            na capa e escolha a aba certa; cada folha comentada diz em que número ela aparece nos outros cadernos.
+          </p>
+        </div>
+      } @else {
+        <div class="ak-score" aria-live="polite">
+          <p class="ak-score-main">
+            @if (score().answered) {
+              <strong>{{ score().right }}</strong> de {{ score().answered }} {{ score().answered === 1 ? "marcada" : "marcadas" }}
+            } @else {
+              Nenhuma questão marcada ainda.
+            }
+          </p>
+          <ul class="ak-score-parts">
+            @for (part of score().parts; track part.part) {
+              <li>{{ partLabel[part.part] }}: {{ part.right }}/{{ part.answered }}</li>
+            }
+          </ul>
+          <div class="ak-score-track" aria-hidden="true">
+            <span class="ak-track-wrong" [style.--share]="rightShare() + wrongShare()"></span>
+            <span class="ak-track-right" [style.--share]="rightShare()"></span>
+          </div>
+        </div>
+
+        <app-answer-key-card
+          [questions]="questions()"
+          [marks]="marks()"
+          (markChange)="setMark($event)"
+          (open)="openPeek({ kind: 'objective', number: $event })"
+        />
+
+        <div class="ak-card-foot">
+          <p>A nota oficial pondera as partes e inclui a discursiva. Aqui contamos só os acertos nas objetivas que você marcou.</p>
+          @if (score().answered) {
+            <button type="button" class="text-button" (click)="clearMarks()">Limpar marcações</button>
+          }
+        </div>
+      }
     </section>
 
     <section class="ak-section" aria-labelledby="ak-questions-title">
       <div class="ak-section-head">
         <h2 id="ak-questions-title">Caderno comentado</h2>
-        <p>Uma folha por vez, com as 45 objetivas e a discursiva na ordem da prova.</p>
+        <p>Para estudar folha a folha, buscar no enunciado, filtrar erradas ou abrir em duas páginas.</p>
       </div>
       <app-answer-key-notebook
         [bookletCode]="booklet().code"
@@ -99,51 +167,11 @@
       />
     </section>
 
-    <section class="ak-section" aria-labelledby="ak-card-title">
-      <div class="ak-section-head">
-        <h2 id="ak-card-title">Confira a sua prova</h2>
-        <p>Marque o que você respondeu no caderno {{ booklet().code }}. Toque de novo para limpar; fica guardado só neste navegador.</p>
-      </div>
-
-      <div class="ak-score" aria-live="polite">
-        <p class="ak-score-main">
-          @if (score().answered) {
-            <strong>{{ score().right }}</strong> de {{ score().answered }} {{ score().answered === 1 ? "marcada" : "marcadas" }}
-          } @else {
-            Nenhuma questão marcada ainda.
-          }
-        </p>
-        <ul class="ak-score-parts">
-          @for (part of score().parts; track part.part) {
-            <li>{{ partLabel[part.part] }}: {{ part.right }}/{{ part.answered }}</li>
-          }
-        </ul>
-        <div class="ak-score-track" aria-hidden="true">
-          <span class="ak-track-wrong" [style.--share]="rightShare() + wrongShare()"></span>
-          <span class="ak-track-right" [style.--share]="rightShare()"></span>
-        </div>
-      </div>
-
-      <app-answer-key-card
-        [questions]="questions()"
-        [marks]="marks()"
-        (markChange)="setMark($event)"
-        (open)="goToQuestion($event)"
-      />
-
-      <div class="ak-card-foot">
-        <p>A nota oficial pondera as partes e inclui a discursiva. Aqui contamos só os acertos nas objetivas que você marcou.</p>
-        @if (score().answered) {
-          <button type="button" class="text-button" (click)="clearMarks()">Limpar marcações</button>
-        }
-      </div>
-    </section>
-
     <section class="ak-section" aria-labelledby="ak-areas-title">
       <div class="ak-section-head ak-areas-head">
         <div>
           <h2 id="ak-areas-title">Quanto caiu de cada área</h2>
-          <p>As {{ specific().length }} objetivas do componente específico do caderno {{ booklet().code }}. Toque em um número para abrir a questão.</p>
+          <p>As {{ specific().length }} objetivas do componente específico do caderno {{ booklet().code }}. Toque em um número para abrir a questão no caderno.</p>
         </div>
         <app-mascot pose="grafico" [size]="96" motion="none" />
       </div>
@@ -199,4 +227,17 @@
       </ul>
     </section>
   </div>
+
+  <app-answer-key-peek
+    [leaf]="peekLeaf()"
+    [bookletCode]="booklet().code"
+    [questions]="questions()"
+    [discursive]="discursive"
+    [marks]="marks()"
+    [crossReferenceFn]="crossReference"
+    (closePeek)="peekLeaf.set(null)"
+    (leafChange)="peekLeaf.set($event)"
+    (openInNotebook)="openFromPeek($event)"
+    (markChange)="setMark($event)"
+  />
 </div>

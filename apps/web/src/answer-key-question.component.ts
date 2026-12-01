@@ -23,6 +23,8 @@ export class AnswerKeyQuestionComponent {
   readonly pageLabel = input("");
   /** Progresso de leitura no caderno (0 a 1). */
   readonly progress = input(0);
+  /** Prefixo opcional para o ID do título (evita colisão quando aberta no painel rápido). */
+  readonly idPrefix = input("");
   /** Modo de revisão sem spoiler: oculta gabarito até marcar ou revelar. */
   readonly hideKey = input(false);
   /** Modo caderno aberto em duas páginas (enunciado à esquerda, alternativas e comentário à direita). */

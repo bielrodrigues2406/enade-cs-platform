@@ -23,7 +23,7 @@
               class="row-number"
               [id]="'ak-card-q-' + question.number"
               (click)="open.emit(question.number)"
-              [attr.title]="'Abrir questão ' + label(question.number) + ' no caderno'"
+              [attr.title]="'Ver resolução da questão ' + label(question.number)"
             ><span class="visually-hidden">Questão </span>{{ label(question.number) }}</button>
             <div class="bubbles">
               @for (letter of letters; track letter) {
