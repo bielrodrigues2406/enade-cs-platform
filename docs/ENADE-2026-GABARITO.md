@@ -15,11 +15,11 @@ Pedido de Gabriel em 30/11/2026, dia seguinte à prova. Página pública `/gabar
   | 3105 | 3103 11–15 + 3104 11–15 + 5 questões dos blocos adicionais | 3103 36–45 + 3104 36–45 + 10 questões dos blocos adicionais |
 
   As questões ficam em `answer-key-2026.{general,specific}.ts` (3103) e `answer-key-2026.extra-*.ts` (blocos adicionais). A ordem de cada caderno fica em `answer-key-2026.booklets.ts`.
-- **Figuras:** mapas das questões 10 e 11 recortados das fotos, com perspectiva corrigida e papel branqueado (`apps/web/public/enade-2026/*.webp`); árvore da questão 39 e grafo da discursiva redesenhados em SVG.
+- **Figuras:** mapas das questões 10 e 11 recortados das fotos, com perspectiva corrigida e papel branqueado (`apps/web/public/enade-2026/*.webp`); árvore da questão 39 (`arvore-busca.svg`), autômato de detecção de ataques (`automato-ataques.svg`, usado em 3101 Q17, 3104 Q37 e 3105 Q27) e grafo da discursiva (`discursiva-grafo.svg`) redesenhados em SVG.
 - **Respostas e comentários:** resolução nossa, escrita com IA, sem revisão de professor. Rotulados na tela. Ressalvas: no 3103, 10, 14, 28 e 45; nas novas, bets, kⁿ sequências e OSI × TCP/IP.
-- **Página:** aviso de extraoficial, capa com abas por caderno, folha de gabarito no formato do Inep (Item | Gabarito, discursiva com `***`), contagem por área, cartão para conferir a própria prova (marcações só no `localStorage`), 45 folhas comentadas com busca e filtros, discursiva com roteiro por item, "Como fizemos". Chamada na página pública e no painel, e uma novidade com destino `gabarito`.
-- **Código:** dados em `answer-key-2026*.ts` (tipos, questões, contas puras), componentes de apresentação `answer-key-*.component.*` (folha, cartão, questão, discursiva, trecho com itálico/código, chamada). Carregados sob demanda; o pacote inicial só ganha a chamada (~7 kB).
-- **Testes:** `tests/answer-key-2026.test.ts` (dados e contas) e `tests/browser/answer-key.spec.ts` (fluxo público, folha, conferência, busca, abas e 320 px).
+- **Página:** cabeçalho editorial direto sobre papel com abas dos quatro cadernos (`3101`, `3103`, `3104`, `3105`) e link direto (`?caderno=` e `?q=`); folha de gabarito no formato do Inep (Item | Gabarito, discursiva clicável em `***`, pronta para impressão via `@media print`); caderno comentado paginado uma folha por vez (46 folhas na ordem da prova), com índice lateral fixo no desktop, gaveta `<dialog>` no celular, modo "Duas páginas" em telas largas (`≥ 1180 px`), navegação por setas `←`/`→`, modo "Ocultar gabarito", busca e filtros; cartão-resposta em 3 colunas por ordem da prova com desmarcação individual e placar estável no `localStorage`; contagem clicável por área e "Como fizemos". Chamada na página pública e no painel, e uma novidade com destino `gabarito`.
+- **Código:** dados em `answer-key-2026*.ts` (tipos, questões, contas puras), componentes de apresentação `answer-key-*.component.*` (folha, caderno paginado, cartão, questão, discursiva, bloco de conteúdo, trecho com itálico/código, chamada). Carregados sob demanda; o pacote inicial só ganha a chamada (~7 kB).
+- **Testes:** `tests/answer-key-2026.test.ts` (dados e contas) e `tests/browser/answer-key.spec.ts` (fluxo público, folha e salto em tela, paginação e teclado, modo sem spoiler e duas páginas, conferência sem deslocamento e desmarcação, busca, abas e 320 px).
 
 ## Conferência editorial do 3101 (01/12/2026)
 
@@ -48,7 +48,7 @@ Gabriel enviou, em 30/11, a imagem do *Gabarito definitivo* de 2021 publicado pe
 
 Aproveitamento proposto, sem copiar logotipos nem a identidade visual do Inep:
 
-- **Feito:** a vista "folha de gabarito" por caderno, no formato Item | Gabarito, com a discursiva em `***` depois da questão 15. **Falta:** imprimir e compartilhar como imagem ou PDF.
+- **Feito:** a vista "folha de gabarito" por caderno, no formato Item | Gabarito, com a discursiva em `***` depois da questão 15 e impressão limpa via "Imprimir folha" (`@media print`). **Falta:** exportar como imagem compartilhável.
 - O tipo de resposta passa a aceitar os estados do Inep: letra, **anulada** e discursiva (`***`), além de **preliminar** e **definitivo**.
 - Quando o Inep publicar o gabarito preliminar e depois o definitivo, a página mostra lado a lado o nosso e o oficial, marca as divergências e as anuladas. Questão anulada conta como acerto para todos na conferência, como na correção oficial.
 - O mesmo formato serve para as edições anteriores já no banco (`data/answer-key-finality.json`).
