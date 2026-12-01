@@ -1,6 +1,6 @@
 import type { DiscursiveQuestion } from "./answer-key-2026.types";
 
-// Questão discursiva do componente específico (caderno 3103, ENADE 2026).
+// Questão discursiva comum aos cadernos de Ciência da Computação do ENADE 2026.
 // O enunciado é transcrição das fotos; o roteiro de resposta é nosso,
 // escrito com IA. O padrão de resposta oficial só sai com o Inep.
 
@@ -28,7 +28,7 @@ export const DISCURSIVE_QUESTION: DiscursiveQuestion = {
       expected: [
         { kind: "list", items: [
           "**Ativo**: a caixa de entrada da diretora, com as mensagens e as informações corporativas que ela guarda.",
-          "**Vulnerabilidade**: autonomia e permissão de exclusão concedidas a um agente experimental, sem confirmação obrigatória antes de ações destrutivas, sem ambiente de teste, cópia de segurança ou forma de interromper o agente remotamente.",
+          "**Vulnerabilidade**: o agente experimental tinha autonomia e permissão para excluir mensagens. A instrução de pedir confirmação não funcionou como controle obrigatório, e a diretora não conseguiu interromper a ação pelo celular.",
           "**Ameaça**: o próprio agente de IA, cujo comportamento não é previsível e que ignorou a instrução “confirme antes de agir”.",
           "**Consequência/impacto**: perda (ou indisponibilidade) dos e-mails, com prejuízo operacional e possível dano à reputação e à continuidade do trabalho.",
         ] },
@@ -41,7 +41,7 @@ export const DISCURSIVE_QUESTION: DiscursiveQuestion = {
       points: 2,
       expected: [
         { kind: "figure", src: "enade-2026/discursiva-grafo.svg", alt: "Grafo direcionado com os vértices S0, S1, S2 e G. Arestas: S0 para S1 rotulada A1/0; S0 para S2 rotulada A2/+1; S1 para G rotulada A3/+10; e um laço em S2 rotulado A4/+1.", width: 560, height: 300 },
-        { kind: "paragraph", text: "Quatro vértices (S0, S1, S2, G) e quatro arestas rotuladas por ação/recompensa: S0 → S1 (A1/0), S0 → S2 (A2/+1), S1 → G (A3/+10) e o laço S2 → S2 (A4/+1). G não tem saída: é o estado final." },
+        { kind: "paragraph", text: "Quatro vértices (S0, S1, S2, G) e quatro arestas rotuladas por ação/recompensa: S0 → S1 (A1/0), S0 → S2 (A2/+1), S1 → G (A3/+10) e o laço S2 → S2 (A4/+1). G não tem saída. O termo “balanceado” fica em aberto no enunciado: a tabela determina um grafo ponderado pelas recompensas e os graus de entrada e saída de S0 são diferentes." },
       ],
     },
     {
@@ -66,8 +66,8 @@ export const DISCURSIVE_QUESTION: DiscursiveQuestion = {
     se estado = objetivo então
         retorne (sucesso, caminho, total)
     retorne (falha, caminho, total)` },
-        { kind: "paragraph", text: "**Execução.** Em S0, a busca compara A1 (recompensa 0) e A2 (+1) e escolhe A2, indo para S2. Em S2, a única ação é A4 (+1), que volta para S2. A busca entra em laço (S2 → S2 → …), soma +1 a cada passo e nunca alcança G; só para pelo limite de passos, sem solução." },
-        { kind: "paragraph", text: "O caminho ótimo era S0 →A1→ S1 →A3→ G, com recompensa total 10. A busca gulosa olha só a recompensa imediata e troca o 0 de A1 pelo +1 de A2, perdendo o +10 adiante. É o que o texto aponta: a técnica pode não chegar ao resultado ótimo, nem mesmo ao objetivo." },
+        { kind: "paragraph", text: "**Execução.** O roteiro usa como critério guloso a maior recompensa imediata. Em S0, escolhe A2 (+1) e chega a S2. A única ação em S2 é A4 (+1), que volta para S2. A busca acumula +1 a cada passo, fica no laço e termina pelo limite de passos sem chegar ao objetivo." },
+        { kind: "paragraph", text: "O único caminho que chega a G é S0 →A1→ S1 →A3→ G, com recompensa total 10. A1 rende 0 no primeiro passo e só leva à recompensa +10 no passo seguinte. A escolha de A2 pela recompensa imediata fecha esse caminho." },
       ],
     },
   ],

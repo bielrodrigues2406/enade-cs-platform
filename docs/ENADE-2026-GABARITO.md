@@ -2,23 +2,39 @@
 
 Pedido de Gabriel em 30/11/2026, dia seguinte à prova. Página pública `/gabarito-2026`, sem conta.
 
-## Estado (branch `claude/elegant-einstein-u5hxy5`)
+## Cadernos disponíveis
 
-- **Fontes:** fotos dos cadernos 3103, 3104 e 3105 (Ciência da Computação) no Drive de Gabriel, pastas "enade 2026", "enade3104" e "enade3105". Os rabiscos a lápis não foram transcritos.
-- **Composição dos cadernos (conferida nas fotos):** os três compartilham um acervo e trocam blocos, sem embaralhar as alternativas. A discursiva é a mesma.
+- Os cadernos 3101, 3103, 3104 e 3105 de Ciência da Computação foram conferidos nas pastas `enade3101`, `enade 2026`, `enade3104` e `enade3105` do Drive de Gabriel. A conferência usa o texto impresso da prova e ignora as marcações manuscritas.
+- Os quatro cadernos usam o mesmo acervo de 75 objetivas, com 45 por caderno e a mesma ordem de alternativas em cada questão. A discursiva é comum aos quatro.
 
   | Caderno | Formação Geral (01–15) | Específico (16–45) |
   | --- | --- | --- |
+  | 3101 | 3104 11–15 + 3105 11–15 + 3103 01–05 | 3104 36–45 + 3105 36–45 + 3103 16–25 |
   | 3103 | 3103 01–15 | 3103 16–45 |
-  | 3104 | 3103 06–15 + 5 novas | 3103 26–45 + 10 novas |
-  | 3105 | 3103 11–15 + as 5 novas do 3104 + 5 novas | 3103 36–45 + as 10 novas do 3104 + 10 novas |
+  | 3104 | 3103 06–15 + 5 questões dos blocos adicionais | 3103 26–45 + 10 questões dos blocos adicionais |
+  | 3105 | 3103 11–15 + 3104 11–15 + 5 questões dos blocos adicionais | 3103 36–45 + 3104 36–45 + 10 questões dos blocos adicionais |
 
-  Código: `answer-key-2026.{general,specific}.ts` (3103), `answer-key-2026.extra-*.ts` (novas) e a ordem em `answer-key-2026.booklets.ts`.
+  As questões ficam em `answer-key-2026.{general,specific}.ts` (3103) e `answer-key-2026.extra-*.ts` (blocos adicionais). A ordem de cada caderno fica em `answer-key-2026.booklets.ts`.
 - **Figuras:** mapas das questões 10 e 11 recortados das fotos, com perspectiva corrigida e papel branqueado (`apps/web/public/enade-2026/*.webp`); árvore da questão 39 e grafo da discursiva redesenhados em SVG.
 - **Respostas e comentários:** resolução nossa, escrita com IA, sem revisão de professor. Rotulados na tela. Ressalvas: no 3103, 10, 14, 28 e 45; nas novas, bets, kⁿ sequências e OSI × TCP/IP.
 - **Página:** aviso de extraoficial, capa com abas por caderno, folha de gabarito no formato do Inep (Item | Gabarito, discursiva com `***`), contagem por área, cartão para conferir a própria prova (marcações só no `localStorage`), 45 folhas comentadas com busca e filtros, discursiva com roteiro por item, "Como fizemos". Chamada na página pública e no painel, e uma novidade com destino `gabarito`.
 - **Código:** dados em `answer-key-2026*.ts` (tipos, questões, contas puras), componentes de apresentação `answer-key-*.component.*` (folha, cartão, questão, discursiva, trecho com itálico/código, chamada). Carregados sob demanda; o pacote inicial só ganha a chamada (~7 kB).
 - **Testes:** `tests/answer-key-2026.test.ts` (dados e contas) e `tests/browser/answer-key.spec.ts` (fluxo público, folha, conferência, busca, abas e 320 px).
+
+## Conferência editorial do 3101 (01/12/2026)
+
+Nas 43 fotos, foram conferidos o número, o enunciado e a posição das alternativas A–D das 45 objetivas, além da tabela e dos três itens da discursiva. Toda a composição foi reaproveitada a partir da entrega do Claude no [PR #71](https://github.com/bielrodrigues2406/enade-cs-platform/pull/71). A resolução independente confirmou as letras abaixo. A aba abre diretamente com `/gabarito-2026?caderno=3101` e guarda as marcações por caderno.
+
+| Questões | Letras extraoficiais, na ordem |
+| --- | --- |
+| 01–15 | `CAABADDCABBABBC` |
+| 16–25 | `DDDDBADAAC` |
+| 26–35 | `AADBCACADB` |
+| 36–45 | `BCDACBABDC` |
+
+- As ressalvas do 3101 estão nas questões 05 (liberdade de escolha implícita no texto sobre apostas), 21 (tempo de cópia e espaço têm a mesma ordem, Θ(n · kⁿ)) e 23 (nomenclatura da camada de enlace no TCP/IP).
+- Cálculos conferidos: o autômato da 17 aceita 850 de 1.000 sessões. O grafo de conflitos da 18 precisa de três cores. Na 34, a média dos preços é 63,75 e a consulta da alternativa D retorna *Dom Casmurro* e *SQL e Teoria Relacional*. Na 44, o teste t produz p ≈ 0,82265, acima de 0,05.
+- Os comentários compartilhados foram ajustados para explicitar as condições do enunciado e evitar generalizações sobre população, arquitetura de processadores, Scrum, Huffman, redes, SQL, GPUs, memória virtual e classificação. No roteiro da discursiva, a tabela determina um grafo ponderado e há diferença entre os graus de entrada e saída de S0. A busca gulosa por maior recompensa imediata entra em um laço em S2. O único caminho até G passa por S1 e soma 10.
 
 ## Pendências
 

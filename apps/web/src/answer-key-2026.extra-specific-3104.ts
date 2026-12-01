@@ -1,7 +1,7 @@
 import type { PoolQuestion } from "./answer-key-2026.types";
 
-// Componente específico que não está no caderno 3103: são as questões
-// 36 a 45 do caderno 3104 (também 26 a 35 do 3105). Transcritas das fotos;
+// Componente específico: questões 16 a 25 do 3101, 36 a 45 do 3104
+// e 26 a 35 do 3105. Transcritas das fotos;
 // respostas e justificativas são resolução nossa, escrita com IA.
 
 export const EXTRA_SPECIFIC_3104: PoolQuestion[] = [
@@ -86,7 +86,7 @@ export const EXTRA_SPECIFIC_3104: PoolQuestion[] = [
     },
     answer: "D",
     confidence: "alta",
-    reasoning: "RISC usa mais instruções (Ni maior), mas simples e de tamanho fixo, o que reduz Ci e Tc e favorece o pipeline. B atribui ao CISC características do RISC, e C atribui ao RISC a estratégia do CISC (instruções complexas e microprogramadas, Ni menor).",
+    reasoning: "No modelo simplificado do enunciado, instruções RISC simples e de tamanho fixo favorecem o pipeline. A redução de Ci e Tc pode compensar um eventual aumento de Ni no produto Tp = Ci × Tc × Ni. B atribui ao CISC características típicas do RISC, e C atribui ao RISC a estratégia de usar instruções mais complexas para reduzir Ni.",
   },
   {
     id: "ce-cg-3d",
@@ -122,7 +122,7 @@ export const EXTRA_SPECIFIC_3104: PoolQuestion[] = [
     },
     answer: "A",
     confidence: "media",
-    reasoning: "Há kⁿ sequências, cada uma com n símbolos, e todas ficam no heap até o fim: o espaço ocupado é Θ(n · kⁿ), e a memória acaba antes do tempo. B esquece o tamanho de cada sequência. Ressalva: gerar e copiar as sequências também custa Θ(n · kⁿ) de tempo, então C pode ter sido a leitura do Inep.",
+    reasoning: "A retenção de kⁿ sequências de n símbolos até o fim exige espaço Θ(n · kⁿ), como em A. B conta apenas as sequências. Copiar todo o conteúdo também custa Θ(n · kⁿ) de tempo, como na ordem indicada em C. A análise assintótica, sozinha, é insuficiente para determinar qual recurso se esgota primeiro.",
   },
   {
     id: "ce-scrum",
@@ -142,7 +142,7 @@ export const EXTRA_SPECIFIC_3104: PoolQuestion[] = [
     },
     answer: "D",
     confidence: "alta",
-    reasoning: "Todas as falhas citadas (backlog sem refinamento, roadmap confuso, requisitos incompletos) são tarefas do Product Owner, que representa o cliente no Scrum. Mudança de requisitos (B) e entrega contínua (C) são coisas que o Scrum acomoda, não causas de fracasso.",
+    reasoning: "No cenário, o pouco envolvimento do Product Owner explica as falhas de gestão do produto e do backlog. O PO responde pela gestão eficaz do backlog, e seu refinamento pode envolver toda a equipe. As demais alternativas tratam de fatores que o relato deixa em aberto.",
   },
   {
     id: "ce-osi-tcpip",
@@ -160,7 +160,7 @@ export const EXTRA_SPECIFIC_3104: PoolQuestion[] = [
     },
     answer: "A",
     confidence: "media",
-    reasoning: "O endereço MAC é usado na camada de enlace (por exemplo, no Ethernet e no ARP). B erra: o TCP/IP une as camadas de cima, não as de transporte e rede; C erra porque os endereços físicos mudam a cada salto; D erra porque repetidores são da camada física. Ressalva: o TCP/IP original chama essa camada de “acesso à rede”.",
+    reasoning: "O endereço MAC identifica interfaces no enlace, como no Ethernet. A camada correspondente na arquitetura TCP/IP recebe os nomes “enlace” ou “acesso à rede”, conforme a convenção. TCP e IP operam em camadas distintas (B), endereços de enlace podem mudar a cada salto roteado (C), e repetidores operam na camada física (D).",
   },
   {
     id: "ce-nuvem",
@@ -178,7 +178,7 @@ export const EXTRA_SPECIFIC_3104: PoolQuestion[] = [
     },
     answer: "A",
     confidence: "alta",
-    reasoning: "Antes, aplicação e banco estavam na mesma rede local; agora cada consulta atravessa a internet até o data center, com latência e banda limitadas. Cache (D) reduziria a latência, e nem a virtualização (B) nem os protocolos (C) mudam com a migração.",
+    reasoning: "Antes, aplicação e banco estavam na mesma rede local. Agora, consultas e respostas dependem dos enlaces externos entre a nuvem e o banco local, sujeitos a latência e limitações de banda. A distância e o novo caminho de rede explicam a lentidão descrita.",
   },
   {
     id: "ce-chatgpt",
