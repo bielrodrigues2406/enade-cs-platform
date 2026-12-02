@@ -50,6 +50,32 @@ Ajustado por Gabriel em 02/12/2026 depois da revisão crítica. O contrato compl
 - **`exam_occurrence`** (mesma questão em cadernos permutados, com ordem de alternativas e anulação por aplicação). O POSCOMP tem caderno único, e o ENADE 2026 continua como gabarito extraoficial fora do banco.
 - **Taxonomia por domínio**: as 18 áreas continuam em `question-areas.ts`. Os blocos do formato são definidos pelo número da questão, não pela área.
 
+## Uso das provas do POSCOMP (decisão de Gabriel, 02/12/2026)
+
+**Decisão.** Não enviar agora pedido formal de autorização à SBC. Publicar o acervo do POSCOMP no padrão comunitário de boa-fé, com as salvaguardas abaixo. A decisão substitui a condição anterior, combinada só na conversa e nunca documentada, de publicar recortes do POSCOMP apenas depois de confirmação da SBC.
+
+**Fundamentos apresentados por Gabriel**, ainda sem conferência no repositório:
+- editais de 2024 a 2026;
+- prática da comunidade: o SimulaPOSCOMP publicado em anais da SBC/CBIE, `OpenDevUFCG/poscomp` e `amimaro/Provas-POSCOMP`;
+- uma decisão da 3ª Câmara de Direito Privado do TJSP (2024).
+
+Antes do merge desta seção, registrar o número do processo e as cláusulas dos editais sobre reprodução, com trecho e link. Sem isso, a decisão não pode ser citada como fundamento.
+
+**O que essa base não garante:**
+- **Inep e SBC são casos diferentes.** O ENADE é aplicado por autarquia federal, e há argumento para tratar a prova como ato oficial, não protegido pelo art. 8º, IV, da Lei 9.610/1998. A SBC é associação civil privada, e a Fundatec pode ter direitos por contrato, então esse argumento não vale para o POSCOMP. Reproduzir a prova inteira depende, em regra, de autorização (art. 29). A citação para estudo do art. 46, III, cobre trechos "na medida justificada", não o caderno completo.
+- **Prática da comunidade e gratuidade não equivalem a licença.** A lei não isenta o uso sem fins lucrativos. Um acórdão estadual orienta, mas não vincula outros casos.
+- **O risco foi aceito conscientemente, não eliminado.** O cenário realista é um pedido de retirada da SBC ou da Fundatec, e as salvaguardas existem para atendê-lo de imediato.
+
+**Salvaguardas obrigatórias.** Nenhuma questão do POSCOMP fica pública antes de todas existirem:
+1. **Acesso livre:** acervo oficial do POSCOMP gratuito, sem paywall, sem login obrigatório para ler e sem patrocínio, anúncio ou oferta paga nas páginas das questões e provas oficiais. Patrocínio editorial (D24) fica fora dessas páginas.
+2. **Crédito:** "SBC" em toda questão (`author_credit` da família) e link para a página oficial do POSCOMP e para o PDF de origem.
+3. **Aviso de independência:** projeto independente, sem vínculo com SBC, Fundatec ou Inep, visível nas páginas do POSCOMP. Explicações e comentários são nossos e identificados como tal.
+4. **Canal público de retirada:** e-mail ou formulário divulgado nas páginas do POSCOMP, com compromisso de retirar o conteúdo apontado ao receber o pedido e registro do pedido no diário. O endereço do canal ainda não foi definido; cabe a Gabriel.
+5. **Família desligável por configuração:** uma instância pode servir só as famílias do Inep, e retirar o POSCOMP inteiro não exige migration nem apagar dados. Ainda não implementado: a chave entra antes da primeira publicação pública do POSCOMP, no PR 2b ou no PR 3.
+6. **Fidelidade:** recorte e transcrição sem alteração do enunciado e gabarito definitivo da banca. A plataforma não apresenta o material como edição oficial.
+
+**Revisão da decisão.** Qualquer pedido da SBC ou da Fundatec leva à retirada imediata do conteúdo apontado e reabre esta decisão. O mesmo vale para mudança nas cláusulas do edital ou parceria institucional que exija servir só o Inep. Também vale se algum recurso pago passar a depender do acervo do POSCOMP.
+
 ## Consequências
 
 - **O que não muda:** continua monólito modular (Angular 22 + NestJS + PostgreSQL 17 + Docker Compose), sem microserviços, sem GraphQL, sem IDE remota de código e sem paywall em conteúdo oficial.
