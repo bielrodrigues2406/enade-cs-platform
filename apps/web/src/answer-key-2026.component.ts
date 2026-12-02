@@ -10,6 +10,7 @@ import {
   DEFAULT_BOOKLET,
   DISCURSIVE_QUESTION,
   PART_LABEL,
+  answerKeyLeafPath,
   areaBreakdown,
   bookletByCode,
   normalizeForSearch,
@@ -233,12 +234,5 @@ function leafFromAddress(): NotebookLeaf {
 
 /** Atualiza apenas os parâmetros na URL, sem criar nova entrada no histórico. */
 function writeAddress(code: string, leaf: NotebookLeaf) {
-  const params = new URLSearchParams(location.search);
-  if (code === DEFAULT_BOOKLET.code) params.delete(BOOKLET_PARAM);
-  else params.set(BOOKLET_PARAM, code);
-  if (leaf.kind === "discursive") params.set(QUESTION_PARAM, "discursiva");
-  else if (leaf.number === 1) params.delete(QUESTION_PARAM);
-  else params.set(QUESTION_PARAM, String(leaf.number));
-  const query = params.toString();
-  history.replaceState(history.state, "", location.pathname + (query ? `?${query}` : ""));
+  history.replaceState(history.state, "", answerKeyLeafPath(location.pathname, location.search, code, leaf));
 }

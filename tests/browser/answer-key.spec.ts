@@ -110,6 +110,18 @@ test("marks are scored without card shift, peekable in place, individually clear
   await page.getByRole("searchbox", { name: "Buscar no enunciado" }).fill("vigenere");
   await expect(page.locator("app-answer-key-notebook app-answer-key-question")).toHaveCount(1);
   await expect(page.getByRole("article", { name: "Questão 40" })).toBeVisible();
+
+  // "Copiar link" sob busca copia a folha exibida (?q=40), mesmo sem virar folha antes.
+  await page.evaluate(() => {
+    (window as any).__copiedLink = "";
+    Object.defineProperty(navigator, "clipboard", {
+      configurable: true,
+      value: { writeText: async (text: string) => { (window as any).__copiedLink = text; } },
+    });
+  });
+  await page.getByRole("button", { name: "Copiar link" }).click();
+  await expect(page.getByRole("button", { name: "Link copiado" })).toBeVisible();
+  expect(await page.evaluate(() => (window as any).__copiedLink)).toMatch(/\/gabarito-2026\?q=40$/);
 });
 
 test("the notebook turns one leaf at a time, supports spoiler-free mode and two-page spread", async ({ page }) => {
@@ -167,11 +179,14 @@ test("each booklet tab shows its own key, keeps its own marks and follows the ke
   await page.getByRole("group", { name: "Questão 01" }).getByRole("radio", { name: "D", exact: true }).check();
   await expect(page.locator(".ak-score")).toContainText("1 de 1 marcada");
 
-  // Gaveta móvel de índice abre e navega sem transbordar em 320 px.
+  // Gaveta móvel de índice abre, sinaliza a folha atual e navega sem transbordar em 320 px.
   await page.locator(".nb-drawer-trigger").click();
   const drawer = page.getByRole("dialog", { name: /Folhas do caderno 3104/ });
   await expect(drawer).toBeVisible();
-  await drawer.getByRole("button", { name: "01", exact: true }).click();
+  const q01InDrawer = drawer.getByRole("button", { name: "01", exact: true });
+  await expect(q01InDrawer).toHaveAttribute("aria-current", "page");
+  await expect(q01InDrawer).toHaveAttribute("title", /Questão 01 —/);
+  await q01InDrawer.click();
   await expect(page.getByRole("article", { name: "Questão 01" })).toBeVisible();
   expect(await noHorizontalScroll(page)).toBe(true);
 

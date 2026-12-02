@@ -5,6 +5,7 @@ import {
   otherBookletNumbers,
   DISCURSIVE_QUESTION,
   OBJECTIVE_QUESTIONS,
+  answerKeyLeafPath,
   areaBreakdown,
   normalizeForSearch,
   scoreMarks,
@@ -110,4 +111,12 @@ test("shared questions keep their number mapping across booklets", () => {
   // Autômato: 17 no 3101, 37 no 3104 e 27 no 3105.
   assert.deepEqual(otherBookletNumbers(b3104, 37), [{ code: "3101", number: 17 }, { code: "3105", number: 27 }]);
   assert.equal(b3105.questions[26].topic, "Autômato de detecção de ataques");
+});
+
+test("answerKeyLeafPath builds canonical links for default, alternate and discursive leaves", () => {
+  assert.equal(answerKeyLeafPath("/gabarito-2026", "", "3103", { kind: "objective", number: 1 }), "/gabarito-2026");
+  assert.equal(answerKeyLeafPath("/gabarito-2026", "", "3103", { kind: "objective", number: 40 }), "/gabarito-2026?q=40");
+  assert.equal(answerKeyLeafPath("/gabarito-2026", "?q=2", "3101", { kind: "objective", number: 1 }), "/gabarito-2026?caderno=3101");
+  assert.equal(answerKeyLeafPath("/gabarito-2026", "", "3101", { kind: "discursive" }), "/gabarito-2026?caderno=3101&q=discursiva");
+  assert.equal(answerKeyLeafPath("/gabarito-2026", "?utm_source=turma&q=5", "3103", { kind: "objective", number: 40 }), "/gabarito-2026?utm_source=turma&q=40");
 });

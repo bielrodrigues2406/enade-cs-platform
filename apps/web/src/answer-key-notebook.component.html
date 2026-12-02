@@ -162,59 +162,7 @@
         <span [style.--folio-progress]="pageProgress()"></span>
       </div>
 
-      <p class="nb-index-label">Formação Geral (01–15)</p>
-      <div class="nb-index-grid">
-        @for (q of generalQuestions(); track q.number) {
-          @let st = itemStatus(q);
-          <button
-            type="button"
-            class="nb-cell"
-            [class.is-current]="isCurrentObjective(q.number)"
-            [class.is-right]="st === 'right'"
-            [class.is-wrong]="st === 'wrong'"
-            [class.is-dim]="isFiltered() && !visibleSet().has(q.number)"
-            [attr.aria-current]="isCurrentObjective(q.number) ? 'page' : null"
-            [attr.title]="'Questão ' + label(q.number) + ' — ' + q.topic"
-            (click)="pickFromIndex({ kind: 'objective', number: q.number })"
-          >
-            {{ label(q.number) }}
-            @if (q.confidence === "media") { <span class="nb-dot" aria-hidden="true"></span> }
-          </button>
-        }
-      </div>
-
-      <button
-        type="button"
-        class="nb-discursive-btn"
-        [class.is-current]="isCurrentDiscursive()"
-        [class.is-dim]="isFiltered()"
-        [attr.aria-current]="isCurrentDiscursive() ? 'page' : null"
-        (click)="pickFromIndex({ kind: 'discursive' })"
-      >
-        <span>Questão discursiva</span>
-        <span class="nb-discursive-tag">folha 16</span>
-      </button>
-
-      <p class="nb-index-label">Componente específico (16–45)</p>
-      <div class="nb-index-grid">
-        @for (q of specificQuestions(); track q.number) {
-          @let st = itemStatus(q);
-          <button
-            type="button"
-            class="nb-cell"
-            [class.is-current]="isCurrentObjective(q.number)"
-            [class.is-right]="st === 'right'"
-            [class.is-wrong]="st === 'wrong'"
-            [class.is-dim]="isFiltered() && !visibleSet().has(q.number)"
-            [attr.aria-current]="isCurrentObjective(q.number) ? 'page' : null"
-            [attr.title]="'Questão ' + label(q.number) + ' — ' + q.area + ': ' + q.topic"
-            (click)="pickFromIndex({ kind: 'objective', number: q.number })"
-          >
-            {{ label(q.number) }}
-            @if (q.confidence === "media") { <span class="nb-dot" aria-hidden="true"></span> }
-          </button>
-        }
-      </div>
+      <ng-container *ngTemplateOutlet="indexSections; context: { inDrawer: false }" />
 
       @if (activeTopic()) {
         <p class="nb-index-topic">{{ activeTopic() }}</p>
@@ -235,8 +183,12 @@
       <button type="button" class="outline" (click)="closeDrawer()">Fechar</button>
     </div>
 
+    <ng-container *ngTemplateOutlet="indexSections; context: { inDrawer: true }" />
+  </dialog>
+
+  <ng-template #indexSections let-inDrawer="inDrawer">
     <p class="nb-index-label">Formação Geral (01–15)</p>
-    <div class="nb-index-grid nb-drawer-grid">
+    <div class="nb-index-grid" [class.nb-drawer-grid]="inDrawer">
       @for (q of generalQuestions(); track q.number) {
         @let st = itemStatus(q);
         <button
@@ -246,6 +198,8 @@
           [class.is-right]="st === 'right'"
           [class.is-wrong]="st === 'wrong'"
           [class.is-dim]="isFiltered() && !visibleSet().has(q.number)"
+          [attr.aria-current]="isCurrentObjective(q.number) ? 'page' : null"
+          [attr.title]="'Questão ' + label(q.number) + ' — ' + q.topic"
           (click)="pickFromIndex({ kind: 'objective', number: q.number })"
         >
           {{ label(q.number) }}
@@ -258,6 +212,8 @@
       type="button"
       class="nb-discursive-btn"
       [class.is-current]="isCurrentDiscursive()"
+      [class.is-dim]="isFiltered()"
+      [attr.aria-current]="isCurrentDiscursive() ? 'page' : null"
       (click)="pickFromIndex({ kind: 'discursive' })"
     >
       <span>Questão discursiva</span>
@@ -265,7 +221,7 @@
     </button>
 
     <p class="nb-index-label">Componente específico (16–45)</p>
-    <div class="nb-index-grid nb-drawer-grid">
+    <div class="nb-index-grid" [class.nb-drawer-grid]="inDrawer">
       @for (q of specificQuestions(); track q.number) {
         @let st = itemStatus(q);
         <button
@@ -275,6 +231,8 @@
           [class.is-right]="st === 'right'"
           [class.is-wrong]="st === 'wrong'"
           [class.is-dim]="isFiltered() && !visibleSet().has(q.number)"
+          [attr.aria-current]="isCurrentObjective(q.number) ? 'page' : null"
+          [attr.title]="'Questão ' + label(q.number) + ' — ' + q.area + ': ' + q.topic"
           (click)="pickFromIndex({ kind: 'objective', number: q.number })"
         >
           {{ label(q.number) }}
@@ -282,5 +240,5 @@
         </button>
       }
     </div>
-  </dialog>
+  </ng-template>
 </div>

@@ -1,14 +1,12 @@
+import { NgTemplateOutlet } from "@angular/common";
 import { Component, DestroyRef, ElementRef, HostListener, computed, inject, input, output, signal, viewChild } from "@angular/core";
 import type { MarkChange } from "./answer-key-card.component";
 import { AnswerKeyDiscursiveComponent } from "./answer-key-discursive.component";
 import { AnswerKeyQuestionComponent } from "./answer-key-question.component";
-import { PART_LABEL, questionLabel, type Marks } from "./answer-key-2026";
+import { PART_LABEL, answerKeyLeafPath, questionLabel, type Marks, type NotebookLeaf } from "./answer-key-2026";
 import type { DiscursiveQuestion, ExamPart, ObjectiveQuestion } from "./answer-key-2026.types";
 
-/** Uma folha do caderno paginado: questão objetiva (1–45) ou a discursiva (folha 16). */
-export type NotebookLeaf =
-  | { kind: "objective"; number: number }
-  | { kind: "discursive" };
+export type { NotebookLeaf };
 
 export type NotebookFilter = "todas" | ExamPart | "ressalva" | "erradas";
 
@@ -30,7 +28,7 @@ const TOTAL_LEAVES = 46;
  */
 @Component({
   selector: "app-answer-key-notebook",
-  imports: [AnswerKeyQuestionComponent, AnswerKeyDiscursiveComponent],
+  imports: [NgTemplateOutlet, AnswerKeyQuestionComponent, AnswerKeyDiscursiveComponent],
   templateUrl: "./answer-key-notebook.component.html",
   styleUrl: "./answer-key-notebook.component.css",
 })
@@ -224,8 +222,14 @@ export class AnswerKeyNotebookComponent {
   }
 
   async copyLeafLink() {
+    const leaf = this.currentLeaf();
+    if (!leaf) return;
+    const targetUrl = new URL(
+      answerKeyLeafPath(location.pathname, location.search, this.bookletCode(), leaf),
+      location.origin,
+    ).toString();
     try {
-      await navigator.clipboard.writeText(location.href);
+      await navigator.clipboard.writeText(targetUrl);
       this.copied.set(true);
       if (this.copiedTimer) clearTimeout(this.copiedTimer);
       this.copiedTimer = setTimeout(() => this.copied.set(false), 2200);
