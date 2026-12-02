@@ -6,6 +6,7 @@ import { requireIdentity } from "./session.js";
 import { ATTEMPT_FIELDS, closed, owned, view, type Attempt } from "./exam.js";
 import { ELIGIBLE } from "./practice-eligibility.js";
 import { BLUEPRINT_KEY, blueprintForSource, MAX_EDITION_QUESTIONS } from "./exam-blueprint.js";
+import { trackParam } from "./tracks.js";
 
 // Prova completa da edição (SIM-1, ADR-014): as objetivas publicadas de uma
 // prova oficial, na ordem original, com o tempo da prova. Usa a mesma
@@ -24,7 +25,10 @@ export const MIN_OBJECTIVES = 10;
 
 type Edition = {
   id: string; year: number; modality: string; title: string; officialUrl: string;
-  examFamily: string; minutes: number; questionCount: number | null;
+  examFamily: string;
+  /** Trilha da família e do curso da prova (ADR-018). */
+  track: string | null;
+  minutes: number; questionCount: number | null;
   objectives: number; general: number; discursive: number; numbers: number[];
 };
 
@@ -34,18 +38,20 @@ export function missingNumbers(numbers: number[]) {
   return Array.from({ length: Math.max(0, ...numbers) }, (_, i) => i + 1).filter((n) => !present.has(n));
 }
 
-async function editions(): Promise<Edition[]> {
+async function editions(track: string | null): Promise<Edition[]> {
   return (await db.query<Edition>(
     `WITH eligible AS (${ELIGIBLE})
      SELECT s.id,s.year,s.modality,s.title,s.official_url AS "officialUrl",s.exam_family_id AS "examFamily",
-       b.minutes,b.question_count AS "questionCount",
+       t.id AS track,b.minutes,b.question_count AS "questionCount",
        count(*)::int AS objectives,count(*) FILTER (WHERE e.topic='Formação Geral')::int AS general,
        (SELECT count(*)::int FROM discursive_question d WHERE d.exam_source_id=s.id) AS discursive,
        array_agg(e.source_question_number ORDER BY e.source_question_number) AS numbers
      FROM eligible e JOIN source_document s ON s.id=e.exam_source_id
+     LEFT JOIN exam_track t ON t.exam_family_id=s.exam_family_id AND t.course_slug=s.course_slug
      CROSS JOIN LATERAL exam_blueprint_for(${BLUEPRINT_KEY}) b
-     WHERE e.origin='OFFICIAL' GROUP BY s.id,b.minutes,b.question_count HAVING count(*) >= $1
-     ORDER BY s.year DESC,s.modality`, [MIN_OBJECTIVES],
+     WHERE e.origin='OFFICIAL' AND ($2::text IS NULL OR t.id=$2)
+     GROUP BY s.id,t.id,b.minutes,b.question_count HAVING count(*) >= $1
+     ORDER BY s.year DESC,s.modality`, [MIN_OBJECTIVES, track],
   )).rows;
 }
 
@@ -66,10 +72,11 @@ async function lastResults(owner: string): Promise<Map<string, LastResult>> {
 export class EditionExamController {
   @Get() async list(@Req() req: any) {
     const user = await requireIdentity(req);
+    const track = await trackParam(req.query?.track);
     const last = await lastResults(user.id);
     return {
       minutes: EDITION_MINUTES,
-      editions: (await editions()).map(({ numbers, ...edition }) => ({
+      editions: (await editions(track)).map(({ numbers, ...edition }) => ({
         ...edition,
         // Caderno compartilhado tem questões de outros cursos: lacunas não dizem nada.
         missing: edition.modality === "COMUM" ? [] : missingNumbers(numbers),

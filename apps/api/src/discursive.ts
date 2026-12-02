@@ -3,6 +3,8 @@ import { db } from "./database.js";
 import { fail } from "./api-error.js";
 import { requireIdentity } from "./session.js";
 import { imageView, type QuestionImage } from "./question-images.js";
+import { familyEnabledSql } from "./exam-families.js";
+import { discursiveInTrackSql, trackParam } from "./tracks.js";
 
 // Discursivas (DISC-1, ADR-013). O aluno escreve a resposta (rascunho salvo),
 // envia, e só então vê o padrão de resposta do Inep e se autoavalia item a
@@ -35,7 +37,7 @@ async function question(id: string) {
        CASE WHEN q.review_origin='ASSISTED' THEN 'Recortes e itens conferidos por agente de IA (' || q.assisted_reviewer || '), sem revisão humana. Na dúvida, vale a prova original.' END AS "reviewCredit",
        q.review_note AS "reviewNote"
      FROM discursive_question q JOIN source_document e ON e.id=q.exam_source_id
-     JOIN source_document s ON s.id=q.standard_source_id WHERE q.id=$1`, [id],
+     JOIN source_document s ON s.id=q.standard_source_id WHERE q.id=$1 AND ${familyEnabledSql("q")}`, [id],
   )).rows[0];
   return row ?? fail("Discursiva não encontrada.", 404);
 }
@@ -83,6 +85,7 @@ async function saveDraft(owner: string, id: string, body: string, base: number, 
 export class DiscursiveController {
   @Get() async list(@Req() req: any) {
     const user = await requireIdentity(req);
+    const track = await trackParam(req.query?.track);
     const rows = (await db.query(
       `SELECT q.id,q.year,q.modality,q.number,q.area,q.subject,
          CASE WHEN r.assessment IS NOT NULL THEN 'ASSESSED' WHEN r.submitted_at IS NOT NULL THEN 'SUBMITTED'
@@ -90,7 +93,8 @@ export class DiscursiveController {
          (r.assessment->>'score')::numeric::float AS score
        FROM discursive_question q
        LEFT JOIN discursive_response r ON r.question_id=q.id AND r.owner_id=$1
-       ORDER BY q.year DESC,q.modality,q.number`, [user.id],
+       WHERE ${familyEnabledSql("q")} AND ${discursiveInTrackSql("$2", "q")}
+       ORDER BY q.year DESC,q.modality,q.number`, [user.id, track],
     )).rows;
     return rows.map((row) => ({ ...row, title: title(row) }));
   }

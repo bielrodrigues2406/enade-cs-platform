@@ -3,6 +3,7 @@ import { db } from "./database.js";
 import { fail } from "./api-error.js";
 import { requireIdentity } from "./session.js";
 import { familyEnabledSql } from "./exam-families.js";
+import { questionInTrackSql, trackParam } from "./tracks.js";
 
 @Controller("api/review")
 export class ReviewController {
@@ -11,8 +12,10 @@ export class ReviewController {
     @Req() req: any,
     @Query("topic") topic = "",
     @Query("offset") offset = "0",
+    @Query("track") rawTrack?: unknown,
   ) {
     const user = await requireIdentity(req);
+    const track = await trackParam(rawTrack);
     if (
       typeof topic !== "string" ||
       topic.length > 80 ||
@@ -36,6 +39,7 @@ export class ReviewController {
         JOIN question_version v ON v.id=a.question_id
         JOIN editorial_question c ON c.id=v.question_id
         WHERE a.owner_id=$1 AND v.editorial_status='PUBLISHED' AND ${familyEnabledSql("v")}
+          AND ${questionInTrackSql("$4", "v")}
         ORDER BY v.question_id,a.updated_at DESC,v.version_number DESC,v.id
       ), pending AS (
         SELECT * FROM latest WHERE NOT correct AND ($2='' OR topic=$2)
@@ -64,7 +68,7 @@ export class ReviewController {
           FROM pending ORDER BY updated_at,id LIMIT 20 OFFSET $3
         ) i),'[]'::json)
       ) AS notebook`,
-      [user.id, topic, Number(offset)],
+      [user.id, topic, Number(offset), track],
     );
     return { ...result.rows[0].notebook, offset: Number(offset), pageSize: 20 };
   }

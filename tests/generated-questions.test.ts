@@ -1,11 +1,13 @@
 import { after, before, test } from "node:test";
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
+import { mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
+import { tmpdir } from "node:os";
 import path from "node:path";
 import { createApp, db } from "../apps/api/src/main.js";
 import { auditGenerated } from "../apps/api/src/generated-audit.js";
 import {
-  generatedFiles, parseGeneratedQuestion, publishGeneratedFile, readGeneratedFile,
+  generatedFiles, parseGeneratedFile, parseGeneratedQuestion, publishGeneratedFile, readGeneratedFile,
 } from "../apps/api/src/generated-publication.js";
 
 // Questões geradas por IA (GEN-1): conteúdo versionado válido, publicação
@@ -60,6 +62,23 @@ test("every generated file is valid, linked to its area's core and comments ever
   for (const file of files) total += (await readGeneratedFile(file)).questions.length;
   assert.ok(files.length >= 17, "uma por área do núcleo");
   assert.ok(total >= 100, "pelo menos cem questões geradas");
+});
+
+test("a generated file declares its course, and its area must belong to that course (ADR-018)", async () => {
+  const data = JSON.parse(await readFile(ALGORITMOS, "utf8"));
+  assert.equal(parseGeneratedFile(data, "algoritmos.json").course, "computacao", "sem curso no arquivo, vale computacao");
+  assert.throws(() => parseGeneratedFile({ ...data, course: "Computação" }, "x.json"), /curso inválido/);
+  const dir = await mkdtemp(path.join(tmpdir(), "generated-course-"));
+  try {
+    const other = path.join(dir, "outro-curso.json");
+    await writeFile(other, JSON.stringify({ ...data, course: "test-only-sem-areas" }));
+    await assert.rejects(readGeneratedFile(other), /área inválida para o curso test-only-sem-areas/);
+  } finally {
+    await rm(dir, { recursive: true, force: true });
+  }
+  await publishGeneratedFile(ALGORITMOS);
+  const courses = await db.query("SELECT DISTINCT course_slug FROM editorial_question WHERE origin='AI_GENERATED' AND id LIKE 'gen-alg-%'");
+  assert.deepEqual(courses.rows.map((row) => row.course_slug), ["computacao"]);
 });
 
 test("quality gates reject explanations without the answer, uncommented options, dashes and fake item formats", () => {

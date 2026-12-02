@@ -7,10 +7,9 @@ import { fail } from "./api-error.js";
 import { sourceCatalog, type CatalogDocument } from "./source-catalog.js";
 import { readArchive, sourceFields, type Source } from "./source-store.js";
 import { MAX_IMAGE_BYTES, storeAsset, versionImages, webpSize } from "./question-images.js";
-import { AREAS } from "./question-areas.js";
+import { areaNamesFor } from "./question-areas.js";
 import { blueprintForSource } from "./exam-blueprint.js";
 import { familyOfCatalog, officialQuestionTitle } from "./exam-families.js";
-export { AREAS } from "./question-areas.js";
 
 /**
  * Publicação assistida (PUB-A1, ADR-010, ADR-011). Entrada administrativa,
@@ -144,8 +143,8 @@ function parseReview(value: unknown) {
       fail(`Quantidade de alternativas de ${key} inválida.`, 400);
     if (!LETTERS.slice(0, optionCount as number).includes(answer) || answer.length !== 1)
       fail(`Gabarito de ${key} fora das alternativas.`, 400);
+    // A lista de áreas depende do curso e da família da prova; publishAssisted confere.
     const area = str(item.area, `Área de ${key}`, 80);
-    if (!(AREAS as readonly string[]).includes(area)) fail(`Área de ${key} fora da lista.`, 400);
     const optional = (field: string, label: string, max: number) => {
       if (item[field] === undefined) return null;
       const text = str(item[field], `${label} de ${key}`, max).trim();
@@ -373,6 +372,9 @@ export async function publishAssisted(input: {
     await client.query("BEGIN");
     await client.query("SELECT pg_advisory_xact_lock(hashtextextended($1,0))", [`assisted-publication/${exam.sha256}`]);
     const examSource = await publicationSource(client, exam);
+    const areas = await areaNamesFor({ course: examSource.course, family: examSource.examFamily }, client);
+    const outside = review.items.find((verdict) => verdict.verdict === "APPROVED" && !areas.includes(verdict.area));
+    if (outside) fail(`Área de ${outside.key} fora da lista.`, 400);
     const family = familyOfCatalog(exam.family);
     const blueprint = (await blueprintForSource(examSource.id, client))
       ?? fail(`${exam.id}: a edição não tem formato cadastrado (exam_blueprint).`, 409);

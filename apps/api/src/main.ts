@@ -54,6 +54,7 @@ import { sourceById, publicExam } from "./source-store.js";
 import { existsSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { ExamFamiliesController } from "./exam-families-api.js";
+import { TracksController } from "./tracks-api.js";
 import { enabledFamilies, familyEnabledSql } from "./exam-families.js";
 
 async function published(id: string) {
@@ -272,6 +273,7 @@ class StudyController {
     FlashcardsController,
     CoreConceptsController,
     ExamFamiliesController,
+    TracksController,
   ],
 })
 class AppModule {}

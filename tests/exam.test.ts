@@ -7,7 +7,7 @@ import path from "node:path";
 import { storeAsset } from "../apps/api/src/question-images.js";
 import { createApp, db } from "../apps/api/src/main.js";
 import { issueSession } from "../apps/api/src/session.js";
-import { AREAS } from "../apps/api/src/question-areas.js";
+import { COMPUTACAO_AREAS } from "./fixtures/computacao-areas.js";
 
 // Synthetic TEST ONLY fixtures, removed with their own owners. No real question,
 // source or human editorial approval is changed by this suite.
@@ -137,7 +137,7 @@ test("practice validates all boundaries and excludes pending or incomplete conte
   const user = await actor();
   const available = await json("practice", user);
   assert.deepEqual(available.sizes, [10,20,30]); assert.equal(available.defaultSize, 20);
-  assert.deepEqual(available.areas.map((a: any) => a.name), [...AREAS]);
+  assert.deepEqual(available.areas.map((a: any) => a.name), [...COMPUTACAO_AREAS]);
   assert.equal(available.areas.find((a: any) => a.name === noContentArea).count, 0);
   assert.equal(available.active, null); assert.deepEqual(available.recent, []);
   for (const body of [null, [], {}, {requestId:randomUUID(),size:15,area}, {requestId:randomUUID(),size:5,area:null},
