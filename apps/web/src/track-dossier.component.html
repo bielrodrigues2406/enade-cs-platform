@@ -1,0 +1,222 @@
+<article class="td" [attr.data-exam]="dossier()?.track?.family?.slug ?? 'enade'">
+  @if (loading()) {
+    <p class="td-status" role="status">Carregando o dossiê da trilha…</p>
+  } @else if (error()) {
+    <section class="notice" role="alert">
+      <h1>Trilha indisponível</h1>
+      <p>{{ error() }}</p>
+      <button type="button" (click)="load()">Tentar novamente</button>
+    </section>
+  } @else if (dossier(); as data) {
+    <div class="td-masthead">
+      <div class="td-masthead-bar">
+        <span>{{ data.track.family.fullName }}</span>
+        <span class="td-masthead-meta">
+          Fonte: {{ data.track.family.authorCredit }}
+          @if (data.years; as years) {
+            · {{ years.first === years.last ? years.first : years.first + "–" + years.last }}
+          }
+        </span>
+      </div>
+
+      <div class="td-cover">
+        <span class="td-spine" aria-hidden="true"></span>
+        <div class="td-cover-copy">
+          <p class="td-stamp-row">
+            <span class="td-stamp">{{ data.track.family.name }}</span>
+            <span class="td-course-label">{{ data.track.course.name }}</span>
+          </p>
+          <h1>{{ data.track.name }}</h1>
+          <p class="td-description">{{ data.track.description }}</p>
+
+          <dl class="td-counts" aria-label="Resumo do acervo desta trilha">
+            <div>
+              <dt>Objetivas oficiais</dt>
+              <dd>{{ data.track.counts.official }}</dd>
+            </div>
+            @if (data.track.counts.discursive) {
+              <div>
+                <dt>Discursivas</dt>
+                <dd>{{ data.track.counts.discursive }}</dd>
+              </div>
+            }
+            <div>
+              <dt>Edições conferidas</dt>
+              <dd>{{ data.track.counts.editions }}</dd>
+            </div>
+            @if (data.track.counts.fullExams) {
+              <div>
+                <dt>Provas completas</dt>
+                <dd>{{ data.track.counts.fullExams }}</dd>
+              </div>
+            }
+          </dl>
+
+          @if (data.track.available) {
+            <div class="td-actions">
+              <button type="button" (click)="openCatalog()">Estudar nesta trilha</button>
+              @if (data.track.counts.fullExams) {
+                <button type="button" class="outline" (click)="studyEditions.emit(data.track.id)">
+                  Fazer prova completa
+                </button>
+              }
+              <button type="button" class="text-button" (click)="studyPractice.emit(data.track.id)">
+                Montar treino parcial →
+              </button>
+            </div>
+          } @else {
+            <p class="td-pending" role="note">
+              Esta trilha já está estruturada no catálogo e aguarda a publicação das primeiras questões conferidas.
+            </p>
+          }
+        </div>
+      </div>
+    </div>
+
+    @if (data.editions.length) {
+      <section class="td-section" aria-labelledby="td-editions-title">
+        <div class="td-section-head">
+          <span class="td-index" aria-hidden="true">01</span>
+          <div>
+            <h2 id="td-editions-title">Edições oficiais publicadas</h2>
+            <p class="td-section-note">Modalidade preservada por caderno, com ligação direta ao PDF de origem.</p>
+          </div>
+        </div>
+        <ol class="td-ledger">
+          @for (edition of data.editions; track edition.id) {
+            <li class="td-ledger-row">
+              <div class="td-ledger-main">
+                <span class="td-year">{{ edition.year }}</span>
+                <div class="td-ledger-copy">
+                  <p class="td-ledger-title">
+                    <strong>{{ modality(edition.modality) }}</strong>
+                    <span class="td-sep" aria-hidden="true">·</span>
+                    <span>{{ edition.area }}</span>
+                  </p>
+                  <p class="td-ledger-meta">{{ editionMeta(edition) }}</p>
+                </div>
+              </div>
+              <div class="td-ledger-actions">
+                <a [href]="edition.officialUrl" target="_blank" rel="noopener noreferrer" class="td-ext-link">
+                  PDF oficial
+                </a>
+                @if (edition.fullExam) {
+                  <button type="button" class="outline" (click)="studyEditions.emit(data.track.id)">
+                    Fazer prova
+                  </button>
+                }
+              </div>
+            </li>
+          }
+        </ol>
+      </section>
+    }
+
+    @if (data.formats.length) {
+      <section class="td-section" aria-labelledby="td-formats-title">
+        <div class="td-section-head">
+          <span class="td-index" aria-hidden="true">{{ data.editions.length ? "02" : "01" }}</span>
+          <div>
+            <h2 id="td-formats-title">Estrutura oficial do exame</h2>
+            <p class="td-section-note">Tempo, número de alternativas e blocos por intervalo de questões.</p>
+          </div>
+        </div>
+        <div class="td-formats">
+          @for (format of data.formats; track format.id) {
+            <div class="td-format-row">
+              <div class="td-format-head">
+                <strong>{{ yearSpan(format) }}</strong>
+                <span class="td-format-spec">
+                  {{ modality(format.modality) }} · {{ duration(format.minutes) }} ·
+                  @if (format.questionCount) { {{ format.questionCount }} objetivas · }
+                  {{ format.optionCount }} alternativas
+                </span>
+              </div>
+              @if (format.blocks.length) {
+                <ol class="td-blocks">
+                  @for (block of format.blocks; track block.label) {
+                    <li>
+                      <span class="td-block-range">Q{{ block.first }}–Q{{ block.last }}</span>
+                      <span>{{ block.label }}</span>
+                    </li>
+                  }
+                </ol>
+              }
+            </div>
+          }
+        </div>
+      </section>
+    }
+
+    @if (data.areas.length) {
+      <section class="td-section" aria-labelledby="td-areas-title">
+        <div class="td-section-head">
+          <span class="td-index" aria-hidden="true">
+            {{ data.editions.length && data.formats.length ? "03" : data.editions.length || data.formats.length ? "02" : "01" }}
+          </span>
+          <div>
+            <h2 id="td-areas-title">Áreas cobradas</h2>
+            <p class="td-section-note">Selecione uma área para abrir o banco filtrado nesta trilha.</p>
+          </div>
+        </div>
+
+        @if (familyAreas().length) {
+          <h3 class="td-subhead">Base comum da família ({{ data.track.family.name }})</h3>
+          <ul class="td-areas">
+            @for (area of familyAreas(); track area.slug) {
+              <li>
+                <button
+                  type="button"
+                  class="td-area-row"
+                  [disabled]="!data.track.available || !areaTotal(area)"
+                  (click)="openCatalog(area.name)"
+                >
+                  <span class="td-area-name">{{ area.name }}</span>
+                  <span class="td-area-count">
+                    {{ area.official }} {{ area.official === 1 ? "oficial" : "oficiais" }}
+                    @if (area.generated) { · {{ area.generated }} IA }
+                  </span>
+                </button>
+              </li>
+            }
+          </ul>
+        }
+
+        @if (courseAreas().length) {
+          <h3 class="td-subhead">Componente específico ({{ data.track.course.name }})</h3>
+          <ul class="td-areas">
+            @for (area of courseAreas(); track area.slug) {
+              <li>
+                <button
+                  type="button"
+                  class="td-area-row"
+                  [disabled]="!data.track.available || !areaTotal(area)"
+                  (click)="openCatalog(area.name)"
+                >
+                  <span class="td-area-name">{{ area.name }}</span>
+                  <span class="td-area-count">
+                    {{ area.official }} {{ area.official === 1 ? "oficial" : "oficiais" }}
+                    @if (area.generated) { · {{ area.generated }} IA }
+                  </span>
+                </button>
+              </li>
+            }
+          </ul>
+        }
+      </section>
+    }
+
+    <footer class="td-colophon" aria-label="Procedência e independência">
+      <p>
+        <strong>Procedência e acesso aberto:</strong> questões e gabaritos oficiais atribuídos a
+        <strong>{{ data.track.family.authorCredit }}</strong>, sempre gratuitos e sem anúncios.
+        Comentários e classificações são assistidos por IA e identificados em cada item; na dúvida, prevalece o PDF oficial.
+      </p>
+      <p>
+        Projeto educacional independente, sem vínculo institucional com Inep, MEC ou SBC.
+        Solicitações de ajuste de crédito ou retirada:
+        <a href="mailto:direitos@cadernocc.com.br">direitos&#64;cadernocc.com.br</a>.
+      </p>
+    </footer>
+  }
+</article>
