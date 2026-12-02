@@ -3,6 +3,7 @@ import { db } from "./database.js";
 import { fail } from "./api-error.js";
 import { requireIdentity } from "./session.js";
 import { AREAS } from "./question-areas.js";
+import { familyEnabledSql } from "./exam-families.js";
 
 // Autorais (sem edição) primeiro, como antes; depois as oficiais da edição mais
 // recente, na ordem da prova. O id desempata e mantém as páginas estáveis.
@@ -58,7 +59,7 @@ export class CatalogController {
         FROM editorial_question c
         JOIN question_version q ON q.id=c.current_version_id
         LEFT JOIN source_document s ON s.id=q.exam_source_id AND s.kind='EXAM'
-        WHERE q.editorial_status='PUBLISHED'
+        WHERE q.editorial_status='PUBLISHED' AND ${familyEnabledSql("q")}
           AND (q.origin='AI_GENERATED')=($9='generated')
       ), filtered AS (
         SELECT * FROM published

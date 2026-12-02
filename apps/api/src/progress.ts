@@ -3,6 +3,7 @@ import { db } from "./database.js";
 import { requireIdentity } from "./session.js";
 import { AREAS } from "./question-areas.js";
 import { ELIGIBLE } from "./practice-eligibility.js";
+import { familyEnabledSql } from "./exam-families.js";
 
 // Desempenho da pessoa (o "Meu desempenho" da página inicial). Conta a
 // primeira resposta a cada questão — no estudo livre ou em treino/prova
@@ -50,7 +51,7 @@ export async function errorCounts(owner: string) {
     `WITH latest AS (
        SELECT DISTINCT ON (v.question_id) a.option_id=v.correct_option_id AS correct,a.updated_at
        FROM answer a JOIN question_version v ON v.id=a.question_id
-       WHERE a.owner_id=$1 AND v.editorial_status='PUBLISHED'
+       WHERE a.owner_id=$1 AND v.editorial_status='PUBLISHED' AND ${familyEnabledSql("v")}
        ORDER BY v.question_id,a.updated_at DESC,v.version_number DESC,v.id)
      SELECT count(*) FILTER (WHERE NOT correct)::int AS total,
        count(*) FILTER (WHERE NOT correct AND updated_at <= now() - interval '1 day')::int AS ready

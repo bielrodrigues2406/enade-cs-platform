@@ -3,6 +3,8 @@
 // Fica num módulo próprio porque o treino, a prova da edição e o desempenho
 // por área contam a mesma seleção. Publicação e revisão pertencem à curadoria;
 // esta seleção não promove conteúdo privado.
+import { familyEnabledSql } from "./exam-families.js";
+
 export type PracticeSource = "OFFICIAL" | "GENERATED" | "MIXED";
 export const PRACTICE_SOURCES: readonly PracticeSource[] = ["OFFICIAL", "GENERATED", "MIXED"];
 const ORIGINS: Record<PracticeSource, string> = {
@@ -16,5 +18,6 @@ export const eligible = (source: PracticeSource) => `SELECT q.id,q.question_id,q
   WHERE q.editorial_status='PUBLISHED' AND q.origin IN (${ORIGINS[source]})
     AND (SELECT count(*) FROM question_option o WHERE o.question_id=q.id) BETWEEN 2 AND 5
     AND EXISTS(SELECT 1 FROM question_option o WHERE o.question_id=q.id AND o.id=q.correct_option_id)
-    AND (q.presentation='TEXT' OR EXISTS(SELECT 1 FROM question_version_image i WHERE i.version_id=q.id))`;
+    AND (q.presentation='TEXT' OR EXISTS(SELECT 1 FROM question_version_image i WHERE i.version_id=q.id))
+    AND ${familyEnabledSql("q")}`;
 export const ELIGIBLE = eligible("OFFICIAL");

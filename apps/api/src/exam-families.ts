@@ -94,3 +94,34 @@ export function officialQuestionTitle(
   const qualifier = family.id === "ENADE" && modality === "LICENCIATURA" ? " · Licenciatura" : "";
   return `${family.name} ${year}${qualifier} · Questão ${number}`;
 }
+
+/**
+ * Famílias servidas por esta instância (variável EXAM_FAMILIES, ex.: "ENADE,PND").
+ * Ausente ou vazia: todas. Desligar uma família oculta as questões dela das
+ * rotas públicas sem migration e sem apagar dados (ADR-017: canal de retirada e
+ * instância que serve só o Inep). Nome desconhecido é erro de configuração.
+ */
+export function enabledFamilies(value = process.env.EXAM_FAMILIES): ExamFamilyId[] {
+  const all = Object.keys(EXAM_FAMILIES) as ExamFamilyId[];
+  if (!value?.trim()) return all;
+  const ids = value.split(",").map((id) => id.trim().toUpperCase());
+  for (const id of ids)
+    if (!isExamFamilyId(id))
+      throw new Error(`EXAM_FAMILIES: família desconhecida "${id}". Use ${all.join(", ")}.`);
+  return all.filter((id) => ids.includes(id));
+}
+
+/**
+ * Condição SQL para uma versão de questão (`alias` é o nome da tabela ou do
+ * alias de question_version): autoral, gerada ou de prova de família ligada.
+ * Com todas ligadas, não acrescenta custo. Os nomes vêm de EXAM_FAMILIES, não
+ * da variável, então podem entrar no texto da consulta.
+ */
+export function familyEnabledSql(alias: string): string {
+  if (!/^[a-z][a-z0-9_]*$/.test(alias)) throw new Error(`Alias SQL inválido: ${alias}`);
+  const enabled = enabledFamilies();
+  if (enabled.length === Object.keys(EXAM_FAMILIES).length) return "TRUE";
+  const list = enabled.map((id) => `'${EXAM_FAMILIES[id].id}'`).join(",");
+  return `(${alias}.exam_source_id IS NULL OR EXISTS(SELECT 1 FROM source_document family_source
+    WHERE family_source.id=${alias}.exam_source_id AND family_source.exam_family_id IN (${list})))`;
+}

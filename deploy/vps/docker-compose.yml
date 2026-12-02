@@ -34,6 +34,9 @@ services:
       # Um proxy (o Caddy) à frente: o IP do aluno vem dele.
       TRUST_PROXY: '1'
       BOOTSTRAP_CONTENT: ${BOOTSTRAP_CONTENT:-1}
+      # Famílias de provas servidas (ADR-017). O POSCOMP só entra quando as
+      # salvaguardas do ADR estiverem no ar: crédito, aviso e canal de retirada.
+      EXAM_FAMILIES: ${EXAM_FAMILIES:-ENADE,PND}
     volumes:
       # PDFs oficiais e recortes das questões.
       - data:/data

@@ -2,6 +2,7 @@ import { Controller, Get, Query, Req } from "@nestjs/common";
 import { db } from "./database.js";
 import { fail } from "./api-error.js";
 import { requireIdentity } from "./session.js";
+import { familyEnabledSql } from "./exam-families.js";
 
 @Controller("api/review")
 export class ReviewController {
@@ -34,7 +35,7 @@ export class ReviewController {
         FROM answer a
         JOIN question_version v ON v.id=a.question_id
         JOIN editorial_question c ON c.id=v.question_id
-        WHERE a.owner_id=$1 AND v.editorial_status='PUBLISHED'
+        WHERE a.owner_id=$1 AND v.editorial_status='PUBLISHED' AND ${familyEnabledSql("v")}
         ORDER BY v.question_id,a.updated_at DESC,v.version_number DESC,v.id
       ), pending AS (
         SELECT * FROM latest WHERE NOT correct AND ($2='' OR topic=$2)

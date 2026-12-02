@@ -7,6 +7,7 @@ import { loadDecks } from "./study-content.js";
 import { retrievability } from "./fsrs.js";
 import { FORMACAO_GERAL, loadCore, type CoreArea } from "./core-concepts.js";
 import { loadLessons } from "./core-lessons.js";
+import { familyEnabledSql } from "./exam-families.js";
 
 // Núcleo por área (NUC-1): conteúdo, autoavaliação e confiança por área.
 // A confiança junta três sinais independentes e mostra cada um separado:
@@ -69,7 +70,7 @@ async function deckMemory(owner: string): Promise<Map<string, number>> {
 async function publishedVersions(ids: string[]) {
   return new Map((await db.query<{ id: string; version: string }>(
     `SELECT q.id,v.id AS version FROM editorial_question q JOIN question_version v ON v.id=q.current_version_id
-     WHERE v.editorial_status='PUBLISHED' AND q.id=ANY($1::text[])`, [ids],
+     WHERE v.editorial_status='PUBLISHED' AND ${familyEnabledSql("v")} AND q.id=ANY($1::text[])`, [ids],
   )).rows.map((r) => [r.id, r.version]));
 }
 

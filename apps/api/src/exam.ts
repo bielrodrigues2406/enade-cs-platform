@@ -11,6 +11,10 @@ import { errorCounts } from "./progress.js";
 import { ELIGIBLE, eligible, PRACTICE_SOURCES, type PracticeSource } from "./practice-eligibility.js";
 import { formatDiscursiveSummary } from "./practice-discursive.js";
 import { blockOf, blueprintForSource, MAX_EDITION_QUESTIONS, type BlueprintBlock } from "./exam-blueprint.js";
+import { enabledFamilies } from "./exam-families.js";
+
+/** Texto mostrado no lugar de uma questão cuja família foi desligada (ADR-017). */
+export const WITHDRAWN_PROMPT = "Questão retirada do acervo. A tentativa e as respostas continuam registradas.";
 
 const UUID = /^[a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12}$/i;
 const SIZES = [10, 20, 30];
@@ -239,6 +243,8 @@ export async function view(client: PoolClient, attempt: Attempt) {
     `SELECT ${sourceFields},key_finality AS finality FROM source_document WHERE id=ANY($1::uuid[])`, [sourceIds],
   )).rows;
   const bySource = new Map(sources.map((source) => [source.id, source]));
+  // Família desligada: a tentativa continua utilizável, sem o conteúdo da prova.
+  const enabled: string[] = enabledFamilies();
   const edition = attempt.examSourceId
     ? (await client.query<Source>(`SELECT ${sourceFields} FROM source_document WHERE id=$1`, [attempt.examSourceId])).rows[0]
     : null;
@@ -250,24 +256,28 @@ export async function view(client: PoolClient, attempt: Attempt) {
     items: rows.map((row) => {
       const exam = row.examSourceId ? bySource.get(row.examSourceId) : null;
       const key = row.keySourceId ? bySource.get(row.keySourceId) : null;
+      const withdrawn = exam ? !enabled.includes(exam.examFamily) : false;
       return {
         position: row.position,
         // Explicit projection prevents study answers and editorial keys from
         // leaking into an in-progress attempt, even when already studied.
         question: {
-          id: row.id, title: row.title, topic: row.topic, subject: row.subject, prompt: row.prompt,
+          id: row.id, title: row.title, topic: row.topic, subject: row.subject,
+          prompt: withdrawn ? WITHDRAWN_PROMPT : row.prompt,
           origin: row.origin, authorCredit: row.authorCredit, demonstration: row.demonstration,
           versionNumber: row.versionNumber,
-          options: options.filter((option) => option.questionId === row.id).map(({ id, text }) => ({ id, text })),
-          presentation: row.presentation,
-          images: images.filter((image) => image.versionId === row.id).map(imageView),
+          options: options.filter((option) => option.questionId === row.id)
+            .map(({ id, text }) => ({ id, text: withdrawn ? "" : text })),
+          presentation: withdrawn ? "TEXT" : row.presentation,
+          images: withdrawn ? [] : images.filter((image) => image.versionId === row.id).map(imageView),
+          ...(withdrawn ? { withdrawn: true } : {}),
           reviewOrigin: row.reviewOrigin,
           provenance: exam ? { exam: publicExam(exam), page: row.sourcePage, questionNumber: row.sourceQuestionNumber } : null,
         },
         answer: { optionId: row.optionId, marked: row.marked, revision: row.revision },
         ...(complete ? { result: {
           correct: row.optionId === null ? null : row.optionId === row.correctOptionId,
-          correctOptionId: row.correctOptionId, explanation: row.explanation, reviewNote: row.reviewNote,
+          correctOptionId: row.correctOptionId, explanation: withdrawn ? "" : row.explanation, reviewNote: withdrawn ? null : row.reviewNote,
           explanationCredit: row.explanationCredit || row.authorCredit,
           ...(key ? { answerKey: {
             id: key.id, title: key.title, officialUrl: key.officialUrl, sha256: key.sha256,
