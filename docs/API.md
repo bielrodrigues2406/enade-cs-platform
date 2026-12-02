@@ -255,6 +255,65 @@ O formato do POSCOMP segue o edital e será conferido nos PDFs do inventário `P
 
 **CLI** `npm run import:source` aceita `--family ENADE|PND|POSCOMP` (padrão ENADE) e informa qual organizadora a família exige quando a URL não confere. `bootstrap:content` usa a família do catálogo. O download do catálogo (`download-sources.mjs`) continua restrito ao Inep até o PR 3.
 
+## Trilhas, cursos e áreas (migration 036, ADR-018)
+
+Uma **trilha** é o que o estudante escolhe estudar: uma família de provas oferecida para um curso (`enade-computacao`, `poscomp`, `pnd-computacao`). Regras e motivos na [ADR-018](ADR-018-tracks-courses-areas.md).
+
+**Rotas públicas** (sem sessão). Só aparecem trilhas de famílias ligadas em `EXAM_FAMILIES`:
+
+| Método e caminho (prefixo /api) | Entrada | Retorno |
+| --- | --- | --- |
+| GET /tracks | — | `{tracks: Track[]}` em ordem de `position` |
+| GET /tracks/:id | id da trilha | `TrackDossier`; 404 "Trilha não encontrada." se não existir ou se a família estiver desligada |
+
+`Track` = `{id, path, name, description, family:{id,slug,name,fullName,authorCredit}, course:{slug,name}, counts, available}`.
+- `counts` = `{official, authored, generated, discursive, editions, fullExams}`:
+  - `official`, `authored` e `generated` contam as objetivas que entram em treino (versão atual publicada e elegível);
+  - `discursive` conta as discursivas publicadas;
+  - `editions` conta as provas conferidas da família e do curso com ao menos uma questão publicada, objetiva ou discursiva (as mesmas de `TrackDossier.editions`);
+  - `fullExams` conta as que viram prova completa (formato cadastrado e ao menos 10 objetivas).
+- `available` é verdadeiro quando a trilha tem ao menos uma questão, objetiva ou discursiva. O seletor e o `sitemap.xml` mostram só trilhas disponíveis.
+
+`TrackDossier` = `{track: Track, areas, formats, editions, years}`, para a página da trilha:
+- `areas`: `[{slug, name, scope: "FAMILY"|"COURSE", official, authored, generated}]`. As áreas da família (FG do ENADE) vêm primeiro, depois as do curso, por posição; áreas sem questão entram com zero.
+- `formats`: `[{id, yearFrom, yearTo, modality, minutes, questionCount, optionCount, blocks:[{label, first, last}]}]`, do mais recente ao mais antigo (`exam_blueprint` da família e do curso).
+- `editions`: `[{id, year, modality, area, title, officialUrl, objectives, general, discursive, fullExam, minutes, questionCount}]`. São as provas conferidas da família e do curso com ao menos uma questão publicada, objetiva ou discursiva, do ano mais recente ao mais antigo. `fullExam` indica se a prova completa está disponível; `minutes` e `questionCount` vêm do formato (nulos sem formato).
+- `years`: `{first, last}` das edições, ou `null` sem edição.
+
+**Parâmetro `track`** (id da trilha, opcional) nas rotas do aluno:
+
+| Rota | Com `track` |
+| --- | --- |
+| `GET /catalog?track=` | itens, totais, resumo, sugestões e facetas só da trilha; `area` precisa ser da trilha |
+| `GET /practice?track=` | disponibilidade e áreas da trilha; `errors` só da trilha |
+| `POST /practice` `{…, track}` | seleção dentro da trilha; `area` precisa ser da trilha; a tentativa guarda a trilha |
+| `GET /editions?track=` | só as provas da trilha |
+| `GET /me/progress?track=` | áreas, publicadas, primeiras respostas e erros da trilha |
+| `GET /review?track=` | caderno de erros só com questões da trilha |
+| `GET /discursive?track=` | só as discursivas da trilha |
+
+- **Sem `track`:** como antes, todo o acervo das famílias ligadas. As áreas são as de todas as trilhas ligadas; hoje, FG mais as 17 de Computação, a mesma lista de 18 de antes.
+- **Trilha desconhecida, de família desligada, repetida ou não textual:** 400 "Trilha inválida.".
+- **Ao lado do nome, as áreas ganham `slug`:** nas facetas do catálogo (`facets.areas`), na disponibilidade do treino (`areas`, `generated.areas`) e no desempenho (`areas[].slug`).
+- **Tentativas:** `AttemptSummary` e o detalhe ganham `track` (id ou `null`). Repetir o `requestId` com outra trilha responde 409. Continua valendo uma tentativa em andamento por pessoa, em qualquer trilha.
+- **Edições:** cada edição de `GET /editions` traz `track`. `POST /editions/:source/attempts` não recebe trilha, porque a edição já pertence a uma.
+- **Simulado no formato 2026** (`/formats/enade-2026`): pertence à trilha `enade-computacao`. A web só o oferece nela.
+
+**Pertencimento.** Uma questão está numa trilha quando a área dela é da família da trilha (FG do ENADE vale para todos os cursos do ENADE), ou quando o curso dela é o da trilha. Nos dois casos, uma questão oficial precisa ser de prova da família da trilha. A regra está em `track_contains(trilha, família, curso, topic)`.
+
+**Banco:**
+- `exam_course(slug, name)`.
+- `exam_track(id, exam_family_id, course_slug, path, name, description, position)`: caminho `/<slug da família>` ou `/<slug da família>/<curso>`, único; uma trilha por família e curso.
+- `question_area(exam_family_id | course_slug, slug, name, position)`: exatamente um dos dois escopos. Slug, nome e posição são únicos no escopo. Nome de área de família não repete nome de área de curso.
+- `editorial_question.course_slug`: na oficial, o banco copia o curso da prova; nas demais, o padrão é `computacao`. Imutável.
+- `practice_attempt.track_id`: só no treino parcial.
+- `source_document.course_slug` e `exam_blueprint.course_slug` passam a referenciar `exam_course`.
+
+**SEO no servidor:**
+- `GET /robots.txt` bloqueia `/api/` e as áreas privadas e aponta o sitemap.
+- `GET /sitemap.xml` lista `/`, `/gabarito-2026` e as trilhas disponíveis.
+- O HTML de um caminho de trilha disponível (`/enade/computacao`, `/poscomp`…) sai com `<title>`, `description`, `canonical` (a partir de `APP_ORIGIN`) e Open Graph da trilha. Os demais caminhos mantêm o cabeçalho padrão.
+
 ## Discursivas (DISC-1, ADR-013)
 
 Qualquer sessão de estudo (visitante ou conta):
