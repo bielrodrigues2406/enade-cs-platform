@@ -13,7 +13,8 @@ import { tmpdir } from "node:os";
 import path from "node:path";
 import { promisify } from "node:util";
 import { db } from "../apps/api/src/database.js";
-import { importDocument, validateMirrorUrl, validateOfficialUrl } from "../apps/api/src/source-store.js";
+import { importDocument, validateMirrorUrl, validateOfficialUrl, type Modality } from "../apps/api/src/source-store.js";
+import { familyOfCatalog } from "../apps/api/src/exam-families.js";
 import { downloadPdf } from "./lib/source-download.mjs";
 import { describe, publishReview, reviewDocument } from "./lib/publish-review.js";
 import { describeDiscursive, discursiveReviewFiles, publishDiscursiveFile, readDiscursiveReview } from "./lib/publish-discursive.js";
@@ -22,7 +23,7 @@ import { describeGenerated, generatedFiles, publishGeneratedFile } from "../apps
 const run = promisify(execFile);
 const REVIEWS = "data/agent-reviews";
 type CatalogDocument = {
-  id: string; year: number; area: string; modality: "BACHARELADO" | "LICENCIATURA" | "CST" | "COMUM";
+  id: string; year: number; area: string; modality: Modality; family?: string;
   kind: "EXAM" | "ANSWER_KEY" | "RESPONSE_STANDARD"; title: string; officialUrl: string; mirrorUrl?: string; sha256: string;
 };
 
@@ -54,7 +55,9 @@ async function alreadyImported(sha256: string) {
 /** Baixa do Inep; se falhar, da cópia catalogada. Só aceita os bytes do SHA-256 do catálogo. */
 async function fetchVerified(doc: CatalogDocument, work: string) {
   const file = path.join(work, `${doc.id}.pdf`);
-  const attempts: [string, (url: string) => string, "DIRECT" | "MIRROR"][] = [[doc.officialUrl, validateOfficialUrl, "DIRECT"]];
+  const family = familyOfCatalog(doc.family).id;
+  const official = (url: string) => validateOfficialUrl(url, family);
+  const attempts: [string, (url: string) => string, "DIRECT" | "MIRROR"][] = [[doc.officialUrl, official, "DIRECT"]];
   if (doc.mirrorUrl) attempts.push([doc.mirrorUrl, validateMirrorUrl, "MIRROR"]);
   const errors: string[] = [];
   for (const [url, validate, method] of attempts) {
@@ -77,10 +80,10 @@ async function importSource(doc: CatalogDocument, work: string) {
   const pageCount = Number(/^Pages:\s+(\d+)/m.exec(stdout)?.[1] ?? 0);
   await importDocument({
     title: doc.title, officialUrl: doc.officialUrl, kind: doc.kind, year: doc.year, area: doc.area,
-    modality: doc.modality, pageCount, bytes, acquisitionMethod: method,
+    modality: doc.modality, family: familyOfCatalog(doc.family).id, pageCount, bytes, acquisitionMethod: method,
     ...(method === "MIRROR" ? { retrievalUrl } : {}),
   });
-  return `${doc.id}: importado (${method === "DIRECT" ? "Inep" : "cópia catalogada"}).`;
+  return `${doc.id}: importado (${method === "DIRECT" ? "endereço oficial" : "cópia catalogada"}).`;
 }
 
 async function main() {

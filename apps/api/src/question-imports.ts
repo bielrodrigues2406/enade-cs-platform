@@ -244,7 +244,7 @@ export class QuestionImportsController {
       if (!row.keySourceId || !row.pages.length || !row.content.keyPage)
         fail("Informe as páginas e o gabarito de origem antes de continuar.", 400);
       const version = await createEditorialDraft(client, actor, {
-        ...row.content, origin: "OFFICIAL", authorCredit: "Inep",
+        ...row.content, origin: "OFFICIAL",
         provenance: { examSourceId: row.examSourceId, keySourceId: row.keySourceId, page: row.pages[0], questionNumber: row.number, keyPage: row.content.keyPage },
       });
       await client.query("UPDATE question_intake SET state='DRAFTED',drafted_version_id=$2,fidelity_confirmed_by=$3,fidelity_confirmed_at=now(),last_editor_id=$3,revision=revision+1,updated_at=now() WHERE id=$1", [id, version.id, actor]);

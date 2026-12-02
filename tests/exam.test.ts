@@ -70,7 +70,7 @@ async function anotherCredential(user: Actor): Promise<Actor> {
   } catch (error) { await client.query("ROLLBACK"); throw error; }
   finally { client.release(); }
 }
-async function fixture(n: number, opts: { parent?: string; version?: number; published?: boolean; topic?: string; count?: number; exam?: string; key?: string; image?: boolean; number?: number } = {}) {
+async function fixture(n: number, opts: { parent?: string; version?: number; published?: boolean; topic?: string; count?: number; exam?: string; key?: string; image?: boolean; number?: number; credit?: string } = {}) {
   const number = opts.number ?? n;
   const parent = opts.parent ?? `${prefix}-${n}`;
   const id = `${parent}-v${opts.version ?? 1}`;
@@ -92,7 +92,7 @@ async function fixture(n: number, opts: { parent?: string; version?: number; pub
         $10,$11,$12,$13,$12,$14,$15,$16,$17,$18)`,
       [id, parent, opts.version ?? 1, `TEST ONLY practice ${n}`, opts.topic ?? area,
         opts.exam ? "OFFICIAL" : "AUTHOR_CREATED", correct, !opts.exam,
-        opts.exam ? "Inep" : "TEST ONLY demonstration", opts.exam ?? null, opts.key ?? null,
+        opts.exam ? opts.credit ?? "Inep" : "TEST ONLY demonstration", opts.exam ?? null, opts.key ?? null,
         opts.exam ? 1 : null, opts.exam ? number : null, opts.exam ? "TEST ONLY synthetic editorial comment" : null,
         opts.exam ? "ASSISTED" : "HUMAN", opts.exam ? "test-only-extractor" : null,
         opts.exam ? "test-only-reviewer" : null, opts.exam ? new Date() : null],
@@ -331,15 +331,17 @@ test("practice database constraints preserve the fixed selection, exact size and
   assert.equal((await db.query("SELECT count(*)::integer AS n FROM practice_item WHERE attempt_id=$1",[id])).rows[0].n,0);
 });
 
-async function source(kind: "EXAM" | "ANSWER_KEY" | "RESPONSE_STANDARD") {
+async function source(kind: "EXAM" | "ANSWER_KEY" | "RESPONSE_STANDARD", family: "ENADE" | "POSCOMP" = "ENADE") {
   const id = randomUUID(); sources.add(id);
+  const poscomp = family === "POSCOMP";
   await db.query(
     `INSERT INTO source_document(id,title,official_url,kind,year,area,modality,sha256,byte_size,page_count,
-      status,is_final,key_finality,verification_origin,assisted_verifier,reviewed_at)
-     VALUES($1,'TEST ONLY synthetic source',$2,$3,2098,'TEST ONLY course','BACHARELADO',$4,64,1,
-      'VERIFIED',$5,$6,'ASSISTED','test-only-reviewer',clock_timestamp())`,
-    [id, `https://download.inep.gov.br/enade/test-only-${id}.pdf`, kind,
-      createHash("sha256").update(id).digest("hex"), kind === "ANSWER_KEY", kind === "ANSWER_KEY" ? "ONLY_PUBLISHED" : null],
+      status,is_final,key_finality,verification_origin,assisted_verifier,reviewed_at,exam_family_id)
+     VALUES($1,'TEST ONLY synthetic source',$2,$3,$7,'TEST ONLY course',$8,$4,64,1,
+      'VERIFIED',$5,$6,'ASSISTED','test-only-reviewer',clock_timestamp(),$9)`,
+    [id, poscomp ? `https://www.sbc.org.br/test-only/${id}.pdf` : `https://download.inep.gov.br/enade/test-only-${id}.pdf`, kind,
+      createHash("sha256").update(id).digest("hex"), kind === "ANSWER_KEY", kind === "ANSWER_KEY" ? "ONLY_PUBLISHED" : null,
+      poscomp ? 2024 : 2098, poscomp ? "POS_GRADUACAO" : "BACHARELADO", family],
   );
   return id;
 }
@@ -530,4 +532,29 @@ test("practice from errors reviews ready mistakes in study, retry redoes wrong a
   const retry = await json("practice", user, "POST", { requestId: randomUUID(), focus: "RETRY", retryOf: base.id, area: null }, 201);
   assert.equal(retry.size, 4);
   assert.equal(retry.items.some((i: any) => i.question.id === base.items[0].question.id), false);
+});
+
+test("a POSCOMP edition applies 70 objectives under its blueprint and reports its three blocks", async () => {
+  const exam = await source("EXAM", "POSCOMP"), key = await source("ANSWER_KEY", "POSCOMP");
+  for (let n = 1; n <= 70; n++) await fixture(900 + n, { exam, key, number: n, credit: "SBC" });
+  // O crédito do Inep é recusado numa prova da SBC (validate_official_provenance).
+  await assert.rejects(fixture(990, { exam, key, number: 71 }), { code: "23514" });
+  const user = await actor();
+  const listed = (await json("editions", user)).editions.find((e: any) => e.id === exam);
+  assert.deepEqual([listed.examFamily, listed.minutes, listed.questionCount, listed.objectives], ["POSCOMP", 240, 70, 70]);
+  const started = await json(`editions/${exam}/attempts`, user, "POST", { requestId: randomUUID() }, 201);
+  assert.equal(started.size, 70);
+  await save(user, started.id, 1, `${started.items[0].question.id}-A`);
+  await save(user, started.id, 70, `${started.items[69].question.id}-B`);
+  const finished = await json(`practice/${started.id}/finish`, user, "POST", {});
+  assert.deepEqual(finished.summary.byBlueprintBlock, [
+    { label: "Matemática", first: 1, last: 20, total: 20, correct: 1, incorrect: 0, unanswered: 19 },
+    { label: "Fundamentos da Computação", first: 21, last: 50, total: 30, correct: 0, incorrect: 0, unanswered: 30 },
+    { label: "Tecnologia da Computação", first: 51, last: 70, total: 20, correct: 0, incorrect: 1, unanswered: 19 },
+  ]);
+  // O boletim do ENADE continua presente para quem já o lê.
+  assert.equal(finished.summary.byBlock.specific.total, 70);
+  // Mais objetivas do que o formato da edição: a prova não começa.
+  await fixture(991, { exam, key, number: 71, credit: "SBC" });
+  assert.equal((await request(`editions/${exam}/attempts`, user, "POST", { requestId: randomUUID() })).status, 409);
 });

@@ -7,6 +7,8 @@ import { createHash } from "node:crypto";
 import { resolve } from "node:path";
 import { db } from "../apps/api/src/database.js";
 import { downloadPdf } from "./lib/source-download.mjs";
+import { isExamFamilyId } from "../apps/api/src/exam-families.js";
+import { FIRST_EDITION_YEAR, MODALITIES, type Modality } from "../apps/api/src/source-store.js";
 
 const run = promisify(execFile);
 const MAX_BYTES = 10 * 1024 * 1024;
@@ -14,14 +16,14 @@ const HELP = `Importa um PDF oficial como IMPORTED, com revisão editorial pende
 
 Uso:
   npm run import:source -- --url URL --kind EXAM|ANSWER_KEY|RESPONSE_STANDARD|EXAM_MAP \\
-    --year ANO --area AREA --modality BACHARELADO|LICENCIATURA|CST|COMUM \\
-    --title TITULO [--actor ID_DA_IDENTIDADE] \\
+    --year ANO --area AREA \\
+    --modality BACHARELADO|LICENCIATURA|CST|COMUM|POS_GRADUACAO|DOCENTE \\
+    --title TITULO [--family ENADE|PND|POSCOMP] [--actor ID_DA_IDENTIDADE] \\
     [--mirror-url URL_COM_COMMIT | --file CAMINHO] [--sha256 HASH_ESPERADO]
 
-A URL precisa ser HTTPS, sem credenciais, porta, query ou fragmento, em:
-  download.inep.gov.br/enade/...pdf
-  www.gov.br/inep/...pdf
-São aceitos também os caminhos históricos do Inep e /pnd/.
+--family indica a família da prova (padrão ENADE). A URL precisa ser HTTPS,
+sem credenciais, porta, query ou fragmento, e começar por um dos endereços
+da família em apps/api/src/exam-families.ts (ENADE e PND: Inep; POSCOMP: SBC).
 
 --mirror-url baixa uma cópia raw.githubusercontent.com fixada em um commit.
 --file importa um PDF local, sem afirmar que o servidor o baixou do Inep.
@@ -38,10 +40,11 @@ class CliError extends Error {}
 
 type Flags = {
   url: string;
+  family: "ENADE" | "PND" | "POSCOMP";
   kind: "EXAM" | "ANSWER_KEY" | "RESPONSE_STANDARD" | "EXAM_MAP";
   year: number;
   area: string;
-  modality: "BACHARELADO" | "LICENCIATURA" | "CST" | "COMUM";
+  modality: Modality;
   title: string;
   actorId?: string;
   mirrorUrl?: string;
@@ -56,6 +59,7 @@ function parse(args: string[]): Flags {
     "--area",
     "--modality",
     "--title",
+    "--family",
     "--actor",
     "--mirror-url",
     "--file",
@@ -109,18 +113,19 @@ function parse(args: string[]): Flags {
       "Tipo inválido. Use EXAM, ANSWER_KEY, RESPONSE_STANDARD ou EXAM_MAP.",
     );
   const modality = values.get("--modality")!;
-  if (!["BACHARELADO", "LICENCIATURA", "CST", "COMUM"].includes(modality))
-    throw new CliError(
-      "Modalidade inválida. Use BACHARELADO, LICENCIATURA, CST ou COMUM.",
-    );
+  if (!(MODALITIES as readonly string[]).includes(modality))
+    throw new CliError(`Modalidade inválida. Use ${MODALITIES.join(", ")}.`);
+  const family = values.get("--family") ?? "ENADE";
+  if (!isExamFamilyId(family))
+    throw new CliError("Família inválida. Use ENADE, PND ou POSCOMP.");
   const year = values.get("--year")!;
   const currentYear = new Date().getUTCFullYear();
   if (
     !/^\d{4}$/.test(year) ||
-    Number(year) < 2004 ||
+    Number(year) < FIRST_EDITION_YEAR ||
     Number(year) > currentYear
   )
-    throw new CliError(`Informe uma edição entre 2004 e ${currentYear}.`);
+    throw new CliError(`Informe uma edição entre ${FIRST_EDITION_YEAR} e ${currentYear}.`);
   const url = values.get("--url")!;
   if (url.length > 2000) throw new CliError("A URL excede o limite permitido.");
   const actorId = values.get("--actor");
@@ -140,6 +145,7 @@ function parse(args: string[]): Flags {
     throw new CliError("SHA-256 esperado inválido.");
   return {
     url,
+    family,
     kind: kind as Flags["kind"],
     year: Number(year),
     area: text("--area", 120),
@@ -176,7 +182,15 @@ async function main() {
   const { validateOfficialUrl, validateMirrorUrl, importDocument } =
     await import("../apps/api/src/source-store.js");
   // Reject invalid URLs before creating files or attempting any network access.
-  const officialUrl = validateOfficialUrl(flags.url);
+  const validateFamilyUrl = (url: string) => {
+    try {
+      return validateOfficialUrl(url, flags.family);
+    } catch (error) {
+      // Mostra qual organizadora a família exige, em vez da mensagem genérica.
+      throw new CliError(error instanceof Error ? error.message : "URL oficial inválida.");
+    }
+  };
+  const officialUrl = validateFamilyUrl(flags.url);
   if (flags.mirrorUrl) validateMirrorUrl(flags.mirrorUrl);
   const temporary = await mkdtemp(join(tmpdir(), "enade-source-"));
   try {
@@ -188,7 +202,7 @@ async function main() {
       : await download(
           flags.mirrorUrl ?? officialUrl,
           file,
-          flags.mirrorUrl ? validateMirrorUrl : validateOfficialUrl,
+          flags.mirrorUrl ? validateMirrorUrl : validateFamilyUrl,
         );
     const info = await stat(file);
     if (!info.isFile() || info.size < 5 || info.size > MAX_BYTES)
@@ -235,6 +249,7 @@ async function main() {
       year: flags.year,
       area: flags.area,
       modality: flags.modality,
+      family: flags.family,
       pageCount,
       bytes,
       ...(flags.actorId ? { actorId: flags.actorId } : {}),

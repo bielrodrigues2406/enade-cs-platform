@@ -5,6 +5,7 @@ import { mkdtemp, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import type { CatalogDocument } from "../apps/api/src/source-catalog.js";
+import { familyOfCatalog } from "../apps/api/src/exam-families.js";
 
 // Fixtures sintéticos (PDFs e imagens mínimos, marcados TEST ONLY): exercitam
 // o caminho ASSISTED no PostgreSQL real; nada aqui é conteúdo do Inep.
@@ -52,15 +53,17 @@ after(async () => {
 async function source(kind: string, extra: Partial<CatalogDocument> = {}): Promise<Fixture> {
   const sourceId = randomUUID();
   const bytes = Buffer.from(`%PDF-1.7\n% TEST ONLY assisted publication fixture ${sourceId}\n%%EOF\n`);
+  // A família do catálogo define a da fonte (migration 035): PND usa o endereço e o formato da PND.
+  const family = familyOfCatalog(extra.family);
   const fixture: Fixture = {
-    id: `test-only-${sourceId}`, sourceId, kind, sha256: sha(bytes), year: 2008,
+    id: `test-only-${sourceId}`, sourceId, kind, sha256: sha(bytes), year: family.id === "PND" ? 2025 : 2008,
     area: "TEST ONLY Computação", modality: "COMUM", byteSize: bytes.length, pageCount: 2,
-    officialUrl: `https://download.inep.gov.br/enade/test-only/${sourceId}.pdf`, ...extra,
+    officialUrl: `https://download.inep.gov.br/${family.slug}/test-only/${sourceId}.pdf`, ...extra,
   };
   await writeFile(path.join(archiveDir, `${fixture.sha256}.pdf`), bytes, { flag: "wx" });
   await db.query(
-    "INSERT INTO source_document(id,title,official_url,kind,year,area,modality,sha256,byte_size,page_count) VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9,$10)",
-    [sourceId, `TEST ONLY ${sourceId}`, fixture.officialUrl, kind, fixture.year, fixture.area, fixture.modality, fixture.sha256, bytes.length, 2],
+    "INSERT INTO source_document(id,title,official_url,kind,year,area,modality,sha256,byte_size,page_count,exam_family_id) VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11)",
+    [sourceId, `TEST ONLY ${sourceId}`, fixture.officialUrl, kind, fixture.year, fixture.area, fixture.modality, fixture.sha256, bytes.length, 2, family.id],
   );
   sources.push(fixture);
   return fixture;
@@ -421,8 +424,35 @@ test("matching PND and licensing variants retain their actual option format", as
   assert.deepEqual((await publishAssisted(pnd.input)).published, ["Q1"]);
   const count = (await db.query("SELECT count(*)::int AS n FROM question_option o JOIN question_version v ON v.id=o.question_id WHERE v.exam_source_id=$1", [pnd.exam.sourceId])).rows[0].n;
   assert.equal(count, 4);
+  // Título e crédito vêm da família, não de "ENADE"/"Inep" fixos (migration 035).
+  const version = (await db.query("SELECT title,author_credit AS credit FROM question_version WHERE exam_source_id=$1", [pnd.exam.sourceId])).rows[0];
+  assert.deepEqual(version, { title: "PND 2025 · Questão 1", credit: "Inep" });
   const lic = await scenario(true, { family: "ENADE_LICENCIATURAS", variant: "Prova 4" }, { family: "ENADE_LICENCIATURAS", variant: "Gabarito" });
   const report = structuredClone(lic.input.report);
   Object.assign(report.items[0].source, { answerKeyVariant: "Prova 4" });
   assert.deepEqual((await publishAssisted({ ...lic.input, report })).published, ["Q1"]);
+});
+
+test("reviews from the harness cutoff name a distinct harness for the reviewer", async () => {
+  const { exam, input } = await scenario();
+  const recent = { ...input.review, reviewedAt: "2026-12-03T10:00:00Z" };
+  await assert.rejects(publishAssisted({ ...input, review: recent }), /harness de cada papel/);
+  // Nomes de agente diferentes no mesmo harness não bastam.
+  const same = { ...recent, harness: { extractor: "claude-code", reviewer: "claude-code" } };
+  await assert.rejects(publishAssisted({ ...input, review: same }), /harness diferente/);
+  const explained = { ...recent, explainer: "claude-explain-test",
+    harness: { extractor: "claude-code", explainer: "codex", reviewer: "codex" } };
+  await assert.rejects(publishAssisted({ ...input, review: explained }), /harness diferente/);
+  const missingExplainer = { ...recent, explainer: "claude-explain-test", harness: { extractor: "claude-code", reviewer: "codex" } };
+  await assert.rejects(publishAssisted({ ...input, review: missingExplainer }), /harness do explicador/);
+  await noPublication(exam);
+  const distinct = { ...recent, harness: { extractor: "claude-code", reviewer: "antigravity" } };
+  assert.deepEqual((await publishAssisted({ ...input, review: distinct })).published, ["Q1"]);
+});
+
+test("publication needs a blueprint for the edition and a source in the catalog family", async () => {
+  // ENADE de 2003 não existe: sem formato cadastrado, nada é publicado.
+  const early = await scenario(true, { year: 2003 }, { year: 2003 });
+  await assert.rejects(publishAssisted(early.input), /formato cadastrado/);
+  await noPublication(early.exam);
 });

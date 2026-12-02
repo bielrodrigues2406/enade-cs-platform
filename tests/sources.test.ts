@@ -699,6 +699,7 @@ test("official publication requires verified provenance and reveals only the exa
       year: exam.year,
       area: exam.area,
       modality: exam.modality,
+      examFamily: "ENADE",
       pageCount: exam.pageCount,
     },
     page: 2,
@@ -972,9 +973,16 @@ test("source URLs reject unpinned mirrors and preserve HTTPS for historical Inep
     "https://download.inep.gov.br/download/enade/2005/provas/COMPUTACAO.pdf",
     "https://download.inep.gov.br/download/Enade2008_RNP/COMPUTACAO.pdf",
     "https://download.inep.gov.br/educacao_superior/enade/provas/2011/COMPUTACAO.pdf",
-    "https://download.inep.gov.br/pnd/provas_e_gabaritos/2025_computacao_PV_1.pdf",
   ])
     assert.equal(validateOfficialUrl(url), url);
+  // Cada família aceita só os endereços da organizadora (migration 035).
+  const pnd = "https://download.inep.gov.br/pnd/provas_e_gabaritos/2025_computacao_PV_1.pdf";
+  assert.equal(validateOfficialUrl(pnd, "PND"), pnd);
+  assert.throws(() => validateOfficialUrl(pnd), /ENADE \(Inep\)/);
+  const poscomp = "https://www.sbc.org.br/poscomp/2024/caderno.pdf";
+  assert.equal(validateOfficialUrl(poscomp, "POSCOMP"), poscomp);
+  assert.throws(() => validateOfficialUrl(poscomp, "ENADE"));
+  assert.throws(() => validateOfficialUrl("https://download.inep.gov.br/enade/x.pdf", "POSCOMP"), /POSCOMP \(SBC\)/);
   const mirror =
     "https://raw.githubusercontent.com/test/fixture/" +
     "a".repeat(40) +

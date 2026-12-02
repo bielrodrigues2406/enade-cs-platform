@@ -5,19 +5,26 @@ import { fail } from "./api-error.js";
 import { requireIdentity } from "./session.js";
 import { ATTEMPT_FIELDS, closed, owned, view, type Attempt } from "./exam.js";
 import { ELIGIBLE } from "./practice-eligibility.js";
+import { BLUEPRINT_KEY, blueprintForSource, MAX_EDITION_QUESTIONS } from "./exam-blueprint.js";
 
 // Prova completa da edição (SIM-1, ADR-014): as objetivas publicadas de uma
 // prova oficial, na ordem original, com o tempo da prova. Usa a mesma
-// tentativa do treino parcial; só a seleção e o prazo são próprios.
+// tentativa do treino parcial; só a seleção e o prazo são próprios. Tempo e
+// tamanho vêm do formato da edição (exam_blueprint, ADR-017); edição sem
+// formato cadastrado não é oferecida.
 
 const UUID = /^[a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12}$/i;
-/** Duração das provas de 2004 a 2026 (bacharelados e CST): quatro horas. */
+/**
+ * Duração das provas do ENADE de 2004 a 2026: quatro horas. Mantida no topo da
+ * listagem por compatibilidade; o tempo de cada edição vem do formato dela.
+ */
 export const EDITION_MINUTES = 240;
 /** Abaixo disso não vale como prova: a edição não é oferecida (2008 tem 16 de Computação). */
 export const MIN_OBJECTIVES = 10;
 
 type Edition = {
   id: string; year: number; modality: string; title: string; officialUrl: string;
+  examFamily: string; minutes: number; questionCount: number | null;
   objectives: number; general: number; discursive: number; numbers: number[];
 };
 
@@ -30,12 +37,14 @@ export function missingNumbers(numbers: number[]) {
 async function editions(): Promise<Edition[]> {
   return (await db.query<Edition>(
     `WITH eligible AS (${ELIGIBLE})
-     SELECT s.id,s.year,s.modality,s.title,s.official_url AS "officialUrl",
+     SELECT s.id,s.year,s.modality,s.title,s.official_url AS "officialUrl",s.exam_family_id AS "examFamily",
+       b.minutes,b.question_count AS "questionCount",
        count(*)::int AS objectives,count(*) FILTER (WHERE e.topic='Formação Geral')::int AS general,
        (SELECT count(*)::int FROM discursive_question d WHERE d.exam_source_id=s.id) AS discursive,
        array_agg(e.source_question_number ORDER BY e.source_question_number) AS numbers
      FROM eligible e JOIN source_document s ON s.id=e.exam_source_id
-     WHERE e.origin='OFFICIAL' GROUP BY s.id HAVING count(*) >= $1
+     CROSS JOIN LATERAL exam_blueprint_for(${BLUEPRINT_KEY}) b
+     WHERE e.origin='OFFICIAL' GROUP BY s.id,b.minutes,b.question_count HAVING count(*) >= $1
      ORDER BY s.year DESC,s.modality`, [MIN_OBJECTIVES],
   )).rows;
 }
@@ -96,13 +105,17 @@ export class EditionExamController {
         `WITH eligible AS (${ELIGIBLE}) SELECT id,question_id FROM eligible
          WHERE exam_source_id=$1 AND origin='OFFICIAL' ORDER BY source_question_number,id`, [source],
       )).rows;
-      if (selected.length < MIN_OBJECTIVES || selected.length > 60)
+      const blueprint = (await blueprintForSource(source, client))
+        ?? fail("Esta prova ainda não tem formato cadastrado.", 409);
+      if (selected.length < MIN_OBJECTIVES)
         fail("Esta prova ainda não tem objetivas publicadas suficientes.", 409);
+      if (selected.length > (blueprint.questionCount ?? MAX_EDITION_QUESTIONS))
+        fail("Esta prova tem mais objetivas publicadas do que o formato da edição permite.", 409);
       const id = randomUUID();
       await client.query(
         `INSERT INTO practice_attempt(id,owner_id,request_id,size,kind,exam_source_id,deadline_at)
          VALUES($1,$2,$3,$4,'EDITION',$5,clock_timestamp() + make_interval(mins => $6))`,
-        [id, user.id, data.requestId, selected.length, source, EDITION_MINUTES],
+        [id, user.id, data.requestId, selected.length, source, blueprint.minutes],
       );
       for (const [index, row] of selected.entries())
         await client.query("INSERT INTO practice_item(attempt_id,position,question_id,version_id) VALUES($1,$2,$3,$4)",

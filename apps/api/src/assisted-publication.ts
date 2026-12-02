@@ -8,6 +8,8 @@ import { sourceCatalog, type CatalogDocument } from "./source-catalog.js";
 import { readArchive, sourceFields, type Source } from "./source-store.js";
 import { MAX_IMAGE_BYTES, storeAsset, versionImages, webpSize } from "./question-images.js";
 import { AREAS } from "./question-areas.js";
+import { blueprintForSource } from "./exam-blueprint.js";
+import { familyOfCatalog, officialQuestionTitle } from "./exam-families.js";
 export { AREAS } from "./question-areas.js";
 
 /**
@@ -22,6 +24,13 @@ const AGENT = /^[a-z][a-z0-9-]{1,39}$/;
 const KEY = /^Q[0-9]{1,4}$/;
 const LETTERS = "ABCDE";
 const CROP_DPI = 200;
+/**
+ * Conferências feitas a partir desta data registram o harness de cada papel
+ * (claude-code, codex, antigravity…). Quem confere precisa rodar em harness
+ * diferente do extrator e do explicador: subagentes do mesmo harness não
+ * conferem um ao outro. Conferências anteriores continuam válidas sem o campo.
+ */
+export const HARNESS_REQUIRED_FROM = "2026-12-03T00:00:00Z";
 
 type Record_ = Record<string, unknown>;
 const closed = (value: unknown, keys: string[], label: string): Record_ => {
@@ -59,6 +68,29 @@ type Fragment = {
   height: number;
   byteSize: number;
 };
+/** O registro fica no próprio arquivo de conferência, commitado em data/agent-reviews. */
+function validateHarness(value: unknown, reviewedAt: string, explainer: string | null): void {
+  if (value === undefined) {
+    if (Date.parse(reviewedAt) >= Date.parse(HARNESS_REQUIRED_FROM))
+      fail("Informe o harness de cada papel na conferência (extractor, explainer, reviewer).", 400);
+    return;
+  }
+  const input = closed(value, ["extractor", "explainer", "reviewer"], "Harness da conferência");
+  const name = (field: string, label: string) => {
+    const text = str(input[field], label, 40);
+    return AGENT.test(text) ? text : fail(`${label}: use um nome simples (ex.: claude-code, codex).`, 400);
+  };
+  const harness = {
+    extractor: name("extractor", "Harness do extrator"),
+    explainer: input.explainer === undefined ? null : name("explainer", "Harness do explicador"),
+    reviewer: name("reviewer", "Harness do conferente"),
+  };
+  if ((explainer === null) !== (harness.explainer === null))
+    fail("Informe o harness do explicador somente quando houver agente explicador.", 400);
+  if (harness.reviewer === harness.extractor || harness.reviewer === harness.explainer)
+    fail("O conferente precisa rodar em harness diferente do extrator e do explicador.", 400);
+}
+
 export type PublicationSummary = {
   document: string;
   reviewer: string;
@@ -72,7 +104,7 @@ export type PublicationSummary = {
 function parseReview(value: unknown) {
   const input = closed(
     value,
-    ["document", "examSha256", "cropsManifestSha256", "reviewer", "extractor", "explainer", "reviewedAt", "items"],
+    ["document", "examSha256", "cropsManifestSha256", "reviewer", "extractor", "explainer", "harness", "reviewedAt", "items"],
     "Conferência",
   );
   const reviewer = str(input.reviewer, "Agente conferente", 40);
@@ -86,6 +118,7 @@ function parseReview(value: unknown) {
     fail("Quem explica não pode conferir a própria explicação nem ser o extrator (D11).", 400);
   const reviewedAt = str(input.reviewedAt, "Data da conferência", 40);
   if (Number.isNaN(Date.parse(reviewedAt))) fail("Data da conferência inválida.", 400);
+  validateHarness(input.harness, reviewedAt, explainer);
   if (!Array.isArray(input.items) || !input.items.length || input.items.length > 1000)
     fail("A conferência precisa listar de uma a mil questões.", 400);
   const seen = new Set<string>();
@@ -261,6 +294,7 @@ async function publicationSource(client: PoolClient, doc: CatalogDocument) {
     )
   ).rows[0];
   if (!source || source.status === "REJECTED" || source.kind !== doc.kind || source.officialUrl !== doc.officialUrl ||
+    source.examFamily !== familyOfCatalog(doc.family).id ||
     source.year !== doc.year || source.modality !== doc.modality || source.area !== doc.area ||
     (doc.byteSize !== undefined && source.byteSize !== doc.byteSize) ||
     (doc.pageCount !== undefined && source.pageCount !== doc.pageCount))
@@ -339,6 +373,9 @@ export async function publishAssisted(input: {
     await client.query("BEGIN");
     await client.query("SELECT pg_advisory_xact_lock(hashtextextended($1,0))", [`assisted-publication/${exam.sha256}`]);
     const examSource = await publicationSource(client, exam);
+    const family = familyOfCatalog(exam.family);
+    const blueprint = (await blueprintForSource(examSource.id, client))
+      ?? fail(`${exam.id}: a edição não tem formato cadastrado (exam_blueprint).`, 409);
     const pages = pageGeometry(manifest.renderer, examSource.pageCount);
     let keyDoc: CatalogDocument | null = null;
     for (const verdict of review.items) {
@@ -394,7 +431,7 @@ export async function publishAssisted(input: {
           (!exam.variant || source.answerKeyVariant !== exam.variant)) {
         await reject("a variante do gabarito não corresponde ao caderno"); continue;
       }
-      if (verdict.optionCount !== (exam.family === "PND" ? 4 : 5)) {
+      if (verdict.optionCount !== blueprint.optionCount) {
         await reject("a quantidade de alternativas difere do formato do caderno"); continue;
       }
       if (keyDoc && itemKeyDoc.id !== keyDoc.id) { await reject("itens da mesma prova com gabaritos diferentes"); continue; }
@@ -424,9 +461,7 @@ export async function publishAssisted(input: {
       const explained = chooseExplanation(verdict, review, analysis.get(verdict.key));
       const number = item.number as number;
       const content = {
-        title: exam.modality === "LICENCIATURA"
-          ? `ENADE ${exam.year} · Licenciatura · Questão ${number}`
-          : `ENADE ${exam.year} · Questão ${number}`,
+        title: officialQuestionTitle(family, exam.year, exam.modality, number),
         topic: verdict.area,
         subject: verdict.subject,
         reviewNote: verdict.studentNote,
@@ -478,10 +513,10 @@ export async function publishAssisted(input: {
         `INSERT INTO question_version(id,question_id,version_number,title,topic,prompt,origin,editorial_status,explanation,correct_option_id,
            author_credit,explanation_credit,exam_source_id,key_source_id,source_page,source_question_number,key_page,
            presentation,review_origin,assisted_extractor,assisted_reviewer,subject,review_note)
-         VALUES($1,$2,$3,$4,$5,$6,'OFFICIAL','DRAFT',$7,$8,'Inep',$9,$10,$11,$12,$13,$14,'IMAGE','ASSISTED',$15,$16,$17,$18)`,
+         VALUES($1,$2,$3,$4,$5,$6,'OFFICIAL','DRAFT',$7,$8,$19,$9,$10,$11,$12,$13,$14,'IMAGE','ASSISTED',$15,$16,$17,$18)`,
         [versionId, questionId, sequence, content.title, content.topic, content.prompt, content.explanation, content.correctOptionId,
           content.explanationCredit, examSource.id, keySource.id, images[0].page, number, keyPage, review.extractor, review.reviewer,
-          content.subject, content.reviewNote],
+          content.subject, content.reviewNote, family.authorCredit],
       );
       for (const option of options)
         await client.query("INSERT INTO question_option(question_id,id,text,position) VALUES($1,$2,$3,$4)",

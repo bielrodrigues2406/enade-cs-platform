@@ -10,6 +10,7 @@ import { publicExam, sourceFields, type Source } from "./source-store.js";
 import { errorCounts } from "./progress.js";
 import { ELIGIBLE, eligible, PRACTICE_SOURCES, type PracticeSource } from "./practice-eligibility.js";
 import { formatDiscursiveSummary } from "./practice-discursive.js";
+import { blockOf, blueprintForSource, MAX_EDITION_QUESTIONS, type BlueprintBlock } from "./exam-blueprint.js";
 
 const UUID = /^[a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12}$/i;
 const SIZES = [10, 20, 30];
@@ -41,6 +42,11 @@ type Result = Counts & {
   byTopic: (Counts & { topic: string })[];
   /** Formação Geral e componente específico, como no boletim do ENADE. */
   byBlock: { general: Counts; specific: Counts };
+  /**
+   * Prova completa cujo formato define blocos por número de questão (POSCOMP:
+   * Matemática, Fundamentos, Tecnologia). Ausente nos demais treinos.
+   */
+  byBlueprintBlock?: (Counts & BlueprintBlock)[];
 };
 type Item = {
   position: number; optionId: string | null; marked: boolean; revision: number;
@@ -101,18 +107,22 @@ async function items(client: PoolClient, id: string): Promise<Item[]> {
     WHERE i.attempt_id=$1 ORDER BY i.position`, [id],
   )).rows;
 }
-function result(rows: Item[]): Result {
+function result(rows: Item[], blocks: readonly BlueprintBlock[] = []): Result {
   const counts = (): Counts => ({ total: 0, correct: 0, incorrect: 0, unanswered: 0 });
   const summary = { ...counts(), official: 0, author: 0, demonstration: 0, generated: 0 };
   const byOrigin = { official: counts(), generated: counts() };
   const topics = new Map<string, Counts>();
   const byBlock = { general: counts(), specific: counts() };
+  const byBlueprintBlock = new Map(blocks.map((block) => [block, counts()]));
   for (const row of rows) {
     const topic = topics.get(row.topic) ?? counts();
     const block = byBlock[row.topic === "Formação Geral" ? "general" : "specific"];
     const outcome = row.optionId === null ? "unanswered" : row.optionId === row.correctOptionId ? "correct" : "incorrect";
     summary.total++; summary[outcome]++; topic.total++; topic[outcome]++; block.total++; block[outcome]++;
     topics.set(row.topic, topic);
+    const numberedBlock = blockOf(blocks, row.sourceQuestionNumber);
+    const numbered = numberedBlock && byBlueprintBlock.get(numberedBlock);
+    if (numbered) { numbered.total++; numbered[outcome]++; }
     const origin = byOrigin[row.origin === "AI_GENERATED" ? "generated" : "official"];
     origin.total++; origin[outcome]++;
     if (row.origin === "OFFICIAL") summary.official++;
@@ -124,6 +134,7 @@ function result(rows: Item[]): Result {
     ...summary,
     byOrigin,
     byBlock,
+    ...(blocks.length ? { byBlueprintBlock: [...byBlueprintBlock].map(([block, values]) => ({ ...block, ...values })) } : {}),
     byTopic: [...topics].sort(([a], [b]) => a.localeCompare(b, "pt-BR"))
       .map(([topic, values]) => ({ topic, ...values })),
   };
@@ -141,7 +152,9 @@ async function editionDiscursive(client: PoolClient, attempt: Attempt) {
  * rascunhos das discursivas dela (o padrão de resposta aparece depois).
  */
 async function complete(client: PoolClient, attempt: Attempt, owner: string) {
-  const summary = result(await items(client, attempt.id));
+  const blocks = attempt.kind === "EDITION" && attempt.examSourceId
+    ? (await blueprintForSource(attempt.examSourceId, client))?.blocks ?? [] : [];
+  const summary = result(await items(client, attempt.id), blocks);
   await client.query("UPDATE practice_attempt SET state='COMPLETED',finished_at=clock_timestamp(),summary=$2::jsonb,paused_at=NULL WHERE id=$1",
     [attempt.id, JSON.stringify(summary)]);
   if (attempt.focus === "ERRORS") await reviewErrorsInStudy(client, attempt.id, owner);
@@ -422,7 +435,7 @@ export class PracticeController {
     await requireIdentity(req); noQuery(req);
     const id = attemptId(rawId);
     const data = closed(body, ["optionId", "marked", "baseRevision"]);
-    if (!/^(?:[1-9]|[1-5][0-9]|60)$/.test(rawPosition)
+    if (!/^[1-9][0-9]{0,2}$/.test(rawPosition) || Number(rawPosition) > MAX_EDITION_QUESTIONS
       || !(data.optionId === null || typeof data.optionId === "string" && data.optionId.length > 0 && data.optionId.length <= 100)
       || typeof data.marked !== "boolean" || !Number.isSafeInteger(data.baseRevision)
       || (data.baseRevision as number) < 0 || (data.baseRevision as number) > 1000000)
