@@ -52,6 +52,7 @@ export class TrackService {
     try {
       const response = await fetch("/api/tracks", { headers: { Accept: "application/json" } });
       if (!response.ok) {
+        await response.text().catch(() => "");
         this.tracks.set([]);
         this.activeTrackId.set(null);
         this.loaded.set(true);
