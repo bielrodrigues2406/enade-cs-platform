@@ -11,7 +11,6 @@ import { Destination, SECTION_PATHS, STUDY_GROUPS } from "./study-navigation";
 export class StudyNavigationComponent {
   readonly active = input<Destination>("inicio");
   readonly disabled = input(false);
-  readonly account = input(false);
   readonly curator = input(false);
   readonly admin = input(false);
   readonly navigate = output<Destination>();
@@ -38,5 +37,5 @@ export class StudyNavigationComponent {
     this.close();
     this.navigate.emit(destination);
   }
-  supportActive() { return ["conquistas", "aulas"].includes(this.active()); }
+  supportActive() { return this.active() === "conquistas"; }
 }

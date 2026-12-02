@@ -11,7 +11,6 @@ import { CurationComponent } from "./curation.component";
 import { HomeComponent, forgetHomeSnapshot } from "./home.component";
 import { LandingComponent } from "./landing.component";
 import { AdminComponent } from "./admin.component";
-import { LessonsComponent } from "./lessons.component";
 import { DiscursiveComponent } from "./discursive.component";
 import { QuestionContentComponent } from "./question-content.component";
 import { ExamComponent } from "./exam.component";
@@ -136,7 +135,6 @@ type Question = Summary & {
     HomeComponent,
     LandingComponent,
     AdminComponent,
-    LessonsComponent,
     DiscursiveComponent,
     QuestionContentComponent,
     ExamComponent,
@@ -174,7 +172,6 @@ class App {
       case "discursivas": this.openDiscursive(); break;
       case "gabarito": this.openAnswerKey(); break;
       case "biblioteca": case "flashcards": case "conquistas": this.openStudy(destination); break;
-      case "aulas": this.openLessons(); break;
       case "perfil": this.openProfile(); break;
       case "curadoria": this.openCuration(); break;
       case "administracao": this.openAdmin(); break;
@@ -247,7 +244,6 @@ class App {
   // Papéis da conta (ROLE-1); o servidor confere de novo em cada rota.
   roles = signal<string[]>([]);
   adminView = signal(false);
-  lessonsView = signal(false);
   discursiveView = signal(false);
   /** Gabarito extraoficial do ENADE 2026: página pública, aberta também a visitantes. */
   answerKeyView = signal(false);
@@ -392,7 +388,6 @@ class App {
     this.error.set("");
     this.practiceView.set(false);
     this.adminView.set(false);
-    this.lessonsView.set(false);
     this.discursiveView.set(false);    this.studyView.set(null);
     this.profileView.set(false);
     this.curationView.set(true);
@@ -429,7 +424,7 @@ class App {
   }
   /** Momento em que um aviso não atrapalha: nem apresentação, nem questão, treino, prova ou áreas de gestão. */
   private calmMoment() {
-    return !this.landingMode() && !this.accountView() && !this.adminView() && !this.curationView() && !this.lessonsView()
+    return !this.landingMode() && !this.accountView() && !this.adminView() && !this.curationView()
       && !this.question() && !this.practiceAttemptId() && !this.examRunning()
       // No boot, a questão do endereço pode ainda não ter carregado.
       && !/^\/questoes\/./.test(location.pathname);
@@ -467,7 +462,6 @@ class App {
     if (this.accountView()) return "Conta";
     if (this.profileView()) return "Meu perfil";
     if (this.adminView()) return "Administração";
-    if (this.lessonsView()) return "Aulas";
     if (this.discursiveView()) return "Discursivas";
     if (this.answerKeyView()) return "Gabarito ENADE 2026";
     if (this.studyView()) return STUDY_LABELS[this.studyView()!];
@@ -536,7 +530,6 @@ class App {
     this.reviewCurrentVersion.set(null);
     this.homeView.set(false);
     this.adminView.set(false);
-    this.lessonsView.set(false);
     this.discursiveView.set(false);    this.studyView.set(null);
     this.profileView.set(false);
     this.error.set("");
@@ -800,7 +793,7 @@ class App {
     if (!Object.values(SECTION_PATHS).includes(sectionPathOf(location.pathname))) this.setPath("/questoes", "replace");
     this.libraryAddress.set(location.pathname);
     let destination = destinationFromPath(location.pathname);
-    const accountRequired = ["perfil", "aulas", "curadoria", "administracao"].includes(destination);
+    const accountRequired = ["perfil", "curadoria", "administracao"].includes(destination);
     const denied = (destination === "administracao" && !this.roles().includes("ADMIN")) ||
       (destination === "curadoria" && !this.canCurate());
     this.accountView.set(null);
@@ -816,7 +809,6 @@ class App {
     this.practiceView.set(destination === "treino" || destination === "provas");
     this.reviewView.set(destination === "caderno");
     this.adminView.set(destination === "administracao" && !this.accountView());
-    this.lessonsView.set(destination === "aulas" && !this.accountView());
     this.curationView.set(destination === "curadoria" && !this.accountView());
     this.profileView.set(destination === "perfil" && !this.accountView());
     this.discursiveView.set(destination === "discursivas");
@@ -930,7 +922,7 @@ class App {
   }
   closeAccount() {
     if (this.authBusy()) return;
-    if (["perfil", "aulas", "curadoria", "administracao"].includes(this.destination()) && this.session().mode !== "account") {
+    if (["perfil", "curadoria", "administracao"].includes(this.destination()) && this.session().mode !== "account") {
       this.setPath("/questoes", "replace");
       this.readSectionAddress();
     }
@@ -953,25 +945,6 @@ class App {
       this.adminView.set(true);
     });
     this.setPath("/administracao");
-    this.focusMain();
-  }
-  isStaff() {
-    return this.roles().includes("PROFESSOR") || this.roles().includes("ADMIN");
-  }
-  openLessons() {
-    if (this.session().mode !== "account" || this.saving() || this.authBusy() || this.curationBusy() || this.practiceBusy() || !this.leaveExam(() => this.openLessons()))
-      return;
-    this.beginSectionChange();
-    this.swapView(() => {
-      this.question.set(null);
-      this.accountView.set(null);
-      this.curationView.set(false);
-      this.reviewView.set(false);
-      this.reviewReturn.set(false);
-      this.practiceView.set(false);
-      this.lessonsView.set(true);
-    });
-    this.setPath("/aulas");
     this.focusMain();
   }
   openDiscursive() {
@@ -1065,7 +1038,6 @@ class App {
     this.engagement.clear();
     this.adminView.set(false);
     this.profileView.set(false);
-    this.lessonsView.set(false);
     this.discursiveView.set(false);    this.studyView.set(null);
     if (this.identityGeneration > 0 && this.practiceView()) {
       this.practiceAttemptId.set(null);
@@ -1295,7 +1267,6 @@ class App {
     const apply = () => {
       if (generation !== this.identityGeneration || section !== this.sectionGeneration || !stillCurrent()) return;
       this.adminView.set(false);
-      this.lessonsView.set(false);
       this.discursiveView.set(false);
       this.answerKeyView.set(false);
       this.studyView.set(null);

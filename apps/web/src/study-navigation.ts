@@ -1,8 +1,8 @@
-export type Destination = "inicio" | "questoes" | "gabarito" | "caderno" | "treino" | "provas" | "discursivas" | "flashcards" | "biblioteca" | "conquistas" | "aulas" | "perfil" | "curadoria" | "administracao";
+export type Destination = "inicio" | "questoes" | "gabarito" | "caderno" | "treino" | "provas" | "discursivas" | "flashcards" | "biblioteca" | "conquistas" | "perfil" | "curadoria" | "administracao";
 export const SECTION_PATHS: Record<Destination, string> = {
   inicio: "/", questoes: "/questoes", gabarito: "/gabarito-2026", caderno: "/caderno", treino: "/treino", provas: "/provas",
   discursivas: "/discursivas", flashcards: "/flashcards", biblioteca: "/biblioteca", conquistas: "/conquistas",
-  aulas: "/aulas", perfil: "/perfil", curadoria: "/curadoria", administracao: "/administracao",
+  perfil: "/perfil", curadoria: "/curadoria", administracao: "/administracao",
 };
 export function destinationFromPath(path: string): Destination {
   const section = sectionPathOf(path);
@@ -43,5 +43,5 @@ export const STUDY_GROUPS: { name: string; items: { id: Destination; label: stri
   { name: "Questões", items: [{ id: "questoes", label: "Banco de questões" }, { id: "discursivas", label: "Discursivas" }, { id: "gabarito", label: "Gabarito ENADE 2026" }] },
   { name: "Treinar", items: [{ id: "treino", label: "Treino parcial" }, { id: "provas", label: "Provas completas" }] },
   { name: "Revisar", items: [{ id: "caderno", label: "Caderno de erros" }, { id: "flashcards", label: "Flashcards" }] },
-  { name: "Apoio", items: [{ id: "conquistas", label: "Conquistas" }, { id: "aulas", label: "Aulas" }] },
+  { name: "Apoio", items: [{ id: "conquistas", label: "Conquistas" }] },
 ];

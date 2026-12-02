@@ -22,4 +22,5 @@ test("library subpaths belong to the library section", () => {
   assert.equal(sectionPathOf("/biblioteca/algoritmos/alg-busca"), "/biblioteca");
   assert.equal(destinationFromPath("/biblioteca/fichas/grafos"), "biblioteca");
   assert.equal(destinationFromPath("/flashcards"), "flashcards");
+  assert.equal(destinationFromPath("/aulas"), "questoes");
 });
