@@ -1,7 +1,8 @@
 import { test, expect, type Page } from "@playwright/test";
 
 // Gabarito extraoficial do ENADE 2026 (GAB-26): página pública, sem conta,
-// com folha no formato do Inep, conferência local, busca e abas de caderno.
+// mesa unificada de conferência (folha Inep | cartão-resposta), painel rápido sem perder a rolagem,
+// caderno paginado, busca e abas de caderno.
 
 const noHorizontalScroll = (page: Page) =>
   page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth);
@@ -16,37 +17,144 @@ test("after the exam the public page links to the unofficial answer key", async 
   await expect(page.getByRole("note")).toContainText("sem vínculo com o Inep");
 });
 
-test("the answer sheet lists every item and opens the commented question", async ({ page }) => {
+test("the answer sheet peeks questions without losing scroll and can jump into the notebook", async ({ page }) => {
   await page.goto("/gabarito-2026");
   const sheet = page.locator("app-answer-key-table");
   await expect(sheet.getByRole("row")).toHaveCount(3 + 45 + 1);
   await expect(sheet.getByRole("row", { name: /Questão discursiva 1/ })).toContainText("***");
-  await sheet.getByRole("button", { name: "Questão 20, abrir o comentário" }).click();
-  await expect(page.getByRole("heading", { name: "Questão 20", level: 3 })).toBeFocused();
-  await expect(page.getByRole("article", { name: "Questão 20" })).toContainText("Resposta: C");
-  // A contagem por área vem dos dados: uma questão de redes, quatro de matemática.
+
+  // Clicar na folha abre o painel rápido sem arrancar a posição da rolagem.
+  const q20Btn = sheet.getByRole("button", { name: "Questão 20, abrir o comentário" });
+  await q20Btn.scrollIntoViewIfNeeded();
+  const scrollBefore = await page.evaluate(() => Math.round(window.scrollY));
+  await q20Btn.click();
+  const peek = page.locator("dialog.peek");
+  await expect(peek).toBeVisible();
+  await expect(peek.getByRole("article", { name: "Questão 20" })).toContainText("Resposta: C");
+  const scrollDuringPeek = await page.evaluate(() => Math.round(window.scrollY));
+  expect(Math.abs(scrollDuringPeek - scrollBefore)).toBeLessThanOrEqual(2);
+  await page.keyboard.press("Escape");
+  await expect(peek).toBeHidden();
+
+  // Do painel rápido, "Abrir no caderno" fecha o painel e posiciona Q35 na tela abaixo do header.
+  await sheet.getByRole("button", { name: "Questão 35, abrir o comentário" }).click();
+  await expect(peek.getByRole("article", { name: "Questão 35" })).toBeVisible();
+  await peek.getByRole("button", { name: "Abrir no caderno" }).click();
+  await expect(peek).toBeHidden();
+  const q35 = page.getByRole("heading", { name: "Questão 35", level: 3 });
+  await expect(q35).toBeFocused();
+  await expect(q35).toBeInViewport();
+  const q35Top = await q35.evaluate((el) => el.getBoundingClientRect().top);
+  expect(q35Top).toBeGreaterThanOrEqual(64);
+
+  // Linha da discursiva também abre o roteiro no painel rápido.
+  await sheet.getByRole("button", { name: "Questão discursiva 1, abrir o roteiro" }).click();
+  await expect(peek.getByRole("heading", { name: "Questão discursiva", level: 3 })).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(peek).toBeHidden();
+
+  // A contagem por área vem dos dados e abre direto a questão clicada no caderno.
   const areas = page.locator(".ak-areas");
   await expect(areas.getByRole("listitem").filter({ hasText: "Redes" })).toContainText("Questão 20");
   await expect(areas.getByRole("listitem").first()).toContainText("Matemática");
+  await areas.getByRole("listitem").filter({ hasText: "Redes" }).getByRole("button", { name: "20" }).click();
+  await expect(page.getByRole("article", { name: "Questão 20" })).toBeVisible();
 });
 
-test("marks are scored, kept in this browser and searchable by text", async ({ page }) => {
+test("marks are scored without card shift, peekable in place, individually clearable and searchable", async ({ page }) => {
   await page.goto("/gabarito-2026");
+  // Alterna a mesa do topo para o cartão-resposta óptico.
+  await page.getByRole("button", { name: /Marcar minha prova/ }).click();
+
+  const score = page.locator(".ak-score");
+  const row1 = page.locator("app-answer-key-card .row").first();
+  const scoreBefore = await score.evaluate((el) => Math.round(el.getBoundingClientRect().height));
+  const rowBefore = await row1.evaluate((el) => Math.round(el.getBoundingClientRect().height));
+
   const pick = (question: string, letter: string) =>
     page.getByRole("group", { name: `Questão ${question}` }).getByRole("radio", { name: letter, exact: true }).check();
   await pick("01", "B");
   await pick("05", "D");
-  await expect(page.locator(".ak-score")).toContainText("1 de 2 marcadas");
-  await expect(page.getByRole("article", { name: "Questão 05" })).toContainText("você marcou D");
+
+  await expect(score).toContainText("1 de 2 marcadas");
+  await expect(score).toContainText("Formação Geral: 1/2");
+  await expect(score).toContainText("Componente específico: 0/0");
+
+  // Marcar questões não pode estourar a altura do placar nem quebrar a linha do cartão.
+  const scoreAfter = await score.evaluate((el) => Math.round(el.getBoundingClientRect().height));
+  const rowAfter = await row1.evaluate((el) => Math.round(el.getBoundingClientRect().height));
+  expect(scoreAfter).toBe(scoreBefore);
+  expect(rowAfter).toBe(rowBefore);
+
+  // Clicar no número 05 no cartão espia a resolução sem tirar o estudante do cartão.
+  await page.getByRole("group", { name: "Questão 05" }).getByRole("button", { name: "Questão 05" }).click();
+  const peek = page.locator("dialog.peek");
+  await expect(peek.getByRole("article", { name: "Questão 05" })).toContainText("você marcou D");
+  await page.keyboard.press("Escape");
+  await expect(peek).toBeHidden();
 
   await page.reload();
-  await expect(page.locator(".ak-score")).toContainText("1 de 2 marcadas");
+  // O placar salvo já aparece no seletor do topo e volta intacto ao abrir o cartão.
+  await expect(page.getByRole("button", { name: /Marcar minha prova/ })).toContainText("1/2");
+  await page.getByRole("button", { name: /Marcar minha prova/ }).click();
+  await expect(score).toContainText("1 de 2 marcadas");
+
+  // Clicar de novo na letra já marcada limpa só aquela questão.
+  await page.getByRole("group", { name: "Questão 05" }).getByRole("radio", { name: "D", exact: true }).click();
+  await expect(score).toContainText("1 de 1 marcada");
+  await expect(score).toContainText("Formação Geral: 1/1");
+
   await page.getByRole("button", { name: "Limpar marcações" }).click();
-  await expect(page.locator(".ak-score")).toContainText("Nenhuma questão marcada ainda.");
+  await expect(score).toContainText("Nenhuma questão marcada ainda.");
 
   await page.getByRole("searchbox", { name: "Buscar no enunciado" }).fill("vigenere");
-  await expect(page.locator("app-answer-key-question")).toHaveCount(1);
+  await expect(page.locator("app-answer-key-notebook app-answer-key-question")).toHaveCount(1);
   await expect(page.getByRole("article", { name: "Questão 40" })).toBeVisible();
+
+  // "Copiar link" sob busca copia a folha exibida (?q=40), mesmo sem virar folha antes.
+  await page.evaluate(() => {
+    (window as any).__copiedLink = "";
+    Object.defineProperty(navigator, "clipboard", {
+      configurable: true,
+      value: { writeText: async (text: string) => { (window as any).__copiedLink = text; } },
+    });
+  });
+  await page.getByRole("button", { name: "Copiar link" }).click();
+  await expect(page.getByRole("button", { name: "Link copiado" })).toBeVisible();
+  expect(await page.evaluate(() => (window as any).__copiedLink)).toMatch(/\/gabarito-2026\?q=40$/);
+});
+
+test("the notebook turns one leaf at a time, supports spoiler-free mode and two-page spread", async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto("/gabarito-2026");
+
+  await expect(page.locator("app-answer-key-notebook app-answer-key-question")).toHaveCount(1);
+  await expect(page.getByRole("article", { name: "Questão 01" })).toBeVisible();
+
+  // Botões e setas do teclado viram uma folha por vez.
+  await page.getByRole("button", { name: /Questão 02 →/ }).click();
+  await expect(page.getByRole("article", { name: "Questão 02" })).toBeVisible();
+  await expect(page).toHaveURL(/q=2/);
+
+  await page.locator("body").click({ position: { x: 8, y: 8 } });
+  await page.keyboard.press("ArrowRight");
+  await expect(page.getByRole("article", { name: "Questão 03" })).toBeVisible();
+  await page.keyboard.press("ArrowLeft");
+  await expect(page.getByRole("article", { name: "Questão 02" })).toBeVisible();
+
+  // Ocultar gabarito para revisão e revelar só a folha atual.
+  await page.getByLabel("Ocultar gabarito").check();
+  const reveal = page.getByRole("button", { name: "Revelar gabarito" });
+  await expect(reveal).toBeVisible();
+  await reveal.click();
+  await expect(page.getByRole("article", { name: "Questão 02" })).toContainText("Resposta: A");
+  await page.getByLabel("Ocultar gabarito").uncheck();
+
+  // Modo duas páginas no desktop largo.
+  const spreadBtn = page.getByRole("button", { name: "Duas páginas" });
+  await spreadBtn.click();
+  await expect(spreadBtn).toHaveAttribute("aria-pressed", "true");
+  expect(await noHorizontalScroll(page)).toBe(true);
 });
 
 test("each booklet tab shows its own key, keeps its own marks and follows the keyboard", async ({ page }) => {
@@ -58,16 +166,37 @@ test("each booklet tab shows its own key, keeps its own marks and follows the ke
   await expect(page).toHaveURL(/caderno=3104/);
   const sheet = page.locator("app-answer-key-table");
   await expect(sheet.getByRole("row", { name: /Questão 37,/ })).toContainText("D");
+
+  // Espia Q37 na folha em 320 px sem transbordar.
+  await sheet.getByRole("button", { name: "Questão 37, abrir o comentário" }).click();
+  const peek = page.locator("dialog.peek");
+  await expect(peek.getByRole("article", { name: "Questão 37" })).toContainText("Também no 3101 (questão 17) e no 3105 (questão 27).");
+  expect(await noHorizontalScroll(page)).toBe(true);
+  await page.keyboard.press("Escape");
+
+  // Marca no cartão do 3104 e confere persistência.
+  await page.getByRole("button", { name: /Marcar minha prova/ }).click();
   await page.getByRole("group", { name: "Questão 01" }).getByRole("radio", { name: "D", exact: true }).check();
   await expect(page.locator(".ak-score")).toContainText("1 de 1 marcada");
-  await expect(page.getByRole("article", { name: "Questão 37" })).toContainText("Também no 3101 (questão 17) e no 3105 (questão 27).");
+
+  // Gaveta móvel de índice abre, sinaliza a folha atual e navega sem transbordar em 320 px.
+  await page.locator(".nb-drawer-trigger").click();
+  const drawer = page.getByRole("dialog", { name: /Folhas do caderno 3104/ });
+  await expect(drawer).toBeVisible();
+  const q01InDrawer = drawer.getByRole("button", { name: "01", exact: true });
+  await expect(q01InDrawer).toHaveAttribute("aria-current", "page");
+  await expect(q01InDrawer).toHaveAttribute("title", /Questão 01 —/);
+  await q01InDrawer.click();
+  await expect(page.getByRole("article", { name: "Questão 01" })).toBeVisible();
   expect(await noHorizontalScroll(page)).toBe(true);
 
   await page.reload();
   await expect(page.getByRole("tab", { name: "Caderno 3104" })).toHaveAttribute("aria-selected", "true");
+  await page.getByRole("button", { name: /Marcar minha prova/ }).click();
   await expect(page.locator(".ak-score")).toContainText("1 de 1 marcada");
   await page.getByRole("tab", { name: "Caderno 3105" }).click();
   await expect(page.locator(".ak-score")).toContainText("Nenhuma questão marcada ainda.");
+  await page.getByRole("button", { name: "Folha de gabarito" }).click();
   await expect(sheet.getByRole("row", { name: /Questão 45,/ })).toContainText("B");
   expect(await noHorizontalScroll(page)).toBe(true);
 });
@@ -83,6 +212,7 @@ test("caderno 3101 has a direct link, its own marks and a complete key", async (
   await expect(page.getByRole("article", { name: "Questão 01" })).toContainText("Também no 3104 (questão 11) e no 3105 (questão 06).");
   expect(await noHorizontalScroll(page)).toBe(true);
 
+  await page.getByRole("button", { name: /Marcar minha prova/ }).click();
   await page.getByRole("group", { name: "Questão 01" }).getByRole("radio", { name: "C", exact: true }).check();
   await expect(page.locator(".ak-score")).toContainText("1 de 1 marcada");
   await tab.focus();
@@ -94,5 +224,10 @@ test("caderno 3101 has a direct link, its own marks and a complete key", async (
   await expect(tab).toBeFocused();
   await expect(page).toHaveURL(/caderno=3101/);
   await page.reload();
-  await expect(page.locator(".ak-score")).toContainText("1 de 1 marcada");
+  await expect(page.getByRole("button", { name: /Marcar minha prova/ })).toContainText("1/1");
+
+  // Link direto para folha específica do caderno 3101 (autômato da questão 17).
+  await page.goto("/gabarito-2026?caderno=3101&q=17");
+  await expect(page.getByRole("article", { name: "Questão 17" })).toContainText("Autômato");
+  expect(await noHorizontalScroll(page)).toBe(true);
 });

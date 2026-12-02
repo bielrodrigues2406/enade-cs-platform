@@ -1,4 +1,9 @@
 /* Os roteiros ficam recolhidos para quem quer tentar responder antes. */
+.discursive-hint {
+  margin: calc(-1 * var(--space-3)) 0 var(--space-5);
+  font-size: var(--text-sm);
+  color: var(--color-text-muted);
+}
 .items {
   display: grid;
   gap: var(--space-6);
@@ -10,13 +15,15 @@
   display: grid;
   grid-template-columns: auto minmax(0, 1fr);
   gap: var(--space-2);
+  max-width: var(--measure-reading);
   margin: 0;
   font-family: var(--font-reading);
-  font-size: var(--text-reading);
+  font-size: clamp(1.03125rem, 0.98rem + 0.25vw, 1.125rem);
   line-height: var(--leading-reading);
 }
 .item-letter { font-weight: 700; }
 .item-points {
+  margin-left: var(--space-1);
   font-family: var(--font-ui);
   font-size: var(--text-sm);
   color: var(--color-text-muted);
@@ -31,15 +38,33 @@
 .expected summary {
   display: flex;
   align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
   min-height: 44px;
   padding: 0 var(--space-4);
   cursor: pointer;
+  list-style: none;
   font-weight: var(--weight-semibold);
   color: var(--color-accent);
 }
+.expected summary::-webkit-details-marker { display: none; }
 .expected summary:focus-visible {
   outline: 2px solid var(--color-focus);
   outline-offset: 2px;
+}
+.expected-chevron {
+  flex: none;
+  width: 16px;
+  height: 16px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  transition: transform var(--duration-fast) var(--ease-out);
+}
+.expected[open] .expected-chevron {
+  transform: rotate(180deg);
 }
 .expected-body {
   padding: 0 var(--space-4) var(--space-4);
@@ -50,4 +75,7 @@
   font-family: var(--font-mono);
   font-size: var(--text-xs);
   color: var(--color-text-muted);
+}
+@media (prefers-reduced-motion: reduce) {
+  .expected-chevron { transition: none; }
 }

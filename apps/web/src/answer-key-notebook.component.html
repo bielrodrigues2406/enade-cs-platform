@@ -1,0 +1,244 @@
+<div class="nb" [class.is-spread]="spread()">
+  <div class="nb-controls">
+    <div class="nb-search-row">
+      <label class="nb-search">
+        <span class="nb-search-label">Buscar no enunciado</span>
+        <div class="nb-search-field">
+          <input
+            type="search"
+            [value]="query()"
+            (input)="onSearch($event)"
+            placeholder="Ex.: pipeline, Vigenère, LGPD"
+            autocomplete="off"
+          />
+          @if (query()) {
+            <button type="button" class="text-button nb-clear-input" (click)="queryChange.emit('')" aria-label="Limpar busca">Limpar</button>
+          }
+        </div>
+      </label>
+
+      <div class="nb-toggles">
+        <label class="nb-toggle" [class.is-active]="hideKey()">
+          <input type="checkbox" [checked]="hideKey()" (change)="toggleHideKey($event)" />
+          <span>Ocultar gabarito</span>
+        </label>
+        <button
+          type="button"
+          class="outline nb-spread-btn"
+          [class.is-active]="spread()"
+          [attr.aria-pressed]="spread()"
+          (click)="toggleSpread()"
+        >
+          <svg class="nb-book-icon" viewBox="0 0 18 18" aria-hidden="true" focusable="false">
+            <path d="M2 4.5C2 3.7 2.7 3 3.5 3H8a2 2 0 0 1 1 .3 2 2 0 0 1 1-.3h4.5c.8 0 1.5.7 1.5 1.5v9c0 .8-.7 1.5-1.5 1.5H10a2 2 0 0 0-1 .3 2 2 0 0 0-1-.3H3.5C2.7 15 2 14.3 2 13.5v-9Z" />
+            <path d="M9 3.3V15" />
+          </svg>
+          <span>Duas páginas</span>
+        </button>
+      </div>
+    </div>
+
+    <div class="nb-filter-row">
+      <div class="nb-filters" role="group" aria-label="Filtrar questões">
+        @for (option of filters(); track option.id) {
+          <button
+            type="button"
+            class="nb-chip"
+            [class.is-active]="filter() === option.id"
+            [attr.aria-pressed]="filter() === option.id"
+            (click)="filterChange.emit(option.id)"
+          >{{ option.label }}</button>
+        }
+      </div>
+      <p class="nb-count" aria-live="polite">
+        @if (isFiltered()) {
+          {{ visibleQuestions().length }} {{ visibleQuestions().length === 1 ? "questão encontrada" : "questões encontradas" }}
+          <button type="button" class="text-button nb-reset" (click)="clearSearchAndFilters()">Mostrar todas</button>
+        } @else {
+          Caderno {{ bookletCode() }} · 45 objetivas e 1 discursiva
+        }
+      </p>
+    </div>
+  </div>
+
+  <!-- Barra móvel (e no modo duas páginas): paginação compacta + botão para abrir o índice. -->
+  <nav class="nb-compact-bar" aria-label="Navegação das folhas do caderno">
+    <div class="nb-compact-group">
+      <button
+        type="button"
+        class="outline nb-step-btn"
+        [disabled]="!prevLeaf()"
+        (click)="step('prev')"
+        [attr.aria-label]="prevLeaf() ? 'Folha anterior: ' + leafShortLabel(prevLeaf()) : 'Primeira folha'"
+      >←</button>
+      <button type="button" class="outline nb-drawer-trigger" (click)="openDrawer()" aria-haspopup="dialog">
+        <strong>{{ mobileLeafTitle() }}</strong>
+        <span>{{ pageLabel() || "Índice" }} ▾</span>
+      </button>
+      <button
+        type="button"
+        class="outline nb-step-btn"
+        [disabled]="!nextLeaf()"
+        (click)="step('next')"
+        [attr.aria-label]="nextLeaf() ? 'Próxima folha: ' + leafShortLabel(nextLeaf()) : 'Última folha'"
+      >→</button>
+    </div>
+    <p class="nb-spread-hint">Teclas ← e → viram a folha.</p>
+  </nav>
+
+  <div class="nb-stage">
+    <div class="nb-leaf-wrap" [class.turn-next]="turnDirection() === 'next'" [class.turn-prev]="turnDirection() === 'prev'">
+      @if (currentLeaf(); as leaf) {
+        @if (leaf.kind === "objective" && currentQuestion(); as question) {
+          @for (key of [bookletCode() + '-' + question.number]; track key) {
+            <app-answer-key-question
+              [question]="question"
+              [mark]="marks()[question.number]"
+              [crossReference]="crossReferenceFn()(question)"
+              [pageLabel]="pageLabel()"
+              [progress]="pageProgress()"
+              [hideKey]="hideKey()"
+              [spread]="spread()"
+              (markChange)="markChange.emit($event)"
+            />
+          }
+        } @else if (leaf.kind === "discursive") {
+          <app-answer-key-discursive [question]="discursive()" [pageLabel]="pageLabel()" [progress]="pageProgress()" />
+        }
+
+        <nav class="nb-pager" aria-label="Virar folha do caderno">
+          <button type="button" class="outline" [disabled]="!prevLeaf()" (click)="step('prev')">
+            ← {{ prevLeaf() ? leafShortLabel(prevLeaf()) : "Início do caderno" }}
+          </button>
+          <div class="nb-pager-center">
+            <span class="nb-pager-pos">
+              @if (isFiltered()) {
+                {{ currentIndex() + 1 }} de {{ sequence().length }} neste recorte
+              } @else {
+                {{ pageLabel() }}
+              }
+            </span>
+            <button type="button" class="text-button nb-copy-link" (click)="copyLeafLink()">
+              {{ copied() ? "Link copiado" : "Copiar link" }}
+            </button>
+          </div>
+          <button type="button" [disabled]="!nextLeaf()" (click)="step('next')">
+            {{ nextLeaf() ? leafShortLabel(nextLeaf()) : "Fim do caderno" }} →
+          </button>
+        </nav>
+      } @else {
+        <div class="nb-empty">
+          <p>Nenhuma questão com esse filtro ou texto. Tente outra palavra do enunciado.</p>
+          <button type="button" class="outline" (click)="clearSearchAndFilters()">Mostrar todas as questões</button>
+        </div>
+      }
+    </div>
+
+    <nav class="nb-index" aria-label="Índice das folhas do caderno">
+      <div class="nb-index-head">
+        <div>
+          <h3>Índice do caderno</h3>
+          <span class="nb-index-code">Caderno {{ bookletCode() }}</span>
+        </div>
+        <div class="nb-index-steps">
+          <button
+            type="button"
+            class="nb-mini-step"
+            [disabled]="!prevLeaf()"
+            (click)="step('prev')"
+            [attr.aria-label]="prevLeaf() ? 'Folha anterior: ' + leafShortLabel(prevLeaf()) : 'Primeira folha'"
+          >←</button>
+          <button
+            type="button"
+            class="nb-mini-step"
+            [disabled]="!nextLeaf()"
+            (click)="step('next')"
+            [attr.aria-label]="nextLeaf() ? 'Próxima folha: ' + leafShortLabel(nextLeaf()) : 'Última folha'"
+          >→</button>
+        </div>
+      </div>
+
+      <div class="nb-index-meter" aria-hidden="true">
+        <span [style.--folio-progress]="pageProgress()"></span>
+      </div>
+
+      <ng-container *ngTemplateOutlet="indexSections; context: { inDrawer: false }" />
+
+      @if (activeTopic()) {
+        <p class="nb-index-topic">{{ activeTopic() }}</p>
+      }
+      <p class="nb-index-legend">
+        <span class="leg-ok">acertou</span>
+        <span class="leg-err">errou</span>
+        <span class="leg-caution">ressalva</span>
+      </p>
+      <p class="nb-index-keys">Teclas ← e → viram a folha.</p>
+    </nav>
+  </div>
+
+  <!-- Gaveta do índice para mobile e modo duas páginas -->
+  <dialog #indexDrawer class="nb-drawer" aria-labelledby="nb-drawer-title" (click)="onDrawerBackdropClick($event)">
+    <div class="nb-drawer-head">
+      <h3 id="nb-drawer-title">Folhas do caderno {{ bookletCode() }}</h3>
+      <button type="button" class="outline" (click)="closeDrawer()">Fechar</button>
+    </div>
+
+    <ng-container *ngTemplateOutlet="indexSections; context: { inDrawer: true }" />
+  </dialog>
+
+  <ng-template #indexSections let-inDrawer="inDrawer">
+    <p class="nb-index-label">Formação Geral (01–15)</p>
+    <div class="nb-index-grid" [class.nb-drawer-grid]="inDrawer">
+      @for (q of generalQuestions(); track q.number) {
+        @let st = itemStatus(q);
+        <button
+          type="button"
+          class="nb-cell"
+          [class.is-current]="isCurrentObjective(q.number)"
+          [class.is-right]="st === 'right'"
+          [class.is-wrong]="st === 'wrong'"
+          [class.is-dim]="isFiltered() && !visibleSet().has(q.number)"
+          [attr.aria-current]="isCurrentObjective(q.number) ? 'page' : null"
+          [attr.title]="'Questão ' + label(q.number) + ' — ' + q.topic"
+          (click)="pickFromIndex({ kind: 'objective', number: q.number })"
+        >
+          {{ label(q.number) }}
+          @if (q.confidence === "media") { <span class="nb-dot" aria-hidden="true"></span> }
+        </button>
+      }
+    </div>
+
+    <button
+      type="button"
+      class="nb-discursive-btn"
+      [class.is-current]="isCurrentDiscursive()"
+      [class.is-dim]="isFiltered()"
+      [attr.aria-current]="isCurrentDiscursive() ? 'page' : null"
+      (click)="pickFromIndex({ kind: 'discursive' })"
+    >
+      <span>Questão discursiva</span>
+      <span class="nb-discursive-tag">folha 16</span>
+    </button>
+
+    <p class="nb-index-label">Componente específico (16–45)</p>
+    <div class="nb-index-grid" [class.nb-drawer-grid]="inDrawer">
+      @for (q of specificQuestions(); track q.number) {
+        @let st = itemStatus(q);
+        <button
+          type="button"
+          class="nb-cell"
+          [class.is-current]="isCurrentObjective(q.number)"
+          [class.is-right]="st === 'right'"
+          [class.is-wrong]="st === 'wrong'"
+          [class.is-dim]="isFiltered() && !visibleSet().has(q.number)"
+          [attr.aria-current]="isCurrentObjective(q.number) ? 'page' : null"
+          [attr.title]="'Questão ' + label(q.number) + ' — ' + q.area + ': ' + q.topic"
+          (click)="pickFromIndex({ kind: 'objective', number: q.number })"
+        >
+          {{ label(q.number) }}
+          @if (q.confidence === "media") { <span class="nb-dot" aria-hidden="true"></span> }
+        </button>
+      }
+    </div>
+  </ng-template>
+</div>

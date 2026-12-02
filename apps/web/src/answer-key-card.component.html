@@ -1,32 +1,58 @@
-<div class="card">
-  @for (question of questions(); track question.number) {
-    @let result = outcome(question);
-    <fieldset class="row" [class.is-right]="result === 'right'" [class.is-wrong]="result === 'wrong'">
-      <legend><span class="visually-hidden">Questão </span>{{ label(question.number) }}</legend>
-      <div class="bubbles">
-        @for (letter of letters; track letter) {
-          <label class="bubble">
-            <input
-              type="radio"
-              [name]="'conferir-' + question.number"
-              [value]="letter"
-              [checked]="marks()[question.number] === letter"
-              (change)="markChange.emit({ number: question.number, letter })"
-            />
-            <span aria-hidden="true">{{ letter }}</span>
-            <span class="visually-hidden">{{ letter }}</span>
-          </label>
+<div class="card-sheet">
+  <span class="crop-mark is-tl" aria-hidden="true"></span>
+  <span class="crop-mark is-tr" aria-hidden="true"></span>
+  <span class="crop-mark is-bl" aria-hidden="true"></span>
+  <span class="crop-mark is-br" aria-hidden="true"></span>
+
+  <div class="card">
+    @for (col of columns(); track col.heading) {
+      <div class="card-column">
+        <p class="card-col-head">{{ col.heading }}</p>
+        @for (question of col.questions; track question.number) {
+          @let result = outcome(question);
+          <div
+            class="row"
+            role="group"
+            [attr.aria-labelledby]="'ak-card-q-' + question.number"
+            [class.is-right]="result === 'right'"
+            [class.is-wrong]="result === 'wrong'"
+            [class.is-block-end]="question.number % 5 === 0 && question.number % 15 !== 0"
+          >
+            <button
+              type="button"
+              class="row-number"
+              [id]="'ak-card-q-' + question.number"
+              (click)="open.emit(question.number)"
+              [attr.title]="'Ver resolução da questão ' + label(question.number)"
+            ><span class="visually-hidden">Questão </span>{{ label(question.number) }}</button>
+            <div class="bubbles">
+              @for (letter of letters; track letter) {
+                <label class="bubble">
+                  <input
+                    type="radio"
+                    [name]="'conferir-' + question.number"
+                    [value]="letter"
+                    [checked]="marks()[question.number] === letter"
+                    (click)="maybeClear(question.number, letter)"
+                    (change)="select(question.number, letter)"
+                  />
+                  <span aria-hidden="true">{{ letter }}</span>
+                  <span class="visually-hidden">{{ letter }}</span>
+                </label>
+              }
+            </div>
+            <span class="result" aria-live="polite">
+              @if (result === "right") {
+                <svg viewBox="0 0 20 20" aria-hidden="true" focusable="false"><path d="M3.5 10.5 8 15 16.5 4.5" /></svg>
+                <span class="visually-hidden">Acertou</span>
+              } @else if (result === "wrong") {
+                <span aria-hidden="true"><span class="result-arrow">→</span> {{ question.answer }}</span>
+                <span class="visually-hidden">Errou; gabarito {{ question.answer }}</span>
+              }
+            </span>
+          </div>
         }
       </div>
-      <span class="result" aria-live="polite">
-        @if (result === "right") {
-          <svg viewBox="0 0 20 20" aria-hidden="true" focusable="false"><path d="M3.5 10.5 8 15 16.5 4.5" /></svg>
-          <span class="visually-hidden">Acertou</span>
-        } @else if (result === "wrong") {
-          <span aria-hidden="true"><span class="result-key">gab.</span> {{ question.answer }}</span>
-          <span class="visually-hidden">Errou; gabarito {{ question.answer }}</span>
-        }
-      </span>
-    </fieldset>
-  }
+    }
+  </div>
 </div>

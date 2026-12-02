@@ -72,6 +72,23 @@ export function normalizeForSearch(text: string): string {
   return text.normalize("NFD").replace(/\p{Diacritic}/gu, "").toLowerCase();
 }
 
+/** Uma folha do caderno paginado: questão objetiva (1–45) ou a discursiva (folha 16). */
+export type NotebookLeaf =
+  | { kind: "objective"; number: number }
+  | { kind: "discursive" };
+
+/** Monta caminho + query (?caderno=&q=) para a folha pedida, preservando demais parâmetros. */
+export function answerKeyLeafPath(pathname: string, search: string, code: string, leaf: NotebookLeaf): string {
+  const params = new URLSearchParams(search);
+  if (code === DEFAULT_BOOKLET.code) params.delete("caderno");
+  else params.set("caderno", code);
+  if (leaf.kind === "discursive") params.set("q", "discursiva");
+  else if (leaf.number === 1) params.delete("q");
+  else params.set("q", String(leaf.number));
+  const query = params.toString();
+  return pathname + (query ? `?${query}` : "");
+}
+
 /** Todo o texto da questão em uma linha normalizada: assunto, texto-base, comando e alternativas. */
 export function searchableText(question: ObjectiveQuestion): string {
   const blocks = question.blocks.flatMap((block) => {

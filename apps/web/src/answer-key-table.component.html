@@ -1,26 +1,52 @@
 <div class="folha">
-  <p class="folha-title">Gabarito extraoficial · Caderno {{ booklet() }}</p>
+  <div class="folha-head">
+    <div class="folha-head-copy">
+      <p class="folha-title">Gabarito extraoficial · Caderno {{ booklet() }}</p>
+      <p class="folha-sub">Ordem oficial do caderno impresso</p>
+    </div>
+    @if (tally().answered > 0) {
+      <p class="folha-tally">{{ tally().right }}/{{ tally().answered }} conferidas</p>
+    }
+  </div>
+
   <div class="folha-columns">
     @for (column of columns(); track $index) {
       <table>
         <thead>
-          <tr><th scope="col">Item</th><th scope="col">Gabarito</th></tr>
+          <tr>
+            <th scope="col">Item</th>
+            <th scope="col"><span class="item-long">Gabarito</span><span class="item-short" aria-hidden="true">Gab.</span></th>
+          </tr>
         </thead>
         <tbody>
           @for (row of column; track row.label) {
             @if (row.kind === "objetiva") {
-              <tr [class.is-caution]="row.caution">
+              <tr
+                [class.is-caution]="row.caution"
+                [class.is-right]="row.status === 'right'"
+                [class.is-wrong]="row.status === 'wrong'"
+                [class.is-active]="activeNumber() === row.number"
+                [class.is-block-end]="row.number % 5 === 0 && row.number % 15 !== 0"
+              >
                 <th scope="row">
-                  <button type="button" (click)="open.emit(row.number)" [attr.aria-label]="row.label + ', abrir o comentário'">{{ row.label }}</button>
+                  <button type="button" (click)="open.emit(row.number)" [attr.aria-label]="row.label + ', abrir o comentário'">
+                    <span class="item-long">Questão </span><span class="item-short" aria-hidden="true">Q</span>{{ row.shortNum }}
+                  </button>
                 </th>
                 <td>
                   {{ row.answer }}
                   @if (row.caution) { <span class="caution-dot" title="Com ressalva"><span class="visually-hidden">, com ressalva</span></span> }
+                  @if (row.status === "right") { <span class="visually-hidden">, você acertou</span> }
+                  @if (row.status === "wrong") { <span class="visually-hidden">, você marcou outra letra</span> }
                 </td>
               </tr>
             } @else {
-              <tr class="is-discursive">
-                <th scope="row">{{ row.label }}</th>
+              <tr class="is-discursive" [class.is-active]="activeDiscursive()">
+                <th scope="row">
+                  <button type="button" (click)="openDiscursive.emit()" aria-label="Questão discursiva 1, abrir o roteiro">
+                    <span class="item-long">Questão discursiva 1</span><span class="item-short" aria-hidden="true">Disc. 1</span>
+                  </button>
+                </th>
                 <td><span aria-hidden="true">***</span><span class="visually-hidden">discursiva, sem letra</span></td>
               </tr>
             }

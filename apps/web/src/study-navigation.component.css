@@ -14,3 +14,4 @@ details[open] summary::after { content: "−"; }
 .drawer-head { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); margin-bottom: var(--space-4); }
 .drawer-head h2 { margin: 0; font-family: var(--font-reading); font-size: var(--text-xl); }
 @media (max-width: 860px) { :host { display: contents; } }
+@media print { :host { display: none; } }

@@ -1,43 +1,77 @@
-<app-answer-key-sheet [heading]="'Questão ' + label()" [headingId]="'q-' + label() + '-title'" [meta]="meta()">
+<app-answer-key-sheet
+  [heading]="'Questão ' + label()"
+  [headingId]="idPrefix() + 'q-' + label() + '-title'"
+  [meta]="meta()"
+  [pageLabel]="pageLabel()"
+  [progress]="progress()"
+  [spread]="spread()"
+>
   @if (crossReference()) { <p class="cross-ref">{{ crossReference() }}</p> }
 
-  <app-answer-key-blocks [blocks]="question().blocks" />
-  <p class="stem"><app-inline [text]="question().stem" /></p>
+  <div class="sheet-body" [class.is-spread]="spread()">
+    <div class="sheet-prompt">
+      @if (spread()) { <p class="spread-folio" aria-hidden="true">Enunciado</p> }
+      <app-answer-key-blocks [blocks]="question().blocks" />
+      <p class="stem"><app-inline [text]="question().stem" /></p>
+    </div>
 
-  <ol class="options" [class.options-code]="question().optionsAsCode">
-    @for (letter of letters; track letter) {
-      <li [class.is-answer]="letter === question().answer" [class.is-marked]="letter === mark()">
-        <span class="option-letter" aria-hidden="true">{{ letter }}</span>
-        <div class="option-text">
-          <span class="visually-hidden">Alternativa {{ letter }}{{ letter === question().answer ? ", resposta do gabarito extraoficial" : "" }}{{ letter === mark() ? ", sua marcação" : "" }}: </span>
-          @if (question().optionsAsCode) {
-            <pre tabindex="0"><code>{{ question().options[letter] }}</code></pre>
-          } @else {
-            <app-inline [text]="question().options[letter]" />
+    <div class="sheet-resolution">
+      @if (spread()) { <p class="spread-folio" aria-hidden="true">Alternativas e resolução</p> }
+      <p class="options-hint">Toque na letra para marcar o que você respondeu (toque de novo para limpar).</p>
+      <ol class="options" [class.options-code]="question().optionsAsCode">
+        @for (letter of letters; track letter) {
+          @let isAnswer = keyVisible() && letter === question().answer;
+          @let isMarked = letter === mark();
+          <li [class.is-answer]="isAnswer" [class.is-marked]="isMarked" [class.is-wrong]="keyVisible() && isMarked && !isAnswer">
+            <button
+              type="button"
+              class="option-pick"
+              [attr.aria-pressed]="isMarked"
+              [attr.aria-label]="(isMarked ? 'Limpar marcação da alternativa ' : 'Marcar alternativa ') + letter"
+              (click)="toggleMark(letter)"
+            >
+              <span class="option-letter" aria-hidden="true">{{ letter }}</span>
+              @if (isAnswer) {
+                <svg class="pen-ring" viewBox="0 0 44 44" aria-hidden="true" focusable="false">
+                  <path d="M10 8C18 2 34 3 39 13c4 8 2 22-8 26-9 4-23 3-27-8-4-9 0-21 12-24 6-1.5 13-.5 18 2.5" pathLength="1" />
+                </svg>
+              }
+            </button>
+            <div class="option-text">
+              <span class="visually-hidden">Alternativa {{ letter }}{{ isAnswer ? ", resposta do gabarito extraoficial" : "" }}{{ isMarked ? ", sua marcação" : "" }}: </span>
+              @if (question().optionsAsCode) {
+                <pre tabindex="0"><code>{{ question().options[letter] }}</code></pre>
+              } @else {
+                <app-inline [text]="question().options[letter]" />
+              }
+              @if (keyVisible() && isMarked && !isAnswer) {
+                <span class="mark-tag" aria-hidden="true">sua marcação</span>
+              }
+            </div>
+          </li>
+        }
+      </ol>
+
+      @if (keyVisible()) {
+        <section class="verdict" [class.is-caution]="question().confidence === 'media'" [attr.aria-label]="'Comentário da questão ' + label()">
+          <p class="verdict-answer">
+            <span class="verdict-label">{{ "Resposta: " }}</span>
+            <strong class="verdict-seal">{{ question().answer }}</strong>
+            @if (outcome() === "right") { <span class="outcome is-right">você marcou {{ mark() }}, acertou</span> }
+            @if (outcome() === "wrong") { <span class="outcome is-wrong">você marcou {{ mark() }}</span> }
+          </p>
+          @if (question().confidence === "media") {
+            <p class="caution"><span class="caution-dot" aria-hidden="true"></span>Com ressalva: confira esta questão quando o Inep publicar o gabarito oficial.</p>
           }
+          <p class="reasoning"><app-inline [text]="question().reasoning" /></p>
+          <p class="ai-tag">Comentário gerado por IA, sem revisão de professor.</p>
+        </section>
+      } @else {
+        <div class="verdict-hidden">
+          <p>Gabarito oculto para revisão. Marque uma letra acima ou revele a resposta.</p>
+          <button type="button" class="outline" (click)="reveal()">Revelar gabarito</button>
         </div>
-        @if (letter === question().answer) {
-          <svg class="pen-circle" viewBox="0 0 300 60" preserveAspectRatio="none" aria-hidden="true" focusable="false">
-            <path d="M24 9C90 2 230 3 284 12c16 4 15 32-6 39C214 60 70 59 20 50 0 45 1 20 21 12c20-7 60-8 92-8" pathLength="1" />
-          </svg>
-        }
-        @if (letter === mark() && letter !== question().answer) {
-          <span class="mark-tag" aria-hidden="true">sua marcação</span>
-        }
-      </li>
-    }
-  </ol>
-
-  <section class="verdict" [class.is-caution]="question().confidence === 'media'" [attr.aria-label]="'Comentário da questão ' + label()">
-    <p class="verdict-answer">
-      Resposta: <strong>{{ question().answer }}</strong>
-      @if (outcome() === "right") { <span class="outcome is-right">você marcou {{ mark() }}, acertou</span> }
-      @if (outcome() === "wrong") { <span class="outcome is-wrong">você marcou {{ mark() }}</span> }
-    </p>
-    @if (question().confidence === "media") {
-      <p class="caution">Com ressalva: confira esta questão quando o Inep publicar o gabarito oficial.</p>
-    }
-    <p class="reasoning"><app-inline [text]="question().reasoning" /></p>
-    <p class="ai-tag">Comentário gerado por IA, sem revisão de professor.</p>
-  </section>
+      }
+    </div>
+  </div>
 </app-answer-key-sheet>
