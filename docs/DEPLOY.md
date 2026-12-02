@@ -18,6 +18,7 @@ O CI (`.github/workflows/ci.yml`) roda auditoria de dependências de produção,
 | `PORT` | Porta interna do contêiner; padrão `3000` | Não |
 | `SOURCE_ARCHIVE_DIR` | Padrão `/data/sources`: PDFs oficiais arquivados | Não |
 | `QUESTION_ASSET_DIR` | Padrão `/data/question-assets`: recortes WebP das questões em imagem, nomeados pelo SHA-256 | Não |
+| `EXAM_FAMILIES` | Famílias de provas oficiais servidas, separadas por vírgula (`ENADE`, `PND`, `POSCOMP`). Os compose usam `ENADE,PND`; sem a variável, todas. Nome desconhecido impede a subida. Ligar o POSCOMP só depois das salvaguardas do [ADR-017](ADR-017-multi-exam-architecture.md#uso-das-provas-do-poscomp-decisão-de-gabriel-02122026); desligar uma família é a retirada imediata (reinicie o app) | Não |
 
 Os dois caminhos ficam em `/data`: monte **um** volume persistente em `/data`, gravável pelo uid 1000 (`node`). Sem o volume, PDFs e imagens somem a cada atualização e as questões oficiais passam a responder 404 nas imagens.
 
