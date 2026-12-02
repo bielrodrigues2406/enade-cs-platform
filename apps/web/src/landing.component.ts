@@ -80,9 +80,9 @@ export class LandingComponent {
       soon: false,
     },
     {
-      title: "Aulas e presença",
-      text: "Agenda das aulas de preparação, com professor, matéria e sala, e chamada pelo próprio sistema.",
-      icon: "M4 6h16v14H4zM4 10h16M9 3v4M15 3v4",
+      title: "Biblioteca e flashcards",
+      text: "Núcleo por área, lições comentadas e cartões de revisão espaçada para fixar os fundamentos.",
+      icon: "M4 5.5C4 4.7 4.7 4 5.5 4H11a2 2 0 0 1 1 .3 2 2 0 0 1 1-.3h5.5c.8 0 1.5.7 1.5 1.5v12c0 .8-.7 1.5-1.5 1.5H13a2 2 0 0 0-1 .3 2 2 0 0 0-1-.3H5.5C4.7 19 4 18.3 4 17.5v-12ZM12 4.3V19",
       soon: false,
     },
   ];

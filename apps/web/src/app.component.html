@@ -38,7 +38,7 @@
     </header>
     <div class="layout">
       @if (!booting() && !bootError() && !landingMode() && !accountView()) {
-        <app-study-navigation [active]="destination()" [disabled]="navigationBusy()" [account]="session().mode === 'account'" [curator]="canCurate()" [admin]="roles().includes('ADMIN')" (navigate)="navigate($event)" />
+        <app-study-navigation [active]="destination()" [disabled]="navigationBusy()" [curator]="canCurate()" [admin]="roles().includes('ADMIN')" (navigate)="navigate($event)" />
       }
       <main id="content" tabindex="-1">
         <app-service-notice />
@@ -108,12 +108,6 @@
               <app-flashcards [area]="flashcardsArea()" />
             } @placeholder {
               <p role="status">Carregando os flashcards…</p>
-            }
-          } @else if (lessonsView()) {
-            @defer (on immediate) {
-              <app-lessons [staff]="isStaff()" />
-            } @placeholder {
-              <p role="status">Carregando as aulas…</p>
             }
           } @else if (adminView()) {
             <!-- Só administradores abrem: carregada sob demanda. -->
@@ -721,7 +715,7 @@
         @defer (on idle) { <app-news-dialog (go)="followNews($event)" /> }
         <!-- Aviso de conquista: carregado quando a página fica ociosa, fora do pacote inicial. -->
         @defer (on idle) {
-          @if (!adminView() && !curationView() && !lessonsView()) {
+          @if (!adminView() && !curationView()) {
             <app-achievement-toast />
           }
         }

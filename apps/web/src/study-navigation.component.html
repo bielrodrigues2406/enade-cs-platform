@@ -6,9 +6,7 @@
         <details [open]="supportOpen() || supportActive()" (toggle)="supportToggled($event)">
           <summary>{{ group.name }}</summary>
           @for (item of group.items; track item.id) {
-            @if (item.id !== 'aulas' || account()) {
-              <a [href]="paths[item.id]" (click)="select($event, item.id)" [attr.aria-current]="active() === item.id ? 'page' : null" [attr.aria-disabled]="disabled()">{{ item.label }}</a>
-            }
+            <a [href]="paths[item.id]" (click)="select($event, item.id)" [attr.aria-current]="active() === item.id ? 'page' : null" [attr.aria-disabled]="disabled()">{{ item.label }}</a>
           }
         </details>
       } @else {

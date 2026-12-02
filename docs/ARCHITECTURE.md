@@ -110,3 +110,7 @@ A [ADR 007](ADR-007-partial-practice.md) define o treino parcial: tentativas por
 ## Navegação de estudo
 
 O shell conserva o modelo existente de seções, com caminhos estáveis definidos em `study-navigation.ts`. O componente `study-navigation` apresenta o mesmo índice agrupado em lateral ou diálogo nativo, conforme a largura; não concentra regras de conta, curadoria ou tentativa. O shell confere sessão/papéis antes de restaurar uma rota protegida. Voltar/Avançar e navegação explícita invalidam leituras HTTP e transições antigas depois que os guards de rascunho/prova aceitam a saída. Filtros do catálogo e posição da tentativa continuam nos próprios endereços. Perfil/meta/saída ficam em popover nativo de conta, com falha de sessão visível em qualquer seção. Não há biblioteca de router, componente visual ou animação nova.
+
+## Evolução multiexame e direção visual
+
+A [ADR 017](ADR-017-multi-exam-architecture.md) (decisões D20–D24, 02/12/2026) registra o desacoplamento de `Aulas`/Turmas da interface pública (`CLEAN-IFSP`, mantendo tabelas e API preservadas no banco) e define o contrato multiexame da futura migration `035` (`exam_family`, `exam_occurrence`, `exam_blueprint`, modalidades explícitas e rotas SEO) junto com a direção visual **Caderno Editorial** sem anúncios.
