@@ -13,6 +13,7 @@ import { DiscursiveComponent } from "./discursive.component";
 import type {
   Edition, EditionList, FormatAvailability, PracticeAvailability, PracticeView, PracticeItem, PracticeAnswer, PracticeSource,
 } from "./exam.types";
+import { examFamilyLabel, formatMinutesLabel, modalityLabel, supportsEnade2026Format, withTrackParam } from "./exam-tracks";
 import { AREA_SIMULATION_LIMIT, attemptLabel, chooseAreaSimulation, type PracticeRequest } from "./practice-request";
 
 /** Folga para o servidor encerrar a prova depois do prazo (igual à da API). */
@@ -37,6 +38,7 @@ export function clock(ms: number) {
 export class ExamComponent {
   /** Treino parcial ou provas completas: muda só a tela de escolha. */
   @Input() section: "treino" | "provas" = "treino";
+  @Input() trackId: string | null = null;
   @Input() attemptId: string | null = null;
   @Input() itemPosition = 1;
   @Output() locationChange = new EventEmitter<{ attemptId: string | null; position: number }>();
@@ -174,6 +176,10 @@ export class ExamComponent {
   ngOnChanges(changes: SimpleChanges) {
     if (changes["attemptId"] && !changes["attemptId"].firstChange && this.attemptId !== (this.attempt()?.id ?? null)) {
       if (this.attemptId) void this.loadAttempt(this.attemptId); else void this.loadAvailability();
+    } else if (changes["trackId"] && !changes["trackId"].firstChange && !this.attempt() && !this.protectedState()) {
+      this.area = "";
+      this.editionFilter.set("");
+      void this.loadAvailability();
     } else if (changes["itemPosition"] && !changes["itemPosition"].firstChange && !this.protectedState()) {
       this.position.set(this.validPosition(this.itemPosition)); this.syncPaceItem(); this.syncDraft();
     }
@@ -233,12 +239,13 @@ export class ExamComponent {
   answered() { return this.attempt()?.items.filter((item) => item.answer.optionId !== null).length ?? 0; }
   marked() { return this.attempt()?.items.filter((item) => item.answer.marked).length ?? 0; }
   isImage(item: PracticeItem) { return item.question.presentation === "IMAGE" && !!item.question.images?.length; }
+  isWithdrawn(item: PracticeItem) { return Boolean(item.question.withdrawn || item.withdrawn); }
   outcome(item: PracticeItem, optionId: string) {
     if (!item.result) return null;
     if (item.result.correctOptionId === optionId) return "correct";
     return item.answer.optionId === optionId ? "wrong" : null;
   }
-  correctText(item: PracticeItem) { return this.isImage(item) ? item.result?.correctOptionId ?? "" : item.question.options.find((option) => option.id === item.result?.correctOptionId)?.text ?? ""; }
+  correctText(item: PracticeItem) { return this.isImage(item) || this.isWithdrawn(item) ? item.result?.correctOptionId ?? "" : item.question.options.find((option) => option.id === item.result?.correctOptionId)?.text ?? ""; }
   dateLabel(date: string | null) { return date ? new Intl.DateTimeFormat("pt-BR", { dateStyle: "short", timeStyle: "short" }).format(new Date(date)) : ""; }
   private alive(generation: number) { return !this.destroyed && generation === this.generation; }
   private emitBusy() { this.busyChange.emit(this.protectedState()); }
@@ -246,7 +253,17 @@ export class ExamComponent {
     return requestJson<T>(base + path, { ...init, signal: this.abort.signal, headers: { "Content-Type": "application/json" } });
   }
   private message(error: unknown) { return error instanceof Error ? error.message : "Verifique a conexão e tente novamente."; }
+  showEnade2026Format() { return supportsEnade2026Format(this.trackId); }
+  examFamilyLabel(family: string | null | undefined) { return examFamilyLabel(family); }
+  durationLabel(minutes: number | null | undefined) { return formatMinutesLabel(minutes); }
+
   async loadFormat(generation = this.generation) {
+    if (!this.showEnade2026Format()) {
+      this.formatAvailability.set(null);
+      this.formatLoading.set(false);
+      this.formatError.set("");
+      return;
+    }
     this.formatLoading.set(true); this.formatError.set("");
     try {
       const data = await this.api<FormatAvailability>("", {}, "/api/formats/enade-2026");
@@ -284,7 +301,8 @@ export class ExamComponent {
     this.attempt.set(null); this.reviewing.set(false); this.lastLoadId = null;
     try {
       const [data, editions] = await Promise.all([
-        this.api<PracticeAvailability>(""), this.api<EditionList>("", {}, "/api/editions"),
+        this.api<PracticeAvailability>(withTrackParam("", this.trackId)),
+        this.api<EditionList>(withTrackParam("", this.trackId), {}, "/api/editions"),
       ]);
       if (this.alive(generation)) {
         this.availability.set(data); this.editions.set(editions); this.chosenEdition.set(null);
@@ -334,8 +352,9 @@ export class ExamComponent {
    */
   private async begin(request?: PracticeRequest) {
     if (this.saving()) return;
-    const key = request && JSON.stringify(request);
-    if (request && this.pendingStart?.key !== key) this.pendingStart = { key: key!, body: { ...request, requestId: crypto.randomUUID() } };
+    const scoped = request ? { ...request, ...(this.trackId && !request.track ? { track: this.trackId } : {}) } : undefined;
+    const key = scoped && JSON.stringify(scoped);
+    if (scoped && this.pendingStart?.key !== key) this.pendingStart = { key: key!, body: { ...scoped, requestId: crypto.randomUUID() } };
     if (!this.pendingStart) return;
     const generation = this.generation;
     this.saving.set(true); this.error.set(""); this.lastOperation = "start"; this.emitBusy();
@@ -346,7 +365,7 @@ export class ExamComponent {
       if (this.alive(generation)) {
         this.error.set(this.message(error));
         // A lost response may already have created the active attempt.
-        try { const data = await this.api<PracticeAvailability>(""); if (this.alive(generation)) this.availability.set(data); } catch {}
+        try { const data = await this.api<PracticeAvailability>(withTrackParam("", this.trackId)); if (this.alive(generation)) this.availability.set(data); } catch {}
       }
     } finally { if (this.alive(generation)) { this.saving.set(false); this.emitBusy(); } }
   }
@@ -383,7 +402,7 @@ export class ExamComponent {
     return data.recent.filter((row) => !row.kind || row.kind === "PARTIAL");
   }
   modalityLabel(modality: string) {
-    return ({ BACHARELADO: "Bacharelado", LICENCIATURA: "Licenciatura", COMUM: "Caderno compartilhado" } as Record<string, string>)[modality] ?? modality;
+    return modalityLabel(modality);
   }
   reviewDiscursive(id: string) {
     this.reviewing.set(true); this.openDiscursiveItem(id);

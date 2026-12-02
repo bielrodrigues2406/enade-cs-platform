@@ -1,7 +1,8 @@
 import { requestJson } from "./api-request";
 import { MascotComponent } from "./mascot.component";
-import { Component, EventEmitter, Input, Output, signal } from "@angular/core";
+import { Component, EventEmitter, Input, OnChanges, Output, SimpleChanges, signal } from "@angular/core";
 import { FormsModule } from "@angular/forms";
+import { withTrackParam } from "./exam-tracks";
 import { originLabel } from "./origin-label";
 
 export type ReviewItem = {
@@ -41,8 +42,9 @@ export type ReviewPosition = { topic: string; offset: number };
   imports: [MascotComponent, FormsModule],
   templateUrl: "./review.component.html",
 })
-export class ReviewComponent {
+export class ReviewComponent implements OnChanges {
   @Input() position: ReviewPosition = { topic: "", offset: 0 };
+  @Input() trackId: string | null = null;
   @Input() opening = false;
   @Output() positionChange = new EventEmitter<ReviewPosition>();
   @Output() resolve = new EventEmitter<ReviewItem>();
@@ -60,6 +62,12 @@ export class ReviewComponent {
   ngOnInit() {
     this.topic = this.position.topic;
     void this.load(this.position.offset);
+  }
+  ngOnChanges(changes: SimpleChanges) {
+    if (changes["trackId"] && !changes["trackId"].firstChange) {
+      this.topic = "";
+      void this.load(0);
+    }
   }
   ngOnDestroy() {
     this.active = false;
@@ -97,11 +105,14 @@ export class ReviewComponent {
     this.error.set("");
     try {
       const data = await requestJson<Notebook>(
-        "/api/review?" +
-          new URLSearchParams({
-            topic: this.topic,
-            offset: String(this.offset),
-          }),
+        withTrackParam(
+          "/api/review?" +
+            new URLSearchParams({
+              topic: this.topic,
+              offset: String(this.offset),
+            }),
+          this.trackId,
+        ),
         { signal: this.abort.signal },
       );
       if (!this.active || request !== this.request) return;

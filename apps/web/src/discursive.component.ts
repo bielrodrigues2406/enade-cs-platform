@@ -1,8 +1,9 @@
 import { requestJson } from "./api-request";
 import { MascotComponent } from "./mascot.component";
-import { Component, EventEmitter, HostListener, Input, Output, computed, inject, signal } from "@angular/core";
+import { Component, EventEmitter, HostListener, Input, OnChanges, Output, SimpleChanges, computed, inject, signal } from "@angular/core";
 import { FormsModule } from "@angular/forms";
 import { ChoiceService } from "./choice-dialog";
+import { withTrackParam } from "./exam-tracks";
 
 // Discursivas (DISC-1): o aluno escreve a resposta (o rascunho é salvo
 // sozinho), envia, vê o padrão de resposta do Inep e se autoavalia em cada
@@ -44,8 +45,9 @@ export function points(value: number) {
   templateUrl: "./discursive.component.html",
   styleUrl: "./discursive.component.css",
 })
-export class DiscursiveComponent {
+export class DiscursiveComponent implements OnChanges {
   @Input() questionId: string | null = null;
+  @Input() trackId: string | null = null;
   @Input() embedded = false;
   /** Simulado: rascunho e padrão pertencem a esta tentativa, separados do estudo livre. */
   @Input() attemptId: string | null = null;
@@ -86,6 +88,11 @@ export class DiscursiveComponent {
   ngOnInit() {
     void (this.questionId ? this.open(this.questionId) : this.loadList());
   }
+  ngOnChanges(changes: SimpleChanges) {
+    if (changes["trackId"] && !changes["trackId"].firstChange && !this.questionId && !this.embedded) {
+      void this.loadList();
+    }
+  }
   ngOnDestroy() {
     this.destroyed = true;
     if (this.timer) clearTimeout(this.timer);
@@ -104,7 +111,7 @@ export class DiscursiveComponent {
     await this.flush();
     if (!this.submitted() && this.body() !== (this.detail()?.response?.body ?? "")) return;
     this.detail.set(null);
-    await this.attempt(async () => this.list.set(await this.request<Summary[]>("discursive")));
+    await this.attempt(async () => this.list.set(await this.request<Summary[]>(withTrackParam("discursive", this.trackId))));
   }
   async open(id: string) {
     await this.attempt(async () => {
