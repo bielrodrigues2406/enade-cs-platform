@@ -1,0 +1,278 @@
+import { test, expect } from "@playwright/test";
+
+const MOCK_TRACKS = [
+  {
+    id: "enade-computacao",
+    path: "/enade/computacao",
+    name: "ENADE · Computação",
+    description: "Provas oficiais do ENADE de Computação (Bacharelado, Licenciatura e caderno compartilhado).",
+    family: {
+      id: "ENADE",
+      slug: "enade",
+      name: "ENADE",
+      fullName: "Exame Nacional de Desempenho dos Estudantes",
+      authorCredit: "Inep",
+    },
+    course: { slug: "computacao", name: "Computação" },
+    counts: { official: 246, authored: 0, generated: 120, discursive: 39, editions: 6, fullExams: 6 },
+    available: true,
+  },
+  {
+    id: "poscomp",
+    path: "/poscomp",
+    name: "POSCOMP",
+    description: "Exame Nacional para Ingresso na Pós-Graduação em Computação organizado pela SBC.",
+    family: {
+      id: "POSCOMP",
+      slug: "poscomp",
+      name: "POSCOMP",
+      fullName: "Exame Nacional para Ingresso na Pós-Graduação em Computação",
+      authorCredit: "SBC",
+    },
+    course: { slug: "computacao", name: "Computação" },
+    counts: { official: 68, authored: 0, generated: 0, discursive: 0, editions: 1, fullExams: 1 },
+    available: true,
+  },
+];
+
+const POSCOMP_DOSSIER = {
+  track: MOCK_TRACKS[1],
+  areas: [
+    { slug: "matematica", name: "Matemática", scope: "COURSE", official: 18, authored: 0, generated: 0 },
+    { slug: "algoritmos", name: "Algoritmos", scope: "COURSE", official: 16, authored: 0, generated: 0 },
+    { slug: "redes", name: "Redes", scope: "COURSE", official: 10, authored: 0, generated: 0 },
+  ],
+  formats: [
+    {
+      id: "poscomp-computacao-2022-2025",
+      yearFrom: 2022,
+      yearTo: 2025,
+      modality: null,
+      minutes: 240,
+      questionCount: 70,
+      optionCount: 5,
+      blocks: [
+        { label: "Matemática", first: 1, last: 20 },
+        { label: "Fundamentos da Computação", first: 21, last: 50 },
+        { label: "Tecnologia de Computação", first: 51, last: 70 },
+      ],
+    },
+  ],
+  editions: [
+    {
+      id: "11111111-1111-4111-8111-111111111111",
+      year: 2024,
+      modality: "POS_GRADUACAO",
+      area: "Computação",
+      title: "POSCOMP 2024 · Prova",
+      officialUrl: "https://www.sbc.org.br/wp-content/uploads/2025/02/0905.001_Exame_POSCOMP_2024.pdf",
+      objectives: 68,
+      general: 0,
+      discursive: 0,
+      fullExam: true,
+      minutes: 240,
+      questionCount: 70,
+    },
+  ],
+  years: { first: 2024, last: 2024 },
+};
+
+const POSCOMP_ATTEMPT_ID = "22222222-2222-4222-8222-222222222222";
+const POSCOMP_COMPLETED_ATTEMPT = {
+  id: POSCOMP_ATTEMPT_ID,
+  state: "COMPLETED",
+  size: 2,
+  area: null,
+  createdAt: "2026-12-02T14:00:00Z",
+  finishedAt: "2026-12-02T17:00:00Z",
+  answered: 2,
+  kind: "EDITION",
+  edition: {
+    year: 2024,
+    modality: "POS_GRADUACAO",
+    title: "POSCOMP 2024 · Prova",
+    officialUrl: "https://www.sbc.org.br/wp-content/uploads/2025/02/0905.001_Exame_POSCOMP_2024.pdf",
+    examFamily: "POSCOMP",
+  },
+  summary: {
+    total: 2,
+    correct: 1,
+    incorrect: 1,
+    unanswered: 0,
+    official: 2,
+    author: 0,
+    demonstration: 0,
+    byTopic: [
+      { topic: "Matemática", total: 1, correct: 1, incorrect: 0, unanswered: 0 },
+      { topic: "Algoritmos", total: 1, correct: 0, incorrect: 1, unanswered: 0 },
+    ],
+    byBlueprintBlock: [
+      { label: "Matemática", first: 1, last: 20, total: 1, correct: 1, incorrect: 0, unanswered: 0 },
+      { label: "Fundamentos da Computação", first: 21, last: 50, total: 1, correct: 0, incorrect: 1, unanswered: 0 },
+      { label: "Tecnologia de Computação", first: 51, last: 70, total: 0, correct: 0, incorrect: 0, unanswered: 0 },
+    ],
+  },
+  items: [
+    {
+      position: 1,
+      withdrawn: true,
+      question: {
+        id: "poscomp-2024-q1-v1",
+        title: "POSCOMP 2024 · Questão 1",
+        topic: "Matemática",
+        origin: "OFFICIAL",
+        authorCredit: "SBC",
+        demonstration: false,
+        versionNumber: 1,
+        prompt: "Esta família de provas não está ativa nesta instância.",
+        options: [
+          { id: "A", text: "" },
+          { id: "B", text: "" },
+          { id: "C", text: "" },
+          { id: "D", text: "" },
+          { id: "E", text: "" },
+        ],
+        presentation: "TEXT",
+        provenance: null,
+      },
+      answer: { optionId: "D", marked: false, revision: 1 },
+      result: { correct: true, correctOptionId: "D", explanation: "", explanationCredit: null },
+    },
+    {
+      position: 2,
+      question: {
+        id: "poscomp-2024-q21-v1",
+        title: "POSCOMP 2024 · Questão 21",
+        topic: "Algoritmos",
+        origin: "OFFICIAL",
+        authorCredit: "SBC",
+        demonstration: false,
+        versionNumber: 1,
+        prompt: "Questão de teste do POSCOMP 2024.",
+        options: [
+          { id: "A", text: "Opção A" },
+          { id: "B", text: "Opção B" },
+          { id: "C", text: "Opção C" },
+          { id: "D", text: "Opção D" },
+          { id: "E", text: "Opção E" },
+        ],
+        presentation: "TEXT",
+        provenance: null,
+      },
+      answer: { optionId: "B", marked: false, revision: 1 },
+      result: { correct: false, correctOptionId: "A", explanation: "Comentário didático.", explanationCredit: "IA" },
+    },
+  ],
+};
+
+test("track selector switches exam context, opens /poscomp dossier, and preserves layout across viewports", async ({ page }) => {
+  const seenCatalogTracks: (string | null)[] = [];
+  await page.route("**/api/tracks", (route) =>
+    route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ tracks: MOCK_TRACKS }) }),
+  );
+  await page.route("**/api/tracks/poscomp", (route) =>
+    route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify(POSCOMP_DOSSIER) }),
+  );
+  await page.route("**/api/catalog*", async (route) => {
+    const url = new URL(route.request().url());
+    seenCatalogTracks.push(url.searchParams.get("track"));
+    await route.fulfill({
+      status: 200,
+      contentType: "application/json",
+      body: JSON.stringify({
+        items: [
+          {
+            id: "poscomp-2024-q1",
+            title: "POSCOMP 2024 · Questão 1",
+            topic: "Matemática",
+            origin: "OFFICIAL",
+            answered: false,
+            demonstration: false,
+            versionNumber: 1,
+            area: "Matemática",
+            year: 2024,
+            modality: "POS_GRADUACAO",
+            questionNumber: 1,
+          },
+        ],
+        total: 1,
+        answeredTotal: 0,
+        offset: 0,
+        limit: 20,
+        facets: {
+          areas: [{ name: "Matemática", count: 1 }],
+          unclassified: 0,
+          topics: ["Álgebra Linear"],
+          years: [2024],
+        },
+      }),
+    });
+  });
+
+  await page.setViewportSize({ width: 1280, height: 900 });
+  await page.goto("/questoes");
+  await expect(page.getByRole("heading", { name: "Banco de questões", exact: true })).toBeVisible();
+
+  // Trigger opens via keyboard and closes on Escape
+  const trigger = page.getByRole("button", { name: /Trocar trilha de exame/i });
+  await expect(trigger).toBeVisible();
+  await trigger.focus();
+  await page.keyboard.press("Enter");
+  const dialog = page.getByRole("dialog", { name: "Escolha a trilha" });
+  await expect(dialog).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(dialog).toBeHidden();
+
+  // Switch to POSCOMP updates data-exam spine and sends ?track=poscomp
+  await trigger.click();
+  await dialog.getByRole("button", { name: /POSCOMP/ }).click();
+  await expect(page.locator("app-root")).toHaveAttribute("data-exam", "poscomp");
+  await expect.poll(() => seenCatalogTracks.includes("poscomp")).toBe(true);
+
+  // Open public track dossier /poscomp
+  await trigger.click();
+  await dialog.getByRole("link", { name: "Abrir página de POSCOMP" }).click();
+  await expect(page).toHaveURL(/\/poscomp$/);
+  await expect(page.getByRole("heading", { name: "POSCOMP", level: 1 })).toBeVisible();
+  await expect(page.getByText("Pós-graduação", { exact: true })).toBeVisible();
+  await expect(page.getByText("Fundamentos da Computação")).toBeVisible();
+  await expect(page.getByText("Tecnologia de Computação")).toBeVisible();
+  await expect(page.getByRole("link", { name: "direitos@cadernocc.com.br" }).first()).toBeVisible();
+
+  // Verify zero horizontal overflow and healthy header brand across all 5 breakpoints
+  for (const width of [320, 390, 768, 1280, 1440]) {
+    await page.setViewportSize({ width, height: 840 });
+    const overflow = await page.evaluate(() => ({
+      doc: document.documentElement.scrollWidth > document.documentElement.clientWidth + 1,
+      brand: (() => {
+        const el = document.querySelector("header .brand");
+        return el ? el.scrollWidth > el.clientWidth + 1 : false;
+      })(),
+    }));
+    expect(overflow.doc, `horizontal overflow at ${width}px`).toBe(false);
+    expect(overflow.brand, `brand overflow at ${width}px`).toBe(false);
+  }
+});
+
+test("POSCOMP attempt displays blueprint blocks and dignified withdrawal notice", async ({ page }) => {
+  await page.route("**/api/tracks", (route) =>
+    route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ tracks: MOCK_TRACKS }) }),
+  );
+  await page.route(`**/api/practice/${POSCOMP_ATTEMPT_ID}`, (route) =>
+    route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify(POSCOMP_COMPLETED_ATTEMPT) }),
+  );
+
+  await page.setViewportSize({ width: 1280, height: 900 });
+  await page.goto(`/provas?attempt=${POSCOMP_ATTEMPT_ID}`);
+
+  await expect(page.getByRole("heading", { name: "Resultado da prova" })).toBeVisible();
+  await expect(page.getByText("Prova completa · POSCOMP 2024 · Pós-graduação")).toBeVisible();
+  await expect(page.getByText("Fundamentos da Computação")).toBeVisible();
+  await expect(page.getByText("Tecnologia de Computação")).toBeVisible();
+
+  await page.getByRole("button", { name: "Rever respostas" }).click();
+  await expect(page.getByText("CONTEÚDO RETIRADO DESTA INSTÂNCIA")).toBeVisible();
+  await expect(page.getByText("Esta família de provas não está ativa nesta instância.")).toBeVisible();
+  await expect(page.getByText("Conteúdo e explicação retirados desta instância", { exact: false })).toBeVisible();
+  await expect(page.locator("fieldset.practice-options input[type='radio']").first()).toBeDisabled();
+});

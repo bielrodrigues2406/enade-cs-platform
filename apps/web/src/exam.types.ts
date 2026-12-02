@@ -22,9 +22,15 @@ export type AttemptSummary = {
   pausedAt?: string | null;
   /** Tempo restante calculado pelo servidor no momento da resposta. */
   remainingMs?: number | null;
+  /** Trilha em que o treino parcial foi criado (ADR-018), ou null. */
+  track?: string | null;
 };
 export type Edition = {
   id: string; year: number; modality: string; title: string; officialUrl: string;
+  examFamily?: string;
+  track?: string | null;
+  minutes?: number;
+  questionCount?: number | null;
   objectives: number; general: number; discursive: number;
   /** Números sem objetiva publicada (anuladas ou ainda não conferidas). */
   missing: number[];
@@ -63,8 +69,11 @@ export type PracticeItem = {
   question: QuestionContent;
   answer: PracticeAnswer;
   result?: PracticeFeedback;
+  /** Família desligada em EXAM_FAMILIES: resposta preservada, conteúdo retirado (ADR-017). */
+  withdrawn?: boolean;
 };
 export type PracticeTotals = { total: number; correct: number; incorrect: number; unanswered: number };
+export type BlueprintBlockResult = PracticeTotals & { label: string; first: number; last: number };
 export type PracticeView = AttemptSummary & {
   items: PracticeItem[];
   summary: (PracticeTotals & {
@@ -77,8 +86,10 @@ export type PracticeView = AttemptSummary & {
     byTopic: (PracticeTotals & { topic: string })[];
     /** Ausente em resultados anteriores à prova completa. */
     byBlock?: { general: PracticeTotals; specific: PracticeTotals };
+    /** Blocos definidos pelo exam_blueprint da edição (migration 035). */
+    byBlueprintBlock?: BlueprintBlockResult[];
   }) | null;
-  edition?: { year: number; modality: string; title: string; officialUrl: string } | null;
+  edition?: { year: number; modality: string; title: string; officialUrl: string; examFamily?: string } | null;
   discursive?: { id: string; number: number }[];
 };
 

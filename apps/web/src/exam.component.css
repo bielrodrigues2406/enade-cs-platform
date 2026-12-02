@@ -1,5 +1,20 @@
 /* Prova completa da edição (SIM-1): escolha, cronômetro e resultado por bloco.
    O restante do treino usa os estilos .practice-* globais. */
+.practice-withdrawn {
+  margin-bottom: var(--space-5);
+  padding: var(--space-5);
+  border: var(--border-thin) solid var(--color-border-control);
+  border-radius: var(--radius-sm);
+  background: var(--color-surface);
+}
+.practice-withdrawn h2 {
+  margin: var(--space-1) 0 var(--space-2);
+  font-family: var(--font-reading);
+  font-size: var(--text-xl);
+}
+.practice-withdrawn p {
+  max-width: 65ch;
+}
 .practice-blocked-note {
   margin: var(--space-3) 0 0;
   color: var(--color-text-muted);
