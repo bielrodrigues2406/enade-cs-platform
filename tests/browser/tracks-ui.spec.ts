@@ -115,7 +115,6 @@ const POSCOMP_COMPLETED_ATTEMPT = {
   items: [
     {
       position: 1,
-      withdrawn: true,
       question: {
         id: "poscomp-2024-q1-v1",
         title: "POSCOMP 2024 · Questão 1",
@@ -124,7 +123,7 @@ const POSCOMP_COMPLETED_ATTEMPT = {
         authorCredit: "SBC",
         demonstration: false,
         versionNumber: 1,
-        prompt: "Esta família de provas não está ativa nesta instância.",
+        prompt: "Questão retirada do acervo. A tentativa e as respostas continuam registradas.",
         options: [
           { id: "A", text: "" },
           { id: "B", text: "" },
@@ -133,6 +132,7 @@ const POSCOMP_COMPLETED_ATTEMPT = {
           { id: "E", text: "" },
         ],
         presentation: "TEXT",
+        withdrawn: true,
         provenance: null,
       },
       answer: { optionId: "D", marked: false, revision: 1 },
@@ -272,7 +272,7 @@ test("POSCOMP attempt displays blueprint blocks and dignified withdrawal notice"
 
   await page.getByRole("button", { name: "Rever respostas" }).click();
   await expect(page.getByText("CONTEÚDO RETIRADO DESTA INSTÂNCIA")).toBeVisible();
-  await expect(page.getByText("Esta família de provas não está ativa nesta instância.")).toBeVisible();
+  await expect(page.getByText("Questão retirada do acervo. A tentativa e as respostas continuam registradas.")).toBeVisible();
   await expect(page.getByText("Conteúdo e explicação retirados desta instância", { exact: false })).toBeVisible();
   await expect(page.locator("fieldset.practice-options input[type='radio']").first()).toBeDisabled();
 });

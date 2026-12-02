@@ -18,6 +18,8 @@ export type QuestionContent = {
   /** Figura de questão gerada: SVG feito dos dados do enunciado ou ilustração do catálogo. */
   figure?: { src: string; alt: string } | null;
   reviewOrigin?: "HUMAN" | "ASSISTED";
+  /** Família desligada em EXAM_FAMILIES: conteúdo retirado da instância (PR #75). */
+  withdrawn?: boolean;
   provenance: {
     exam: { year: number; area: string; modality: string; officialUrl: string; title: string; examFamily?: string };
     page: number;

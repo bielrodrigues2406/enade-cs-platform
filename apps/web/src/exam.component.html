@@ -156,7 +156,7 @@
             <!-- Recria o artigo a cada questão para a entrada animar na direção do passo. -->
             @for (step of [position()]; track step) {
             <article class="resolution practice-step" [style.--step-dir]="stepDirection()">
-              @if (item.withdrawn) {
+              @if (isWithdrawn(item)) {
                 <section class="practice-withdrawn" role="note" aria-label="Conteúdo temporariamente indisponível">
                   <p class="eyebrow">CONTEÚDO RETIRADO DESTA INSTÂNCIA</p>
                   <h2>{{ item.question.title }}</h2>
@@ -174,14 +174,14 @@
               } @else {
                 <app-question-content [question]="item.question" />
               }
-              <fieldset class="practice-options" [class.answer-sheet]="isImage(item)" [disabled]="saving() || saveUncertain() || data.state === 'COMPLETED' || !!item.withdrawn">
-                <legend>{{ item.withdrawn ? 'Alternativas indisponíveis para este item' : isImage(item) ? 'Marque a alternativa da imagem' : 'Selecione uma alternativa' }}</legend>
+              <fieldset class="practice-options" [class.answer-sheet]="isImage(item)" [disabled]="saving() || saveUncertain() || data.state === 'COMPLETED' || isWithdrawn(item)">
+                <legend>{{ isWithdrawn(item) ? 'Alternativas indisponíveis para este item' : isImage(item) ? 'Marque a alternativa da imagem' : 'Selecione uma alternativa' }}</legend>
                 @for (option of item.question.options; track option.id; let i = $index) {
                   <div class="option-row" [class.is-correct]="outcome(item, option.id) === 'correct'" [class.is-wrong]="outcome(item, option.id) === 'wrong'">
                     <label class="option" [class.selected]="draftOption() === option.id">
-                      <input type="radio" name="practice-answer" [value]="option.id" [checked]="draftOption() === option.id" (change)="selectOption(option.id)" [attr.aria-label]="isImage(item) || item.withdrawn ? 'Alternativa ' + option.id : null" />
+                      <input type="radio" name="practice-answer" [value]="option.id" [checked]="draftOption() === option.id" (change)="selectOption(option.id)" [attr.aria-label]="isImage(item) || isWithdrawn(item) ? 'Alternativa ' + option.id : null" />
                       <span class="letter" aria-hidden="true">{{ 'ABCDE'[i] }}</span>
-                      @if (!isImage(item) && !item.withdrawn) { <span>{{ option.text }}</span> }
+                      @if (!isImage(item) && !isWithdrawn(item)) { <span>{{ option.text }}</span> }
                     </label>
                     @if (outcome(item, option.id); as state) {
                       <span class="option-tag">{{ state === 'correct' ? 'Alternativa correta' : 'Sua resposta' }}</span>
@@ -202,13 +202,13 @@
                   @if (result.reviewNote) {
                     <p class="review-note"><strong>Nota da conferência:</strong> {{ result.reviewNote }}</p>
                   }
-                  @if (item.withdrawn) {
+                  @if (isWithdrawn(item)) {
                     <p class="metadata">Conteúdo e explicação retirados desta instância; o gabarito e o seu resultado continuam registrados.</p>
                   } @else if (result.explanation) {
                     <p class="feedback-explanation">{{ result.explanation }}</p>
                     @if (result.explanationCredit) { <p class="metadata">{{ result.explanationCredit }}</p> }
                   } @else { <p>Ainda não há explicação para esta questão.</p> }
-                  @if (!item.withdrawn) {
+                  @if (!isWithdrawn(item)) {
                     <app-question-concepts [versionId]="item.question.id" (open)="library.emit($event)" />
                   }
                   @if (result.answerKey; as key) {
