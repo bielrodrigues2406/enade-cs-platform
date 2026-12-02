@@ -1,6 +1,6 @@
 # Quadro de trabalho — Claude Code × Codex
 
-Atualizado em 30/11/2026. Regras de uso em [COLLABORATION.md](COLLABORATION.md). Edite linha a linha; não reordene a tabela inteira.
+Atualizado em 02/12/2026. Regras de uso em [COLLABORATION.md](COLLABORATION.md). Edite linha a linha; não reordene a tabela inteira.
 
 Status: `pronta` · `em andamento` · `em revisão` · `entregue` · `bloqueada` · `backlog`
 
@@ -142,7 +142,7 @@ Candidatas, sem dono até entrarem na tabela de tarefas. Não contradizem MASTER
 
 | ID | Frente / próxima entrega concreta | Dono | Estado | Dependência / critério |
 | --- | --- | --- | --- | --- |
-| POS-INV1 | POSCOMP: inventário de todas as edições disponíveis, prova/gabarito/retificações, fonte, hash e situação; distinguir ano sem aplicação de documento não localizado | Codex | **pronta para execução; aprovada por Gabriel** | não depende de nova validação comercial; não prometer completude sem conferir fontes |
+| POS-INV1 | POSCOMP: inventário de todas as edições disponíveis, prova/gabarito/retificações, fonte, hash e situação; distinguir ano sem aplicação de documento não localizado; confirmar hosts, alternativas e blocos semeados na migration 035 | Antigravity (divisão de 02/12) | **pronta para execução; aprovada por Gabriel** | não depende de nova validação comercial; não prometer completude sem conferir fontes |
 | POS-IMP1 | POSCOMP: adaptar o mínimo para formato/origem/taxonomia e publicar primeiro lote conferido de duas edições; continuar por ano até cobrir as disponíveis | Codex | planejada; execução aprovada | POS-INV1; preservar tentativas/IDs e ENADE; registrar próxima etapa por lote, sem misturar provas |
 | PAN-TI1 | Concursos TI: dossiê com banca/cargo, duas provas candidatas, programa, formatos e pontuação; concorrentes e canal de usuários | Codex | pronta para preparação | fontes e regras da edição conferidas; nenhum acervo novo publicado por este plano |
 | PAN-ENADE1 | Outros ENADE: escolher curso candidato, matriz/edições, lacunas e possibilidade de professor parceiro fora ou dentro do IFSP | Codex | pronta para preparação | público e tarefa explícitos; instituição não é restrição; não declarar parceria antes de contato |
@@ -151,6 +151,7 @@ Candidatas, sem dono até entrarem na tabela de tarefas. Não contradizem MASTER
 | PAN-PROF1 | Professores/cursinhos: mapear montagem de atividade, material próprio/compartilhado, acompanhamento e comprador; avaliar oferta sob marca do parceiro | Codex | pronta para preparação | parceiros ainda não contatados; autorização entre organizações, licença e suporte antes de oferta comercial |
 | PAN-CORE1 | Parecer técnico para as frentes: dependências de ENADE/IFSP, menor adaptação POSCOMP e contratos de origem/caderno/questão/pontuação/turma | Antigravity | **concluído ([ADR-017](ADR-017-multi-exam-architecture.md))** | acoplamentos reais mapeados (migrations 005/006/017, `edition-exam.ts`, `enade-format.ts`, `question-areas.ts`); plano da migration `035` fechado com Gabriel |
 | CLEAN-IFSP | Desativar Aulas/Turmas na UI pública (navegação, shell e landing) mantendo tabelas no banco, e formalizar D20–D24 + ADR-017 | Antigravity (02/12) | entregue junto ao merge do PR | D21, ADR-017; sem migration destrutiva; API/testes de banco preservados |
+| MULTI-1 | PR 2a: migration 035 e API multiexame (família, formato da edição, crédito por família, 200 questões, `byBlueprintBlock`, regra de harness no publicador) | Claude (02/12) | em revisão | ADR-017 ajustado por Gabriel; revisão do Antigravity; PR 2b (rotas, seletor e SEO) depende deste | contrato em [API.md](API.md#famílias-de-provas-e-formato-da-edição-migration-035-adr-017) |
 
 Cada dossiê deve trazer evidência, público/comprador, fontes/condições de uso, formato/taxonomia, amostra candidata, especialista/canal possível, custos a medir e próximo experimento. O estudo das capturas de Pazzei/Ferretto/Resmedica/MedQ e do Reddit está no panorama; recursos aparentes não equivalem a fluxo atual testado. **Fora do escopo automático:** copiar menus, gráficos de radar sem amostra, tutor universal, vídeos de todas as questões, marketplace e forks por cliente.
 
@@ -201,7 +202,8 @@ Pedido de Gabriel após o panorama: analisar Todas do ENEM e estudar referência
 | 032 | GEN-4 — formatos e estímulos das questões geradas (`ITENS3`/`ITENS4`, ordem, cálculo…) | Claude |
 | 033 | NEWS-1 — novidades vistas por identidade (usada) | Claude |
 | 034 | origem do treino (`practice_source`), integrada na main pelo PR #66 | Claude |
-| 035 | próxima livre — conferir branches e reservar antes do primeiro commit | |
+| 035 | MULTI-1 — base multiexame: `exam_family`, família/curso na fonte, formato da edição (`exam_blueprint`), crédito por família e teto de 200 questões (PR 2a, ADR-017) | Claude |
+| 036 | próxima livre — conferir branches e reservar antes do primeiro commit | |
 
 ## Decisões pendentes (Gabriel)
 
@@ -235,6 +237,8 @@ Pedido de Gabriel após o panorama: analisar Todas do ENEM e estudar referência
 ## Diário (handoffs)
 
 Entradas mais novas no topo. Formato: data · agente · tarefa · branch@commit · estado · próximo passo.
+
+- **02/12/2026 · Claude → Antigravity / Codex · `MULTI-1` (PR 2a) · `claude/elegant-einstein-u5hxy5`:** migration **035** reservada e implementada com os ajustes de Gabriel ao ADR-017: `exam_family` (ENADE, PND, POSCOMP), `exam_family_id`/`course_slug` imutáveis na fonte, URL validada pelo prefixo da família, modalidades `POS_GRADUACAO`/`DOCENTE`, ano mínimo 2002, crédito oficial pela família e prova/gabarito da mesma família em `validate_official_provenance()`, `exam_blueprint` + `exam_blueprint_block` (ENADE 2004–2025 com 5 alternativas; ENADE 2026 com 45 questões, 4 alternativas e blocos FG/CE; PND com 4; POSCOMP 2022–2026 com 70 questões, 5 alternativas e Matemática/Fundamentos/Tecnologia) e teto de 200 questões na prova completa. API: tempo e teto pela edição, `byBlueprintBlock` no resultado, publicador assistido com alternativas pelo formato, título/crédito pela família e regra de harness (a partir de 03/12, o conferente roda em harness diferente). `exam_occurrence`, `accent_token` e taxonomia por domínio ficaram fora, como decidido. **Validação:** `npm test` 257/259 (as 2 falhas de `pdf-text-repair` já existiam na base), `npm run build`, 14 E2E Chromium (prova completa, formato 2026, fontes, curadoria, importação) e backfill da PND testado num banco migrado até a 034 com fonte VERIFIED. **Para o Antigravity:** revisar o contrato em API.md; o PR 2b pode ler `examFamily` e `minutes` por edição em `GET /editions`. **Para o POS-INV1:** confirmar nos PDFs o número de alternativas e os blocos do POSCOMP e os hosts oficiais (hoje `www.sbc.org.br` e `sbc.org.br`); corrigir por nova migration. `download-sources.mjs` continua só com o Inep até o PR 3. Próxima migration livre: **036**.
 
 - **02/12/2026 · Antigravity → Claude / Codex / próximos agentes · `CLEAN-IFSP` + `PAN-CORE1` + `ADR-017` · `feat/multi-exam-foundation-and-decouple-classes`:** após validar e integrar o PR #73 (`1aaf428`, já em produção em `cadernocc.com.br`), conduzimos entrevista `/grill-me` com Gabriel e fechamos D20–D24 em [ADR-017](ADR-017-multi-exam-architecture.md). **Diretriz explícita de Gabriel para Claude e demais agentes:** elevar o padrão para **qualidade absoluta e design editorial impecável** ("Caderno Editorial", levando o refinamento de `/gabarito-2026` — fios precisos, hierarquia tipográfica, superfícies limpas e teclado rápido — para Landing, Início, Banco, Provas e Biblioteca, com cor de lombada sutil por família de exame e Dudu contido; sem anúncios/AdSense). **Feito neste PR:** desativada a UI de `Aulas` (`study-navigation`, shell `main.ts`/`app.component.html`, 4º pilar da landing trocado para *Biblioteca e flashcards*, regressão em `tests/browser/lessons.spec.ts`), preservando tabelas e API sem migration destrutiva; `PAN-CORE1` concluído com diagnóstico real dos cinco acoplamentos (`005`/`006`/`017`, `edition-exam.ts`, `enade-format.ts`, `question-areas.ts`). **Próxima sequência (PR 2 → PR 4):** (2) Migration `035` multiexame (`exam_family`, `exam_occurrence`, `exam_blueprint`, suporte a 4/5 alternativas e modalidades explícitas) + rotas SEO (`/poscomp`, `/enade/computacao`); (3) `POS-INV1` (inventário completo 2002–2026 da SBC/Fundatec) + piloto completo **POSCOMP 2022–2026** (~350 questões comentadas + provas 70q/4h); (4) elevação "Caderno Editorial" nas demais telas. Próxima migration livre: **035** (reservar para o PR 2).
 

@@ -1,6 +1,6 @@
 # ADR 017 — Arquitetura multiexame, desacoplamento de turmas e direção "Caderno Editorial"
 
-Status: proposta aprovada por Gabriel em 02/12/2026 (sessão `/grill-me`, decisões D20–D24); responde ao parecer técnico `PAN-CORE1`. A parte de desacoplamento de UI (`CLEAN-IFSP`) entra neste PR; a migration `035` entra no próximo PR dedicado.
+Status: aprovada por Gabriel em 02/12/2026 (sessão `/grill-me`, decisões D20–D24); responde ao parecer técnico `PAN-CORE1`. O desacoplamento de UI (`CLEAN-IFSP`) entrou no PR #74. A migration `035` entrou no PR 2a (Claude), com os ajustes da revisão crítica; rotas, seletor e SEO ficam no PR 2b (Antigravity).
 
 ## Contexto
 
@@ -35,15 +35,20 @@ Auditoria direta nas migrations aplicadas (`001`–`034`) e nos módulos da API 
    - Introduzir um token semântico de lombada/carimbo por família de exame (`--color-exam-spine`, calculado em OKLCH com contraste WCAG AA/AAA) preservando a identidade única de coleção.
    - **Sem anúncios/AdSense** (protege a leitura editorial e a CSP estrita). Questões e provas oficiais permanecem **sempre gratuitas**; sustentabilidade futura prevista via patrocínio editorial estático (sem scripts rastreadores) / apoio voluntário e, apenas se houver demanda validada, camada opcional para recursos avançados de custo variável. Domínio `cadernocc.com.br` mantido durante a Fase 1; marca guarda-chuva definida somente ao entrar o primeiro curso fora de Computação.
 
-## Contrato planejado para a Migration `035` (PR 2)
+## Contrato da Migration `035` (PR 2a, implementado)
 
-Preservando o monólito modular e sem alterar migrations aplicadas:
+Ajustado por Gabriel em 02/12/2026 depois da revisão crítica. O contrato completo, com a tabela de formatos, está em [API.md](API.md#famílias-de-provas-e-formato-da-edição-migration-035-adr-017).
 
-- **`exam_family`**: `id` (`enade`, `poscomp`, `pnd`, …), `slug`, `name`, `author_credit`, `allowed_url_prefixes text[]`, `accent_token`.
-- **`source_document`**: adicionar `exam_family_id text NOT NULL DEFAULT 'enade' REFERENCES exam_family(id)`, `course_slug text NOT NULL DEFAULT 'computacao'`, ampliar `modality` (`POS_GRADUACAO`, `DOCENTE`) e validar `official_url` e `author_credit` contra `exam_family` na trigger (em vez de `'Inep'` fixo).
-- **`exam_occurrence`**: `(id, question_id, exam_source_id, booklet_code, position, option_order, status ['ACTIVE','ANNULLED'])` — permite reuso da mesma questão lógica entre cadernos e anulações rastreáveis sem perder tentativas antigas.
-- **`exam_blueprint`**: especificação declarativa por `(exam_family_id, course_slug, modality, year)` com `minutes`, `option_count` (`4` ou `5`), `blocks jsonb` e regra de pontuação, consumida por `EditionExamController` e `EnadeFormatController`.
-- **Taxonomia por domínio**: mapear áreas de Computação (e futuros domínios) para os blocos de cada exame (`POSCOMP`: Matemática / Fundamentos / Tecnologia; `ENADE`: Formação Geral / Componente específico) sem duplicar questões nem conceitos.
+- **`exam_family`**: `id` (`ENADE`, `PND`, `POSCOMP`), `slug`, `name`, `full_name`, `author_credit`, `official_url_prefixes text[]`. **Sem `accent_token`:** a cor da família fica no CSS, por `data-exam`. A API espelha as linhas em `apps/api/src/exam-families.ts`, conferidas por teste.
+- **`source_document`**: `exam_family_id` (padrão `ENADE`) e `course_slug` (padrão `computacao`), ambos imutáveis em `protect_source_document()`. URL validada pelo prefixo da família em gatilho; modalidades `POS_GRADUACAO` e `DOCENTE`; ano mínimo 2002. Fontes com URL `download.inep.gov.br/pnd/` passam para `PND`.
+- **Proveniência**: `validate_official_provenance()` exige o crédito da família (não mais `'Inep'` fixo) e prova e gabarito da mesma família e curso.
+- **`exam_blueprint` + `exam_blueprint_block`**: tabelas tipadas em vez de `blocks jsonb`, com faixas de anos sem sobreposição e blocos em ordem. Consumidas pela prova completa (`edition-exam.ts`: tempo e teto de questões), pelo resultado (`byBlueprintBlock`) e pelo publicador assistido (quantidade de alternativas). O simulado autoral de 2026 (`enade-format.ts`) continua com regras próprias e passa a filtrar `exam_family_id='ENADE'`.
+- **Teto de 200 questões** em `practice_attempt_kind_shape` (EDITION) e `practice_item_position_check`; o POSCOMP tem 70.
+- **Regra de harness** no publicador assistido para conferências a partir de 03/12/2026: o conferente roda em harness diferente do extrator e do explicador.
+
+**Adiado para a Fase 2:**
+- **`exam_occurrence`** (mesma questão em cadernos permutados, com ordem de alternativas e anulação por aplicação). O POSCOMP tem caderno único, e o ENADE 2026 continua como gabarito extraoficial fora do banco.
+- **Taxonomia por domínio**: as 18 áreas continuam em `question-areas.ts`. Os blocos do formato são definidos pelo número da questão, não pela área.
 
 ## Consequências
 
