@@ -61,7 +61,8 @@ function kicker(familyId: ExamFamilyId): string {
 const colophon = `<p class="pp-colophon">${INDEPENDENCE} Ajuste de crédito ou retirada: `
   + `<a href="mailto:${RIGHTS_EMAIL}">${RIGHTS_EMAIL}</a>.</p>`;
 
-const siteCrumb: Crumb = { name: SITE_NAME, path: "/" };
+/** No JSON-LD o nome do site; na página, "Início", como na aplicação. */
+const siteCrumb: Crumb = { name: SITE_NAME, label: "Início", path: "/" };
 const trackCrumb = (track: { name: string; path: string }): Crumb => ({ name: track.name, path: track.path });
 const editionCrumb = (edition: PublicEdition): Crumb => ({ name: edition.label, label: edition.shortLabel, path: edition.path });
 const questionCount = (count: number) => `${count} ${count === 1 ? "questão objetiva" : "questões objetivas"}`;

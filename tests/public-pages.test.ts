@@ -156,6 +156,8 @@ test("a question page shows the statement and the official answer behind details
   assert.ok(preview.includes(`<a href="${BACH}">Todas as 3 questões</a>`));
   assert.ok(preview.includes(`<li><a href="${BACH}">${YEAR} · Bacharelado</a></li><li aria-current="page">Questão 1</li>`),
     "o caminho visível usa o rótulo curto; os dados estruturados, o completo");
+  assert.ok(preview.includes('<nav class="pp-trail" aria-label="Você está em"><ol><li><a href="/">Início</a></li>'),
+    "o caminho começa em Início, como na aplicação; o JSON-LD leva o nome do site");
   assert.ok(preview.includes("Ajuste de crédito ou retirada"));
   noSecrets(html, `${BACH}/q1`);
 });

@@ -163,6 +163,21 @@ app-root[hidden] {
   color: var(--color-exam-spine);
 }
 
+/* Na lista de questões, o sublinhado marca o número; o tema em versalete fica limpo. */
+.pp-ledger a:has(.pp-number) {
+  text-decoration: none;
+}
+
+.pp-ledger .pp-number {
+  text-decoration: underline;
+  text-decoration-color: var(--color-accent-tint);
+  text-underline-offset: 3px;
+}
+
+.pp-ledger a:hover .pp-number {
+  text-decoration-color: currentColor;
+}
+
 .pp-topic {
   font-family: var(--font-mono);
   font-size: var(--text-xs);
