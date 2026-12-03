@@ -59,7 +59,7 @@ Complementa a [ADR-018](ADR-018-tracks-courses-areas.md), que criou as trilhas e
 
      A página da trilha também ganha prévia: a descrição e a lista das edições com página pública.
    - **Transição para a web:** o `app-root` chega com `hidden`.
-     - A web carrega por trás e, quando a mesma página está pronta, troca a prévia pela versão interativa num único passo, sem tela de carregamento no meio.
+     - A web carrega por trás e só troca a prévia pela versão interativa quando a página equivalente já desenhou o conteúdo, num único passo, sem tela de carregamento no meio (ver [Web](#web)).
      - Sem JavaScript, ou se a web falhar, a prévia continua legível.
    - **O que não pode acontecer:**
      - o HTML não varia por user-agent (não é renderização dinâmica);
@@ -122,20 +122,35 @@ O valor da página vem do texto indexável.
 
 São públicas como `GET /api/tracks`: não exigem sessão e não trazem a explicação. O contrato está em [API.md](API.md).
 
+## Web
+
+Código em `apps/web/src/public-pages.ts` (contrato e leitura do endereço), `page-preview.ts` (troca da prévia), `public-edition`, `public-question`, `public-missing` e `public-trail` (componentes) e `page-preview.css` (estilo da prévia, global).
+
+- **Endereço:** `parsePublicAddress` aplica as mesmas regras do servidor: segmento `AAAA` ou `AAAA-modalidade`, questão `q1` a `q999`, sem zero à esquerda. O resto abaixo de uma trilha disponível é a página não encontrada, também na web.
+- **Troca da prévia:** a prévia sai quando a página equivalente desenhou o conteúdo.
+  - O dossiê da trilha e a página de edição avisam depois de receber os dados (`settled`).
+  - A moldura da questão e a página não encontrada são pedaços carregados sob demanda e avisam no primeiro desenho (`shown`). Assim, os dados chegarem antes do pedaço não troca a prévia por "Carregando…".
+  - Erro de sessão ou de rede não troca: a prévia e o título do servidor ficam. É também o que vê um robô sem sessão.
+  - Se o foco estava na prévia, ele passa ao conteúdo da aplicação.
+- **Título:** depois do boot, a web aplica o `pageTitle` da API, o mesmo do servidor. Enquanto a página carrega, fica o título anterior; a página não encontrada usa "Página não encontrada · CadernoCC"; as outras telas, o título do `index.html`.
+- **Navegação:** os links das páginas públicas (caminho, lista da edição, paginação, "Próxima questão") mudam o endereço sem recarregar; Ctrl, Cmd, Shift e o botão do meio abrem outra aba, como o navegador faria. O voltar do navegador refaz a página do endereço.
+- **Página de questão:** é a resolução do banco (mesmo `ng-template`), dentro de uma moldura com o caminho, a posição na prova, o gabarito oficial em `<details>` até a resposta ser confirmada e a paginação da edição. A questão vem da sessão (`GET /api/questions/:versionId`), para guardar a resposta como no banco; o endereço não muda.
+- **Rótulo do gabarito:** "Gabarito publicado" para `ONLY_PUBLISHED`, com o aviso de que é o único publicado, e "Gabarito definitivo" nos demais casos. A regra é a mesma na prévia, no banco e na prova e não nomeia a instituição, para valer no POSCOMP.
+- **Caminho visível:** começa em "Início", como na aplicação. O `BreadcrumbList` leva o nome do site.
+- **Aviso de novidades:** não abre sozinho nas páginas de edição e de questão. Quem chega da busca está lendo a prova.
+- **Orçamento do pacote inicial:** a moldura da questão e a página não encontrada ficam fora do pacote inicial (`@defer`), que segue abaixo de 500 kB.
+
 ## Divisão
 
 Gabriel liberou a implementação completa em 03/12.
 - **Servidor, API, sitemap e testes:** Claude.
-- **Páginas de edição e de questão na web:** Claude. A página de questão reaproveita a resolução do banco: resposta, correção, explicação, conceitos e reflexão.
-
-O Antigravity coordena as correções do #77 sobre esta base:
-- o "Fazer prova" de cada edição pode abrir a página da edição ou a prova dela;
-- a lista de edições do dossiê liga cada edição à sua página.
+- **Páginas de edição e de questão na web:** Claude. A página de questão reaproveita a resolução do banco: resposta, correção, explicação, conceitos e reflexão. A lista de edições do dossiê liga cada edição à sua página ("Ver as questões").
+- **Correções do #77 sobre esta base:** Antigravity (#80). O "Fazer prova" de cada edição abre a prova daquela edição; a página de edição usa o mesmo caminho em "Fazer a prova completa".
 
 ## Consequências
 
 - O HTML de prévia tem estilos próprios e globais (`page-preview.css`), porque é pintado antes do Angular. Mudanças visuais na página de questão precisam manter a prévia coerente com a web.
-- A página de edição só inclui o atalho "Fazer esta prova completa" quando a web souber abrir a prova de uma edição específica (correção 1 do #77).
+- A página de edição só mostra "Fazer a prova completa" quando a prova completa da edição está disponível (`fullExam`), e o botão abre a prova daquela edição em `/provas`.
 - **Robôs não criam sessão.** O `robots.txt` bloqueia `/api/` (exceto os recortes), então o robô que executa JavaScript não abre sessão nem lê a API pública: a web dele não termina de carregar, o `app-root` segue oculto e o que se indexa é a prévia. O HTML do servidor é a única fonte do conteúdo indexado.
 - **Páginas sem prévia ficam expostas a esse bloqueio.** `/` e `/gabarito-2026` dependem da sessão para mostrar conteúdo. Para um robô, a web delas termina no erro de sessão. A correção é dar prévia de servidor a essas páginas também; fica como tarefa própria, fora desta ADR.
 

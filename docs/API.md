@@ -275,10 +275,10 @@ Uma **trilha** é o que o estudante escolhe estudar: uma família de provas ofer
   - `fullExams` conta as que viram prova completa (formato cadastrado e ao menos 10 objetivas).
 - `available` é verdadeiro quando a trilha tem ao menos uma questão **oficial** publicada, objetiva ou discursiva (`official + discursive > 0`). Autorais e geradas sozinhas não abrem uma trilha: o acervo autoral de Computação vale para todas as trilhas do curso, e o POSCOMP ficaria disponível sem nenhuma prova. O seletor e o `sitemap.xml` mostram só trilhas disponíveis.
 
-`TrackDossier` = `{track: Track, areas, formats, editions, years}`, para a página da trilha:
+`TrackDossier` = `{track: Track, pageTitle, areas, formats, editions, years}`, para a página da trilha. `pageTitle` é o mesmo `<title>` do HTML do servidor.
 - `areas`: `[{slug, name, scope: "FAMILY"|"COURSE", official, authored, generated}]`. As áreas da família (FG do ENADE) vêm primeiro, depois as do curso, por posição; áreas sem questão entram com zero.
 - `formats`: `[{id, yearFrom, yearTo, modality, minutes, questionCount, optionCount, blocks:[{label, first, last}]}]`, do mais recente ao mais antigo (`exam_blueprint` da família e do curso).
-- `editions`: `[{id, year, modality, area, title, officialUrl, objectives, general, discursive, fullExam, minutes, questionCount}]`. São as provas conferidas da família e do curso com ao menos uma questão publicada, objetiva ou discursiva, do ano mais recente ao mais antigo. `objectives` conta as objetivas elegíveis; `general`, quantas delas são de área da família (FG no ENADE; zero nas demais). `fullExam` indica se a prova completa está disponível; `minutes` e `questionCount` vêm do formato (nulos sem formato).
+- `editions`: `[{id, year, modality, area, title, officialUrl, objectives, general, discursive, fullExam, minutes, questionCount, path}]`. São as provas conferidas da família e do curso com ao menos uma questão publicada, objetiva ou discursiva, do ano mais recente ao mais antigo. `objectives` conta as objetivas elegíveis; `general`, quantas delas são de área da família (FG no ENADE; zero nas demais). `fullExam` indica se a prova completa está disponível; `minutes` e `questionCount` vêm do formato (nulos sem formato). `path` é a página pública da edição (ADR-019), ou `null` quando ela não tem página: variante que dividiria o endereço, ou edição sem objetiva pública (só discursivas).
 - `years`: `{first, last}` das edições, ou `null` sem edição.
 
 **Parâmetro `track`** (id da trilha, opcional) nas rotas do aluno:
@@ -320,7 +320,7 @@ Uma **trilha** é o que o estudante escolhe estudar: uma família de provas ofer
 - O HTML de um caminho de trilha disponível, de edição ou de questão pública (com ou sem barra final) sai com `<title>`, `description`, `canonical` (a partir de `APP_ORIGIN`), Open Graph, `BreadcrumbList` e uma prévia do conteúdo (`<div id="page-preview">`) logo depois do `<app-root hidden>`. A web troca a prévia pela página interativa. Na questão repetida, o canonical aponta para a primeira ocorrência.
 - Qualquer outro caminho abaixo de uma trilha disponível responde 404 com `noindex` e sem prévia. Os demais caminhos mantêm o cabeçalho do `index.html`.
 - As trilhas e o catálogo público ficam em cache por um minuto. Se o banco falhar, a página sai com o cabeçalho padrão e o erro não fica em cache.
-- A web não troca o título ao navegar entre telas; o cabeçalho do servidor vale para a primeira carga.
+- O título acompanha a navegação na web: trilha, edição e questão usam o `pageTitle` da API (o mesmo do servidor); o endereço inexistente, "Página não encontrada · CadernoCC"; as demais telas, o título do `index.html`.
 
 ## Páginas públicas de edição e de questão (SEO-Q1, ADR-019)
 
@@ -332,8 +332,12 @@ Leitura pública, sem sessão, como `GET /tracks`. Nenhuma das rotas cria sessã
 | GET /tracks/:trackId/editions/:segment/questions/:number | número oficial, 1–999 | 200 `PublicQuestion`; 404 se a questão não for pública ou tiver saído do ar |
 
 - **Segmento:** o ano, mais `-bacharelado` ou `-licenciatura` nessas modalidades. Caderno comum, docente, tecnologia e pós-graduação ficam só com o ano.
-- **`PublicEdition`:** `{path, segment, label, year, modality, area, exam:{title,url}, answerKey:{title,url,finality}, questionCount, track:{id,path,name}, family:{id,name,fullName,authorCredit}, questions:[{number,path,canonicalPath,title,topic}]}`, com as questões em ordem de número.
-- **`PublicQuestion`:** `{path, canonicalPath, number, versionId, title, topic, track, edition, family, prompt, presentation, reviewOrigin, options:[{id,letter,text}], images:[{url,width,height,page}], officialAnswer:{optionId,letter,key:{title,url,finality,page}}, source:{page}, position, total, previous, next}`. `edition` é o resumo da edição, sem a lista; `previous` e `next` são `{number,path,title}` ou `null`.
+- **`PublicEdition`:** `{path, segment, label, shortLabel, year, modality, area, exam:{title,url}, answerKey:{title,url,finality}, questionCount, pageTitle, track:{id,path,name}, family:{id,name,fullName,authorCredit}, editionId, fullExam, minutes, questions:[{number,path,canonicalPath,title,topic,excerpt}]}`, com as questões em ordem de número.
+  - `label` é o nome completo ("ENADE Computação 2021 · Bacharelado"); `shortLabel`, o do caminho de navegação ("2021 · Bacharelado").
+  - `editionId` é a prova em `/provas`; `fullExam` e `minutes` dizem se a prova completa está disponível e quanto dura, como no dossiê.
+  - `excerpt` é o início do enunciado em uma linha de texto (até 110 caracteres, sem marcadores de código ou de figura), o mesmo da prévia.
+- **`PublicQuestion`:** `{path, canonicalPath, pageTitle, number, versionId, title, topic, track, edition, family, prompt, presentation, reviewOrigin, options:[{id,letter,text}], images:[{url,width,height,page}], officialAnswer:{optionId,letter,key:{title,url,finality,page}}, source:{page}, position, total, previous, next}`. `edition` é o resumo da edição, sem a lista; `previous` e `next` são `{number,path,title}` ou `null`.
+- **`finality` do gabarito** (D10): `ONLY_PUBLISHED` aparece como "Gabarito publicado", com o aviso de que é o único publicado; `DECLARED` ou nulo, como "Gabarito definitivo". O rótulo não nomeia a instituição, para valer em todas as famílias.
 - **O que entra:** a versão atual publicada de questão oficial, com a mesma seleção do treino (`eligible`), de família servida e de trilha disponível.
 - **O que fica fora:** questões autorais, geradas, não publicadas e discursivas, e as variantes, que são edições que dividiriam o mesmo segmento na trilha.
 - **`canonicalPath`:** igual a `path`, salvo quando a mesma questão aparece antes em outra edição.
