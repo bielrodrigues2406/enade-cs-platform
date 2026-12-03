@@ -5,9 +5,11 @@ import {
   completeness,
   cropBoxes,
   detectGraphics,
+  detectRules,
   isOptionMarker,
   joinParagraphs,
   lineText,
+  looksTabular,
   mergeLigatures,
   pageBands,
   parseAnswerKey,
@@ -234,6 +236,8 @@ test("text flags catch symbol mojibake, glyph-id text, code, figures and small c
   );
   assert.ok(textFlags("A figura a seguir").includes("mencao-a-figura"));
   assert.ok(textFlags("tEXtO").includes("versalete"));
+  // Sobrelinha e sublinhado combinantes (POSCOMP: "A̅B") não sobrevivem ao texto extraído.
+  assert.ok(textFlags("A\u0305B + C").includes("notacao-combinada"));
   assert.ok(
     textFlags("TABAKMAN, R. a saúde na mídia").includes("referencia-versalete"),
   );
@@ -353,6 +357,67 @@ test("only a clean objective item with a definitive key becomes a draft", () => 
     completeness([{ key: "Q1" }, { key: "Q1" }, { key: "D1" }], answers),
     { missing: ["Q9", "Q10", "Q11"], unexpected: ["Q1"] },
   );
+});
+
+test("short option lines are not table cells", () => {
+  const lines = (texts: string[], marker: string | null) => texts.map((text) => ({ text, marker }));
+  assert.equal(looksTabular(lines(["A) 1", "B) 2", "C) 3", "D) 4", "E) 5"], "A")), false);
+  assert.equal(looksTabular(lines(["x", "1", "2", "3", "4"], null)), true);
+});
+
+test("long thin rules are found with a pixel of slack; short lines and dark blocks are not rules", () => {
+  const width = 200,
+    height = 120,
+    pixels = new Uint8Array(width * height).fill(255);
+  const fill = (x0: number, y0: number, x1: number, y1: number) => {
+    for (let y = y0; y < y1; y++) pixels.fill(0, y * width + x0, y * width + x1);
+  };
+  fill(10, 20, 190, 21); // fio de 1 px
+  fill(10, 40, 190, 42); // fio de 2 px
+  fill(10, 60, 50, 61); // traço curto
+  fill(10, 80, 190, 90); // bloco escuro
+  assert.deepEqual(detectRules({ width, height, pixels, scale: 1 }), [
+    { x0: 10, y0: 19, x1: 190, y1: 22 },
+    { x0: 10, y0: 39, x1: 190, y1: 43 },
+  ]);
+});
+
+test("a band behind a noise word is page decoration, not a figure", () => {
+  const width = 200,
+    height = 200,
+    pixels = new Uint8Array(width * height).fill(255);
+  const fill = (x0: number, y0: number, x1: number, y1: number) => {
+    for (let y = y0; y < y1; y++) pixels.fill(0, y * width + x0, y * width + x1);
+  };
+  fill(10, 50, 190, 62); // faixa atrás do título de bloco
+  fill(100, 120, 160, 160); // figura da questão
+  const title = { text: "MATEMÁTICA", xMin: 80, yMin: 50, xMax: 120, yMax: 62 };
+  const scan = (words: object[]) => detectGraphics({ width, height, pixels, scale: 1 }, words, { top: 0, bottom: 200 });
+  assert.equal(scan([title]).length, 3);
+  assert.deepEqual(scan([{ ...title, noise: true }]), [{ x0: 100, y0: 120, x1: 160, y1: 160 }]);
+});
+
+test("crop margins stop at separator rules and noise words without cutting the question", () => {
+  const sheet = page([
+    w("QUESTÃO", 30, 100),
+    w("01", 85, 100, 12),
+    ...sentence("Primeira linha do enunciado, que atravessa a página de um lado ao outro.", 30, 120),
+    ...sentence("Última linha.", 30, 140),
+    { ...w("RODAPÉ", 30, 155), noise: true },
+  ]);
+  const [q1] = segmentQuestions([sheet]);
+  const crop = (rules: object[]) => {
+    const [box] = cropBoxes(q1, [sheet], new Map(), { rulesByPage: new Map([[1, rules]]) });
+    return [box.y0, box.y1];
+  };
+  // Sem fio, a margem é de 6 pt acima; abaixo, ela para na palavra de ruído.
+  assert.deepEqual(crop([]), [94, 155]);
+  // Fio separador logo acima: a margem para nele.
+  assert.deepEqual(crop([{ x0: 20, y0: 95, x1: 540, y1: 96.5 }]), [96.5, 155]);
+  // Fio encostado no conteúdo: a margem some, mas o texto fica inteiro.
+  assert.deepEqual(crop([{ x0: 20, y0: 99, x1: 540, y1: 100.8 }]), [100, 155]);
+  // Fio de outra coluna não limita a questão.
+  assert.deepEqual(crop([{ x0: 560, y0: 95, x1: 700, y1: 96.5 }]), [94, 155]);
 });
 
 test("crop boxes skip block instructions, page frames and the scratch area", () => {
