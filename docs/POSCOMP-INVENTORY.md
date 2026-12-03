@@ -101,7 +101,7 @@ O que os PDFs mostraram além do que está acima, já tratado no extrator:
 | Ano | Questões | Rascunho | Revisão manual | Anuladas | Gabarito | Conferência |
 | --- | --- | --- | --- | --- | --- | --- |
 | 2022 | 70 | 21 | 48 | Q40 | tabela vertical oficial SBC (`44dcb653…`, pp. 1–2) | 70/70 após baixar o gabarito oficial da SBC (03/12); 5 alternativas em todas |
-| 2023 | 70 | 29 | 40 | Q17 | tabela vertical (espelho; ausente na SBC em 03/12) | 70/70 respostas iguais à leitura independente (`pdftotext -raw`) |
+| 2023 | 70 | 29 | 40 | Q17 | tabela vertical (espelho; ausente na SBC em 03/12) | 70/70 respostas iguais à leitura independente (`pdftotext -raw`); 69 recortes sem override, relatório e 69 explicações (`harness: "claude-code"`), à espera da conferência do Antigravity |
 | 2024 | 70 | 22 | 46 | Q2, Q17 | grade oficial SBC (`bf7ffdc3…`, p. 1) + Autoavaliação idêntica | 70/70; 46 revisões manuais e 68 explicações (`harness: "antigravity"`) com override Q18–Q20 na p. 5 |
 | 2025 | 70 | — | — | Q13 | só imagem no espelho (`d3a16913…`, p. 1): 70 sem texto no extrator | dupla leitura visual registrada em §5.2; segmentação e recortes sem aviso |
 | 2026 | 70 | 26 | 42 | Q9, Q25 | grade no espelho (`d8b54e87…`, p. 1; ausente na SBC em 03/12), A–D | 70/70 |
