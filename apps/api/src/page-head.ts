@@ -5,6 +5,17 @@
 
 export const SITE_NAME = "CadernoCC";
 
+/**
+ * Títulos das páginas públicas. O HTML do servidor e a API (campo pageTitle)
+ * usam os mesmos, e a web os aplica na navegação sem recarregar a página.
+ */
+export const pageTitles = {
+  track: (trackName: string) => `${trackName}: questões oficiais com gabarito · ${SITE_NAME}`,
+  edition: (editionLabel: string) => `${editionLabel}: prova oficial com gabarito · ${SITE_NAME}`,
+  question: (editionLabel: string, number: number) => `${editionLabel} · Questão ${number} · ${SITE_NAME}`,
+  missing: `Página não encontrada · ${SITE_NAME}`,
+};
+
 /** Cabeçalho próprio de uma página; `url` é o endereço canônico absoluto. */
 export type PageHead = {
   title: string;

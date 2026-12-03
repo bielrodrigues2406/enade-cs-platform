@@ -1,5 +1,5 @@
 import { EXAM_FAMILIES, type ExamFamilyId } from "./exam-families.js";
-import { SITE_NAME, escapeMarkup as e, type PageHead, type ServerPage } from "./page-head.js";
+import { SITE_NAME, escapeMarkup as e, pageTitles, type PageHead, type ServerPage } from "./page-head.js";
 import type { PublicEdition, PublicTrack } from "./public-catalog.js";
 import type { PublicPageMatch, PublicQuestion } from "./public-pages.js";
 import type { Track } from "./track-catalog.js";
@@ -10,14 +10,16 @@ import type { Track } from "./track-catalog.js";
 // estilos da prévia ficam em apps/web/src/page-preview.css. Todo texto que vem
 // do banco passa por `e` (escape) antes de entrar no HTML.
 
-type Crumb = { name: string; path: string };
+/** `name` vai nos dados estruturados; `label`, se houver, é o texto mais curto do caminho visível. */
+type Crumb = { name: string; path: string; label?: string };
 
 /** Crédito da prova na página; o POSCOMP credita também a Fundatec (ADR-017). */
 const PAGE_CREDIT: Record<ExamFamilyId, string> = { ENADE: "Inep", PND: "Inep", POSCOMP: "SBC e Fundatec" };
 const INDEPENDENCE = "Projeto educacional independente, sem vínculo institucional com Inep, MEC, SBC ou Fundatec.";
 const RIGHTS_EMAIL = "direitos@cadernocc.com.br";
 const DESCRIPTION_LENGTH = 155;
-const LIST_EXCERPT_LENGTH = 110;
+/** Trecho do enunciado na lista da edição, aqui e na web (campo excerpt da API). */
+export const LIST_EXCERPT_LENGTH = 110;
 
 /** Texto em uma linha, sem marcadores de código e de figura, com até `max` caracteres e sem cortar palavra. */
 export function summary(text: string, max = DESCRIPTION_LENGTH): string {
@@ -42,8 +44,8 @@ function breadcrumbList(crumbs: Crumb[], origin: string) {
 
 function trail(crumbs: Crumb[]): string {
   const items = crumbs.map((crumb, index) => index === crumbs.length - 1
-    ? `<li aria-current="page">${e(crumb.name)}</li>`
-    : `<li><a href="${e(crumb.path)}">${e(crumb.name)}</a></li>`);
+    ? `<li aria-current="page">${e(crumb.label ?? crumb.name)}</li>`
+    : `<li><a href="${e(crumb.path)}">${e(crumb.label ?? crumb.name)}</a></li>`);
   return `<nav class="pp-trail" aria-label="Você está em"><ol>${items.join("")}</ol></nav>`;
 }
 
@@ -61,7 +63,7 @@ const colophon = `<p class="pp-colophon">${INDEPENDENCE} Ajuste de crédito ou r
 
 const siteCrumb: Crumb = { name: SITE_NAME, path: "/" };
 const trackCrumb = (track: { name: string; path: string }): Crumb => ({ name: track.name, path: track.path });
-const editionCrumb = (edition: PublicEdition): Crumb => ({ name: edition.label, path: edition.path });
+const editionCrumb = (edition: PublicEdition): Crumb => ({ name: edition.label, label: edition.shortLabel, path: edition.path });
 const questionCount = (count: number) => `${count} ${count === 1 ? "questão objetiva" : "questões objetivas"}`;
 
 /** Página da trilha: cabeçalho (ADR-018) e a lista das edições com página pública. */
@@ -73,7 +75,7 @@ export function trackPage(track: Track, publicTrack: PublicTrack | undefined, or
       `<li><a href="${e(edition.path)}">${e(edition.label)}</a> <span class="pp-note">${questionCount(edition.questions.length)}</span></li>`).join("")}</ol>`
     : "";
   const head: PageHead = {
-    title: `${track.name}: questões oficiais com gabarito · ${SITE_NAME}`,
+    title: pageTitles.track(track.name),
     description: track.description,
     url: origin + track.path,
     structuredData: breadcrumbList(crumbs, origin),
@@ -83,11 +85,12 @@ export function trackPage(track: Track, publicTrack: PublicTrack | undefined, or
   return { head, preview: preview(track.family.id, crumbs, body) };
 }
 
-/** Mesmos rótulos da web: o gabarito se declara definitivo ou é o único publicado (D10). */
+/**
+ * Mesmo rótulo da web (keyLabel em public-pages.ts da web): o gabarito é o
+ * único publicado (D10) ou definitivo, declarado ou conferido antes de D10.
+ */
 function keyLabel(edition: PublicEdition): string {
-  if (edition.answerKey.finality === "DECLARED") return "Gabarito definitivo";
-  if (edition.answerKey.finality === "ONLY_PUBLISHED") return "Gabarito publicado";
-  return "Gabarito oficial";
+  return edition.answerKey.finality === "ONLY_PUBLISHED" ? "Gabarito publicado" : "Gabarito definitivo";
 }
 
 /** Página da edição: a prova, os PDFs oficiais e a lista numerada das questões. */
@@ -100,7 +103,7 @@ export function editionPage(match: Extract<PublicPageMatch, { kind: "edition" }>
     + `<span class="pp-topic">${e(question.topic)}</span></a> `
     + `<span class="pp-note">${e(summary(question.excerpt, LIST_EXCERPT_LENGTH))}</span></li>`);
   const head: PageHead = {
-    title: `${edition.label}: prova oficial com gabarito · ${SITE_NAME}`,
+    title: pageTitles.edition(edition.label),
     description: `${count} da prova ${edition.label}, com o gabarito oficial (${PAGE_CREDIT[edition.familyId]}) e a página de origem no PDF.`,
     url: origin + edition.path,
     structuredData: breadcrumbList(crumbs, origin),
@@ -171,7 +174,7 @@ export function questionPage(question: PublicQuestion, origin: string): ServerPa
   const { edition, ref } = question;
   const crumbs = [siteCrumb, trackCrumb(question.track), editionCrumb(edition), { name: `Questão ${ref.number}`, path: ref.path }];
   const head: PageHead = {
-    title: `${edition.label} · Questão ${ref.number} · ${SITE_NAME}`,
+    title: pageTitles.question(edition.label, ref.number),
     description: summary(question.prompt)
       || `Questão ${ref.number} da prova ${edition.label}, com o gabarito oficial e o recorte do PDF.`,
     url: origin + ref.canonicalPath,
@@ -191,7 +194,7 @@ export function missingPage(path: string, origin: string): ServerPage {
   return {
     status: 404,
     head: {
-      title: `Página não encontrada · ${SITE_NAME}`,
+      title: pageTitles.missing,
       description: "Este endereço não corresponde a uma prova ou questão publicada.",
       url: origin + path,
       noindex: true,

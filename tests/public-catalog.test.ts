@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import {
-  buildCatalog, editionLabel, editionSegment, MIN_COMPARABLE_PROMPT, type CatalogRow,
+  buildCatalog, editionLabel, editionSegment, editionShortLabel, MIN_COMPARABLE_PROMPT, type CatalogRow,
 } from "../apps/api/src/public-catalog.js";
 import { promptHtml, summary } from "../apps/api/src/public-page-html.js";
 
@@ -30,6 +30,7 @@ test("the edition segment is the year, plus the modality when the track has more
   for (const modality of ["COMUM", "POS_GRADUACAO", "DOCENTE", "CST"]) assert.equal(editionSegment(2024, modality), "2024", modality);
   assert.equal(editionLabel("ENADE Computação", 2021, "LICENCIATURA"), "ENADE Computação 2021 · Licenciatura");
   assert.equal(editionLabel("POSCOMP", 2024, "POS_GRADUACAO"), "POSCOMP 2024");
+  assert.deepEqual([editionShortLabel(2021, "BACHARELADO"), editionShortLabel(2024, "POS_GRADUACAO")], ["2021 · Bacharelado", "2024"]);
 });
 
 test("rows become editions with one address per question, in the order they arrive", () => {

@@ -24,7 +24,7 @@ export type CatalogRow = {
   examTitle: string; examUrl: string;
   keyTitle: string; keyUrl: string; keyFinality: string | null;
   versionId: string; number: number; title: string; topic: string;
-  /** Início do enunciado em uma linha, para listas e descrições. */
+  /** Início do enunciado como está no banco; summary() tira os marcadores e faz a linha da lista. */
   excerpt: string;
   /** md5 do enunciado e das alternativas normalizados. */
   fingerprint: string; promptLength: number;
@@ -47,6 +47,8 @@ export type PublicEdition = {
   segment: string; path: string;
   /** "ENADE Computação 2021 · Bacharelado", "POSCOMP 2024". */
   label: string;
+  /** Sem o nome da trilha ("2021 · Bacharelado"): o item da edição no caminho de navegação. */
+  shortLabel: string;
   year: number; modality: string; area: string;
   exam: { title: string; url: string };
   answerKey: { title: string; url: string; finality: string | null };
@@ -67,9 +69,13 @@ export function editionSegment(year: number, modality: string): string {
   return YEAR_ONLY_MODALITIES.has(modality) ? String(year) : `${year}-${modality.toLowerCase()}`;
 }
 
-export function editionLabel(trackName: string, year: number, modality: string): string {
+export function editionShortLabel(year: number, modality: string): string {
   const modalityLabel = MODALITY_LABELS[modality];
-  return `${trackName} ${year}${modalityLabel ? ` · ${modalityLabel}` : ""}`;
+  return `${year}${modalityLabel ? ` · ${modalityLabel}` : ""}`;
+}
+
+export function editionLabel(trackName: string, year: number, modality: string): string {
+  return `${trackName} ${editionShortLabel(year, modality)}`;
 }
 
 type Occurrence = { row: CatalogRow; edition: PublicEdition; question: PublicQuestionRef };
@@ -107,6 +113,7 @@ function addEdition(row: CatalogRow, tracks: Map<string, PublicTrack>, editions:
     trackId: row.trackId, sourceId: row.sourceId, familyId: row.familyId,
     segment, path: `${row.trackPath}/${segment}`,
     label: editionLabel(row.trackName, row.year, row.modality),
+    shortLabel: editionShortLabel(row.year, row.modality),
     year: row.year, modality: row.modality, area: row.area,
     exam: { title: row.examTitle, url: row.examUrl },
     answerKey: { title: row.keyTitle, url: row.keyUrl, finality: row.keyFinality },
@@ -168,7 +175,8 @@ const CATALOG_SQL = `
     s.title AS "examTitle",s.official_url AS "examUrl",
     k.title AS "keyTitle",k.official_url AS "keyUrl",k.key_finality AS "keyFinality",
     q.id AS "versionId",q.source_question_number AS number,q.title,q.topic,
-    left(btrim(regexp_replace(q.prompt, '\\s+', ' ', 'g')), 200) AS excerpt,
+    -- Sem juntar as linhas: os marcadores de código e de figura ocupam linhas próprias.
+    left(q.prompt, 600) AS excerpt,
     md5(normalized.prompt || '|' || normalized.options) AS fingerprint,
     char_length(normalized.prompt) AS "promptLength",
     COALESCE((SELECT max(ev.created_at) FROM editorial_event ev

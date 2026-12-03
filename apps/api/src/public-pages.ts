@@ -2,10 +2,13 @@ import { Controller, Get, Param } from "@nestjs/common";
 import { db } from "./database.js";
 import { fail } from "./api-error.js";
 import { EXAM_FAMILIES, familyEnabledSql, type ExamFamilyId } from "./exam-families.js";
+import { pageTitles } from "./page-head.js";
 import { imageView, versionImages } from "./question-images.js";
 import {
   publicCatalog, type PublicCatalog, type PublicEdition, type PublicQuestionRef, type PublicTrack,
 } from "./public-catalog.js";
+import { LIST_EXCERPT_LENGTH, summary } from "./public-page-html.js";
+import { trackEdition, type TrackEdition } from "./track-catalog.js";
 
 // Páginas públicas de edição e de questão oficial (ADR-019): o endereço vira
 // edição ou questão do catálogo, e a questão é lida do banco na versão atual.
@@ -102,17 +105,26 @@ const questionLink = (question: PublicQuestionRef | null) =>
   question ? { number: question.number, path: question.path, title: question.title } : null;
 
 function editionSummary(edition: PublicEdition) {
-  const { path, segment, label, year, modality, area, exam, answerKey } = edition;
-  return { path, segment, label, year, modality, area, exam, answerKey, questionCount: edition.questions.length };
+  const { path, segment, label, shortLabel, year, modality, area, exam, answerKey } = edition;
+  return { path, segment, label, shortLabel, year, modality, area, exam, answerKey, questionCount: edition.questions.length };
 }
 
-/** Contrato de GET /api/tracks/:trackId/editions/:segment (docs/API.md). */
-export function editionView(track: PublicTrack, edition: PublicEdition) {
+/**
+ * Contrato de GET /api/tracks/:trackId/editions/:segment (docs/API.md).
+ * `practice` são os números do dossiê para a prova: com `fullExam`, a web
+ * oferece a prova completa da edição (editionId é o id usado em /provas).
+ */
+export function editionView(track: PublicTrack, edition: PublicEdition, practice: TrackEdition | null) {
   return {
     ...editionSummary(edition),
+    pageTitle: pageTitles.edition(edition.label),
     track: trackView(track),
     family: familyView(edition.familyId),
-    questions: edition.questions.map(({ number, path, canonicalPath, title, topic }) => ({ number, path, canonicalPath, title, topic })),
+    editionId: edition.sourceId,
+    fullExam: practice?.fullExam ?? false,
+    minutes: practice?.minutes ?? null,
+    questions: edition.questions.map(({ number, path, canonicalPath, title, topic, excerpt }) =>
+      ({ number, path, canonicalPath, title, topic, excerpt: summary(excerpt, LIST_EXCERPT_LENGTH) })),
   };
 }
 
@@ -122,6 +134,7 @@ export function questionView(question: PublicQuestion) {
   return {
     path: ref.path,
     canonicalPath: ref.canonicalPath,
+    pageTitle: pageTitles.question(edition.label, ref.number),
     number: ref.number,
     versionId: ref.versionId,
     title: ref.title,
@@ -161,7 +174,7 @@ async function findEdition(trackId: string, segment: string) {
 export class PublicPagesController {
   @Get() async edition(@Param("trackId") trackId: string, @Param("segment") segment: string) {
     const { track, edition } = await findEdition(trackId, segment);
-    return editionView(track, edition);
+    return editionView(track, edition, await trackEdition(track.id, edition.sourceId));
   }
 
   @Get("questions/:number") async question(
