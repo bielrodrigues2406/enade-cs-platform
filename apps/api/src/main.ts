@@ -21,6 +21,7 @@ export { db } from "./database.js";
 import { fail } from "./api-error.js";
 import { readServiceNotice, serviceNoticeRoute } from "./service-notice.js";
 import { webContentPolicy, webShell } from "./web-shell.js";
+import { appOrigin, availableTracks, seoRoutes, trackHeads } from "./seo.js";
 import { requireIdentity } from "./session.js";
 import { AuthController } from "./auth.js";
 import { ActivityController } from "./activity.js";
@@ -347,7 +348,7 @@ export async function createApp() {
     if (
       !["GET", "HEAD", "OPTIONS"].includes(req.method) &&
       req.headers.origin &&
-      req.headers.origin !== (process.env.APP_ORIGIN || "http://localhost:4200")
+      req.headers.origin !== appOrigin()
     )
       return res.status(403).json({ message: "Origem não autorizada." });
     // Única escrita não-JSON: o envio dos PDFs de uma importação (IMP-1).
@@ -371,8 +372,11 @@ export async function createApp() {
   });
   app.useBodyParser("json", { limit: "16kb" });
   if (web) {
-    // Antes dos arquivos estáticos, inclusive para /index.html direto.
-    app.use(webShell(web));
+    // Antes dos arquivos estáticos, inclusive para /index.html direto. As
+    // trilhas disponíveis dão o cabeçalho, o robots.txt e o sitemap (ADR-018).
+    const tracks = availableTracks();
+    app.use(seoRoutes(tracks, appOrigin()));
+    app.use(webShell(web, trackHeads(tracks, appOrigin())));
     app.useStaticAssets(web, {
       index: false,
       setHeaders: (res: any, path: string) =>
