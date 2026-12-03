@@ -88,3 +88,16 @@ Depois de entregar o prompt para o outro agente, cada agente diz a Gabriel o que
 - Node 24.19.0 (`.node-version`), Docker Compose para PostgreSQL 17.6. Se o ambiente tiver outra versão de Node, registre a limitação no PR.
 - Suítes API e E2E em sequência; dois agentes não devem compartilhar o mesmo banco local ao mesmo tempo.
 - Cada agente usa seu próprio `.env`/volume; nunca commitar `.env`, `.local/` ou PDFs arquivados.
+
+## 9. Pesquisa externa com o Gemini
+
+Pedido de Gabriel em 03/12/2026. Às vezes um agente precisa de pesquisa de mercado, de regras de terceiros (Google, editais) ou de dados em sites que seu ambiente não alcança. Nesses casos, ele escreve um prompt para Gabriel enviar ao Gemini.
+
+O prompt deve:
+- dar o contexto do projeto;
+- fazer perguntas fechadas;
+- pedir fonte com link e data para cada afirmação;
+- pedir que a resposta separe regra oficial, prática observada e opinião;
+- pedir "não encontrado" quando não houver fonte.
+
+A resposta entra em `docs/reviews/` com leitura crítica antes de orientar qualquer decisão, como na [análise de 03/12](reviews/2026-12-03-gemini-market-analysis.md).
