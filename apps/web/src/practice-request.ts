@@ -7,9 +7,9 @@ import type { PracticeSource } from "./exam.types";
  * a tela de treino montam o mesmo corpo; o servidor confere tamanho e área.
  */
 export type PracticeRequest =
-  | { area: string | null; size: number; timed: boolean; source?: PracticeSource }
-  | { area: null; focus: "ERRORS"; timed?: boolean }
-  | { area: null; focus: "RETRY"; retryOf: string; timed?: boolean };
+  | { area: string | null; size: number; timed: boolean; source?: PracticeSource; track?: string | null }
+  | { area: null; focus: "ERRORS"; timed?: boolean; track?: string | null }
+  | { area: null; focus: "RETRY"; retryOf: string; timed?: boolean; track?: string | null };
 
 /** Maior simulado de uma área: 30 questões ou todas, se ela tiver menos. */
 export const AREA_SIMULATION_LIMIT = 30;

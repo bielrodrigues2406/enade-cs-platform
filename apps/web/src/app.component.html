@@ -1,15 +1,26 @@
 
     <a class="skip" href="#content" (click)="skipToContent($event)">Ir para o conteúdo</a>
     <header>
-      <a
-        href="/"
-        class="brand"
-        aria-label="Preparação ENADE, início"
-        (click)="openHome($event)"
-        ><svg class="brand-mark" viewBox="0 0 34 34" aria-hidden="true" focusable="false"><rect width="34" height="34" rx="8" /><circle cx="9.5" cy="17" r="3.6" class="brand-bubble" /><circle cx="17" cy="17" r="3.6" class="brand-bubble is-marked" /><circle cx="24.5" cy="17" r="3.6" class="brand-bubble" /></svg><span
-          >Preparação ENADE<span class="brand-sub">CIÊNCIA DA COMPUTAÇÃO</span></span
-        ></a
-      >
+      <div class="header-brand-group">
+        <a
+          href="/"
+          class="brand"
+          aria-label="Preparação ENADE, início"
+          (click)="openHome($event)"
+          ><svg class="brand-mark" viewBox="0 0 34 34" aria-hidden="true" focusable="false"><rect width="34" height="34" rx="8" /><circle cx="9.5" cy="17" r="3.6" class="brand-bubble" /><circle cx="17" cy="17" r="3.6" class="brand-bubble is-marked" /><circle cx="24.5" cy="17" r="3.6" class="brand-bubble" /></svg><span
+            >Preparação ENADE<span class="brand-sub">CIÊNCIA DA COMPUTAÇÃO</span></span
+          ></a
+        >
+        @if (!booting() && !bootError() && !accountView() && tracks.availableTracks().length) {
+          <app-track-selector
+            [tracks]="tracks.availableTracks()"
+            [active]="tracks.activeTrack()"
+            [disabled]="navigationBusy()"
+            (selectTrack)="onSelectTrack($event)"
+            (openDossier)="openTrackDossier($event)"
+          />
+        }
+      </div>
       <div class="header-actions">
         @if (!booting() && !bootError()) {
           @if (!landingMode() && !accountView()) {
@@ -78,9 +89,20 @@
             }
           } @else if (discursiveView()) {
             @defer (on immediate) {
-              <app-discursive (draftStateChange)="discursiveState.set($event)" />
+              <app-discursive [trackId]="tracks.activeTrackId()" (draftStateChange)="discursiveState.set($event)" />
             } @placeholder {
               <p role="status">Carregando as discursivas…</p>
+            }
+          } @else if (trackView(); as activeTrackViewId) {
+            @defer (on immediate) {
+              <app-track-dossier
+                [trackId]="activeTrackViewId"
+                (studyCatalog)="studyFromTrack($event)"
+                (studyEditions)="openEditionsForTrack($event)"
+                (studyPractice)="openPracticeForTrack($event)"
+              />
+            } @placeholder {
+              <p role="status">Carregando a trilha…</p>
             }
           } @else if (answerKeyView()) {
             @defer (on immediate) {
@@ -124,6 +146,7 @@
             @defer (on immediate) {
               <app-exam
                 [section]="practiceSection()"
+                [trackId]="tracks.activeTrackId()"
                 [attemptId]="practiceAttemptId()"
                 [itemPosition]="practiceItemPosition()"
                 (locationChange)="practiceLocationChanged($event)"
@@ -139,6 +162,7 @@
           } @else if (reviewView()) {
             <app-review
               [position]="reviewPosition"
+              [trackId]="tracks.activeTrackId()"
               [opening]="loading()"
               (positionChange)="reviewPosition = $event"
               (resolve)="openReviewQuestion($event)"
@@ -164,6 +188,7 @@
           } @else if (homeView()) {
             <app-home
               [sessionMode]="session().mode"
+              [trackId]="tracks.activeTrackId()"
               (browse)="back()"
               (answerKey)="openAnswerKey()"
               (review)="openReview()"
@@ -702,7 +727,7 @@
             </nav>
             <div class="site-footer-note">
               <p class="site-footer-title">Sobre o conteúdo</p>
-              <p>Questões e gabaritos oficiais do Inep, com a página da prova de origem. Explicações, classificação e questões extras são feitas por IA e sinalizadas, sem revisão humana; na dúvida, vale a prova original. Projeto independente, sem vínculo com o Inep ou o MEC.</p>
+              <p>Questões e gabaritos oficiais sempre gratuitos, com a página da prova de origem. Explicações, classificação e questões extras são feitas por IA e sinalizadas, sem revisão humana; na dúvida, vale a prova original. Projeto independente, sem vínculo com o Inep, o MEC ou a SBC. Direitos e retirada: <a href="mailto:direitos@cadernocc.com.br">direitos&#64;cadernocc.com.br</a>.</p>
               @if (session().mode === 'guest') {
                 <button type="button" class="text-button" [attr.aria-pressed]="mascot.enabled()" (click)="mascot.set(!mascot.enabled())">{{ mascot.enabled() ? 'Ocultar Dudu' : 'Mostrar Dudu' }}</button>
               }

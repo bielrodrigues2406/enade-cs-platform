@@ -29,6 +29,10 @@ import { LibraryComponent } from "./library.component";
 import { QuestionConceptsComponent } from "./question-concepts.component";
 import { FlashcardsComponent } from "./flashcards.component";
 import { AnswerKey2026Component } from "./answer-key-2026.component";
+import { TrackSelectorComponent } from "./track-selector.component";
+import { TrackDossierComponent } from "./track-dossier.component";
+import { TrackService } from "./track.service";
+import { modalityLabel, withTrackParam, type ExamTrack } from "./exam-tracks";
 import { ChoiceDialogComponent, ChoiceService } from "./choice-dialog";
 import { requestPractice, type PracticeRequest } from "./practice-request";
 import {
@@ -123,6 +127,7 @@ type Question = Summary & {
   host: {
     "[class.landing-mode]": "landingMode()",
     "[class.account-mode]": "!!accountView()",
+    "[attr.data-exam]": "tracks.examSlug()",
   },
   imports: [
     ServiceNoticeComponent,
@@ -149,12 +154,15 @@ type Question = Summary & {
     QuestionConceptsComponent,
     FlashcardsComponent,
     AnswerKey2026Component,
+    TrackSelectorComponent,
+    TrackDossierComponent,
   ],
   templateUrl: "./app.component.html",
   styleUrl: "./app-shell.css",
 })
 class App {
   readonly mascot = inject(MascotService);
+  readonly tracks = inject(TrackService);
   readonly destination = signal<Destination>(destinationFromPath(location.pathname));
   @ViewChild(StudyNavigationComponent) private navigation?: StudyNavigationComponent;
   @ViewChild("accountPopover") private accountPopover?: ElementRef<HTMLElement>;
@@ -247,6 +255,8 @@ class App {
   discursiveView = signal(false);
   /** Gabarito extraoficial do ENADE 2026: página pública, aberta também a visitantes. */
   answerKeyView = signal(false);
+  /** Página pública de uma trilha (/enade/computacao, /poscomp, /pnd/computacao…). */
+  trackView = signal<string | null>(null);
   /** Seções de estudo complementar: conquistas, biblioteca e flashcards. */
   studyView = signal<StudyView | null>(null);
   /** Caminho dentro da Biblioteca (área, lição ou ficha); a Biblioteca só o lê (R9). */
@@ -338,7 +348,7 @@ class App {
       void this.engagement.refresh();
       // O aviso de novidades abre sozinho uma vez, para quem já estudou, fora de questão, treino ou prova.
       void this.news.refresh().then(() => { if (transition === this.identityTransition && this.calmMoment()) this.news.offerOnce(); });
-      await this.loadCurationAccess(transition);
+      await Promise.all([this.loadCurationAccess(transition), this.tracks.load()]);
       if (transition !== this.identityTransition) return;
       if (fromOtherTab) this.setPath("/questoes", "replace");
       this.readSectionAddress();
@@ -389,6 +399,7 @@ class App {
     this.practiceView.set(false);
     this.adminView.set(false);
     this.discursiveView.set(false);    this.studyView.set(null);
+    this.trackView.set(null);
     this.profileView.set(false);
     this.curationView.set(true);
     this.setPath("/curadoria");
@@ -463,6 +474,7 @@ class App {
     if (this.profileView()) return "Meu perfil";
     if (this.adminView()) return "Administração";
     if (this.discursiveView()) return "Discursivas";
+    if (this.trackView()) return "Trilha de exame";
     if (this.answerKeyView()) return "Gabarito ENADE 2026";
     if (this.studyView()) return STUDY_LABELS[this.studyView()!];
     if (this.curationView()) return "Curadoria";
@@ -531,6 +543,7 @@ class App {
     this.homeView.set(false);
     this.adminView.set(false);
     this.discursiveView.set(false);    this.studyView.set(null);
+    this.trackView.set(null);
     this.profileView.set(false);
     this.error.set("");
     this.practiceAttemptId.set(null);
@@ -546,7 +559,8 @@ class App {
     this.error.set("");
     let attemptId: string | null = null;
     try {
-      attemptId = (await requestPractice(request)).id;
+      const track = this.tracks.activeTrackId();
+      attemptId = (await requestPractice({ ...request, ...(track && !request.track ? { track } : {}) })).id;
     } catch (err) {
       this.error.set(this.message(err));
     } finally {
@@ -573,7 +587,7 @@ class App {
     const valid = isPracticePath(location.pathname) && id && /^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/i.test(id);
     this.practiceAttemptId.set(valid ? id.toLowerCase() : null);
     const position = params.getAll("item").length === 1 ? params.get("item") ?? "1" : "1";
-    this.practiceItemPosition.set(valid && /^([1-9]|[1-5][0-9]|60)$/.test(position) ? Number(position) : 1);
+    this.practiceItemPosition.set(valid && /^([1-9]|[1-9][0-9]|1[0-9]{2}|200)$/.test(position) ? Number(position) : 1);
   }
   private writePracticeAddress(mode: "push" | "replace") {
     const params = new URLSearchParams();
@@ -608,7 +622,10 @@ class App {
     this.error.set("");
     try {
       const catalog = await this.api<Catalog>(
-        "catalog?" + new URLSearchParams({ ...filters, limit: String(CATALOG_PAGE_SIZE), offset: String(offset) }),
+        withTrackParam(
+          "catalog?" + new URLSearchParams({ ...filters, limit: String(CATALOG_PAGE_SIZE), offset: String(offset) }),
+          this.tracks.activeTrackId(),
+        ),
       );
       if (request !== this.requestNumber) return null;
       this.applyCatalog(catalog, filters, navigation);
@@ -673,7 +690,12 @@ class App {
     this.loading.set(true);
     this.error.set("");
     try {
-      const catalog = await this.api<Catalog>("catalog?" + new URLSearchParams({ ...filters, limit: String(CATALOG_PAGE_SIZE), offset: String(offset) }));
+      const catalog = await this.api<Catalog>(
+        withTrackParam(
+          "catalog?" + new URLSearchParams({ ...filters, limit: String(CATALOG_PAGE_SIZE), offset: String(offset) }),
+          this.tracks.activeTrackId(),
+        ),
+      );
       if (request !== this.requestNumber) return;
       if (!catalog.items[0] || catalog.offset < offset) {
         this.error.set("Esta seleção foi atualizada. Volte ao banco para conferir as questões disponíveis.");
@@ -790,6 +812,26 @@ class App {
   }
   /** O endereço é revalidado após obter a sessão e os papéis do servidor. */
   private readSectionAddress() {
+    const matchedTrack = this.tracks.matchPath(location.pathname);
+    if (matchedTrack) {
+      if (matchedTrack.available) this.tracks.select(matchedTrack.id);
+      this.accountView.set(null);
+      this.homeView.set(false);
+      this.practiceView.set(false);
+      this.reviewView.set(false);
+      this.adminView.set(false);
+      this.curationView.set(false);
+      this.profileView.set(false);
+      this.discursiveView.set(false);
+      this.answerKeyView.set(false);
+      this.studyView.set(null);
+      this.trackView.set(matchedTrack.id);
+      this.destination.set("questoes");
+      if (location.pathname !== matchedTrack.path) history.replaceState(null, "", matchedTrack.path);
+      this.currentAddress = location.pathname + location.search;
+      return;
+    }
+    this.trackView.set(null);
     if (!Object.values(SECTION_PATHS).includes(sectionPathOf(location.pathname))) this.setPath("/questoes", "replace");
     this.libraryAddress.set(location.pathname);
     let destination = destinationFromPath(location.pathname);
@@ -980,6 +1022,69 @@ class App {
     this.setPath(SECTION_PATHS.gabarito);
     this.focusMain();
   }
+  /** Abre o dossiê público de uma trilha (/enade/computacao, /poscomp, /pnd/computacao…). */
+  openTrackDossier(track: ExamTrack) {
+    if (this.saving() || this.authBusy() || this.curationBusy() || this.practiceBusy() || !this.leaveExam(() => this.openTrackDossier(track))) return;
+    if (track.available) {
+      this.tracks.select(track.id);
+      forgetHomeSnapshot();
+    }
+    this.beginSectionChange();
+    this.swapView(() => {
+      this.question.set(null);
+      this.accountView.set(null);
+      this.curationView.set(false);
+      this.reviewView.set(false);
+      this.reviewReturn.set(false);
+      this.practiceView.set(false);
+      this.homeView.set(false);
+      this.trackView.set(track.id);
+    });
+    if (location.pathname !== track.path) history.pushState(null, "", track.path);
+    this.destination.set("questoes");
+    this.currentAddress = track.path;
+    this.focusMain();
+  }
+  /** Troca a trilha ativa pelo seletor do topo e recarrega a visão atual no novo contexto. */
+  onSelectTrack(track: ExamTrack) {
+    if (this.saving() || this.authBusy() || this.curationBusy() || this.practiceBusy() || !this.leaveExam(() => this.onSelectTrack(track))) return;
+    const changed = this.tracks.select(track.id);
+    if (!changed) return;
+    forgetHomeSnapshot();
+    if (this.trackView()) {
+      this.openTrackDossier(track);
+      return;
+    }
+    this.appliedFilters = { q: "", topic: "", area: "", year: "", origin: this.appliedFilters.origin };
+    this.restoreFilterFields();
+    this.catalogOffset.set(0);
+    if (this.question()) {
+      this.back();
+      return;
+    }
+    if (this.onCatalog()) {
+      void this.loadCatalog(false, 0, "replace", this.appliedFilters);
+    }
+  }
+  /** Ação "Estudar nesta trilha" ou clique em uma área do dossiê: entra no banco filtrado. */
+  studyFromTrack(target: { trackId: string; area?: string }) {
+    this.tracks.select(target.trackId);
+    forgetHomeSnapshot();
+    this.appliedFilters = { q: "", topic: "", area: target.area ?? "", year: "", origin: "" };
+    this.restoreFilterFields();
+    this.catalogOffset.set(0);
+    this.back();
+  }
+  openEditionsForTrack(trackId: string) {
+    this.tracks.select(trackId);
+    forgetHomeSnapshot();
+    this.openPractice("provas");
+  }
+  openPracticeForTrack(trackId: string) {
+    this.tracks.select(trackId);
+    forgetHomeSnapshot();
+    this.openPractice("treino");
+  }
   /** Área cujo baralho os flashcards abrem direto; só vale para a abertura vinda da Biblioteca. */
   flashcardsArea = signal<string | null>(null);
   openFlashcards(area: string | null) {
@@ -1039,6 +1144,7 @@ class App {
     this.adminView.set(false);
     this.profileView.set(false);
     this.discursiveView.set(false);    this.studyView.set(null);
+    this.trackView.set(null);
     if (this.identityGeneration > 0 && this.practiceView()) {
       this.practiceAttemptId.set(null);
       this.practiceItemPosition.set(1);
@@ -1204,16 +1310,7 @@ class App {
     return originLabel(origin, demonstration);
   }
   modalityLabel(modality: string) {
-    return (
-      (
-        {
-          BACHARELADO: "Bacharelado",
-          LICENCIATURA: "Licenciatura",
-          CST: "Curso superior de tecnologia",
-          COMUM: "Caderno compartilhado",
-        } as Record<string, string>
-      )[modality] || modality
-    );
+    return modalityLabel(modality);
   }
   correctText() {
     const q = this.question();
@@ -1269,6 +1366,7 @@ class App {
       this.adminView.set(false);
       this.discursiveView.set(false);
       this.answerKeyView.set(false);
+      this.trackView.set(null);
       this.studyView.set(null);
       this.profileView.set(false);
       update();

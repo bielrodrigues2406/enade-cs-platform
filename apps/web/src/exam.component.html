@@ -13,7 +13,7 @@
             <p class="metadata">Simulado autoral no formato ENADE {{ data.formatYear }}</p>
             <h1 id="practice-result-title" tabindex="-1">Desempenho no simulado</h1>
           } @else if (data.edition; as edition) {
-            <p class="metadata">Prova completa · ENADE {{ edition.year }} · {{ modalityLabel(edition.modality) }}</p>
+            <p class="metadata">Prova completa · {{ examFamilyLabel(edition.examFamily) }} {{ edition.year }} · {{ modalityLabel(edition.modality) }}</p>
             <h1 id="practice-result-title" tabindex="-1">Resultado da prova</h1>
           } @else {
             <p class="metadata">Treino parcial · {{ attemptLabel(data) }}</p>
@@ -35,7 +35,16 @@
               </p>
             }
             <p class="muted">Sem previsão de nota ENADE. Não altera o estudo livre.</p>
-            @if ((data.edition || data.kind === 'FORMAT') && result.byBlock; as blocks) {
+            @if (result.byBlueprintBlock?.length) {
+              <dl class="practice-blocks" aria-label="Acertos por bloco da prova">
+                @for (block of result.byBlueprintBlock!; track block.label) {
+                  <div>
+                    <dt>{{ block.label }} <span class="muted">(Q{{ block.first }}–Q{{ block.last }})</span></dt>
+                    <dd><strong>{{ block.correct }}</strong> de {{ block.total }}</dd>
+                  </div>
+                }
+              </dl>
+            } @else if ((data.edition || data.kind === 'FORMAT') && result.byBlock; as blocks) {
               <dl class="practice-blocks">
                 <div><dt>Formação Geral</dt><dd><strong>{{ blocks.general.correct }}</strong> de {{ blocks.general.total }}</dd></div>
                 <div><dt>Componente específico</dt><dd><strong>{{ blocks.specific.correct }}</strong> de {{ blocks.specific.total }}</dd></div>
@@ -84,7 +93,7 @@
           @if (data.kind === 'FORMAT') {
             <p class="metadata">Simulado autoral no formato ENADE {{ data.formatYear }} · questões históricas</p>
           } @else if (data.edition; as edition) {
-            <p class="metadata">Prova completa · ENADE {{ edition.year }} · {{ modalityLabel(edition.modality) }}</p>
+            <p class="metadata">Prova completa · {{ examFamilyLabel(edition.examFamily) }} {{ edition.year }} · {{ modalityLabel(edition.modality) }}</p>
           } @else {
             <p class="metadata">{{ attemptLabel(data) }} · {{ data.deadlineAt ? 'com cronômetro' : 'sem cronômetro' }}</p>
           }
@@ -147,15 +156,32 @@
             <!-- Recria o artigo a cada questão para a entrada animar na direção do passo. -->
             @for (step of [position()]; track step) {
             <article class="resolution practice-step" [style.--step-dir]="stepDirection()">
-              <app-question-content [question]="item.question" />
-              <fieldset class="practice-options" [class.answer-sheet]="isImage(item)" [disabled]="saving() || saveUncertain() || data.state === 'COMPLETED'">
-                <legend>{{ isImage(item) ? 'Marque a alternativa da imagem' : 'Selecione uma alternativa' }}</legend>
+              @if (isWithdrawn(item)) {
+                <section class="practice-withdrawn" role="note" aria-label="Conteúdo temporariamente indisponível">
+                  <p class="eyebrow">CONTEÚDO RETIRADO DESTA INSTÂNCIA</p>
+                  <h2>{{ item.question.title }}</h2>
+                  <p>{{ item.question.prompt }}</p>
+                  <p class="metadata">
+                    Sua resposta registrada nesta tentativa
+                    @if (item.answer.optionId) {
+                      (alternativa <strong>{{ item.answer.optionId }}</strong>)
+                    } @else {
+                      (em branco)
+                    }
+                    e o resultado da prova foram preservados.
+                  </p>
+                </section>
+              } @else {
+                <app-question-content [question]="item.question" />
+              }
+              <fieldset class="practice-options" [class.answer-sheet]="isImage(item)" [disabled]="saving() || saveUncertain() || data.state === 'COMPLETED' || isWithdrawn(item)">
+                <legend>{{ isWithdrawn(item) ? 'Alternativas indisponíveis para este item' : isImage(item) ? 'Marque a alternativa da imagem' : 'Selecione uma alternativa' }}</legend>
                 @for (option of item.question.options; track option.id; let i = $index) {
                   <div class="option-row" [class.is-correct]="outcome(item, option.id) === 'correct'" [class.is-wrong]="outcome(item, option.id) === 'wrong'">
                     <label class="option" [class.selected]="draftOption() === option.id">
-                      <input type="radio" name="practice-answer" [value]="option.id" [checked]="draftOption() === option.id" (change)="selectOption(option.id)" [attr.aria-label]="isImage(item) ? 'Alternativa ' + option.id : null" />
+                      <input type="radio" name="practice-answer" [value]="option.id" [checked]="draftOption() === option.id" (change)="selectOption(option.id)" [attr.aria-label]="isImage(item) || isWithdrawn(item) ? 'Alternativa ' + option.id : null" />
                       <span class="letter" aria-hidden="true">{{ 'ABCDE'[i] }}</span>
-                      @if (!isImage(item)) { <span>{{ option.text }}</span> }
+                      @if (!isImage(item) && !isWithdrawn(item)) { <span>{{ option.text }}</span> }
                     </label>
                     @if (outcome(item, option.id); as state) {
                       <span class="option-tag">{{ state === 'correct' ? 'Alternativa correta' : 'Sua resposta' }}</span>
@@ -176,11 +202,15 @@
                   @if (result.reviewNote) {
                     <p class="review-note"><strong>Nota da conferência:</strong> {{ result.reviewNote }}</p>
                   }
-                  @if (result.explanation) {
+                  @if (isWithdrawn(item)) {
+                    <p class="metadata">Conteúdo e explicação retirados desta instância; o gabarito e o seu resultado continuam registrados.</p>
+                  } @else if (result.explanation) {
                     <p class="feedback-explanation">{{ result.explanation }}</p>
                     @if (result.explanationCredit) { <p class="metadata">{{ result.explanationCredit }}</p> }
                   } @else { <p>Ainda não há explicação para esta questão.</p> }
-                  <app-question-concepts [versionId]="item.question.id" (open)="library.emit($event)" />
+                  @if (!isWithdrawn(item)) {
+                    <app-question-concepts [versionId]="item.question.id" (open)="library.emit($event)" />
+                  }
                   @if (result.answerKey; as key) {
                     <p><a [href]="key.officialUrl" target="_blank" rel="noopener noreferrer">{{ key.finality === 'ONLY_PUBLISHED' ? 'Gabarito publicado pelo Inep' : 'Gabarito definitivo' }}: {{ key.title }}</a> · página {{ key.page }}</p>
                     @if (key.finality === 'ONLY_PUBLISHED') { <p class="metadata">O Inep não indicou este gabarito como definitivo. É o único gabarito publicado que foi localizado para esta prova.</p> }
@@ -247,8 +277,9 @@
       <section class="page-intro editions-intro">
         <p class="edition-eyebrow">O ensaio mais próximo do dia da prova</p>
         <h1 id="practice-setup-title" tabindex="-1">Provas completas</h1>
-        <p>As objetivas publicadas de cada edição, na ordem original, em {{ (editions()?.minutes ?? 240) / 60 }} horas. Ao sair, a prova pausa e as respostas ficam salvas.</p>
+        <p>As objetivas publicadas de cada edição, na ordem original, no tempo oficial da prova. Ao sair, a prova pausa e as respostas ficam salvas.</p>
       </section>
+      @if (showEnade2026Format()) {
       <section class="format-offer" aria-labelledby="format-2026-title">
         <div>
           <p class="metadata">Ciência da Computação · Bacharelado</p>
@@ -281,6 +312,7 @@
           }
         }
       </section>
+      }
       @if (availability(); as data) {
         @if (data.active; as active) {
           <section class="practice-active" aria-label="Treino em andamento">
@@ -307,9 +339,9 @@
               @for (edition of visibleEditions(); track edition.id) {
                 <li class="edition-card" [class.is-chosen]="chosenEdition()?.id === edition.id" [class.is-done]="edition.lastResult">
                   <p class="edition-modality">{{ modalityLabel(edition.modality) }}</p>
-                  <strong class="edition-year"><span class="edition-kicker">ENADE </span>{{ edition.year }}</strong>
+                  <strong class="edition-year"><span class="edition-kicker">{{ examFamilyLabel(edition.examFamily) }} </span>{{ edition.year }}</strong>
                   <p class="edition-stats">
-                    {{ edition.objectives }} objetivas@if (edition.discursive) { · {{ edition.discursive }} {{ edition.discursive === 1 ? 'discursiva' : 'discursivas' }} }
+                    {{ edition.objectives }} objetivas@if (edition.discursive) { · {{ edition.discursive }} {{ edition.discursive === 1 ? 'discursiva' : 'discursivas' }} }@if (edition.minutes) { · {{ durationLabel(edition.minutes) }} }
                   </p>
                   @if (edition.missing.length) {
                     <p class="edition-missing" [attr.title]="'Anuladas pelo Inep ou ainda não publicadas aqui'">{{ capitalize(missingLabel(edition)) }}</p>
@@ -334,7 +366,7 @@
                       @if (edition.discursive) {
                         <div><dt>Discursivas</dt><dd>{{ edition.discursive }}</dd></div>
                       }
-                      <div><dt>Tempo</dt><dd>{{ editions()!.minutes / 60 }} h</dd></div>
+                      <div><dt>Tempo</dt><dd>{{ durationLabel(edition.minutes ?? editions()!.minutes) }}</dd></div>
                     </dl>
                     <p>Questões na ordem original. O cronômetro começa agora e você pode pausar quando precisar. Se o tempo acabar, a prova é finalizada com o que estiver salvo.</p>
                     @if (edition.missing.length) {

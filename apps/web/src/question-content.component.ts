@@ -1,4 +1,5 @@
 import { Component, Input } from "@angular/core";
+import { examFamilyLabel, modalityLabel } from "./exam-tracks";
 import { originLabel } from "./origin-label";
 
 export type QuestionContent = {
@@ -17,8 +18,10 @@ export type QuestionContent = {
   /** Figura de questão gerada: SVG feito dos dados do enunciado ou ilustração do catálogo. */
   figure?: { src: string; alt: string } | null;
   reviewOrigin?: "HUMAN" | "ASSISTED";
+  /** Família desligada em EXAM_FAMILIES: conteúdo retirado da instância (PR #75). */
+  withdrawn?: boolean;
   provenance: {
-    exam: { year: number; area: string; modality: string; officialUrl: string; title: string };
+    exam: { year: number; area: string; modality: string; officialUrl: string; title: string; examFamily?: string };
     page: number;
     questionNumber: number;
   } | null;
@@ -63,15 +66,16 @@ export class QuestionContentComponent {
     return this.question.presentation === "IMAGE" && !!this.question.images?.length;
   }
   originLabel(origin: string, demonstration = false) {
-    return originLabel(origin, demonstration);
+    return originLabel(origin, demonstration, this.question?.authorCredit);
   }
   modalityLabel(modality: string) {
-    return ({ BACHARELADO: "Bacharelado", LICENCIATURA: "Licenciatura", CST: "Curso superior de tecnologia", COMUM: "Caderno compartilhado" } as Record<string, string>)[modality] || modality;
+    return modalityLabel(modality);
   }
   imageAlt(index: number) {
     const q = this.question;
     const parts = q.images!.length;
-    return `Questão ${q.provenance?.questionNumber ?? ""} da prova ENADE ${q.provenance?.exam.year ?? ""}` +
+    const family = examFamilyLabel(q.provenance?.exam.examFamily);
+    return `Questão ${q.provenance?.questionNumber ?? ""} da prova ${family} ${q.provenance?.exam.year ?? ""}` +
       (parts > 1 ? `, parte ${index + 1} de ${parts}` : "") +
       ". O texto está na transcrição automática abaixo.";
   }

@@ -3,7 +3,8 @@ import { libraryPath } from "./study-navigation";
 import { FormsModule } from "@angular/forms";
 import { MascotComponent, type MascotPose } from "./mascot.component";
 import { MascotService } from "./mascot.service";
-import { Component, EventEmitter, Input, Output, inject, signal } from "@angular/core";
+import { Component, EventEmitter, Input, OnChanges, Output, SimpleChanges, inject, signal } from "@angular/core";
+import { withTrackParam } from "./exam-tracks";
 import type { ReviewItem } from "./review.component";
 import { AREA_SIMULATION_LIMIT, chooseAreaSimulation, type PracticeRequest } from "./practice-request";
 import { ChoiceService } from "./choice-dialog";
@@ -39,7 +40,7 @@ type Progress = {
 };
 type Week = { label: string; now: boolean; exam: boolean };
 
-type HomeSnapshot = { catalog: HomeCatalog | null; notebook: Notebook | null; progress: Progress | null };
+type HomeSnapshot = { trackId: string | null; catalog: HomeCatalog | null; notebook: Notebook | null; progress: Progress | null };
 /** Último painel carregado nesta aba: volta pronto e se atualiza por trás. */
 let lastHome: HomeSnapshot | null = null;
 /** Ao entrar, sair ou trocar de conta, o painel guardado não vale mais. */
@@ -85,11 +86,12 @@ const monday = (date: Date) => {
   templateUrl: "./home.component.html",
   styleUrl: "./home.component.css",
 })
-export class HomeComponent {
+export class HomeComponent implements OnChanges {
   private choice = inject(ChoiceService);
   readonly mascot = inject(MascotService);
   readonly introPose = signal<MascotPose | null>(null);
   @Input() sessionMode: "guest" | "account" = "guest";
+  @Input() trackId: string | null = null;
   @Output() browse = new EventEmitter<void>();
   @Output() answerKey = new EventEmitter<void>();
   @Output() review = new EventEmitter<void>();
@@ -149,13 +151,18 @@ export class HomeComponent {
   private abort = new AbortController();
 
   ngOnInit() {
-    if (lastHome) {
+    if (lastHome && lastHome.trackId === this.trackId) {
       this.catalog.set(lastHome.catalog);
       this.notebook.set(lastHome.notebook);
       this.progress.set(lastHome.progress);
     }
     void this.load();
     void this.loadStudyArea();
+  }
+  ngOnChanges(changes: SimpleChanges) {
+    if (changes["trackId"] && !changes["trackId"].firstChange) {
+      void this.load();
+    }
   }
   ngOnDestroy() {
     this.abort.abort();
@@ -334,9 +341,9 @@ export class HomeComponent {
       }
     };
     const [catalog, notebook, progress] = await Promise.all([
-      get<HomeCatalog>("catalog?limit=1"),
-      get<Notebook>("review?topic=&offset=0"),
-      get<Progress>("me/progress"),
+      get<HomeCatalog>(withTrackParam("catalog?limit=1", this.trackId)),
+      get<Notebook>(withTrackParam("review?topic=&offset=0", this.trackId)),
+      get<Progress>(withTrackParam("me/progress", this.trackId)),
     ]);
     if (this.abort.signal.aborted) return;
     if (notebook) this.notebook.set(notebook);
@@ -344,7 +351,7 @@ export class HomeComponent {
     if (catalog) this.catalog.set(catalog);
     // Escolhe a pose com os dados resolvidos, antes do primeiro gesto.
     this.introPose.set(this.active() ? "relogio" : this.readyErrors() ? "lupa" : this.justAfterExam() ? "prova-entregue" : "contente");
-    if (catalog && notebook && progress) lastHome = { catalog, notebook, progress };
+    if (catalog && notebook && progress) lastHome = { trackId: this.trackId, catalog, notebook, progress };
   }
 
   /**
