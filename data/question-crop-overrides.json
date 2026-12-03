@@ -276,6 +276,58 @@
      }
     ]
    }
+  },
+  "poscomp-2024-exam": {
+   "Q18": {
+    "note": "Termina acima do fio e da instrução compartilhada das questões 19 e 20 (página 5).",
+    "boxes": [
+     {
+      "page": 5,
+      "x0": 36.5,
+      "y0": 164.16,
+      "x1": 558.81,
+      "y1": 436.0
+     }
+    ]
+   },
+   "Q19": {
+    "note": "Inclui a lista de dados compartilhada das questões 19 e 20 como primeiro fragmento (página 5).",
+    "boxes": [
+     {
+      "page": 5,
+      "x0": 36.5,
+      "y0": 446.0,
+      "x1": 558.81,
+      "y1": 553.06
+     },
+     {
+      "page": 5,
+      "x0": 36.5,
+      "y0": 561.96,
+      "x1": 558.81,
+      "y1": 656.76
+     }
+    ]
+   },
+   "Q20": {
+    "note": "Inclui a lista de dados compartilhada das questões 19 e 20 como primeiro fragmento (página 5).",
+    "boxes": [
+     {
+      "page": 5,
+      "x0": 36.5,
+      "y0": 446.0,
+      "x1": 558.81,
+      "y1": 553.06
+     },
+     {
+      "page": 5,
+      "x0": 36.5,
+      "y0": 670.32,
+      "x1": 558.81,
+      "y1": 768.0
+     }
+    ]
+   }
   }
  }
 }

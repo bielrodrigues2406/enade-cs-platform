@@ -62,7 +62,7 @@ test("answer keys read the grid, the vertical table, annulled items and the defi
   // Tabela vertical de 2022 e 2023, com o componente ao lado.
   const table = parsePoscompAnswerKey(["Gabaritos Definitivos", "Questão Respostas Componente",
     "1 A Matemática", "17 * Matemática", "21 E Fundamentos da Computação",
-    "10/9/23, 4:25 PM .: Fundatec Concursos :.", "https://example.test/gabaritos 1/2"].join("\n"));
+    "10/9/23, 4:25 PM .: Fundatec Concursos :.", "https://example.test/gabaritos 1/2"].join("\r\n"));
   assert.deepEqual([...table.answers], [["Q1", "A"], ["Q17", "ANULADA"], ["Q21", "E"]]);
   assert.equal(table.definitive, true);
   // Preliminar, gabarito só em imagem (sem texto) e resposta contraditória.

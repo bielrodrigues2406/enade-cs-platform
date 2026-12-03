@@ -12,4 +12,5 @@ test-results/
 .local/
 
 /enade-pdfs/
+/poscomp-pdfs/
 __pycache__/
