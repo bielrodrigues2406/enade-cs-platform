@@ -17,7 +17,9 @@ async function folder(directory) {
 }
 
 if (process.argv.slice(2).some((arg) => arg !== "--check")) throw new Error("Uso: node scripts/study-inventory.mjs [--check]");
-const catalog = (await read("data/official-sources.json")).data;
+const officialCatalog = (await read("data/official-sources.json")).data;
+const poscompCatalog = (await read("data/poscomp-sources.json")).data;
+const catalog = { documents: [...officialCatalog.documents, ...poscompCatalog.documents] };
 const reports = await folder("data/question-reports");
 const objectiveReviews = await folder("data/agent-reviews");
 const discursiveReviews = await folder("data/discursive-reviews");

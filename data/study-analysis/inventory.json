@@ -2,9 +2,9 @@
   "schemaVersion": 1,
   "scope": "REPOSITORY_FILES_ONLY; not a production inventory or proof of publication; no canonical deduplication or reviewed topic classification",
   "totals": {
-    "documents": 30,
-    "withReports": 9,
-    "occurrences": 460,
+    "documents": 58,
+    "withReports": 10,
+    "occurrences": 530,
     "objectiveApprovedInFiles": 246,
     "discursiveApprovedInFiles": 39
   },
@@ -856,6 +856,435 @@
       "officialUrl": "https://download.inep.gov.br/pnd/provas_e_gabaritos/2026_computacao_PV_5.pdf",
       "sha256": null,
       "acquisitionStatusInCatalog": "LINK_LOCATED_NOT_DOWNLOADED",
+      "reportAvailable": false,
+      "extractionCompleteness": null,
+      "officialMatrix": "NOT_ACQUIRED",
+      "components": null
+    },
+    {
+      "document": "poscomp-2002-fundamentos-exam",
+      "family": "POSCOMP",
+      "year": 2002,
+      "modality": "POS_GRADUACAO",
+      "title": "POSCOMP 2002 · Fundamentos · Prova",
+      "officialUrl": "https://www.sbc.org.br/wp-content/uploads/2024/07/questesdefundamentos-ano2002.pdf",
+      "sha256": "9bf175128a5fef73cce3e3faf5c29b7e83949f88912dcfbfbd8a3782bf3814e0",
+      "acquisitionStatusInCatalog": "DOWNLOADED_OFFICIAL",
+      "reportAvailable": false,
+      "extractionCompleteness": null,
+      "officialMatrix": "NOT_ACQUIRED",
+      "components": null
+    },
+    {
+      "document": "poscomp-2002-matematica-exam",
+      "family": "POSCOMP",
+      "year": 2002,
+      "modality": "POS_GRADUACAO",
+      "title": "POSCOMP 2002 · Matemática · Prova",
+      "officialUrl": "https://www.sbc.org.br/wp-content/uploads/2024/07/questesdematemtica-ano2002.pdf",
+      "sha256": "28208088551d6a48eee9c32614dd1661f17765486f40b634c627c4be10f2a4f7",
+      "acquisitionStatusInCatalog": "DOWNLOADED_OFFICIAL",
+      "reportAvailable": false,
+      "extractionCompleteness": null,
+      "officialMatrix": "NOT_ACQUIRED",
+      "components": null
+    },
+    {
+      "document": "poscomp-2002-tecnologia-exam",
+      "family": "POSCOMP",
+      "year": 2002,
+      "modality": "POS_GRADUACAO",
+      "title": "POSCOMP 2002 · Tecnologia · Prova",
+      "officialUrl": "https://www.sbc.org.br/wp-content/uploads/2024/07/questesdetecnologia-ano2002.pdf",
+      "sha256": "9998fe959eb2d6d39f795fc0976fc0c214d66467ea2e55e228f6ef64d19341a7",
+      "acquisitionStatusInCatalog": "DOWNLOADED_OFFICIAL",
+      "reportAvailable": false,
+      "extractionCompleteness": null,
+      "officialMatrix": "NOT_ACQUIRED",
+      "components": null
+    },
+    {
+      "document": "poscomp-2003-fundamentos-exam",
+      "family": "POSCOMP",
+      "year": 2003,
+      "modality": "POS_GRADUACAO",
+      "title": "POSCOMP 2003 · Fundamentos · Prova",
+      "officialUrl": "https://www.sbc.org.br/wp-content/uploads/2024/07/questesdefundamentos-ano2003.pdf",
+      "sha256": "27af3fdfc90f5cf3c59845bb3af94504a72a08596622baa57f6bbd50bffaae80",
+      "acquisitionStatusInCatalog": "DOWNLOADED_OFFICIAL",
+      "reportAvailable": false,
+      "extractionCompleteness": null,
+      "officialMatrix": "NOT_ACQUIRED",
+      "components": null
+    },
+    {
+      "document": "poscomp-2003-matematica-exam",
+      "family": "POSCOMP",
+      "year": 2003,
+      "modality": "POS_GRADUACAO",
+      "title": "POSCOMP 2003 · Matemática · Prova",
+      "officialUrl": "https://www.sbc.org.br/wp-content/uploads/2024/07/questesdematemtica-ano2003.pdf",
+      "sha256": "679ebebe8a45275be12804f13929ce02cfdad492579347850b275db2a922ea85",
+      "acquisitionStatusInCatalog": "DOWNLOADED_OFFICIAL",
+      "reportAvailable": false,
+      "extractionCompleteness": null,
+      "officialMatrix": "NOT_ACQUIRED",
+      "components": null
+    },
+    {
+      "document": "poscomp-2003-tecnologia-exam",
+      "family": "POSCOMP",
+      "year": 2003,
+      "modality": "POS_GRADUACAO",
+      "title": "POSCOMP 2003 · Tecnologia · Prova",
+      "officialUrl": "https://www.sbc.org.br/wp-content/uploads/2024/07/questesdetecnologia-ano2003.pdf",
+      "sha256": "25accc06007190bbf0aa79ee3f67a71931586a47e32089373a37eef0264daf26",
+      "acquisitionStatusInCatalog": "DOWNLOADED_OFFICIAL",
+      "reportAvailable": false,
+      "extractionCompleteness": null,
+      "officialMatrix": "NOT_ACQUIRED",
+      "components": null
+    },
+    {
+      "document": "poscomp-2004-exam",
+      "family": "POSCOMP",
+      "year": 2004,
+      "modality": "POS_GRADUACAO",
+      "title": "POSCOMP 2004 · Prova",
+      "officialUrl": "https://www.sbc.org.br/wp-content/uploads/2024/07/cadernodequestes-ano2004.pdf",
+      "sha256": "5c2460507acaa10b726038d1cbd6923442886c61482c983ee5e94c03121c58aa",
+      "acquisitionStatusInCatalog": "DOWNLOADED_OFFICIAL",
+      "reportAvailable": false,
+      "extractionCompleteness": null,
+      "officialMatrix": "NOT_ACQUIRED",
+      "components": null
+    },
+    {
+      "document": "poscomp-2005-exam",
+      "family": "POSCOMP",
+      "year": 2005,
+      "modality": "POS_GRADUACAO",
+      "title": "POSCOMP 2005 · Prova",
+      "officialUrl": "https://www.sbc.org.br/wp-content/uploads/2024/07/cadernodequestes-ano2005.pdf",
+      "sha256": "f11209a5bc2ac813c97a0e75b7987f9b61eb0e891c63e3e35555804d28731275",
+      "acquisitionStatusInCatalog": "DOWNLOADED_OFFICIAL",
+      "reportAvailable": false,
+      "extractionCompleteness": null,
+      "officialMatrix": "NOT_ACQUIRED",
+      "components": null
+    },
+    {
+      "document": "poscomp-2006-exam",
+      "family": "POSCOMP",
+      "year": 2006,
+      "modality": "POS_GRADUACAO",
+      "title": "POSCOMP 2006 · Prova",
+      "officialUrl": "https://www.sbc.org.br/wp-content/uploads/2024/07/cadernodequestes-ano2006.pdf",
+      "sha256": "397b36ced071c5bdbd5f22d520e5883733261a99f03a0d13936b8b18b581eebc",
+      "acquisitionStatusInCatalog": "DOWNLOADED_OFFICIAL",
+      "reportAvailable": false,
+      "extractionCompleteness": null,
+      "officialMatrix": "NOT_ACQUIRED",
+      "components": null
+    },
+    {
+      "document": "poscomp-2007-exam",
+      "family": "POSCOMP",
+      "year": 2007,
+      "modality": "POS_GRADUACAO",
+      "title": "POSCOMP 2007 · Prova",
+      "officialUrl": "https://www.sbc.org.br/wp-content/uploads/2024/07/cadernodequestes-ano2007.pdf",
+      "sha256": "ddb2dc7027fce0da21dd0152d51e9e23a6f71d284e384b5d92619e42723bca15",
+      "acquisitionStatusInCatalog": "DOWNLOADED_OFFICIAL",
+      "reportAvailable": false,
+      "extractionCompleteness": null,
+      "officialMatrix": "NOT_ACQUIRED",
+      "components": null
+    },
+    {
+      "document": "poscomp-2008-exam",
+      "family": "POSCOMP",
+      "year": 2008,
+      "modality": "POS_GRADUACAO",
+      "title": "POSCOMP 2008 · Prova",
+      "officialUrl": "https://www.sbc.org.br/wp-content/uploads/2024/07/cadernodequestes-ano2008.pdf",
+      "sha256": "f84dcaa9a89c1b0586799aff98e19e659d98c2958fd77d51e2a7ef4dcfd643f6",
+      "acquisitionStatusInCatalog": "DOWNLOADED_OFFICIAL",
+      "reportAvailable": false,
+      "extractionCompleteness": null,
+      "officialMatrix": "NOT_ACQUIRED",
+      "components": null
+    },
+    {
+      "document": "poscomp-2009-exam",
+      "family": "POSCOMP",
+      "year": 2009,
+      "modality": "POS_GRADUACAO",
+      "title": "POSCOMP 2009 · Prova",
+      "officialUrl": "https://www.sbc.org.br/wp-content/uploads/2024/07/cadernodequestes-ano2009.pdf",
+      "sha256": "34ea1c30dcbbb3da703c0bd4c799b395d06f3bdfac7e6fb086c62667f01e4289",
+      "acquisitionStatusInCatalog": "DOWNLOADED_OFFICIAL",
+      "reportAvailable": false,
+      "extractionCompleteness": null,
+      "officialMatrix": "NOT_ACQUIRED",
+      "components": null
+    },
+    {
+      "document": "poscomp-2010-exam",
+      "family": "POSCOMP",
+      "year": 2010,
+      "modality": "POS_GRADUACAO",
+      "title": "POSCOMP 2010 · Prova",
+      "officialUrl": null,
+      "sha256": "cbde89b536de04451e6e567a5eae7f5e316bd1e6a1971a6aa5f1532c6ae43014",
+      "acquisitionStatusInCatalog": "DOWNLOADED_MIRROR",
+      "reportAvailable": false,
+      "extractionCompleteness": null,
+      "officialMatrix": "NOT_ACQUIRED",
+      "components": null
+    },
+    {
+      "document": "poscomp-2011-exam",
+      "family": "POSCOMP",
+      "year": 2011,
+      "modality": "POS_GRADUACAO",
+      "title": "POSCOMP 2011 · Prova",
+      "officialUrl": "https://www.sbc.org.br/wp-content/uploads/2024/07/cadernodequestes-ano2011.pdf",
+      "sha256": "7c12c4b004e7b365985c421cd5984788600fca1128461745b067d1399e11a25a",
+      "acquisitionStatusInCatalog": "DOWNLOADED_OFFICIAL",
+      "reportAvailable": false,
+      "extractionCompleteness": null,
+      "officialMatrix": "NOT_ACQUIRED",
+      "components": null
+    },
+    {
+      "document": "poscomp-2012-exam",
+      "family": "POSCOMP",
+      "year": 2012,
+      "modality": "POS_GRADUACAO",
+      "title": "POSCOMP 2012 · Prova",
+      "officialUrl": "https://www.sbc.org.br/wp-content/uploads/2024/07/cadernodequestoes-ano2012.pdf",
+      "sha256": "9b878ca02cc1ebfc271b88d0ae813cfd2cb0c136bc55c2c89e8fff65aba5f875",
+      "acquisitionStatusInCatalog": "DOWNLOADED_OFFICIAL",
+      "reportAvailable": false,
+      "extractionCompleteness": null,
+      "officialMatrix": "NOT_ACQUIRED",
+      "components": null
+    },
+    {
+      "document": "poscomp-2013-exam",
+      "family": "POSCOMP",
+      "year": 2013,
+      "modality": "POS_GRADUACAO",
+      "title": "POSCOMP 2013 · Prova",
+      "officialUrl": "https://www.sbc.org.br/wp-content/uploads/2024/07/cadernodequestoes-ano2013.pdf",
+      "sha256": "78a0e3b4d938bb7e0c1aac3a31cf00fc596ca580858f24352f8abe9ddb4d0f5f",
+      "acquisitionStatusInCatalog": "DOWNLOADED_OFFICIAL",
+      "reportAvailable": false,
+      "extractionCompleteness": null,
+      "officialMatrix": "NOT_ACQUIRED",
+      "components": null
+    },
+    {
+      "document": "poscomp-2014-exam",
+      "family": "POSCOMP",
+      "year": 2014,
+      "modality": "POS_GRADUACAO",
+      "title": "POSCOMP 2014 · Prova",
+      "officialUrl": "https://www.sbc.org.br/wp-content/uploads/2024/07/cadernodequestoes-ano2014.pdf",
+      "sha256": "e53238faf0331cb2379027c392ba43fbca77e8b93e466ff57b333ddb6e72b615",
+      "acquisitionStatusInCatalog": "DOWNLOADED_OFFICIAL",
+      "reportAvailable": false,
+      "extractionCompleteness": null,
+      "officialMatrix": "NOT_ACQUIRED",
+      "components": null
+    },
+    {
+      "document": "poscomp-2015-exam",
+      "family": "POSCOMP",
+      "year": 2015,
+      "modality": "POS_GRADUACAO",
+      "title": "POSCOMP 2015 · Prova",
+      "officialUrl": "https://www.sbc.org.br/wp-content/uploads/2024/07/CADERNO_QUESTOES.pdf",
+      "sha256": "5ae679c9bfcf299f81c08d35a3da4504177c01e274bd8ca71575d0bdccfc5d9b",
+      "acquisitionStatusInCatalog": "DOWNLOADED_MIRROR",
+      "reportAvailable": false,
+      "extractionCompleteness": null,
+      "officialMatrix": "NOT_ACQUIRED",
+      "components": null
+    },
+    {
+      "document": "poscomp-2016-exam",
+      "family": "POSCOMP",
+      "year": 2016,
+      "modality": "POS_GRADUACAO",
+      "title": "POSCOMP 2016 · Prova",
+      "officialUrl": "https://www.sbc.org.br/wp-content/uploads/2025/02/0394.001_Exame_POSCOMP_2016.pdf",
+      "sha256": "dafd6d30490be2c25e90873b2226ce96ac5783d65c44672279b0dd97d0610699",
+      "acquisitionStatusInCatalog": "DOWNLOADED_MIRROR",
+      "reportAvailable": false,
+      "extractionCompleteness": null,
+      "officialMatrix": "NOT_ACQUIRED",
+      "components": null
+    },
+    {
+      "document": "poscomp-2017-tipo1-exam",
+      "family": "POSCOMP",
+      "year": 2017,
+      "modality": "POS_GRADUACAO",
+      "title": "POSCOMP 2017 · Tipo 1 · Prova",
+      "officialUrl": "https://www.sbc.org.br/wp-content/uploads/2024/07/PROVA_POSCOMP_tipo1.pdf",
+      "sha256": "1be850359bfbe2887e1e4e4e94fc48ec1dabe5ebd6df9fe3ddd1f5193c83263c",
+      "acquisitionStatusInCatalog": "DOWNLOADED_OFFICIAL",
+      "reportAvailable": false,
+      "extractionCompleteness": null,
+      "officialMatrix": "NOT_ACQUIRED",
+      "components": null
+    },
+    {
+      "document": "poscomp-2017-tipo2-exam",
+      "family": "POSCOMP",
+      "year": 2017,
+      "modality": "POS_GRADUACAO",
+      "title": "POSCOMP 2017 · Tipo 2 · Prova",
+      "officialUrl": null,
+      "sha256": "b4dfacc3b9160983fac2ed77b42ccd6d95a63f9283a062a1a7f352041590c9e1",
+      "acquisitionStatusInCatalog": "DOWNLOADED_MIRROR",
+      "reportAvailable": false,
+      "extractionCompleteness": null,
+      "officialMatrix": "NOT_ACQUIRED",
+      "components": null
+    },
+    {
+      "document": "poscomp-2018-exam",
+      "family": "POSCOMP",
+      "year": 2018,
+      "modality": "POS_GRADUACAO",
+      "title": "POSCOMP 2018 · Prova",
+      "officialUrl": "https://www.sbc.org.br/wp-content/uploads/2025/02/0471.001_Exame_POSCOMP_2018.pdf",
+      "sha256": "f32d14588519d7a9306c807ece6e6895cd1be448e6e15ff5b44df8c08822ced4",
+      "acquisitionStatusInCatalog": "DOWNLOADED_OFFICIAL",
+      "reportAvailable": false,
+      "extractionCompleteness": null,
+      "officialMatrix": "NOT_ACQUIRED",
+      "components": null
+    },
+    {
+      "document": "poscomp-2019-exam",
+      "family": "POSCOMP",
+      "year": 2019,
+      "modality": "POS_GRADUACAO",
+      "title": "POSCOMP 2019 · Prova",
+      "officialUrl": "https://www.sbc.org.br/wp-content/uploads/2025/02/0518.002_Exame_POSCOMP_2019.pdf",
+      "sha256": "d6bac0dc899d43d673f94f72d6e798223077a8c216eb197c92eecc4dd842e42d",
+      "acquisitionStatusInCatalog": "DOWNLOADED_OFFICIAL",
+      "reportAvailable": false,
+      "extractionCompleteness": null,
+      "officialMatrix": "NOT_ACQUIRED",
+      "components": null
+    },
+    {
+      "document": "poscomp-2022-exam",
+      "family": "POSCOMP",
+      "year": 2022,
+      "modality": "POS_GRADUACAO",
+      "title": "POSCOMP 2022 · Prova",
+      "officialUrl": "https://www.sbc.org.br/wp-content/uploads/2025/02/0675.001_Exame_POSCOMP_2022.pdf",
+      "sha256": "e445ac0ba9ef1160985bf398caa712acd4c453d4220f100c54b872db109ec1da",
+      "acquisitionStatusInCatalog": "DOWNLOADED_MIRROR",
+      "reportAvailable": false,
+      "extractionCompleteness": null,
+      "officialMatrix": "NOT_ACQUIRED",
+      "components": null
+    },
+    {
+      "document": "poscomp-2023-exam",
+      "family": "POSCOMP",
+      "year": 2023,
+      "modality": "POS_GRADUACAO",
+      "title": "POSCOMP 2023 · Prova",
+      "officialUrl": "https://www.sbc.org.br/wp-content/uploads/2025/02/0761.001_Exame_POSCOMP_2023.pdf",
+      "sha256": "f276fae4c6ccb7b5e8bd1b3971836789ad5812fc07638e356c67fb8efdcdec4b",
+      "acquisitionStatusInCatalog": "DOWNLOADED_OFFICIAL",
+      "reportAvailable": false,
+      "extractionCompleteness": null,
+      "officialMatrix": "NOT_ACQUIRED",
+      "components": null
+    },
+    {
+      "document": "poscomp-2024-exam",
+      "family": "POSCOMP",
+      "year": 2024,
+      "modality": "POS_GRADUACAO",
+      "title": "POSCOMP 2024 · Prova",
+      "officialUrl": "https://www.sbc.org.br/wp-content/uploads/2025/02/0905.001_Exame_POSCOMP_2024.pdf",
+      "sha256": "d0f8a4b23348c4a5b78e8c9d4f6660291be206e1c5d95c3ca5152dad0cd5f0a7",
+      "acquisitionStatusInCatalog": "DOWNLOADED_OFFICIAL",
+      "reportAvailable": true,
+      "extractionCompleteness": {
+        "missing": [],
+        "unexpected": []
+      },
+      "officialMatrix": "NOT_ACQUIRED",
+      "components": [
+        {
+          "kind": "OBJECTIVE",
+          "block": "Fundamentos da Computação",
+          "extracted": 30,
+          "outsideCC": 0,
+          "annulledInCC": 0,
+          "eligibleExtracted": 30,
+          "approvedInFiles": 0,
+          "analysisClassified": 0,
+          "topicIncidence": null
+        },
+        {
+          "kind": "OBJECTIVE",
+          "block": "Matemática",
+          "extracted": 20,
+          "outsideCC": 0,
+          "annulledInCC": 2,
+          "eligibleExtracted": 18,
+          "approvedInFiles": 0,
+          "analysisClassified": 0,
+          "topicIncidence": null
+        },
+        {
+          "kind": "OBJECTIVE",
+          "block": "Tecnologia de Computação",
+          "extracted": 20,
+          "outsideCC": 0,
+          "annulledInCC": 0,
+          "eligibleExtracted": 20,
+          "approvedInFiles": 0,
+          "analysisClassified": 0,
+          "topicIncidence": null
+        }
+      ]
+    },
+    {
+      "document": "poscomp-2025-exam",
+      "family": "POSCOMP",
+      "year": 2025,
+      "modality": "POS_GRADUACAO",
+      "title": "POSCOMP 2025 · Prova",
+      "officialUrl": null,
+      "sha256": "82da1e56cfc86e8df664933c4bfd49ca1c74edc014812f34ef3a3017c03e0de9",
+      "acquisitionStatusInCatalog": "DOWNLOADED_MIRROR",
+      "reportAvailable": false,
+      "extractionCompleteness": null,
+      "officialMatrix": "NOT_ACQUIRED",
+      "components": null
+    },
+    {
+      "document": "poscomp-2026-exam",
+      "family": "POSCOMP",
+      "year": 2026,
+      "modality": "POS_GRADUACAO",
+      "title": "POSCOMP 2026 · Prova",
+      "officialUrl": null,
+      "sha256": "2ad9659e498eee23e35a60c31b0f168f667c4c2376132443fbb7a0f0561ad529",
+      "acquisitionStatusInCatalog": "DOWNLOADED_MIRROR",
       "reportAvailable": false,
       "extractionCompleteness": null,
       "officialMatrix": "NOT_ACQUIRED",
@@ -12063,6 +12492,1686 @@
         "canonicalId": null
       },
       "textFingerprint": "9f9e99fba79dd74da46345d6c12fcba1572923a588b08b7d96aaa597641d9617"
+    },
+    {
+      "id": "poscomp-2024-exam:Q1",
+      "document": "poscomp-2024-exam",
+      "key": "Q1",
+      "kind": "OBJECTIVE",
+      "block": "Matemática",
+      "pages": [
+        2
+      ],
+      "scope": "CC_DOCUMENT_SCOPE",
+      "annulled": false,
+      "extractionStatus": "revisao-manual",
+      "reviewStatus": "NO_ACTIVE_REVIEW",
+      "reviewFile": null,
+      "catalogArea": null,
+      "catalogSubject": null,
+      "analysis": {
+        "status": "PENDING",
+        "topic": null,
+        "skill": null,
+        "canonicalId": null
+      },
+      "textFingerprint": "beee1f095a5c24c6e8d7e875a1561535603bedcd10929cab7d2a55970537eb90"
+    },
+    {
+      "id": "poscomp-2024-exam:Q10",
+      "document": "poscomp-2024-exam",
+      "key": "Q10",
+      "kind": "OBJECTIVE",
+      "block": "Matemática",
+      "pages": [
+        3
+      ],
+      "scope": "CC_DOCUMENT_SCOPE",
+      "annulled": false,
+      "extractionStatus": "revisao-manual",
+      "reviewStatus": "NO_ACTIVE_REVIEW",
+      "reviewFile": null,
+      "catalogArea": null,
+      "catalogSubject": null,
+      "analysis": {
+        "status": "PENDING",
+        "topic": null,
+        "skill": null,
+        "canonicalId": null
+      },
+      "textFingerprint": "fe8eb39438e2ffc93917a9a32f641afd949533139bf0457cc276bab93a686a30"
+    },
+    {
+      "id": "poscomp-2024-exam:Q11",
+      "document": "poscomp-2024-exam",
+      "key": "Q11",
+      "kind": "OBJECTIVE",
+      "block": "Matemática",
+      "pages": [
+        3
+      ],
+      "scope": "CC_DOCUMENT_SCOPE",
+      "annulled": false,
+      "extractionStatus": "revisao-manual",
+      "reviewStatus": "NO_ACTIVE_REVIEW",
+      "reviewFile": null,
+      "catalogArea": null,
+      "catalogSubject": null,
+      "analysis": {
+        "status": "PENDING",
+        "topic": null,
+        "skill": null,
+        "canonicalId": null
+      },
+      "textFingerprint": "dfa5258437512c328b268457f90ad0ccc59086aa3c0c26a872f9d22cd38063dc"
+    },
+    {
+      "id": "poscomp-2024-exam:Q12",
+      "document": "poscomp-2024-exam",
+      "key": "Q12",
+      "kind": "OBJECTIVE",
+      "block": "Matemática",
+      "pages": [
+        4
+      ],
+      "scope": "CC_DOCUMENT_SCOPE",
+      "annulled": false,
+      "extractionStatus": "revisao-manual",
+      "reviewStatus": "NO_ACTIVE_REVIEW",
+      "reviewFile": null,
+      "catalogArea": null,
+      "catalogSubject": null,
+      "analysis": {
+        "status": "PENDING",
+        "topic": null,
+        "skill": null,
+        "canonicalId": null
+      },
+      "textFingerprint": "eabb624fc06f196ed838e6c90e361253eb960e16621bbbad502146d82292553c"
+    },
+    {
+      "id": "poscomp-2024-exam:Q13",
+      "document": "poscomp-2024-exam",
+      "key": "Q13",
+      "kind": "OBJECTIVE",
+      "block": "Matemática",
+      "pages": [
+        4
+      ],
+      "scope": "CC_DOCUMENT_SCOPE",
+      "annulled": false,
+      "extractionStatus": "revisao-manual",
+      "reviewStatus": "NO_ACTIVE_REVIEW",
+      "reviewFile": null,
+      "catalogArea": null,
+      "catalogSubject": null,
+      "analysis": {
+        "status": "PENDING",
+        "topic": null,
+        "skill": null,
+        "canonicalId": null
+      },
+      "textFingerprint": "13de1648081b7f859525b27dece3ce0cfe787e0327f175dc20bbc5aac0fcdf31"
+    },
+    {
+      "id": "poscomp-2024-exam:Q14",
+      "document": "poscomp-2024-exam",
+      "key": "Q14",
+      "kind": "OBJECTIVE",
+      "block": "Matemática",
+      "pages": [
+        4
+      ],
+      "scope": "CC_DOCUMENT_SCOPE",
+      "annulled": false,
+      "extractionStatus": "revisao-manual",
+      "reviewStatus": "NO_ACTIVE_REVIEW",
+      "reviewFile": null,
+      "catalogArea": null,
+      "catalogSubject": null,
+      "analysis": {
+        "status": "PENDING",
+        "topic": null,
+        "skill": null,
+        "canonicalId": null
+      },
+      "textFingerprint": "f1c81ea67ac7b74e45aed70b663c24e857038e94b86c7f7a9c99eabf15886548"
+    },
+    {
+      "id": "poscomp-2024-exam:Q15",
+      "document": "poscomp-2024-exam",
+      "key": "Q15",
+      "kind": "OBJECTIVE",
+      "block": "Matemática",
+      "pages": [
+        4
+      ],
+      "scope": "CC_DOCUMENT_SCOPE",
+      "annulled": false,
+      "extractionStatus": "revisao-manual",
+      "reviewStatus": "NO_ACTIVE_REVIEW",
+      "reviewFile": null,
+      "catalogArea": null,
+      "catalogSubject": null,
+      "analysis": {
+        "status": "PENDING",
+        "topic": null,
+        "skill": null,
+        "canonicalId": null
+      },
+      "textFingerprint": "081a72dea9228180b8b0f935d9f512027404ecd3df95aa00683f7c7b960d46b9"
+    },
+    {
+      "id": "poscomp-2024-exam:Q16",
+      "document": "poscomp-2024-exam",
+      "key": "Q16",
+      "kind": "OBJECTIVE",
+      "block": "Matemática",
+      "pages": [
+        4
+      ],
+      "scope": "CC_DOCUMENT_SCOPE",
+      "annulled": false,
+      "extractionStatus": "revisao-manual",
+      "reviewStatus": "NO_ACTIVE_REVIEW",
+      "reviewFile": null,
+      "catalogArea": null,
+      "catalogSubject": null,
+      "analysis": {
+        "status": "PENDING",
+        "topic": null,
+        "skill": null,
+        "canonicalId": null
+      },
+      "textFingerprint": "c4bf2920ecedf9df4923aab23d512b48b7db49aee6daf2fe42dd3a534082e781"
+    },
+    {
+      "id": "poscomp-2024-exam:Q17",
+      "document": "poscomp-2024-exam",
+      "key": "Q17",
+      "kind": "OBJECTIVE",
+      "block": "Matemática",
+      "pages": [
+        5
+      ],
+      "scope": "CC_DOCUMENT_SCOPE",
+      "annulled": true,
+      "extractionStatus": "anulada",
+      "reviewStatus": "NO_ACTIVE_REVIEW",
+      "reviewFile": null,
+      "catalogArea": null,
+      "catalogSubject": null,
+      "analysis": {
+        "status": "PENDING",
+        "topic": null,
+        "skill": null,
+        "canonicalId": null
+      },
+      "textFingerprint": "622bc567d6c4defcc62ff3c8b4b67b6cfd9f3dbe2cf6026ba4f7642f1f037128"
+    },
+    {
+      "id": "poscomp-2024-exam:Q18",
+      "document": "poscomp-2024-exam",
+      "key": "Q18",
+      "kind": "OBJECTIVE",
+      "block": "Matemática",
+      "pages": [
+        5
+      ],
+      "scope": "CC_DOCUMENT_SCOPE",
+      "annulled": false,
+      "extractionStatus": "revisao-manual",
+      "reviewStatus": "NO_ACTIVE_REVIEW",
+      "reviewFile": null,
+      "catalogArea": null,
+      "catalogSubject": null,
+      "analysis": {
+        "status": "PENDING",
+        "topic": null,
+        "skill": null,
+        "canonicalId": null
+      },
+      "textFingerprint": "fc03eff1715b47f39272ecf74d3e0bd909c6e1b753c07ff9c42493b578c65cf9"
+    },
+    {
+      "id": "poscomp-2024-exam:Q19",
+      "document": "poscomp-2024-exam",
+      "key": "Q19",
+      "kind": "OBJECTIVE",
+      "block": "Matemática",
+      "pages": [
+        5
+      ],
+      "scope": "CC_DOCUMENT_SCOPE",
+      "annulled": false,
+      "extractionStatus": "revisao-manual",
+      "reviewStatus": "NO_ACTIVE_REVIEW",
+      "reviewFile": null,
+      "catalogArea": null,
+      "catalogSubject": null,
+      "analysis": {
+        "status": "PENDING",
+        "topic": null,
+        "skill": null,
+        "canonicalId": null
+      },
+      "textFingerprint": "eb234ab7e033244f52ad954ea83da200341d9994700abaa02c6f59913897de7e"
+    },
+    {
+      "id": "poscomp-2024-exam:Q2",
+      "document": "poscomp-2024-exam",
+      "key": "Q2",
+      "kind": "OBJECTIVE",
+      "block": "Matemática",
+      "pages": [
+        2
+      ],
+      "scope": "CC_DOCUMENT_SCOPE",
+      "annulled": true,
+      "extractionStatus": "anulada",
+      "reviewStatus": "NO_ACTIVE_REVIEW",
+      "reviewFile": null,
+      "catalogArea": null,
+      "catalogSubject": null,
+      "analysis": {
+        "status": "PENDING",
+        "topic": null,
+        "skill": null,
+        "canonicalId": null
+      },
+      "textFingerprint": "1976940c4756b31ee6d41d143c1a1e98d08da5834435a7be84be7e75404fd0b9"
+    },
+    {
+      "id": "poscomp-2024-exam:Q20",
+      "document": "poscomp-2024-exam",
+      "key": "Q20",
+      "kind": "OBJECTIVE",
+      "block": "Matemática",
+      "pages": [
+        5
+      ],
+      "scope": "CC_DOCUMENT_SCOPE",
+      "annulled": false,
+      "extractionStatus": "revisao-manual",
+      "reviewStatus": "NO_ACTIVE_REVIEW",
+      "reviewFile": null,
+      "catalogArea": null,
+      "catalogSubject": null,
+      "analysis": {
+        "status": "PENDING",
+        "topic": null,
+        "skill": null,
+        "canonicalId": null
+      },
+      "textFingerprint": "7973d4d70647b220891616bc1f98ace5ae7641341be6978fccadc60e5e95a282"
+    },
+    {
+      "id": "poscomp-2024-exam:Q21",
+      "document": "poscomp-2024-exam",
+      "key": "Q21",
+      "kind": "OBJECTIVE",
+      "block": "Fundamentos da Computação",
+      "pages": [
+        6
+      ],
+      "scope": "CC_DOCUMENT_SCOPE",
+      "annulled": false,
+      "extractionStatus": "rascunho",
+      "reviewStatus": "NO_ACTIVE_REVIEW",
+      "reviewFile": null,
+      "catalogArea": null,
+      "catalogSubject": null,
+      "analysis": {
+        "status": "PENDING",
+        "topic": null,
+        "skill": null,
+        "canonicalId": null
+      },
+      "textFingerprint": "1b59dc203cff65168e119b55613c74132c3eddfb0ba202bd67e41c7053334b28"
+    },
+    {
+      "id": "poscomp-2024-exam:Q22",
+      "document": "poscomp-2024-exam",
+      "key": "Q22",
+      "kind": "OBJECTIVE",
+      "block": "Fundamentos da Computação",
+      "pages": [
+        6
+      ],
+      "scope": "CC_DOCUMENT_SCOPE",
+      "annulled": false,
+      "extractionStatus": "rascunho",
+      "reviewStatus": "NO_ACTIVE_REVIEW",
+      "reviewFile": null,
+      "catalogArea": null,
+      "catalogSubject": null,
+      "analysis": {
+        "status": "PENDING",
+        "topic": null,
+        "skill": null,
+        "canonicalId": null
+      },
+      "textFingerprint": "63e082e60749833349d27cc64e50f3c272a333518cc0cd3f747420324fcb56f6"
+    },
+    {
+      "id": "poscomp-2024-exam:Q23",
+      "document": "poscomp-2024-exam",
+      "key": "Q23",
+      "kind": "OBJECTIVE",
+      "block": "Fundamentos da Computação",
+      "pages": [
+        6
+      ],
+      "scope": "CC_DOCUMENT_SCOPE",
+      "annulled": false,
+      "extractionStatus": "revisao-manual",
+      "reviewStatus": "NO_ACTIVE_REVIEW",
+      "reviewFile": null,
+      "catalogArea": null,
+      "catalogSubject": null,
+      "analysis": {
+        "status": "PENDING",
+        "topic": null,
+        "skill": null,
+        "canonicalId": null
+      },
+      "textFingerprint": "7996ad4d2ae89553dbbc0bb9780d988a93da5a1b4b4520616a7ad4c4946ce491"
+    },
+    {
+      "id": "poscomp-2024-exam:Q24",
+      "document": "poscomp-2024-exam",
+      "key": "Q24",
+      "kind": "OBJECTIVE",
+      "block": "Fundamentos da Computação",
+      "pages": [
+        6
+      ],
+      "scope": "CC_DOCUMENT_SCOPE",
+      "annulled": false,
+      "extractionStatus": "rascunho",
+      "reviewStatus": "NO_ACTIVE_REVIEW",
+      "reviewFile": null,
+      "catalogArea": null,
+      "catalogSubject": null,
+      "analysis": {
+        "status": "PENDING",
+        "topic": null,
+        "skill": null,
+        "canonicalId": null
+      },
+      "textFingerprint": "b0eed3e3a1454cc7a4604910c2024c61573df6c09957c4271cc9029dc91f70db"
+    },
+    {
+      "id": "poscomp-2024-exam:Q25",
+      "document": "poscomp-2024-exam",
+      "key": "Q25",
+      "kind": "OBJECTIVE",
+      "block": "Fundamentos da Computação",
+      "pages": [
+        6
+      ],
+      "scope": "CC_DOCUMENT_SCOPE",
+      "annulled": false,
+      "extractionStatus": "revisao-manual",
+      "reviewStatus": "NO_ACTIVE_REVIEW",
+      "reviewFile": null,
+      "catalogArea": null,
+      "catalogSubject": null,
+      "analysis": {
+        "status": "PENDING",
+        "topic": null,
+        "skill": null,
+        "canonicalId": null
+      },
+      "textFingerprint": "40ae8b5e9547a9885b9f9990711d3fcbef64d0b03b0181cee17ef6217f7c6837"
+    },
+    {
+      "id": "poscomp-2024-exam:Q26",
+      "document": "poscomp-2024-exam",
+      "key": "Q26",
+      "kind": "OBJECTIVE",
+      "block": "Fundamentos da Computação",
+      "pages": [
+        7
+      ],
+      "scope": "CC_DOCUMENT_SCOPE",
+      "annulled": false,
+      "extractionStatus": "rascunho",
+      "reviewStatus": "NO_ACTIVE_REVIEW",
+      "reviewFile": null,
+      "catalogArea": null,
+      "catalogSubject": null,
+      "analysis": {
+        "status": "PENDING",
+        "topic": null,
+        "skill": null,
+        "canonicalId": null
+      },
+      "textFingerprint": "ba267c59714344cf8ce4a16cbb3ba955aecb649833b631c94c25b2b642c434f1"
+    },
+    {
+      "id": "poscomp-2024-exam:Q27",
+      "document": "poscomp-2024-exam",
+      "key": "Q27",
+      "kind": "OBJECTIVE",
+      "block": "Fundamentos da Computação",
+      "pages": [
+        7
+      ],
+      "scope": "CC_DOCUMENT_SCOPE",
+      "annulled": false,
+      "extractionStatus": "rascunho",
+      "reviewStatus": "NO_ACTIVE_REVIEW",
+      "reviewFile": null,
+      "catalogArea": null,
+      "catalogSubject": null,
+      "analysis": {
+        "status": "PENDING",
+        "topic": null,
+        "skill": null,
+        "canonicalId": null
+      },
+      "textFingerprint": "c0222b33a6ee47b8b75df9499f126a527c559f1fcfd1cfb1777b31641fd0961d"
+    },
+    {
+      "id": "poscomp-2024-exam:Q28",
+      "document": "poscomp-2024-exam",
+      "key": "Q28",
+      "kind": "OBJECTIVE",
+      "block": "Fundamentos da Computação",
+      "pages": [
+        7
+      ],
+      "scope": "CC_DOCUMENT_SCOPE",
+      "annulled": false,
+      "extractionStatus": "rascunho",
+      "reviewStatus": "NO_ACTIVE_REVIEW",
+      "reviewFile": null,
+      "catalogArea": null,
+      "catalogSubject": null,
+      "analysis": {
+        "status": "PENDING",
+        "topic": null,
+        "skill": null,
+        "canonicalId": null
+      },
+      "textFingerprint": "007f4ab585892967786e365b3c2d9d2c144d4b163f43f6f2eef2dbc2ceb53775"
+    },
+    {
+      "id": "poscomp-2024-exam:Q29",
+      "document": "poscomp-2024-exam",
+      "key": "Q29",
+      "kind": "OBJECTIVE",
+      "block": "Fundamentos da Computação",
+      "pages": [
+        7
+      ],
+      "scope": "CC_DOCUMENT_SCOPE",
+      "annulled": false,
+      "extractionStatus": "rascunho",
+      "reviewStatus": "NO_ACTIVE_REVIEW",
+      "reviewFile": null,
+      "catalogArea": null,
+      "catalogSubject": null,
+      "analysis": {
+        "status": "PENDING",
+        "topic": null,
+        "skill": null,
+        "canonicalId": null
+      },
+      "textFingerprint": "46feb15455a9af3448acbb72a3bbb49f228b3a442312994b9a834492a342c677"
+    },
+    {
+      "id": "poscomp-2024-exam:Q3",
+      "document": "poscomp-2024-exam",
+      "key": "Q3",
+      "kind": "OBJECTIVE",
+      "block": "Matemática",
+      "pages": [
+        2
+      ],
+      "scope": "CC_DOCUMENT_SCOPE",
+      "annulled": false,
+      "extractionStatus": "revisao-manual",
+      "reviewStatus": "NO_ACTIVE_REVIEW",
+      "reviewFile": null,
+      "catalogArea": null,
+      "catalogSubject": null,
+      "analysis": {
+        "status": "PENDING",
+        "topic": null,
+        "skill": null,
+        "canonicalId": null
+      },
+      "textFingerprint": "fa9e48b3bc514cbd57cbfd95669446106e4f8aaec69da1df4e580f4b947ae9dd"
+    },
+    {
+      "id": "poscomp-2024-exam:Q30",
+      "document": "poscomp-2024-exam",
+      "key": "Q30",
+      "kind": "OBJECTIVE",
+      "block": "Fundamentos da Computação",
+      "pages": [
+        8
+      ],
+      "scope": "CC_DOCUMENT_SCOPE",
+      "annulled": false,
+      "extractionStatus": "revisao-manual",
+      "reviewStatus": "NO_ACTIVE_REVIEW",
+      "reviewFile": null,
+      "catalogArea": null,
+      "catalogSubject": null,
+      "analysis": {
+        "status": "PENDING",
+        "topic": null,
+        "skill": null,
+        "canonicalId": null
+      },
+      "textFingerprint": "a7fd941b0e8ddf7feee12092966f84e9254cd8659a11ed21eabfcbdfc4b76c01"
+    },
+    {
+      "id": "poscomp-2024-exam:Q31",
+      "document": "poscomp-2024-exam",
+      "key": "Q31",
+      "kind": "OBJECTIVE",
+      "block": "Fundamentos da Computação",
+      "pages": [
+        8
+      ],
+      "scope": "CC_DOCUMENT_SCOPE",
+      "annulled": false,
+      "extractionStatus": "revisao-manual",
+      "reviewStatus": "NO_ACTIVE_REVIEW",
+      "reviewFile": null,
+      "catalogArea": null,
+      "catalogSubject": null,
+      "analysis": {
+        "status": "PENDING",
+        "topic": null,
+        "skill": null,
+        "canonicalId": null
+      },
+      "textFingerprint": "a794fdf5395ba4f6b9fd3cd56c4d39aa67e5b2c2f75f4e84c3e1e4c5e33967fc"
+    },
+    {
+      "id": "poscomp-2024-exam:Q32",
+      "document": "poscomp-2024-exam",
+      "key": "Q32",
+      "kind": "OBJECTIVE",
+      "block": "Fundamentos da Computação",
+      "pages": [
+        8
+      ],
+      "scope": "CC_DOCUMENT_SCOPE",
+      "annulled": false,
+      "extractionStatus": "revisao-manual",
+      "reviewStatus": "NO_ACTIVE_REVIEW",
+      "reviewFile": null,
+      "catalogArea": null,
+      "catalogSubject": null,
+      "analysis": {
+        "status": "PENDING",
+        "topic": null,
+        "skill": null,
+        "canonicalId": null
+      },
+      "textFingerprint": "6d0f2bd89251bfdfdcc4abab6d8fb207ce84ce8643498a24a05b39e0a0125a53"
+    },
+    {
+      "id": "poscomp-2024-exam:Q33",
+      "document": "poscomp-2024-exam",
+      "key": "Q33",
+      "kind": "OBJECTIVE",
+      "block": "Fundamentos da Computação",
+      "pages": [
+        8
+      ],
+      "scope": "CC_DOCUMENT_SCOPE",
+      "annulled": false,
+      "extractionStatus": "revisao-manual",
+      "reviewStatus": "NO_ACTIVE_REVIEW",
+      "reviewFile": null,
+      "catalogArea": null,
+      "catalogSubject": null,
+      "analysis": {
+        "status": "PENDING",
+        "topic": null,
+        "skill": null,
+        "canonicalId": null
+      },
+      "textFingerprint": "6167899f5a1387c747f678f6e708820cfbcbd5b5d15a876b1a4e102a5f87749a"
+    },
+    {
+      "id": "poscomp-2024-exam:Q34",
+      "document": "poscomp-2024-exam",
+      "key": "Q34",
+      "kind": "OBJECTIVE",
+      "block": "Fundamentos da Computação",
+      "pages": [
+        9
+      ],
+      "scope": "CC_DOCUMENT_SCOPE",
+      "annulled": false,
+      "extractionStatus": "revisao-manual",
+      "reviewStatus": "NO_ACTIVE_REVIEW",
+      "reviewFile": null,
+      "catalogArea": null,
+      "catalogSubject": null,
+      "analysis": {
+        "status": "PENDING",
+        "topic": null,
+        "skill": null,
+        "canonicalId": null
+      },
+      "textFingerprint": "9197127475841f8fa940a1b71920aa4949b9b0653522a7dc994c872d32a0ac44"
+    },
+    {
+      "id": "poscomp-2024-exam:Q35",
+      "document": "poscomp-2024-exam",
+      "key": "Q35",
+      "kind": "OBJECTIVE",
+      "block": "Fundamentos da Computação",
+      "pages": [
+        9
+      ],
+      "scope": "CC_DOCUMENT_SCOPE",
+      "annulled": false,
+      "extractionStatus": "revisao-manual",
+      "reviewStatus": "NO_ACTIVE_REVIEW",
+      "reviewFile": null,
+      "catalogArea": null,
+      "catalogSubject": null,
+      "analysis": {
+        "status": "PENDING",
+        "topic": null,
+        "skill": null,
+        "canonicalId": null
+      },
+      "textFingerprint": "6eef40a413ead193f152b50b7cd429445999d391084d6e9110cf403b83d05e07"
+    },
+    {
+      "id": "poscomp-2024-exam:Q36",
+      "document": "poscomp-2024-exam",
+      "key": "Q36",
+      "kind": "OBJECTIVE",
+      "block": "Fundamentos da Computação",
+      "pages": [
+        10
+      ],
+      "scope": "CC_DOCUMENT_SCOPE",
+      "annulled": false,
+      "extractionStatus": "revisao-manual",
+      "reviewStatus": "NO_ACTIVE_REVIEW",
+      "reviewFile": null,
+      "catalogArea": null,
+      "catalogSubject": null,
+      "analysis": {
+        "status": "PENDING",
+        "topic": null,
+        "skill": null,
+        "canonicalId": null
+      },
+      "textFingerprint": "0dc2189fea51cd66fb5981ad32bcd6cb3e0ece1e7a170ebc1e86c87e042085d0"
+    },
+    {
+      "id": "poscomp-2024-exam:Q37",
+      "document": "poscomp-2024-exam",
+      "key": "Q37",
+      "kind": "OBJECTIVE",
+      "block": "Fundamentos da Computação",
+      "pages": [
+        10
+      ],
+      "scope": "CC_DOCUMENT_SCOPE",
+      "annulled": false,
+      "extractionStatus": "revisao-manual",
+      "reviewStatus": "NO_ACTIVE_REVIEW",
+      "reviewFile": null,
+      "catalogArea": null,
+      "catalogSubject": null,
+      "analysis": {
+        "status": "PENDING",
+        "topic": null,
+        "skill": null,
+        "canonicalId": null
+      },
+      "textFingerprint": "1ede503e641dea6593abbdab4272c2b249ad067a0fd011c94ba252475eef77c4"
+    },
+    {
+      "id": "poscomp-2024-exam:Q38",
+      "document": "poscomp-2024-exam",
+      "key": "Q38",
+      "kind": "OBJECTIVE",
+      "block": "Fundamentos da Computação",
+      "pages": [
+        10
+      ],
+      "scope": "CC_DOCUMENT_SCOPE",
+      "annulled": false,
+      "extractionStatus": "revisao-manual",
+      "reviewStatus": "NO_ACTIVE_REVIEW",
+      "reviewFile": null,
+      "catalogArea": null,
+      "catalogSubject": null,
+      "analysis": {
+        "status": "PENDING",
+        "topic": null,
+        "skill": null,
+        "canonicalId": null
+      },
+      "textFingerprint": "35a7695729f2950295d7d6c30c472d746512ce6d49d716196fef32e066127f5a"
+    },
+    {
+      "id": "poscomp-2024-exam:Q39",
+      "document": "poscomp-2024-exam",
+      "key": "Q39",
+      "kind": "OBJECTIVE",
+      "block": "Fundamentos da Computação",
+      "pages": [
+        10
+      ],
+      "scope": "CC_DOCUMENT_SCOPE",
+      "annulled": false,
+      "extractionStatus": "revisao-manual",
+      "reviewStatus": "NO_ACTIVE_REVIEW",
+      "reviewFile": null,
+      "catalogArea": null,
+      "catalogSubject": null,
+      "analysis": {
+        "status": "PENDING",
+        "topic": null,
+        "skill": null,
+        "canonicalId": null
+      },
+      "textFingerprint": "b5d9e46b6f918fffae603600d4beb414002d0fc60044faf7e1dca6fd06921c7f"
+    },
+    {
+      "id": "poscomp-2024-exam:Q4",
+      "document": "poscomp-2024-exam",
+      "key": "Q4",
+      "kind": "OBJECTIVE",
+      "block": "Matemática",
+      "pages": [
+        2
+      ],
+      "scope": "CC_DOCUMENT_SCOPE",
+      "annulled": false,
+      "extractionStatus": "revisao-manual",
+      "reviewStatus": "NO_ACTIVE_REVIEW",
+      "reviewFile": null,
+      "catalogArea": null,
+      "catalogSubject": null,
+      "analysis": {
+        "status": "PENDING",
+        "topic": null,
+        "skill": null,
+        "canonicalId": null
+      },
+      "textFingerprint": "1bfb72285b6fa0ca89f250e8ce5c5db244fd2883491240f28bced58903f692a8"
+    },
+    {
+      "id": "poscomp-2024-exam:Q40",
+      "document": "poscomp-2024-exam",
+      "key": "Q40",
+      "kind": "OBJECTIVE",
+      "block": "Fundamentos da Computação",
+      "pages": [
+        11
+      ],
+      "scope": "CC_DOCUMENT_SCOPE",
+      "annulled": false,
+      "extractionStatus": "rascunho",
+      "reviewStatus": "NO_ACTIVE_REVIEW",
+      "reviewFile": null,
+      "catalogArea": null,
+      "catalogSubject": null,
+      "analysis": {
+        "status": "PENDING",
+        "topic": null,
+        "skill": null,
+        "canonicalId": null
+      },
+      "textFingerprint": "adff37a4ed26dc48a112e9cf6d7f1d7510f3bae84af317f20a6428bfdd5b134f"
+    },
+    {
+      "id": "poscomp-2024-exam:Q41",
+      "document": "poscomp-2024-exam",
+      "key": "Q41",
+      "kind": "OBJECTIVE",
+      "block": "Fundamentos da Computação",
+      "pages": [
+        11
+      ],
+      "scope": "CC_DOCUMENT_SCOPE",
+      "annulled": false,
+      "extractionStatus": "revisao-manual",
+      "reviewStatus": "NO_ACTIVE_REVIEW",
+      "reviewFile": null,
+      "catalogArea": null,
+      "catalogSubject": null,
+      "analysis": {
+        "status": "PENDING",
+        "topic": null,
+        "skill": null,
+        "canonicalId": null
+      },
+      "textFingerprint": "c7cacfd5d8f560c3888fd3211c3156c8c0d328770fc1043b9a55de014012ae5d"
+    },
+    {
+      "id": "poscomp-2024-exam:Q42",
+      "document": "poscomp-2024-exam",
+      "key": "Q42",
+      "kind": "OBJECTIVE",
+      "block": "Fundamentos da Computação",
+      "pages": [
+        11
+      ],
+      "scope": "CC_DOCUMENT_SCOPE",
+      "annulled": false,
+      "extractionStatus": "rascunho",
+      "reviewStatus": "NO_ACTIVE_REVIEW",
+      "reviewFile": null,
+      "catalogArea": null,
+      "catalogSubject": null,
+      "analysis": {
+        "status": "PENDING",
+        "topic": null,
+        "skill": null,
+        "canonicalId": null
+      },
+      "textFingerprint": "5cf472b95ce5b0b2e796f5cc54d44809b7d7cca9470e181651f462ea570e4061"
+    },
+    {
+      "id": "poscomp-2024-exam:Q43",
+      "document": "poscomp-2024-exam",
+      "key": "Q43",
+      "kind": "OBJECTIVE",
+      "block": "Fundamentos da Computação",
+      "pages": [
+        12
+      ],
+      "scope": "CC_DOCUMENT_SCOPE",
+      "annulled": false,
+      "extractionStatus": "revisao-manual",
+      "reviewStatus": "NO_ACTIVE_REVIEW",
+      "reviewFile": null,
+      "catalogArea": null,
+      "catalogSubject": null,
+      "analysis": {
+        "status": "PENDING",
+        "topic": null,
+        "skill": null,
+        "canonicalId": null
+      },
+      "textFingerprint": "e8041315f863a1b66a3a95c86a79e8bdbb2bd84e52cfd5f8183760c9f448d8cf"
+    },
+    {
+      "id": "poscomp-2024-exam:Q44",
+      "document": "poscomp-2024-exam",
+      "key": "Q44",
+      "kind": "OBJECTIVE",
+      "block": "Fundamentos da Computação",
+      "pages": [
+        12
+      ],
+      "scope": "CC_DOCUMENT_SCOPE",
+      "annulled": false,
+      "extractionStatus": "rascunho",
+      "reviewStatus": "NO_ACTIVE_REVIEW",
+      "reviewFile": null,
+      "catalogArea": null,
+      "catalogSubject": null,
+      "analysis": {
+        "status": "PENDING",
+        "topic": null,
+        "skill": null,
+        "canonicalId": null
+      },
+      "textFingerprint": "48bc6b94ae87813d2c90a95ada57a824e9aaa15b9a2dc82ce0c69d28784408e2"
+    },
+    {
+      "id": "poscomp-2024-exam:Q45",
+      "document": "poscomp-2024-exam",
+      "key": "Q45",
+      "kind": "OBJECTIVE",
+      "block": "Fundamentos da Computação",
+      "pages": [
+        12
+      ],
+      "scope": "CC_DOCUMENT_SCOPE",
+      "annulled": false,
+      "extractionStatus": "rascunho",
+      "reviewStatus": "NO_ACTIVE_REVIEW",
+      "reviewFile": null,
+      "catalogArea": null,
+      "catalogSubject": null,
+      "analysis": {
+        "status": "PENDING",
+        "topic": null,
+        "skill": null,
+        "canonicalId": null
+      },
+      "textFingerprint": "c55b4c787221721733de397766b7101ecdc42d33278048b6f56fc713193beb5b"
+    },
+    {
+      "id": "poscomp-2024-exam:Q46",
+      "document": "poscomp-2024-exam",
+      "key": "Q46",
+      "kind": "OBJECTIVE",
+      "block": "Fundamentos da Computação",
+      "pages": [
+        13
+      ],
+      "scope": "CC_DOCUMENT_SCOPE",
+      "annulled": false,
+      "extractionStatus": "revisao-manual",
+      "reviewStatus": "NO_ACTIVE_REVIEW",
+      "reviewFile": null,
+      "catalogArea": null,
+      "catalogSubject": null,
+      "analysis": {
+        "status": "PENDING",
+        "topic": null,
+        "skill": null,
+        "canonicalId": null
+      },
+      "textFingerprint": "702c3e02d8b83ae1c2cdfbc00dddeac86c909541a1f7fbbb3f072575ef34ba10"
+    },
+    {
+      "id": "poscomp-2024-exam:Q47",
+      "document": "poscomp-2024-exam",
+      "key": "Q47",
+      "kind": "OBJECTIVE",
+      "block": "Fundamentos da Computação",
+      "pages": [
+        13
+      ],
+      "scope": "CC_DOCUMENT_SCOPE",
+      "annulled": false,
+      "extractionStatus": "revisao-manual",
+      "reviewStatus": "NO_ACTIVE_REVIEW",
+      "reviewFile": null,
+      "catalogArea": null,
+      "catalogSubject": null,
+      "analysis": {
+        "status": "PENDING",
+        "topic": null,
+        "skill": null,
+        "canonicalId": null
+      },
+      "textFingerprint": "901c966eee303b16f4c0d0fd2edc53df30ac46d6dd64fe5ccca68d3be511b2b8"
+    },
+    {
+      "id": "poscomp-2024-exam:Q48",
+      "document": "poscomp-2024-exam",
+      "key": "Q48",
+      "kind": "OBJECTIVE",
+      "block": "Fundamentos da Computação",
+      "pages": [
+        13
+      ],
+      "scope": "CC_DOCUMENT_SCOPE",
+      "annulled": false,
+      "extractionStatus": "revisao-manual",
+      "reviewStatus": "NO_ACTIVE_REVIEW",
+      "reviewFile": null,
+      "catalogArea": null,
+      "catalogSubject": null,
+      "analysis": {
+        "status": "PENDING",
+        "topic": null,
+        "skill": null,
+        "canonicalId": null
+      },
+      "textFingerprint": "8c48ac1f1a406f9f1ccbddbbcedb9b386d6f087d501379fb2cf548c773c990f3"
+    },
+    {
+      "id": "poscomp-2024-exam:Q49",
+      "document": "poscomp-2024-exam",
+      "key": "Q49",
+      "kind": "OBJECTIVE",
+      "block": "Fundamentos da Computação",
+      "pages": [
+        13
+      ],
+      "scope": "CC_DOCUMENT_SCOPE",
+      "annulled": false,
+      "extractionStatus": "revisao-manual",
+      "reviewStatus": "NO_ACTIVE_REVIEW",
+      "reviewFile": null,
+      "catalogArea": null,
+      "catalogSubject": null,
+      "analysis": {
+        "status": "PENDING",
+        "topic": null,
+        "skill": null,
+        "canonicalId": null
+      },
+      "textFingerprint": "0326ce2caae3d13271691892b8c1abed743b3c314cbca5de09ef3845453c866c"
+    },
+    {
+      "id": "poscomp-2024-exam:Q5",
+      "document": "poscomp-2024-exam",
+      "key": "Q5",
+      "kind": "OBJECTIVE",
+      "block": "Matemática",
+      "pages": [
+        2
+      ],
+      "scope": "CC_DOCUMENT_SCOPE",
+      "annulled": false,
+      "extractionStatus": "revisao-manual",
+      "reviewStatus": "NO_ACTIVE_REVIEW",
+      "reviewFile": null,
+      "catalogArea": null,
+      "catalogSubject": null,
+      "analysis": {
+        "status": "PENDING",
+        "topic": null,
+        "skill": null,
+        "canonicalId": null
+      },
+      "textFingerprint": "a7973548f471ef15431c3c6195b3ff8baa0f8d269d556b15753d575df7050d33"
+    },
+    {
+      "id": "poscomp-2024-exam:Q50",
+      "document": "poscomp-2024-exam",
+      "key": "Q50",
+      "kind": "OBJECTIVE",
+      "block": "Fundamentos da Computação",
+      "pages": [
+        13
+      ],
+      "scope": "CC_DOCUMENT_SCOPE",
+      "annulled": false,
+      "extractionStatus": "revisao-manual",
+      "reviewStatus": "NO_ACTIVE_REVIEW",
+      "reviewFile": null,
+      "catalogArea": null,
+      "catalogSubject": null,
+      "analysis": {
+        "status": "PENDING",
+        "topic": null,
+        "skill": null,
+        "canonicalId": null
+      },
+      "textFingerprint": "e5859bdfb7b79d78f5b8c3c91aaf9fdbc0516ef9df71bfb6188cef30ad1a0247"
+    },
+    {
+      "id": "poscomp-2024-exam:Q51",
+      "document": "poscomp-2024-exam",
+      "key": "Q51",
+      "kind": "OBJECTIVE",
+      "block": "Tecnologia de Computação",
+      "pages": [
+        14
+      ],
+      "scope": "CC_DOCUMENT_SCOPE",
+      "annulled": false,
+      "extractionStatus": "revisao-manual",
+      "reviewStatus": "NO_ACTIVE_REVIEW",
+      "reviewFile": null,
+      "catalogArea": null,
+      "catalogSubject": null,
+      "analysis": {
+        "status": "PENDING",
+        "topic": null,
+        "skill": null,
+        "canonicalId": null
+      },
+      "textFingerprint": "7a227c4d987f015d467ee839d33faf6a570adf9b8a10777bc0f0cb6168ad40ff"
+    },
+    {
+      "id": "poscomp-2024-exam:Q52",
+      "document": "poscomp-2024-exam",
+      "key": "Q52",
+      "kind": "OBJECTIVE",
+      "block": "Tecnologia de Computação",
+      "pages": [
+        14
+      ],
+      "scope": "CC_DOCUMENT_SCOPE",
+      "annulled": false,
+      "extractionStatus": "rascunho",
+      "reviewStatus": "NO_ACTIVE_REVIEW",
+      "reviewFile": null,
+      "catalogArea": null,
+      "catalogSubject": null,
+      "analysis": {
+        "status": "PENDING",
+        "topic": null,
+        "skill": null,
+        "canonicalId": null
+      },
+      "textFingerprint": "c896c5541664cb7173d63b84b9a3bb93580aab15cea8fe844ecc3ab62cf4c1b4"
+    },
+    {
+      "id": "poscomp-2024-exam:Q53",
+      "document": "poscomp-2024-exam",
+      "key": "Q53",
+      "kind": "OBJECTIVE",
+      "block": "Tecnologia de Computação",
+      "pages": [
+        14
+      ],
+      "scope": "CC_DOCUMENT_SCOPE",
+      "annulled": false,
+      "extractionStatus": "rascunho",
+      "reviewStatus": "NO_ACTIVE_REVIEW",
+      "reviewFile": null,
+      "catalogArea": null,
+      "catalogSubject": null,
+      "analysis": {
+        "status": "PENDING",
+        "topic": null,
+        "skill": null,
+        "canonicalId": null
+      },
+      "textFingerprint": "5f401a5e569036f6b37e1530737137dd2afa7ce68b68f8b36ace977583ac622b"
+    },
+    {
+      "id": "poscomp-2024-exam:Q54",
+      "document": "poscomp-2024-exam",
+      "key": "Q54",
+      "kind": "OBJECTIVE",
+      "block": "Tecnologia de Computação",
+      "pages": [
+        14
+      ],
+      "scope": "CC_DOCUMENT_SCOPE",
+      "annulled": false,
+      "extractionStatus": "revisao-manual",
+      "reviewStatus": "NO_ACTIVE_REVIEW",
+      "reviewFile": null,
+      "catalogArea": null,
+      "catalogSubject": null,
+      "analysis": {
+        "status": "PENDING",
+        "topic": null,
+        "skill": null,
+        "canonicalId": null
+      },
+      "textFingerprint": "b281d64f99a6f1647d90c3c0a24bc7ba3b581b21693e3ba2bf3d28244c96e6e6"
+    },
+    {
+      "id": "poscomp-2024-exam:Q55",
+      "document": "poscomp-2024-exam",
+      "key": "Q55",
+      "kind": "OBJECTIVE",
+      "block": "Tecnologia de Computação",
+      "pages": [
+        15
+      ],
+      "scope": "CC_DOCUMENT_SCOPE",
+      "annulled": false,
+      "extractionStatus": "revisao-manual",
+      "reviewStatus": "NO_ACTIVE_REVIEW",
+      "reviewFile": null,
+      "catalogArea": null,
+      "catalogSubject": null,
+      "analysis": {
+        "status": "PENDING",
+        "topic": null,
+        "skill": null,
+        "canonicalId": null
+      },
+      "textFingerprint": "08337218bcfe2cf0bae215bd748fc4e3fdbd19933833022a559711bcdc4ce4a0"
+    },
+    {
+      "id": "poscomp-2024-exam:Q56",
+      "document": "poscomp-2024-exam",
+      "key": "Q56",
+      "kind": "OBJECTIVE",
+      "block": "Tecnologia de Computação",
+      "pages": [
+        15
+      ],
+      "scope": "CC_DOCUMENT_SCOPE",
+      "annulled": false,
+      "extractionStatus": "revisao-manual",
+      "reviewStatus": "NO_ACTIVE_REVIEW",
+      "reviewFile": null,
+      "catalogArea": null,
+      "catalogSubject": null,
+      "analysis": {
+        "status": "PENDING",
+        "topic": null,
+        "skill": null,
+        "canonicalId": null
+      },
+      "textFingerprint": "03c85c6de8f34eb69e31eb9f980fdf6370c96f6716ad045bf33c48e5c81874dc"
+    },
+    {
+      "id": "poscomp-2024-exam:Q57",
+      "document": "poscomp-2024-exam",
+      "key": "Q57",
+      "kind": "OBJECTIVE",
+      "block": "Tecnologia de Computação",
+      "pages": [
+        16
+      ],
+      "scope": "CC_DOCUMENT_SCOPE",
+      "annulled": false,
+      "extractionStatus": "revisao-manual",
+      "reviewStatus": "NO_ACTIVE_REVIEW",
+      "reviewFile": null,
+      "catalogArea": null,
+      "catalogSubject": null,
+      "analysis": {
+        "status": "PENDING",
+        "topic": null,
+        "skill": null,
+        "canonicalId": null
+      },
+      "textFingerprint": "d6acb4d34c0e4528a06217074450d53eeec19ea7c62147fc5deca6be2dd74e58"
+    },
+    {
+      "id": "poscomp-2024-exam:Q58",
+      "document": "poscomp-2024-exam",
+      "key": "Q58",
+      "kind": "OBJECTIVE",
+      "block": "Tecnologia de Computação",
+      "pages": [
+        16
+      ],
+      "scope": "CC_DOCUMENT_SCOPE",
+      "annulled": false,
+      "extractionStatus": "revisao-manual",
+      "reviewStatus": "NO_ACTIVE_REVIEW",
+      "reviewFile": null,
+      "catalogArea": null,
+      "catalogSubject": null,
+      "analysis": {
+        "status": "PENDING",
+        "topic": null,
+        "skill": null,
+        "canonicalId": null
+      },
+      "textFingerprint": "4c6663d4b761766baefb1d100a4eddb64eebfd3e9a98d6b1170dc451d2aed074"
+    },
+    {
+      "id": "poscomp-2024-exam:Q59",
+      "document": "poscomp-2024-exam",
+      "key": "Q59",
+      "kind": "OBJECTIVE",
+      "block": "Tecnologia de Computação",
+      "pages": [
+        16
+      ],
+      "scope": "CC_DOCUMENT_SCOPE",
+      "annulled": false,
+      "extractionStatus": "revisao-manual",
+      "reviewStatus": "NO_ACTIVE_REVIEW",
+      "reviewFile": null,
+      "catalogArea": null,
+      "catalogSubject": null,
+      "analysis": {
+        "status": "PENDING",
+        "topic": null,
+        "skill": null,
+        "canonicalId": null
+      },
+      "textFingerprint": "10777223486229f59b83f5b5444d8ff57227ec036124edbcd7bb8827aee050bb"
+    },
+    {
+      "id": "poscomp-2024-exam:Q6",
+      "document": "poscomp-2024-exam",
+      "key": "Q6",
+      "kind": "OBJECTIVE",
+      "block": "Matemática",
+      "pages": [
+        3
+      ],
+      "scope": "CC_DOCUMENT_SCOPE",
+      "annulled": false,
+      "extractionStatus": "revisao-manual",
+      "reviewStatus": "NO_ACTIVE_REVIEW",
+      "reviewFile": null,
+      "catalogArea": null,
+      "catalogSubject": null,
+      "analysis": {
+        "status": "PENDING",
+        "topic": null,
+        "skill": null,
+        "canonicalId": null
+      },
+      "textFingerprint": "f8bf509cab6b28700eef90958e9d0106a23fc3e457633de812c8b3a7e36cbe04"
+    },
+    {
+      "id": "poscomp-2024-exam:Q60",
+      "document": "poscomp-2024-exam",
+      "key": "Q60",
+      "kind": "OBJECTIVE",
+      "block": "Tecnologia de Computação",
+      "pages": [
+        17
+      ],
+      "scope": "CC_DOCUMENT_SCOPE",
+      "annulled": false,
+      "extractionStatus": "rascunho",
+      "reviewStatus": "NO_ACTIVE_REVIEW",
+      "reviewFile": null,
+      "catalogArea": null,
+      "catalogSubject": null,
+      "analysis": {
+        "status": "PENDING",
+        "topic": null,
+        "skill": null,
+        "canonicalId": null
+      },
+      "textFingerprint": "110db5073c9c9395e4dd76e77f0aafc12a1d7be1e69b0c90f4b0fb30722606ab"
+    },
+    {
+      "id": "poscomp-2024-exam:Q61",
+      "document": "poscomp-2024-exam",
+      "key": "Q61",
+      "kind": "OBJECTIVE",
+      "block": "Tecnologia de Computação",
+      "pages": [
+        17
+      ],
+      "scope": "CC_DOCUMENT_SCOPE",
+      "annulled": false,
+      "extractionStatus": "rascunho",
+      "reviewStatus": "NO_ACTIVE_REVIEW",
+      "reviewFile": null,
+      "catalogArea": null,
+      "catalogSubject": null,
+      "analysis": {
+        "status": "PENDING",
+        "topic": null,
+        "skill": null,
+        "canonicalId": null
+      },
+      "textFingerprint": "952ece440e2cd7575370950be2630896d622d137f1bcd9adb241058e93ac2e49"
+    },
+    {
+      "id": "poscomp-2024-exam:Q62",
+      "document": "poscomp-2024-exam",
+      "key": "Q62",
+      "kind": "OBJECTIVE",
+      "block": "Tecnologia de Computação",
+      "pages": [
+        17
+      ],
+      "scope": "CC_DOCUMENT_SCOPE",
+      "annulled": false,
+      "extractionStatus": "rascunho",
+      "reviewStatus": "NO_ACTIVE_REVIEW",
+      "reviewFile": null,
+      "catalogArea": null,
+      "catalogSubject": null,
+      "analysis": {
+        "status": "PENDING",
+        "topic": null,
+        "skill": null,
+        "canonicalId": null
+      },
+      "textFingerprint": "5c9a1df1a800e44b126e57c6984011e0fcd9f34e2f92cdf63eb366986b28657b"
+    },
+    {
+      "id": "poscomp-2024-exam:Q63",
+      "document": "poscomp-2024-exam",
+      "key": "Q63",
+      "kind": "OBJECTIVE",
+      "block": "Tecnologia de Computação",
+      "pages": [
+        17
+      ],
+      "scope": "CC_DOCUMENT_SCOPE",
+      "annulled": false,
+      "extractionStatus": "revisao-manual",
+      "reviewStatus": "NO_ACTIVE_REVIEW",
+      "reviewFile": null,
+      "catalogArea": null,
+      "catalogSubject": null,
+      "analysis": {
+        "status": "PENDING",
+        "topic": null,
+        "skill": null,
+        "canonicalId": null
+      },
+      "textFingerprint": "becb9d39db36762829308abbe410980ab6e70cd42a82e36b3c7b030376c3c2f2"
+    },
+    {
+      "id": "poscomp-2024-exam:Q64",
+      "document": "poscomp-2024-exam",
+      "key": "Q64",
+      "kind": "OBJECTIVE",
+      "block": "Tecnologia de Computação",
+      "pages": [
+        18
+      ],
+      "scope": "CC_DOCUMENT_SCOPE",
+      "annulled": false,
+      "extractionStatus": "revisao-manual",
+      "reviewStatus": "NO_ACTIVE_REVIEW",
+      "reviewFile": null,
+      "catalogArea": null,
+      "catalogSubject": null,
+      "analysis": {
+        "status": "PENDING",
+        "topic": null,
+        "skill": null,
+        "canonicalId": null
+      },
+      "textFingerprint": "43f1d9f7ec78d41d62330b93a342116a745450337648e4a15a7faf65aec1c8da"
+    },
+    {
+      "id": "poscomp-2024-exam:Q65",
+      "document": "poscomp-2024-exam",
+      "key": "Q65",
+      "kind": "OBJECTIVE",
+      "block": "Tecnologia de Computação",
+      "pages": [
+        18
+      ],
+      "scope": "CC_DOCUMENT_SCOPE",
+      "annulled": false,
+      "extractionStatus": "rascunho",
+      "reviewStatus": "NO_ACTIVE_REVIEW",
+      "reviewFile": null,
+      "catalogArea": null,
+      "catalogSubject": null,
+      "analysis": {
+        "status": "PENDING",
+        "topic": null,
+        "skill": null,
+        "canonicalId": null
+      },
+      "textFingerprint": "0777f61017221063431eb5e9944f2f25a91bafb78b9b5b45759ad04343b24aa3"
+    },
+    {
+      "id": "poscomp-2024-exam:Q66",
+      "document": "poscomp-2024-exam",
+      "key": "Q66",
+      "kind": "OBJECTIVE",
+      "block": "Tecnologia de Computação",
+      "pages": [
+        18
+      ],
+      "scope": "CC_DOCUMENT_SCOPE",
+      "annulled": false,
+      "extractionStatus": "rascunho",
+      "reviewStatus": "NO_ACTIVE_REVIEW",
+      "reviewFile": null,
+      "catalogArea": null,
+      "catalogSubject": null,
+      "analysis": {
+        "status": "PENDING",
+        "topic": null,
+        "skill": null,
+        "canonicalId": null
+      },
+      "textFingerprint": "9368ee866d6e691824d9df403f948d716c0f681e5a5f773835946a0ecd7647fa"
+    },
+    {
+      "id": "poscomp-2024-exam:Q67",
+      "document": "poscomp-2024-exam",
+      "key": "Q67",
+      "kind": "OBJECTIVE",
+      "block": "Tecnologia de Computação",
+      "pages": [
+        18
+      ],
+      "scope": "CC_DOCUMENT_SCOPE",
+      "annulled": false,
+      "extractionStatus": "rascunho",
+      "reviewStatus": "NO_ACTIVE_REVIEW",
+      "reviewFile": null,
+      "catalogArea": null,
+      "catalogSubject": null,
+      "analysis": {
+        "status": "PENDING",
+        "topic": null,
+        "skill": null,
+        "canonicalId": null
+      },
+      "textFingerprint": "18f3edb42f45b964b24b71cabf5b6ab1462a02f8679173a3b88fa8f4bade4d3c"
+    },
+    {
+      "id": "poscomp-2024-exam:Q68",
+      "document": "poscomp-2024-exam",
+      "key": "Q68",
+      "kind": "OBJECTIVE",
+      "block": "Tecnologia de Computação",
+      "pages": [
+        18
+      ],
+      "scope": "CC_DOCUMENT_SCOPE",
+      "annulled": false,
+      "extractionStatus": "rascunho",
+      "reviewStatus": "NO_ACTIVE_REVIEW",
+      "reviewFile": null,
+      "catalogArea": null,
+      "catalogSubject": null,
+      "analysis": {
+        "status": "PENDING",
+        "topic": null,
+        "skill": null,
+        "canonicalId": null
+      },
+      "textFingerprint": "920ca82f167cbb2b08b941e02d4d70b0236db5c6cc806b98f38367e2503bcc80"
+    },
+    {
+      "id": "poscomp-2024-exam:Q69",
+      "document": "poscomp-2024-exam",
+      "key": "Q69",
+      "kind": "OBJECTIVE",
+      "block": "Tecnologia de Computação",
+      "pages": [
+        19
+      ],
+      "scope": "CC_DOCUMENT_SCOPE",
+      "annulled": false,
+      "extractionStatus": "rascunho",
+      "reviewStatus": "NO_ACTIVE_REVIEW",
+      "reviewFile": null,
+      "catalogArea": null,
+      "catalogSubject": null,
+      "analysis": {
+        "status": "PENDING",
+        "topic": null,
+        "skill": null,
+        "canonicalId": null
+      },
+      "textFingerprint": "0e3c3ec7d3501f07aa181fddd86cadfa9ced858afd517c1ab86c7c8560e70c0a"
+    },
+    {
+      "id": "poscomp-2024-exam:Q7",
+      "document": "poscomp-2024-exam",
+      "key": "Q7",
+      "kind": "OBJECTIVE",
+      "block": "Matemática",
+      "pages": [
+        3
+      ],
+      "scope": "CC_DOCUMENT_SCOPE",
+      "annulled": false,
+      "extractionStatus": "revisao-manual",
+      "reviewStatus": "NO_ACTIVE_REVIEW",
+      "reviewFile": null,
+      "catalogArea": null,
+      "catalogSubject": null,
+      "analysis": {
+        "status": "PENDING",
+        "topic": null,
+        "skill": null,
+        "canonicalId": null
+      },
+      "textFingerprint": "ff57e7d0dc7d209a8a2f32a342ffd783b7d2abd0bcb92be434da15f5ea46439b"
+    },
+    {
+      "id": "poscomp-2024-exam:Q70",
+      "document": "poscomp-2024-exam",
+      "key": "Q70",
+      "kind": "OBJECTIVE",
+      "block": "Tecnologia de Computação",
+      "pages": [
+        19
+      ],
+      "scope": "CC_DOCUMENT_SCOPE",
+      "annulled": false,
+      "extractionStatus": "rascunho",
+      "reviewStatus": "NO_ACTIVE_REVIEW",
+      "reviewFile": null,
+      "catalogArea": null,
+      "catalogSubject": null,
+      "analysis": {
+        "status": "PENDING",
+        "topic": null,
+        "skill": null,
+        "canonicalId": null
+      },
+      "textFingerprint": "d28ae8a22587c3c5a8c7b11ebc55bd015c54fa34c651e84a1ab0265f47705363"
+    },
+    {
+      "id": "poscomp-2024-exam:Q8",
+      "document": "poscomp-2024-exam",
+      "key": "Q8",
+      "kind": "OBJECTIVE",
+      "block": "Matemática",
+      "pages": [
+        3
+      ],
+      "scope": "CC_DOCUMENT_SCOPE",
+      "annulled": false,
+      "extractionStatus": "revisao-manual",
+      "reviewStatus": "NO_ACTIVE_REVIEW",
+      "reviewFile": null,
+      "catalogArea": null,
+      "catalogSubject": null,
+      "analysis": {
+        "status": "PENDING",
+        "topic": null,
+        "skill": null,
+        "canonicalId": null
+      },
+      "textFingerprint": "e0a0d8e38a6086481597dad322f7fe910af51b35eaf1e59f2e45cb2989751307"
+    },
+    {
+      "id": "poscomp-2024-exam:Q9",
+      "document": "poscomp-2024-exam",
+      "key": "Q9",
+      "kind": "OBJECTIVE",
+      "block": "Matemática",
+      "pages": [
+        3
+      ],
+      "scope": "CC_DOCUMENT_SCOPE",
+      "annulled": false,
+      "extractionStatus": "revisao-manual",
+      "reviewStatus": "NO_ACTIVE_REVIEW",
+      "reviewFile": null,
+      "catalogArea": null,
+      "catalogSubject": null,
+      "analysis": {
+        "status": "PENDING",
+        "topic": null,
+        "skill": null,
+        "canonicalId": null
+      },
+      "textFingerprint": "230b6efb6eb4ea43284ae7be9ceca205f13f6fcdb95f8a6b9d52782a681f5d8d"
     }
   ],
   "duplicateCandidates": [
@@ -12753,6 +14862,10 @@
       "sha256": "a7d579510cc7c668005764aee48579480ee38df7dd7eef9c09429c3a2902ab66"
     },
     {
+      "file": "data/poscomp-sources.json",
+      "sha256": "3447c9d69036b032ce1477d8db61149f8f1a45b048e7bcb2a8f203f74b7a246e"
+    },
+    {
       "file": "data/question-reports/enade-2005-comum-exam.json",
       "sha256": "ac325f145e672d446dab43bc034138a7b1d435a69485e68352d38af0fad89d79"
     },
@@ -12787,6 +14900,10 @@
     {
       "file": "data/question-reports/enade-2021-licenciatura-exam.json",
       "sha256": "34da77dda61fc5a8d92cc0b89db0f1f04305456bbfbce4af050af5657c49c030"
+    },
+    {
+      "file": "data/question-reports/poscomp-2024-exam.json",
+      "sha256": "09adf7078d80df30a2b376fa5e624435250c582663ec2f0fa1e520ab02c339d6"
     },
     {
       "file": "data/question-reviews/2008-review.json",
