@@ -79,6 +79,8 @@ Quando um agente para no meio de uma tarefa (fim de sessão, bloqueio), registra
 
 Trabalho não enviado ao remoto não existe para o outro agente. Os ambientes são efêmeros: faça push antes de encerrar.
 
+**Pedido de Gabriel em 03/12/2026:** toda passagem de bastão traz também uma análise do trabalho recente do outro agente (Antigravity, Codex ou Claude). A análise aponta o que melhorar, com evidência: arquivo e linha, edição e página, captura ou número. Também define os próximos passos ambiciosos para ele. Antes de o limite de uso acabar, o agente faz commit e push do que estiver estável e registra no Diário onde o outro deve seguir. Exemplo: [revisão de 03/12](reviews/2026-12-03-antigravity-review.md).
+
 ## 8. Ambiente
 
 - Node 24.19.0 (`.node-version`), Docker Compose para PostgreSQL 17.6. Se o ambiente tiver outra versão de Node, registre a limitação no PR.
