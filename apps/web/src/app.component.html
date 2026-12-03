@@ -102,7 +102,7 @@
                 (studyPractice)="openPracticeForTrack($event)"
               />
             } @placeholder {
-              <p role="status">Carregando a trilha…</p>
+              <p class="track-dossier-placeholder" role="status">Carregando a trilha…</p>
             }
           } @else if (answerKeyView()) {
             @defer (on immediate) {
@@ -147,8 +147,10 @@
               <app-exam
                 [section]="practiceSection()"
                 [trackId]="tracks.activeTrackId()"
+                [requestedEditionId]="requestedEditionId()"
                 [attemptId]="practiceAttemptId()"
                 [itemPosition]="practiceItemPosition()"
+                (requestedEditionHandled)="requestedEditionId.set(null)"
                 (locationChange)="practiceLocationChanged($event)"
                 (busyChange)="practiceBusy.set($event)"
                 (examRunningChange)="examRunning.set($event)"

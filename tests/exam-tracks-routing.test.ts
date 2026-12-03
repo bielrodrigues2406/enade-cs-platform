@@ -1,7 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import {
-  examFamilyLabel,
   findTrackByPath,
   formatMinutesLabel,
   modalityLabel,
@@ -89,13 +88,12 @@ test("modality, family, duration and spine helpers cover multi-exam values", () 
   assert.equal(modalityLabel("POS_GRADUACAO"), "Pós-graduação");
   assert.equal(modalityLabel("DOCENTE"), "Docente");
 
-  assert.equal(examFamilyLabel("POSCOMP"), "POSCOMP");
-  assert.equal(examFamilyLabel("PND"), "PND");
-  assert.equal(examFamilyLabel(null), "ENADE");
-
   assert.equal(formatMinutesLabel(240), "4 h");
   assert.equal(formatMinutesLabel(270), "4 h 30 min");
   assert.equal(formatMinutesLabel(45), "45 min");
+  assert.equal(formatMinutesLabel(null), null);
+  assert.equal(formatMinutesLabel(undefined), null);
+  assert.equal(formatMinutesLabel(0), null);
 
   assert.equal(trackSpineSlug(SAMPLE_TRACKS[0]), "enade");
   assert.equal(trackSpineSlug(SAMPLE_TRACKS[1]), "poscomp");

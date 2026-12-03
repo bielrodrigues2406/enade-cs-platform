@@ -17,7 +17,7 @@ import {
 export class TrackDossierComponent implements OnChanges {
   readonly trackId = input.required<string>();
   readonly studyCatalog = output<{ trackId: string; area?: string }>();
-  readonly studyEditions = output<string>();
+  readonly studyEditions = output<{ trackId: string; editionId?: string }>();
   readonly studyPractice = output<string>();
 
   readonly dossier = signal<TrackDossier | null>(null);
@@ -25,12 +25,23 @@ export class TrackDossierComponent implements OnChanges {
   readonly error = signal("");
   private request = 0;
 
-  readonly familyAreas = computed(() =>
-    (this.dossier()?.areas ?? []).filter((area) => area.scope === "FAMILY"),
-  );
-  readonly courseAreas = computed(() =>
-    (this.dossier()?.areas ?? []).filter((area) => area.scope === "COURSE"),
-  );
+  readonly areaGroups = computed(() => {
+    const data = this.dossier();
+    if (!data) return [];
+    const groups = [
+      {
+        id: "FAMILY" as const,
+        heading: `Base comum da família (${data.track.family.name})`,
+        areas: data.areas.filter((area) => area.scope === "FAMILY"),
+      },
+      {
+        id: "COURSE" as const,
+        heading: `Componente específico (${data.track.course.name})`,
+        areas: data.areas.filter((area) => area.scope === "COURSE"),
+      },
+    ];
+    return groups.filter((group) => group.areas.length > 0);
+  });
 
   ngOnChanges(changes: SimpleChanges) {
     if (changes["trackId"]) void this.load();
@@ -59,7 +70,7 @@ export class TrackDossierComponent implements OnChanges {
     return value ? modalityLabel(value) : "Todas as modalidades";
   }
 
-  duration(minutes: number | null | undefined): string {
+  duration(minutes: number | null | undefined): string | null {
     return formatMinutesLabel(minutes);
   }
 
@@ -72,16 +83,35 @@ export class TrackDossierComponent implements OnChanges {
     return area.official + area.authored + area.generated;
   }
 
+  areaCountLabel(area: TrackArea): string {
+    const parts: string[] = [];
+    if (area.official || (!area.authored && !area.generated)) {
+      parts.push(`${area.official} ${area.official === 1 ? "oficial" : "oficiais"}`);
+    }
+    if (area.authored) {
+      parts.push(`${area.authored} ${area.authored === 1 ? "autoral" : "autorais"}`);
+    }
+    if (area.generated) {
+      parts.push(`${area.generated} IA`);
+    }
+    return parts.join(" · ");
+  }
+
   editionMeta(edition: TrackEdition): string {
     const parts = [`${edition.objectives} ${edition.objectives === 1 ? "objetiva" : "objetivas"}`];
     if (edition.discursive) {
       parts.push(`${edition.discursive} ${edition.discursive === 1 ? "discursiva" : "discursivas"}`);
     }
-    if (edition.minutes) parts.push(this.duration(edition.minutes));
+    const duration = this.duration(edition.minutes);
+    if (duration) parts.push(duration);
     return parts.join(" · ");
   }
 
   openCatalog(area?: string) {
     this.studyCatalog.emit({ trackId: this.trackId(), area });
+  }
+
+  openEditions(editionId?: string) {
+    this.studyEditions.emit({ trackId: this.trackId(), editionId });
   }
 }

@@ -13,7 +13,7 @@ import { DiscursiveComponent } from "./discursive.component";
 import type {
   Edition, EditionList, FormatAvailability, PracticeAvailability, PracticeView, PracticeItem, PracticeAnswer, PracticeSource,
 } from "./exam.types";
-import { examFamilyLabel, formatMinutesLabel, modalityLabel, supportsEnade2026Format, withTrackParam } from "./exam-tracks";
+import { formatMinutesLabel, modalityLabel, supportsEnade2026Format, withTrackParam } from "./exam-tracks";
 import { AREA_SIMULATION_LIMIT, attemptLabel, chooseAreaSimulation, type PracticeRequest } from "./practice-request";
 
 /** Folga para o servidor encerrar a prova depois do prazo (igual à da API). */
@@ -39,9 +39,11 @@ export class ExamComponent {
   /** Treino parcial ou provas completas: muda só a tela de escolha. */
   @Input() section: "treino" | "provas" = "treino";
   @Input() trackId: string | null = null;
+  @Input() requestedEditionId: string | null = null;
   @Input() attemptId: string | null = null;
   @Input() itemPosition = 1;
   @Output() locationChange = new EventEmitter<{ attemptId: string | null; position: number }>();
+  @Output() requestedEditionHandled = new EventEmitter<void>();
   @Output() busyChange = new EventEmitter<boolean>();
   @Output() browse = new EventEmitter<void>();
   /** Caminho da Biblioteca (lição ou área) pedido pela correção. */
@@ -51,6 +53,7 @@ export class ExamComponent {
   /** Prova completa com o cronômetro correndo (o shell pede confirmação para sair). */
   @Output() examRunningChange = new EventEmitter<boolean>();
   @ViewChild("finishDialog") finishDialog?: ElementRef<HTMLDialogElement>;
+  @ViewChild("editionDialog") editionDialog?: ElementRef<HTMLDialogElement>;
   @ViewChild(DiscursiveComponent) private discursive?: DiscursiveComponent;
   private host: ElementRef<HTMLElement> = inject(ElementRef);
   private injector = inject(Injector);
@@ -182,6 +185,8 @@ export class ExamComponent {
       void this.loadAvailability();
     } else if (changes["itemPosition"] && !changes["itemPosition"].firstChange && !this.protectedState()) {
       this.position.set(this.validPosition(this.itemPosition)); this.syncPaceItem(); this.syncDraft();
+    } else if (changes["requestedEditionId"] && !changes["requestedEditionId"].firstChange && this.requestedEditionId && !this.loading()) {
+      this.openRequestedEdition();
     }
   }
   ngOnDestroy() {
@@ -254,7 +259,6 @@ export class ExamComponent {
   }
   private message(error: unknown) { return error instanceof Error ? error.message : "Verifique a conexão e tente novamente."; }
   showEnade2026Format() { return supportsEnade2026Format(this.trackId); }
-  examFamilyLabel(family: string | null | undefined) { return examFamilyLabel(family); }
   durationLabel(minutes: number | null | undefined) { return formatMinutesLabel(minutes); }
 
   async loadFormat(generation = this.generation) {
@@ -306,10 +310,30 @@ export class ExamComponent {
       ]);
       if (this.alive(generation)) {
         this.availability.set(data); this.editions.set(editions); this.chosenEdition.set(null);
-        this.locationChange.emit({ attemptId: null, position: 1 }); this.focusContent();
+        this.loading.set(false);
+        this.locationChange.emit({ attemptId: null, position: 1 });
+        if (this.requestedEditionId && this.section === "provas" && !data.active) {
+          this.openRequestedEdition();
+        } else {
+          this.focusContent();
+        }
       }
     } catch (error) { if (this.alive(generation)) this.error.set(this.message(error)); }
     finally { if (this.alive(generation)) this.loading.set(false); }
+  }
+  private openRequestedEdition() {
+    if (!this.requestedEditionId || this.section !== "provas" || this.attempt() || this.availability()?.active) return;
+    const list = this.editions();
+    if (!list) return;
+    const target = list.editions.find((edition) => edition.id === this.requestedEditionId) ?? null;
+    this.requestedEditionHandled.emit();
+    if (!target) { this.focusContent(); return; }
+    this.editionFilter.set("");
+    this.chosenEdition.set(target);
+    afterNextRender(() => {
+      const dialog = this.editionDialog?.nativeElement;
+      if (dialog && !dialog.open && this.chosenEdition()?.id === target.id) dialog.showModal();
+    }, { injector: this.injector });
   }
   async openAttempt(id: string) {
     if (this.protectedState()) return;
