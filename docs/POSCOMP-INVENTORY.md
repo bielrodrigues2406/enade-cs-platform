@@ -66,43 +66,62 @@ A migration `035` semeou uma única faixa `poscomp-computacao-2022-2026` com `op
 
 > **Implementado no `POS-SRC1`** (03/12): `scripts/lib/poscomp-extraction.mjs` traz o formato do POSCOMP para `extract-questions.mjs`, e `--catalog poscomp` liga o catálogo ao downloader e ao importador de fontes ([OFFICIAL-SOURCES](OFFICIAL-SOURCES.md#poscomp-sbc)). As correções que os cadernos reais pediram e o resultado por edição estão em [5.1](#51-validação-nos-cadernos-reais-pos-src1-0312).
 
-Achados diretos nos PDFs reais 2022–2026 para evitar retrabalho na adaptação de `scripts/extract-questions.mjs` e `scripts/download-sources.mjs`:
+Achados diretos nos PDFs reais 2022–2026 (com edição e página conferidas em cada padrão) para evitar retrabalho na adaptação de `scripts/extract-questions.mjs` e `scripts/download-sources.mjs`:
 
 1. **Cabeçalhos e rodapés de ruído (`POSCOMP` 2022–2026):**
-   - Topo de página: `^\d{3,4}_POSCOMP_NS_DM\b` (ex.: `675_POSCOMP_NS_DM`, `761_POSCOMP_NS_DM`, `905_POSCOMP_NS_DM`, `972_POSCOMP_NS_DM`, `1091_POSCOMP_NS_DM`), às vezes com timestamp à direita (ex.: `21/08/2026 17:29:30`) ou número de página/fragmento.
-   - Rodapé: `^EXAME POSCOMP 20\d{2}$`.
-2. **Cabeçalhos de questão e alternativas:**
-   - Questões seguem `QUESTÃO 01 –` até `QUESTÃO 70 –` (com zero à esquerda de 01 a 09).
-   - Alternativas começam no início da linha com `A)`, `B)`, `C)`, `D)` (e `E)` de 2022 a 2025).
-   - **Nota sobre Matemática (Q01–Q20):** matrizes, somatórios, integrais e expoentes saem fragmentados no `pdftotext` — confirmar sempre no recorte WebP (`review.html`).
+   - Topo de página: `^\d{3,4}_POSCOMP_NS` (conferido em **2022 p. 3–20** sem `_DM`: `675_POSCOMP_NS_6/9/202211:41:36`; e em **2024 p. 2–19** com `_DM`: `905_POSCOMP_NS_DM 6/9/202410:37:32`), acompanhado de timestamp à direita e encostado na primeira linha de conteúdo.
+   - Rodapé em duas linhas, sem número de página: `Execução: Fundatec` e `EXAME POSCOMP AAAA` abaixo de fio horizontal (conferido em **2022 p. 3–20** e **2024 p. 2–19**).
+   - Faixas cinzas atrás dos títulos de bloco (`MATEMÁTICA`, `FUNDAMENTOS DA COMPUTAÇÃO`, `TECNOLOGIA DE COMPUTAÇÃO`), conferidas em **2022 pp. 3, 7 e 15** e **2024 pp. 2, 6 e 14**.
+2. **Cabeçalhos de questão, alternativas e armadilhas de recorte:**
+   - Questões seguem `QUESTÃO 01 –` até `QUESTÃO 70 –` (com zero à esquerda de 01 a 09), conferido em **2022 p. 3–20** e **2024 p. 2–19**.
+   - Alternativas começam no início da linha com `A)`–`E)` (conferido em **2022 p. 3–20** e **2024 p. 2–19**; `A)`–`D)` em **2026**, conforme Edital 001/2026 item 5.2 p. 9 e `caderno_2026.pdf`).
+   - Fio separador horizontal entre questões (conferido em **2024 p. 2–19** e **2022 p. 3–20**).
+   - Fórmulas elevadas acima da linha do cabeçalho: conferido em **2024 p. 3** (`Q08` fração e `Q09` integral definida).
+   - Enunciado compartilhado separado por fio horizontal: conferido em **2024 p. 5** (lista de 80 tempos `"Para responder às questões 19 e 20..."` entre `Q18` e `Q19`/`Q20`), resolvido com caixas explícitas em `data/question-crop-overrides.json`.
+   - **Nota sobre Matemática (Q01–Q20):** matrizes, somatórios, integrais e expoentes saem fragmentados no `pdftotext` (conferido em **2024 pp. 2–5** e **2022 pp. 3–6**) — confirmar sempre no recorte WebP.
 3. **Três formatos distintos de gabarito definitivo no piloto:**
-   - **Tabular vertical (`2022`, `2023`):** linhas `1   B   Álgebra Linear` ou `17   *   Matemática` (`*` indica questão anulada → sempre `BLOCKED` na conferência).
-   - **Grade horizontal duplicada (`2024`, `2026`):** `01 - D   02 - *   ...` repetida **duas vezes na mesma página** sob `1 - Mestrado/Doutorado` e `2 - Autoavaliação` (respostas idênticas). O parser **precisa parar antes de `2 - Autoavaliação` ou deduplicar** para não acusar conflito de número repetido.
-   - **Imagem rasterizada sem camada de texto (`2025` no espelho):** `pdftotext` devolve apenas `\f` (1 byte). Exige OCR (Tesseract) ou leitura visual conferida contra o PNG renderizado (`Assinatura Eletrônica Total: 36530`).
+   - **Tabular vertical (`2022`, `2023`):** linhas `1   B   Álgebra Linear` ou `40   *   Linguagens Formais...` (conferido no PDF oficial SBC **2022 pp. 1–2**, `44dcb653…`, `Assinatura Eletrônica: 137975`; e em **2023 pp. 1–2** no espelho, onde `Q17` traz `*` e o 3º bloco aparece como `Tecnologia de Computadores`). No Windows, `pdftotext -layout` emite `\r\n`, exigindo quebra `/\r?\n/` em `parsePoscompAnswerKey`.
+   - **Grade horizontal duplicada (`2024`, `2026`):** `01 - D   02 - *   ...` repetida **duas vezes na mesma página** sob `1 - Mestrado/Doutorado` e `2 - Autoavaliação` (conferido no PDF oficial SBC **2024 p. 1**, `bf7ffdc3…`, `Assinatura Eletrônica: 18329`, anuladas `Q02` e `Q17`; e no espelho **2026 p. 1**, `d8b54e87…`, `A–D`, anuladas `Q09` e `Q25`). O parser valida igualdade das duas grades.
+   - **Imagem rasterizada sem camada de texto (`2025` no espelho):** `pdftotext` devolve apenas `\f` (1 byte) em **2025 p. 1** (`d3a16913…`, `Assinatura Eletrônica: 18265` em cada grade, Total `36530`, anulada `Q13`). Leitura visual com dupla conferência registrada em [5.2](#52-fontes-da-sbc-e-dupla-leitura-do-gabarito-2025-0312).
 4. **Regra de `officialUrl` para edições ainda não espelhadas na SBC (`2023` gabarito, `2025`, `2026`):**
-   - A `source_document` exige `official_url` começando por prefixo da `exam_family` (`www.sbc.org.br/` ou `sbc.org.br/`). Para `2024` (100% SBC) e `2022` (prova com URL oficial listada na SBC + espelho, gabarito oficial HTTP 200 na SBC), já é possível importar sem mudar nenhuma restrição. Para `2023` (gabarito), `2025` e `2026`, recomenda-se começar o piloto por **2024 e 2022** enquanto monitoramos o upload oficial da SBC (ou decidimos em ADR dedicada se cadastraremos o prefixo da Fundatec).
+   - A `source_document` exige `official_url` começando por prefixo da `exam_family` (`www.sbc.org.br/` ou `sbc.org.br/`). Nova consulta à API de mídia da SBC (`sbc.org.br/wp-json/wp/v2/media`) em **03/12/2026** confirmou que os gabaritos oficiais de `2023`, `2025` e `2026` continuam sem publicação no site da SBC. Para `2024` (100% SBC) e `2022` (gabarito oficial HTTP 200 na SBC + prova via espelho), o extrator já fecha 70/70.
 
 ### 5.1 Validação nos cadernos reais (`POS-SRC1`, 03/12)
 
 O que os PDFs mostraram além do que está acima, já tratado no extrator:
 
-- **Cabeçalho de 2022 sem `_DM`:** `675_POSCOMP_NS_6/9/2022…`, com a data colada. O extrator aceita `^\d{3,4}_POSCOMP_NS`. O cabeçalho encosta na primeira linha da página (fim do código = topo da linha seguinte), então sai por palavra, não por faixa; por faixa, a primeira questão da página sumia.
-- **Rodapé em duas linhas e sem número de página:** `Execução: Fundatec` e `EXAME POSCOMP AAAA`, logo abaixo de um fio. Também sai por palavra: a regra de número de página do ENADE tomava a alternativa `E) 20` (2023, Q5) por número e cortava D e E.
-- **Títulos de bloco** (`MATEMÁTICA`, `FUNDAMENTOS DA COMPUTAÇÃO`, `TECNOLOGIA DE COMPUTAÇÃO`) têm faixa cinza atrás; sem tratamento, a faixa virava "figura" da questão seguinte.
-- **Fórmula em destaque no cabeçalho** (fração em 2024 Q8, limites da integral em 2024 Q9) sobe acima de `QUESTÃO NN` e caía na alternativa E da questão anterior. Agora pertence ao cabeçalho.
-- **Fio separador entre questões:** a margem do recorte para nele, sem lascas de fio na borda da imagem.
+- **Cabeçalho de 2022 sem `_DM`:** `675_POSCOMP_NS_6/9/2022…`, com a data colada (conferido em **2022 pp. 3–20**). O extrator aceita `^\d{3,4}_POSCOMP_NS`. O cabeçalho encosta na primeira linha da página (fim do código = topo da linha seguinte), então sai por palavra, não por faixa; por faixa, a primeira questão da página sumia.
+- **Rodapé em duas linhas e sem número de página:** `Execução: Fundatec` e `EXAME POSCOMP AAAA`, logo abaixo de um fio (conferido em **2022 pp. 3–20** e **2024 pp. 2–19**). Também sai por palavra: a regra de número de página do ENADE tomava a alternativa `E) 20` (**2023, Q5**) por número e cortava D e E.
+- **Títulos de bloco** (`MATEMÁTICA`, `FUNDAMENTOS DA COMPUTAÇÃO`, `TECNOLOGIA DE COMPUTAÇÃO`) têm faixa cinza atrás (**2022 pp. 3, 7, 15**; **2024 pp. 2, 6, 14**); sem tratamento, a faixa virava "figura" da questão seguinte.
+- **Fórmula em destaque no cabeçalho** (fração em **2024 p. 3, Q8**, limites da integral em **2024 p. 3, Q9**) sobe acima de `QUESTÃO NN` e caía na alternativa E da questão anterior. Agora pertence ao cabeçalho.
+- **Fio separador entre questões:** a margem do recorte para nele, sem lascas de fio na borda da imagem. Em **2024 p. 5**, o enunciado compartilhado de `Q19` e `Q20` ficava abaixo de `Q18` e exigiu override em `data/question-crop-overrides.json`.
 - **Gabarito 2023:** a coluna `Componente` chama o 3º bloco de `Tecnologia de Computadores`; o caderno e o edital usam `Tecnologia de Computação`, que vale (faixa 51–70 igual).
-- **Gabarito 2022 do espelho não é o oficial:** a cópia do espelho (`f5e4e49a…`) é uma impressão do navegador da página da Fundatec; o oficial da SBC é `44dcb653…`. O downloader põe a cópia em quarentena, e a extração de 2022 espera o PDF oficial.
+- **Gabarito 2022 oficial baixado da SBC (`44dcb653…`):** a cópia do espelho (`f5e4e49a…`) é uma impressão do navegador divergente; com o PDF oficial baixado de `www.sbc.org.br` e a normalização `\r?\n` no parser, o extrator fechou **70/70** (`21` rascunho, `48` revisão manual, `1` anulada `Q40`, `0` sem gabarito definitivo).
 
 | Ano | Questões | Rascunho | Revisão manual | Anuladas | Gabarito | Conferência |
 | --- | --- | --- | --- | --- | --- | --- |
-| 2022 | 70, em ordem | — | — | — | só a cópia divergente do espelho | segmentação sem gabarito: blocos 20/30/20, 5 alternativas em todas, sem ruído |
-| 2023 | 70 | 29 | 40 | Q17 | tabela vertical | 70/70 respostas iguais à leitura independente (`pdftotext -raw`) |
-| 2024 | 70 | 22 | 46 | Q2, Q17 | grade + Autoavaliação idêntica | 70/70; recortes sem aviso |
-| 2025 | 70 | — | — | — | só imagem: nenhuma resposta inferida, 70 sem gabarito definitivo | segmentação e recortes sem aviso |
-| 2026 | 70 | 26 | 42 | Q9, Q25 | grade, alternativas A–D | 70/70 |
+| 2022 | 70 | 21 | 48 | Q40 | tabela vertical oficial SBC (`44dcb653…`, pp. 1–2) | 70/70 após baixar o gabarito oficial da SBC (03/12); 5 alternativas em todas |
+| 2023 | 70 | 29 | 40 | Q17 | tabela vertical (espelho; ausente na SBC em 03/12) | 70/70 respostas iguais à leitura independente (`pdftotext -raw`) |
+| 2024 | 70 | 22 | 46 | Q2, Q17 | grade oficial SBC (`bf7ffdc3…`, p. 1) + Autoavaliação idêntica | 70/70; 46 revisões manuais e 68 explicações (`harness: "antigravity"`) com override Q18–Q20 na p. 5 |
+| 2025 | 70 | — | — | Q13 | só imagem no espelho (`d3a16913…`, p. 1): 70 sem texto no extrator | dupla leitura visual registrada em §5.2; segmentação e recortes sem aviso |
+| 2026 | 70 | 26 | 42 | Q9, Q25 | grade no espelho (`d8b54e87…`, p. 1; ausente na SBC em 03/12), A–D | 70/70 |
 
 A revisão manual vem sobretudo da fonte de símbolos da Matemática e das sobrelinhas (`notacao-combinada`), que o texto extraído não reproduz: a conferência usa o recorte. Nada disso publica; a importação continua dependendo da URL oficial no catálogo.
+
+### 5.2 Fontes da SBC e dupla leitura do gabarito 2025 (03/12)
+
+- **Consulta ao portal da SBC (03/12/2026):** `poscomp-2022-answer-key` baixado diretamente de `https://www.sbc.org.br/wp-content/uploads/2024/07/Gabarito_Definitivo_2022.pdf` (`229.751 B`, `SHA-256: 44dcb653faea96c609fca1acdf885a0c411855aac1d690f35f0dd7cebccf03a3`, idêntico ao catálogo). Consulta à mídia WordPress da SBC (`sbc.org.br/wp-json/wp/v2/media`) confirmou que os gabaritos oficiais de **2023**, **2025** e **2026** ainda não foram publicados pela SBC.
+- **Dupla leitura visual do gabarito 2025 (`poscomp-2025-answer-key`, espelho `d3a16913…`, p. 1):** imagem rasterizada conferida em três passagens independentes — linha a linha na grade `1 - Mestrado/Doutorado` (`Assinatura Eletrônica: 18265`), linha a linha na grade `2 - Autoavaliação` (`Assinatura Eletrônica: 18265`, total `36530`) e coluna a coluna — com **70/70 de concordância** (69 válidas + `Q13` anulada `*`):
+
+| Faixa | Respostas (`*` = anulada) |
+| --- | --- |
+| 01–10 | `01-A · 02-E · 03-E · 04-C · 05-B · 06-A · 07-B · 08-C · 09-A · 10-A` |
+| 11–20 | `11-B · 12-E · 13-* · 14-C · 15-C · 16-D · 17-C · 18-A · 19-D · 20-B` |
+| 21–30 | `21-C · 22-B · 23-D · 24-A · 25-C · 26-B · 27-D · 28-E · 29-D · 30-E` |
+| 31–40 | `31-A · 32-E · 33-E · 34-C · 35-E · 36-D · 37-B · 38-A · 39-E · 40-D` |
+| 41–50 | `41-A · 42-C · 43-B · 44-D · 45-A · 46-D · 47-A · 48-B · 49-A · 50-C` |
+| 51–60 | `51-D · 52-E · 53-A · 54-C · 55-E · 56-A · 57-E · 58-E · 59-B · 60-C` |
+| 61–70 | `61-B · 62-D · 63-A · 64-C · 65-D · 66-D · 67-B · 68-B · 69-D · 70-C` |
 
 ---
 

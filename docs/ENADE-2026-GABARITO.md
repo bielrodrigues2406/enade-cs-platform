@@ -39,7 +39,7 @@ Nas 43 fotos, foram conferidos o número, o enunciado e a posição das alternat
 ## Pendências
 
 2. **Poses do Dudu:** feitas (30/11). `gabarito` na capa, `cadernos` nas abas sem fotos, `grafico` nas áreas, `carimbo` na chamada e `prova-entregue` no painel até 14 dias depois da prova.
-3. **Gabarito oficial:** quando o Inep publicar o preliminar e o definitivo, comparar, corrigir e mostrar as divergências (ideia abaixo).
+3. **Gabarito oficial:** conferido em 03/12/2026 no portal do Inep ([Provas e Gabaritos](https://www.gov.br/inep/pt-br/areas-de-atuacao/avaliacao-e-exames-educacionais/enade/provas-e-gabaritos) — última aba publicada ainda é `2025` — e [Notícias do Enade](https://www.gov.br/inep/pt-br/assuntos/noticias/enade)) e no Anexo IV (Bacharelados e Cursos Superiores de Tecnologia) da [Republicação do Edital nº 49/2026](https://download.inep.gov.br/enamed/republicacao_do_Edital_n_49_de_2026.pdf): **ainda não publicado**. Pelo cronograma do Edital nº 49/2026, a divulgação dos cadernos de prova e dos **gabaritos preliminares** das objetivas está prevista **até 11/12/2026** (item XVI) e a dos **gabaritos finais** e expectativas discursivas **até 30/04/2027** (item XXVI). Assim que sair o preliminar, comparar questão a questão com `/gabarito-2026`, corrigir e mostrar as divergências (ideia abaixo).
 4. **Revisão humana** das respostas e comentários por um professor.
 
 ## Ideia registrada: folha de gabarito no formato do Inep
