@@ -1,0 +1,2447 @@
+{
+  "schemaVersion": 1,
+  "researchedAt": "2026-12-02",
+  "scope": "Inventário oficial das 17 áreas previstas para o ENADE 2027 (Edital Inep nº 160/2026), cobrindo provas regulares, gabaritos definitivos e padrões de resposta de 2010 a 2023 listados nas páginas oficiais do Inep. Não inclui cadernos de acessibilidade (Ledor, Ampliada, Super Ampliada) nem edições anteriores a 2010 (2004/2007 documentadas no dossiê). Medicina segue trilha própria no ENAMED.",
+  "regulatoryReference": {
+    "document": "Edital Inep nº 160, de 19 de outubro de 2026 (chamada BNI-ES para o Enade 2027)",
+    "note": "A Portaria de diretrizes e o formato definitivo de itens do Enade 2027 (4 ou 5 alternativas; quantidade de questões) devem ser reconfirmados quando publicados pelo MEC/Inep."
+  },
+  "officialPages": [
+    {
+      "year": 2023,
+      "url": "https://www.gov.br/inep/pt-br/areas-de-atuacao/avaliacao-e-exames-educacionais/enade/provas-e-gabaritos/2023",
+      "httpStatus": 200,
+      "sha256": "45466e77861b1b87f93221736c44024e8c29242cf3bd9e340afdb75fae65c24b",
+      "totalPdfLinksOnPage": 127
+    },
+    {
+      "year": 2022,
+      "url": "https://www.gov.br/inep/pt-br/areas-de-atuacao/avaliacao-e-exames-educacionais/enade/provas-e-gabaritos/2022",
+      "httpStatus": 200,
+      "sha256": "74eec9da7611bb859ae77cc0288117dd3470d162a3aa4eea92c5dc77507917fb",
+      "totalPdfLinksOnPage": 214
+    },
+    {
+      "year": 2021,
+      "url": "https://www.gov.br/inep/pt-br/areas-de-atuacao/avaliacao-e-exames-educacionais/enade/provas-e-gabaritos/2021",
+      "httpStatus": 200,
+      "sha256": "aea7974ca6fda95a13c6515b9e4b6e8ab130cf9a1d54c8a7d42cf8ff901a4abe",
+      "totalPdfLinksOnPage": 90
+    },
+    {
+      "year": 2019,
+      "url": "https://www.gov.br/inep/pt-br/areas-de-atuacao/avaliacao-e-exames-educacionais/enade/provas-e-gabaritos/2019",
+      "httpStatus": 200,
+      "sha256": "8b05c8082e1d76810430bbbc8b2d159ecf849250d79fd3787fee72677848a190",
+      "totalPdfLinksOnPage": 144
+    },
+    {
+      "year": 2018,
+      "url": "https://www.gov.br/inep/pt-br/areas-de-atuacao/avaliacao-e-exames-educacionais/enade/provas-e-gabaritos/2018",
+      "httpStatus": 200,
+      "sha256": "147f75fc5943c419818de70d0584f6b0e4aae6e844e05d12040a582d50f1d315",
+      "totalPdfLinksOnPage": 159
+    },
+    {
+      "year": 2017,
+      "url": "https://www.gov.br/inep/pt-br/areas-de-atuacao/avaliacao-e-exames-educacionais/enade/provas-e-gabaritos/2017",
+      "httpStatus": 200,
+      "sha256": "c8a490bdc1091c7336db461745bda9d9afb88a15ff06e4ce5a1caf6cef15ef3d",
+      "totalPdfLinksOnPage": 210
+    },
+    {
+      "year": 2016,
+      "url": "https://www.gov.br/inep/pt-br/areas-de-atuacao/avaliacao-e-exames-educacionais/enade/provas-e-gabaritos/2016",
+      "httpStatus": 200,
+      "sha256": "f475864d81ed6a8f5be381c2bbd1a633e3074af4faf6c72644ea10c587fad14f",
+      "totalPdfLinksOnPage": 81
+    },
+    {
+      "year": 2015,
+      "url": "https://www.gov.br/inep/pt-br/areas-de-atuacao/avaliacao-e-exames-educacionais/enade/provas-e-gabaritos/2015",
+      "httpStatus": 200,
+      "sha256": "50c1ba5d7995109e53334fd6e0b6e15651552684779612cde35496dbdb81ccf4",
+      "totalPdfLinksOnPage": 78
+    },
+    {
+      "year": 2014,
+      "url": "https://www.gov.br/inep/pt-br/areas-de-atuacao/avaliacao-e-exames-educacionais/enade/provas-e-gabaritos/2014",
+      "httpStatus": 200,
+      "sha256": "5133525820fec5d16426284097f946d0fea574920528fe36078797fb0fe9659d",
+      "totalPdfLinksOnPage": 129
+    },
+    {
+      "year": 2013,
+      "url": "https://www.gov.br/inep/pt-br/areas-de-atuacao/avaliacao-e-exames-educacionais/enade/provas-e-gabaritos/2013",
+      "httpStatus": 200,
+      "sha256": "774964d3c907ee62920ebe9dbda0e3dce8b2c45d1508a0ff4456476f2d54a77a",
+      "totalPdfLinksOnPage": 51
+    },
+    {
+      "year": 2012,
+      "url": "https://www.gov.br/inep/pt-br/areas-de-atuacao/avaliacao-e-exames-educacionais/enade/provas-e-gabaritos/2012",
+      "httpStatus": 200,
+      "sha256": "f6b3df9a9329818b2c10634ae5a8dbd54f335fbb7bd7c5e8c4b1a3e65f354125",
+      "totalPdfLinksOnPage": 51
+    },
+    {
+      "year": 2010,
+      "url": "https://www.gov.br/inep/pt-br/areas-de-atuacao/avaliacao-e-exames-educacionais/enade/provas-e-gabaritos/2010",
+      "httpStatus": 200,
+      "sha256": "b046714aab52f0c2f022374bd96df952a36988d8454217caa8b66e420e0505e3",
+      "totalPdfLinksOnPage": 69
+    }
+  ],
+  "courses": [
+    {
+      "slug": "enfermagem",
+      "trackId": "enade-enfermagem",
+      "trackPath": "/enade/enfermagem",
+      "name": "Enfermagem",
+      "modality": "BACHARELADO",
+      "macroArea": "Saúde",
+      "pilotPriority": 1,
+      "latestOfficialStats": {
+        "referenceYear": 2023,
+        "inepAreaCode": 23,
+        "ies": 816,
+        "cursos": 976,
+        "inscritos": 53056,
+        "participantes": 47202,
+        "source": "Sinopse Estatística do Enade 2023 (Tabela 1.1)"
+      },
+      "editions2010To2023": [
+        2023,
+        2019,
+        2016,
+        2013,
+        2010
+      ],
+      "documentCount": 15,
+      "documents": [
+        {
+          "year": 2023,
+          "kind": "ANSWER_KEY",
+          "officialUrl": "https://download.inep.gov.br/enade/provas_e_gabaritos/2023_GB_enfermagem.pdf",
+          "httpStatus": 200,
+          "byteSize": 177471,
+          "exceeds10MiB": false
+        },
+        {
+          "year": 2023,
+          "kind": "EXAM",
+          "officialUrl": "https://download.inep.gov.br/enade/provas_e_gabaritos/2023_PV_enfermagem.pdf",
+          "httpStatus": 200,
+          "byteSize": 9117323,
+          "exceeds10MiB": false
+        },
+        {
+          "year": 2023,
+          "kind": "RESPONSE_STANDARD",
+          "officialUrl": "https://download.inep.gov.br/enade/padrao_resposta/2023_enfermagem.pdf",
+          "httpStatus": 200,
+          "byteSize": 375603,
+          "exceeds10MiB": false
+        },
+        {
+          "year": 2019,
+          "kind": "ANSWER_KEY",
+          "officialUrl": "https://download.inep.gov.br/educacao_superior/enade/gabaritos/2019/enfermagem.pdf",
+          "httpStatus": 200,
+          "byteSize": 95766,
+          "exceeds10MiB": false
+        },
+        {
+          "year": 2019,
+          "kind": "EXAM",
+          "officialUrl": "https://download.inep.gov.br/educacao_superior/enade/provas/2019/ENFERMAGEM.pdf",
+          "httpStatus": 200,
+          "byteSize": 807831,
+          "exceeds10MiB": false
+        },
+        {
+          "year": 2019,
+          "kind": "RESPONSE_STANDARD",
+          "officialUrl": "https://download.inep.gov.br/educacao_superior/enade/padrao_resposta/2019/enfermagem.pdf",
+          "httpStatus": 200,
+          "byteSize": 676620,
+          "exceeds10MiB": false
+        },
+        {
+          "year": 2016,
+          "kind": "ANSWER_KEY",
+          "officialUrl": "https://download.inep.gov.br/educacao_superior/enade/gabaritos/2016/enfermagem.pdf",
+          "httpStatus": 200,
+          "byteSize": 257984,
+          "exceeds10MiB": false
+        },
+        {
+          "year": 2016,
+          "kind": "EXAM",
+          "officialUrl": "https://download.inep.gov.br/educacao_superior/enade/provas/2016/enfermagem.pdf",
+          "httpStatus": 200,
+          "byteSize": 5938755,
+          "exceeds10MiB": false
+        },
+        {
+          "year": 2016,
+          "kind": "RESPONSE_STANDARD",
+          "officialUrl": "https://download.inep.gov.br/educacao_superior/enade/padrao_resposta/2016/enfermagem_prp_ok.pdf",
+          "httpStatus": 200,
+          "byteSize": 479142,
+          "exceeds10MiB": false
+        },
+        {
+          "year": 2013,
+          "kind": "ANSWER_KEY",
+          "officialUrl": "https://download.inep.gov.br/educacao_superior/enade/gabaritos/2013/04_Gab_ENFERMAGEM.pdf",
+          "httpStatus": 200,
+          "byteSize": 61488,
+          "exceeds10MiB": false
+        },
+        {
+          "year": 2013,
+          "kind": "EXAM",
+          "officialUrl": "https://download.inep.gov.br/educacao_superior/enade/provas/2013/04_ENFERMAGEM.pdf",
+          "httpStatus": 200,
+          "byteSize": 3377007,
+          "exceeds10MiB": false
+        },
+        {
+          "year": 2013,
+          "kind": "RESPONSE_STANDARD",
+          "officialUrl": "https://download.inep.gov.br/educacao_superior/enade/padrao_resposta/2013/padrao_resposta_enfermagem.pdf",
+          "httpStatus": 200,
+          "byteSize": 334095,
+          "exceeds10MiB": false
+        },
+        {
+          "year": 2010,
+          "kind": "ANSWER_KEY",
+          "officialUrl": "https://download.inep.gov.br/educacao_superior/enade/gabaritos/2010/enfermagem.pdf",
+          "httpStatus": 200,
+          "byteSize": 33622,
+          "exceeds10MiB": false
+        },
+        {
+          "year": 2010,
+          "kind": "EXAM",
+          "officialUrl": "https://download.inep.gov.br/educacao_superior/enade/provas/2010/enfermagem_2010.pdf",
+          "httpStatus": 200,
+          "byteSize": 874169,
+          "exceeds10MiB": false
+        },
+        {
+          "year": 2010,
+          "kind": "RESPONSE_STANDARD",
+          "officialUrl": "https://download.inep.gov.br/educacao_superior/enade/padrao_resposta/2010/padrao_respostas_discursivas_ENFERMAGEM_2010.pdf",
+          "httpStatus": 200,
+          "byteSize": 49694,
+          "exceeds10MiB": false
+        }
+      ]
+    },
+    {
+      "slug": "farmacia",
+      "trackId": "enade-farmacia",
+      "trackPath": "/enade/farmacia",
+      "name": "Farmácia",
+      "modality": "BACHARELADO",
+      "macroArea": "Saúde",
+      "pilotPriority": 2,
+      "latestOfficialStats": {
+        "referenceYear": 2023,
+        "inepAreaCode": 19,
+        "ies": 490,
+        "cursos": 590,
+        "inscritos": 26024,
+        "participantes": 23332,
+        "source": "Sinopse Estatística do Enade 2023 (Tabela 1.1)"
+      },
+      "editions2010To2023": [
+        2023,
+        2019,
+        2016,
+        2013,
+        2010
+      ],
+      "documentCount": 15,
+      "documents": [
+        {
+          "year": 2023,
+          "kind": "ANSWER_KEY",
+          "officialUrl": "https://download.inep.gov.br/enade/provas_e_gabaritos/2023_GB_farmacia.pdf",
+          "httpStatus": 200,
+          "byteSize": 176977,
+          "exceeds10MiB": false
+        },
+        {
+          "year": 2023,
+          "kind": "EXAM",
+          "officialUrl": "https://download.inep.gov.br/enade/provas_e_gabaritos/2023_PV_farmacia.pdf",
+          "httpStatus": 200,
+          "byteSize": 9759931,
+          "exceeds10MiB": false
+        },
+        {
+          "year": 2023,
+          "kind": "RESPONSE_STANDARD",
+          "officialUrl": "https://download.inep.gov.br/enade/padrao_resposta/2023_farmacia.pdf",
+          "httpStatus": 200,
+          "byteSize": 295461,
+          "exceeds10MiB": false
+        },
+        {
+          "year": 2019,
+          "kind": "ANSWER_KEY",
+          "officialUrl": "https://download.inep.gov.br/educacao_superior/enade/gabaritos/2019/farmacia.pdf",
+          "httpStatus": 200,
+          "byteSize": 93773,
+          "exceeds10MiB": false
+        },
+        {
+          "year": 2019,
+          "kind": "EXAM",
+          "officialUrl": "https://download.inep.gov.br/educacao_superior/enade/provas/2019/FARMACIA.pdf",
+          "httpStatus": 200,
+          "byteSize": 761492,
+          "exceeds10MiB": false
+        },
+        {
+          "year": 2019,
+          "kind": "RESPONSE_STANDARD",
+          "officialUrl": "https://download.inep.gov.br/educacao_superior/enade/padrao_resposta/2019/farmacia.pdf",
+          "httpStatus": 200,
+          "byteSize": 666817,
+          "exceeds10MiB": false
+        },
+        {
+          "year": 2016,
+          "kind": "ANSWER_KEY",
+          "officialUrl": "https://download.inep.gov.br/educacao_superior/enade/gabaritos/2016/farmacia.pdf",
+          "httpStatus": 200,
+          "byteSize": 258015,
+          "exceeds10MiB": false
+        },
+        {
+          "year": 2016,
+          "kind": "EXAM",
+          "officialUrl": "https://download.inep.gov.br/educacao_superior/enade/provas/2016/farmacia.pdf",
+          "httpStatus": 200,
+          "byteSize": 7519483,
+          "exceeds10MiB": false
+        },
+        {
+          "year": 2016,
+          "kind": "RESPONSE_STANDARD",
+          "officialUrl": "https://download.inep.gov.br/educacao_superior/enade/padrao_resposta/2016/farmacia_prp_ok.pdf",
+          "httpStatus": 200,
+          "byteSize": 477843,
+          "exceeds10MiB": false
+        },
+        {
+          "year": 2013,
+          "kind": "ANSWER_KEY",
+          "officialUrl": "https://download.inep.gov.br/educacao_superior/enade/gabaritos/2013/05_Gab_FARMACIA.pdf",
+          "httpStatus": 200,
+          "byteSize": 61483,
+          "exceeds10MiB": false
+        },
+        {
+          "year": 2013,
+          "kind": "EXAM",
+          "officialUrl": "https://download.inep.gov.br/educacao_superior/enade/provas/2013/05_FARMACIA.pdf",
+          "httpStatus": 200,
+          "byteSize": 3796510,
+          "exceeds10MiB": false
+        },
+        {
+          "year": 2013,
+          "kind": "RESPONSE_STANDARD",
+          "officialUrl": "https://download.inep.gov.br/educacao_superior/enade/padrao_resposta/2013/padrao_resposta_farmacia.pdf",
+          "httpStatus": 200,
+          "byteSize": 271120,
+          "exceeds10MiB": false
+        },
+        {
+          "year": 2010,
+          "kind": "ANSWER_KEY",
+          "officialUrl": "https://download.inep.gov.br/educacao_superior/enade/gabaritos/2010/farmacia.pdf",
+          "httpStatus": 200,
+          "byteSize": 33662,
+          "exceeds10MiB": false
+        },
+        {
+          "year": 2010,
+          "kind": "EXAM",
+          "officialUrl": "https://download.inep.gov.br/educacao_superior/enade/provas/2010/farmacia_2010.pdf",
+          "httpStatus": 200,
+          "byteSize": 652356,
+          "exceeds10MiB": false
+        },
+        {
+          "year": 2010,
+          "kind": "RESPONSE_STANDARD",
+          "officialUrl": "https://download.inep.gov.br/educacao_superior/enade/padrao_resposta/2010/padrao_respostas_discursivas_FARMACIA_2010.pdf",
+          "httpStatus": 200,
+          "byteSize": 123579,
+          "exceeds10MiB": false
+        }
+      ]
+    },
+    {
+      "slug": "fisioterapia",
+      "trackId": "enade-fisioterapia",
+      "trackPath": "/enade/fisioterapia",
+      "name": "Fisioterapia",
+      "modality": "BACHARELADO",
+      "macroArea": "Saúde",
+      "pilotPriority": 3,
+      "latestOfficialStats": {
+        "referenceYear": 2023,
+        "inepAreaCode": 36,
+        "ies": 579,
+        "cursos": 711,
+        "inscritos": 25631,
+        "participantes": 22957,
+        "source": "Sinopse Estatística do Enade 2023 (Tabela 1.1)"
+      },
+      "editions2010To2023": [
+        2023,
+        2019,
+        2016,
+        2013,
+        2010
+      ],
+      "documentCount": 15,
+      "documents": [
+        {
+          "year": 2023,
+          "kind": "ANSWER_KEY",
+          "officialUrl": "https://download.inep.gov.br/enade/provas_e_gabaritos/2023_GB_fisioterapia.pdf",
+          "httpStatus": 200,
+          "byteSize": 178658,
+          "exceeds10MiB": false
+        },
+        {
+          "year": 2023,
+          "kind": "EXAM",
+          "officialUrl": "https://download.inep.gov.br/enade/provas_e_gabaritos/2023_PV_fisioterapia.pdf",
+          "httpStatus": 200,
+          "byteSize": 8932646,
+          "exceeds10MiB": false
+        },
+        {
+          "year": 2023,
+          "kind": "RESPONSE_STANDARD",
+          "officialUrl": "https://download.inep.gov.br/enade/padrao_resposta/2023_fisioterapia.pdf",
+          "httpStatus": 200,
+          "byteSize": 335552,
+          "exceeds10MiB": false
+        },
+        {
+          "year": 2019,
+          "kind": "ANSWER_KEY",
+          "officialUrl": "https://download.inep.gov.br/educacao_superior/enade/gabaritos/2019/fisioterapia.pdf",
+          "httpStatus": 200,
+          "byteSize": 95049,
+          "exceeds10MiB": false
+        },
+        {
+          "year": 2019,
+          "kind": "EXAM",
+          "officialUrl": "https://download.inep.gov.br/educacao_superior/enade/provas/2019/FISIOTERAPIA.pdf",
+          "httpStatus": 200,
+          "byteSize": 858975,
+          "exceeds10MiB": false
+        },
+        {
+          "year": 2019,
+          "kind": "RESPONSE_STANDARD",
+          "officialUrl": "https://download.inep.gov.br/educacao_superior/enade/padrao_resposta/2019/fisioterapia.pdf",
+          "httpStatus": 200,
+          "byteSize": 638586,
+          "exceeds10MiB": false
+        },
+        {
+          "year": 2016,
+          "kind": "ANSWER_KEY",
+          "officialUrl": "https://download.inep.gov.br/educacao_superior/enade/gabaritos/2016/fisioterapia.pdf",
+          "httpStatus": 200,
+          "byteSize": 260062,
+          "exceeds10MiB": false
+        },
+        {
+          "year": 2016,
+          "kind": "EXAM",
+          "officialUrl": "https://download.inep.gov.br/educacao_superior/enade/provas/2016/fisioterapia.pdf",
+          "httpStatus": 200,
+          "byteSize": 6013457,
+          "exceeds10MiB": false
+        },
+        {
+          "year": 2016,
+          "kind": "RESPONSE_STANDARD",
+          "officialUrl": "https://download.inep.gov.br/educacao_superior/enade/padrao_resposta/2016/fisioterapia_prp_ok.pdf",
+          "httpStatus": 200,
+          "byteSize": 533529,
+          "exceeds10MiB": false
+        },
+        {
+          "year": 2013,
+          "kind": "ANSWER_KEY",
+          "officialUrl": "https://download.inep.gov.br/educacao_superior/enade/gabaritos/2013/06_Gab_FISIOTERAPIA.pdf",
+          "httpStatus": 200,
+          "byteSize": 61433,
+          "exceeds10MiB": false
+        },
+        {
+          "year": 2013,
+          "kind": "EXAM",
+          "officialUrl": "https://download.inep.gov.br/educacao_superior/enade/provas/2013/06_FISIOTERAPIA.pdf",
+          "httpStatus": 200,
+          "byteSize": 3837504,
+          "exceeds10MiB": false
+        },
+        {
+          "year": 2013,
+          "kind": "RESPONSE_STANDARD",
+          "officialUrl": "https://download.inep.gov.br/educacao_superior/enade/padrao_resposta/2013/padrao_resposta_fisioterapia.pdf",
+          "httpStatus": 200,
+          "byteSize": 291982,
+          "exceeds10MiB": false
+        },
+        {
+          "year": 2010,
+          "kind": "ANSWER_KEY",
+          "officialUrl": "https://download.inep.gov.br/educacao_superior/enade/gabaritos/2010/fisioterapia.pdf",
+          "httpStatus": 200,
+          "byteSize": 33657,
+          "exceeds10MiB": false
+        },
+        {
+          "year": 2010,
+          "kind": "EXAM",
+          "officialUrl": "https://download.inep.gov.br/educacao_superior/enade/provas/2010/fisioterapia_2010.pdf",
+          "httpStatus": 200,
+          "byteSize": 1050467,
+          "exceeds10MiB": false
+        },
+        {
+          "year": 2010,
+          "kind": "RESPONSE_STANDARD",
+          "officialUrl": "https://download.inep.gov.br/educacao_superior/enade/padrao_resposta/2010/padrao_respostas_discursivas_FISIOTERAPIA_2010.pdf",
+          "httpStatus": 200,
+          "byteSize": 145095,
+          "exceeds10MiB": false
+        }
+      ]
+    },
+    {
+      "slug": "odontologia",
+      "trackId": "enade-odontologia",
+      "trackPath": "/enade/odontologia",
+      "name": "Odontologia",
+      "modality": "BACHARELADO",
+      "macroArea": "Saúde",
+      "pilotPriority": 4,
+      "latestOfficialStats": {
+        "referenceYear": 2023,
+        "inepAreaCode": 6,
+        "ies": 415,
+        "cursos": 452,
+        "inscritos": 24522,
+        "participantes": 23278,
+        "source": "Sinopse Estatística do Enade 2023 (Tabela 1.1)"
+      },
+      "editions2010To2023": [
+        2023,
+        2019,
+        2016,
+        2013,
+        2010
+      ],
+      "documentCount": 15,
+      "documents": [
+        {
+          "year": 2023,
+          "kind": "ANSWER_KEY",
+          "officialUrl": "https://download.inep.gov.br/enade/provas_e_gabaritos/2023_GB_odontologia.pdf",
+          "httpStatus": 200,
+          "byteSize": 180375,
+          "exceeds10MiB": false
+        },
+        {
+          "year": 2023,
+          "kind": "EXAM",
+          "officialUrl": "https://download.inep.gov.br/enade/provas_e_gabaritos/2023_PV_odontologia.pdf",
+          "httpStatus": 200,
+          "byteSize": 9022437,
+          "exceeds10MiB": false
+        },
+        {
+          "year": 2023,
+          "kind": "RESPONSE_STANDARD",
+          "officialUrl": "https://download.inep.gov.br/enade/padrao_resposta/2023_odontologia.pdf",
+          "httpStatus": 200,
+          "byteSize": 307314,
+          "exceeds10MiB": false
+        },
+        {
+          "year": 2019,
+          "kind": "ANSWER_KEY",
+          "officialUrl": "https://download.inep.gov.br/educacao_superior/enade/gabaritos/2019/odontologia.pdf",
+          "httpStatus": 200,
+          "byteSize": 93773,
+          "exceeds10MiB": false
+        },
+        {
+          "year": 2019,
+          "kind": "EXAM",
+          "officialUrl": "https://download.inep.gov.br/educacao_superior/enade/provas/2019/ODONTOLOGIA.pdf",
+          "httpStatus": 200,
+          "byteSize": 803783,
+          "exceeds10MiB": false
+        },
+        {
+          "year": 2019,
+          "kind": "RESPONSE_STANDARD",
+          "officialUrl": "https://download.inep.gov.br/educacao_superior/enade/padrao_resposta/2019/odontologia.pdf",
+          "httpStatus": 200,
+          "byteSize": 768229,
+          "exceeds10MiB": false
+        },
+        {
+          "year": 2016,
+          "kind": "ANSWER_KEY",
+          "officialUrl": "https://download.inep.gov.br/educacao_superior/enade/gabaritos/2016/odontologia.pdf",
+          "httpStatus": 200,
+          "byteSize": 257911,
+          "exceeds10MiB": false
+        },
+        {
+          "year": 2016,
+          "kind": "EXAM",
+          "officialUrl": "https://download.inep.gov.br/educacao_superior/enade/provas/2016/odontologia.pdf",
+          "httpStatus": 200,
+          "byteSize": 14887289,
+          "exceeds10MiB": true
+        },
+        {
+          "year": 2016,
+          "kind": "RESPONSE_STANDARD",
+          "officialUrl": "https://download.inep.gov.br/educacao_superior/enade/padrao_resposta/2016/odontologia_prp_ok.pdf",
+          "httpStatus": 200,
+          "byteSize": 523243,
+          "exceeds10MiB": false
+        },
+        {
+          "year": 2013,
+          "kind": "ANSWER_KEY",
+          "officialUrl": "https://download.inep.gov.br/educacao_superior/enade/gabaritos/2013/11_Gab_ODONTOLOGIA.pdf",
+          "httpStatus": 200,
+          "byteSize": 62918,
+          "exceeds10MiB": false
+        },
+        {
+          "year": 2013,
+          "kind": "EXAM",
+          "officialUrl": "https://download.inep.gov.br/educacao_superior/enade/provas/2013/11_ODONTOLOGIA.pdf",
+          "httpStatus": 200,
+          "byteSize": 5877866,
+          "exceeds10MiB": false
+        },
+        {
+          "year": 2013,
+          "kind": "RESPONSE_STANDARD",
+          "officialUrl": "https://download.inep.gov.br/educacao_superior/enade/padrao_resposta/2013/padrao_resposta_odontologia.pdf",
+          "httpStatus": 200,
+          "byteSize": 258662,
+          "exceeds10MiB": false
+        },
+        {
+          "year": 2010,
+          "kind": "ANSWER_KEY",
+          "officialUrl": "https://download.inep.gov.br/educacao_superior/enade/gabaritos/2010/odontologia.pdf",
+          "httpStatus": 200,
+          "byteSize": 33651,
+          "exceeds10MiB": false
+        },
+        {
+          "year": 2010,
+          "kind": "EXAM",
+          "officialUrl": "https://download.inep.gov.br/educacao_superior/enade/provas/2010/odontologia_2010.pdf",
+          "httpStatus": 200,
+          "byteSize": 720101,
+          "exceeds10MiB": false
+        },
+        {
+          "year": 2010,
+          "kind": "RESPONSE_STANDARD",
+          "officialUrl": "https://download.inep.gov.br/educacao_superior/enade/padrao_resposta/2010/padrao_respostas_discursivas_ODONTOLOGIA_2010.pdf",
+          "httpStatus": 200,
+          "byteSize": 108386,
+          "exceeds10MiB": false
+        }
+      ]
+    },
+    {
+      "slug": "nutricao",
+      "trackId": "enade-nutricao",
+      "trackPath": "/enade/nutricao",
+      "name": "Nutrição",
+      "modality": "BACHARELADO",
+      "macroArea": "Saúde",
+      "pilotPriority": 5,
+      "latestOfficialStats": {
+        "referenceYear": 2023,
+        "inepAreaCode": 28,
+        "ies": 480,
+        "cursos": 621,
+        "inscritos": 23513,
+        "participantes": 19958,
+        "source": "Sinopse Estatística do Enade 2023 (Tabela 1.1)"
+      },
+      "editions2010To2023": [
+        2023,
+        2019,
+        2016,
+        2013,
+        2010
+      ],
+      "documentCount": 15,
+      "documents": [
+        {
+          "year": 2023,
+          "kind": "ANSWER_KEY",
+          "officialUrl": "https://download.inep.gov.br/enade/provas_e_gabaritos/2023_GB_nutricao.pdf",
+          "httpStatus": 200,
+          "byteSize": 178136,
+          "exceeds10MiB": false
+        },
+        {
+          "year": 2023,
+          "kind": "EXAM",
+          "officialUrl": "https://download.inep.gov.br/enade/provas_e_gabaritos/2023_PV_nutricao.pdf",
+          "httpStatus": 200,
+          "byteSize": 8960169,
+          "exceeds10MiB": false
+        },
+        {
+          "year": 2023,
+          "kind": "RESPONSE_STANDARD",
+          "officialUrl": "https://download.inep.gov.br/enade/padrao_resposta/2023_nutricao.pdf",
+          "httpStatus": 200,
+          "byteSize": 331717,
+          "exceeds10MiB": false
+        },
+        {
+          "year": 2019,
+          "kind": "ANSWER_KEY",
+          "officialUrl": "https://download.inep.gov.br/educacao_superior/enade/gabaritos/2019/nutricao.pdf",
+          "httpStatus": 200,
+          "byteSize": 96421,
+          "exceeds10MiB": false
+        },
+        {
+          "year": 2019,
+          "kind": "EXAM",
+          "officialUrl": "https://download.inep.gov.br/educacao_superior/enade/provas/2019/NUTRICAO.pdf",
+          "httpStatus": 200,
+          "byteSize": 1685963,
+          "exceeds10MiB": false
+        },
+        {
+          "year": 2019,
+          "kind": "RESPONSE_STANDARD",
+          "officialUrl": "https://download.inep.gov.br/educacao_superior/enade/padrao_resposta/2019/nutricao.pdf",
+          "httpStatus": 200,
+          "byteSize": 589182,
+          "exceeds10MiB": false
+        },
+        {
+          "year": 2016,
+          "kind": "ANSWER_KEY",
+          "officialUrl": "https://download.inep.gov.br/educacao_superior/enade/gabaritos/2016/nutricao.pdf",
+          "httpStatus": 200,
+          "byteSize": 258025,
+          "exceeds10MiB": false
+        },
+        {
+          "year": 2016,
+          "kind": "EXAM",
+          "officialUrl": "https://download.inep.gov.br/educacao_superior/enade/provas/2016/nutricao.pdf",
+          "httpStatus": 200,
+          "byteSize": 6397657,
+          "exceeds10MiB": false
+        },
+        {
+          "year": 2016,
+          "kind": "RESPONSE_STANDARD",
+          "officialUrl": "https://download.inep.gov.br/educacao_superior/enade/padrao_resposta/2016/nutricao_prp_ok.pdf",
+          "httpStatus": 200,
+          "byteSize": 590194,
+          "exceeds10MiB": false
+        },
+        {
+          "year": 2013,
+          "kind": "ANSWER_KEY",
+          "officialUrl": "https://download.inep.gov.br/educacao_superior/enade/gabaritos/2013/10_Gab_NUTRICAO.pdf",
+          "httpStatus": 200,
+          "byteSize": 61478,
+          "exceeds10MiB": false
+        },
+        {
+          "year": 2013,
+          "kind": "EXAM",
+          "officialUrl": "https://download.inep.gov.br/educacao_superior/enade/provas/2013/10_NUTRICAO.pdf",
+          "httpStatus": 200,
+          "byteSize": 3550986,
+          "exceeds10MiB": false
+        },
+        {
+          "year": 2013,
+          "kind": "RESPONSE_STANDARD",
+          "officialUrl": "https://download.inep.gov.br/educacao_superior/enade/padrao_resposta/2013/padrao_resposta_nutricao.pdf",
+          "httpStatus": 200,
+          "byteSize": 280828,
+          "exceeds10MiB": false
+        },
+        {
+          "year": 2010,
+          "kind": "ANSWER_KEY",
+          "officialUrl": "https://download.inep.gov.br/educacao_superior/enade/gabaritos/2010/nutricao.pdf",
+          "httpStatus": 200,
+          "byteSize": 33637,
+          "exceeds10MiB": false
+        },
+        {
+          "year": 2010,
+          "kind": "EXAM",
+          "officialUrl": "https://download.inep.gov.br/educacao_superior/enade/provas/2010/nutricao_2010.pdf",
+          "httpStatus": 200,
+          "byteSize": 436214,
+          "exceeds10MiB": false
+        },
+        {
+          "year": 2010,
+          "kind": "RESPONSE_STANDARD",
+          "officialUrl": "https://download.inep.gov.br/educacao_superior/enade/padrao_resposta/2010/padrao_respostas_discursivas_NUTRICAO_2010.pdf",
+          "httpStatus": 200,
+          "byteSize": 33140,
+          "exceeds10MiB": false
+        }
+      ]
+    },
+    {
+      "slug": "servico-social",
+      "trackId": "enade-servico-social",
+      "trackPath": "/enade/servico-social",
+      "name": "Serviço Social",
+      "modality": "BACHARELADO",
+      "macroArea": "Ciências Sociais Aplicadas",
+      "pilotPriority": 6,
+      "latestOfficialStats": {
+        "referenceYear": 2022,
+        "inepAreaCode": 38,
+        "ies": 259,
+        "cursos": 310,
+        "inscritos": 22441,
+        "participantes": 16044,
+        "source": "Sinopse Estatística do Enade 2022 (Tabela 1.1)"
+      },
+      "editions2010To2023": [
+        2022,
+        2018,
+        2016,
+        2013,
+        2010
+      ],
+      "documentCount": 15,
+      "documents": [
+        {
+          "year": 2022,
+          "kind": "ANSWER_KEY",
+          "officialUrl": "https://download.inep.gov.br/enade/provas_e_gabaritos/2022_GB_servico_social.pdf",
+          "httpStatus": 200,
+          "byteSize": 146429,
+          "exceeds10MiB": false
+        },
+        {
+          "year": 2022,
+          "kind": "EXAM",
+          "officialUrl": "https://download.inep.gov.br/enade/provas_e_gabaritos/2022_PV_servico_social.pdf",
+          "httpStatus": 200,
+          "byteSize": 12336855,
+          "exceeds10MiB": true
+        },
+        {
+          "year": 2022,
+          "kind": "RESPONSE_STANDARD",
+          "officialUrl": "https://download.inep.gov.br/enade/padrao_resposta/2022_servico_social.pdf",
+          "httpStatus": 200,
+          "byteSize": 327561,
+          "exceeds10MiB": false
+        },
+        {
+          "year": 2018,
+          "kind": "ANSWER_KEY",
+          "officialUrl": "https://download.inep.gov.br/educacao_superior/enade/gabaritos/2018/servico_social.pdf",
+          "httpStatus": 200,
+          "byteSize": 89752,
+          "exceeds10MiB": false
+        },
+        {
+          "year": 2018,
+          "kind": "EXAM",
+          "officialUrl": "https://download.inep.gov.br/educacao_superior/enade/provas/2018/servico_social.pdf",
+          "httpStatus": 200,
+          "byteSize": 8510168,
+          "exceeds10MiB": false
+        },
+        {
+          "year": 2018,
+          "kind": "RESPONSE_STANDARD",
+          "officialUrl": "https://download.inep.gov.br/educacao_superior/enade/padrao_resposta/2018/servico_social.pdf",
+          "httpStatus": 200,
+          "byteSize": 843195,
+          "exceeds10MiB": false
+        },
+        {
+          "year": 2016,
+          "kind": "ANSWER_KEY",
+          "officialUrl": "https://download.inep.gov.br/educacao_superior/enade/gabaritos/2016/servico_social.pdf",
+          "httpStatus": 200,
+          "byteSize": 259874,
+          "exceeds10MiB": false
+        },
+        {
+          "year": 2016,
+          "kind": "EXAM",
+          "officialUrl": "https://download.inep.gov.br/educacao_superior/enade/provas/2016/servico_social.pdf",
+          "httpStatus": 200,
+          "byteSize": 6647803,
+          "exceeds10MiB": false
+        },
+        {
+          "year": 2016,
+          "kind": "RESPONSE_STANDARD",
+          "officialUrl": "https://download.inep.gov.br/educacao_superior/enade/padrao_resposta/2016/servico_social_prp_ok.pdf",
+          "httpStatus": 200,
+          "byteSize": 490010,
+          "exceeds10MiB": false
+        },
+        {
+          "year": 2013,
+          "kind": "ANSWER_KEY",
+          "officialUrl": "https://download.inep.gov.br/educacao_superior/enade/gabaritos/2013/12_Gab_SERVICO_SOCIAL.pdf",
+          "httpStatus": 200,
+          "byteSize": 61513,
+          "exceeds10MiB": false
+        },
+        {
+          "year": 2013,
+          "kind": "EXAM",
+          "officialUrl": "https://download.inep.gov.br/educacao_superior/enade/provas/2013/12_SERVICO_SOCIAL.pdf",
+          "httpStatus": 200,
+          "byteSize": 4594707,
+          "exceeds10MiB": false
+        },
+        {
+          "year": 2013,
+          "kind": "RESPONSE_STANDARD",
+          "officialUrl": "https://download.inep.gov.br/educacao_superior/enade/padrao_resposta/2013/padrao_resposta_servico_social.pdf",
+          "httpStatus": 200,
+          "byteSize": 358098,
+          "exceeds10MiB": false
+        },
+        {
+          "year": 2010,
+          "kind": "ANSWER_KEY",
+          "officialUrl": "https://download.inep.gov.br/educacao_superior/enade/gabaritos/2010/servico_social.pdf",
+          "httpStatus": 200,
+          "byteSize": 33620,
+          "exceeds10MiB": false
+        },
+        {
+          "year": 2010,
+          "kind": "EXAM",
+          "officialUrl": "https://download.inep.gov.br/educacao_superior/enade/provas/2010/servico_social_2010.pdf",
+          "httpStatus": 200,
+          "byteSize": 353102,
+          "exceeds10MiB": false
+        },
+        {
+          "year": 2010,
+          "kind": "RESPONSE_STANDARD",
+          "officialUrl": "https://download.inep.gov.br/educacao_superior/enade/padrao_resposta/2010/padrao_respostas_discursivas_SERVICO_SOCIAL_2010.pdf",
+          "httpStatus": 200,
+          "byteSize": 23883,
+          "exceeds10MiB": false
+        }
+      ]
+    },
+    {
+      "slug": "medicina-veterinaria",
+      "trackId": "enade-medicina-veterinaria",
+      "trackPath": "/enade/medicina-veterinaria",
+      "name": "Medicina Veterinária",
+      "modality": "BACHARELADO",
+      "macroArea": "Ciências Agrárias",
+      "pilotPriority": 7,
+      "latestOfficialStats": {
+        "referenceYear": 2023,
+        "inepAreaCode": 5,
+        "ies": 326,
+        "cursos": 362,
+        "inscritos": 19950,
+        "participantes": 18088,
+        "source": "Sinopse Estatística do Enade 2023 (Tabela 1.1)"
+      },
+      "editions2010To2023": [
+        2023,
+        2019,
+        2016,
+        2013,
+        2010
+      ],
+      "documentCount": 15,
+      "documents": [
+        {
+          "year": 2023,
+          "kind": "ANSWER_KEY",
+          "officialUrl": "https://download.inep.gov.br/enade/provas_e_gabaritos/2023_GB_medicina_veterinaria.pdf",
+          "httpStatus": 200,
+          "byteSize": 181795,
+          "exceeds10MiB": false
+        },
+        {
+          "year": 2023,
+          "kind": "EXAM",
+          "officialUrl": "https://download.inep.gov.br/enade/provas_e_gabaritos/2023_PV_medicina_veterinaria.pdf",
+          "httpStatus": 200,
+          "byteSize": 9957880,
+          "exceeds10MiB": false
+        },
+        {
+          "year": 2023,
+          "kind": "RESPONSE_STANDARD",
+          "officialUrl": "https://download.inep.gov.br/enade/padrao_resposta/2023_medicina_veterinaria.pdf",
+          "httpStatus": 200,
+          "byteSize": 326917,
+          "exceeds10MiB": false
+        },
+        {
+          "year": 2019,
+          "kind": "ANSWER_KEY",
+          "officialUrl": "https://download.inep.gov.br/educacao_superior/enade/gabaritos/2019/medicina_veterinaria.pdf",
+          "httpStatus": 200,
+          "byteSize": 95963,
+          "exceeds10MiB": false
+        },
+        {
+          "year": 2019,
+          "kind": "EXAM",
+          "officialUrl": "https://download.inep.gov.br/educacao_superior/enade/provas/2019/MEDICINA_VETERINARIA.pdf",
+          "httpStatus": 200,
+          "byteSize": 993726,
+          "exceeds10MiB": false
+        },
+        {
+          "year": 2019,
+          "kind": "RESPONSE_STANDARD",
+          "officialUrl": "https://download.inep.gov.br/educacao_superior/enade/padrao_resposta/2019/medicina_veterinaria.pdf",
+          "httpStatus": 200,
+          "byteSize": 661899,
+          "exceeds10MiB": false
+        },
+        {
+          "year": 2016,
+          "kind": "ANSWER_KEY",
+          "officialUrl": "https://download.inep.gov.br/educacao_superior/enade/gabaritos/2016/medicina_veterinaria.pdf",
+          "httpStatus": 200,
+          "byteSize": 258063,
+          "exceeds10MiB": false
+        },
+        {
+          "year": 2016,
+          "kind": "EXAM",
+          "officialUrl": "https://download.inep.gov.br/educacao_superior/enade/provas/2016/medicina_veterinaria.pdf",
+          "httpStatus": 200,
+          "byteSize": 6786343,
+          "exceeds10MiB": false
+        },
+        {
+          "year": 2016,
+          "kind": "RESPONSE_STANDARD",
+          "officialUrl": "https://download.inep.gov.br/educacao_superior/enade/padrao_resposta/2016/medicina_veterinaria_prp_ok.pdf",
+          "httpStatus": 200,
+          "byteSize": 743564,
+          "exceeds10MiB": false
+        },
+        {
+          "year": 2013,
+          "kind": "ANSWER_KEY",
+          "officialUrl": "https://download.inep.gov.br/educacao_superior/enade/gabaritos/2013/09_Gab_MEDICINA_VETERINARIA.pdf",
+          "httpStatus": 200,
+          "byteSize": 62947,
+          "exceeds10MiB": false
+        },
+        {
+          "year": 2013,
+          "kind": "EXAM",
+          "officialUrl": "https://download.inep.gov.br/educacao_superior/enade/provas/2013/09_MEDICINA_VETERINARIA.pdf",
+          "httpStatus": 200,
+          "byteSize": 4983473,
+          "exceeds10MiB": false
+        },
+        {
+          "year": 2013,
+          "kind": "RESPONSE_STANDARD",
+          "officialUrl": "https://download.inep.gov.br/educacao_superior/enade/padrao_resposta/2013/padrao_resposta_medicina_veterinaria.pdf",
+          "httpStatus": 200,
+          "byteSize": 318202,
+          "exceeds10MiB": false
+        },
+        {
+          "year": 2010,
+          "kind": "ANSWER_KEY",
+          "officialUrl": "https://download.inep.gov.br/educacao_superior/enade/gabaritos/2010/med_veterinaria.pdf",
+          "httpStatus": 200,
+          "byteSize": 33668,
+          "exceeds10MiB": false
+        },
+        {
+          "year": 2010,
+          "kind": "EXAM",
+          "officialUrl": "https://download.inep.gov.br/educacao_superior/enade/provas/2010/medicina_veterinaria_2010.pdf",
+          "httpStatus": 200,
+          "byteSize": 428460,
+          "exceeds10MiB": false
+        },
+        {
+          "year": 2010,
+          "kind": "RESPONSE_STANDARD",
+          "officialUrl": "https://download.inep.gov.br/educacao_superior/enade/padrao_resposta/2010/padrao_respostas_discursivas_MEDICINA_VETERINARIA_2010.pdf",
+          "httpStatus": 200,
+          "byteSize": 30448,
+          "exceeds10MiB": false
+        }
+      ]
+    },
+    {
+      "slug": "biomedicina",
+      "trackId": "enade-biomedicina",
+      "trackPath": "/enade/biomedicina",
+      "name": "Biomedicina",
+      "modality": "BACHARELADO",
+      "macroArea": "Saúde",
+      "pilotPriority": 8,
+      "latestOfficialStats": {
+        "referenceYear": 2023,
+        "inepAreaCode": 55,
+        "ies": 381,
+        "cursos": 503,
+        "inscritos": 19262,
+        "participantes": 16193,
+        "source": "Sinopse Estatística do Enade 2023 (Tabela 1.1)"
+      },
+      "editions2010To2023": [
+        2023,
+        2019,
+        2016,
+        2013,
+        2010
+      ],
+      "documentCount": 15,
+      "documents": [
+        {
+          "year": 2023,
+          "kind": "ANSWER_KEY",
+          "officialUrl": "https://download.inep.gov.br/enade/provas_e_gabaritos/2023_GB_biomedicina.pdf",
+          "httpStatus": 200,
+          "byteSize": 178572,
+          "exceeds10MiB": false
+        },
+        {
+          "year": 2023,
+          "kind": "EXAM",
+          "officialUrl": "https://download.inep.gov.br/enade/provas_e_gabaritos/2023_PV_biomedicina.pdf",
+          "httpStatus": 200,
+          "byteSize": 10098505,
+          "exceeds10MiB": false
+        },
+        {
+          "year": 2023,
+          "kind": "RESPONSE_STANDARD",
+          "officialUrl": "https://download.inep.gov.br/enade/padrao_resposta/2023_biomedicina.pdf",
+          "httpStatus": 200,
+          "byteSize": 347235,
+          "exceeds10MiB": false
+        },
+        {
+          "year": 2019,
+          "kind": "ANSWER_KEY",
+          "officialUrl": "https://download.inep.gov.br/educacao_superior/enade/gabaritos/2019/biomedicina.pdf",
+          "httpStatus": 200,
+          "byteSize": 95764,
+          "exceeds10MiB": false
+        },
+        {
+          "year": 2019,
+          "kind": "EXAM",
+          "officialUrl": "https://download.inep.gov.br/educacao_superior/enade/provas/2019/BIOMEDICINA.pdf",
+          "httpStatus": 200,
+          "byteSize": 849852,
+          "exceeds10MiB": false
+        },
+        {
+          "year": 2019,
+          "kind": "RESPONSE_STANDARD",
+          "officialUrl": "https://download.inep.gov.br/educacao_superior/enade/padrao_resposta/2019/biomedicina.pdf",
+          "httpStatus": 200,
+          "byteSize": 691321,
+          "exceeds10MiB": false
+        },
+        {
+          "year": 2016,
+          "kind": "ANSWER_KEY",
+          "officialUrl": "https://download.inep.gov.br/educacao_superior/enade/gabaritos/2016/biomedicina.pdf",
+          "httpStatus": 200,
+          "byteSize": 259632,
+          "exceeds10MiB": false
+        },
+        {
+          "year": 2016,
+          "kind": "EXAM",
+          "officialUrl": "https://download.inep.gov.br/educacao_superior/enade/provas/2016/biomedicina.pdf",
+          "httpStatus": 200,
+          "byteSize": 8537207,
+          "exceeds10MiB": false
+        },
+        {
+          "year": 2016,
+          "kind": "RESPONSE_STANDARD",
+          "officialUrl": "https://download.inep.gov.br/educacao_superior/enade/padrao_resposta/2016/biomedicina_prp_ok.pdf",
+          "httpStatus": 200,
+          "byteSize": 619652,
+          "exceeds10MiB": false
+        },
+        {
+          "year": 2013,
+          "kind": "ANSWER_KEY",
+          "officialUrl": "https://download.inep.gov.br/educacao_superior/enade/gabaritos/2013/02_Gab_BIOMEDICINA.pdf",
+          "httpStatus": 200,
+          "byteSize": 61303,
+          "exceeds10MiB": false
+        },
+        {
+          "year": 2013,
+          "kind": "EXAM",
+          "officialUrl": "https://download.inep.gov.br/educacao_superior/enade/provas/2013/02_BIOMEDICINA.pdf",
+          "httpStatus": 200,
+          "byteSize": 5704304,
+          "exceeds10MiB": false
+        },
+        {
+          "year": 2013,
+          "kind": "RESPONSE_STANDARD",
+          "officialUrl": "https://download.inep.gov.br/educacao_superior/enade/padrao_resposta/2013/padrao_resposta_biomedicina.pdf",
+          "httpStatus": 200,
+          "byteSize": 310521,
+          "exceeds10MiB": false
+        },
+        {
+          "year": 2010,
+          "kind": "ANSWER_KEY",
+          "officialUrl": "https://download.inep.gov.br/educacao_superior/enade/gabaritos/2010/biomedicina.pdf",
+          "httpStatus": 200,
+          "byteSize": 33637,
+          "exceeds10MiB": false
+        },
+        {
+          "year": 2010,
+          "kind": "EXAM",
+          "officialUrl": "https://download.inep.gov.br/educacao_superior/enade/provas/2010/biomedicina_2010.pdf",
+          "httpStatus": 200,
+          "byteSize": 693849,
+          "exceeds10MiB": false
+        },
+        {
+          "year": 2010,
+          "kind": "RESPONSE_STANDARD",
+          "officialUrl": "https://download.inep.gov.br/educacao_superior/enade/padrao_resposta/2010/padrao_respostas_discursivas_BIOMEDICINA_2010.pdf",
+          "httpStatus": 200,
+          "byteSize": 27307,
+          "exceeds10MiB": false
+        }
+      ]
+    },
+    {
+      "slug": "agronomia",
+      "trackId": "enade-agronomia",
+      "trackPath": "/enade/agronomia",
+      "name": "Agronomia",
+      "modality": "BACHARELADO",
+      "macroArea": "Ciências Agrárias",
+      "pilotPriority": 9,
+      "latestOfficialStats": {
+        "referenceYear": 2023,
+        "inepAreaCode": 17,
+        "ies": 299,
+        "cursos": 414,
+        "inscritos": 17670,
+        "participantes": 15688,
+        "source": "Sinopse Estatística do Enade 2023 (Tabela 1.1)"
+      },
+      "editions2010To2023": [
+        2023,
+        2019,
+        2016,
+        2013,
+        2010
+      ],
+      "documentCount": 15,
+      "documents": [
+        {
+          "year": 2023,
+          "kind": "ANSWER_KEY",
+          "officialUrl": "https://download.inep.gov.br/enade/provas_e_gabaritos/2023_GB_agronomia.pdf",
+          "httpStatus": 200,
+          "byteSize": 139746,
+          "exceeds10MiB": false
+        },
+        {
+          "year": 2023,
+          "kind": "EXAM",
+          "officialUrl": "https://download.inep.gov.br/enade/provas_e_gabaritos/2023_PV_agronomia.pdf",
+          "httpStatus": 200,
+          "byteSize": 41385394,
+          "exceeds10MiB": true
+        },
+        {
+          "year": 2023,
+          "kind": "RESPONSE_STANDARD",
+          "officialUrl": "https://download.inep.gov.br/enade/padrao_resposta/2023_agronomia.pdf",
+          "httpStatus": 200,
+          "byteSize": 320348,
+          "exceeds10MiB": false
+        },
+        {
+          "year": 2019,
+          "kind": "ANSWER_KEY",
+          "officialUrl": "https://download.inep.gov.br/educacao_superior/enade/gabaritos/2019/agronomia.pdf",
+          "httpStatus": 200,
+          "byteSize": 96318,
+          "exceeds10MiB": false
+        },
+        {
+          "year": 2019,
+          "kind": "EXAM",
+          "officialUrl": "https://download.inep.gov.br/educacao_superior/enade/provas/2019/AGRONOMIA.pdf",
+          "httpStatus": 200,
+          "byteSize": 828618,
+          "exceeds10MiB": false
+        },
+        {
+          "year": 2019,
+          "kind": "RESPONSE_STANDARD",
+          "officialUrl": "https://download.inep.gov.br/educacao_superior/enade/padrao_resposta/2019/agronomia.pdf",
+          "httpStatus": 200,
+          "byteSize": 676429,
+          "exceeds10MiB": false
+        },
+        {
+          "year": 2016,
+          "kind": "ANSWER_KEY",
+          "officialUrl": "https://download.inep.gov.br/educacao_superior/enade/gabaritos/2016/agronomia.pdf",
+          "httpStatus": 200,
+          "byteSize": 259084,
+          "exceeds10MiB": false
+        },
+        {
+          "year": 2016,
+          "kind": "EXAM",
+          "officialUrl": "https://download.inep.gov.br/educacao_superior/enade/provas/2016/agronomia.pdf",
+          "httpStatus": 200,
+          "byteSize": 5031508,
+          "exceeds10MiB": false
+        },
+        {
+          "year": 2016,
+          "kind": "RESPONSE_STANDARD",
+          "officialUrl": "https://download.inep.gov.br/educacao_superior/enade/padrao_resposta/2016/agronomia_prp_ok.pdf",
+          "httpStatus": 200,
+          "byteSize": 458520,
+          "exceeds10MiB": false
+        },
+        {
+          "year": 2013,
+          "kind": "ANSWER_KEY",
+          "officialUrl": "https://download.inep.gov.br/educacao_superior/enade/gabaritos/2013/01_Gab_AGRONOMIA.pdf",
+          "httpStatus": 200,
+          "byteSize": 61387,
+          "exceeds10MiB": false
+        },
+        {
+          "year": 2013,
+          "kind": "EXAM",
+          "officialUrl": "https://download.inep.gov.br/educacao_superior/enade/provas/2013/01_AGRONOMIA.pdf",
+          "httpStatus": 200,
+          "byteSize": 3366590,
+          "exceeds10MiB": false
+        },
+        {
+          "year": 2013,
+          "kind": "RESPONSE_STANDARD",
+          "officialUrl": "https://download.inep.gov.br/educacao_superior/enade/padrao_resposta/2013/padrao_resposta_agronomia.pdf",
+          "httpStatus": 200,
+          "byteSize": 252070,
+          "exceeds10MiB": false
+        },
+        {
+          "year": 2010,
+          "kind": "ANSWER_KEY",
+          "officialUrl": "https://download.inep.gov.br/educacao_superior/enade/gabaritos/2010/agronomia.pdf",
+          "httpStatus": 200,
+          "byteSize": 32957,
+          "exceeds10MiB": false
+        },
+        {
+          "year": 2010,
+          "kind": "EXAM",
+          "officialUrl": "https://download.inep.gov.br/educacao_superior/enade/provas/2010/agronomia_2010.pdf",
+          "httpStatus": 200,
+          "byteSize": 724649,
+          "exceeds10MiB": false
+        },
+        {
+          "year": 2010,
+          "kind": "RESPONSE_STANDARD",
+          "officialUrl": "https://download.inep.gov.br/educacao_superior/enade/padrao_resposta/2010/padrao_respostas_discursivas_AGRONOMIA_2010.pdf",
+          "httpStatus": 200,
+          "byteSize": 108664,
+          "exceeds10MiB": false
+        }
+      ]
+    },
+    {
+      "slug": "educacao-fisica",
+      "trackId": "enade-educacao-fisica",
+      "trackPath": "/enade/educacao-fisica",
+      "name": "Educação Física",
+      "modality": "BACHARELADO",
+      "macroArea": "Saúde",
+      "pilotPriority": 10,
+      "latestOfficialStats": {
+        "referenceYear": 2021,
+        "inepAreaCode": null,
+        "ies": null,
+        "cursos": null,
+        "inscritos": null,
+        "participantes": null,
+        "source": "Não avaliado em 2022/2023; última edição do Bacharelado foi em 2021 (Sinopse 2021 não publicada como ZIP no portal de Sinopses)"
+      },
+      "editions2010To2023": [
+        2021,
+        2019,
+        2016,
+        2013,
+        2010
+      ],
+      "documentCount": 14,
+      "documents": [
+        {
+          "year": 2021,
+          "kind": "ANSWER_KEY",
+          "officialUrl": "https://download.inep.gov.br/enade/provas_e_gabaritos/2021_GB_bacharelado_educacao_fisica.pdf",
+          "httpStatus": 200,
+          "byteSize": 516485,
+          "exceeds10MiB": false
+        },
+        {
+          "year": 2021,
+          "kind": "EXAM",
+          "officialUrl": "https://download.inep.gov.br/enade/provas_e_gabaritos/2021_PV_bacharelado_educacao_fisica.pdf",
+          "httpStatus": 200,
+          "byteSize": 6774787,
+          "exceeds10MiB": false
+        },
+        {
+          "year": 2021,
+          "kind": "RESPONSE_STANDARD",
+          "officialUrl": "https://download.inep.gov.br/enade/padrao_resposta/2021_bacharelado_educacao_fisica.pdf",
+          "httpStatus": 200,
+          "byteSize": 759396,
+          "exceeds10MiB": false
+        },
+        {
+          "year": 2019,
+          "kind": "ANSWER_KEY",
+          "officialUrl": "https://download.inep.gov.br/educacao_superior/enade/gabaritos/2019/educacao_fisica.pdf",
+          "httpStatus": 200,
+          "byteSize": 96058,
+          "exceeds10MiB": false
+        },
+        {
+          "year": 2019,
+          "kind": "EXAM",
+          "officialUrl": "https://download.inep.gov.br/educacao_superior/enade/provas/2019/EDUCACAO_FISICA.pdf",
+          "httpStatus": 200,
+          "byteSize": 1975686,
+          "exceeds10MiB": false
+        },
+        {
+          "year": 2019,
+          "kind": "RESPONSE_STANDARD",
+          "officialUrl": "https://download.inep.gov.br/educacao_superior/enade/padrao_resposta/2019/educacao_fisica.pdf",
+          "httpStatus": 200,
+          "byteSize": 628031,
+          "exceeds10MiB": false
+        },
+        {
+          "year": 2016,
+          "kind": "ANSWER_KEY",
+          "officialUrl": "https://download.inep.gov.br/educacao_superior/enade/gabaritos/2016/educacao_fisica.pdf",
+          "httpStatus": 200,
+          "byteSize": 259896,
+          "exceeds10MiB": false
+        },
+        {
+          "year": 2016,
+          "kind": "EXAM",
+          "officialUrl": "https://download.inep.gov.br/educacao_superior/enade/provas/2016/educacao_fisica.pdf",
+          "httpStatus": 200,
+          "byteSize": 11539312,
+          "exceeds10MiB": true
+        },
+        {
+          "year": 2016,
+          "kind": "RESPONSE_STANDARD",
+          "officialUrl": "https://download.inep.gov.br/educacao_superior/enade/padrao_resposta/2016/educacao_fisica_prp_ok.pdf",
+          "httpStatus": 200,
+          "byteSize": 555668,
+          "exceeds10MiB": false
+        },
+        {
+          "year": 2013,
+          "kind": "ANSWER_KEY",
+          "officialUrl": "https://download.inep.gov.br/educacao_superior/enade/gabaritos/2013/03_Gab_EDUCACAO_FISICA.pdf",
+          "httpStatus": 200,
+          "byteSize": 61451,
+          "exceeds10MiB": false
+        },
+        {
+          "year": 2013,
+          "kind": "EXAM",
+          "officialUrl": "https://download.inep.gov.br/educacao_superior/enade/provas/2013/03_EDUCACAO_FISICA.pdf",
+          "httpStatus": 200,
+          "byteSize": 5429547,
+          "exceeds10MiB": false
+        },
+        {
+          "year": 2010,
+          "kind": "ANSWER_KEY",
+          "officialUrl": "https://download.inep.gov.br/educacao_superior/enade/gabaritos/2010/ed_fisica.pdf",
+          "httpStatus": 200,
+          "byteSize": 33652,
+          "exceeds10MiB": false
+        },
+        {
+          "year": 2010,
+          "kind": "EXAM",
+          "officialUrl": "https://download.inep.gov.br/educacao_superior/enade/provas/2010/educacao_fisica_2010.pdf",
+          "httpStatus": 200,
+          "byteSize": 466842,
+          "exceeds10MiB": false
+        },
+        {
+          "year": 2010,
+          "kind": "RESPONSE_STANDARD",
+          "officialUrl": "https://download.inep.gov.br/educacao_superior/enade/padrao_resposta/2010/padrao_respostas_discursivas_EDUCACAO_FISICA_2010.pdf",
+          "httpStatus": 200,
+          "byteSize": 17635,
+          "exceeds10MiB": false
+        }
+      ]
+    },
+    {
+      "slug": "estetica-e-cosmetica",
+      "trackId": "enade-estetica-e-cosmetica",
+      "trackPath": "/enade/estetica-e-cosmetica",
+      "name": "Estética e Cosmética",
+      "modality": "CST",
+      "macroArea": "Saúde",
+      "pilotPriority": 11,
+      "latestOfficialStats": {
+        "referenceYear": 2023,
+        "inepAreaCode": 95,
+        "ies": 242,
+        "cursos": 311,
+        "inscritos": 10256,
+        "participantes": 7348,
+        "source": "Sinopse Estatística do Enade 2023 (Tabela 1.1)"
+      },
+      "editions2010To2023": [
+        2023,
+        2019,
+        2016
+      ],
+      "documentCount": 9,
+      "documents": [
+        {
+          "year": 2023,
+          "kind": "ANSWER_KEY",
+          "officialUrl": "https://download.inep.gov.br/enade/provas_e_gabaritos/2023_GB_tecnologia_em_estetica_e_cosmetico.pdf",
+          "httpStatus": 200,
+          "byteSize": 180055,
+          "exceeds10MiB": false
+        },
+        {
+          "year": 2023,
+          "kind": "EXAM",
+          "officialUrl": "https://download.inep.gov.br/enade/provas_e_gabaritos/2023_PV_tecnologia_em_estetica_e_cosmetico.pdf",
+          "httpStatus": 200,
+          "byteSize": 9895608,
+          "exceeds10MiB": false
+        },
+        {
+          "year": 2023,
+          "kind": "RESPONSE_STANDARD",
+          "officialUrl": "https://download.inep.gov.br/enade/padrao_resposta/2023_tecnologia_em_estetica_e_cosmetico.pdf",
+          "httpStatus": 200,
+          "byteSize": 324072,
+          "exceeds10MiB": false
+        },
+        {
+          "year": 2019,
+          "kind": "ANSWER_KEY",
+          "officialUrl": "https://download.inep.gov.br/educacao_superior/enade/gabaritos/2019/tec_em_estetica_e_cosmetica.pdf",
+          "httpStatus": 200,
+          "byteSize": 98578,
+          "exceeds10MiB": false
+        },
+        {
+          "year": 2019,
+          "kind": "EXAM",
+          "officialUrl": "https://download.inep.gov.br/educacao_superior/enade/provas/2019/TECNOLOGIA_ESTETICA_COSMETICA.pdf",
+          "httpStatus": 200,
+          "byteSize": 889062,
+          "exceeds10MiB": false
+        },
+        {
+          "year": 2019,
+          "kind": "RESPONSE_STANDARD",
+          "officialUrl": "https://download.inep.gov.br/educacao_superior/enade/padrao_resposta/2019/tec_em_estetica_e_cosmetica.pdf",
+          "httpStatus": 200,
+          "byteSize": 652812,
+          "exceeds10MiB": false
+        },
+        {
+          "year": 2016,
+          "kind": "ANSWER_KEY",
+          "officialUrl": "https://download.inep.gov.br/educacao_superior/enade/gabaritos/2016/tecnologia_em_estetica_e_cosmetica.pdf",
+          "httpStatus": 200,
+          "byteSize": 259935,
+          "exceeds10MiB": false
+        },
+        {
+          "year": 2016,
+          "kind": "EXAM",
+          "officialUrl": "https://download.inep.gov.br/educacao_superior/enade/provas/2016/tecnologia_em_estetica_e_cosmetica.pdf",
+          "httpStatus": 200,
+          "byteSize": 6434617,
+          "exceeds10MiB": false
+        },
+        {
+          "year": 2016,
+          "kind": "RESPONSE_STANDARD",
+          "officialUrl": "https://download.inep.gov.br/educacao_superior/enade/padrao_resposta/2016/tecnologia_em_estetica_e_cosmetica_prp_ok.pdf",
+          "httpStatus": 200,
+          "byteSize": 846343,
+          "exceeds10MiB": false
+        }
+      ]
+    },
+    {
+      "slug": "gastronomia",
+      "trackId": "enade-gastronomia",
+      "trackPath": "/enade/gastronomia",
+      "name": "Gastronomia",
+      "modality": "CST",
+      "macroArea": "Ciências Sociais Aplicadas",
+      "pilotPriority": 12,
+      "latestOfficialStats": {
+        "referenceYear": 2022,
+        "inepAreaCode": 88,
+        "ies": 171,
+        "cursos": 208,
+        "inscritos": 5967,
+        "participantes": 3617,
+        "source": "Sinopse Estatística do Enade 2022 (Tabela 1.1)"
+      },
+      "editions2010To2023": [
+        2022,
+        2018,
+        2015
+      ],
+      "documentCount": 9,
+      "documents": [
+        {
+          "year": 2022,
+          "kind": "ANSWER_KEY",
+          "officialUrl": "https://download.inep.gov.br/enade/provas_e_gabaritos/2022_GB_tecnologia_em_gastronomia.pdf",
+          "httpStatus": 200,
+          "byteSize": 151387,
+          "exceeds10MiB": false
+        },
+        {
+          "year": 2022,
+          "kind": "EXAM",
+          "officialUrl": "https://download.inep.gov.br/enade/provas_e_gabaritos/2022_PV_tecnologia_gastronomia.pdf",
+          "httpStatus": 200,
+          "byteSize": 12757286,
+          "exceeds10MiB": true
+        },
+        {
+          "year": 2022,
+          "kind": "RESPONSE_STANDARD",
+          "officialUrl": "https://download.inep.gov.br/enade/padrao_resposta/2022_gastronomia.pdf",
+          "httpStatus": 200,
+          "byteSize": 318026,
+          "exceeds10MiB": false
+        },
+        {
+          "year": 2018,
+          "kind": "ANSWER_KEY",
+          "officialUrl": "https://download.inep.gov.br/educacao_superior/enade/gabaritos/2018/tecnologia_em_gastronomia.pdf",
+          "httpStatus": 200,
+          "byteSize": 89613,
+          "exceeds10MiB": false
+        },
+        {
+          "year": 2018,
+          "kind": "EXAM",
+          "officialUrl": "https://download.inep.gov.br/educacao_superior/enade/provas/2018/tecnologia_em_gastronomia.pdf",
+          "httpStatus": 200,
+          "byteSize": 8612646,
+          "exceeds10MiB": false
+        },
+        {
+          "year": 2018,
+          "kind": "RESPONSE_STANDARD",
+          "officialUrl": "https://download.inep.gov.br/educacao_superior/enade/padrao_resposta/2018/tecnologia_em_gastronomia.pdf",
+          "httpStatus": 200,
+          "byteSize": 826204,
+          "exceeds10MiB": false
+        },
+        {
+          "year": 2015,
+          "kind": "ANSWER_KEY",
+          "officialUrl": "https://download.inep.gov.br/educacao_superior/enade/gabaritos/2015/18_gab_cst_gastronomia.pdf",
+          "httpStatus": 200,
+          "byteSize": 209237,
+          "exceeds10MiB": false
+        },
+        {
+          "year": 2015,
+          "kind": "EXAM",
+          "officialUrl": "https://download.inep.gov.br/educacao_superior/enade/provas/2015/18_cst_gastronomia.pdf",
+          "httpStatus": 200,
+          "byteSize": 1233051,
+          "exceeds10MiB": false
+        },
+        {
+          "year": 2015,
+          "kind": "RESPONSE_STANDARD",
+          "officialUrl": "https://download.inep.gov.br/educacao_superior/enade/padrao_resposta/2015/padrao_resposta_tecnologia_em_gastronomia.pdf",
+          "httpStatus": 200,
+          "byteSize": 1123845,
+          "exceeds10MiB": false
+        }
+      ]
+    },
+    {
+      "slug": "radiologia",
+      "trackId": "enade-radiologia",
+      "trackPath": "/enade/radiologia",
+      "name": "Radiologia",
+      "modality": "CST",
+      "macroArea": "Saúde",
+      "pilotPriority": 13,
+      "latestOfficialStats": {
+        "referenceYear": 2023,
+        "inepAreaCode": 69,
+        "ies": 98,
+        "cursos": 120,
+        "inscritos": 3646,
+        "participantes": 2336,
+        "source": "Sinopse Estatística do Enade 2023 (Tabela 1.1)"
+      },
+      "editions2010To2023": [
+        2023,
+        2019,
+        2016,
+        2013,
+        2010
+      ],
+      "documentCount": 15,
+      "documents": [
+        {
+          "year": 2023,
+          "kind": "ANSWER_KEY",
+          "officialUrl": "https://download.inep.gov.br/enade/provas_e_gabaritos/2023_GB_tecnologia_em_radiologia.pdf",
+          "httpStatus": 200,
+          "byteSize": 182564,
+          "exceeds10MiB": false
+        },
+        {
+          "year": 2023,
+          "kind": "EXAM",
+          "officialUrl": "https://download.inep.gov.br/enade/provas_e_gabaritos/2023_PV_tecnologia_em_radiologia.pdf",
+          "httpStatus": 200,
+          "byteSize": 9588069,
+          "exceeds10MiB": false
+        },
+        {
+          "year": 2023,
+          "kind": "RESPONSE_STANDARD",
+          "officialUrl": "https://download.inep.gov.br/enade/padrao_resposta/2023_tecnologia_em_radiologia.pdf",
+          "httpStatus": 200,
+          "byteSize": 321806,
+          "exceeds10MiB": false
+        },
+        {
+          "year": 2019,
+          "kind": "ANSWER_KEY",
+          "officialUrl": "https://download.inep.gov.br/educacao_superior/enade/gabaritos/2019/tec_em_radiologia.pdf",
+          "httpStatus": 200,
+          "byteSize": 97706,
+          "exceeds10MiB": false
+        },
+        {
+          "year": 2019,
+          "kind": "EXAM",
+          "officialUrl": "https://download.inep.gov.br/educacao_superior/enade/provas/2019/TECNOLOGIA_RADIOLOGIA.pdf",
+          "httpStatus": 200,
+          "byteSize": 1187217,
+          "exceeds10MiB": false
+        },
+        {
+          "year": 2019,
+          "kind": "RESPONSE_STANDARD",
+          "officialUrl": "https://download.inep.gov.br/educacao_superior/enade/padrao_resposta/2019/tec_em_radiologia.pdf",
+          "httpStatus": 200,
+          "byteSize": 758486,
+          "exceeds10MiB": false
+        },
+        {
+          "year": 2016,
+          "kind": "ANSWER_KEY",
+          "officialUrl": "https://download.inep.gov.br/educacao_superior/enade/gabaritos/2016/tecnologia_em_radiologia.pdf",
+          "httpStatus": 200,
+          "byteSize": 257965,
+          "exceeds10MiB": false
+        },
+        {
+          "year": 2016,
+          "kind": "EXAM",
+          "officialUrl": "https://download.inep.gov.br/educacao_superior/enade/provas/2016/tecnologia_em_radiologia.pdf",
+          "httpStatus": 200,
+          "byteSize": 8799989,
+          "exceeds10MiB": false
+        },
+        {
+          "year": 2016,
+          "kind": "RESPONSE_STANDARD",
+          "officialUrl": "https://download.inep.gov.br/educacao_superior/enade/padrao_resposta/2016/cst_radiologia_prp_ok.pdf",
+          "httpStatus": 200,
+          "byteSize": 517492,
+          "exceeds10MiB": false
+        },
+        {
+          "year": 2013,
+          "kind": "ANSWER_KEY",
+          "officialUrl": "https://download.inep.gov.br/educacao_superior/enade/gabaritos/2013/17_Gab_TEC_RADIOLOGIA.pdf",
+          "httpStatus": 200,
+          "byteSize": 62899,
+          "exceeds10MiB": false
+        },
+        {
+          "year": 2013,
+          "kind": "EXAM",
+          "officialUrl": "https://download.inep.gov.br/educacao_superior/enade/provas/2013/17_TEC_RADIOLOGIA.pdf",
+          "httpStatus": 200,
+          "byteSize": 6415992,
+          "exceeds10MiB": false
+        },
+        {
+          "year": 2013,
+          "kind": "RESPONSE_STANDARD",
+          "officialUrl": "https://download.inep.gov.br/educacao_superior/enade/padrao_resposta/2013/padrao_resposta_radiologia.pdf",
+          "httpStatus": 200,
+          "byteSize": 395040,
+          "exceeds10MiB": false
+        },
+        {
+          "year": 2010,
+          "kind": "ANSWER_KEY",
+          "officialUrl": "https://download.inep.gov.br/educacao_superior/enade/gabaritos/2010/radiologia.pdf",
+          "httpStatus": 200,
+          "byteSize": 33662,
+          "exceeds10MiB": false
+        },
+        {
+          "year": 2010,
+          "kind": "EXAM",
+          "officialUrl": "https://download.inep.gov.br/educacao_superior/enade/provas/2010/tecnologia_radiologia_2010.pdf",
+          "httpStatus": 200,
+          "byteSize": 468229,
+          "exceeds10MiB": false
+        },
+        {
+          "year": 2010,
+          "kind": "RESPONSE_STANDARD",
+          "officialUrl": "https://download.inep.gov.br/educacao_superior/enade/padrao_resposta/2010/padrao_respostas_discursivas_TEC_RADIOLOGIA_2010.pdf",
+          "httpStatus": 200,
+          "byteSize": 37651,
+          "exceeds10MiB": false
+        }
+      ]
+    },
+    {
+      "slug": "zootecnia",
+      "trackId": "enade-zootecnia",
+      "trackPath": "/enade/zootecnia",
+      "name": "Zootecnia",
+      "modality": "BACHARELADO",
+      "macroArea": "Ciências Agrárias",
+      "pilotPriority": 14,
+      "latestOfficialStats": {
+        "referenceYear": 2023,
+        "inepAreaCode": 51,
+        "ies": 88,
+        "cursos": 111,
+        "inscritos": 3558,
+        "participantes": 3113,
+        "source": "Sinopse Estatística do Enade 2023 (Tabela 1.1)"
+      },
+      "editions2010To2023": [
+        2023,
+        2019,
+        2016,
+        2013,
+        2010
+      ],
+      "documentCount": 15,
+      "documents": [
+        {
+          "year": 2023,
+          "kind": "ANSWER_KEY",
+          "officialUrl": "https://download.inep.gov.br/enade/provas_e_gabaritos/2023_GB_zootecnia.pdf",
+          "httpStatus": 200,
+          "byteSize": 177124,
+          "exceeds10MiB": false
+        },
+        {
+          "year": 2023,
+          "kind": "EXAM",
+          "officialUrl": "https://download.inep.gov.br/enade/provas_e_gabaritos/2023_PV_zootecnia.pdf",
+          "httpStatus": 200,
+          "byteSize": 8820833,
+          "exceeds10MiB": false
+        },
+        {
+          "year": 2023,
+          "kind": "RESPONSE_STANDARD",
+          "officialUrl": "https://download.inep.gov.br/enade/padrao_resposta/2023_zootecnia.pdf",
+          "httpStatus": 200,
+          "byteSize": 329230,
+          "exceeds10MiB": false
+        },
+        {
+          "year": 2019,
+          "kind": "ANSWER_KEY",
+          "officialUrl": "https://download.inep.gov.br/educacao_superior/enade/gabaritos/2019/zootecnia.pdf",
+          "httpStatus": 200,
+          "byteSize": 92708,
+          "exceeds10MiB": false
+        },
+        {
+          "year": 2019,
+          "kind": "EXAM",
+          "officialUrl": "https://download.inep.gov.br/educacao_superior/enade/provas/2019/ZOOTECNIA.pdf",
+          "httpStatus": 200,
+          "byteSize": 748100,
+          "exceeds10MiB": false
+        },
+        {
+          "year": 2019,
+          "kind": "RESPONSE_STANDARD",
+          "officialUrl": "https://download.inep.gov.br/educacao_superior/enade/padrao_resposta/2019/zootecnia.pdf",
+          "httpStatus": 200,
+          "byteSize": 701824,
+          "exceeds10MiB": false
+        },
+        {
+          "year": 2016,
+          "kind": "ANSWER_KEY",
+          "officialUrl": "https://download.inep.gov.br/educacao_superior/enade/gabaritos/2016/zootecnia.pdf",
+          "httpStatus": 200,
+          "byteSize": 257840,
+          "exceeds10MiB": false
+        },
+        {
+          "year": 2016,
+          "kind": "EXAM",
+          "officialUrl": "https://download.inep.gov.br/educacao_superior/enade/provas/2016/zootecnia.pdf",
+          "httpStatus": 200,
+          "byteSize": 7257383,
+          "exceeds10MiB": false
+        },
+        {
+          "year": 2016,
+          "kind": "RESPONSE_STANDARD",
+          "officialUrl": "https://download.inep.gov.br/educacao_superior/enade/padrao_resposta/2016/zootecnia_prp_ok.pdf",
+          "httpStatus": 200,
+          "byteSize": 427273,
+          "exceeds10MiB": false
+        },
+        {
+          "year": 2013,
+          "kind": "ANSWER_KEY",
+          "officialUrl": "https://download.inep.gov.br/educacao_superior/enade/gabaritos/2013/13_Gab_ZOOTECNIA.pdf",
+          "httpStatus": 200,
+          "byteSize": 61443,
+          "exceeds10MiB": false
+        },
+        {
+          "year": 2013,
+          "kind": "EXAM",
+          "officialUrl": "https://download.inep.gov.br/educacao_superior/enade/provas/2013/13_ZOOTECNIA.pdf",
+          "httpStatus": 200,
+          "byteSize": 3434880,
+          "exceeds10MiB": false
+        },
+        {
+          "year": 2013,
+          "kind": "RESPONSE_STANDARD",
+          "officialUrl": "https://download.inep.gov.br/educacao_superior/enade/padrao_resposta/2013/padrao_resposta_zootecnia.pdf",
+          "httpStatus": 200,
+          "byteSize": 316248,
+          "exceeds10MiB": false
+        },
+        {
+          "year": 2010,
+          "kind": "ANSWER_KEY",
+          "officialUrl": "https://download.inep.gov.br/educacao_superior/enade/gabaritos/2010/zootecnia.pdf",
+          "httpStatus": 200,
+          "byteSize": 33713,
+          "exceeds10MiB": false
+        },
+        {
+          "year": 2010,
+          "kind": "EXAM",
+          "officialUrl": "https://download.inep.gov.br/educacao_superior/enade/provas/2010/zootecnia_2010.pdf",
+          "httpStatus": 200,
+          "byteSize": 578245,
+          "exceeds10MiB": false
+        },
+        {
+          "year": 2010,
+          "kind": "RESPONSE_STANDARD",
+          "officialUrl": "https://download.inep.gov.br/educacao_superior/enade/padrao_resposta/2010/padrao_respostas_discursivas_ZOOTECNIA_2010.pdf",
+          "httpStatus": 200,
+          "byteSize": 123865,
+          "exceeds10MiB": false
+        }
+      ]
+    },
+    {
+      "slug": "turismo",
+      "trackId": "enade-turismo",
+      "trackPath": "/enade/turismo",
+      "name": "Turismo",
+      "modality": "BACHARELADO",
+      "macroArea": "Ciências Sociais Aplicadas",
+      "pilotPriority": 15,
+      "latestOfficialStats": {
+        "referenceYear": 2022,
+        "inepAreaCode": 29,
+        "ies": 68,
+        "cursos": 83,
+        "inscritos": 2707,
+        "participantes": 1922,
+        "source": "Sinopse Estatística do Enade 2022 (Tabela 1.1)"
+      },
+      "editions2010To2023": [
+        2022,
+        2018,
+        2015,
+        2012
+      ],
+      "documentCount": 12,
+      "documents": [
+        {
+          "year": 2022,
+          "kind": "ANSWER_KEY",
+          "officialUrl": "https://download.inep.gov.br/enade/provas_e_gabaritos/2022_GB_turismo.pdf",
+          "httpStatus": 200,
+          "byteSize": 145197,
+          "exceeds10MiB": false
+        },
+        {
+          "year": 2022,
+          "kind": "EXAM",
+          "officialUrl": "https://download.inep.gov.br/enade/provas_e_gabaritos/2022_PV_turismo.pdf",
+          "httpStatus": 200,
+          "byteSize": 12699414,
+          "exceeds10MiB": true
+        },
+        {
+          "year": 2022,
+          "kind": "RESPONSE_STANDARD",
+          "officialUrl": "https://download.inep.gov.br/enade/padrao_resposta/2022_turismo.pdf",
+          "httpStatus": 200,
+          "byteSize": 334221,
+          "exceeds10MiB": false
+        },
+        {
+          "year": 2018,
+          "kind": "ANSWER_KEY",
+          "officialUrl": "https://download.inep.gov.br/educacao_superior/enade/gabaritos/2018/turismo.pdf",
+          "httpStatus": 200,
+          "byteSize": 89503,
+          "exceeds10MiB": false
+        },
+        {
+          "year": 2018,
+          "kind": "EXAM",
+          "officialUrl": "https://download.inep.gov.br/educacao_superior/enade/provas/2018/turismo.pdf",
+          "httpStatus": 200,
+          "byteSize": 10822220,
+          "exceeds10MiB": true
+        },
+        {
+          "year": 2018,
+          "kind": "RESPONSE_STANDARD",
+          "officialUrl": "https://download.inep.gov.br/educacao_superior/enade/padrao_resposta/2018/turismo.pdf",
+          "httpStatus": 200,
+          "byteSize": 852290,
+          "exceeds10MiB": false
+        },
+        {
+          "year": 2015,
+          "kind": "ANSWER_KEY",
+          "officialUrl": "https://download.inep.gov.br/educacao_superior/enade/gabaritos/2015/13_gab_turismo.pdf",
+          "httpStatus": 200,
+          "byteSize": 209190,
+          "exceeds10MiB": false
+        },
+        {
+          "year": 2015,
+          "kind": "EXAM",
+          "officialUrl": "https://download.inep.gov.br/educacao_superior/enade/provas/2015/13_turismo.pdf",
+          "httpStatus": 200,
+          "byteSize": 1817614,
+          "exceeds10MiB": false
+        },
+        {
+          "year": 2015,
+          "kind": "RESPONSE_STANDARD",
+          "officialUrl": "https://download.inep.gov.br/educacao_superior/enade/padrao_resposta/2015/padrao_resposta_turismo.pdf",
+          "httpStatus": 200,
+          "byteSize": 959160,
+          "exceeds10MiB": false
+        },
+        {
+          "year": 2012,
+          "kind": "ANSWER_KEY",
+          "officialUrl": "https://download.inep.gov.br/educacao_superior/enade/gabaritos/2012/11_Gab_TURISMO.pdf",
+          "httpStatus": 200,
+          "byteSize": 108661,
+          "exceeds10MiB": false
+        },
+        {
+          "year": 2012,
+          "kind": "EXAM",
+          "officialUrl": "https://download.inep.gov.br/educacao_superior/enade/provas/2012/11_TURISMO.pdf",
+          "httpStatus": 200,
+          "byteSize": 3409914,
+          "exceeds10MiB": false
+        },
+        {
+          "year": 2012,
+          "kind": "RESPONSE_STANDARD",
+          "officialUrl": "https://download.inep.gov.br/educacao_superior/enade/padrao_resposta/2012/11_pr_turismo.pdf",
+          "httpStatus": 200,
+          "byteSize": 672947,
+          "exceeds10MiB": false
+        }
+      ]
+    },
+    {
+      "slug": "fonoaudiologia",
+      "trackId": "enade-fonoaudiologia",
+      "trackPath": "/enade/fonoaudiologia",
+      "name": "Fonoaudiologia",
+      "modality": "BACHARELADO",
+      "macroArea": "Saúde",
+      "pilotPriority": 16,
+      "latestOfficialStats": {
+        "referenceYear": 2023,
+        "inepAreaCode": 27,
+        "ies": 73,
+        "cursos": 74,
+        "inscritos": 2516,
+        "participantes": 2368,
+        "source": "Sinopse Estatística do Enade 2023 (Tabela 1.1)"
+      },
+      "editions2010To2023": [
+        2023,
+        2019,
+        2016,
+        2013,
+        2010
+      ],
+      "documentCount": 15,
+      "documents": [
+        {
+          "year": 2023,
+          "kind": "ANSWER_KEY",
+          "officialUrl": "https://download.inep.gov.br/enade/provas_e_gabaritos/2023_GB_fonoaudiologia.pdf",
+          "httpStatus": 200,
+          "byteSize": 178280,
+          "exceeds10MiB": false
+        },
+        {
+          "year": 2023,
+          "kind": "EXAM",
+          "officialUrl": "https://download.inep.gov.br/enade/provas_e_gabaritos/2023_PV_fonoaudiologia.pdf",
+          "httpStatus": 200,
+          "byteSize": 8873238,
+          "exceeds10MiB": false
+        },
+        {
+          "year": 2023,
+          "kind": "RESPONSE_STANDARD",
+          "officialUrl": "https://download.inep.gov.br/enade/padrao_resposta/2023_fonoaudiologia.pdf",
+          "httpStatus": 200,
+          "byteSize": 302297,
+          "exceeds10MiB": false
+        },
+        {
+          "year": 2019,
+          "kind": "ANSWER_KEY",
+          "officialUrl": "https://download.inep.gov.br/educacao_superior/enade/gabaritos/2019/fonoaudiologia.pdf",
+          "httpStatus": 200,
+          "byteSize": 97332,
+          "exceeds10MiB": false
+        },
+        {
+          "year": 2019,
+          "kind": "EXAM",
+          "officialUrl": "https://download.inep.gov.br/educacao_superior/enade/provas/2019/FONOAUDIOLOGIA.pdf",
+          "httpStatus": 200,
+          "byteSize": 897568,
+          "exceeds10MiB": false
+        },
+        {
+          "year": 2019,
+          "kind": "RESPONSE_STANDARD",
+          "officialUrl": "https://download.inep.gov.br/educacao_superior/enade/padrao_resposta/2019/fonoaudiologia.pdf",
+          "httpStatus": 200,
+          "byteSize": 640954,
+          "exceeds10MiB": false
+        },
+        {
+          "year": 2016,
+          "kind": "ANSWER_KEY",
+          "officialUrl": "https://download.inep.gov.br/educacao_superior/enade/gabaritos/2016/fonoaudiologia.pdf",
+          "httpStatus": 200,
+          "byteSize": 259612,
+          "exceeds10MiB": false
+        },
+        {
+          "year": 2016,
+          "kind": "EXAM",
+          "officialUrl": "https://download.inep.gov.br/educacao_superior/enade/provas/2016/fonoaudiologia.pdf",
+          "httpStatus": 200,
+          "byteSize": 8931418,
+          "exceeds10MiB": false
+        },
+        {
+          "year": 2016,
+          "kind": "RESPONSE_STANDARD",
+          "officialUrl": "https://download.inep.gov.br/educacao_superior/enade/padrao_resposta/2016/fonoaudiologia_prp_ok.pdf",
+          "httpStatus": 200,
+          "byteSize": 632116,
+          "exceeds10MiB": false
+        },
+        {
+          "year": 2013,
+          "kind": "ANSWER_KEY",
+          "officialUrl": "https://download.inep.gov.br/educacao_superior/enade/gabaritos/2013/07_Gab_FONOAUDIOLOGIA.pdf",
+          "httpStatus": 200,
+          "byteSize": 61507,
+          "exceeds10MiB": false
+        },
+        {
+          "year": 2013,
+          "kind": "EXAM",
+          "officialUrl": "https://download.inep.gov.br/educacao_superior/enade/provas/2013/07_FONOAUDIOLOGIA.pdf",
+          "httpStatus": 200,
+          "byteSize": 3867253,
+          "exceeds10MiB": false
+        },
+        {
+          "year": 2013,
+          "kind": "RESPONSE_STANDARD",
+          "officialUrl": "https://download.inep.gov.br/educacao_superior/enade/padrao_resposta/2013/padrao_resposta_fonoaudiologia.pdf",
+          "httpStatus": 200,
+          "byteSize": 313522,
+          "exceeds10MiB": false
+        },
+        {
+          "year": 2010,
+          "kind": "ANSWER_KEY",
+          "officialUrl": "https://download.inep.gov.br/educacao_superior/enade/gabaritos/2010/fonoaudiologia.pdf",
+          "httpStatus": 200,
+          "byteSize": 33659,
+          "exceeds10MiB": false
+        },
+        {
+          "year": 2010,
+          "kind": "EXAM",
+          "officialUrl": "https://download.inep.gov.br/educacao_superior/enade/provas/2010/fonoaudiologia_2010.pdf",
+          "httpStatus": 200,
+          "byteSize": 491129,
+          "exceeds10MiB": false
+        },
+        {
+          "year": 2010,
+          "kind": "RESPONSE_STANDARD",
+          "officialUrl": "https://download.inep.gov.br/educacao_superior/enade/padrao_resposta/2010/padrao_respostas_discursivas_FONOAUDIOLOGIA_2010.pdf",
+          "httpStatus": 200,
+          "byteSize": 22463,
+          "exceeds10MiB": false
+        }
+      ]
+    },
+    {
+      "slug": "engenharia-florestal",
+      "trackId": "enade-engenharia-florestal",
+      "trackPath": "/enade/engenharia-florestal",
+      "name": "Engenharia Florestal",
+      "modality": "BACHARELADO",
+      "macroArea": "Ciências Agrárias",
+      "pilotPriority": 17,
+      "latestOfficialStats": {
+        "referenceYear": 2023,
+        "inepAreaCode": 6405,
+        "ies": 54,
+        "cursos": 60,
+        "inscritos": 1713,
+        "participantes": 1461,
+        "source": "Sinopse Estatística do Enade 2023 (Tabela 1.1)"
+      },
+      "editions2010To2023": [
+        2023,
+        2019,
+        2017,
+        2014
+      ],
+      "documentCount": 11,
+      "documents": [
+        {
+          "year": 2023,
+          "kind": "ANSWER_KEY",
+          "officialUrl": "https://download.inep.gov.br/enade/provas_e_gabaritos/2023_GB_engenharia_florestal.pdf",
+          "httpStatus": 200,
+          "byteSize": 181135,
+          "exceeds10MiB": false
+        },
+        {
+          "year": 2023,
+          "kind": "EXAM",
+          "officialUrl": "https://download.inep.gov.br/enade/provas_e_gabaritos/2023_PV_engenharia_florestal.pdf",
+          "httpStatus": 200,
+          "byteSize": 12450755,
+          "exceeds10MiB": true
+        },
+        {
+          "year": 2023,
+          "kind": "RESPONSE_STANDARD",
+          "officialUrl": "https://download.inep.gov.br/enade/padrao_resposta/2023_engenharia_florestal.pdf",
+          "httpStatus": 200,
+          "byteSize": 282546,
+          "exceeds10MiB": false
+        },
+        {
+          "year": 2019,
+          "kind": "ANSWER_KEY",
+          "officialUrl": "https://download.inep.gov.br/educacao_superior/enade/gabaritos/2019/engenharia_florestal.pdf",
+          "httpStatus": 200,
+          "byteSize": 95748,
+          "exceeds10MiB": false
+        },
+        {
+          "year": 2019,
+          "kind": "EXAM",
+          "officialUrl": "https://download.inep.gov.br/educacao_superior/enade/provas/2019/ENGENHARIA_FLORESTAL.pdf",
+          "httpStatus": 200,
+          "byteSize": 842744,
+          "exceeds10MiB": false
+        },
+        {
+          "year": 2019,
+          "kind": "RESPONSE_STANDARD",
+          "officialUrl": "https://download.inep.gov.br/educacao_superior/enade/padrao_resposta/2019/engenharia_florestal.pdf",
+          "httpStatus": 200,
+          "byteSize": 595781,
+          "exceeds10MiB": false
+        },
+        {
+          "year": 2017,
+          "kind": "ANSWER_KEY",
+          "officialUrl": "https://download.inep.gov.br/educacao_superior/enade/gabaritos/2017/17_Engenharia_Florestal.pdf",
+          "httpStatus": 200,
+          "byteSize": 216654,
+          "exceeds10MiB": false
+        },
+        {
+          "year": 2017,
+          "kind": "RESPONSE_STANDARD",
+          "officialUrl": "https://download.inep.gov.br/educacao_superior/enade/padrao_resposta/2017/Pad_Resp_Engenharia_Florestal.pdf",
+          "httpStatus": 200,
+          "byteSize": 889796,
+          "exceeds10MiB": false
+        },
+        {
+          "year": 2014,
+          "kind": "ANSWER_KEY",
+          "officialUrl": "https://download.inep.gov.br/educacao_superior/enade/gabaritos/2014/18_gab_engenharia_florestal.pdf",
+          "httpStatus": 200,
+          "byteSize": 193270,
+          "exceeds10MiB": false
+        },
+        {
+          "year": 2014,
+          "kind": "EXAM",
+          "officialUrl": "https://download.inep.gov.br/educacao_superior/enade/provas/2014/18_engenharia_florestal.pdf",
+          "httpStatus": 200,
+          "byteSize": 1132437,
+          "exceeds10MiB": false
+        },
+        {
+          "year": 2014,
+          "kind": "RESPONSE_STANDARD",
+          "officialUrl": "https://download.inep.gov.br/educacao_superior/enade/padrao_resposta/2014/padrao_resposta_engenharia_florestal.pdf",
+          "httpStatus": 200,
+          "byteSize": 587343,
+          "exceeds10MiB": false
+        }
+      ]
+    }
+  ]
+}
