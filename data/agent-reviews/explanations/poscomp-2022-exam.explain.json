@@ -1,0 +1,776 @@
+{
+  "schemaVersion": 1,
+  "origin": "AI_GENERATED",
+  "humanReviewed": false,
+  "status": "PENDING_INDEPENDENT_REVIEW",
+  "packet": "poscomp-2022-exam",
+  "document": "poscomp-2022-exam",
+  "cropsManifestSha256": "53c86f9f82e0407ee0742e83ca8e84a27b4b0145ca8fa91389f0398354f99152",
+  "extractor": "antigravity",
+  "explainer": "antigravity-explain-01",
+  "harness": {
+    "extractor": "antigravity",
+    "explainer": "antigravity"
+  },
+  "items": [
+    {
+      "key": "Q1",
+      "answer": "B",
+      "area": "Matemática",
+      "subject": "Operações matriciais e potência de matriz",
+      "fragments": [
+        "6db545a935c3c4f3d7de07bc667fb1de232191a2ea639de479d7ee12ff050059"
+      ],
+      "explanation": "A questão cobra álgebra matricial, exigindo calcular (A - 2I)² a partir de uma matriz 3 por 3 e da matriz identidade I.\n\nA alternativa B está correta. Primeiro obtém-se B = A - 2I subtraindo 2 apenas da diagonal principal de A: B = [[-1, -2, 1], [3, -4, -1], [4, -1, 0]]. Em seguida calcula-se B² = B · B linha por coluna. Primeira linha: (-1)(-1)+(-2)(3)+(1)(4) = -1; (-1)(-2)+(-2)(-4)+(1)(-1) = 9; (-1)(1)+(-2)(-1)+(1)(0) = 1. Segunda linha: 3(-1)+(-4)(3)+(-1)(4) = -19; 3(-2)+(-4)(-4)+(-1)(-1) = 11; 3(1)+(-4)(-1)+(-1)(0) = 7. Terceira linha: 4(-1)+(-1)(3)+0(4) = -7; 4(-2)+(-1)(-4)+0(-1) = -4; 4(1)+(-1)(-1)+0(0) = 5.\n\nAs demais alternativas falham em etapas específicas: A repete a própria matriz A sem aplicar -2I nem elevar ao quadrado; C subtrai 2 apenas das posições (2,2) e (3,3), deixando (1,1) igual a 1 e sem elevar ao quadrado; D calcula A + 2I sem elevar ao quadrado; e E apresenta produtos linha por coluna incorretos já na entrada (1,1), onde exibe 6 em vez de -1.",
+      "keyConcern": ""
+    },
+    {
+      "key": "Q2",
+      "answer": "A",
+      "area": "Matemática",
+      "subject": "Combinação linear de vetores em R³",
+      "fragments": [
+        "393516ec342e7dc82d920ebb3f3f6da50434495bee6dbfa527bf0210a8752710"
+      ],
+      "explanation": "A questão cobra combinação linear de vetores em R³, pedindo o valor do parâmetro a para que (0, 2, a) pertença ao subespaço gerado por (4, 0, 5) e (2, a, 3).\n\nA alternativa A está correta. Escreve-se (0, 2, a) = c1(4, 0, 5) + c2(2, a, 3), o que gera três equações: 4c1 + 2c2 = 0, a·c2 = 2 e 5c1 + 3c2 = a. Da segunda equação conclui-se que a ≠ 0 e c2 = 2/a. Da primeira, c1 = -c2/2 = -1/a. Substituindo na terceira equação: 5(-1/a) + 3(2/a) = a, isto é, 1/a = a, logo a² = 1 e a = ±1 (com c1 = -1, c2 = 2 para a = 1 e c1 = 1, c2 = -2 para a = -1).\n\nAs demais alternativas falham na terceira ou na segunda coordenada: em B (a = 0), a segunda equação vira 0 = 2, impossível; em C (a = ±2), D (a = ±3) e E (a = ±5), os escalares fixados pelas duas primeiras equações geram terceira coordenada 1/a (±1/2, ±1/3 e ±1/5), diferente de a.",
+      "keyConcern": ""
+    },
+    {
+      "key": "Q3",
+      "answer": "A",
+      "area": "Matemática",
+      "subject": "Produto escalar e produto vetorial em R³",
+      "fragments": [
+        "d591e484c095be11a5e903bd2b4cb972eaf07cda1d64ccb28308ded52c2cae6e"
+      ],
+      "explanation": "A questão cobra o cálculo simultâneo do produto escalar e do produto vetorial de dois vetores tridimensionais u = (3, -1, 2) e v = (1, -2, -1).\n\nA alternativa A está correta. O produto escalar é u · v = 3·1 + (-1)·(-2) + 2·(-1) = 3 + 2 - 2 = 3. O produto vetorial u × v é o determinante simbólico com versores i, j e k na primeira linha, u na segunda e v na terceira: componente x = (-1)(-1) - 2(-2) = 1 + 4 = 5; componente y = -(3(-1) - 2·1) = -(-3 - 2) = 5; componente z = 3(-2) - (-1)·1 = -6 + 1 = -5. Assim, u × v = (5, 5, -5), ortogonal a u e a v (u · (5, 5, -5) = 15 - 5 - 10 = 0).\n\nAs alternativas B e C acertam o produto escalar 3, mas erram o produto vetorial: seus vetores (3, 2, -2) e (2, 1, 3) sequer são ortogonais a u (produtos escalares 3 e 11). Já D (-1) e E (7) erram os sinais no cálculo de u · v além de trazerem produtos vetoriais incorretos.",
+      "keyConcern": ""
+    },
+    {
+      "key": "Q4",
+      "answer": "B",
+      "area": "Matemática",
+      "subject": "Equação geral da circunferência e raio",
+      "fragments": [
+        "46de3e4ae66ecbb8b6979b19268465d7aec0e5e1a935339a9f1f12fedf4d64da"
+      ],
+      "explanation": "A questão cobra geometria analítica plana, pedindo a determinação do raio de uma circunferência a partir de sua equação geral x² + y² - 2x + 4y + 1 = 0.\n\nA alternativa B está correta. Agrupando os termos em x e em y e completando quadrados: (x² - 2x + 1) + (y² + 4y + 4) = -1 + 1 + 4. Isso produz a equação reduzida (x - 1)² + (y + 2)² = 4. Como a forma padrão é (x - x0)² + (y - y0)² = r², conclui-se que o centro está em (1, -2) e r² = 4, portanto o raio é r = √4 = 2.\n\nA alternativa D (4) corresponde ao erro clássico de informar r² sem extrair a raiz quadrada. As alternativas A (1), C (3) e E (5) decorrem de erros ao completar quadrados ou ao transpor o termo independente +1 com sinal errado (somar 1 + 4 + 1 daria r² = 6, também diferente desses valores).",
+      "keyConcern": ""
+    },
+    {
+      "key": "Q5",
+      "answer": "A",
+      "area": "Matemática",
+      "subject": "Vetor gradiente de função de várias variáveis",
+      "fragments": [
+        "0d00a57ed21e63629708e6c910aa745ad06ab97f885d200ade25eeef921e0126"
+      ],
+      "explanation": "A questão cobra cálculo diferencial em várias variáveis, exigindo o vetor gradiente ∇F = (∂F/∂x, ∂F/∂y, ∂F/∂z) da função F(x, y, z) = zx² + e^z x³ - z⁵ sen(y) - 1 no ponto (1, 0, 0).\n\nA alternativa A está correta. Calculando cada derivada parcial: ∂F/∂x = 2zx + 3e^z x², que em (1, 0, 0) vale 2(0)(1) + 3(e⁰)(1²) = 3; ∂F/∂y = -z⁵ cos(y), que em (1, 0, 0) vale -(0⁵)·cos(0) = 0; e ∂F/∂z = x² + e^z x³ - 5z⁴ sen(y), que em (1, 0, 0) vale 1² + (e⁰)(1³) - 5(0⁴)·sen(0) = 1 + 1 - 0 = 2. Logo, ∇F(1, 0, 0) = (3, 0, 2).\n\nA alternativa B ((3, 1, 1)) erra ∂F/∂y ao ignorar que o fator -z⁵ anula cos(0) e omite um dos termos em ∂F/∂z (como a derivada de e^z x³ ou de zx²). As alternativas C, D e E falham já na primeira componente, que deve ser 3.",
+      "keyConcern": ""
+    },
+    {
+      "key": "Q6",
+      "answer": "A",
+      "area": "Matemática",
+      "subject": "Integral definida e área sob curva exponencial",
+      "fragments": [
+        "cc077147028a63c15874cc9eced3b73c7909657938de2a9a88159c3d120704b8"
+      ],
+      "explanation": "A questão cobra o cálculo de área sob uma curva usando integral definida no intervalo [0, 1] para a função exponencial y = e^x.\n\nA alternativa A está correta. Como e^x > 0 em todo o intervalo [0, 1], a área entre a curva y = e^x, o eixo x e as retas verticais x = 0 e x = 1 é dada diretamente pela integral definida ∫ de 0 a 1 de e^x dx. Como a primitiva de e^x é a própria função e^x, aplica-se o Teorema Fundamental do Cálculo: [e^x] de 0 a 1 = e¹ - e⁰ = e - 1 (aproximadamente 1,7183).\n\nAs demais alternativas refletem erros comuns de avaliação nos extremos: C (e) esquece de subtrair o valor no limite inferior e⁰ = 1; B (e² - 1) avalia o limite superior em x = 2 em vez de x = 1; D (e - 2) subtrai incorretamente 2 no limite inferior; e E (1) substitui indevidamente o valor da exponencial ou mede apenas a base do intervalo.",
+      "keyConcern": ""
+    },
+    {
+      "key": "Q7",
+      "answer": "B",
+      "area": "Matemática",
+      "subject": "Sistemas lineares e eliminação de Gauss",
+      "fragments": [
+        "bda437cb30475a78bdb110b3b2504d0168bf1f605cc823abe1f6df4f03a604d9"
+      ],
+      "explanation": "A questão cobra a resolução de um sistema linear 3 por 3 a partir de sua matriz aumentada, usando eliminação de Gauss.\n\nA alternativa B está correta. O sistema correspondente é x + 2y - 3z = -2, 3x + z = 0 e 2x - y + 2z = 3. Eliminando x da segunda e terceira linhas com pivô na primeira (L2 <- L2 - 3L1 e L3 <- L3 - 2L1): -6y + 10z = 6 e -5y + 8z = 7. Multiplicando a nova L2 por 5 e L3 por 6 e subtraindo, obtém-se 2z = -12, logo z = -6. Da segunda equação original, 3x - 6 = 0 dá x = 2; da primeira, 2 + 2y + 18 = -2 dá 2y = -22, logo y = -11. A solução (2, -11, -6) satisfaz todas as três equações.\n\nAs demais alternativas falham na substituição direta: A (1, -9, 6) resulta em -35 na primeira equação (deveria ser -2); C (1, 2, -3) resulta em 14 na primeira equação; D (-2, 6, 3) resulta em 1 na primeira e -3 na segunda; e E (-2, 6, -6) resulta em 28 na primeira e -12 na segunda.",
+      "keyConcern": ""
+    },
+    {
+      "key": "Q8",
+      "answer": "D",
+      "area": "Matemática",
+      "subject": "Ângulo agudo entre duas retas no plano",
+      "fragments": [
+        "08b8becc2c61b1a9857edf8fe3f8cdadcb729fa96b67313fed31ea97376e83e3"
+      ],
+      "explanation": "A questão cobra geometria analítica plana, pedindo o ângulo formado entre as retas 2x - y - 12 = 0 e 3x + y + 3 = 0.\n\nA alternativa D está correta. Isolando y nas duas equações obtêm-se as formas reduzidas y = 2x - 12 (coeficiente angular m1 = 2) e y = -3x - 3 (coeficiente angular m2 = -3). Como m1 · m2 = -6 ≠ -1, as retas não são perpendiculares e o ângulo agudo θ satisfaz tg(θ) = |(m2 - m1) / (1 + m1·m2)| = |(-3 - 2) / (1 + 2·(-3))| = |-5 / -5| = 1. O ângulo agudo cuja tangente vale 1 é θ = 45°. O mesmo resultado sai pelo produto escalar dos vetores normais n1 = (2, -1) e n2 = (3, 1): cos(θ) = |6 - 1| / (√5 · √10) = 5 / (5√2) = √2/2.\n\nA alternativa A (0°) exigiria retas paralelas (m1 = m2), o que não ocorre. As alternativas B (15°), C (30°, tg = √3/3) e E (60°, tg = √3) correspondem a tangentes diferentes de 1.",
+      "keyConcern": ""
+    },
+    {
+      "key": "Q9",
+      "answer": "C",
+      "area": "Matemática",
+      "subject": "Álgebra de conjuntos e lei da absorção",
+      "fragments": [
+        "3f0f8e171f5eba8a1eb2affd21e43b59e3a4d200d5a5fcf1baef49560f573c9c"
+      ],
+      "explanation": "A questão cobra simplificação de expressões da teoria dos conjuntos envolvendo interseção, união, complemento e diferença.\n\nA alternativa C está correta. Na expressão E = {A ∩ (A ∪ B')} - B', aplica-se primeiro a lei da absorção: como A está contido em A ∪ B', a interseção A ∩ (A ∪ B') reduz-se a A. Em seguida, reescreve-se a diferença de conjuntos X - Y como X ∩ Y': logo E = A - B' = A ∩ (B')' = A ∩ B. Um elemento pertence a E se e somente se pertence a A e não pertence a B', isto é, pertence simultaneamente a A e a B.\n\nAs demais alternativas divergem em regiões específicas do diagrama de Venn: A inclui elementos em A mas fora de B (os quais pertencem a B' e são removidos pela subtração); B inclui elementos em B mas fora de A; D (A ∪ B) inclui ambas as diferenças simétricas; e E (B') é justamente o conjunto removido, sendo disjunto de A ∩ B.",
+      "keyConcern": ""
+    },
+    {
+      "key": "Q10",
+      "answer": "A",
+      "area": "Matemática",
+      "subject": "Limite no infinito de função racional",
+      "fragments": [
+        "fb3ba15e9ac705cfe0fa89d483931f9064c244e30962a72cd6611fe4a3b90738"
+      ],
+      "explanation": "A questão cobra o cálculo do limite no infinito de uma função racional polinomial: lim_{x→∞} [(2x + 3)³(3x - 2)²] / (x⁵ + 5).\n\nA alternativa A está correta. Em quocientes de polinômios com x tendendo ao infinito, o comportamento assintótico é governado pelos termos de maior grau. No numerador, (2x + 3)³ tem termo dominante (2x)³ = 8x³ e (3x - 2)² tem termo dominante (3x)² = 9x²; multiplicando ambos, o termo de maior grau do numerador é 8x³ · 9x² = 72x⁵. O denominador x⁵ + 5 também tem grau 5, com coeficiente líder 1. Dividindo numerador e denominador por x⁵, todos os termos com potências negativas de x tendem a zero, restando 72 / 1 = 72.\n\nAs demais alternativas decorrem de erros algébricos típicos: B (17) soma 2³ + 3² = 8 + 9 em vez de multiplicar; C (9) considera apenas 3²; D (8) considera apenas 2³; e E (0) ocorreria somente se o grau do numerador fosse estritamente menor que o do denominador.",
+      "keyConcern": ""
+    },
+    {
+      "key": "Q11",
+      "answer": "D",
+      "area": "Matemática",
+      "subject": "Negação da disjunção exclusiva (XOR)",
+      "fragments": [
+        "a5bd064f8052a2fadfc84875ec073ee050dc25addfc2c858cfd8ab0efb4e7c4d"
+      ],
+      "explanation": "A questão cobra lógica proposicional, especificamente a negação da afirmação \"Exatamente uma pessoa entre Marcos e Heide viajou\".\n\nA alternativa D está correta. Sejam M (\"Marcos viajou\") e H (\"Heide viajou\"). Dizer que exatamente um viajou corresponde à disjunção exclusiva M XOR H, que é verdadeira apenas nos casos (M=V, H=F) e (M=F, H=V). Portanto, sua negação ¬(M XOR H) deve ser verdadeira exatamente nos dois casos restantes: quando ambos viajaram (M=V, H=V) ou quando ambos não viajaram (M=F, H=F), o que equivale à bicondicional M ↔ H: \"Ambos viajaram ou ambos não viajaram\".\n\nAs demais alternativas não coincidem com essa tabela-verdade: A (M ∧ H) falha quando ambos não viajaram (F, F); B (¬M ∧ ¬H) falha quando ambos viajaram (V, V); C (¬M ∨ ¬H) é verdadeira quando só um viajou (ex.: M=V, H=F), caso em que a proposição original também é verdadeira; e E (M ∨ H) falha em (F, F) além de aceitar os casos em que apenas um viajou.",
+      "keyConcern": ""
+    },
+    {
+      "key": "Q12",
+      "answer": "E",
+      "area": "Matemática",
+      "subject": "Negação de proposições com quantificadores",
+      "fragments": [
+        "f9a61d8d43bf36fa37d9a43f9e020b8cf074ac92af4665031da92cbe67b91a11"
+      ],
+      "explanation": "A questão cobra lógica de primeira ordem, exigindo a negação da proposição \"Existe pelo menos uma cidade em que todos os hospitais possuem, pelo menos, 30 leitos\".\n\nA alternativa E está correta. Formalmente, a sentença é ∃c ∀h (leitos(h) ≥ 30). Ao negar quantificadores encadeados, cada existencial (∃) troca por universal (∀) e cada universal (∀) troca por existencial (∃), negando-se o predicado interno: ∀c ∃h ¬(leitos(h) ≥ 30), ou seja, ∀c ∃h (leitos(h) < 30). Como o número de leitos é inteiro, ser estritamente menor que 30 equivale a possuir no máximo 29 leitos: \"Em todas as cidades, existe pelo menos um hospital que possui, no máximo, 29 leitos\".\n\nAs demais alternativas quebram a equivalência lógica: A mantém o quantificador existencial inicial (\"Há uma cidade\") em vez de universalizá-lo; B inventa a restrição \"no máximo uma cidade\" e muda o limite para 100 leitos; C substitui \"hospital\" por \"escola\" e preserva \"pelo menos 30\"; e D mantém \"todos os hospitais\" e usa \"no máximo 30\" (incluindo o caso de 30 leitos).",
+      "keyConcern": ""
+    },
+    {
+      "key": "Q13",
+      "answer": "A",
+      "area": "Matemática",
+      "subject": "Combinação com repetição e soluções inteiras positivas",
+      "fragments": [
+        "895cfb82132e3d983e99e3859c54ded6488ffd38664d9fb3278e3f851524540f"
+      ],
+      "explanation": "A questão cobra análise combinatória, modelando a distribuição de 10 convites indistinguíveis para 4 amigos de modo que cada amigo receba pelo menos um convite.\n\nA alternativa A está correta. O problema equivale a contar as soluções inteiras positivas de x1 + x2 + x3 + x4 = 10 com xi ≥ 1. Entregando inicialmente 1 convite para cada um dos 4 amigos, restam 10 - 4 = 6 convites indistinguíveis a repartir livremente entre 4 pessoas (yi ≥ 0, soma 6). Pelo método de barras e estrelas, o total é C(6 + 4 - 1, 4 - 1) = C(9, 3) = (9 · 8 · 7) / (3 · 2 · 1) = 84 maneiras.\n\nAs demais alternativas correspondem a escolhas incorretas de fórmula: B (120) é C(10, 3), usando n em vez de n - 1 no binômio; C (126) é C(9, 4), usando o número de amigos k = 4 em vez de k - 1 = 3 separadores; D (5.040) equivale ao arranjo 10 · 9 · 8 · 7 (ou 7!), tratando os convites como objetos distinguíveis em ordem; e E (6.561 = 9⁴) aplica contagem com potência incompatível com objetos idênticos.",
+      "keyConcern": ""
+    },
+    {
+      "key": "Q14",
+      "answer": "D",
+      "area": "Matemática",
+      "subject": "Leis de De Morgan na álgebra de Boole",
+      "fragments": [
+        "7b23f82e69f8674a8970b38232752baa9161233faf803904ea8a55eacd7e4cb3"
+      ],
+      "explanation": "A questão cobra simplificação na álgebra de Boole, pedindo a expressão equivalente à negação do produto das variáveis negadas: ¬(¬E * ¬B).\n\nA alternativa D está correta. Aplicando a lei de De Morgan para a negação de uma conjunção, ¬(X * Y) = ¬X + ¬Y, obtém-se ¬(¬E * ¬B) = ¬(¬E) + ¬(¬B). Pela lei da involução (dupla negação), ¬(¬E) = E e ¬(¬B) = B, resultando em E + B. Na tabela-verdade, ¬(¬E * ¬B) só vale 0 quando ¬E = 1 e ¬B = 1, isto é, quando E = 0 e B = 0, coincidindo integralmente com E + B.\n\nAs demais alternativas divergem em combinações concretas de (E, B): A (E) falha em (E=0, B=1), resultando 0 quando a identidade vale 1; B (E*B) falha em (0, 1) e (1, 0); C (B) falha em (1, 0); e E (¬E) falha em três das quatro linhas: (0, 0), (1, 0) e (1, 1).",
+      "keyConcern": ""
+    },
+    {
+      "key": "Q15",
+      "answer": "C",
+      "area": "Matemática",
+      "subject": "Valor lógico de implicação e equivalências",
+      "fragments": [
+        "2146304bd3d9b13762a6ce4100a227a0d4a8436c0cf54c10a25af95f7cb1d699"
+      ],
+      "explanation": "A questão cobra tabelas-verdade e equivalências proposicionais, perguntando quando a implicação ~p -> q é falsa.\n\nA alternativa C está correta. Uma condicional A -> B é falsa se e somente se o antecedente A é verdadeiro e o consequente B é falso. Logo, ~p -> q é falsa exatamente quando ~p é verdadeira (ou seja, p é falsa) e q é falsa. A disjunção (p ou q) é falsa somente nesse caso (p=F, q=F), portanto sua negação ~(p ou q) é verdadeira se e somente se ~p -> q é falsa. Equivalentemente, ~p -> q ≡ ~~p ∨ q ≡ p ∨ q, cuja negação é ~(p ou q).\n\nAs demais alternativas não coincidem com essa condição exata: A (p ou q) é verdadeira exatamente quando ~p -> q é verdadeira (valor oposto ao pedido); B (~p) é verdadeira também em (p=F, q=V), quando ~p -> q é verdadeira; D (~(p e q)) é verdadeira em (F, V) e (V, F); e E (~q) é verdadeira também em (V, F).",
+      "keyConcern": ""
+    },
+    {
+      "key": "Q16",
+      "answer": "A",
+      "area": "Matemática",
+      "subject": "Simplificação booleana com mapa de Karnaugh",
+      "fragments": [
+        "70f6dc9065190a9d61c562ad6689c48a859e1984cf811fbe56b7ae059edc4eae"
+      ],
+      "explanation": "A questão cobra minimização de funções booleanas de três variáveis por mapa de Karnaugh para f(a, b, c) = a'bc + abc + abc'.\n\nA alternativa A está correta. A função vale 1 exatamente nos três mintermos m(3) = 011 (a'bc), m(7) = 111 (abc) e m(6) = 110 (abc'). No mapa de Karnaugh, a célula central m(7) é adjacente tanto a m(3) quanto a m(6). Pela idempotência, duplicamos abc para formar dois pares adjacentes: (a'bc + abc) = (a' + a)bc = bc e (abc + abc') = ab(c + c') = ab. A soma mínima de produtos é f = ab + bc.\n\nAs demais alternativas deixam de cobrir mintermos de f ou ativam mintermos indevidos: B (ab + b'c) zera m(3) = 011 e ativa erroneamente m(1) = 001 e m(5) = 101; C (abc) cobre apenas m(7), omitindo m(3) e m(6); D (ab) omite m(3) = 011; e E (bc) omite m(6) = 110.",
+      "keyConcern": ""
+    },
+    {
+      "key": "Q17",
+      "answer": "D",
+      "area": "Matemática",
+      "subject": "Contagem de strings ternárias com restrição de ordem",
+      "fragments": [
+        "e7dd32b61acfb4592875ced75addf75d21a3fe2883b93f0e2f4ed2c35121264d"
+      ],
+      "explanation": "A questão cobra análise combinatória, pedindo quantas strings ternárias de comprimento 8 sobre {0, 1, 2} não contêm nenhum dígito 0 à direita de qualquer dígito 1.\n\nA alternativa D está correta. Dividimos a contagem em dois casos disjuntos conforme a presença do dígito 1. Caso 1 (nenhum dígito 1): cada uma das 8 posições pode receber 0 ou 2, gerando 2⁸ = 256 strings. Caso 2 (pelo menos um dígito 1): seja k (de 1 a 8) a posição da primeira ocorrência de 1 da esquerda para a direita. As k - 1 posições anteriores só podem conter 0 ou 2 (2^(k-1) escolhas), e as 8 - k posições posteriores não podem conter 0, podendo receber 1 ou 2 (2^(8-k) escolhas). Cada k produz 2^(k-1) · 2^(8-k) = 2⁷ = 128 strings; nos 8 valores de k são 8 · 128 = 1.024 strings. Somando os casos: 256 + 1.024 = 1.280.\n\nAs alternativas A (878), B (984) e C (1.100) subestimam os casos válidos, por exemplo ao omitir o caso sem dígitos 1 ou restringir o número de ocorrências de 1. A alternativa E (5.739) supera em muito o total válido (entre as 3⁸ = 6.561 strings ternárias de tamanho 8, 5.281 violam a regra).",
+      "keyConcern": ""
+    },
+    {
+      "key": "Q18",
+      "answer": "B",
+      "area": "Matemática",
+      "subject": "Frequência relativa e estatística descritiva",
+      "fragments": [
+        "3b02e98101abf62039a15b64581707c6c20567c82f5b106195e9bd83fdc51992"
+      ],
+      "explanation": "A questão cobra estatística descritiva básica, pedindo a porcentagem de alunos com pontuação entre 90 e 99 em uma tabela com 30 observações.\n\nA alternativa B está correta. A tabela apresenta 3 linhas com 10 valores cada, totalizando 30 alunos. Contando as notas no intervalo fechado de 90 a 99 linha a linha: na primeira linha há 3 notas (92, 91, 95); na segunda linha há 4 notas (98, 96, 99, 98, ficando 89 abaixo do intervalo); e na terceira linha há 6 notas (93, 92, 99, 90, 93, 91). Somam-se 3 + 4 + 6 = 13 alunos. A frequência relativa percentual é 13 / 30 = 0,4333..., ou seja, 43,33%.\n\nAs demais alternativas retratam erros frequentes de contagem na tabela: A (33,33% = 10/30) exclui os extremos 90 e as duas notas 99 (intervalo aberto); C (46,66%, truncamento de 14/30) inclui por engano a nota 89; D (56,66%, truncamento de 17/30) calcula a porcentagem complementar (notas fora do intervalo); e E (65,55%) não corresponde a nenhuma contagem inteira sobre 30.",
+      "keyConcern": ""
+    },
+    {
+      "key": "Q19",
+      "answer": "B",
+      "area": "Matemática",
+      "subject": "Contagem de palíndromos múltiplos de 4",
+      "fragments": [
+        "4ff591007f6ee9c5279d9b51f256f3d848dfd0014458ebe9a4db21a75e8b1b5f"
+      ],
+      "explanation": "A questão cobra contagem de números palíndromos de 6 dígitos que não começam por 0 e são múltiplos de 4.\n\nA alternativa B está correta. Um palíndromo de 6 dígitos sem zero à esquerda tem forma abccba, com a ∈ {1..9} e b, c ∈ {0..9}. Um inteiro é divisível por 4 se e somente se seus dois últimos dígitos, ba, formarem múltiplo de 4. Logo a deve ser par e não nulo: a ∈ {2, 4, 6, 8}. Para a ∈ {4, 8} (2 opções), b deve ser par (0, 2, 4, 6 ou 8: 5 opções, 10 pares). Para a ∈ {2, 6} (2 opções), b deve ser ímpar (1, 3, 5, 7 ou 9: 5 opções, 10 pares). Com 20 pares (a, b) válidos e 10 escolhas livres para c (0 a 9), há 20 · 10 = 200 números.\n\nD (900 = 9 · 10 · 10) conta todos os palíndromos de 6 dígitos sem exigir divisibilidade por 4; E (100) considera apenas metade dos pares (a, b) válidos (ex.: só b par); A (150) e C (240) não correspondem aos 20 pares válidos multiplicados pelas 10 escolhas de c.",
+      "keyConcern": ""
+    },
+    {
+      "key": "Q20",
+      "answer": "E",
+      "area": "Matemática",
+      "subject": "Esperança matemática de variável aleatória discreta",
+      "fragments": [
+        "9e00e78a0e17ac4d28868a55eaae95292c661d61b2ffb3b6661d583bdf5d16d5"
+      ],
+      "explanation": "A questão cobra o cálculo do valor esperado (esperança matemática) de uma variável aleatória discreta t dada pela sua distribuição de probabilidades.\n\nA alternativa E está correta. Primeiro confirma-se que a distribuição é válida: 0,05 + 0,10 + 0,10 + 0,20 + 0,25 + 0,30 = 1,00. O tempo esperado é E[t] = Σ t · P(t) = 2(0,05) + 3(0,10) + 4(0,10) + 5(0,20) + 6(0,25) + 7(0,30). Efetuando cada parcela: 0,10 + 0,30 + 0,40 + 1,00 + 1,50 + 2,10 = 5,4 segundos.\n\nAs demais alternativas refletem confusões conceituais ou aritméticas: A (4,5 s) é a média aritmética simples dos valores (2 + 3 + 4 + 5 + 6 + 7) / 6 = 4,5, tratando todos os tempos como equiprováveis e ignorando os pesos P(t); C (1,0 s) corresponde à soma das probabilidades Σ P(t), não à esperança; e B (5,0 s) e D (0,9 s) resultam de erros na ponderação ou na soma das parcelas.",
+      "keyConcern": ""
+    },
+    {
+      "key": "Q21",
+      "answer": "E",
+      "area": "Algoritmos",
+      "subject": "Paradigmas de projeto de algoritmos",
+      "fragments": [
+        "ccc9b390cb38ecd4946524a4361d1861ace59881b6d724752682e1a34a9e8fdf"
+      ],
+      "explanation": "A questão cobra a classificação de três algoritmos clássicos conforme seu paradigma de projeto: MergeSort, Kruskal e Floyd-Warshall.\n\nA alternativa E está correta. O MergeSort é um exemplo clássico de divisão e conquista: divide o vetor em duas metades, ordena cada metade recursivamente e intercala os resultados em tempo O(n log n). O algoritmo de Kruskal para árvore geradora mínima é guloso: ordena as arestas por peso crescente e adiciona iterativamente a menor aresta que não cria ciclo, fazendo escolhas localmente ótimas que levam ao ótimo global. O algoritmo de Floyd-Warshall usa programação dinâmica: constrói uma tabela de distâncias mínimas d(i, j, k) aproveitando subestruturas ótimas e subproblemas sobrepostos ao permitir progressivamente vértices intermediários de 1 até k.\n\nAs alternativas A, B, C e D permutam incorretamente os paradigmas: A e C classificam MergeSort como guloso; B inverte Kruskal (que não é programação dinâmica) e Floyd-Warshall (que não é guloso); e D classifica MergeSort como programação dinâmica e Kruskal como divisão e conquista.",
+      "keyConcern": ""
+    },
+    {
+      "key": "Q22",
+      "answer": "C",
+      "area": "Algoritmos",
+      "subject": "Hierarquia assintótica de complexidade de funções",
+      "fragments": [
+        "b5d153284046636a07e98c52f2ed1edcb1cb551aaf4e8f08a26ae09f6f136a3c"
+      ],
+      "explanation": "A questão cobra análise assintótica de algoritmos, pedindo a ordenação crescente de taxa de crescimento entre funções linear, quadrática, exponencial e fatorial.\n\nA alternativa C está correta. Para n suficientemente grande, toda função polinomial cresce mais lentamente que funções exponenciais de base maior que 1, e toda função exponencial de base constante cresce mais lentamente que o fatorial. Assim, n < n² < 2^n < n!, o que corresponde à sequência f1 - f4 - f3 - f2. A título de ilustração, já em n = 10 tem-se f1(10) = 10, f4(10) = 100, f3(10) = 1.024 e f2(10) = 3.628.800.\n\nAs demais alternativas violam a hierarquia assintótica: D coloca o fatorial O(n!) antes da exponencial O(2^n), invertendo as duas maiores taxas; A começa por f2 (a de maior crescimento); B termina em f1 (a de menor crescimento); e E posiciona a quadrática f4 e a exponencial f3 antes da linear f1.",
+      "keyConcern": ""
+    },
+    {
+      "key": "Q23",
+      "answer": "C",
+      "area": "Algoritmos",
+      "subject": "Listas lineares: alocação sequencial vs encadeada",
+      "fragments": [
+        "ac26d07fd8a98bfc5464a74fcb064529e5303aa5c1a9da20a44b0a24a802081d"
+      ],
+      "explanation": "A questão compara características de listas lineares em alocação sequencial e encadeada, além das restrições de acesso de pilhas e filas.\n\nA alternativa C está correta (única proposição tecnicamente verdadeira entre as cinco). Em uma lista simplesmente encadeada, os nós são alocados dinamicamente em endereços não necessariamente contíguos da memória e mantêm a ordem lógica por meio de ponteiros que armazenam o endereço do próximo nó.\n\nAs demais alternativas contêm definições falsas de estruturas de dados: A atribui à pilha dois ponteiros de extremidades distintas (i e f), o que descreve uma fila, pois a pilha opera com um único ponteiro de topo; B afirma o oposto da realidade, já que muitas inserções e remoções intermediárias causam deslocamentos custosos O(n) em listas sequenciais e motivam o uso de listas encadeadas; D confunde lista sequencial com lista circular encadeada (onde o último nó aponta para o primeiro); e E atribui à fila a política de extremidade única (topo), que pertence à pilha.",
+      "keyConcern": "O enunciado pede uma afirmação correta 'em relação à lista linear em alocação sequencial', mas a alternativa gabaritada (C) descreve corretamente a lista simplesmente encadeada (alocação dinâmica por ponteiros), enquanto A, B, D e E contêm definições falsas."
+    },
+    {
+      "key": "Q24",
+      "answer": "B",
+      "area": "Algoritmos",
+      "subject": "Propriedade de heap máximo e fila de prioridade",
+      "fragments": [
+        "c9142388c94240d9866a94a5ca4f395c3111c2aa54d346925b54c7a19f4e4b58"
+      ],
+      "explanation": "A questão cobra a identificação da estrutura e método de ordenação definidos pela relação de ordem de um heap máximo em uma lista linear (base do Heapsort).\n\nA alternativa B está correta. Em um max-heap armazenado sequencialmente em um vetor s1, ..., sn (indexado a partir de 1), o pai do elemento na posição i ocupa a posição piso(i/2) e satisfaz a propriedade si ≤ s_{piso(i/2)} para 2 ≤ i ≤ n (isto é, cada filho tem chave menor ou igual à do pai, mantendo o maior elemento na raiz). Essa propriedade caracteriza o heap binário usado para implementar filas de prioridade e o algoritmo Heapsort (chamado na questão de ordenação por fila de prioridade).\n\nAs demais alternativas não impõem essa invariante entre posição i e piso(i/2): A (Inserção) mantém um prefixo ordenado crescendo de 1 em 1; C (Quicksort) particiona o vetor em torno de um pivô; D (Shellsort) ordena subconjuntos espaçados por incrementos decrescentes h; e E (Seleção) busca repetidamente o menor ou maior elemento por varredura linear.",
+      "keyConcern": "A prova impressa contém dois erros tipográficos na propriedade do heap: imprime 's[1/2]' em vez de 's_{⌊i/2⌋}' e omite o operador '≤' (ou '<') em 'para 1 i ≤ n'. Além disso, chama 'Fila de prioridade' de método de ordenação (referindo-se à estrutura subjacente ao Heapsort)."
+    },
+    {
+      "key": "Q25",
+      "answer": "A",
+      "area": "Algoritmos",
+      "subject": "Equações de recorrência na análise de algoritmos",
+      "fragments": [
+        "b72ffd268485bba33951901b95b7e2ec213eabf78308c7dd737418ead875bf82"
+      ],
+      "explanation": "A questão cobra o ferramental matemático empregado para expressar e analisar o tempo de execução de algoritmos recursivos.\n\nA alternativa A está correta. Quando um algoritmo chama a si mesmo sobre subproblemas de tamanho menor, seu custo T(n) depende diretamente do custo nas chamadas recursivas (por exemplo, T(n) = 2T(n/2) + Θ(n) no MergeSort). Essa relação é formalizada por uma equação de recorrência, que define o caso base e as restrições matemáticas satisfeitas por T(n), posteriormente resolvida por substituição, árvore de recursão ou teorema mestre.\n\nAs demais alternativas misturam conceitos distintos da análise de algoritmos: B descreve uma operação sem fundamento geral para recursão (nem toda recorrência produz logaritmos ou potências de mesma base); C e D trazem definições de espaço amostral e variável aleatória da teoria da probabilidade (usadas na análise de caso médio ou de algoritmos randomizados, não como definição da análise de recursão); e E (somatórios) modela diretamente laços iterativos, não chamadas recursivas.",
+      "keyConcern": ""
+    },
+    {
+      "key": "Q26",
+      "answer": "A",
+      "area": "Algoritmos",
+      "subject": "Codificação de Huffman para compressão de texto",
+      "fragments": [
+        "c4864925ae6a85a13fd51a7725e5e91e5f166718432910ce684f92a6495e2cd0"
+      ],
+      "explanation": "A questão cobra métodos de compressão de dados sem perdas, pedindo o algoritmo que associa códigos de prefixo mais curtos a símbolos mais frequentes.\n\nA alternativa A está correta. O método de Huffman é um algoritmo guloso de codificação de entropia que constrói uma árvore binária ótima a partir das frequências de ocorrência de cada símbolo do texto. Símbolos mais frequentes ficam mais próximos da raiz e recebem palavras-código mais curtas, enquanto símbolos raros recebem códigos mais longos, garantindo um código único e livre de prefixo para cada símbolo distinto.\n\nAs demais alternativas referem-se a técnicas diferentes: B (Tabela hash) e C (Índice) são estruturas para busca rápida de registros, não algoritmos de compressão de texto; D (Lempel-Ziv-Welch / LZW) é um método baseado em dicionário que codifica sequências variáveis de símbolos construídas dinamicamente, em vez de atribuir um código único por símbolo a partir de sua frequência; e E (Aproximação de entropia) não nomeia esse método de codificação.",
+      "keyConcern": ""
+    },
+    {
+      "key": "Q27",
+      "answer": "D",
+      "area": "Programação",
+      "subject": "Diagrama de classes UML: interface, composição e agregação",
+      "fragments": [
+        "6633a7ae6aa2c723cad5289962e0abce9e57b8dd0384110551aabcd309bed133"
+      ],
+      "explanation": "A questão cobra a leitura de relacionamentos em diagramas de classes UML (realização de interface, composição e agregação) aplicados à programação orientada a objetos.\n\nA alternativa D está correta. No diagrama, \"Artefato\" está anotado com o estereótipo \"<<interface>>\" e declara o método abstrato \"calculaPreço() : float\". As quatro classes (\"Mesa\", \"Cadeira\", \"Sofá\" e \"Rack\") ligam-se a \"Artefato\" por linhas tracejadas com seta triangular vazada, que representam realização (implementação) de interface. Portanto, todas essas classes concretas devem obrigatoriamente implementar o método float calculaPreço().\n\nAs demais alternativas interpretam errado a notação UML: A confunde o losango vazado entre \"Sofá\" e \"Rack\" (agregação) com polimorfismo; B chama o losango vazado entre \"Sofá\" e \"Rack\" de composição (composição usa losango preenchido em preto); C lê o losango preenchido entre \"Mesa\" e \"Cadeira\" como herança, quando se trata de composição; e E inverte a semântica da composição, pois ao apagar o todo (\"Mesa\") as partes dependentes (\"Cadeira\") também são destruídas.",
+      "keyConcern": ""
+    },
+    {
+      "key": "Q28",
+      "answer": "C",
+      "area": "Programação",
+      "subject": "Ponteiros, dupla indireção e pós-decremento em C",
+      "fragments": [
+        "4f82de71247781c6cd135f4e75cd88631b0b58cf2c20aa6a55bd2bd812b90ad0"
+      ],
+      "explanation": "A questão cobra o rastreamento de ponteiros simples, ponteiros para ponteiros e ordem de avaliação do operador pós-decremento em linguagem C.\n\nA alternativa C está correta. As variáveis iniciam com a = -1 e b = 10. A atribuição p = &a faz p armazenar o endereço de a, e r = &p faz r armazenar o endereço de p. Desse modo, *r retorna p e a dupla desreferenciação **r retorna o valor apontado por p, isto é, a = -1. Na expressão c = **r + b--, o operador pós-decremento b-- entrega primeiro o valor atual de b (10) para a adição e somente depois decrementa b para 9. Assim, c = -1 + 10 = 9, e printf(\"%d\", c) imprime 9.\n\nAs demais alternativas refletem erros de rastreamento: B (8) ocorre ao confundir pós-decremento b-- com pré-decremento --b (-1 + 9 = 8); D (10) desconsidera o valor -1 de **r; E (11) soma +1 em vez de -1; e A (7) subtrai unidades indevidamente.",
+      "keyConcern": ""
+    },
+    {
+      "key": "Q29",
+      "answer": "D",
+      "area": "Algoritmos",
+      "subject": "Compressão Run-Length Encoding (RLE)",
+      "fragments": [
+        "1cd0673eb1dde73e1227e24fd09a71c8a06e452d9fee799ded69efb1671c3753"
+      ],
+      "explanation": "A questão cobra as características, aplicações adequadas e limitações da técnica de compressão por carreiras (Run-Length Encoding — RLE).\n\nA alternativa D está correta (apenas I e II). O RLE codifica sequências contíguas de um mesmo símbolo armazenando o par (quantidade, símbolo). A assertiva I é verdadeira porque textos alfanuméricos raramente apresentam longas repetições consecutivas do mesmo caractere, fazendo o RLE render muito menos que Huffman ou LZW (podendo até aumentar o tamanho do arquivo). A assertiva II é verdadeira porque bitmaps de figuras simples e documentos escaneados possuem extensas áreas contínuas de pixels de mesma cor (por exemplo, fundo branco), produzindo excelentes taxas de compressão.\n\nA assertiva III é falsa (invalidando C e E): sequências longas intercaladas como 010101... constituem exatamente o pior caso do RLE, pois cada carreira tem comprimento 1 e registrar o contador junto a cada bit expande os dados. As alternativas A e B estão incompletas por omitir uma das duas assertivas corretas.",
+      "keyConcern": ""
+    },
+    {
+      "key": "Q30",
+      "answer": "E",
+      "area": "Programação",
+      "subject": "Tipos primitivos de dados em programação",
+      "fragments": [
+        "76b1070faebfbdb73079b507074acf566876768e0d30cae445dc3c44fbf0e3a3"
+      ],
+      "explanation": "A questão cobra noções introdutórias sobre os tipos primitivos de dados em linguagens de programação: reais, caracteres e inteiros.\n\nA alternativa E está correta segundo o gabarito oficial (I, II e III). A assertiva I está correta porque tipos reais (como float e double) destinam-se a representar valores numéricos com parte fracionária. A assertiva II está correta porque o tipo caractere (char) armazena um único caractere (diferente de cadeias ou strings, que agrupam vários caracteres). A assertiva III foi considerada correta pela banca por destacar que tipos inteiros armazenam valores numéricos sem parte fracionária (embora com imprecisão matemática ao mencionar o conjunto dos números naturais em vez dos inteiros com sinal, Z).\n\nAs alternativas A, B, C e D descartam pelo menos uma das assertivas consideradas válidas pela banca — e note-se que nem sequer há opção \"Apenas I e II\" entre as alternativas.",
+      "keyConcern": "A assertiva III restringe tipos inteiros ao 'conjunto dos números naturais' (não negativos), ignorando valores inteiros negativos (conjunto Z); ainda assim, o gabarito definitivo marca E (I, II e III) e não oferece opção 'Apenas I e II'."
+    },
+    {
+      "key": "Q31",
+      "answer": "B",
+      "area": "Programação",
+      "subject": "Polimorfismo e sobrescrita de métodos em UML",
+      "fragments": [
+        "7e272e9a0cbc5daa4f431e95ba6157512e78fe8c7c0070040b99fd713d52883f"
+      ],
+      "explanation": "A questão cobra a identificação do mecanismo de polimorfismo na programação orientada a objetos a partir de um diagrama de classes UML.\n\nA alternativa B está correta. No diagrama, a linha sólida com seta triangular vazada indica que \"Livro\" herda de \"Artefato\". Ambas as classes declaram o método com a mesma assinatura \"imprimeNome() : void\", caracterizando sobrescrita (redefinição) de método na subclasse. Isso viabiliza o polimorfismo dinâmico: uma referência tipada como \"Artefato\" pode apontar para uma instância de \"Livro\" e invocar em tempo de execução o comportamento especializado de \"Livro\".\n\nAs demais alternativas apontam elementos estruturais sem relação direta com polimorfismo: A e E tratam da relação de composição (losango preenchido) e da cardinalidade 1 para 1..* entre \"Livro\" e \"Capitulo\"; C e D citam apenas atributos de dados das classes \"Capitulo\" e \"Livro\", que representam estado encapsulado, não comportamento polimórfico.",
+      "keyConcern": ""
+    },
+    {
+      "key": "Q32",
+      "answer": "B",
+      "area": "Algoritmos",
+      "subject": "Definição de grafo completo",
+      "fragments": [
+        "d9a9d618f291b95923f1dca257218a1853f6485c09fad367e2dea934b9f19664"
+      ],
+      "explanation": "A questão cobra terminologia fundamental de teoria dos grafos, pedindo a classificação de um grafo não direcionado em que todos os pares de vértices são adjacentes.\n\nA alternativa B está correta. Um grafo simples não direcionado no qual existe uma aresta ligando todo par de vértices distintos é chamado de grafo completo (denotado por Kn). Em um grafo completo com n vértices, cada vértice tem grau n - 1 e o número total de arestas é n(n - 1)/2.\n\nAs demais alternativas definem outros conceitos de teoria dos grafos: A (Desconexo) designa um grafo com dois ou mais componentes conexos, no qual existem pares de vértices sem nenhum caminho entre si; C (Ponderado) é um grafo que associa pesos numéricos às arestas (ou vértices); D (Livre) não caracteriza adjacência total (aparece em contextos como árvore livre); e E (Hipergrafo) generaliza grafos permitindo que uma hiperaresta conecte subconjuntos com qualquer número de vértices.",
+      "keyConcern": ""
+    },
+    {
+      "key": "Q33",
+      "answer": "D",
+      "area": "Programação",
+      "subject": "Estruturas de seleção condicional (if-else)",
+      "fragments": [
+        "0a7a3a882d4e0bd861995ae5664303cbd37c3bd68dd6b15a2972f4111879b72f"
+      ],
+      "explanation": "A questão cobra o funcionamento das estruturas condicionais de seleção em linguagens de programação, em especial a instrução if-else.\n\nA alternativa D está correta. Ao bifurcar o fluxo de controle em dois caminhos mutuamente exclusivos conforme o valor lógico da condição, a estrutura if-else faz com que apenas um dos ramos seja executado em determinada passagem, permitindo que as instruções do ramo não escolhido não sejam executadas.\n\nAs alternativas B, C e E contêm erros diretos sobre if-else: B é falsa porque o bloco else é opcional (existe a seleção simples if); C inverte a semântica, pois quando a condição é verdadeira executa-se o bloco do if, e o else roda apenas quando ela é falsa; e E é falsa porque estruturas if-else podem ser encadeadas (else if) e aninhadas livremente. Quanto a A, a banca restringiu \"teste de condição\" às estruturas de seleção, classificando while como laço de repetição (embora while também avalie uma condição booleana a cada iteração).",
+      "keyConcern": "A alternativa A afirma que 'um teste de condição pode ser realizado através da instrução while', o que é literalmente verdadeiro na execução do laço; a banca considerou apenas D correta por restringir 'testes de condições' a estruturas de seleção (if-else)."
+    },
+    {
+      "key": "Q34",
+      "answer": "D",
+      "area": "Sistemas operacionais",
+      "subject": "Alocação encadeada e indexada de arquivos em disco",
+      "fragments": [
+        "d96d4ca5a496573f0ce10ac00ecef189f9d6152fdd92567adcf7518059765971"
+      ],
+      "explanation": "A questão compara os métodos de alocação encadeada e alocação indexada para armazenamento de blocos de arquivos em sistemas operacionais.\n\nA alternativa D está correta (apenas I e II). A assertiva I é verdadeira porque, diferentemente da alocação contígua, tanto a alocação encadeada quanto a indexada permitem atribuir a um arquivo quaisquer blocos livres disponíveis no disco, eliminando o problema de fragmentação externa. A assertiva II é verdadeira porque, como os blocos de dados não precisam estar contíguos, podem ficar espalhados pelo disco em ambos os métodos, penalizando o desempenho de leitura sequencial por movimentação de cabeçote (seek).\n\nA assertiva III é falsa (invalidando C e E): na alocação indexada, os blocos de índice também podem ser alocados em blocos livres não contíguos do disco (por exemplo, em esquemas encadeados ou multinível para arquivos grandes); sua principal vantagem sobre a alocação encadeada é permitir acesso direto sem percorrer ponteiros em sequência. A e B falham por omitir uma das duas assertivas corretas.",
+      "keyConcern": ""
+    },
+    {
+      "key": "Q35",
+      "answer": "A",
+      "area": "Banco de dados",
+      "subject": "Indexação de arquivos com Árvore B+",
+      "fragments": [
+        "87feda819e5573a7cc8a4739700be7b63145ddcc4aff833e45a0329263587970"
+      ],
+      "explanation": "A questão cobra a escolha da estrutura de indexação mais adequada para suportar simultaneamente buscas por igualdade exata e consultas por intervalo em registros de arquivo.\n\nA alternativa A está correta. A árvore B+ é balanceada, possui alto fator de ramificação adaptado a blocos de disco (altura logarítmica muito baixa) e armazena todas as chaves de busca em ordem nas folhas, ligadas entre si por ponteiros sequenciais. Isso viabiliza tanto buscas por valor exato (como 10) em poucos acessos a disco quanto consultas por intervalo (como entre 10 e 20), bastando localizar o limite inferior na folha e percorrer a lista encadeada de folhas até o limite superior.\n\nAs demais estruturas apresentam limitações claras para esse cenário: C (Hash) é excelente para igualdade exata, mas não preserva ordem das chaves e exige varredura completa em intervalos; B (Árvore binária de pesquisa) pode desbalancear para O(n) e não é otimizada para páginas de disco; D (AVL) é binária em memória principal, gerando muito mais saltos de E/S; e E (Árvore digital) baseia-se em prefixos de dígitos e não é a estrutura padrão para índices em disco com consultas por faixa.",
+      "keyConcern": ""
+    },
+    {
+      "key": "Q36",
+      "answer": "C",
+      "area": "Algoritmos",
+      "subject": "Representação de grafos por matriz de adjacência",
+      "fragments": [
+        "dea77fbbb4085c7aa913dac28116bf1ebcc21f60cde0756c81955567ed75b8aa"
+      ],
+      "explanation": "A questão cobra representações computacionais de grafos direcionados G = (V, A) com n vértices.\n\nA alternativa C está correta. Na matriz de adjacência, o grafo é representado por uma matriz quadrada n por n (de bits ou booleanos, quando não ponderado), em que a entrada A[i, j] recebe 1 (ou verdadeiro) se e somente se existir um arco saindo do vértice i para o vértice j, e 0 (ou falso) caso contrário. Essa representação permite testar adjacência em tempo O(1), ao custo de espaço Θ(n²).\n\nAs demais alternativas referem-se a outras representações ou termos inexistentes: A (Matriz de incidência) tem dimensões |V| por |A|, relacionando cada vértice às arestas que nele incidem; B (Lista de adjacência) armazena para cada vértice uma lista ligada de vizinhos, sem usar matriz n por n; D (Lista de incidência) lista as arestas incidentes em cada vértice; e E (Matriz quadrada completa) não é uma representação padronizada de grafos.",
+      "keyConcern": ""
+    },
+    {
+      "key": "Q37",
+      "answer": "E",
+      "area": "Algoritmos",
+      "subject": "Busca em profundidade (DFS) em grafos",
+      "fragments": [
+        "bdf500d86622ca0ec19fd1a727901aaeaee17e8ee94bb8fd661f65a737771d9e"
+      ],
+      "explanation": "A questão cobra o algoritmo clássico de percurso em grafos caracterizado por avançar o máximo possível em um caminho antes de retroceder.\n\nA alternativa E está correta. A busca em profundidade (Depth-First Search — DFS) inicia em um vértice de origem e segue recursivamente (ou com auxílio de uma pilha) por um vizinho ainda não visitado, aprofundando-se ao máximo ao longo daquele caminho até atingir um vértice sem vizinhos disponíveis, quando então realiza retrocesso (backtracking) para explorar outros caminhos.\n\nAs demais alternativas não correspondem a esse comportamento: B (Largura — BFS) e C (Abrangência, sinônimo de busca em largura) exploram primeiro todos os vizinhos imediatos nível por nível com auxílio de uma fila; A (Topológica) é uma ordenação linear dos vértices de um grafo acíclico direcionado (frequentemente obtida a partir da DFS, mas não o algoritmo de busca descrito); e D (Pós-ordem) designa uma ordem de visita específica em árvores (filhos antes do nó pai).",
+      "keyConcern": ""
+    },
+    {
+      "key": "Q38",
+      "answer": "A",
+      "area": "Programação",
+      "subject": "Estruturas de controle: seleção versus repetição",
+      "fragments": [
+        "32d09c8024abe5a1c3696d8255cdd8055b1757e40730a6c563f80497deef6b4d"
+      ],
+      "explanation": "A questão cobra a distinção entre estruturas de controle de seleção condicional e estruturas de repetição na programação imperativa.\n\nA alternativa A está correta (F - F - V - F). O enunciado define uma estrutura que permite repetir uma ação enquanto uma condição permanecer verdadeira — definição exata do laço de repetição (como o comando while), tornando verdadeiro (V) apenas o terceiro item. Seleção simples (if), seleção dupla (if-else) e múltipla escolha (switch-case) são estruturas de decisão que escolhem qual bloco executar uma única vez a cada passagem, sem laço de iteração, portanto são falsas (F) em relação à definição dada.\n\nAs demais alternativas erram a classificação de pelo menos uma estrutura: B e D marcam seleção simples como verdadeira (e B ainda marca laço de repetição como falso); C e E marcam seleção dupla e múltipla escolha como estruturas de repetição.",
+      "keyConcern": ""
+    },
+    {
+      "key": "Q39",
+      "answer": "A",
+      "area": "Teoria da computação",
+      "subject": "Conversão de gramática regular em expressão regular",
+      "fragments": [
+        "ea1f63225d700e7d460f6395582853c612050ab5805ced90b4f86de74fbaa0e9"
+      ],
+      "explanation": "A questão cobra a equivalência entre gramáticas regulares e expressões regulares, pedindo r tal que L(r) = L(G) para S -> abS | S e S -> a.\n\nA alternativa A está correta. A produção unitária S -> S apenas repete o próprio símbolo não terminal sem gerar novos terminais, não alterando a linguagem gerada. Partindo de S, pode-se aplicar a regra S -> abS zero ou mais vezes (produzindo (ab)^k S para k ≥ 0) e encerrar a derivação obrigatoriamente com S -> a. Portanto, L(G) = {a, aba, ababa, ...} = L((ab)*a).\n\nAs demais alternativas diferem em cadeias concretas de L(G): B (aba*) não gera \"a\" nem \"ababa\" e aceita indevidamente \"ab\" e \"abaa\"; C (a*(ba)) aceita \"ba\" e \"aaba\" e não gera \"a\"; D ((a+b)*a*) gera todas as palavras sobre {a, b}, incluindo a palavra vazia ε, \"b\" e \"aa\"; e E ((ab) + a) gera apenas o conjunto finito {ab, a}, omitindo \"aba\" e aceitando \"ab\".",
+      "keyConcern": ""
+    },
+    {
+      "key": "Q41",
+      "answer": "C",
+      "area": "Teoria da computação",
+      "subject": "Lema do bombeamento para linguagens regulares",
+      "fragments": [
+        "c43f593d62a447cf98c15ced2f9947881d36f84476de23c7f033df69ca28dd9c"
+      ],
+      "explanation": "A questão cobra os fundamentos e a finalidade do lema do bombeamento para linguagens regulares.\n\nA alternativa C está correta (apenas I, II e III). A assertiva I é verdadeira porque toda linguagem regular é reconhecida por um Autômato Finito Determinístico com um número finito n de estados. A assertiva II é verdadeira pelo princípio da casa dos pombos: ao processar uma cadeia w com |w| ≥ n, o autômato visita |w| + 1 > n estados, repetindo obrigatoriamente algum estado q e fechando um ciclo. A assertiva III é verdadeira porque, considerando a primeira repetição nos n primeiros símbolos, w decompõe-se em w = xyz com |xy| ≤ n, |y| ≥ 1 e y sendo a subpalavra percorrida nesse ciclo (podendo ser repetida ou omitida em xy^i z ∈ L).\n\nA assertiva IV é falsa (eliminando B, D e E), pois a principal utilidade do lema do bombeamento é justamente provar por contradição que determinadas linguagens são não regulares (como {a^n b^n}). A alternativa A está incompleta por omitir a assertiva III.",
+      "keyConcern": ""
+    },
+    {
+      "key": "Q42",
+      "answer": "B",
+      "area": "Arquitetura de computadores",
+      "subject": "Forma canônica de soma de mintermos na álgebra booleana",
+      "fragments": [
+        "796728a7b410c85b7c8ab1dce827bb79ec9af83863520cbf6b807dd4a5b391cb"
+      ],
+      "explanation": "A questão cobra a expansão de uma expressão booleana simplificada x = A·B̄ + B̄·C para a sua forma canônica como soma de mintermos f(A, B, C) = ∑ m(...).\n\nA alternativa B está correta. Introduzindo a variável ausente em cada termo produto por meio da identidade X + X̄ = 1: o termo A·B̄ equivale a A·B̄·(C + C̄) = A·B̄·C̄ + A·B̄·C, que corresponde às combinações binárias (A, B, C) = 100 (m4) e 101 (m5). O termo B̄·C equivale a (A + Ā)·B̄·C = Ā·B̄·C + A·B̄·C, que corresponde a 001 (m1) e 101 (m5). Removendo a repetição de m5 pela idempotência, obtém-se f(A, B, C) = ∑ m(1, 4, 5).\n\nAs demais alternativas contêm mintermos com B = 1, nos quais x = A·B̄ + B̄·C vale obrigatoriamente 0: A inclui m(3) = 011 e omite m(4); C inclui m(2) = 010 e m(3) = 011 e omite m(1) e m(4); D inclui m(2) = 010 e m(6) = 110 e omite m(1) e m(5); e E inclui m(2) e m(6) e omite m(1) e m(4).",
+      "keyConcern": ""
+    },
+    {
+      "key": "Q43",
+      "answer": "D",
+      "area": "Arquitetura de computadores",
+      "subject": "Análise de contador síncrono com flip-flops JK",
+      "fragments": [
+        "c1756a06b5784e99a025bf5648f96d99f422de64d2ba9172657e494456f242be"
+      ],
+      "explanation": "A questão cobra análise de circuitos sequenciais síncronos com três flip-flops JK, pedindo o próximo estado após um pulso de clock a partir de Q2 = 0, Q1 = 1 e Q0 = 0.\n\nA alternativa D está correta. Como todos os flip-flops recebem o mesmo clock, avaliamos suas entradas J e K simultaneamente no estado atual (com Q̄0 = 1). No flip-flop Q0: J0 = 0 e K0 = 1 (reset), logo Q0' = 0. No flip-flop Q1: J1 = Q̄0 = 1 e K1 = 1 (comutação/toggle), logo Q1' = ¬1 = 0. No flip-flop Q2: a porta AND recebe Q̄0 e Q1, fornecendo J2 = 1 · 1 = 1; a porta OR recebe Q1 e Q0, fornecendo K2 = 1 + 0 = 1 (toggle), logo Q2' = ¬0 = 1. Após o pulso de clock, as saídas tornam-se Q2 = 1, Q1 = 0 e Q0 = 0.\n\nAs demais alternativas erram a tabela de transição JK ou a topologia das portas: A mantém Q2 = 0 (como se J2 fosse 0); B e E colocam Q0 = 1 apesar de J0 = 0 e K0 = 1 forçarem reset para 0; e C erra os três bits de saída.",
+      "keyConcern": ""
+    },
+    {
+      "key": "Q44",
+      "answer": "D",
+      "area": "Arquitetura de computadores",
+      "subject": "Políticas de escrita em cache: write-back vs write-through",
+      "fragments": [
+        "2788f379286322021c98ba97f4d9eb4173c2e1a6b96e51a3514c47ce119203af"
+      ],
+      "explanation": "A questão compara o custo de tráfego de escrita à memória principal entre caches com políticas write-through (cada escrita vai imediatamente à memória) e write-back (a linha inteira só é gravada de volta na substituição).\n\nA alternativa D (16 vezes) é o gabarito definitivo oficial da banca, proveniente da adaptação direta de um problema clássico de Stallings cujo enunciado original usava linha de 64 bytes e palavra de 4 bytes: nesse modelo original, uma linha contém 64 / 4 = 16 palavras, igualando o custo de 16 escritas individuais em write-through e tornando write-back mais eficiente acima desse limiar.\n\nÉ importante notar, porém, uma inconsistência numérica na adaptação feita pela prova: com os dados efetivamente impressos (linha de 16 bytes, palavra de 8 bytes e 20 ns por transferência), gravar toda a linha em write-back requer apenas 16 / 8 = 2 transferências (40 ns), contra 20 ns por escrita em write-through. Assim, o ponto de equilíbrio real seria 2 escritas (write-back já venceria a partir de 3 escritas), o que tornaria 4, 8, 12, 16 e 32 todos acima do limiar — inconsistência registrada em observação.",
+      "keyConcern": "Com os valores impressos no enunciado (linha de 16 bytes, palavra de 8 bytes, 20 ns por palavra), write-back transfere 2 palavras (40 ns) contra 20 ns por escrita em write-through, ficando mais eficiente já a partir de 3 escritas (equilíbrio em 2), valor ausente das opções. O gabarito oficial D (16) reproduz a resposta do exercício original de Stallings, que usava linha de 64 bytes e palavra de 4 bytes (64 / 4 = 16)."
+    },
+    {
+      "key": "Q45",
+      "answer": "D",
+      "area": "Sistemas operacionais",
+      "subject": "Memória virtual, área de troca e paginação",
+      "fragments": [
+        "0d57664c83231632bafc6bbe79b6ecdd1c00a6e236d9de255a0fcd86d73ca5bd"
+      ],
+      "explanation": "A questão cobra o papel da área reservada em memória secundária (\"área de troca\") em sistemas operacionais com memória virtual.\n\nA alternativa D está correta segundo o gabarito definitivo da SBC/Fundatec. Nos sistemas modernos de memória virtual baseada em paginação, quando faltam quadros livres na RAM, páginas individuais inativas são gravadas nessa área de disco e posteriormente recarregadas sob demanda em faltas de página — mecanismo chamado de paging (paginação em disco).\n\nAs alternativas A, B e C descrevem outros conceitos: A (Caching) mantém cópias temporárias em memória mais rápida para acelerar acessos repetidos; B (Framing) refere-se ao enquadramento de bits na camada de enlace em redes; e C (Pinning) bloqueia páginas na RAM impedindo que sejam removidas para disco. Quanto a E (Swapping), embora \"área de troca\" traduza literalmente swap space e muitos livros usem swapping para essa movimentação, a banca distinguiu paginação por páginas em memória virtual (D) do swapping clássico de processos inteiros.",
+      "keyConcern": "Há ambiguidade terminológica conhecida entre D (Paging) e E (Swapping): em memória virtual moderna a área de troca suporta paginação de páginas (paging), mas 'área de troca' traduz literalmente swap space e costuma associar-se a swapping na literatura de SO. Mantém-se o gabarito definitivo oficial (D)."
+    },
+    {
+      "key": "Q46",
+      "answer": "B",
+      "area": "Sistemas operacionais",
+      "subject": "Criação de processos com fork() em UNIX e C",
+      "fragments": [
+        "0bf126c5ea6405f5f50b61040278708a1ce4bb6003d76c75968e76bf1d86f03e"
+      ],
+      "explanation": "A questão cobra o comportamento da chamada de sistema fork() em sistemas UNIX combinada com escopo e inicialização de variável global em C.\n\nA alternativa B está correta. Em ANSI C, a variável global \"signed int i;\" tem duração estática e é inicializada automaticamente com 0 antes da chamada a main(). Quando fork() executa sem erro, o sistema operacional cria um processo filho com uma cópia independente do espaço de endereçamento do pai, ambos partindo com i = 0. No processo pai, fork() retorna o PID do filho (maior que 0), executando o ramo if (i++ altera i para 1); no processo filho, fork() retorna 0, executando o ramo else (i++ altera sua própria cópia de i para 1). Depois, cada processo executa o i++ final (levando i para 2) e imprime \"2 \", gerando a saída \"2 2\".\n\nAs demais alternativas decorrem de erros clássicos sobre C e UNIX: A (1 1) ignora o i++ após o if-else; C (3 3) e D (4 4) assumem incorretamente que pai e filho compartilham a mesma variável i na memória; e E (Indeterminado Indeterminado) confunde variável global (inicializada com zero) com variável local não inicializada.",
+      "keyConcern": ""
+    },
+    {
+      "key": "Q47",
+      "answer": "D",
+      "area": "Arquitetura de computadores",
+      "subject": "Endereçamento, capacidade e volatilidade de memórias",
+      "fragments": [
+        "ad0346759fa53d06906f28e78c128aae90dda9bb18fffc8d7d0fc96a250b224e"
+      ],
+      "explanation": "A questão cobra cálculo de capacidade de memória, conversão de faixa de endereços para hexadecimal e classificação quanto à volatilidade em microcontroladores.\n\nA alternativa D está correta (apenas I e II). A assertiva I é verdadeira: endereços de 16 bits permitem acessar 2¹⁶ = 65.536 posições de memória; como cada posição armazena 16 bits (2 bytes), a capacidade total da Flash é 65.536 · 2 = 131.072 bytes = 128 kBytes (128 KiB). A assertiva II é verdadeira: com 2¹¹ = 2.048 endereços a partir do endereço 000, o último endereço é 2.047, cuja representação hexadecimal é 7FF₁₆ (pois 7 · 256 + 15 · 16 + 15 = 1.792 + 240 + 15 = 2.047).\n\nA assertiva III é falsa (eliminando C e E): embora Flash e EEPROM sejam memórias não voláteis (mantêm os dados sem alimentação elétrica), a memória RAM é volátil e perde seu conteúdo quando o microcontrolador é desligado. As alternativas A e B estão incompletas por considerar apenas uma das duas assertivas corretas.",
+      "keyConcern": ""
+    },
+    {
+      "key": "Q48",
+      "answer": "B",
+      "area": "Arquitetura de computadores",
+      "subject": "Grupos funcionais de linhas do barramento do sistema",
+      "fragments": [
+        "876041ffdeffe0e4f2f130123ce71fc7a54be099702019bf56dd02acd1394794"
+      ],
+      "explanation": "A questão cobra a organização funcional das linhas de um barramento do sistema (segundo William Stallings), pedindo a alternativa INCORRETA.\n\nA alternativa B é a incorreta (gabarito). Os barramentos do sistema classificam-se em três grupos funcionais padronizados: linhas de dados, linhas de endereço e linhas de controle. Não existe um quarto grupo chamado \"linhas da memória\" que faça referência direta ao barramento em uso ou que seja dedicado especificamente à transferência de dados do disco até a memória.\n\nAs alternativas A, C e D reproduzem corretamente as definições dos três grupos funcionais: A descreve o barramento de dados (caminho bidirecional para movimentação de dados entre módulos); C descreve o barramento de endereços (identifica origem ou destino na memória e portas de E/S); e D descreve o barramento de controle (coordena leitura, escrita, interrupções e arbitragem do uso compartilhado das linhas de dados e endereço). A alternativa E é falsa porque B está incorreta.",
+      "keyConcern": ""
+    },
+    {
+      "key": "Q49",
+      "answer": "D",
+      "area": "Arquitetura de computadores",
+      "subject": "Paralelismo em nível de instruções e paralelismo de máquina",
+      "fragments": [
+        "a3eccba11162efd9a32a941979b4f788791b6b16521f7e71af608d861a77a44c"
+      ],
+      "explanation": "A questão cobra os conceitos de paralelismo em nível de instruções (ILP) e paralelismo de máquina apresentados por Jouppi (1989) e adotados por Stallings, pedindo a alternativa INCORRETA.\n\nA alternativa D é a incorreta (gabarito). O paralelismo de máquina mede a capacidade do hardware pelo número de instruções que podem ser buscadas e executadas simultaneamente em paralelo (por meio de pipelines múltiplos e unidades funcionais replicadas), e não \"de forma sequencial\", expressão que contradiz a própria definição de paralelismo.\n\nAs demais alternativas são corretas: A aponta que o grau de ILP depende da frequência de dependências verdadeiras de dados e de dependências procedurais (desvios); B observa corretamente que no Código A os registradores destino (R1, R3 e R4) são independentes e R2 é apenas lido, permitindo execução paralela teórica das três instruções; C constata que no Código B há cadeia de dependência verdadeira (a segunda instrução usa R3 da primeira e a terceira usa R4 da segunda), impedindo paralelismo; e E confirma que o ILP também depende da latência das operações.",
+      "keyConcern": ""
+    },
+    {
+      "key": "Q50",
+      "answer": "C",
+      "area": "Sistemas operacionais",
+      "subject": "Arquivos mapeados em memória e falta de página",
+      "fragments": [
+        "a158705f117b4de03ddab536b04b379d0807531fc4a8295dfd4c79fddd03e172"
+      ],
+      "explanation": "A questão cobra o mecanismo de paginação sob demanda aplicado a arquivos mapeados em memória (memory-mapped files) em sistemas operacionais.\n\nA alternativa C está correta. Ao mapear um arquivo no espaço de endereçamento virtual de um processo (por exemplo, via mmap), o sistema operacional apenas cria as entradas correspondentes na tabela de páginas sem carregar imediatamente o arquivo inteiro do disco. Quando o processo tenta ler um endereço virtual pertencente a uma página ainda ausente da RAM, a MMU dispara uma falta de página (page fault); o núcleo trata essa exceção lendo o bloco correspondente do arquivo em disco para um quadro livre da memória principal e retoma a instrução.\n\nAs demais alternativas não desencadeiam essa leitura sob demanda: A (library call) e B (system call) referem-se à E/S explícita tradicional (fread/read), justamente evitada após o mapeamento; D (IRQ do disco) é a notificação de hardware ao concluir uma operação de E/S já solicitada, não o gatilho inicial da leitura; e E (ligação simbólica) é apenas um atalho no sistema de arquivos.",
+      "keyConcern": ""
+    },
+    {
+      "key": "Q51",
+      "answer": "B",
+      "area": "Banco de dados",
+      "subject": "Escalonamentos seriais, serializáveis e recuperáveis",
+      "fragments": [
+        "42b330c3c77fceeb3341dad4e4929377fbf75b584893839c513ae569060fe1aa"
+      ],
+      "explanation": "A questão cobra as relações de inclusão entre conjuntos de escalonamentos de transações no controle de concorrência em bancos de dados: seriais, serializáveis e recuperáveis.\n\nA alternativa B está correta (apenas II). Todo escalonamento serial executa uma transação por completo antes de iniciar a próxima, produzindo trivialmente um resultado idêntico a si mesmo; portanto, todo escalonamento serial é serializável (Seriais ⊆ Serializáveis). Consequentemente, a união entre os conjuntos de escalonamentos serializáveis e seriais é igual ao próprio conjunto dos escalonamentos serializáveis.\n\nAs demais assertivas são falsas (eliminando A, C, D e E): I falha porque a interseção entre serializáveis e recuperáveis não é vazia — todos os escalonamentos seriais, além de diversos concorrentes bem comportados, pertencem a ambos os conjuntos; III falha porque existem escalonamentos não seriais (concorrentes) que são perfeitamente serializáveis (por exemplo, transações acessando itens disjuntos); e IV falha porque todo escalonamento serial é recuperável, logo o conjunto dos seriais é disjunto do conjunto dos não recuperáveis, jamais podendo contê-lo.",
+      "keyConcern": ""
+    },
+    {
+      "key": "Q52",
+      "answer": "C",
+      "area": "Inteligência artificial",
+      "subject": "Máquinas de Vetor de Suporte (SVM) e margem máxima",
+      "fragments": [
+        "d3d23a4fa7fe965ad595167feaea737fe6c1226eaf723e52a34600a9ff69a0c3"
+      ],
+      "explanation": "A questão cobra a identificação do algoritmo de classificação supervisionada que busca a fronteira linear de margem máxima entre duas classes.\n\nA alternativa C está correta. A Máquina de Vetor de Suporte (Support Vector Machine — SVM) linear para classificação binária determina, entre todos os hiperplanos (retas, no caso bidimensional) que separam corretamente as amostras das classes A e B, aquele cuja distância até o ponto de treinamento mais próximo de qualquer classe é máxima. Essa fronteira é o hiperplano de margem máxima, e os pontos críticos mais próximos que a definem chamam-se vetores de suporte.\n\nAs demais alternativas operam sob princípios distintos: A (Árvore de decisão) particiona o espaço por testes sequenciais em atributos (cortes ortogonais aos eixos); B (Classificador bayesiano) estima probabilidades a posteriori a partir de distribuições e do teorema de Bayes; D (Rede neural artificial) ajusta pesos em camadas de neurônios minimizando uma função de erro sem formular geometricamente a maximização de margem; e E (Regra de associação) é técnica não supervisionada de mineração de padrões frequentes, não um classificador binário.",
+      "keyConcern": ""
+    },
+    {
+      "key": "Q53",
+      "answer": "B",
+      "area": "Engenharia de software",
+      "subject": "Manutenção de software, reengenharia e refatoração",
+      "fragments": [
+        "6c3e1675797aed1e36eaf30da946b0200dafc9ddafe5a17863df07d18b5c63e9"
+      ],
+      "explanation": "A questão cobra conceitos de evolução e manutenção de software segundo Ian Sommerville (tipos de manutenção, custos e diferença entre reengenharia e refatoração).\n\nA alternativa B está correta (apenas II). Na engenharia de software, adicionar novas funcionalidades em um sistema já em operação (manutenção) costuma ser significativamente mais caro do que implementá-las no desenvolvimento original, devido à mudança de equipe, esforço de compreensão de código legado, degradação estrutural acumulada e custo de testes de regressão.\n\nAs assertivas I e III são falsas (invalidando A, C, D e E): I erra ao atribuir à Adaptação ao Ambiente (manutenção adaptativa) o tratamento de requisitos mal compreendidos ou mal implementados — na verdade, adaptação ao ambiente trata de mudanças na plataforma, hardware, sistema operacional ou ambiente externo, enquanto requisitos mal implementados são defeitos ou mudanças funcionais; III erra ao tratar reengenharia de sistemas e refatoração como sinônimos, pois reengenharia reformula amplamente sistemas legados (podendo alterar arquitetura e dados), enquanto refatoração é melhoria incremental contínua da estrutura interna sem alterar o comportamento externo.",
+      "keyConcern": ""
+    },
+    {
+      "key": "Q54",
+      "answer": "B",
+      "area": "Redes",
+      "subject": "Funções das camadas nos modelos OSI e TCP/IP",
+      "fragments": [
+        "590c7301e2944cfed60a6dac9353b3e9e1ffd5a1c013921a5132d43196532c6b"
+      ],
+      "explanation": "A questão cobra as responsabilidades funcionais das camadas de enlace, rede e transporte nas arquiteturas de redes de computadores.\n\nA alternativa B está correta (V - V - F - F). A primeira assertiva é verdadeira: roteadores operam até a camada de rede (camada 3), inspecionando cabeçalhos de rede (como endereços IP) para encaminhar pacotes. A segunda é verdadeira: na arquitetura TCP/IP, o controle de congestionamento é implementado na camada de transporte pelo protocolo TCP (por mecanismos como janela de congestionamento e partida lenta). A terceira é falsa: o controle de acesso ao meio (subcamada MAC) pertence à camada de enlace, não à camada de rede. A quarta é falsa: esconder detalhes físicos de transmissão é papel das camadas de enlace e de rede, ao passo que a camada de transporte provê entrega fim a fim entre processos (além de o modelo TCP/IP nem conter camada de sessão).\n\nAs alternativas A, C, D e E atribuem valor lógico incorreto a pelo menos uma dessas quatro assertivas.",
+      "keyConcern": ""
+    },
+    {
+      "key": "Q55",
+      "answer": "E",
+      "area": "Banco de dados",
+      "subject": "Álgebra relacional: autoprodução e exclusão de máximo",
+      "fragments": [
+        "31d5882fdcfb06d5a6244e440c946c1c71f18b23694687e0d29fb0b5a57b09df"
+      ],
+      "explanation": "A questão cobra a interpretação de uma consulta em álgebra relacional envolvendo renomeação, produto cartesiano, seleção com desigualdade e projeção: π PROD.Codigo (σ PROD.Preco < CLONE.Preco (PROD × ρ CLONE (PROD))).\n\nA alternativa E está correta. Primeiro cria-se uma cópia renomeada CLONE da relação PROD e calcula-se o produto cartesiano PROD × CLONE, gerando todos os pares (p, q) de produtos. A seleção PROD.Preco < CLONE.Preco mantém o par somente quando existe algum produto q cujo preço é estritamente maior que o preço de p. Como há pelo menos n > 10 preços distintos, todo produto possui algum outro mais caro que ele, exceto o produto (ou produtos empatados) de maior preço do banco. Ao projetar PROD.Codigo, retornam todos os códigos exceto os de maior preço.\n\nAs demais alternativas invertem o sentido ou o conjunto retornado: B e D devolveriam apenas extremos isolados (menor ou maior preço); A uniria ambos os extremos; e C corresponderia à seleção com sinal invertido (PROD.Preco > CLONE.Preco), que excluiria os produtos de menor preço.",
+      "keyConcern": ""
+    },
+    {
+      "key": "Q56",
+      "answer": "D",
+      "area": "Engenharia de software",
+      "subject": "Classificação de requisitos não funcionais (Sommerville)",
+      "fragments": [
+        "8bb080625c2d48bd891aef2a47bd48af2e0f2ea53abe55fef0d1221fee29539b"
+      ],
+      "explanation": "A questão cobra a taxonomia de requisitos não funcionais proposta por Ian Sommerville (2011), que os divide em requisitos de produto, organizacionais e externos.\n\nA alternativa D está correta (Organizacional - Externo - Produto). Na classificação de Sommerville, os Requisitos de Ambiente (como a obrigação de o sistema operar em determinados sistemas operacionais ou plataformas adotadas pela instituição) pertencem aos requisitos organizacionais, derivados de políticas e procedimentos da organização. Os Requisitos de Legislação (como a privacidade de pacientes imposta por leis de proteção de dados) pertencem aos requisitos externos, originados de fatores legais e regulatórios fora do sistema. Por fim, os Requisitos de Usabilidade (como acessibilidade para pessoas com deficiência) pertencem aos requisitos de produto, pois especificam qualidades diretamente observáveis no comportamento do software.\n\nAs alternativas A, C e E classificam incorretamente requisitos de ambiente como de produto (e A e C ainda erram requisitos de legislação como organizacionais), enquanto B classifica erroneamente usabilidade como requisito externo.",
+      "keyConcern": ""
+    },
+    {
+      "key": "Q57",
+      "answer": "C",
+      "area": "Computação gráfica",
+      "subject": "Mapeamento de texturas, texturas procedurais e bump mapping",
+      "fragments": [
+        "1956360c5f656866763b5e9372d7ce8a82ec3a23bfc70a251dc1293a30611c07"
+      ],
+      "explanation": "A questão cobra técnicas de texturização em computação gráfica: mapeamento de textura 2D, texturas procedurais e bump mapping.\n\nA alternativa C está correta (apenas I e II). A assertiva I é verdadeira: o mapeamento de imagens como textura de superfície utiliza um sistema de coordenadas paramétricas 2D (usualmente u e v) para associar pontos da imagem bidimensional à geometria de uma superfície tridimensional. A assertiva II é verdadeira: a textura procedural calcula a aparência da superfície por funções matemáticas ou algoritmos em tempo de execução (como ruído de Perlin para madeira ou mármore), evitando armazenar grandes mapas de bits em memória.\n\nA assertiva III é falsa (eliminando B, D e E): o bump mapping não se baseia na perturbação da cor nos vértices, e sim na perturbação dos vetores normais ao longo da superfície (com base em um mapa de alturas) para alterar o cálculo de iluminação e simular rugosidade ou relevo sem modificar a geometria real. A alternativa A está incompleta por omitir II.",
+      "keyConcern": ""
+    },
+    {
+      "key": "Q58",
+      "answer": "B",
+      "area": "Computação gráfica",
+      "subject": "Modelos de tonalização: Phong versus Gouraud",
+      "fragments": [
+        "5a165b524acb299f4bdf57ae5925a3ad4f6e3d99c020a9906993d956be36f102"
+      ],
+      "explanation": "A questão cobra a comparação entre modelos de tonalização (shading) de superfícies poligonais em computação gráfica.\n\nA alternativa B está correta. A tonalização de Phong (Phong shading) interpola os vetores normais definidos nos vértices ao longo de toda a superfície do polígono (pixel a pixel) e avalia a equação de iluminação em cada ponto usando a normal interpolada. Por recalcular a componente especular no interior das faces, produz pontos de brilho (highlights) suaves e muito mais realistas.\n\nAs demais alternativas não interpolam vetores normais: A (Tonalização de Gouraud) calcula a iluminação apenas nos vértices e interpola linearmente as cores resultantes, o que pode fazer brilhos especulares situados no meio de um polígono desaparecerem ou ficarem distorcidos; C (Tonalização constante / flat) calcula uma única cor para toda a face poligonal, evidenciando facetas; D (Tonalização linear) não nomeia a interpolação de normais; e E (correção gama) compensa a curva não linear de resposta de monitores, não sendo um modelo de sombreamento.",
+      "keyConcern": ""
+    },
+    {
+      "key": "Q59",
+      "answer": "D",
+      "area": "Computação gráfica",
+      "subject": "Restauração de imagens digitais (Gonzalez e Woods)",
+      "fragments": [
+        "df062f85d813f2d00451f1ba9c321c0eb4c4d7b97531f7d688139c83f83a3633"
+      ],
+      "explanation": "A questão cobra os princípios da restauração de imagens digitais segundo a abordagem clássica de Gonzalez e Woods, diferenciando-a do realce de imagens.\n\nA alternativa D está correta (apenas I, II e IV). A assertiva I é verdadeira: a restauração busca recuperar uma imagem degradada de forma objetiva, modelando o fenômeno de degradação e aplicando o processo inverso. A assertiva II é verdadeira: na restauração interativa, o observador ajusta parâmetros disponíveis até atingir um resultado adequado ao objetivo da aplicação. A assertiva IV é verdadeira: transformações geométricas empregadas em restauração (como correção de distorções de lente) alteram as relações espaciais entre os pixels.\n\nAs assertivas III e V são falsas (eliminando B, C e E): III erra ao afirmar que existe \"total conhecimento\" sobre a percepção visual humana — a literatura destaca exatamente a ausência de um modelo completo da percepção humana; V erra ao incluir o alargamento de contraste como técnica de restauração, pois trata-se de técnica de realce (enhancement), embora a remoção de borramento seja restauração. A está incompleta por omitir II e IV.",
+      "keyConcern": ""
+    },
+    {
+      "key": "Q60",
+      "answer": "B",
+      "area": "Redes",
+      "subject": "Endereçamento IPv4 e cálculo de prefixo CIDR",
+      "fragments": [
+        "229c765805bacf1434f96b7547c45313869edb8e1416fe7ec380427a10586645"
+      ],
+      "explanation": "A questão cobra cálculo de sub-redes IPv4 em notação CIDR a partir do primeiro e do último endereço atribuídos a cada setor.\n\nA alternativa B está correta. O Setor B abrange de 194.24.16.0 até 194.24.31.255. No terceiro octeto há 31 - 16 + 1 = 16 valores possíveis, e no quarto octeto 256 valores, totalizando 16 · 256 = 4.096 = 2¹² endereços. Como o endereço IPv4 tem 32 bits e 12 bits variam na parte de host, o prefixo de rede tem 32 - 12 = 20 bits. Em binário, o terceiro octeto vai de 00010000 (16) a 00011111 (31), mantendo fixos os 4 bits mais significativos (8 + 8 + 4 = 20). Assim, Y = 194.24.16.0/20.\n\nAs demais alternativas correspondem a faixas incorretas: A (194.24.8.0/22) cobre 194.24.8.0 a 194.24.11.255 (dentro do Setor A); C (194.24.16.0/22) cobre apenas 1.024 endereços (194.24.16.0 a 194.24.19.255), deixando de fora 194.24.20.0 a 194.24.31.255; D (194.24.32.0/22) inicia fora do Setor B (32.0 a 35.255); e E (194.24.32.0/19) também inicia fora do Setor B e possui 8.192 endereços (32.0 a 63.255).",
+      "keyConcern": ""
+    },
+    {
+      "key": "Q61",
+      "answer": "E",
+      "area": "Computação gráfica",
+      "subject": "Compressão de imagens por codificação de planos de bits",
+      "fragments": [
+        "0bba4335c498c3b004308c0e27edea68216ec66bf41a3dc9c7071ab43fa81c47"
+      ],
+      "explanation": "A questão cobra métodos de compressão de imagens digitais, pedindo a técnica que decompõe a imagem em várias imagens binárias antes de aplicar compressão binária.\n\nA alternativa E está correta. Na codificação de planos de bits (bit-plane coding), uma imagem monocromática ou colorida (cujos pixels usam m bits por canal, como 8 bits) é fatiada em m imagens binárias distintas — cada plano contendo os bits de uma mesma posição significativa (do bit mais significativo ao menos significativo). Em seguida, cada plano binário é comprimido separadamente com métodos binários como codificação por carreiras (RLE) ou códigos de bloco.\n\nAs demais técnicas não se baseiam na decomposição em planos binários: A (aritmética) codifica a sequência inteira em um único número fracionário dentro de [0, 1); B (de Golomb) representa inteiros não negativos por quociente unário e resto binário; C (de Huffman) atribui códigos de prefixo conforme frequências de símbolos; e D (wavelet) realiza decomposição multirresolução em coeficientes de sub-bandas de frequência.",
+      "keyConcern": ""
+    },
+    {
+      "key": "Q62",
+      "answer": "B",
+      "area": "Sistemas operacionais",
+      "subject": "Conceito de multiprogramação em sistemas operacionais",
+      "fragments": [
+        "9fa053ac2423f3559c2d9a2d3d72e143433c3cca686f15bd0d0a7fd9993036e4"
+      ],
+      "explanation": "A questão cobra o conceito clássico de sistemas operacionais que permite alternar rapidamente a execução de múltiplos processos em uma única CPU.\n\nA alternativa B está correta. A multiprogramação mantém vários processos carregados simultaneamente em memória e, quando há apenas uma CPU, o sistema operacional executa uma parcela de instruções de um processo, suspende-o (por exemplo, ao aguardar E/S ou ao esgotar sua fatia de tempo) e escalona o próximo processo, maximizando a utilização do processador e dando a percepção de execução simultânea.\n\nAs demais alternativas referem-se a mecanismos distintos: A (Sincronização) coordena o acesso concorrente a dados compartilhados (semáforos, mutexes) para evitar condições de corrida; C (Difusão de mensagens) trata do envio de uma mensagem para múltiplos receptores em rede ou sistemas distribuídos; D (Comunicação entre processos — IPC) permite que processos troquem dados entre si (pipes, filas, sockets); e E (Tolerância a falhas) visa manter o sistema funcional diante de erros de componentes.",
+      "keyConcern": ""
+    },
+    {
+      "key": "Q63",
+      "answer": "D",
+      "area": "Compiladores",
+      "subject": "Gramática livre de contexto e autômato de pilha",
+      "fragments": [
+        "881e644e93b2cfb1820b705e881733e5d9c97eebd4d317807d9f9b06893b9bb8"
+      ],
+      "explanation": "A questão cobra a hierarquia de Chomsky e o reconhecimento de linguagens formais em compiladores para a gramática G com produções S ::= (S)S e S ::= ε.\n\nA alternativa D está correta. Essa gramática gera a linguagem de parênteses bem balanceados (linguagem de Dyck), como ε, (), ()(), (()) e (()()). Por exigir emparelhamento de parênteses com profundidade arbitrária de aninhamento, trata-se de uma linguagem livre de contexto que não é regular (como se prova pelo lema do bombeamento). O reconhecedor exato para linguagens livres de contexto é o Autômato de Pilha (PDA), cuja pilha registra os parênteses abertos ainda não fechados.\n\nAs demais alternativas são insuficientes ou incorretas: A (Expressão Regular), B (Autômato Finito Determinístico) e C (Autômato Finito Não Determinístico) têm exatamente o mesmo poder expressivo — reconhecem apenas linguagens regulares — e não dispõem de memória auxiliar ilimitada para contar aninhamentos arbitrários; E falha porque D identifica corretamente o reconhecedor.",
+      "keyConcern": ""
+    },
+    {
+      "key": "Q64",
+      "answer": "E",
+      "area": "Banco de dados",
+      "subject": "Atualização temporária (dirty read) em transações",
+      "fragments": [
+        "1f5ec0b399418627548104d8af55beedccbdfa8a1b86305b1cda285754a7772c"
+      ],
+      "explanation": "A questão cobra os problemas clássicos de controle de concorrência em transações de bancos de dados segundo a terminologia de Elmasri e Navathe.\n\nA alternativa E está correta. O problema da atualização temporária (também conhecido como leitura suja ou dirty read) ocorre quando uma transação T1 modifica um item de dado, outra transação T2 lê esse valor ainda não confirmado e, logo em seguida, T1 falha e tem sua alteração desfeita (rollback) ao valor original — deixando T2 operando sobre um dado temporário que nunca foi efetivado no banco.\n\nAs demais alternativas designam outros problemas de concorrência: A (Atualização perdida) ocorre quando duas transações intercaladas gravam sobre o mesmo item e a segunda sobrescreve a escrita da primeira; B (Sumário incorreto) ocorre quando uma transação de agregação lê parte dos registros antes e parte depois de modificações concorrentes; C (Deadlock) é o bloqueio mútuo circular entre transações esperando por recursos umas das outras; e D (Efeito Fantasma) surge quando uma consulta repetida encontra novos registros inseridos ou removidos por outra transação confirmada.",
+      "keyConcern": ""
+    },
+    {
+      "key": "Q65",
+      "answer": "E",
+      "area": "Redes",
+      "subject": "Características do protocolo UDP na camada de transporte",
+      "fragments": [
+        "0f4d911fdff5d61f76afa49b0286c17ad2556491bd305c7cb78a887992efd2cd"
+      ],
+      "explanation": "A questão cobra as propriedades do protocolo UDP (User Datagram Protocol) na camada de transporte da pilha TCP/IP em contraste com o TCP.\n\nA alternativa E está correta. Embora seja um protocolo minimalista e sem garantias de entrega, o cabeçalho UDP inclui um campo de soma de verificação (checksum) de 16 bits calculado sobre o pseudo-cabeçalho IP, o cabeçalho UDP e os dados da aplicação, permitindo detectar corrupção de bits fim a fim (opcional no IPv4 e obrigatório no IPv6); ao detectar erro, o datagrama é descartado.\n\nAs alternativas A, B, C e D atribuem ao UDP mecanismos que pertencem exclusivamente ao TCP: o UDP não é orientado a conexão (A — não faz handshake), não realiza controle de fluxo (B — não usa janela anunciada pelo receptor), não retransmite datagramas perdidos ou corrompidos (C — apenas detecta e descarta) e não garante entrega ordenada das mensagens (D — não possui números de sequência).",
+      "keyConcern": ""
+    },
+    {
+      "key": "Q66",
+      "answer": "C",
+      "area": "Inteligência artificial",
+      "subject": "Fundamentos de algoritmos genéticos e função de aptidão",
+      "fragments": [
+        "53c3f26184710bd10ea7bef23ed0e15a0bbcf7c1a5471e31eb59dd7110738d65"
+      ],
+      "explanation": "A questão cobra características básicas dos algoritmos genéticos na inteligência artificial e computação evolutiva.\n\nA alternativa C está correta. Algoritmos genéticos são meta-heurísticas evolutivas amplamente usadas para resolver problemas de busca e otimização. Cada solução candidata (indivíduo ou cromossomo) da população é avaliada quantitativamente por uma função de aptidão (fitness), que orienta a seleção dos indivíduos mais aptos para reprodução (cruzamento e mutação) nas gerações seguintes.\n\nAs demais alternativas contêm restrições falsas: A erra ao chamar algoritmos genéticos de determinísticos que geram sempre a mesma saída — eles são estocásticos (empregam aleatoriedade na inicialização, seleção, cruzamento e mutação); B erra ao restringi-los a problemas biológicos, pois são inspirados na biologia mas aplicados a escalonamento, roteamento, engenharia e otimização em geral; D erra ao limitar a representação a números reais, já que a codificação clássica usa cadeias binárias, além de inteiros, permutações ou árvores; e E falha porque C está correta.",
+      "keyConcern": ""
+    },
+    {
+      "key": "Q67",
+      "answer": "A",
+      "area": "Banco de dados",
+      "subject": "Ciclo de estados de uma transação: estado abortado",
+      "fragments": [
+        "6c48fb0635e70a3d80dac4f9f530423898d00518003d0851f6f892d6299103f7"
+      ],
+      "explanation": "A questão cobra o diagrama de estados de uma transação em sistemas gerenciadores de bancos de dados (Silberschatz, Korth e Sudarshan).\n\nA alternativa A está correta. Quando uma transação não pode prosseguir normalmente, passa ao estado de falha (failed); após o banco desfazer (rollback) todas as suas modificações e restaurar o estado anterior, a transação entra no estado abortado (aborted). A partir do estado abortado, o sistema tem duas opções: reiniciar (restart) a transação como uma nova tentativa — caso a falha tenha sido causada por erro de hardware ou conflito de concorrência recuperável — ou matar (kill) a transação definitivamente — caso o problema decorra de erro lógico interno ou de dados indisponíveis.\n\nAs demais alternativas contradizem o ciclo de vida da transação: B e E mencionam \"desfazer\" (etapa já concluída antes de atingir o estado abortado) ou \"prosseguir\" (uma transação abortada não pode continuar de onde parou); C (\"isolar\") e D (\"prosseguir ou bloquear\") tampouco representam as opções válidas após o aborto.",
+      "keyConcern": ""
+    },
+    {
+      "key": "Q68",
+      "answer": "E",
+      "area": "Compiladores",
+      "subject": "Inclusão de linguagens descritas por expressões regulares",
+      "fragments": [
+        "5b91f539c987432262309d30cce64001fbed465cb284511b8e51bf13f1e98608"
+      ],
+      "explanation": "A questão cobra a comparação de cardinalidade e inclusão entre linguagens descritas por expressões regulares sobre o alfabeto {a, b}.\n\nA alternativa E está correta. A expressão regular (a|b)* representa o fecho de Kleene de todo o alfabeto {a, b}, ou seja, o conjunto de todas as cadeias finitas possíveis formadas por símbolos a e b, incluindo a cadeia vazia ε. Por conter todas as palavras de {a, b}*, qualquer outra linguagem sobre esse alfabeto é subconjunto dela, tornando (a|b)* a maior linguagem possível.\n\nAs demais expressões geram subconjuntos próprios de L((a|b)*): D ((a|b)(a|b)*, equivalente a (a|b)+) exige comprimento maior ou igual a 1, excluindo exatamente a cadeia vazia ε; B (a*b*) obriga todos os símbolos a precederem os b, excluindo palavras como \"ba\" e \"aba\"; A (ab*) exige iniciar com um único a seguido apenas de b, excluindo ε, \"b\" e \"aa\"; e C ((ab)*) aceita apenas repetições do par \"ab\", excluindo \"a\", \"b\" e \"aa\".",
+      "keyConcern": ""
+    },
+    {
+      "key": "Q69",
+      "answer": "D",
+      "area": "Inteligência artificial",
+      "subject": "Algoritmos de classificação no aprendizado supervisionado",
+      "fragments": [
+        "5b8e3b3b48ab24f15586c13466187fdd6644d9ff1ebc06c201c9397afa41aeb7"
+      ],
+      "explanation": "A questão cobra a distinção entre algoritmos de classificação no aprendizado supervisionado e técnicas de agrupamento não supervisionado ou otimização.\n\nA alternativa D está correta. Árvore de Decisão, Redes Neurais Artificiais e KNN (k-Nearest Neighbors) são todos algoritmos clássicos utilizados em tarefas de classificação no aprendizado supervisionado, nos quais o modelo aprende a mapear atributos de entrada para rótulos de classe a partir de exemplos rotulados.\n\nTodas as demais alternativas misturam métodos que não são algoritmos de classificação supervisionada: A, C e E incluem K-means (ou k-means), que é um algoritmo de agrupamento (clustering) pertencente ao aprendizado não supervisionado — além de C incluir Algoritmos Genéticos (meta-heurística de otimização) e E incluir Lógica Fuzzy (sistema de inferência baseado em conjuntos nebulosos); já B inclui Simulated Annealing (meta-heurística de otimização) e Backpropagation (algoritmo de treinamento de pesos de redes neurais por retropropagação de erro, não um classificador por si só).",
+      "keyConcern": ""
+    },
+    {
+      "key": "Q70",
+      "answer": "E",
+      "area": "Engenharia de software",
+      "subject": "Gestão da qualidade em nível organizacional e de projeto",
+      "fragments": [
+        "b60fca5816b5ce089989d90429aa8ef764f50065f9f8dca372de32d424ec99e9"
+      ],
+      "explanation": "A questão cobra os princípios da gestão da qualidade de software segundo Ian Sommerville, diferenciando o nível organizacional, o nível de projeto e a independência da equipe de qualidade.\n\nA alternativa E está correta (apenas II e III). A assertiva II é verdadeira: Sommerville destaca que o time de gestão da qualidade deve ser independente da equipe de desenvolvimento do projeto e reportar-se a níveis gerenciais superiores, assegurando avaliações objetivas sem conflito com metas de prazo e orçamento. A assertiva III é verdadeira: em nível organizacional, a gestão da qualidade estabelece o arcabouço de processos de desenvolvimento e os padrões aplicáveis ao software e às documentações associadas.\n\nA assertiva I é falsa (eliminando A e D): em nível de projeto, a gestão da qualidade elabora o plano de qualidade e verifica se os entregáveis estão em conformidade com os padrões e procedimentos de qualidade adotados; verificar se o software atende aos requisitos funcionais e não funcionais especificados é atribuição da verificação e validação (testes), não sendo os requisitos funcionais definidos no plano de qualidade. B e C estão incompletas por omitir uma das assertivas corretas.",
+      "keyConcern": ""
+    }
+  ]
+}

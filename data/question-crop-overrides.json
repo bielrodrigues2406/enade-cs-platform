@@ -328,6 +328,20 @@
      }
     ]
    }
+  },
+  "poscomp-2022-exam": {
+   "Q1": {
+    "note": "Estende o topo até y0=66 para incluir a primeira linha da matriz A (yMin=71,29) sem pegar a faixa MATEMÁTICA (página 3).",
+    "boxes": [
+     {
+      "page": 3,
+      "x0": 36.6,
+      "y0": 66.0,
+      "x1": 392.91,
+      "y1": 352.3
+     }
+    ]
+   }
   }
  }
 }
