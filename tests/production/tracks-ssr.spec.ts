@@ -10,6 +10,7 @@ import { insertExam, insertOfficial } from "../fixtures/official-questions";
 // servido pelo webShell + seo.ts reais (CSP real, cabeçalho HTML do servidor,
 // POSCOMP ligado exclusivamente neste processo de teste, dados TEST ONLY).
 const PORT = 4311;
+const TEST_YEAR = 2099;
 const ORIGIN = `http://localhost:${PORT}`;
 const pool = new Pool({ connectionString: process.env.DATABASE_URL });
 const batch = `TEST ONLY tracks-ssr ${randomUUID()}`;
@@ -17,6 +18,19 @@ const sourceIds: string[] = [];
 const examIds: string[] = [];
 const sessionOwners = new Set<string>();
 let server: ChildProcess | null = null;
+
+async function removeTestYear(client: { query: Pool["query"] }) {
+  const existingExams = (
+    await client.query<{ id: string }>(
+      "SELECT id FROM source_document WHERE year=$1 AND title='TEST ONLY prova' AND area='TEST ONLY Computação'",
+      [TEST_YEAR],
+    )
+  ).rows.map((r) => r.id);
+  if (!existingExams.length) return;
+  await client.query("DELETE FROM practice_attempt WHERE exam_source_id=ANY($1::uuid[])", [existingExams]);
+  await client.query("DELETE FROM editorial_question WHERE official_exam_id=ANY($1::uuid[])", [existingExams]);
+  await client.query("DELETE FROM source_document WHERE id=ANY($1::uuid[])", [existingExams]);
+}
 
 async function waitForHealth(url: string, timeoutMs = 30_000) {
   const deadline = Date.now() + timeoutMs;
@@ -34,13 +48,14 @@ test.beforeAll(async () => {
   const client = await pool.connect();
   try {
     await client.query("BEGIN");
-    const enade = await insertExam(client, "ENADE", 2099, "computacao", "BACHARELADO");
+    await removeTestYear(client);
+    const enade = await insertExam(client, "ENADE", TEST_YEAR, "computacao", "BACHARELADO");
     sourceIds.push(enade.id, enade.key);
     examIds.push(enade.id);
     for (let n = 1; n <= 10; n++) {
       await insertOfficial(client, enade, n, n <= 3 ? "Formação Geral" : "Redes", `${batch} ENADE Q${n}`);
     }
-    const poscomp = await insertExam(client, "POSCOMP", 2099, "computacao", "POS_GRADUACAO");
+    const poscomp = await insertExam(client, "POSCOMP", TEST_YEAR, "computacao", "POS_GRADUACAO");
     sourceIds.push(poscomp.id, poscomp.key);
     examIds.push(poscomp.id);
     for (let n = 1; n <= 10; n++) {

@@ -327,6 +327,86 @@ test("track selector switches exam context, opens /poscomp dossier, and preserve
   await expect(confirmDialog).toBeHidden();
 });
 
+test("clicking Fazer prova with an active attempt shows a targeted notice and never reopens after cancel", async ({ page }) => {
+  let activeAttempt: { id: string; kind: string; size: number; answered: number; area: null } | null = {
+    id: "active-attempt-99",
+    kind: "EDITION",
+    size: 68,
+    answered: 3,
+    area: null,
+  };
+  await page.route("**/api/tracks", (route) =>
+    route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ tracks: MOCK_TRACKS }) }),
+  );
+  await page.route("**/api/tracks/poscomp", (route) =>
+    route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify(POSCOMP_DOSSIER) }),
+  );
+  await page.route("**/api/practice/active-attempt-99/cancel", (route) => {
+    activeAttempt = null;
+    return route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ ok: true }) });
+  });
+  await page.route("**/api/practice*", (route) =>
+    route.fulfill({
+      status: 200,
+      contentType: "application/json",
+      body: JSON.stringify({
+        total: 68,
+        unseen: 68,
+        areas: [{ name: "Matemática", count: 18, unseen: 18 }],
+        sizes: [10, 20, 30],
+        areaSizes: [5, 10, 20, 30],
+        minutesPerQuestion: 4,
+        errors: { total: 0, ready: 0 },
+        active: activeAttempt,
+        recent: [],
+      }),
+    }),
+  );
+  await page.route("**/api/editions*", (route) =>
+    route.fulfill({
+      status: 200,
+      contentType: "application/json",
+      body: JSON.stringify({
+        minutes: 240,
+        editions: [
+          {
+            id: "11111111-1111-4111-8111-111111111111",
+            year: 2024,
+            modality: "POS_GRADUACAO",
+            title: "POSCOMP 2024 · Prova",
+            examFamily: "POSCOMP",
+            objectives: 68,
+            general: 0,
+            specific: 68,
+            discursive: 0,
+            missing: ["Q2", "Q17"],
+            minutes: 240,
+            lastResult: null,
+          },
+        ],
+      }),
+    }),
+  );
+
+  await page.setViewportSize({ width: 1280, height: 900 });
+  await page.goto("/poscomp");
+  const row2024 = page.locator(".td-ledger-row").filter({ hasText: "2024" });
+  await row2024.getByRole("button", { name: "Fazer prova" }).click();
+
+  await expect(page).toHaveURL(/\/provas$/);
+  await expect(page.getByRole("dialog", { name: "Começar a prova de 2024?" })).toBeHidden();
+  await expect(
+    page.getByText("Você pediu a prova de 2024. Retome ou cancele a tentativa em andamento para começar outra."),
+  ).toBeVisible();
+
+  await page.getByRole("button", { name: "Cancelar prova" }).click();
+  const choiceDialog = page.getByRole("dialog", { name: "Cancelar a prova?" });
+  await expect(choiceDialog).toBeVisible();
+  await choiceDialog.getByRole("button", { name: "Cancelar a prova" }).click();
+  await expect(page.getByText("Continue sua prova")).toBeHidden();
+  await expect(page.getByRole("dialog", { name: "Começar a prova de 2024?" })).toBeHidden();
+});
+
 test("POSCOMP attempt displays blueprint blocks and dignified withdrawal notice", async ({ page }) => {
   await page.route("**/api/tracks", (route) =>
     route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ tracks: MOCK_TRACKS }) }),

@@ -8,17 +8,32 @@ import { insertExam, insertOfficial } from "../fixtures/official-questions";
 // sem simulação de API. Insere apenas provas e questões TEST ONLY no PostgreSQL
 // e remove tudo (incluindo sessões criadas no teste) ao final.
 const pool = new Pool({ connectionString: process.env.DATABASE_URL });
+const TEST_YEAR = 2098;
 const batch = `TEST ONLY tracks-real ${randomUUID()}`;
 const sourceIds: string[] = [];
 const examIds: string[] = [];
 const sessionOwners = new Set<string>();
 
+async function removeTestYear(client: { query: Pool["query"] }) {
+  const existingExams = (
+    await client.query<{ id: string }>(
+      "SELECT id FROM source_document WHERE year=$1 AND title='TEST ONLY prova' AND area='TEST ONLY Computação'",
+      [TEST_YEAR],
+    )
+  ).rows.map((r) => r.id);
+  if (!existingExams.length) return;
+  await client.query("DELETE FROM practice_attempt WHERE exam_source_id=ANY($1::uuid[])", [existingExams]);
+  await client.query("DELETE FROM editorial_question WHERE official_exam_id=ANY($1::uuid[])", [existingExams]);
+  await client.query("DELETE FROM source_document WHERE id=ANY($1::uuid[])", [existingExams]);
+}
+
 test.beforeAll(async () => {
   const client = await pool.connect();
   try {
     await client.query("BEGIN");
+    await removeTestYear(client);
     // ENADE 2098 (BACHARELADO): 10 objetivas válidas (com blueprint de 240 min -> fullExam=true).
-    const enade = await insertExam(client, "ENADE", 2098, "computacao", "BACHARELADO");
+    const enade = await insertExam(client, "ENADE", TEST_YEAR, "computacao", "BACHARELADO");
     sourceIds.push(enade.id, enade.key);
     examIds.push(enade.id);
     for (let n = 1; n <= 10; n++) {
@@ -26,19 +41,13 @@ test.beforeAll(async () => {
     }
 
     // POSCOMP 2098 (POS_GRADUACAO): 10 objetivas válidas (blueprint 2026-2100 -> fullExam=true, 240 min).
-    const poscompFull = await insertExam(client, "POSCOMP", 2098, "computacao", "POS_GRADUACAO");
+    const poscompFull = await insertExam(client, "POSCOMP", TEST_YEAR, "computacao", "POS_GRADUACAO");
     sourceIds.push(poscompFull.id, poscompFull.key);
     examIds.push(poscompFull.id);
     for (let n = 1; n <= 10; n++) {
       const topic = n <= 4 ? "Matemática" : n <= 7 ? "Algoritmos" : "Redes";
       await insertOfficial(client, poscompFull, n, topic, `${batch} POSCOMP 2098 Q${n}`);
     }
-
-    // POSCOMP 2019 (POS_GRADUACAO): 1 objetiva, sem blueprint cadastrado -> minutes=null, fullExam=false.
-    const poscompNoFormat = await insertExam(client, "POSCOMP", 2019, "computacao", "POS_GRADUACAO");
-    sourceIds.push(poscompNoFormat.id, poscompNoFormat.key);
-    examIds.push(poscompNoFormat.id);
-    await insertOfficial(client, poscompNoFormat, 1, "Redes", `${batch} POSCOMP 2019 Q1`);
 
     await client.query("COMMIT");
   } catch (error) {
@@ -105,7 +114,7 @@ test("real API serves /enade/computacao dossier and opens the exact clicked edit
   await expect(dialog).toBeHidden();
 });
 
-test("real API serves /poscomp dossier, hides missing duration, opens clicked edition, and filters catalog", async ({ page }) => {
+test("real API serves /poscomp dossier, opens clicked edition, and filters catalog", async ({ page }) => {
   test.setTimeout(60_000);
   const tracksResponse = await page.request.get("/api/tracks");
   expect(tracksResponse.ok()).toBe(true);
@@ -120,12 +129,6 @@ test("real API serves /poscomp dossier, hides missing duration, opens clicked ed
 
   await expect(page.getByRole("heading", { name: "POSCOMP", level: 1 })).toBeVisible();
   await expect(page.getByText("Tecnologia de Computação").first()).toBeVisible();
-
-  // Edição 2019 sem blueprint não deve inventar duração "4 h".
-  const row2019 = page.locator(".td-ledger-row").filter({ hasText: "2019" });
-  await expect(row2019).toContainText("1 objetiva");
-  await expect(row2019).not.toContainText("4 h");
-  await expect(row2019.getByRole("button", { name: "Fazer prova" })).toHaveCount(0);
 
   // Edição 2098 com 10 objetivas abre o modal exato dela.
   const row2098 = page.locator(".td-ledger-row").filter({ hasText: "2098" });

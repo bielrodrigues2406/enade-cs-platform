@@ -157,6 +157,24 @@ function duplicateCandidates(occurrences) {
   })).sort((a, b) => a.fingerprint.localeCompare(b.fingerprint, "en"));
 }
 
+function summarizeTotalsByFamily(editions, occurrences) {
+  const familyOf = new Map(editions.map((e) => [e.document, e.family ?? "ENADE"]));
+  const families = [...new Set(editions.map((e) => e.family ?? "ENADE"))].sort((a, b) => a.localeCompare(b, "en"));
+  const out = {};
+  for (const family of families) {
+    const famEditions = editions.filter((e) => (e.family ?? "ENADE") === family);
+    const famOccurrences = occurrences.filter((o) => familyOf.get(o.document) === family);
+    out[family] = {
+      documents: famEditions.length,
+      withReports: famEditions.filter((e) => e.reportAvailable).length,
+      occurrences: famOccurrences.length,
+      objectiveApprovedInFiles: famOccurrences.filter((i) => i.kind === "OBJECTIVE" && i.reviewStatus === "APPROVED_IN_FILE").length,
+      discursiveApprovedInFiles: famOccurrences.filter((i) => i.kind === "DISCURSIVE" && i.reviewStatus === "APPROVED_IN_FILE").length,
+    };
+  }
+  return out;
+}
+
 /** Inventário offline: nunca consulta banco, publica conteúdo ou infere equivalência por texto. */
 export function buildStudyInventory({ catalog, reports, objectiveReviews, discursiveReviews, analyses = [], annotations = [] }) {
   const documents = new Map(catalog.documents.filter((d) => d.kind === "EXAM").map((d) => [d.id, d]));
@@ -174,6 +192,7 @@ export function buildStudyInventory({ catalog, reports, objectiveReviews, discur
       objectiveApprovedInFiles: occurrences.filter((i) => i.kind === "OBJECTIVE" && i.reviewStatus === "APPROVED_IN_FILE").length,
       discursiveApprovedInFiles: occurrences.filter((i) => i.kind === "DISCURSIVE" && i.reviewStatus === "APPROVED_IN_FILE").length,
     },
+    totalsByFamily: summarizeTotalsByFamily(editions, occurrences),
     editions,
     annotations,
     documentedDuplicateLinks: duplicateLinks,

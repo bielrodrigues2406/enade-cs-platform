@@ -8,6 +8,36 @@
     "objectiveApprovedInFiles": 246,
     "discursiveApprovedInFiles": 39
   },
+  "totalsByFamily": {
+    "ENADE": {
+      "documents": 9,
+      "withReports": 9,
+      "occurrences": 460,
+      "objectiveApprovedInFiles": 246,
+      "discursiveApprovedInFiles": 39
+    },
+    "ENADE_LICENCIATURAS": {
+      "documents": 11,
+      "withReports": 0,
+      "occurrences": 0,
+      "objectiveApprovedInFiles": 0,
+      "discursiveApprovedInFiles": 0
+    },
+    "PND": {
+      "documents": 10,
+      "withReports": 0,
+      "occurrences": 0,
+      "objectiveApprovedInFiles": 0,
+      "discursiveApprovedInFiles": 0
+    },
+    "POSCOMP": {
+      "documents": 28,
+      "withReports": 1,
+      "occurrences": 70,
+      "objectiveApprovedInFiles": 0,
+      "discursiveApprovedInFiles": 0
+    }
+  },
   "editions": [
     {
       "document": "enade-2005-comum-exam",

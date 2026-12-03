@@ -100,6 +100,8 @@ export class ExamComponent {
   // Prova completa da edição (SIM-1).
   editions = signal<EditionList | null>(null);
   chosenEdition = signal<Edition | null>(null);
+  /** Edição pedida no dossiê quando já existe uma tentativa em andamento. */
+  blockedEdition = signal<Edition | null>(null);
   /** Filtro por curso na seção Provas completas ("" = todas). */
   editionFilter = signal("");
   editionModalities = computed(() => [...new Set((this.editions()?.editions ?? []).map((e) => e.modality))]);
@@ -186,7 +188,7 @@ export class ExamComponent {
     } else if (changes["itemPosition"] && !changes["itemPosition"].firstChange && !this.protectedState()) {
       this.position.set(this.validPosition(this.itemPosition)); this.syncPaceItem(); this.syncDraft();
     } else if (changes["requestedEditionId"] && !changes["requestedEditionId"].firstChange && this.requestedEditionId && !this.loading()) {
-      this.openRequestedEdition();
+      this.consumeRequestedEdition();
     }
   }
   ngOnDestroy() {
@@ -310,10 +312,11 @@ export class ExamComponent {
       ]);
       if (this.alive(generation)) {
         this.availability.set(data); this.editions.set(editions); this.chosenEdition.set(null);
+        this.blockedEdition.set(null);
         this.loading.set(false);
         this.locationChange.emit({ attemptId: null, position: 1 });
-        if (this.requestedEditionId && this.section === "provas" && !data.active) {
-          this.openRequestedEdition();
+        if (this.requestedEditionId && this.section === "provas") {
+          this.consumeRequestedEdition();
         } else {
           this.focusContent();
         }
@@ -321,13 +324,18 @@ export class ExamComponent {
     } catch (error) { if (this.alive(generation)) this.error.set(this.message(error)); }
     finally { if (this.alive(generation)) this.loading.set(false); }
   }
-  private openRequestedEdition() {
-    if (!this.requestedEditionId || this.section !== "provas" || this.attempt() || this.availability()?.active) return;
+  private consumeRequestedEdition() {
+    if (!this.requestedEditionId || this.section !== "provas" || this.attempt()) return;
     const list = this.editions();
     if (!list) return;
     const target = list.editions.find((edition) => edition.id === this.requestedEditionId) ?? null;
     this.requestedEditionHandled.emit();
     if (!target) { this.focusContent(); return; }
+    if (this.availability()?.active) {
+      this.blockedEdition.set(target);
+      this.focusContent();
+      return;
+    }
     this.editionFilter.set("");
     this.chosenEdition.set(target);
     afterNextRender(() => {
