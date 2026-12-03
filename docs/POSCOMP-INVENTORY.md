@@ -123,6 +123,11 @@ A revisão manual vem sobretudo da fonte de símbolos da Matemática e das sobre
 | 51–60 | `51-D · 52-E · 53-A · 54-C · 55-E · 56-A · 57-E · 58-E · 59-B · 60-C` |
 | 61–70 | `61-B · 62-D · 63-A · 64-C · 65-D · 66-D · 67-B · 68-B · 69-D · 70-C` |
 
+- **Leitura independente do Claude (03/12/2026, harness `claude-code`):** as duas grades foram lidas célula a célula no PDF renderizado a 300 dpi. Resultado: **70/70 igual** à tabela acima.
+  - A leitura visual não foi cega, porque a tabela já estava neste inventário. Por isso houve uma checagem objetiva: em cada grade, as 69 letras recortadas da imagem foram comparadas entre si, sem a célula gêmea da outra grade.
+  - Cada letra ficou mais parecida com outra lida igual do que com qualquer letra diferente. Nenhuma divergência nas 138 células, com folga mínima de 0,13 na distância normalizada.
+  - Com isso, o gabarito 2025 tem leitura de dois agentes em harness diferentes. O documento é o "ANEXO II - Gabaritos Definitivos" da Fundatec, mas continua fora do prefixo oficial da SBC: a publicação espera o upload da SBC (regra de `officialUrl`, item 4 da §5).
+
 ---
 
 ## 6. Acervo histórico 2002–2019 — mapa completo e armadilhas
