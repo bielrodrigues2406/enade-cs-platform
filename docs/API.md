@@ -226,7 +226,7 @@ O cadastro aceita `name` (2–120) e `enrollment` (prontuário IFSP, ex.: `PE301
 | POST /practice/:id/pause | `{}` | 200 com a tentativa pausada (`pausedAt`); gravação de resposta responde 409 enquanto pausada |
 | POST /practice/:id/resume | `{}` | 200 com a tentativa retomada; o prazo efetivo (`deadlineAt`) anda o tempo pausado |
 
-O tempo restante (`remainingMs`) é calculado no servidor. A tentativa usa as rotas de `/practice/:id` (itens, finalização e leitura). Depois do prazo, a leitura finaliza e a gravação responde 409. A finalização envia os rascunhos das discursivas da edição. O resumo inclui `byBlock` (`general`, `specific`, pela área Formação Geral, como antes). Quando o formato da edição define blocos por número de questão, inclui também `byBlueprintBlock: [{label,first,last,total,correct,incorrect,unanswered}]` na ordem da prova (POSCOMP: Matemática 1–20, Fundamentos da Computação 21–50, Tecnologia da Computação 51–70). `PUT /practice/:id/items/:position` aceita posições de 1 a 200.
+O tempo restante (`remainingMs`) é calculado no servidor. A tentativa usa as rotas de `/practice/:id` (itens, finalização e leitura). Depois do prazo, a leitura finaliza e a gravação responde 409. A finalização envia os rascunhos das discursivas da edição. O resumo inclui `byBlock` (`general`, `specific`, pela área Formação Geral, como antes). Quando o formato da edição define blocos por número de questão, inclui também `byBlueprintBlock: [{label,first,last,total,correct,incorrect,unanswered}]` na ordem da prova (POSCOMP: Matemática 1–20, Fundamentos da Computação 21–50, Tecnologia de Computação 51–70). `PUT /practice/:id/items/:position` aceita posições de 1 a 200.
 
 ## Famílias de provas e formato da edição (migration 035, ADR-017)
 
@@ -242,9 +242,10 @@ Sem rota HTTP nova. A migration 035 é a base do motor multiexame; as rotas por 
 | `enade-computacao-2004-2025` | 2004–2025 | 240 min | varia | 5 | — (byBlock pela área) |
 | `enade-computacao-2026` | 2026– | 240 min | 45 | 4 | Formação Geral 1–15, Componente específico 16–45 |
 | `pnd-computacao-2025` | 2025– | 240 min | varia | 4 | — |
-| `poscomp-computacao-2022-2026` | 2022–2026 | 240 min | 70 | 5 | Matemática 1–20, Fundamentos da Computação 21–50, Tecnologia da Computação 51–70 |
+| `poscomp-computacao-2022-2025` | 2022–2025 | 240 min | 70 | 5 | Matemática 1–20, Fundamentos da Computação 21–50, Tecnologia de Computação 51–70 |
+| `poscomp-computacao-2026` | 2026– | 240 min | 70 | 4 | os mesmos três blocos |
 
-O formato do POSCOMP segue o edital e será conferido nos PDFs do inventário `POS-INV1`; correções e as edições 2002–2019 entram por nova migration. Prova completa (`EDITION`) e posição de item aceitam até 200 questões no banco.
+O formato do POSCOMP foi conferido nos editais e cadernos do inventário `POS-INV1` ([POSCOMP-INVENTORY.md](POSCOMP-INVENTORY.md#3-ajuste-necessário-na-migration-035-para-futura-migration-037)) e corrigido pela migration 037: a 035 semeava uma faixa única até 2026 com 5 alternativas. As edições 2002–2019 ainda não têm formato e entram por nova migration (não houve prova em 2020 e 2021). Prova completa (`EDITION`) e posição de item aceitam até 200 questões no banco.
 
 **Publicador assistido** (`publish:assisted`, sem rota HTTP): a quantidade de alternativas vem do `option_count` do formato; edição sem formato não publica (409). Título e crédito vêm da família (`ENADE 2021 · Questão 9`, `PND 2025 · Questão 3`, `POSCOMP 2024 · Questão 51`); os títulos do ENADE não mudam, então nada já publicado é republicado. A fonte no banco precisa ter a família do documento no catálogo. Conferências com `reviewedAt` a partir de 03/12/2026 exigem `harness: {extractor, explainer?, reviewer}` (ex.: `claude-code`, `codex`, `antigravity`): o harness do conferente precisa ser diferente do extrator e do explicador, e o do explicador só aparece quando houver explicador. Conferências anteriores continuam válidas sem o campo.
 

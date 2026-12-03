@@ -1,6 +1,7 @@
 import { after, test } from "node:test";
 import assert from "node:assert/strict";
 import { createHash, randomUUID } from "node:crypto";
+import { readFileSync } from "node:fs";
 import { db } from "../apps/api/src/database.js";
 import { EXAM_FAMILIES, familyOfCatalog, officialQuestionTitle } from "../apps/api/src/exam-families.js";
 import { blockOf, blueprintForSource } from "../apps/api/src/exam-blueprint.js";
@@ -62,12 +63,16 @@ test("a source keeps the URL, year floor and immutability of its family", async 
 test("blueprints resolve by family, course, modality and year, with blocks in order", async () => {
   const enade = await insertSource({ family: "ENADE", url: "https://download.inep.gov.br/enade/test-only/{id}.pdf", year: 2021, modality: "LICENCIATURA" });
   assert.deepEqual(await blueprintForSource(enade), { id: "enade-computacao-2004-2025", minutes: 240, questionCount: null, optionCount: 5, blocks: [] });
-  const recent = await poscomp();
-  const blueprint = (await blueprintForSource(recent))!;
-  assert.deepEqual([blueprint.questionCount, blueprint.optionCount, blueprint.blocks.map((b) => b.label)],
-    [70, 5, ["Matemática", "Fundamentos da Computação", "Tecnologia da Computação"]]);
-  assert.equal(blockOf(blueprint.blocks, 21)?.label, "Fundamentos da Computação");
-  assert.equal(blockOf(blueprint.blocks, 71), null);
+  // POSCOMP (migration 037): 5 alternativas até 2025 e 4 a partir de 2026, nos mesmos três blocos.
+  const blocks = ["Matemática", "Fundamentos da Computação", "Tecnologia de Computação"];
+  const recent = (await blueprintForSource(await poscomp()))!;
+  assert.deepEqual([recent.id, recent.questionCount, recent.optionCount, recent.blocks.map((b) => b.label)],
+    ["poscomp-computacao-2022-2025", 70, 5, blocks]);
+  const current = (await blueprintForSource(await poscomp({ year: 2026 })))!;
+  assert.deepEqual([current.id, current.questionCount, current.optionCount, current.blocks.map((b) => b.label)],
+    ["poscomp-computacao-2026", 70, 4, blocks]);
+  assert.equal(blockOf(recent.blocks, 21)?.label, "Fundamentos da Computação");
+  assert.equal(blockOf(recent.blocks, 71), null);
   // POSCOMP de 2019 ainda não tem formato: fica fora da prova completa e da publicação.
   assert.equal(await blueprintForSource(await poscomp({ year: 2019 })), null);
 
@@ -80,11 +85,26 @@ test("blueprints resolve by family, course, modality and year, with blocks in or
     await client.query("SAVEPOINT overlap");
     await assert.rejects(client.query(`INSERT INTO exam_blueprint VALUES('test-only-overlap','ENADE','computacao',NULL,2025,2027,240,NULL,5)`), { code: "23514" });
     await client.query("ROLLBACK TO SAVEPOINT overlap");
-    await assert.rejects(client.query(`INSERT INTO exam_blueprint_block VALUES('poscomp-computacao-2022-2026',4,'Extra',60,72)`), { code: "23514" });
+    await assert.rejects(client.query(`INSERT INTO exam_blueprint_block VALUES('poscomp-computacao-2022-2025',4,'Extra',60,72)`), { code: "23514" });
   } finally {
     await client.query("ROLLBACK");
     client.release();
   }
+});
+
+test("the POSCOMP blueprints match the formats confirmed in the POS-INV1 inventory", async () => {
+  // O inventário conferiu editais e cadernos; o banco não pode divergir dele.
+  const inventory = JSON.parse(readFileSync("data/poscomp-sources.json", "utf8")).blueprintCorrectionsForMigration037;
+  const rows = (await db.query(
+    `SELECT b.id,b.year_from AS "yearFrom",b.year_to AS "yearTo",b.minutes,b.question_count AS "questionCount",
+       b.option_count AS "optionCount",
+       json_agg(json_build_object('position',k.position,'label',k.label,'first',k.first_number,'last',k.last_number)
+         ORDER BY k.position) AS blocks
+     FROM exam_blueprint b JOIN exam_blueprint_block k ON k.blueprint_id=b.id
+     WHERE b.exam_family_id='POSCOMP' GROUP BY b.id ORDER BY b.year_from`,
+  )).rows;
+  assert.deepEqual(rows, inventory.confirmedBlueprints);
+  assert.equal(rows.some((row) => row.id === inventory.replaceBlueprintId), false);
 });
 
 test("official provenance takes the family credit and refuses keys from another family", async () => {

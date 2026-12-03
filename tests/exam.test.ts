@@ -550,7 +550,7 @@ test("a POSCOMP edition applies 70 objectives under its blueprint and reports it
   assert.deepEqual(finished.summary.byBlueprintBlock, [
     { label: "Matemática", first: 1, last: 20, total: 20, correct: 1, incorrect: 0, unanswered: 19 },
     { label: "Fundamentos da Computação", first: 21, last: 50, total: 30, correct: 0, incorrect: 0, unanswered: 30 },
-    { label: "Tecnologia da Computação", first: 51, last: 70, total: 20, correct: 0, incorrect: 1, unanswered: 19 },
+    { label: "Tecnologia de Computação", first: 51, last: 70, total: 20, correct: 0, incorrect: 1, unanswered: 19 },
   ]);
   // O boletim do ENADE continua presente para quem já o lê.
   assert.equal(finished.summary.byBlock.specific.total, 70);

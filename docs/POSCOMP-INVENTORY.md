@@ -39,6 +39,8 @@ Os três PDFs oficiais baixados de `www.sbc.org.br` foram lidos integralmente vi
 
 ## 3. Ajuste necessário na Migration `035` (para futura Migration `037`)
 
+> **Aplicado na migration `037`** (`MULTI-2`, PR #75, 03/12): a faixa única saiu e as duas abaixo entraram com os blocos conferidos. `tests/exam-families.test.ts` compara o banco com `data/poscomp-sources.json`.
+
 A migration `035` semeou uma única faixa `poscomp-computacao-2022-2026` com `option_count = 5`. A inspeção dos PDFs prova que ela precisa ser dividida em duas faixas:
 
 | Blueprint | Anos | Tempo | Objetivas | Alternativas | Blocos confirmados nos cadernos e editais |
@@ -56,7 +58,7 @@ A migration `035` semeou uma única faixa `poscomp-computacao-2022-2026` com `op
 | **2023** | `sbc.org.br` HTTP 200 (`f276fae4`, 20 pp, 1,30 MB) — **SHA-256 = espelho** | Apenas espelho (`d772dafc`, 2 pp, 207 KB, Fundatec) | 5 (A–E) | `Q17` | 69 | Prova oficial OK; gabarito requer espelho ou aguardar upload da SBC |
 | **2022** | URL listada na SBC retorna **HTTP 404**; disponível no espelho (`e445ac0b`, 20 pp, 1,37 MB) | `sbc.org.br` HTTP 200 (`44dcb653`, 2 pp, 230 KB — inclui subcomponente por questão!) | 5 (A–E) | `Q40` | 69 | **Pronta hoje via `officialUrl` (404) + `MIRROR` para prova e `DIRECT` para gabarito** |
 | **2025** | Ainda ausente na SBC; espelho (`82da1e56`, 20 pp, 1,54 MB) | Ainda ausente na SBC; espelho (`d3a16913`, 1 pp, 160 KB — **imagem sem texto!**) | 5 (A–E) | `Q13` | 69 | Gabarito é PDF rasterizado (`pdftotext` = 1 byte); exige OCR/leitura visual |
-| **2026** | Ainda ausente na SBC; espelho (`2ad9659e`, 20 pp, 934 KB) | Ainda ausente na SBC; espelho (`d8b54e87`, 1 pp, 588 KB, `ANEXO II`) | **4 (A–D)** | `Q09, Q25` | 68 | Exige migration `037` (`option_count = 4`) e decisão sobre `officialUrl` pendente na SBC |
+| **2026** | Ainda ausente na SBC; espelho (`2ad9659e`, 20 pp, 934 KB) | Ainda ausente na SBC; espelho (`d8b54e87`, 1 pp, 588 KB, `ANEXO II`) | **4 (A–D)** | `Q09, Q25` | 68 | Migration `037` aplicada (`option_count = 4`); falta a decisão sobre `officialUrl` pendente na SBC |
 
 ---
 
