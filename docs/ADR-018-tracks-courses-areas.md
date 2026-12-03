@@ -1,6 +1,6 @@
 # ADR 018 — Trilhas: curso, áreas e conteúdo por exame
 
-Status: em implementação por Claude (`MULTI-2`, PR #75), a pedido de Gabriel em 02/12/2026: "não devemos esquecer dos outros ENADEs; arquitetura completa e boa". Complementa a [ADR-017](ADR-017-multi-exam-architecture.md). A migration 035 trouxe família e formato da prova; esta decisão traz o curso, a taxonomia e o recorte de conteúdo de que o seletor de exame (D22, PR 2b) precisa.
+Status: implementada. Banco, API, SEO no servidor e importação por curso no PR #75 (`MULTI-2`, Claude); interface no PR #77 (`MULTI-2B`, Antigravity). Pedido de Gabriel em 02/12/2026: "não devemos esquecer dos outros ENADEs; arquitetura completa e boa". Complementa a [ADR-017](ADR-017-multi-exam-architecture.md). A migration 035 trouxe família e formato da prova; esta decisão traz o curso, a taxonomia e o recorte de conteúdo de que o seletor de exame (D22, PR 2b) precisa.
 
 ## Contexto
 

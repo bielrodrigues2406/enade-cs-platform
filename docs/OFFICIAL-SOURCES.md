@@ -82,7 +82,17 @@ Para transportar: compacte as pastas por ano junto ao recibo. Divida arquivos ma
 npm run import:sources -- --directory enade-pdfs
 ```
 
-O comando usa os metadados do catálogo, revalida PDF/páginas/hash e importa como LOCAL. Caminhos que escapam da pasta, inclusive por symlink, são rejeitados. Arquivos ausentes ou divergentes são reportados; o processo não marca a fila como completa. `--years` permite selecionar edições explicitamente; a omissão inclui todas. Importações idênticas preservam o registro e sua forma de obtenção original.
+O comando usa os metadados do catálogo, inclusive a família e o curso de cada documento, revalida PDF/páginas/hash e importa como LOCAL. Caminhos que escapam da pasta, inclusive por symlink, são rejeitados. Arquivos ausentes ou divergentes são reportados; o processo não marca a fila como completa. `--years` permite selecionar edições explicitamente; a omissão inclui todas. Importações idênticas preservam o registro e sua forma de obtenção original.
+
+**Família e curso (ADR-017, ADR-018).** Cada documento do catálogo declara `family` (`ENADE`, `ENADE_LICENCIATURAS` ou `PND`) e `course` (hoje `computacao`). Para importar um PDF avulso, informe os dois na linha de comando:
+
+```sh
+npm run import:source -- --family PND --course computacao \
+  --url https://download.inep.gov.br/pnd/provas_e_gabaritos/2025_computacao_PV_1.pdf --kind EXAM --year 2025 \
+  --area Computação --modality LICENCIATURA --title "PND 2025 · Computação · Prova tipo 1" --file CAMINHO.pdf
+```
+
+Sem `--family` e `--course`, valem ENADE e `computacao`. O curso precisa estar cadastrado; um curso novo entra por migration, com suas áreas e trilhas ([ADR-018, como abrir um curso](ADR-018-tracks-courses-areas.md#como-abrir-um-curso)). Reimportar os mesmos bytes com outra família ou outro curso responde conflito: a fonte não muda de trilha. A publicação assistida também confere a família e o curso do catálogo com os da fonte importada.
 
 ## Análise do conteúdo obtido (26/10/2026)
 

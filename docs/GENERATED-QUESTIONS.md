@@ -98,6 +98,7 @@ Gabriel dispensou o segundo agente. O que substitui essa revisão:
 ```json
 {
   "area": "Sistemas operacionais",
+  "course": "computacao",
   "generator": "claude-geracao",
   "checker": "claude-resolucao",
   "questions": [{
@@ -116,6 +117,7 @@ Gabriel dispensou o segundo agente. O que substitui essa revisão:
 }
 ```
 
+- **Curso e área (ADR-018):** `course` é o curso das questões; ausente, vale `computacao`. A `area` precisa ser do curso ou de uma família que o oferece (a Formação Geral é do ENADE). O curso fica gravado na questão e não muda depois de publicada.
 - No enunciado, trechos entre ``` aparecem como código.
 - **Figura:** `src` aponta para `/figures/*.svg` ou `/illustrations/*.webp` (o banco recusa outro caminho), e o `alt` de 20 a 600 caracteres descreve tudo o que a figura mostra, porque é o que o leitor de tela lê. Uma linha `[figura]` no enunciado marca onde ela entra; sem o marcador, entra depois do primeiro parágrafo. As ilustrações de `/illustrations/` levam a legenda "Ilustração gerada por IA".
 - **Formatação:** depois de editar, rode `python3 scripts/format-generated.py` para manter o JSON compacto e legível.

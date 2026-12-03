@@ -264,7 +264,7 @@ Uma **trilha** é o que o estudante escolhe estudar: uma família de provas ofer
 | Método e caminho (prefixo /api) | Entrada | Retorno |
 | --- | --- | --- |
 | GET /tracks | — | `{tracks: Track[]}` em ordem de `position` |
-| GET /tracks/:id | id da trilha | `TrackDossier`; 404 "Trilha não encontrada." se não existir ou se a família estiver desligada |
+| GET /tracks/:id | id da trilha | `TrackDossier`; 404 "Trilha não encontrada." se o id não tiver o formato de trilha, se não existir ou se a família estiver desligada |
 
 `Track` = `{id, path, name, description, family:{id,slug,name,fullName,authorCredit}, course:{slug,name}, counts, available}`.
 - `counts` = `{official, authored, generated, discursive, editions, fullExams}`:
@@ -272,12 +272,12 @@ Uma **trilha** é o que o estudante escolhe estudar: uma família de provas ofer
   - `discursive` conta as discursivas publicadas;
   - `editions` conta as provas conferidas da família e do curso com ao menos uma questão publicada, objetiva ou discursiva (as mesmas de `TrackDossier.editions`);
   - `fullExams` conta as que viram prova completa (formato cadastrado e ao menos 10 objetivas).
-- `available` é verdadeiro quando a trilha tem ao menos uma questão, objetiva ou discursiva. O seletor e o `sitemap.xml` mostram só trilhas disponíveis.
+- `available` é verdadeiro quando a trilha tem ao menos uma questão **oficial** publicada, objetiva ou discursiva (`official + discursive > 0`). Autorais e geradas sozinhas não abrem uma trilha: o acervo autoral de Computação vale para todas as trilhas do curso, e o POSCOMP ficaria disponível sem nenhuma prova. O seletor e o `sitemap.xml` mostram só trilhas disponíveis.
 
 `TrackDossier` = `{track: Track, areas, formats, editions, years}`, para a página da trilha:
 - `areas`: `[{slug, name, scope: "FAMILY"|"COURSE", official, authored, generated}]`. As áreas da família (FG do ENADE) vêm primeiro, depois as do curso, por posição; áreas sem questão entram com zero.
 - `formats`: `[{id, yearFrom, yearTo, modality, minutes, questionCount, optionCount, blocks:[{label, first, last}]}]`, do mais recente ao mais antigo (`exam_blueprint` da família e do curso).
-- `editions`: `[{id, year, modality, area, title, officialUrl, objectives, general, discursive, fullExam, minutes, questionCount}]`. São as provas conferidas da família e do curso com ao menos uma questão publicada, objetiva ou discursiva, do ano mais recente ao mais antigo. `fullExam` indica se a prova completa está disponível; `minutes` e `questionCount` vêm do formato (nulos sem formato).
+- `editions`: `[{id, year, modality, area, title, officialUrl, objectives, general, discursive, fullExam, minutes, questionCount}]`. São as provas conferidas da família e do curso com ao menos uma questão publicada, objetiva ou discursiva, do ano mais recente ao mais antigo. `objectives` conta as objetivas elegíveis; `general`, quantas delas são de área da família (FG no ENADE; zero nas demais). `fullExam` indica se a prova completa está disponível; `minutes` e `questionCount` vêm do formato (nulos sem formato).
 - `years`: `{first, last}` das edições, ou `null` sem edição.
 
 **Parâmetro `track`** (id da trilha, opcional) nas rotas do aluno:
@@ -292,7 +292,7 @@ Uma **trilha** é o que o estudante escolhe estudar: uma família de provas ofer
 | `GET /review?track=` | caderno de erros só com questões da trilha |
 | `GET /discursive?track=` | só as discursivas da trilha |
 
-- **Sem `track`:** como antes, todo o acervo das famílias ligadas. As áreas são as de todas as trilhas ligadas; hoje, FG mais as 17 de Computação, a mesma lista de 18 de antes.
+- **Sem `track`** (ou `track=` vazio): como antes, todo o acervo das famílias ligadas. As áreas são as de todas as trilhas ligadas; hoje, FG mais as 17 de Computação, a mesma lista de 18 de antes.
 - **Trilha desconhecida, de família desligada, repetida ou não textual:** 400 "Trilha inválida.".
 - **Ao lado do nome, as áreas ganham `slug`:** nas facetas do catálogo (`facets.areas`), na disponibilidade do treino (`areas`, `generated.areas`) e no desempenho (`areas[].slug`).
 - **Tentativas:** `AttemptSummary` e o detalhe ganham `track` (id ou `null`). Repetir o `requestId` com outra trilha responde 409. Continua valendo uma tentativa em andamento por pessoa, em qualquer trilha.
@@ -309,10 +309,12 @@ Uma **trilha** é o que o estudante escolhe estudar: uma família de provas ofer
 - `practice_attempt.track_id`: só no treino parcial.
 - `source_document.course_slug` e `exam_blueprint.course_slug` passam a referenciar `exam_course`.
 
-**SEO no servidor:**
-- `GET /robots.txt` bloqueia `/api/` e as áreas privadas e aponta o sitemap.
-- `GET /sitemap.xml` lista `/`, `/gabarito-2026` e as trilhas disponíveis.
-- O HTML de um caminho de trilha disponível (`/enade/computacao`, `/poscomp`…) sai com `<title>`, `description`, `canonical` (a partir de `APP_ORIGIN`) e Open Graph da trilha. Os demais caminhos mantêm o cabeçalho padrão.
+**SEO no servidor** (só quando a API serve a web, com `WEB_DIST`; código em `apps/api/src/seo.ts`):
+- `GET /robots.txt` bloqueia `/api/`, as telas de estudo pessoal (`/caderno`, `/treino`, `/conquistas`, `/perfil`) e as de equipe (`/curadoria`, `/administracao`) e aponta o sitemap.
+- `GET /sitemap.xml` lista `/`, `/gabarito-2026` e as trilhas disponíveis. As duas rotas respondem a GET e HEAD com `Cache-Control: public, max-age=3600`.
+- O HTML de um caminho de trilha disponível (`/enade/computacao`, `/poscomp`…, com ou sem barra final) sai com `<title>`, `description`, `canonical` (a partir de `APP_ORIGIN`) e Open Graph da trilha. Os demais caminhos mantêm o cabeçalho do `index.html`.
+- A lista de trilhas fica em cache por um minuto. Se o banco falhar, a página sai com o cabeçalho padrão e o erro não fica em cache.
+- A web não troca o título ao navegar entre telas; o cabeçalho do servidor vale para a primeira carga.
 
 ## Discursivas (DISC-1, ADR-013)
 
