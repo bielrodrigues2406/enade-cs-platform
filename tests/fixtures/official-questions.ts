@@ -31,6 +31,23 @@ export async function insertSource(client: Queryable, family: Family, kind: "EXA
   return id;
 }
 
+/**
+ * Apaga as provas TEST ONLY de uma família e ano, com respostas, tentativas e
+ * questões. Specs que reservam um ano chamam antes do seed, para uma rodada
+ * interrompida não deixar duas edições no mesmo endereço, e ao final.
+ */
+export async function removeTestExams(client: Queryable, family: Family, year: number) {
+  const sources = (await client.query<{ id: string }>(
+    "SELECT id FROM source_document WHERE exam_family_id=$1 AND year=$2 AND title='TEST ONLY prova'", [family, year],
+  )).rows.map((row) => row.id);
+  if (!sources.length) return;
+  await client.query(
+    "DELETE FROM answer WHERE question_id IN (SELECT id FROM question_version WHERE exam_source_id=ANY($1::uuid[]))", [sources]);
+  await client.query("DELETE FROM practice_attempt WHERE exam_source_id=ANY($1::uuid[])", [sources]);
+  await client.query("DELETE FROM editorial_question WHERE official_exam_id=ANY($1::uuid[])", [sources]);
+  await client.query("DELETE FROM source_document WHERE id=ANY($1::uuid[])", [sources]);
+}
+
 /** Prova e gabarito final da mesma família, ano e curso. */
 export async function insertExam(client: Queryable, family: Family, year: number, course = "computacao", modality?: string): Promise<OfficialExam> {
   const id = await insertSource(client, family, "EXAM", year, course, modality);

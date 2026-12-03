@@ -1,10 +1,9 @@
 import "dotenv/config";
-import { spawn, type ChildProcess } from "node:child_process";
 import { createHash, randomUUID } from "node:crypto";
-import path from "node:path";
 import { Pool } from "pg";
 import { test, expect } from "@playwright/test";
-import { insertExam, insertOfficial } from "../fixtures/official-questions";
+import { insertExam, insertOfficial, removeTestExams } from "../fixtures/official-questions";
+import { startApiServer, type ApiServer } from "./api-server";
 
 // Verifica o dossiê de /enade/computacao e /poscomp sobre o build otimizado
 // servido pelo webShell + seo.ts reais (CSP real, cabeçalho HTML do servidor,
@@ -16,24 +15,14 @@ const batch = `TEST ONLY tracks-ssr ${randomUUID()}`;
 const sourceIds: string[] = [];
 const examIds: string[] = [];
 const sessionOwners = new Set<string>();
-let server: ChildProcess | null = null;
-
-async function waitForHealth(url: string, timeoutMs = 30_000) {
-  const deadline = Date.now() + timeoutMs;
-  while (Date.now() < deadline) {
-    try {
-      const res = await fetch(url);
-      if (res.ok) return;
-    } catch {}
-    await new Promise((r) => setTimeout(r, 250));
-  }
-  throw new Error(`Servidor de teste não respondeu em ${url} dentro de ${timeoutMs} ms.`);
-}
+let api: ApiServer | null = null;
 
 test.beforeAll(async () => {
   const client = await pool.connect();
   try {
     await client.query("BEGIN");
+    await removeTestExams(client, "ENADE", 2099);
+    await removeTestExams(client, "POSCOMP", 2099);
     const enade = await insertExam(client, "ENADE", 2099, "computacao", "BACHARELADO");
     sourceIds.push(enade.id, enade.key);
     examIds.push(enade.id);
@@ -56,20 +45,7 @@ test.beforeAll(async () => {
 
   // Sobe a API de produção depois do seed TEST ONLY para o cache de SEO incluir /poscomp
   // e manter EXAM_FAMILIES=ENADE,PND,POSCOMP restrito apenas a este teste.
-  const npx = process.platform === "win32" ? "npx.cmd" : "npx";
-  server = spawn(npx, ["tsx", "--tsconfig", "apps/api/tsconfig.json", "apps/api/src/serve.ts"], {
-    env: {
-      ...process.env,
-      NODE_ENV: "test",
-      PORT: String(PORT),
-      HOST: "127.0.0.1",
-      APP_ORIGIN: ORIGIN,
-      WEB_DIST: path.resolve("dist/web/browser"),
-      EXAM_FAMILIES: "ENADE,PND,POSCOMP",
-    },
-    stdio: "pipe",
-  });
-  await waitForHealth(`http://127.0.0.1:${PORT}/api/health`);
+  api = await startApiServer(PORT, { EXAM_FAMILIES: "ENADE,PND,POSCOMP" });
 });
 
 test.afterEach(async ({ context }) => {
@@ -81,10 +57,7 @@ test.afterEach(async ({ context }) => {
 });
 
 test.afterAll(async () => {
-  if (server && !server.killed) {
-    server.kill("SIGTERM");
-    await new Promise((resolve) => server!.once("exit", resolve));
-  }
+  await api?.stop();
   const client = await pool.connect();
   try {
     await client.query("BEGIN");
