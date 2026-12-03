@@ -163,9 +163,11 @@ test("approved items are published from their image with agents recorded and no 
   const image = await fetch(`${base}${detail.images[0].url}`, { headers: { Cookie: student } });
   assert.equal(image.status, 200);
   assert.equal(image.headers.get("content-type"), "image/webp");
-  assert.match(image.headers.get("cache-control") ?? "", /immutable/);
+  // Recorte de questão oficial publicada: sai também sem sessão, com cache
+  // público curto para que uma retirada chegue em um dia (ADR-019, item 5).
+  assert.equal(image.headers.get("cache-control"), "public, max-age=86400");
   assert.deepEqual(Buffer.from(await image.arrayBuffer()), WHITE);
-  assert.equal((await fetch(`${base}${detail.images[0].url}`)).status, 401);
+  assert.equal((await fetch(`${base}${detail.images[0].url}`)).status, 200);
 
   // Republicar o mesmo conteúdo não cria versão nova.
   const again = await publishAssisted(input);

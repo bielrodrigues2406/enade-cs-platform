@@ -21,7 +21,10 @@ export { db } from "./database.js";
 import { fail } from "./api-error.js";
 import { readServiceNotice, serviceNoticeRoute } from "./service-notice.js";
 import { webContentPolicy, webShell } from "./web-shell.js";
-import { appOrigin, availableTracks, seoRoutes, trackHeads } from "./seo.js";
+import { appOrigin, availableTracks, seoRoutes } from "./seo.js";
+import { publicCatalog } from "./public-catalog.js";
+import { PublicPagesController } from "./public-pages.js";
+import { sitePages } from "./site-pages.js";
 import { requireIdentity } from "./session.js";
 import { AuthController } from "./auth.js";
 import { ActivityController } from "./activity.js";
@@ -275,6 +278,7 @@ class StudyController {
     CoreConceptsController,
     ExamFamiliesController,
     TracksController,
+    PublicPagesController,
   ],
 })
 class AppModule {}
@@ -373,10 +377,11 @@ export async function createApp() {
   app.useBodyParser("json", { limit: "16kb" });
   if (web) {
     // Antes dos arquivos estáticos, inclusive para /index.html direto. As
-    // trilhas disponíveis dão o cabeçalho, o robots.txt e o sitemap (ADR-018).
+    // trilhas disponíveis e o catálogo público dão o HTML de cada página, o
+    // robots.txt e os sitemaps (ADR-018 e ADR-019).
     const tracks = availableTracks();
-    app.use(seoRoutes(tracks, appOrigin()));
-    app.use(webShell(web, trackHeads(tracks, appOrigin())));
+    app.use(seoRoutes(tracks, publicCatalog, appOrigin()));
+    app.use(webShell(web, sitePages(tracks, publicCatalog, appOrigin())));
     app.useStaticAssets(web, {
       index: false,
       setHeaders: (res: any, path: string) =>

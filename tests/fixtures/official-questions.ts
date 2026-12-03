@@ -38,21 +38,38 @@ export async function insertExam(client: Queryable, family: Family, year: number
   return { id, key, credit: family === "POSCOMP" ? "SBC" : "Inep" };
 }
 
-/** Questão oficial publicada; devolve o id da versão. `prompt` ajuda a achá-la na busca do catálogo. */
-export async function insertOfficial(client: Queryable, exam: OfficialExam, number: number, topic: string, prompt: string) {
+export type OfficialOptions = {
+  /** Fica em rascunho, sem versão atual. */
+  draft?: boolean;
+  /** Apresentação em imagem com este recorte (já gravado em question_asset). */
+  imageSha?: string;
+};
+
+/**
+ * Questão oficial publicada, salvo `draft`; devolve o id da versão. `prompt`
+ * ajuda a achá-la na busca do catálogo. A alternativa A é a correta.
+ */
+export async function insertOfficial(client: Queryable, exam: OfficialExam, number: number, topic: string, prompt: string,
+  options: OfficialOptions = {}) {
   const parent = `test-only-official-${exam.id}-${number}`, id = `${parent}-v1`;
   await client.query("INSERT INTO editorial_question(id,origin,official_exam_id,official_question_number) VALUES($1,'OFFICIAL',$2,$3)",
     [parent, exam.id, number]);
   await client.query(
     `INSERT INTO question_version(id,question_id,version_number,title,topic,prompt,origin,editorial_status,explanation,
        correct_option_id,author_credit,explanation_credit,exam_source_id,key_source_id,source_page,source_question_number,key_page,
-       review_origin,assisted_extractor,assisted_reviewer,reviewed_at)
+       review_origin,assisted_extractor,assisted_reviewer,reviewed_at,presentation)
      VALUES($1,$2,1,$3,$4,$5,'OFFICIAL','DRAFT','TEST ONLY explicação',$6,$7,'TEST ONLY comentário',$8,$9,1,$10,1,
-       'ASSISTED','test-only-extractor','test-only-reviewer',clock_timestamp())`,
-    [id, parent, `TEST ONLY questão ${number}`, topic, prompt, `${id}-A`, exam.credit, exam.id, exam.key, number]);
+       'ASSISTED','test-only-extractor','test-only-reviewer',clock_timestamp(),$11)`,
+    [id, parent, `TEST ONLY questão ${number}`, topic, prompt, `${id}-A`, exam.credit, exam.id, exam.key, number,
+      options.imageSha ? "IMAGE" : "TEXT"]);
   for (const [position, letter] of ["A", "B"].entries())
     await client.query("INSERT INTO question_option(question_id,id,text,position) VALUES($1,$2,$3,$4)",
       [id, `${id}-${letter}`, `TEST ONLY ${letter}`, position]);
+  if (options.imageSha)
+    await client.query(
+      "INSERT INTO question_version_image(version_id,position,asset_sha256,source_page,box,dpi) VALUES($1,1,$2,1,ARRAY[0,0,100,100]::numeric[],200)",
+      [id, options.imageSha]);
+  if (options.draft) return id;
   await client.query("UPDATE question_version SET editorial_status='PUBLISHED' WHERE id=$1", [id]);
   await client.query("UPDATE editorial_question SET current_version_id=$2 WHERE id=$1", [parent, id]);
   return id;
