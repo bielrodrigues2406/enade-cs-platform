@@ -1,9 +1,6 @@
 @let q = question();
 <app-public-trail [crumbs]="crumbs()" (navigate)="navigate.emit($event)" />
-<div class="pq-bar">
-  <a class="pq-back" [href]="q.edition.path" (click)="follow($event, q.edition.path)">← {{ q.edition.label }}</a>
-  <p class="pq-position">Questão {{ q.number }} · {{ q.position }} de {{ q.total }} nesta prova</p>
-</div>
+<p class="pq-position">Questão {{ q.number }} · {{ q.position }} de {{ q.total }} nesta prova</p>
 
 <ng-content />
 

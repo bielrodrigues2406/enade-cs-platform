@@ -376,13 +376,15 @@ class App {
       this.session.set(session);
       void this.mascot.sync(session.mode);
       void this.engagement.refresh();
-      // O aviso de novidades abre sozinho uma vez, para quem já estudou, fora de questão, treino ou prova.
-      void this.news.refresh().then(() => { if (transition === this.identityTransition && this.calmMoment()) this.news.offerOnce(); });
+      const newsLoaded = this.news.refresh();
       await Promise.all([this.loadCurationAccess(transition), this.tracks.load()]);
       if (transition !== this.identityTransition) return;
       if (fromOtherTab) this.setPath("/questoes", "replace");
       this.readSectionAddress();
       if (!this.awaitingPublicPage()) this.pageSettled();
+      // O aviso de novidades abre sozinho uma vez, para quem já estudou, fora de questão, treino, prova e
+      // páginas de prova; por isso só depois de ler o endereço.
+      void newsLoaded.then(() => { if (transition === this.identityTransition && this.calmMoment()) this.news.offerOnce(); });
       await this.loadCatalog(true, this.catalogOffset(), "replace", this.appliedFilters);
       if (fromOtherTab && transition === this.identityTransition)
         this.accountNotice.set("Sua sessão foi atualizada em outra aba.");
@@ -469,6 +471,8 @@ class App {
   private calmMoment() {
     return !this.landingMode() && !this.accountView() && !this.adminView() && !this.curationView()
       && !this.question() && !this.practiceAttemptId() && !this.examRunning()
+      // Prova ou questão aberta por uma página pública: quem chega da busca está lendo a prova.
+      && !this.publicPage()
       // No boot, a questão do endereço pode ainda não ter carregado.
       && !/^\/questoes\/./.test(location.pathname);
   }
