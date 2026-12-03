@@ -13,6 +13,7 @@ import { execFileSync } from "node:child_process";
 import { createHash } from "node:crypto";
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
+import { allCatalogDocuments } from "./lib/source-catalogs.mjs";
 
 const AREAS = [
   "Formação Geral", "Algoritmos", "Programação", "Teoria da computação", "Compiladores", "Matemática",
@@ -35,7 +36,8 @@ function options(argv) {
 
 const json = (file) => JSON.parse(readFileSync(file, "utf8"));
 const opts = options(process.argv.slice(2));
-const catalog = json("data/official-sources.json").documents;
+// Todos os catálogos (Inep e SBC): o pacote do POSCOMP lê a prova e o gabarito do catálogo dele.
+const catalog = await allCatalogDocuments();
 const exam = catalog.find((d) => d.id === opts.exam && d.kind === "EXAM");
 if (!exam) throw new Error(`${opts.exam}: prova fora do catálogo.`);
 const pdf = (doc) => path.resolve(opts.directory, String(doc.year), `${doc.id}.pdf`);
