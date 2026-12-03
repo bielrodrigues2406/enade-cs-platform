@@ -1,0 +1,73 @@
+:host {
+  display: block;
+}
+
+.missing {
+  max-width: 60ch;
+  padding: var(--space-8) 0 var(--space-12);
+  border-top: 2px solid var(--color-border-strong);
+}
+
+.missing-code {
+  margin: var(--space-2) 0 var(--space-4);
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  letter-spacing: var(--tracking-label);
+  text-transform: uppercase;
+  color: var(--color-text-muted);
+}
+
+.missing h1 {
+  margin: 0;
+  font-family: var(--font-reading);
+  font-size: var(--text-3xl);
+  font-weight: 560;
+  line-height: var(--leading-tight);
+}
+
+.missing-lede {
+  margin: var(--space-3) 0 0;
+  color: var(--color-text-muted);
+  line-height: 1.6;
+  text-wrap: pretty;
+}
+
+.missing-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+  margin: var(--space-6) 0 0;
+}
+
+/* Link com a forma do botão principal: leva a outro endereço, por isso é link. */
+.missing-primary {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 10px 18px;
+  border: var(--border-thin) solid var(--color-accent);
+  border-radius: var(--radius-sm);
+  background: var(--color-accent);
+  color: var(--color-on-accent);
+  font-size: var(--text-md);
+  font-weight: var(--weight-semibold);
+  text-decoration: none;
+  transition: background-color var(--duration-fast) var(--ease-out);
+}
+
+.missing-primary:hover {
+  background: var(--color-accent-hover);
+  border-color: var(--color-accent-hover);
+}
+
+.missing-primary:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .missing-primary {
+    transition: none;
+  }
+}

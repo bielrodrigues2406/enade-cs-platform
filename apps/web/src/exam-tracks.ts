@@ -72,10 +72,14 @@ export type TrackEdition = {
   fullExam: boolean;
   minutes: number | null;
   questionCount: number | null;
+  /** Página pública da edição (ADR-019), ou null quando ela não tem endereço próprio. */
+  path: string | null;
 };
 
 export type TrackDossier = {
   track: ExamTrack;
+  /** Título da página da trilha, o mesmo do HTML do servidor. */
+  pageTitle: string;
   areas: TrackArea[];
   formats: TrackFormat[];
   editions: TrackEdition[];

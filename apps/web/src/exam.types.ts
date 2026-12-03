@@ -1,6 +1,7 @@
 /** OFFICIAL: provas e autorais; GENERATED: só geradas por IA; MIXED: as duas. */
 export type PracticeSource = "OFFICIAL" | "GENERATED" | "MIXED";
 import type { QuestionContent } from "./question-content.component";
+import type { KeyFinality } from "./public-pages";
 
 export type AttemptSummary = {
   id: string;
@@ -62,7 +63,7 @@ export type PracticeFeedback = {
   explanation: string;
   explanationCredit: string | null;
   reviewNote?: string | null;
-  answerKey?: { title: string; officialUrl: string; page: number; finality?: string | null };
+  answerKey?: { title: string; officialUrl: string; page: number; finality?: KeyFinality };
 };
 export type PracticeItem = {
   position: number;

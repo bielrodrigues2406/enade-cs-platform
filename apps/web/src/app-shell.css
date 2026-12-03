@@ -21,7 +21,8 @@
 .account-menu app-goal-ring { display: block; margin-bottom: var(--space-3); }
 .layout { display: block; }
 .layout:has(app-study-navigation) { display: grid; grid-template-columns: 232px minmax(0, 1fr); }
-.track-dossier-placeholder { min-height: calc(100dvh - var(--header-height)); color: var(--color-text-muted); }
+/* Página pública carregando: ocupa a altura da tela para o rodapé não pular quando o conteúdo chega. */
+.public-placeholder { min-height: calc(100dvh - var(--header-height)); color: var(--color-text-muted); }
 .catalog-intro { align-items: baseline; margin-bottom: var(--space-5); }
 .catalog-intro > div p { margin-bottom: 0; }
 .catalog-progress { align-items: baseline; gap: var(--space-2); max-width: 30ch; }
