@@ -9,6 +9,7 @@ import { db } from "./database.js";
 import { fail } from "./api-error.js";
 import { storeAsset } from "./question-images.js";
 import { sourcePath } from "./source-store.js";
+import { EXAM_FAMILIES, officialQuestionTitle } from "./exam-families.js";
 
 // Publicação de uma importação conferida (IMP-1): recorta as caixas
 // confirmadas em 200 dpi, registra prova, gabarito e padrão de resposta como
@@ -107,15 +108,15 @@ async function publishItem(client: PoolClient, batch: any, item: Item, ids: { ex
   if (!parent.rowCount) return false; // já publicada antes: não duplica
   const images = await cropAll(sourcePath(batch.exam_sha256), item.boxes, work, client);
   const versionId = `${questionId}-v1`;
-  const title = batch.modality === "LICENCIATURA"
-    ? `ENADE ${batch.year} · Licenciatura · Questão ${item.number}` : `ENADE ${batch.year} · Questão ${item.number}`;
+  // A importação conferida por administrador só recebe provas do ENADE.
+  const title = officialQuestionTitle(EXAM_FAMILIES.ENADE, batch.year, batch.modality, item.number);
   await client.query(
     `INSERT INTO question_version(id,question_id,version_number,title,topic,subject,prompt,origin,editorial_status,explanation,
        correct_option_id,author_credit,explanation_credit,exam_source_id,key_source_id,source_page,source_question_number,key_page,
        presentation,review_origin,created_by,last_editor_id)
-     VALUES($1,$2,1,$3,$4,$5,$6,'OFFICIAL','DRAFT','',$7,'Inep','Sem explicação ainda',$8,$9,$10,$11,1,'IMAGE','IMPORT',$12,$12)`,
+     VALUES($1,$2,1,$3,$4,$5,$6,'OFFICIAL','DRAFT','',$7,$13,'Sem explicação ainda',$8,$9,$10,$11,1,'IMAGE','IMPORT',$12,$12)`,
     [versionId, questionId, title, item.area, item.subject, item.prompt, item.answer, ids.exam, ids.key,
-      item.boxes[0].page, item.number, item.confirmedBy],
+      item.boxes[0].page, item.number, item.confirmedBy, EXAM_FAMILIES.ENADE.authorCredit],
   );
   const transcription = new Map(item.options.map((option) => [option.letter, option.text]));
   for (const [position, letter] of [..."ABCDE"].entries())

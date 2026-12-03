@@ -4,12 +4,18 @@ import type { PoolClient } from "pg";
 import { db } from "./database.js";
 import { fail } from "./api-error.js";
 import { requireIdentity } from "./session.js";
-import { AREAS } from "./question-areas.js";
+import { trackAreas } from "./question-areas.js";
+import { trackParam } from "./tracks.js";
 import { imageView, type QuestionImage } from "./question-images.js";
 import { publicExam, sourceFields, type Source } from "./source-store.js";
 import { errorCounts } from "./progress.js";
-import { ELIGIBLE, eligible, PRACTICE_SOURCES, type PracticeSource } from "./practice-eligibility.js";
+import { eligible, PRACTICE_SOURCES, type PracticeSource } from "./practice-eligibility.js";
 import { formatDiscursiveSummary } from "./practice-discursive.js";
+import { blockOf, blueprintForSource, MAX_EDITION_QUESTIONS, type BlueprintBlock } from "./exam-blueprint.js";
+import { enabledFamilies } from "./exam-families.js";
+
+/** Texto mostrado no lugar de uma questão cuja família foi desligada (ADR-017). */
+export const WITHDRAWN_PROMPT = "Questão retirada do acervo. A tentativa e as respostas continuam registradas.";
 
 const UUID = /^[a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12}$/i;
 const SIZES = [10, 20, 30];
@@ -31,6 +37,8 @@ export type Attempt = {
   focus: "ERRORS" | "RETRY" | null;
   /** De onde vêm as questões do treino parcial: oficiais, geradas por IA ou misturadas. */
   source: PracticeSource;
+  /** Trilha do treino parcial (ADR-018); null sem trilha e nas provas completas. */
+  track: string | null;
 };
 type Counts = { total: number; correct: number; incorrect: number; unanswered: number };
 type Result = Counts & {
@@ -41,6 +49,11 @@ type Result = Counts & {
   byTopic: (Counts & { topic: string })[];
   /** Formação Geral e componente específico, como no boletim do ENADE. */
   byBlock: { general: Counts; specific: Counts };
+  /**
+   * Prova completa cujo formato define blocos por número de questão (POSCOMP:
+   * Matemática, Fundamentos, Tecnologia). Ausente nos demais treinos.
+   */
+  byBlueprintBlock?: (Counts & BlueprintBlock)[];
 };
 type Item = {
   position: number; optionId: string | null; marked: boolean; revision: number;
@@ -55,7 +68,7 @@ type Item = {
 // Tolerância para a última gravação feita no limite do prazo chegar ao servidor.
 const DEADLINE_GRACE = "15 seconds";
 export const ATTEMPT_FIELDS = `p.id,p.size,p.area,p.state,p.created_at AS "createdAt",p.finished_at AS "finishedAt",p.summary,
-  p.kind,p.format_year AS "formatYear",p.focus,p.source,p.exam_source_id AS "examSourceId",p.paused_at AS "pausedAt",
+  p.kind,p.format_year AS "formatYear",p.focus,p.source,p.track_id AS track,p.exam_source_id AS "examSourceId",p.paused_at AS "pausedAt",
   p.deadline_at + p.paused_ms * interval '1 millisecond' AS "deadlineAt",
   CASE WHEN p.deadline_at IS NOT NULL AND p.state='IN_PROGRESS' THEN GREATEST(0, extract(epoch FROM
     p.deadline_at + p.paused_ms * interval '1 millisecond' - COALESCE(p.paused_at, clock_timestamp())) * 1000)::integer END AS "remainingMs",
@@ -66,8 +79,8 @@ export function closed(body: unknown, keys: string[]) {
     || Object.keys(body).some((key) => !keys.includes(key))) fail("Dados do treino inválidos.", 400);
   return body as Record<string, unknown>;
 }
-function noQuery(req: any) {
-  if (Object.keys(req.query ?? {}).length) fail("Filtro de treino inválido.", 400);
+function noQuery(req: any, allowed: readonly string[] = []) {
+  if (Object.keys(req.query ?? {}).some((key) => !allowed.includes(key))) fail("Filtro de treino inválido.", 400);
 }
 export function attemptId(value: string) {
   if (!UUID.test(value)) fail("Treino não encontrado.", 404);
@@ -77,7 +90,8 @@ function attemptSummary(row: Attempt) {
   return {
     id: row.id, state: row.state, size: row.size, area: row.area,
     createdAt: row.createdAt, finishedAt: row.finishedAt, answered: row.answered,
-    kind: row.kind, formatYear: row.formatYear, focus: row.focus, source: row.source, deadlineAt: row.deadlineAt, pausedAt: row.pausedAt, remainingMs: row.remainingMs,
+    kind: row.kind, formatYear: row.formatYear, focus: row.focus, source: row.source, track: row.track,
+    deadlineAt: row.deadlineAt, pausedAt: row.pausedAt, remainingMs: row.remainingMs,
   };
 }
 export async function owned(client: PoolClient, id: string, owner: string, lock = false) {
@@ -101,18 +115,22 @@ async function items(client: PoolClient, id: string): Promise<Item[]> {
     WHERE i.attempt_id=$1 ORDER BY i.position`, [id],
   )).rows;
 }
-function result(rows: Item[]): Result {
+function result(rows: Item[], blocks: readonly BlueprintBlock[] = []): Result {
   const counts = (): Counts => ({ total: 0, correct: 0, incorrect: 0, unanswered: 0 });
   const summary = { ...counts(), official: 0, author: 0, demonstration: 0, generated: 0 };
   const byOrigin = { official: counts(), generated: counts() };
   const topics = new Map<string, Counts>();
   const byBlock = { general: counts(), specific: counts() };
+  const byBlueprintBlock = new Map(blocks.map((block) => [block, counts()]));
   for (const row of rows) {
     const topic = topics.get(row.topic) ?? counts();
     const block = byBlock[row.topic === "Formação Geral" ? "general" : "specific"];
     const outcome = row.optionId === null ? "unanswered" : row.optionId === row.correctOptionId ? "correct" : "incorrect";
     summary.total++; summary[outcome]++; topic.total++; topic[outcome]++; block.total++; block[outcome]++;
     topics.set(row.topic, topic);
+    const numberedBlock = blockOf(blocks, row.sourceQuestionNumber);
+    const numbered = numberedBlock && byBlueprintBlock.get(numberedBlock);
+    if (numbered) { numbered.total++; numbered[outcome]++; }
     const origin = byOrigin[row.origin === "AI_GENERATED" ? "generated" : "official"];
     origin.total++; origin[outcome]++;
     if (row.origin === "OFFICIAL") summary.official++;
@@ -124,6 +142,7 @@ function result(rows: Item[]): Result {
     ...summary,
     byOrigin,
     byBlock,
+    ...(blocks.length ? { byBlueprintBlock: [...byBlueprintBlock].map(([block, values]) => ({ ...block, ...values })) } : {}),
     byTopic: [...topics].sort(([a], [b]) => a.localeCompare(b, "pt-BR"))
       .map(([topic, values]) => ({ topic, ...values })),
   };
@@ -141,7 +160,9 @@ async function editionDiscursive(client: PoolClient, attempt: Attempt) {
  * rascunhos das discursivas dela (o padrão de resposta aparece depois).
  */
 async function complete(client: PoolClient, attempt: Attempt, owner: string) {
-  const summary = result(await items(client, attempt.id));
+  const blocks = attempt.kind === "EDITION" && attempt.examSourceId
+    ? (await blueprintForSource(attempt.examSourceId, client))?.blocks ?? [] : [];
+  const summary = result(await items(client, attempt.id), blocks);
   await client.query("UPDATE practice_attempt SET state='COMPLETED',finished_at=clock_timestamp(),summary=$2::jsonb,paused_at=NULL WHERE id=$1",
     [attempt.id, JSON.stringify(summary)]);
   if (attempt.focus === "ERRORS") await reviewErrorsInStudy(client, attempt.id, owner);
@@ -175,28 +196,30 @@ async function reviewErrorsInStudy(client: PoolClient, attemptId: string, owner:
   }
 }
 
-/** Questões de um treino montado do histórico: erros prontos ou erradas de uma tentativa. */
-async function focusSelection(client: PoolClient, owner: string, focus: "ERRORS" | "RETRY", retryOf: string | null) {
+/** Questões de um treino montado do histórico: erros prontos ou erradas de uma tentativa, dentro da trilha. */
+async function focusSelection(
+  client: PoolClient, owner: string, focus: "ERRORS" | "RETRY", retryOf: string | null, track: string | null,
+) {
   if (focus === "ERRORS")
     return (await client.query<{ id: string; question_id: string }>(
-      `WITH eligible AS (${ELIGIBLE}), latest AS (
+      `WITH eligible AS (${eligible("OFFICIAL", "$2")}), latest AS (
          SELECT DISTINCT ON (v.question_id) v.question_id,a.option_id=v.correct_option_id AS correct,a.updated_at
          FROM answer a JOIN question_version v ON v.id=a.question_id
          WHERE a.owner_id=$1 AND v.editorial_status='PUBLISHED'
          ORDER BY v.question_id,a.updated_at DESC,v.version_number DESC,v.id)
        SELECT e.id,e.question_id FROM eligible e JOIN latest l ON l.question_id=e.question_id
-       WHERE NOT l.correct AND l.updated_at <= now() - interval '1 day' ORDER BY l.updated_at,e.id LIMIT 30`, [owner],
+       WHERE NOT l.correct AND l.updated_at <= now() - interval '1 day' ORDER BY l.updated_at,e.id LIMIT 30`, [owner, track],
     )).rows;
   // Refazer as erradas inclui as geradas de um treino misturado ou só de IA.
   return (await client.query<{ id: string; question_id: string }>(
-    `WITH eligible AS (${eligible("MIXED")})
+    `WITH eligible AS (${eligible("MIXED", "$3")})
      SELECT e.id,e.question_id FROM practice_item i
      JOIN practice_attempt p ON p.id=i.attempt_id
      JOIN question_version v ON v.id=i.version_id
      JOIN eligible e ON e.question_id=i.question_id
      WHERE p.id=$2 AND p.owner_id=$1 AND p.state='COMPLETED'
        AND (i.option_id IS NULL OR i.option_id<>v.correct_option_id)
-     ORDER BY i.position LIMIT 30`, [owner, retryOf],
+     ORDER BY i.position LIMIT 30`, [owner, retryOf, track],
   )).rows;
 }
 
@@ -226,6 +249,8 @@ export async function view(client: PoolClient, attempt: Attempt) {
     `SELECT ${sourceFields},key_finality AS finality FROM source_document WHERE id=ANY($1::uuid[])`, [sourceIds],
   )).rows;
   const bySource = new Map(sources.map((source) => [source.id, source]));
+  // Família desligada: a tentativa continua utilizável, sem o conteúdo da prova.
+  const enabled: string[] = enabledFamilies();
   const edition = attempt.examSourceId
     ? (await client.query<Source>(`SELECT ${sourceFields} FROM source_document WHERE id=$1`, [attempt.examSourceId])).rows[0]
     : null;
@@ -237,24 +262,28 @@ export async function view(client: PoolClient, attempt: Attempt) {
     items: rows.map((row) => {
       const exam = row.examSourceId ? bySource.get(row.examSourceId) : null;
       const key = row.keySourceId ? bySource.get(row.keySourceId) : null;
+      const withdrawn = exam ? !enabled.includes(exam.examFamily) : false;
       return {
         position: row.position,
         // Explicit projection prevents study answers and editorial keys from
         // leaking into an in-progress attempt, even when already studied.
         question: {
-          id: row.id, title: row.title, topic: row.topic, subject: row.subject, prompt: row.prompt,
+          id: row.id, title: row.title, topic: row.topic, subject: row.subject,
+          prompt: withdrawn ? WITHDRAWN_PROMPT : row.prompt,
           origin: row.origin, authorCredit: row.authorCredit, demonstration: row.demonstration,
           versionNumber: row.versionNumber,
-          options: options.filter((option) => option.questionId === row.id).map(({ id, text }) => ({ id, text })),
-          presentation: row.presentation,
-          images: images.filter((image) => image.versionId === row.id).map(imageView),
+          options: options.filter((option) => option.questionId === row.id)
+            .map(({ id, text }) => ({ id, text: withdrawn ? "" : text })),
+          presentation: withdrawn ? "TEXT" : row.presentation,
+          images: withdrawn ? [] : images.filter((image) => image.versionId === row.id).map(imageView),
+          ...(withdrawn ? { withdrawn: true } : {}),
           reviewOrigin: row.reviewOrigin,
           provenance: exam ? { exam: publicExam(exam), page: row.sourcePage, questionNumber: row.sourceQuestionNumber } : null,
         },
         answer: { optionId: row.optionId, marked: row.marked, revision: row.revision },
         ...(complete ? { result: {
           correct: row.optionId === null ? null : row.optionId === row.correctOptionId,
-          correctOptionId: row.correctOptionId, explanation: row.explanation, reviewNote: row.reviewNote,
+          correctOptionId: row.correctOptionId, explanation: withdrawn ? "" : row.explanation, reviewNote: withdrawn ? null : row.reviewNote,
           explanationCredit: row.explanationCredit || row.authorCredit,
           ...(key ? { answerKey: {
             id: key.id, title: key.title, officialUrl: key.officialUrl, sha256: key.sha256,
@@ -295,9 +324,11 @@ async function setPaused(req: any, rawId: string, paused: boolean) {
 export class PracticeController {
   @Get()
   async availability(@Req() req: any) {
-    const user = await requireIdentity(req); noQuery(req);
+    const user = await requireIdentity(req); noQuery(req, ["track"]);
+    const track = await trackParam(req.query.track);
+    const areas = await trackAreas(track);
     const data = (await db.query(
-      `WITH eligible AS (${ELIGIBLE}), generated AS (${eligible("GENERATED")}), owned AS (
+      `WITH eligible AS (${eligible("OFFICIAL", "$3")}), generated AS (${eligible("GENERATED", "$3")}), owned AS (
         SELECT ${ATTEMPT_FIELDS} FROM practice_attempt p WHERE p.owner_id=$1
       )
       SELECT json_build_object(
@@ -305,35 +336,37 @@ export class PracticeController {
         'minutesPerQuestion',${MINUTES_PER_QUESTION},
         'total',(SELECT count(*)::integer FROM eligible),
         'unseen',(SELECT count(*)::integer FROM eligible e WHERE NOT ${SEEN.replaceAll("$OWNER", "$1")}),
-        'areas',(SELECT json_agg(json_build_object('name',a.name,'count',
+        'areas',COALESCE((SELECT json_agg(json_build_object('name',a.name,'slug',a.slug,'count',
           (SELECT count(*)::integer FROM eligible e WHERE e.topic=a.name),'unseen',
           (SELECT count(*)::integer FROM eligible e WHERE e.topic=a.name AND NOT ${SEEN.replaceAll("$OWNER", "$1")}))
           ORDER BY a.ordinality)
-          FROM unnest($2::text[]) WITH ORDINALITY a(name,ordinality)),
+          FROM unnest($2::text[],$4::text[]) WITH ORDINALITY a(name,slug,ordinality)),'[]'::json),
         -- Geradas por IA, para o treino só de IA ou misturado (o misturado soma as duas).
         'generated',json_build_object(
           'total',(SELECT count(*)::integer FROM generated),
           'unseen',(SELECT count(*)::integer FROM generated e WHERE NOT ${SEEN.replaceAll("$OWNER", "$1")}),
-          'areas',(SELECT json_agg(json_build_object('name',a.name,'count',
+          'areas',COALESCE((SELECT json_agg(json_build_object('name',a.name,'slug',a.slug,'count',
             (SELECT count(*)::integer FROM generated e WHERE e.topic=a.name),'unseen',
             (SELECT count(*)::integer FROM generated e WHERE e.topic=a.name AND NOT ${SEEN.replaceAll("$OWNER", "$1")}))
             ORDER BY a.ordinality)
-            FROM unnest($2::text[]) WITH ORDINALITY a(name,ordinality))),
-        'active',(SELECT row_to_json(a) FROM (SELECT id,state,size,area,kind,"formatYear",focus,source,"createdAt","finishedAt",answered FROM owned WHERE state='IN_PROGRESS') a),
+            FROM unnest($2::text[],$4::text[]) WITH ORDINALITY a(name,slug,ordinality)),'[]'::json)),
+        'active',(SELECT row_to_json(a) FROM (SELECT id,state,size,area,kind,"formatYear",focus,source,track,"createdAt","finishedAt",answered FROM owned WHERE state='IN_PROGRESS') a),
         'recent',COALESCE((SELECT json_agg(a ORDER BY a."finishedAt" DESC,a.id DESC) FROM (
-          SELECT id,state,size,area,kind,"formatYear",focus,source,"createdAt","finishedAt",answered FROM owned
+          SELECT id,state,size,area,kind,"formatYear",focus,source,track,"createdAt","finishedAt",answered FROM owned
           WHERE state='COMPLETED' ORDER BY "finishedAt" DESC,id DESC LIMIT 5
         ) a),'[]'::json)
-      ) AS availability`, [user.id, [...AREAS]],
+      ) AS availability`, [user.id, areas.map((a) => a.name), track, areas.map((a) => a.slug)],
     )).rows[0].availability;
     // Erros do estudo livre: os prontos viram um treino próprio ("Treinar meus erros").
-    return { ...data, errors: await errorCounts(user.id) };
+    return { ...data, errors: await errorCounts(user.id, track) };
   }
 
   @Post()
   async start(@Req() req: any, @Body() body: unknown) {
     await requireIdentity(req); noQuery(req);
-    const data = closed(body, ["requestId", "size", "area", "timed", "focus", "retryOf", "source"]);
+    const data = closed(body, ["requestId", "size", "area", "timed", "focus", "retryOf", "source", "track"]);
+    const track = await trackParam(data.track);
+    const areaNames = (await trackAreas(track)).map((area) => area.name);
     const timed = data.timed === true;
     if (!(data.source === undefined || (PRACTICE_SOURCES as readonly unknown[]).includes(data.source)))
       fail("Origem das questões inválida.", 400);
@@ -347,7 +380,7 @@ export class PracticeController {
     if (typeof data.requestId !== "string" || !UUID.test(data.requestId)
       || typeof data.size !== "number" || !Number.isInteger(data.size) || data.size < 1 || data.size > 30
       || !(data.timed === undefined || typeof data.timed === "boolean")
-      || !(data.area === null || typeof data.area === "string" && (AREAS as readonly string[]).includes(data.area))
+      || !(data.area === null || typeof data.area === "string" && areaNames.includes(data.area))
       || (data.area === null && !focus && !SIZES.includes(data.size)))
       fail("Escolha 10, 20 ou 30 questões, ou uma área com a quantidade disponível.", 400);
     const client = await db.connect();
@@ -360,7 +393,8 @@ export class PracticeController {
       )).rows[0];
       if (previous) {
         if ((!focus && (previous.size !== data.size || previous.area !== data.area))
-          || previous.focus !== focus || previous.source !== source || Boolean(previous.deadlineAt) !== timed)
+          || previous.focus !== focus || previous.source !== source || Boolean(previous.deadlineAt) !== timed
+          || previous.track !== track)
           fail("Esta solicitação já iniciou um treino com outra configuração.", 409);
         const dto = await view(client, previous);
         await client.query("COMMIT");
@@ -371,15 +405,16 @@ export class PracticeController {
       const size = data.size as number;
       if (!focus && data.area !== null && !AREA_SIZES.includes(size)) {
         // Fora de 5/10/20/30, só vale "todas da área": o tamanho é o total publicado dela.
-        const available = (await client.query(`WITH eligible AS (${eligible(source)}) SELECT count(*)::integer AS n FROM eligible WHERE topic=$1`,
-          [data.area])).rows[0].n;
+        const available = (await client.query(
+          `WITH eligible AS (${eligible(source, "$2")}) SELECT count(*)::integer AS n FROM eligible WHERE topic=$1`,
+          [data.area, track])).rows[0].n;
         if (size !== available) fail("Escolha 5, 10, 20, 30 ou todas as questões da área.", 400);
       }
       // Inéditas para a pessoa primeiro; depois as já vistas, em ordem aleatória.
-      const selected = focus ? await focusSelection(client, user.id, focus, (data.retryOf as string) ?? null) : (await client.query<{ id: string; question_id: string }>(
-        `WITH eligible AS (${eligible(source)}) SELECT e.id,e.question_id FROM eligible e
+      const selected = focus ? await focusSelection(client, user.id, focus, (data.retryOf as string) ?? null, track) : (await client.query<{ id: string; question_id: string }>(
+        `WITH eligible AS (${eligible(source, "$4")}) SELECT e.id,e.question_id FROM eligible e
           WHERE ($1::text IS NULL OR e.topic=$1) ORDER BY ${SEEN.replaceAll("$OWNER", "$3")},random() LIMIT $2`,
-        [data.area, data.size, user.id],
+        [data.area, data.size, user.id, track],
       )).rows;
       if (focus && !selected.length)
         fail(focus === "ERRORS" ? "Nenhum erro pronto para revisar agora." : "Nada para refazer neste treino.", 409);
@@ -388,9 +423,9 @@ export class PracticeController {
         fail("Ainda não há questões publicadas suficientes para esse tamanho. Escolha outra quantidade ou área.", 409);
       const id = randomUUID();
       await client.query(
-        `INSERT INTO practice_attempt(id,owner_id,request_id,size,area,deadline_at,focus,retry_of,source)
-         VALUES($1,$2,$3,$4,$5,CASE WHEN $6::boolean THEN clock_timestamp() + make_interval(mins => $4::integer * $7::integer) END,$8,$9,$10)`,
-        [id, user.id, data.requestId, data.size, data.area, timed, MINUTES_PER_QUESTION, focus, focus === "RETRY" ? data.retryOf : null, source]);
+        `INSERT INTO practice_attempt(id,owner_id,request_id,size,area,deadline_at,focus,retry_of,source,track_id)
+         VALUES($1,$2,$3,$4,$5,CASE WHEN $6::boolean THEN clock_timestamp() + make_interval(mins => $4::integer * $7::integer) END,$8,$9,$10,$11)`,
+        [id, user.id, data.requestId, data.size, data.area, timed, MINUTES_PER_QUESTION, focus, focus === "RETRY" ? data.retryOf : null, source, track]);
       for (const [index, row] of selected.entries()) {
         await client.query("INSERT INTO practice_item(attempt_id,position,question_id,version_id) VALUES($1,$2,$3,$4)", [id, index + 1, row.question_id, row.id]);
       }
@@ -422,7 +457,7 @@ export class PracticeController {
     await requireIdentity(req); noQuery(req);
     const id = attemptId(rawId);
     const data = closed(body, ["optionId", "marked", "baseRevision"]);
-    if (!/^(?:[1-9]|[1-5][0-9]|60)$/.test(rawPosition)
+    if (!/^[1-9][0-9]{0,2}$/.test(rawPosition) || Number(rawPosition) > MAX_EDITION_QUESTIONS
       || !(data.optionId === null || typeof data.optionId === "string" && data.optionId.length > 0 && data.optionId.length <= 100)
       || typeof data.marked !== "boolean" || !Number.isSafeInteger(data.baseRevision)
       || (data.baseRevision as number) < 0 || (data.baseRevision as number) > 1000000)

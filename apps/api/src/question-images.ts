@@ -6,6 +6,7 @@ import type { PoolClient } from "pg";
 import { db } from "./database.js";
 import { fail } from "./api-error.js";
 import { requireIdentity } from "./session.js";
+import { familyEnabledSql } from "./exam-families.js";
 
 // Imagens de questão (CT-1, ADR-010): recortes do PDF original em WebP,
 // guardados em disco pelo SHA-256 e descritos em question_asset.
@@ -144,7 +145,7 @@ export class QuestionImagesController {
       await db.query<{ byteSize: number }>(
         `SELECT a.byte_size AS "byteSize" FROM question_asset a WHERE a.sha256=$1 AND (
            EXISTS(SELECT 1 FROM question_version_image i JOIN question_version v ON v.id=i.version_id
-                  WHERE i.asset_sha256=a.sha256 AND v.editorial_status='PUBLISHED')
+                  WHERE i.asset_sha256=a.sha256 AND v.editorial_status='PUBLISHED' AND ${familyEnabledSql("v")})
            -- Discursiva: enunciado para todos; padrão de resposta só para quem já enviou a resposta.
            OR EXISTS(SELECT 1 FROM discursive_image d WHERE d.asset_sha256=a.sha256 AND d.part='PROMPT')
            OR EXISTS(SELECT 1 FROM discursive_image d JOIN discursive_response r ON r.question_id=d.question_id

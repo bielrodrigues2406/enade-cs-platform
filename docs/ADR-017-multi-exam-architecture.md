@@ -1,6 +1,6 @@
 # ADR 017 — Arquitetura multiexame, desacoplamento de turmas e direção "Caderno Editorial"
 
-Status: proposta aprovada por Gabriel em 02/12/2026 (sessão `/grill-me`, decisões D20–D24); responde ao parecer técnico `PAN-CORE1`. A parte de desacoplamento de UI (`CLEAN-IFSP`) entra neste PR; a migration `035` entra no próximo PR dedicado.
+Status: aprovada por Gabriel em 02/12/2026 (sessão `/grill-me`, decisões D20–D24); responde ao parecer técnico `PAN-CORE1`. O desacoplamento de UI (`CLEAN-IFSP`) entrou no PR #74. A migration `035` entrou no PR 2a (Claude), com os ajustes da revisão crítica; rotas, seletor e SEO ficam no PR 2b (Antigravity).
 
 ## Contexto
 
@@ -35,15 +35,45 @@ Auditoria direta nas migrations aplicadas (`001`–`034`) e nos módulos da API 
    - Introduzir um token semântico de lombada/carimbo por família de exame (`--color-exam-spine`, calculado em OKLCH com contraste WCAG AA/AAA) preservando a identidade única de coleção.
    - **Sem anúncios/AdSense** (protege a leitura editorial e a CSP estrita). Questões e provas oficiais permanecem **sempre gratuitas**; sustentabilidade futura prevista via patrocínio editorial estático (sem scripts rastreadores) / apoio voluntário e, apenas se houver demanda validada, camada opcional para recursos avançados de custo variável. Domínio `cadernocc.com.br` mantido durante a Fase 1; marca guarda-chuva definida somente ao entrar o primeiro curso fora de Computação.
 
-## Contrato planejado para a Migration `035` (PR 2)
+## Contrato da Migration `035` (PR 2a, implementado)
 
-Preservando o monólito modular e sem alterar migrations aplicadas:
+Ajustado por Gabriel em 02/12/2026 depois da revisão crítica. O contrato completo, com a tabela de formatos, está em [API.md](API.md#famílias-de-provas-e-formato-da-edição-migration-035-adr-017).
 
-- **`exam_family`**: `id` (`enade`, `poscomp`, `pnd`, …), `slug`, `name`, `author_credit`, `allowed_url_prefixes text[]`, `accent_token`.
-- **`source_document`**: adicionar `exam_family_id text NOT NULL DEFAULT 'enade' REFERENCES exam_family(id)`, `course_slug text NOT NULL DEFAULT 'computacao'`, ampliar `modality` (`POS_GRADUACAO`, `DOCENTE`) e validar `official_url` e `author_credit` contra `exam_family` na trigger (em vez de `'Inep'` fixo).
-- **`exam_occurrence`**: `(id, question_id, exam_source_id, booklet_code, position, option_order, status ['ACTIVE','ANNULLED'])` — permite reuso da mesma questão lógica entre cadernos e anulações rastreáveis sem perder tentativas antigas.
-- **`exam_blueprint`**: especificação declarativa por `(exam_family_id, course_slug, modality, year)` com `minutes`, `option_count` (`4` ou `5`), `blocks jsonb` e regra de pontuação, consumida por `EditionExamController` e `EnadeFormatController`.
-- **Taxonomia por domínio**: mapear áreas de Computação (e futuros domínios) para os blocos de cada exame (`POSCOMP`: Matemática / Fundamentos / Tecnologia; `ENADE`: Formação Geral / Componente específico) sem duplicar questões nem conceitos.
+- **`exam_family`**: `id` (`ENADE`, `PND`, `POSCOMP`), `slug`, `name`, `full_name`, `author_credit`, `official_url_prefixes text[]`. **Sem `accent_token`:** a cor da família fica no CSS, por `data-exam`. A API espelha as linhas em `apps/api/src/exam-families.ts`, conferidas por teste.
+- **`source_document`**: `exam_family_id` (padrão `ENADE`) e `course_slug` (padrão `computacao`), ambos imutáveis em `protect_source_document()`. URL validada pelo prefixo da família em gatilho; modalidades `POS_GRADUACAO` e `DOCENTE`; ano mínimo 2002. Fontes com URL `download.inep.gov.br/pnd/` passam para `PND`.
+- **Proveniência**: `validate_official_provenance()` exige o crédito da família (não mais `'Inep'` fixo) e prova e gabarito da mesma família e curso.
+- **`exam_blueprint` + `exam_blueprint_block`**: tabelas tipadas em vez de `blocks jsonb`, com faixas de anos sem sobreposição e blocos em ordem. Consumidas pela prova completa (`edition-exam.ts`: tempo e teto de questões), pelo resultado (`byBlueprintBlock`) e pelo publicador assistido (quantidade de alternativas). O simulado autoral de 2026 (`enade-format.ts`) continua com regras próprias e passa a filtrar `exam_family_id='ENADE'`.
+- **Teto de 200 questões** em `practice_attempt_kind_shape` (EDITION) e `practice_item_position_check`; o POSCOMP tem 70.
+- **Regra de harness** no publicador assistido para conferências a partir de 03/12/2026: o conferente roda em harness diferente do extrator e do explicador.
+
+**Adiado para a Fase 2:**
+- **`exam_occurrence`** (mesma questão em cadernos permutados, com ordem de alternativas e anulação por aplicação). O POSCOMP tem caderno único, e o ENADE 2026 continua como gabarito extraoficial fora do banco.
+- **Taxonomia por domínio**: as 18 áreas continuam em `question-areas.ts`. Os blocos do formato são definidos pelo número da questão, não pela área.
+
+## Uso das provas do POSCOMP (decisão de Gabriel, 02/12/2026)
+
+**Decisão.** Não enviar agora pedido formal de autorização à SBC. Publicar o acervo do POSCOMP no padrão comunitário de boa-fé, com as salvaguardas abaixo. A decisão substitui a condição anterior, combinada só na conversa e nunca documentada, de publicar recortes do POSCOMP apenas depois de confirmação da SBC.
+
+**Fundamentos.** As referências abaixo chegaram por Gabriel, com resumo feito por outra IA (Gemini). O nível de conferência de cada uma está indicado.
+- **Decisão judicial:** TJSP, Apelação Cível nº 1112376-68.2021.8.26.0100, 3ª Câmara de Direito Privado, relator Carlos Alberto de Salles, julgada por maioria. Duas associações privadas que elaboram exames de certificação processaram um curso preparatório que reaproveitava suas questões. A Câmara negou a proteção ao conjunto como base de dados (art. 7º, XIII, da Lei 9.610/1998) e às questões isoladas (art. 7º, §3º, e art. 8º, I, da mesma lei; art. 10.2 do TRIPS). Há análise do Instituto Dannemann Siemsen de 22/04/2024. *Conferência:* número, câmara, relator e resultado confirmados em notícia secundária (sedep.com.br/?p=146506); o inteiro teor não foi lido.
+- **Editais do POSCOMP 001/2024, 001/2025 e 001/2026:** nenhum traz cláusula de direito autoral, licença ou proibição de reproduzir as provas. O preâmbulo identifica a SBC como associação civil de direito privado (CNPJ 29.532.264/0001-78). Pelo item 1.1.1, a SBC supervisiona e coordena o exame; pelo 1.1.2, a Fundatec cuida de inscrição, elaboração, distribuição e correção. O item 8.4 (2026) incorpora ao edital as instruções da capa do caderno; a capa de 2024 só tem regras de aplicação. "Reprodução" aparece apenas nos itens 8.8, 8.8.1 e 8.8.2, sobre tratamento de dados pessoais (LGPD). *Conferência:* repassado, não lido nos PDFs. Ler os três editais e a capa de 2026 antes da primeira publicação pública do POSCOMP, e anotar aqui link e SHA-256.
+- **Prática da comunidade:** SimulaPOSCOMP, publicado em anais da SBC/CBIE; repositórios `OpenDevUFCG/poscomp` e `amimaro/Provas-POSCOMP`.
+
+**O que essa base não garante:**
+- **Inep e SBC são casos diferentes.** O ENADE é aplicado por autarquia federal, e há argumento para tratar a prova como ato oficial, não protegido pelo art. 8º, IV, da Lei 9.610/1998. A SBC é associação civil privada, e a Fundatec, que elabora as questões, pode ter direitos por contrato, então esse argumento não vale para o POSCOMP. O caso do TJSP é o apoio mais próximo, porque os autores também eram associações privadas. Mesmo assim, foi uma decisão por maioria, de tribunal estadual, sobre um caso concreto: não vincula outros juízes e pode ser revista. A citação para estudo do art. 46, III, cobre trechos "na medida justificada", não o caderno completo.
+- **Silêncio do edital não é licença.** A falta de proibição não autoriza a reprodução; só remove um argumento contrário.
+- **Prática da comunidade e gratuidade não equivalem a licença.** A lei não isenta o uso sem fins lucrativos. Um acórdão estadual orienta, mas não vincula outros casos.
+- **O risco foi aceito conscientemente, não eliminado.** O cenário realista é um pedido de retirada da SBC ou da Fundatec, e as salvaguardas existem para atendê-lo de imediato.
+
+**Salvaguardas obrigatórias.** Nenhuma questão do POSCOMP fica pública antes de todas existirem:
+1. **Acesso livre:** acervo oficial do POSCOMP gratuito, sem paywall, sem login obrigatório para ler e sem patrocínio, anúncio ou oferta paga nas páginas das questões e provas oficiais. Patrocínio editorial (D24) fica fora dessas páginas.
+2. **Crédito:** "SBC" em toda questão (`author_credit` da família) e link para a página oficial do POSCOMP e para o PDF de origem.
+3. **Aviso de independência:** projeto independente, sem vínculo com SBC, Fundatec ou Inep, visível nas páginas do POSCOMP. Explicações e comentários são nossos e identificados como tal.
+4. **Canal público de retirada:** e-mail ou formulário divulgado nas páginas do POSCOMP, com compromisso de retirar o conteúdo apontado ao receber o pedido e registro do pedido no diário. Endereço proposto: `direitos@cadernocc.com.br`, encaminhado à caixa de Gabriel. Só conta como pronto depois que Gabriel criar o encaminhamento e um e-mail de teste chegar.
+5. **Família desligável por configuração (implementada no PR 2a):** a variável `EXAM_FAMILIES` lista as famílias servidas, e os compose de produção usam `ENADE,PND` como padrão. Ligar o POSCOMP é um ato deliberado, depois das outras salvaguardas. Desligar uma família tira as questões dela das rotas públicas sem migration e sem apagar dados; provas já iniciadas continuam, com o conteúdo substituído por aviso de retirada (contrato em `docs/API.md`). A retirada de uma questão isolada continua sendo despublicação pela curadoria.
+6. **Fidelidade:** recorte e transcrição sem alteração do enunciado e gabarito definitivo da banca. A plataforma não apresenta o material como edição oficial.
+
+**Revisão da decisão.** Qualquer pedido da SBC ou da Fundatec leva à retirada imediata do conteúdo apontado e reabre esta decisão. O mesmo vale para mudança nas cláusulas do edital ou parceria institucional que exija servir só o Inep. Também vale se algum recurso pago passar a depender do acervo do POSCOMP.
 
 ## Consequências
 

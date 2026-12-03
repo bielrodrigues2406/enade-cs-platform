@@ -1,6 +1,7 @@
 // Gera um relatório de extração das questões de provas oficiais já baixadas
-// (ver download-sources.mjs). Não grava no banco e não publica nada: cada
-// questão sai classificada para conferência humana. Ver docs/OFFICIAL-SOURCES.md.
+// (ver download-sources.mjs): ENADE e PND do Inep, POSCOMP da SBC. Não grava no
+// banco e não publica nada: cada questão sai classificada para conferência
+// humana. Ver docs/OFFICIAL-SOURCES.md.
 import { execFile } from "node:child_process";
 import { createHash } from "node:crypto";
 import { mkdir, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
@@ -13,6 +14,7 @@ import {
   annotatePdfOptionFonts,
   completeness,
   detectGraphics,
+  detectRules,
   parseAnswerKey,
   parseBboxHtml,
   pageBands,
@@ -24,6 +26,8 @@ import {
 } from "./lib/question-extraction.mjs";
 import { assertCalibriTextDocument, assertTextCopyGeometry,
   createDerivedQuestionText } from "./lib/derived-question-text.mjs";
+import { poscompFormat } from "./lib/poscomp-extraction.mjs";
+import { allCatalogDocuments, loadCatalog } from "./lib/source-catalogs.mjs";
 
 const run = promisify(execFile);
 const RENDER_DPI = 100;
@@ -68,7 +72,7 @@ function options(argv) {
   }
   if (!out.ids.length)
     throw new Error(
-      "Uso: node scripts/extract-questions.mjs --id enade-2021-bacharelado-exam [--directory enade-pdfs] [--output .local/question-drafts] [--crops .local/question-crops] [--repair-calibri --python python3]",
+      "Uso: node scripts/extract-questions.mjs --id enade-2021-bacharelado-exam|poscomp-2024-exam [--directory enade-pdfs] [--output .local/question-drafts] [--crops .local/question-crops] [--repair-calibri --python python3]",
     );
   if (!Number.isInteger(out.ocrDpi) || out.ocrDpi < 150 || out.ocrDpi > 400)
     throw new Error("--ocr-dpi deve ser inteiro de 150 a 400.");
@@ -115,6 +119,13 @@ function historicalFormat(doc) {
   };
   throw new Error(`${doc.id}: estrutura da edição ainda não definida; não usar o formato histórico por aproximação.`);
 }
+
+/** Formato de extração: o do POSCOMP vem das faixas conferidas; o do ENADE e da PND, dos cadernos. */
+function extractionFormat(doc, poscompCatalog) {
+  return doc.family === "POSCOMP" ? poscompFormat(doc, poscompCatalog) : historicalFormat(doc);
+}
+
+const BLOCK_NAMES = { FORMACAO_GERAL: "FG", COMPONENTE_ESPECIFICO: "Específico" };
 
 async function ocrPages(path, nativePages, work, opts) {
   const model = await readFile(join(opts.tessdata, "por.traineddata"));
@@ -171,8 +182,9 @@ async function symbolPages(path, pageCount) {
   return pages;
 }
 
+/** Figuras (detectGraphics) e fios separadores (detectRules) de cada página. */
 async function graphics(path, pages, work) {
-  const byPage = new Map();
+  const figures = new Map(), rules = new Map();
   const scale = RENDER_DPI / 72;
   for (let p = 1; p <= pages.length; p++) {
     const prefix = join(work, `page-${p}`);
@@ -190,12 +202,10 @@ async function graphics(path, pages, work) {
     ]);
     const image = parsePgm(await readFile(prefix + ".pgm"));
     const page = pages[p - 1];
-    byPage.set(
-      p,
-      detectGraphics({ ...image, scale }, page.words, pageBands(page)),
-    );
+    figures.set(p, detectGraphics({ ...image, scale }, page.words, pageBands(page)));
+    rules.set(p, detectRules({ ...image, scale }));
   }
-  return byPage;
+  return { figures, rules };
 }
 
 function markdown(doc, items, check) {
@@ -210,7 +220,7 @@ function markdown(doc, items, check) {
   const lines = [
     `# ${doc.title}`,
     "",
-    `Fonte: ${doc.officialUrl} · SHA-256 ${doc.sha256}`,
+    `Fonte: ${doc.officialUrl ?? `cópia de espelho ${doc.mirrorUrl} (sem URL oficial no catálogo)`} · SHA-256 ${doc.sha256}`,
     "",
     "Extração automática para conferência. Nada foi publicado. Compare cada item com a página original antes de criar o rascunho.",
     "",
@@ -226,20 +236,20 @@ function markdown(doc, items, check) {
     "| --- | --- | --- | --- | --- | --- |",
     ...items.map(
       (i) =>
-        `| ${i.key} | ${i.block === "FORMACAO_GERAL" ? "FG" : "Específico"} | ${i.pages.join(", ")} | ${i.status} | ${i.answer ?? "—"} | ${i.flags.join(", ") || "—"} |`,
+        `| ${i.key} | ${BLOCK_NAMES[i.block] ?? i.block ?? "—"} | ${i.pages.join(", ")} | ${i.status} | ${i.answer ?? "—"} | ${i.flags.join(", ") || "—"} |`,
     ),
     "",
   ];
   return lines.join("\n");
 }
 
-async function extract(catalog, id, opts) {
-  const doc = catalog.documents.find((d) => d.id === id);
+async function extract({ documents, poscompCatalog }, id, opts) {
+  const doc = documents.find((d) => d.id === id);
   if (!doc || doc.kind !== "EXAM")
     throw new Error(`${id}: prova não encontrada no catálogo.`);
-  const format = historicalFormat(doc);
+  const format = extractionFormat(doc, poscompCatalog);
   if (opts.repairCalibri) assertCalibriTextDocument(doc);
-  const keyDoc = selectAnswerKey(catalog.documents, doc);
+  const keyDoc = selectAnswerKey(documents, doc);
   const examPath = await verified(doc, opts.directory);
   const keyAvailable = !!keyDoc?.sha256;
   const keyPath = keyAvailable ? await verified(keyDoc, opts.directory) : null;
@@ -274,22 +284,26 @@ async function extract(catalog, id, opts) {
     const { pages, extraction } = opts.ocr ? await ocrPages(examPath, nativePages, work, opts) :
       { pages: textPages, extraction: { method: "PDF_TEXT", ...(optionFonts ? { optionFonts } : {}),
         ...(textCopy ? { textCopy } : {}) } };
+    // Ruído próprio do formato (cabeçalho e títulos de bloco do POSCOMP) sai da transcrição e dos recortes.
+    if (format.markNoise) for (const set of new Set([nativePages, pages])) format.markNoise(set);
+    const readKey = format.parseAnswerKey ?? parseAnswerKey;
     const keyText = keyPath ? (await run("pdftotext", ["-layout", keyPath, "-"])).stdout : "";
-    const { answers, definitive } = parseAnswerKey(keyText);
+    const keyWithoutText = keyPath !== null && !keyText.replace(/\f/g, "").trim();
+    const { answers, definitive } = readKey(keyText);
     const keyPages = new Map();
     keyText.split("\f").forEach((page, index) => {
-      for (const [key, answer] of parseAnswerKey(page).answers)
+      for (const [key, answer] of readKey(page).answers)
         if (answers.get(key) === answer) keyPages.set(key, index + 1);
     });
     const questions = segmentQuestions(pages, format);
     // Gabaritos de 2008 explicitam "Discursiva" na mesma numeração Qn.
     for (const question of questions)
       if (answers.get(question.key) === "DISCURSIVA") question.kind = "DISCURSIVE";
-    const graphicsByPage = await graphics(examPath, nativePages, work);
+    const pageGraphics = await graphics(examPath, nativePages, work);
     const items = classify(questions, {
       answers,
       definitive,
-      graphicsByPage,
+      graphicsByPage: pageGraphics.figures,
       symbolPages: await symbolPages(examPath, pages.length),
       keyAvailable,
       ...format,
@@ -306,8 +320,8 @@ async function extract(catalog, id, opts) {
         ...(keyPages.has(item.key) ? { answerKeyPage: keyPages.get(item.key) } : {}),
       },
     }));
-    const lastObjective = doc.year === 2005 ? 85 : doc.year === 2008 ? 80 :
-      doc.year === 2011 ? 50 : doc.family === "PND" ? 80 : 35;
+    const lastObjective = format.lastObjective ?? (doc.year === 2005 ? 85 : doc.year === 2008 ? 80 :
+      doc.year === 2011 ? 50 : doc.family === "PND" ? 80 : 35);
     const coverage = new Map(answers);
     for (let number = 1; number <= lastObjective; number++)
       if (!format.expectedDiscursive.includes(`Q${number}`) && !coverage.has(`Q${number}`))
@@ -327,6 +341,7 @@ async function extract(catalog, id, opts) {
       ...(doc.year < 2014 ? ["Caderno compartilhado: os blocos de outros cursos foram preservados com courseScope e não são automaticamente questões de Ciência da Computação."] : []),
       ...(!definitive ? ["O gabarito não se declara definitivo; confirmação documental pendente."] : []),
       ...(!keyAvailable ? ["Gabarito correspondente não disponível: nenhuma resposta inferida ou substituída por outro tipo de prova."] : []),
+      ...(keyWithoutText ? ["O gabarito não tem camada de texto (só imagem): leia as respostas na página renderizada; nenhuma foi inferida."] : []),
       ...(format.unnumberedDiscursive ? ["D1 é identificador técnico da única discursiva sem número impresso (*** na capa), não uma numeração atribuída pelo Inep."] : []),
     ];
     // Numeração incompleta compromete a segmentação de todas as questões.
@@ -350,7 +365,7 @@ async function extract(catalog, id, opts) {
       markdown(doc, items, check),
     );
     if (opts.crops)
-      await renderCrops(doc, examPath, questions, items, nativePages, graphicsByPage, opts.crops, work);
+      await renderCrops(doc, examPath, questions, items, nativePages, pageGraphics, opts.crops, work);
     return { items, check };
   } finally {
     await rm(work, { recursive: true, force: true });
@@ -365,7 +380,7 @@ const escapeHtml = (value) => String(value).replace(/[&<>"]/g, (c) =>
  * sem metadados, com manifesto (página, caixa em pontos, SHA-256, dimensões) e
  * uma folha de conferência para o agente revisor (CNT-V1).
  */
-async function renderCrops(doc, examPath, questions, items, pages, graphicsByPage, root, work) {
+async function renderCrops(doc, examPath, questions, items, pages, pageGraphics, root, work) {
   const directory = join(root, doc.id);
   await rm(directory, { recursive: true, force: true });
   await mkdir(directory, { recursive: true });
@@ -389,7 +404,8 @@ async function renderCrops(doc, examPath, questions, items, pages, graphicsByPag
   for (const question of questions) {
     const fragments = [];
     const override = overrides[question.key];
-    for (const box of override?.boxes ?? cropBoxes(question, pages, graphicsByPage)) {
+    for (const box of override?.boxes ??
+      cropBoxes(question, pages, pageGraphics.figures, { rulesByPage: pageGraphics.rules })) {
       if (!pages[box.page - 1] || box.x0 < 0 || box.y0 < 0 || box.x1 <= box.x0 || box.y1 <= box.y0 ||
         box.x1 > pages[box.page - 1].width + 1 || box.y1 > pages[box.page - 1].height + 1)
         throw new Error(`${doc.id} ${question.key}: caixa de recorte manual fora da página.`);
@@ -451,13 +467,11 @@ ${sheet}\n`);
 }
 
 const opts = options(process.argv.slice(2));
-const catalog = JSON.parse(
-  await readFile(new URL("../data/official-sources.json", import.meta.url)),
-);
+const sources = { documents: await allCatalogDocuments(), poscompCatalog: await loadCatalog("poscomp") };
 let failed = false;
 for (const id of opts.ids) {
   try {
-    const { items, check } = await extract(catalog, id, opts);
+    const { items, check } = await extract(sources, id, opts);
     const by = (s) => items.filter((i) => i.status === s).length;
     if (check.missing.length || check.unexpected.length) failed = true;
     console.log(

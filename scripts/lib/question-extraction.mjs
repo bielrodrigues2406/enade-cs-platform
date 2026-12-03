@@ -1,6 +1,8 @@
 // Extração conservadora de questões a partir do texto de um PDF oficial do
-// ENADE. Nada aqui publica nem grava no banco: o resultado é um relatório para
-// curadoria humana. Na dúvida, a questão vai para revisão manual.
+// ENADE, da PND ou do POSCOMP. Nada aqui publica nem grava no banco: o
+// resultado é um relatório para curadoria humana. Na dúvida, a questão vai
+// para revisão manual. As regras próprias do POSCOMP ficam em
+// poscomp-extraction.mjs; aqui ficam só os pontos de encaixe.
 
 const ENTITIES = { amp: "&", lt: "<", gt: ">", quot: '"', apos: "'" };
 const decode = (text) =>
@@ -179,6 +181,9 @@ const BARCODE = /^\*[A-Z]?\d+\*$/;
 // caixa normal, então a comparação diferencia maiúsculas.
 // Texto ilegível (com caracteres de controle) não serve de âncora: aparece
 // também em cabeçalhos de questão e alternativas de algumas edições.
+// Cabeçalho e rodapé do POSCOMP saem por palavra em poscomp-extraction.mjs,
+// não por faixa: o cabeçalho encosta na primeira linha de conteúdo e o rodapé
+// não tem número de página.
 const isHeaderNoise = (w) =>
   BARCODE.test(w.text) || /^enade\d{4}$/i.test(w.text);
 // Rodapé: código de barras ou a linha "CIÊNCIA DA COMPUTAÇÃO" inteira na mesma
@@ -213,9 +218,10 @@ export function pageBands(page) {
       header = Math.max(header, line.yMax);
   return { top: header + 0.5, bottom: footer - 0.5 };
 }
+/** Palavras do conteúdo: dentro das faixas e sem as marcadas como ruído (`noise`). */
 export function contentWords(page, bands = pageBands(page)) {
   return page.words.filter(
-    (w) => w.yMin >= bands.top && w.yMax <= bands.bottom &&
+    (w) => w.yMin >= bands.top && w.yMax <= bands.bottom && !w.noise &&
       !(/^(?:PND|PMD)\d{4}/.test(w.text) && w.text.length > 30),
   );
 }
@@ -307,9 +313,10 @@ export function lineHeader(line) {
     number += ws[i++].text;
   const tail = ws.slice(i).map((w) => w.text).join("").replace(/^[–—-]/, "");
   const discursive = /^discursiva/i.test(tail);
+  // O travessão depois do número ("QUESTÃO 01 – Resolva…", POSCOMP) é do cabeçalho.
+  if (/^[–—-]$/.test(ws[i]?.text ?? "")) i++;
   // A chave continua Qn nos anos em que discursivas usam a numeração comum.
   if (discursive) {
-    if (/^[–—-]$/.test(ws[i]?.text ?? "")) i++;
     let label = "";
     while (i < ws.length && label.length < 10) label += ws[i++].text;
   }
@@ -402,7 +409,36 @@ const END_OF_EXAM = /^question[áa]rio de percep[çc][aã]o(?: (?:da|sobre a) pr
  * Cada questão guarda as regiões (página, coluna, faixa vertical) que ocupa,
  * usadas depois para atribuir figuras.
  */
-export function segmentQuestions(pages, { unnumberedDiscursive = false } = {}) {
+/** Marcador padrão: letra A–E isolada em fonte de símbolos (ENADE, PND). */
+const symbolOptionMarker = (word) => (isOptionMarker(word) ? word.text : null);
+
+/**
+ * Fórmula em destaque na linha do cabeçalho (numerador de fração, limite de
+ * integral) sobe acima dela e vira uma linha própria antes de "QUESTÃO NN"
+ * (POSCOMP 2024, Q8 e Q9). Essa linha cruza a altura do cabeçalho e fica à
+ * direita do rótulo, então pertence a ele e não à questão anterior.
+ */
+function attachRaisedHeaderParts(lines) {
+  const out = [];
+  for (const line of lines) {
+    const header = lineHeader(line);
+    const labelEnd = header ? line.words[header.size - 1].xMax : Infinity;
+    const raised = (part) => part.xMin > labelEnd &&
+      Math.min(part.yMax, line.yMax) - Math.max(part.yMin, line.yMin) >= 0.3 * (part.yMax - part.yMin);
+    let merged = line;
+    while (out.length && raised(out.at(-1))) {
+      const part = out.pop();
+      const words = [...merged.words, ...part.words].sort((a, b) => a.xMin - b.xMin);
+      merged = { ...merged, words, joins: [...merged.joins, ...part.joins],
+        yMin: Math.min(merged.yMin, part.yMin), yMax: Math.max(merged.yMax, part.yMax),
+        xMax: Math.max(merged.xMax, part.xMax) };
+    }
+    out.push(merged);
+  }
+  return out;
+}
+
+export function segmentQuestions(pages, { unnumberedDiscursive = false, optionMarker = symbolOptionMarker } = {}) {
   const questions = [];
   let current = null;
   let ended = false;
@@ -428,7 +464,7 @@ export function segmentQuestions(pages, { unnumberedDiscursive = false } = {}) {
         current.regions.push(region);
       };
       openRegion(bands.top);
-      const lines = groupLines(column.words).flatMap((line) => {
+      const lines = attachRaisedHeaderParts(groupLines(column.words).flatMap((line) => {
         const start = line.words.findIndex((w, i) => i > 0 &&
           /^QUEST[ÃA]O$/.test(w.text) && lineHeader({ words: line.words.slice(i) }));
         if (start < 0) return [line];
@@ -438,7 +474,7 @@ export function segmentQuestions(pages, { unnumberedDiscursive = false } = {}) {
           ...line, words, xMin: words[0].xMin,
           xMax: Math.max(...words.map((w) => w.xMax)),
         }));
-      });
+      }));
       for (const line of lines) {
         const rawText = lineText(line.words);
         const sharedLabel = /^Texto para (?:as )?quest[õo]es\s+(?:de\s+)?([\d\s,ea–-]+)/i.exec(rawText);
@@ -513,7 +549,7 @@ export function segmentQuestions(pages, { unnumberedDiscursive = false } = {}) {
           yMin: line.yMin,
           yMax: line.yMax,
           xMax: line.xMax,
-          marker: isOptionMarker(line.words[0]) ? line.words[0].text : null,
+          marker: optionMarker(line.words[0]),
           page: pageIndex + 1,
           ...(line.words.some((w) => w.ocrConfidence !== undefined) ? { ocr: true } : {}),
           ...(line.words.some((w) => w.pdfOptionMarker) ? { pdfOptionMarker: true } : {}),
@@ -667,7 +703,7 @@ export function splitOptions(lines, expectedLetters = "ABCDE") {
     const own = lines
       .slice(m.index, end)
       .map((line, j) =>
-        j === 0 ? { ...line, text: line.text.replace(/^[A-E]\s*/, "") } : line,
+        j === 0 ? { ...line, text: line.text.replace(/^[A-E]\)?\s*/, "") } : line,
       );
     return { letter: m.letter, lines: own };
   });
@@ -684,6 +720,9 @@ const CODE_LIKE =
 // mapa Unicode correto): "ĂƉĞŶĂƐ" no lugar de "apenas".
 const ILLEGIBLE =
   /[\u0100-\u024F\u0250-\u02FF\u0370-\u03FF\u0000-\u0008\u000B-\u001F]/;
+// Barra, macron, sublinhado e setas combinantes: notação lógica ou vetorial
+// (A̅, x̄) que o texto não reproduz. Acentos do português vêm pré-compostos.
+const COMBINING_NOTATION = /[\u0304\u0305\u0332\u20D0-\u20FF]/;
 
 // Versalete extraído com caixa trocada: "tEXtO ii" é "TEXTO II".
 export const fixSmallCapsLabels = (text) =>
@@ -704,6 +743,7 @@ export function textFlags(text) {
   if (/^[A-ZÀ-Ú][A-ZÀ-Ú'-]+,\s+(?:[A-Z]\.\s*)+[a-zà-ú]/m.test(text))
     flags.push("referencia-versalete");
   if (ILLEGIBLE.test(text)) flags.push("texto-ilegivel");
+  if (COMBINING_NOTATION.test(text)) flags.push("notacao-combinada");
   if (SYMBOL_MOJIBAKE.test(text)) flags.push("caracteres-suspeitos");
   if (CODE_LIKE.test(text)) flags.push("codigo");
   if (/[a-zà-ú]-$/m.test(text)) flags.push("hifenizacao");
@@ -714,7 +754,8 @@ export function textFlags(text) {
 export function looksTabular(lines) {
   let run = 0;
   for (const line of lines) {
-    run = line.text.trim().length <= 6 ? run + 1 : 0;
+    // Alternativa curta ("A) 1024", POSCOMP) não é célula de tabela.
+    run = !line.marker && line.text.trim().length <= 6 ? run + 1 : 0;
     if (run >= 5) return true;
   }
   return false;
@@ -810,7 +851,38 @@ export function detectGraphics(
     if (box.x1 - box.x0 >= minSize && box.y1 - box.y0 >= minSize)
       found.push(box);
   }
-  return found;
+  // Faixa na altura de uma palavra de ruído (o fundo cinza dos títulos de
+  // bloco do POSCOMP) enfeita a página; não é figura de questão.
+  const decoration = (box) => wordBoxes.some((w) => w.noise && box.y0 >= w.yMin - 4 && box.y1 <= w.yMax + 4);
+  return found.filter((box) => !decoration(box));
+}
+
+/**
+ * Fios horizontais longos e finos (o separador entre questões do POSCOMP, fios
+ * de cabeçalho e rodapé) numa página renderizada em tons de cinza, em pontos
+ * do PDF e com um pixel de folga para a borda suavizada. detectGraphics
+ * descarta esses fios; aqui eles só limitam a margem dos recortes. Faixa
+ * escura espessa (imagem, caixa preenchida) não é fio.
+ */
+export function detectRules({ width, height, pixels, scale }, { dark = 200, minLength = 120, maxThickness = 2 } = {}) {
+  const rules = [];
+  for (let y = 0; y < height; y++) {
+    let start = -1;
+    for (let x = 0; x <= width; x++) {
+      const ink = x < width && pixels[y * width + x] < dark;
+      if (ink && start < 0) start = x;
+      if (ink || start < 0) continue;
+      if (x - start >= minLength * scale) {
+        const rule = rules.find((r) => r.yEnd === y && start < r.xEnd && x > r.xStart);
+        if (rule) Object.assign(rule, { yEnd: y + 1, xStart: Math.min(rule.xStart, start), xEnd: Math.max(rule.xEnd, x) });
+        else rules.push({ yStart: y, yEnd: y + 1, xStart: start, xEnd: x });
+      }
+      start = -1;
+    }
+  }
+  return rules
+    .filter((r) => r.yEnd - r.yStart <= maxThickness * scale + 1)
+    .map((r) => ({ x0: r.xStart / scale, y0: (r.yStart - 1) / scale, x1: r.xEnd / scale, y1: (r.yEnd + 1) / scale }));
 }
 
 /**
@@ -844,8 +916,9 @@ function spanningBands(page, split, column) {
  * Junta regiões vizinhas da mesma coluna (texto compartilhado vem linha a
  * linha) e aperta cada uma à extensão das palavras e figuras que ela contém,
  * sem margens, códigos de barras, a coluna ao lado ou instruções de bloco.
+ * `rulesByPage` (detectRules) traz os fios que a margem não pode atravessar.
  */
-export function cropBoxes(question, pages, graphicsByPage = new Map(), pad = 6) {
+export function cropBoxes(question, pages, graphicsByPage = new Map(), { pad = 6, rulesByPage = new Map() } = {}) {
   const merged = [];
   for (const r of question.regions) {
     const last = merged.at(-1);
@@ -896,12 +969,20 @@ export function cropBoxes(question, pages, graphicsByPage = new Map(), pad = 6) 
     const parts = [...words, ...(graphicsByPage.get(region.page) ?? []).filter((g) => belongs(g, true) &&
       !scratch.some((w) => overlaps(w, g)))];
     if (!parts.length) return [];
+    const top = Math.min(...parts.map((b) => b.y0)), bottom = Math.max(...parts.map((b) => b.y1));
+    // A margem não atravessa o que encosta na questão sem ser dela: palavras de
+    // ruído (cabeçalho, rodapé e títulos de bloco do POSCOMP) e fios
+    // separadores. O limite só recolhe a margem; nunca corta o conteúdo.
+    const limits = [
+      ...page.words.filter((w) => w.noise).map((w) => ({ x0: w.xMin, y0: w.yMin, x1: w.xMax, y1: w.yMax })),
+      ...(rulesByPage.get(region.page) ?? []),
+    ].filter((b) => b.x1 > region.x0 && b.x0 < region.x1);
     const box = {
       page: region.page,
       x0: Math.max(0, Math.min(...parts.map((b) => b.x0)) - pad),
-      y0: Math.max(0, Math.min(...parts.map((b) => b.y0)) - pad),
+      y0: Math.max(0, top - pad, ...limits.filter((b) => b.y1 <= top + 1).map((b) => Math.min(top, b.y1))),
       x1: Math.min(page.width, Math.max(...parts.map((b) => b.x1)) + pad),
-      y1: Math.min(page.height, Math.max(...parts.map((b) => b.y1)) + pad),
+      y1: Math.min(page.height, bottom + pad, ...limits.filter((b) => b.y0 >= bottom - 1).map((b) => Math.max(bottom, b.y0))),
     };
     // Fragmento pequeno sem texto: logotipo ou fio de página, não questão.
     if (!words.length && box.y1 - box.y0 < 80) return [];
@@ -954,7 +1035,7 @@ export function classify(
   questions,
   { answers, definitive, graphicsByPage, symbolPages, generalObjectiveThrough = 8,
     generalDiscursiveThrough = 2, sharedBooklet = false, courseScopeFor,
-    expectedOptionLetters = "ABCDE", keyAvailable = true },
+    expectedOptionLetters = "ABCDE", keyAvailable = true, blockFor },
 ) {
   const seen = new Map();
   for (const q of questions) seen.set(q.key, (seen.get(q.key) ?? 0) + 1);
@@ -979,7 +1060,9 @@ export function classify(
       )
         flags.add("figura");
     if (pages.some((p) => symbolPages.has(p))) flags.add("fonte-de-simbolos");
-    const block =
+    // Bloco pelo formato da edição quando ele define faixas (POSCOMP);
+    // senão Formação Geral ou Componente Específico, como no ENADE.
+    const block = blockFor ? blockFor(q) :
       (q.kind === "DISCURSIVE" && q.number <= generalDiscursiveThrough) ||
       (q.kind === "OBJECTIVE" && q.number <= generalObjectiveThrough)
         ? "FORMACAO_GERAL"

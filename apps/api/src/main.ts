@@ -21,6 +21,7 @@ export { db } from "./database.js";
 import { fail } from "./api-error.js";
 import { readServiceNotice, serviceNoticeRoute } from "./service-notice.js";
 import { webContentPolicy, webShell } from "./web-shell.js";
+import { appOrigin, availableTracks, seoRoutes, trackHeads } from "./seo.js";
 import { requireIdentity } from "./session.js";
 import { AuthController } from "./auth.js";
 import { ActivityController } from "./activity.js";
@@ -53,12 +54,15 @@ import { generatedFigure } from "./generated-publication.js";
 import { sourceById, publicExam } from "./source-store.js";
 import { existsSync } from "node:fs";
 import { join, resolve } from "node:path";
+import { ExamFamiliesController } from "./exam-families-api.js";
+import { TracksController } from "./tracks-api.js";
+import { enabledFamilies, familyEnabledSql } from "./exam-families.js";
 
 async function published(id: string) {
   if (id.length > 100) fail("Questão não encontrada.", 404);
   const q = (
     await db.query<Question>(
-      `SELECT id,title,topic,prompt,origin,author_credit AS "authorCredit",demonstration,version_number AS "versionNumber",explanation,explanation_credit AS "explanationCredit",exam_source_id AS "examSourceId",key_source_id AS "keySourceId",source_page AS "sourcePage",source_question_number AS "sourceQuestionNumber",key_page AS "keyPage",correct_option_id AS "correctOptionId",presentation,review_origin AS "reviewOrigin",subject,review_note AS "reviewNote" FROM question_version WHERE id=$1 AND editorial_status='PUBLISHED'`,
+      `SELECT id,title,topic,prompt,origin,author_credit AS "authorCredit",demonstration,version_number AS "versionNumber",explanation,explanation_credit AS "explanationCredit",exam_source_id AS "examSourceId",key_source_id AS "keySourceId",source_page AS "sourcePage",source_question_number AS "sourceQuestionNumber",key_page AS "keyPage",correct_option_id AS "correctOptionId",presentation,review_origin AS "reviewOrigin",subject,review_note AS "reviewNote" FROM question_version WHERE id=$1 AND editorial_status='PUBLISHED' AND ${familyEnabledSql("question_version")}`,
       [id],
     )
   ).rows[0];
@@ -130,7 +134,7 @@ class StudyController {
       fail("Filtro inválido.", 400);
     return (
       await db.query(
-        `SELECT q.id,q.title,q.topic,q.origin,q.demonstration,q.version_number AS "versionNumber",EXISTS(SELECT 1 FROM answer a WHERE a.question_id=q.id AND a.owner_id=$1) AS answered FROM editorial_question c JOIN question_version q ON q.id=c.current_version_id WHERE editorial_status='PUBLISHED' AND ($2='' OR topic=$2) AND ($3='' OR strpos(lower(title),lower($3)) > 0 OR strpos(lower(prompt),lower($3)) > 0) ORDER BY q.id LIMIT 50`,
+        `SELECT q.id,q.title,q.topic,q.origin,q.demonstration,q.version_number AS "versionNumber",EXISTS(SELECT 1 FROM answer a WHERE a.question_id=q.id AND a.owner_id=$1) AS answered FROM editorial_question c JOIN question_version q ON q.id=c.current_version_id WHERE editorial_status='PUBLISHED' AND ${familyEnabledSql("q")} AND ($2='' OR topic=$2) AND ($3='' OR strpos(lower(title),lower($3)) > 0 OR strpos(lower(prompt),lower($3)) > 0) ORDER BY q.id LIMIT 50`,
         [user.id, topic, search],
       )
     ).rows;
@@ -269,6 +273,8 @@ class StudyController {
     EngagementController,
     FlashcardsController,
     CoreConceptsController,
+    ExamFamiliesController,
+    TracksController,
   ],
 })
 class AppModule {}
@@ -302,6 +308,8 @@ export async function createApp() {
     throw new ConfigError(
       "APP_ORIGIN deve ser a origem HTTPS pública em produção.",
     );
+  // Família desconhecida em EXAM_FAMILIES impede a subida, em vez de falhar por rota.
+  try { enabledFamilies(); } catch (error) { throw new ConfigError((error as Error).message); }
   const hops = trustedProxyHops();
   const web = webRoot();
   const app = await NestFactory.create<NestExpressApplication>(AppModule, {
@@ -340,7 +348,7 @@ export async function createApp() {
     if (
       !["GET", "HEAD", "OPTIONS"].includes(req.method) &&
       req.headers.origin &&
-      req.headers.origin !== (process.env.APP_ORIGIN || "http://localhost:4200")
+      req.headers.origin !== appOrigin()
     )
       return res.status(403).json({ message: "Origem não autorizada." });
     // Única escrita não-JSON: o envio dos PDFs de uma importação (IMP-1).
@@ -364,8 +372,11 @@ export async function createApp() {
   });
   app.useBodyParser("json", { limit: "16kb" });
   if (web) {
-    // Antes dos arquivos estáticos, inclusive para /index.html direto.
-    app.use(webShell(web));
+    // Antes dos arquivos estáticos, inclusive para /index.html direto. As
+    // trilhas disponíveis dão o cabeçalho, o robots.txt e o sitemap (ADR-018).
+    const tracks = availableTracks();
+    app.use(seoRoutes(tracks, appOrigin()));
+    app.use(webShell(web, trackHeads(tracks, appOrigin())));
     app.useStaticAssets(web, {
       index: false,
       setHeaders: (res: any, path: string) =>

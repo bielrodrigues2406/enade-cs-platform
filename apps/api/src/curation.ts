@@ -81,9 +81,10 @@ function content(body: Record<string, unknown>): Content {
     };
   } else if (body.provenance != null)
     fail("Questões autorais não recebem procedência oficial.", 400);
+  // Oficial: o crédito é o da família da prova, definido em officialCredit().
   const authorCredit =
     origin === "OFFICIAL"
-      ? "Inep"
+      ? ""
       : text(body.authorCredit, "Crédito autoral", 160);
   const options = body.options;
   if (!Array.isArray(options) || options.length < 2 || options.length > 5)
@@ -232,6 +233,16 @@ async function insertVersion(
   return id;
 }
 
+/**
+ * Questão oficial: confere a procedência e assume o crédito da família da
+ * prova (Inep, SBC). Questão autoral volta como veio.
+ */
+async function officialCredit(client: PoolClient, input: Content): Promise<Content> {
+  if (!input.provenance) return input;
+  const { authorCredit } = await verifyProvenance(input.provenance, client, true);
+  return { ...input, authorCredit };
+}
+
 // Shared by manual creation and the private import queue. The caller owns the
 // authenticated transaction; provenance and editorial validation stay identical.
 export async function createEditorialDraft(
@@ -239,10 +250,8 @@ export async function createEditorialDraft(
   actor: string,
   body: Record<string, unknown>,
 ) {
-  const input = content(body);
+  const input = await officialCredit(client, content(body));
   const questionId = randomUUID();
-  if (input.provenance)
-    await verifyProvenance(input.provenance, client, true);
   await client.query(
     "INSERT INTO editorial_question(id,origin,official_exam_id,official_question_number) VALUES($1,$2,$3,$4)",
     [questionId, input.origin, input.provenance?.examSourceId ?? null,
@@ -313,25 +322,24 @@ export class CurationController {
   ) {
     const input = object(body),
       expected = revision(input),
-      values = content(input);
+      parsed = content(input);
     return transaction(req, async (client, actor) => {
       const current = await lockedVersion(client, id, expected);
       if (!["DRAFT", "REJECTED"].includes(current.editorialStatus))
         fail("Só é possível editar rascunhos ou versões devolvidas.", 409);
       if (
-        values.origin !== current.origin ||
+        parsed.origin !== current.origin ||
         (current.provenance &&
-          (values.provenance?.examSourceId !==
+          (parsed.provenance?.examSourceId !==
             current.provenance.examSourceId ||
-            values.provenance?.questionNumber !==
+            parsed.provenance?.questionNumber !==
               current.provenance.questionNumber))
       )
         fail(
           "A origem e a identidade oficial da questão não podem ser alteradas.",
           400,
         );
-      if (values.provenance)
-        await verifyProvenance(values.provenance, client, true);
+      const values = await officialCredit(client, parsed);
       await client.query(
         `UPDATE question_version SET title=$2,topic=$3,prompt=$4,author_credit=$5,explanation=$6,correct_option_id=$7,last_editor_id=$8,explanation_credit=$9,exam_source_id=$10,key_source_id=$11,source_page=$12,source_question_number=$13,key_page=$14,reviewed_by=NULL,reviewed_at=NULL,editorial_status='DRAFT',editorial_revision=editorial_revision+1 WHERE id=$1`,
         [

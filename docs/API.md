@@ -54,7 +54,7 @@ Todas as rotas abaixo exigem sessão válida e JSON nas escritas. `/curation/acc
 | POST /curation/versions/:id/review | `{baseRevision,decision,note,checklist?}` | 200 PUBLISHED/REJECTED; autor/último editor recebem 403 |
 | POST /curation/questions/:questionId/versions | `{baseCurrentVersionId}` | 201 clone em rascunho; versão atual divergente/outra aberta retornam 409 |
 
-Conteúdo: `{title,topic,prompt,authorCredit,explanation,options:[{id,text}],correctOptionId}`. Limites: título 160; assunto 80; enunciado 6000; crédito 160; explicação 4000; 2–5 alternativas, IDs distintos de 1–64 caracteres alfanuméricos/underscore/hífen, textos até 1000. Gabarito deve pertencer às opções. `origin` aceita AUTHOR_CREATED (padrão) ou OFFICIAL. `explanationCredit` identifica a autoria do comentário; para autorais, usa o crédito autoral quando omitido. Para oficiais, esse campo é obrigatório e `authorCredit` é fixado no servidor como Inep. IDs de autoria, estado, revisão e permissão são derivados no servidor, não concedidos pelo corpo.
+Conteúdo: `{title,topic,prompt,authorCredit,explanation,options:[{id,text}],correctOptionId}`. Limites: título 160; assunto 80; enunciado 6000; crédito 160; explicação 4000; 2–5 alternativas, IDs distintos de 1–64 caracteres alfanuméricos/underscore/hífen, textos até 1000. Gabarito deve pertencer às opções. `origin` aceita AUTHOR_CREATED (padrão) ou OFFICIAL. `explanationCredit` identifica a autoria do comentário; para autorais, usa o crédito autoral quando omitido. Para oficiais, esse campo é obrigatório e `authorCredit` é fixado no servidor com o crédito da família da prova (Inep no ENADE e na PND, SBC no POSCOMP; ver "Famílias de provas"). IDs de autoria, estado, revisão e permissão são derivados no servidor, não concedidos pelo corpo.
 
 Detalhe: conteúdo, `id` (versão), `questionId` (identidade lógica), `sequence`, `revision`, `origin`, `editorialStatus`, `currentVersionId`, `isAuthor`, `canReview`, `demonstration` e `reviewNote` (última devolução, ou null). A fila retorna o resumo desses campos. Revisão usa decisão PUBLISH/REJECT e parecer de 10–2000 caracteres; publicação exige checklist `{content:true,answer:true,credit:true}`. Para oficiais, também exige `source:true`, conferindo transcrição, página e número original com a prova/gabarito. Estado/revisão inválidos retornam 409, entrada inválida 400. Um texto devolvido deve ser editado e novamente submetido.
 
@@ -63,13 +63,13 @@ Respostas de estudo continuam vinculadas ao ID da versão aplicada. Publicar v2 
 
 ## Procedência oficial
 
-Conteúdo OFFICIAL exige `provenance:{examSourceId,keySourceId,page,questionNumber,keyPage}`. Prova e gabarito devem estar VERIFIED, com mesma edição/área/modalidade; o gabarito precisa ser definitivo. Páginas são inteiros de 1 até o total do respectivo PDF; número original de 1 a 1000. Origem, prova e número original da questão lógica são imutáveis; a mesma prova/número não cria outra questão (409). Uma nova versão pode corrigir o vínculo do gabarito, preservando os resultados anteriores.
+Conteúdo OFFICIAL exige `provenance:{examSourceId,keySourceId,page,questionNumber,keyPage}`. Prova e gabarito devem estar VERIFIED, com mesma família, curso, edição, área e modalidade; o gabarito precisa ser definitivo. Páginas são inteiros de 1 até o total do respectivo PDF; número original de 1 a 1000. Origem, prova e número original da questão lógica são imutáveis; a mesma prova/número não cria outra questão (409). Uma nova versão pode corrigir o vínculo do gabarito, preservando os resultados anteriores.
 
 Criar, editar e publicar conferem os arquivos arquivados. Arquivo ausente/corrompido retorna 409 sem avançar estado editorial. Versões oficiais não podem ser demonstrações. A API não verifica automaticamente se o texto, alternativa correta ou comentário foram transcritos com fidelidade; isso é responsabilidade da revisão independente: humana pela curadoria, ou por agente pela ferramenta `publish:assisted` (ADR-011), que não tem rota HTTP.
 
 Questão em imagem (ADR-010/011): `presentation` é `TEXT` ou `IMAGE`. Em `IMAGE`, `images:[{url,width,height,page}]` traz os recortes da prova na ordem de leitura (200 dpi), as alternativas são as letras A–E e `prompt`/`options[].text` são transcrição automática de apoio. `reviewOrigin` é `HUMAN` ou `ASSISTED` (conferida por agentes, sem revisão humana); a interface mostra o rótulo correspondente.
 
-No estudo, `provenance` é null para autorais ou `{exam:{id,title,officialUrl,sha256,year,area,modality,pageCount},page,questionNumber}` para oficiais. Antes de confirmar uma resposta, o DTO não inclui IDs, URLs ou hashes do gabarito nem comentário. Depois, `answerKey:{id,title,officialUrl,sha256,page,finality}`, `explanationCredit` e `reviewNote` acompanham o feedback confirmado. `topic` é a área (lista fixa); `subject` é o assunto específico ou null. `reviewNote` é a ressalva de conteúdo escrita pelo conferente (D15), ou null; só aparece depois da resposta para não sugerir a alternativa. `finality` é `DECLARED` (o Inep declara definitivo), `ONLY_PUBLISHED` (único gabarito publicado, sem essa indicação; D10) ou `null` (conferência humana anterior a esse campo). A URL do Inep é pública; esse comportamento separa o feedback da plataforma, não impede consultar documentos externos.
+No estudo, `provenance` é null para autorais ou `{exam:{id,title,officialUrl,sha256,year,area,modality,examFamily,pageCount},page,questionNumber}` para oficiais. Antes de confirmar uma resposta, o DTO não inclui IDs, URLs ou hashes do gabarito nem comentário. Depois, `answerKey:{id,title,officialUrl,sha256,page,finality}`, `explanationCredit` e `reviewNote` acompanham o feedback confirmado. `topic` é a área (lista fixa); `subject` é o assunto específico ou null. `reviewNote` é a ressalva de conteúdo escrita pelo conferente (D15), ou null; só aparece depois da resposta para não sugerir a alternativa. `finality` é `DECLARED` (o Inep declara definitivo), `ONLY_PUBLISHED` (único gabarito publicado, sem essa indicação; D10) ou `null` (conferência humana anterior a esse campo). A URL do Inep é pública; esse comportamento separa o feedback da plataforma, não impede consultar documentos externos.
 
 ## Registro de fontes
 
@@ -83,7 +83,7 @@ Todas as rotas exigem papel de curadoria. A importação local usa `npm run impo
 | PUT /curation/sources/:id | `{baseRevision,title,kind,year,area,modality}` | edita IMPORTED/REJECTED, retorna IMPORTED e exige nova conferência; VERIFIED retorna 409 |
 | POST /curation/sources/:id/review | `{baseRevision,decision,note,checklist?}` | VERIFY → VERIFIED ou REJECT → REJECTED; revisão própria 403, estado/revisão divergente 409 |
 
-Metadados: `{id,title,officialUrl,kind,year,area,modality,sha256,byteSize,pageCount,status,revision,canReview,note,isFinal,acquisitionMethod,retrievalUrl}`. Tipos EXAM/ANSWER_KEY/RESPONSE_STANDARD/EXAM_MAP; modalidades BACHARELADO/LICENCIATURA/CST/COMUM; título até 200 e área até 120 caracteres; edição de 2004 até o ano atual. URL, hash, tamanho, páginas e identidade do importador são imutáveis. VERIFIED congela também os metadados editoriais. Parecer tem 10–2000 caracteres. Identidades privadas de importação/revisão não são retornadas.
+Metadados: `{id,title,officialUrl,kind,year,area,modality,examFamily,course,sha256,byteSize,pageCount,status,revision,canReview,note,isFinal,acquisitionMethod,retrievalUrl}`. Tipos EXAM/ANSWER_KEY/RESPONSE_STANDARD/EXAM_MAP; modalidades BACHARELADO/LICENCIATURA/CST/COMUM/POS_GRADUACAO/DOCENTE; título até 200 e área até 120 caracteres; edição de 2002 até o ano atual. URL, hash, tamanho, páginas, identidade do importador, família e curso são imutáveis. VERIFIED congela também os metadados editoriais. Parecer tem 10–2000 caracteres. Identidades privadas de importação/revisão não são retornadas.
 
 VERIFY exige checklist `{origin:true,edition:true,integrity:true}` e, para ANSWER_KEY, `final:true`. A pessoa importadora e a última editora não podem conferir a própria fonte; importação administrativa sem ator não simula revisão. As escritas serializam sessão, papel e fonte, registrando eventos. Arquivo faltante ou alterado bloqueia conferência e download (409). Reimportação idêntica recupera o arquivo sem alterar o estado de uma fonte existente. Consulte ADR 004 para limites de armazenamento e operação.
 
@@ -220,13 +220,102 @@ O cadastro aceita `name` (2–120) e `enrollment` (prontuário IFSP, ex.: `PE301
 
 | Método e caminho (prefixo /api) | Entrada | Retorno |
 | --- | --- | --- |
-| GET /editions | — | `{minutes, editions}`; cada edição tem `objectives`, `general`, `discursive` e `missing` (números sem objetiva publicada) |
-| POST /editions/:source/attempts | `{requestId}` (UUID) | 201 com a tentativa (`kind: "EDITION"`, `deadlineAt`, `edition`, `discursive`); repetir o `requestId` devolve a mesma; 409 se já houver treino em andamento |
+| GET /editions | — | `{minutes, editions}`; cada edição tem `examFamily`, `minutes`, `questionCount` (null quando variou na faixa), `objectives`, `general`, `discursive` e `missing` (números sem objetiva publicada). O `minutes` do topo (240) fica por compatibilidade; use o da edição. Edição sem formato cadastrado não aparece |
+| POST /editions/:source/attempts | `{requestId}` (UUID) | 201 com a tentativa (`kind: "EDITION"`, `deadlineAt` pelo `minutes` do formato, `edition`, `discursive`); repetir o `requestId` devolve a mesma; 409 se já houver treino em andamento, se a edição não tiver formato ou se tiver mais objetivas publicadas que o `questionCount` do formato (teto 200) |
 
 | POST /practice/:id/pause | `{}` | 200 com a tentativa pausada (`pausedAt`); gravação de resposta responde 409 enquanto pausada |
 | POST /practice/:id/resume | `{}` | 200 com a tentativa retomada; o prazo efetivo (`deadlineAt`) anda o tempo pausado |
 
-O tempo restante (`remainingMs`) é calculado no servidor. A tentativa usa as rotas de `/practice/:id` (itens, finalização e leitura). Depois do prazo, a leitura finaliza e a gravação responde 409. A finalização envia os rascunhos das discursivas da edição. O resumo inclui `byBlock` (`general`, `specific`).
+O tempo restante (`remainingMs`) é calculado no servidor. A tentativa usa as rotas de `/practice/:id` (itens, finalização e leitura). Depois do prazo, a leitura finaliza e a gravação responde 409. A finalização envia os rascunhos das discursivas da edição. O resumo inclui `byBlock` (`general`, `specific`, pela área Formação Geral, como antes). Quando o formato da edição define blocos por número de questão, inclui também `byBlueprintBlock: [{label,first,last,total,correct,incorrect,unanswered}]` na ordem da prova (POSCOMP: Matemática 1–20, Fundamentos da Computação 21–50, Tecnologia de Computação 51–70). `PUT /practice/:id/items/:position` aceita posições de 1 a 200.
+
+## Famílias de provas e formato da edição (migration 035, ADR-017)
+
+Sem rota HTTP nova. A migration 035 é a base do motor multiexame; as rotas por exame e o seletor ficam no PR 2b.
+
+- **`exam_family`**: `id` (`ENADE`, `PND`, `POSCOMP`), `slug`, `name`, `full_name`, `author_credit` (Inep, Inep, SBC) e `official_url_prefixes`. A API espelha as linhas em `apps/api/src/exam-families.ts`; `tests/exam-families.test.ts` falha se as duas cópias divergirem. Famílias do catálogo (`data/official-sources.json`) mapeiam para a da plataforma: `ENADE` e `ENADE_LICENCIATURAS` → `ENADE`; `PND` → `PND`.
+- **`source_document`** ganha `exam_family_id` (padrão `ENADE`) e `course_slug` (padrão `computacao`), ambos imutáveis. A URL oficial precisa começar por um prefixo da família (gatilho `validate_source_family`); o `CHECK` de URL passa a exigir só HTTPS e PDF. Modalidades ganham `POS_GRADUACAO` e `DOCENTE`; o ano mínimo cai para 2002. As fontes já importadas com URL `download.inep.gov.br/pnd/` passam para `PND`.
+- **Proveniência** (`validate_official_provenance`): o `author_credit` da versão oficial é o da família da prova, e prova e gabarito precisam ter a mesma família e o mesmo curso.
+- **`exam_blueprint`**: formato por família, curso, modalidade (null = todas) e faixa de anos, com `minutes`, `question_count` (null quando variou) e `option_count`. Faixas da mesma família, curso e modalidade não se sobrepõem; a linha da modalidade tem precedência sobre a geral (`exam_blueprint_for(family, course, modality, year)`). **`exam_blueprint_block`** guarda os blocos por número de questão, em ordem, sem sobreposição e dentro do `question_count`.
+
+| Formato | Anos | Tempo | Objetivas | Alternativas | Blocos |
+| --- | --- | --- | --- | --- | --- |
+| `enade-computacao-2004-2025` | 2004–2025 | 240 min | varia | 5 | — (byBlock pela área) |
+| `enade-computacao-2026` | 2026– | 240 min | 45 | 4 | Formação Geral 1–15, Componente específico 16–45 |
+| `pnd-computacao-2025` | 2025– | 240 min | varia | 4 | — |
+| `poscomp-computacao-2022-2025` | 2022–2025 | 240 min | 70 | 5 | Matemática 1–20, Fundamentos da Computação 21–50, Tecnologia de Computação 51–70 |
+| `poscomp-computacao-2026` | 2026– | 240 min | 70 | 4 | os mesmos três blocos |
+
+O formato do POSCOMP foi conferido nos editais e cadernos do inventário `POS-INV1` ([POSCOMP-INVENTORY.md](POSCOMP-INVENTORY.md#3-ajuste-necessário-na-migration-035-para-futura-migration-037)) e corrigido pela migration 037: a 035 semeava uma faixa única até 2026 com 5 alternativas. As edições 2002–2019 ainda não têm formato e entram por nova migration (não houve prova em 2020 e 2021). Prova completa (`EDITION`) e posição de item aceitam até 200 questões no banco.
+
+**Publicador assistido** (`publish:assisted`, sem rota HTTP): a quantidade de alternativas vem do `option_count` do formato; edição sem formato não publica (409). Título e crédito vêm da família (`ENADE 2021 · Questão 9`, `PND 2025 · Questão 3`, `POSCOMP 2024 · Questão 51`); os títulos do ENADE não mudam, então nada já publicado é republicado. A fonte no banco precisa ter a família do documento no catálogo. Conferências com `reviewedAt` a partir de 03/12/2026 exigem `harness: {extractor, explainer?, reviewer}` (ex.: `claude-code`, `codex`, `antigravity`): o harness do conferente precisa ser diferente do extrator e do explicador, e o do explicador só aparece quando houver explicador. Conferências anteriores continuam válidas sem o campo.
+
+**Famílias servidas** (`EXAM_FAMILIES`, salvaguarda 5 do ADR-017). A variável lista as famílias da instância, separadas por vírgula e sem distinguir maiúsculas (`ENADE,PND`). Ausente ou vazia, a instância serve todas; nome desconhecido impede a subida (`ConfigError`). Os compose de produção usam `ENADE,PND` como padrão, então o POSCOMP só aparece quando for ligado de propósito. Desligar uma família não apaga dados nem exige migration:
+- `GET /api/exam-families` (pública) devolve `{families:[{id,slug,name,fullName,authorCredit}]}` só com as famílias ligadas, para o seletor de exame;
+- questões oficiais da família desligada saem do catálogo, da lista de estudo, de `GET /questions/:id` (404), da seleção de treino, das edições (a prova completa não lista nem inicia: 409), da revisão de erros, das contagens de desempenho e da rota de imagens para alunos (404). Autorais e geradas não mudam; curadoria e professor continuam vendo o acervo;
+- tentativa já iniciada continua: respostas, nota e resultado ficam registrados, mas cada item da família desligada volta com `withdrawn: true`, enunciado substituído pelo aviso de retirada, alternativas sem texto (os IDs ficam), apresentação `TEXT`, sem imagens e, no resultado, sem explicação nem nota de revisão. A interface ainda não trata `withdrawn` de forma própria (PR 2b).
+
+**CLI** `npm run import:source` aceita `--family ENADE|PND|POSCOMP` (padrão ENADE) e informa qual organizadora a família exige quando a URL não confere. `bootstrap:content` usa a família do catálogo. O download do catálogo (`download-sources.mjs`) continua restrito ao Inep até o PR 3.
+
+## Trilhas, cursos e áreas (migration 036, ADR-018)
+
+Uma **trilha** é o que o estudante escolhe estudar: uma família de provas oferecida para um curso (`enade-computacao`, `poscomp`, `pnd-computacao`). Regras e motivos na [ADR-018](ADR-018-tracks-courses-areas.md).
+
+**Rotas públicas** (sem sessão). Só aparecem trilhas de famílias ligadas em `EXAM_FAMILIES`:
+
+| Método e caminho (prefixo /api) | Entrada | Retorno |
+| --- | --- | --- |
+| GET /tracks | — | `{tracks: Track[]}` em ordem de `position` |
+| GET /tracks/:id | id da trilha | `TrackDossier`; 404 "Trilha não encontrada." se o id não tiver o formato de trilha, se não existir ou se a família estiver desligada |
+
+`Track` = `{id, path, name, description, family:{id,slug,name,fullName,authorCredit}, course:{slug,name}, counts, available}`.
+- `counts` = `{official, authored, generated, discursive, editions, fullExams}`:
+  - `official`, `authored` e `generated` contam as objetivas que entram em treino (versão atual publicada e elegível);
+  - `discursive` conta as discursivas publicadas;
+  - `editions` conta as provas conferidas da família e do curso com ao menos uma questão publicada, objetiva ou discursiva (as mesmas de `TrackDossier.editions`);
+  - `fullExams` conta as que viram prova completa (formato cadastrado e ao menos 10 objetivas).
+- `available` é verdadeiro quando a trilha tem ao menos uma questão **oficial** publicada, objetiva ou discursiva (`official + discursive > 0`). Autorais e geradas sozinhas não abrem uma trilha: o acervo autoral de Computação vale para todas as trilhas do curso, e o POSCOMP ficaria disponível sem nenhuma prova. O seletor e o `sitemap.xml` mostram só trilhas disponíveis.
+
+`TrackDossier` = `{track: Track, areas, formats, editions, years}`, para a página da trilha:
+- `areas`: `[{slug, name, scope: "FAMILY"|"COURSE", official, authored, generated}]`. As áreas da família (FG do ENADE) vêm primeiro, depois as do curso, por posição; áreas sem questão entram com zero.
+- `formats`: `[{id, yearFrom, yearTo, modality, minutes, questionCount, optionCount, blocks:[{label, first, last}]}]`, do mais recente ao mais antigo (`exam_blueprint` da família e do curso).
+- `editions`: `[{id, year, modality, area, title, officialUrl, objectives, general, discursive, fullExam, minutes, questionCount}]`. São as provas conferidas da família e do curso com ao menos uma questão publicada, objetiva ou discursiva, do ano mais recente ao mais antigo. `objectives` conta as objetivas elegíveis; `general`, quantas delas são de área da família (FG no ENADE; zero nas demais). `fullExam` indica se a prova completa está disponível; `minutes` e `questionCount` vêm do formato (nulos sem formato).
+- `years`: `{first, last}` das edições, ou `null` sem edição.
+
+**Parâmetro `track`** (id da trilha, opcional) nas rotas do aluno:
+
+| Rota | Com `track` |
+| --- | --- |
+| `GET /catalog?track=` | itens, totais, resumo, sugestões e facetas só da trilha; `area` precisa ser da trilha |
+| `GET /practice?track=` | disponibilidade e áreas da trilha; `errors` só da trilha |
+| `POST /practice` `{…, track}` | seleção dentro da trilha; `area` precisa ser da trilha; a tentativa guarda a trilha |
+| `GET /editions?track=` | só as provas da trilha |
+| `GET /me/progress?track=` | áreas, publicadas, primeiras respostas e erros da trilha |
+| `GET /review?track=` | caderno de erros só com questões da trilha |
+| `GET /discursive?track=` | só as discursivas da trilha |
+
+- **Sem `track`** (ou `track=` vazio): como antes, todo o acervo das famílias ligadas. As áreas são as de todas as trilhas ligadas; hoje, FG mais as 17 de Computação, a mesma lista de 18 de antes.
+- **Trilha desconhecida, de família desligada, repetida ou não textual:** 400 "Trilha inválida.".
+- **Ao lado do nome, as áreas ganham `slug`:** nas facetas do catálogo (`facets.areas`), na disponibilidade do treino (`areas`, `generated.areas`) e no desempenho (`areas[].slug`).
+- **Tentativas:** `AttemptSummary` e o detalhe ganham `track` (id ou `null`). Repetir o `requestId` com outra trilha responde 409. Continua valendo uma tentativa em andamento por pessoa, em qualquer trilha.
+- **Edições:** cada edição de `GET /editions` traz `track`. `POST /editions/:source/attempts` não recebe trilha, porque a edição já pertence a uma.
+- **Simulado no formato 2026** (`/formats/enade-2026`): pertence à trilha `enade-computacao`. A web só o oferece nela.
+
+**Pertencimento.** Uma questão está numa trilha quando a área dela é da família da trilha (FG do ENADE vale para todos os cursos do ENADE), ou quando o curso dela é o da trilha. Nos dois casos, uma questão oficial precisa ser de prova da família da trilha. A regra está em `track_contains(trilha, família, curso, topic)`.
+
+**Banco:**
+- `exam_course(slug, name)`.
+- `exam_track(id, exam_family_id, course_slug, path, name, description, position)`: caminho `/<slug da família>` ou `/<slug da família>/<curso>`, único; uma trilha por família e curso.
+- `question_area(exam_family_id | course_slug, slug, name, position)`: exatamente um dos dois escopos. Slug, nome e posição são únicos no escopo. Nome de área de família não repete nome de área de curso.
+- `editorial_question.course_slug`: na oficial, o banco copia o curso da prova; nas demais, o padrão é `computacao`. Imutável.
+- `practice_attempt.track_id`: só no treino parcial.
+- `source_document.course_slug` e `exam_blueprint.course_slug` passam a referenciar `exam_course`.
+
+**SEO no servidor** (só quando a API serve a web, com `WEB_DIST`; código em `apps/api/src/seo.ts`):
+- `GET /robots.txt` bloqueia `/api/`, as telas de estudo pessoal (`/caderno`, `/treino`, `/conquistas`, `/perfil`) e as de equipe (`/curadoria`, `/administracao`) e aponta o sitemap.
+- `GET /sitemap.xml` lista `/`, `/gabarito-2026` e as trilhas disponíveis. As duas rotas respondem a GET e HEAD com `Cache-Control: public, max-age=3600`.
+- O HTML de um caminho de trilha disponível (`/enade/computacao`, `/poscomp`…, com ou sem barra final) sai com `<title>`, `description`, `canonical` (a partir de `APP_ORIGIN`) e Open Graph da trilha. Os demais caminhos mantêm o cabeçalho do `index.html`.
+- A lista de trilhas fica em cache por um minuto. Se o banco falhar, a página sai com o cabeçalho padrão e o erro não fica em cache.
+- A web não troca o título ao navegar entre telas; o cabeçalho do servidor vale para a primeira carga.
 
 ## Discursivas (DISC-1, ADR-013)
 

@@ -11,7 +11,7 @@ import {
 import { FileFieldsInterceptor } from "@nestjs/platform-express";
 import { db } from "./database.js";
 import { fail } from "./api-error.js";
-import { AREAS } from "./question-areas.js";
+import { areaNamesFor, ENADE_COMPUTACAO } from "./question-areas.js";
 import { requireRole } from "./roles.js";
 import { sourcePath, validateOfficialUrl } from "./source-store.js";
 import { publishImport } from "./exam-import-publish.js";
@@ -186,7 +186,7 @@ export class ExamImportsController {
        FROM exam_import_item t WHERE import_id=$1 ORDER BY kind DESC,number`, [id, row.examSha256],
     )).rows;
     const { standardSha256, ...visible } = row;
-    return { ...visible, hasStandard: Boolean(standardSha256), areas: AREAS, items };
+    return { ...visible, hasStandard: Boolean(standardSha256), areas: await areaNamesFor(ENADE_COMPUTACAO), items };
   }
 
   // Página renderizada para o editor de caixas (prova ou, com ?doc=standard,
@@ -230,7 +230,7 @@ export class ExamImportsController {
     const status = body?.status;
     if (!["PENDING", "CONFIRMED", "EXCLUDED"].includes(status)) fail("Situação inválida.", 400);
     const area = body?.area ? String(body.area) : null;
-    if (area && !(AREAS as readonly string[]).includes(area)) fail("Área fora da lista.", 400);
+    if (area && !(await areaNamesFor(ENADE_COMPUTACAO)).includes(area)) fail("Área fora da lista.", 400);
     const subject = typeof body?.subject === "string" && body.subject.trim() ? body.subject.trim().slice(0, 80) : null;
     // Letra do gabarito: pode ser corrigida (inclusive para ANULADA), com justificativa.
     const answer = discursive ? null : body?.answer ?? null;

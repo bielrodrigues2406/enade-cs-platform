@@ -2,6 +2,8 @@
 
 Complementa [PRODUCT-EXPANSION](PRODUCT-EXPANSION.md). **Decisão atual de Gabriel: POSCOMP já está aprovado para execução; as outras frentes devem ser preparadas agora.** Descoberta comercial orienta a oferta e os próximos mercados, mas não é condição para começar POSCOMP. Esta entrega prepara o panorama e o quadro; não importa questões, lança verticais ou altera a aplicação.
 
+**Análise externa de mercado (Gemini, 03/12/2026):** [texto e leitura crítica](reviews/2026-12-03-gemini-market-analysis.md). Preços e números sem fonte ainda não foram conferidos. A análise não altera as decisões deste documento.
+
 ## 1. Como interpretar as evidências
 
 As sete capturas enviadas por Gabriel são referências visuais, algumas de resultados de busca/vídeos e de versões antigas. Não comprovam a versão atual, disponibilidade, qualidade, precisão das métricas ou modelo de correção. Não foram testadas contas pagas ou áreas autenticadas. Comentários do Reddit são relatos individuais, não pesquisa representativa ou autorização de uso de conteúdo.

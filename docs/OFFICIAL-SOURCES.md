@@ -82,7 +82,34 @@ Para transportar: compacte as pastas por ano junto ao recibo. Divida arquivos ma
 npm run import:sources -- --directory enade-pdfs
 ```
 
-O comando usa os metadados do catálogo, revalida PDF/páginas/hash e importa como LOCAL. Caminhos que escapam da pasta, inclusive por symlink, são rejeitados. Arquivos ausentes ou divergentes são reportados; o processo não marca a fila como completa. `--years` permite selecionar edições explicitamente; a omissão inclui todas. Importações idênticas preservam o registro e sua forma de obtenção original.
+O comando usa os metadados do catálogo, inclusive a família e o curso de cada documento, revalida PDF/páginas/hash e importa como LOCAL. Caminhos que escapam da pasta, inclusive por symlink, são rejeitados. Arquivos ausentes ou divergentes são reportados; o processo não marca a fila como completa. `--years` permite selecionar edições explicitamente; a omissão inclui todas. Importações idênticas preservam o registro e sua forma de obtenção original.
+
+**Família e curso (ADR-017, ADR-018).** Cada documento do catálogo declara `family` (`ENADE`, `ENADE_LICENCIATURAS` ou `PND`) e `course` (hoje `computacao`). Para importar um PDF avulso, informe os dois na linha de comando:
+
+```sh
+npm run import:source -- --family PND --course computacao \
+  --url https://download.inep.gov.br/pnd/provas_e_gabaritos/2025_computacao_PV_1.pdf --kind EXAM --year 2025 \
+  --area Computação --modality LICENCIATURA --title "PND 2025 · Computação · Prova tipo 1" --file CAMINHO.pdf
+```
+
+Sem `--family` e `--course`, valem ENADE e `computacao`. O curso precisa estar cadastrado; um curso novo entra por migration, com suas áreas e trilhas ([ADR-018, como abrir um curso](ADR-018-tracks-courses-areas.md#como-abrir-um-curso)). Reimportar os mesmos bytes com outra família ou outro curso responde conflito: a fonte não muda de trilha. A publicação assistida também confere a família e o curso do catálogo com os da fonte importada.
+
+### POSCOMP (SBC)
+
+O catálogo do POSCOMP é [`data/poscomp-sources.json`](../data/poscomp-sources.json), montado no inventário [POS-INV1](POSCOMP-INVENTORY.md). Os mesmos comandos o usam com `--catalog poscomp`:
+
+```sh
+node scripts/download-sources.mjs --catalog poscomp --years 2022,2023,2024 --output poscomp-pdfs
+node scripts/download-sources.mjs --catalog poscomp --source mirror --years 2025,2026 --output poscomp-pdfs
+npm run import:sources -- --catalog poscomp --directory poscomp-pdfs --years 2024
+npm run extract:questions -- --id poscomp-2024-exam --directory poscomp-pdfs --crops .local/question-crops
+```
+
+- Do host da SBC, o downloader só aceita uploads em `https://www.sbc.org.br/wp-content/uploads/AAAA/MM/arquivo.pdf` (ou sem `www`). Outros caminhos do site, HTTP ou query string são recusados.
+- Documento sem URL oficial no catálogo (gabarito de 2023, 2025 e 2026 até a SBC publicar) pode ser baixado do espelho para conferência e extração, mas não vira fonte: `import:sources` o recusa ("Sem URL oficial no catálogo") e a API não o reconhece.
+- O gabarito de 2022 do espelho difere do oficial e vai para `quarantine`; use `--source official` de uma rede que alcance `sbc.org.br`.
+- O extrator usa o formato da migration 037 (5 alternativas até 2025, A–D a partir de 2026; blocos Matemática, Fundamentos da Computação e Tecnologia de Computação) e os três formatos de gabarito da Fundatec. Gabarito só em imagem (2025) não gera respostas: as questões saem sem gabarito definitivo. Resultado por edição em [POSCOMP-INVENTORY §5.1](POSCOMP-INVENTORY.md#51-validação-nos-cadernos-reais-pos-src1-0312).
+- O POSCOMP segue desligado em produção (`EXAM_FAMILIES=ENADE,PND`) até as salvaguardas do [ADR-017](ADR-017-multi-exam-architecture.md).
 
 ## Análise do conteúdo obtido (26/10/2026)
 

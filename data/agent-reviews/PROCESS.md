@@ -12,7 +12,9 @@ Processo usado a partir de 30/10/2026 para colocar todas as objetivas no estudo.
 
 Os três nomes precisam ser diferentes. Nenhum deles é revisão humana.
 
-**Exceção autorizada (31/10/2026):** Gabriel autorizou o próprio Claude, que extraiu, a conferir as provas restantes (2005, 2008 Q1–Q22, 2011 e só-Licenciatura). Esses arquivos usam o conferente `claude-autoconferencia` e dizem em cada nota que não é conferência independente. As explicações dessa rodada estão em `explanations/`.
+**Harness por papel (a partir de 03/12/2026, ADR-017):** a conferência registra também `harness: { "extractor": "claude-code", "explainer": "codex", "reviewer": "antigravity" }`. O harness do conferente precisa ser diferente do extrator e do explicador. Subagentes com nomes diferentes no mesmo harness não conferem um ao outro. `explainer` só aparece no `harness` quando há explicador. O publicador recusa conferência com `reviewedAt` a partir dessa data sem o campo. Para o POSCOMP, a divisão prevista é: nos anos pares, o Antigravity extrai e explica e o Claude confere; nos ímpares, o inverso.
+
+**Exceção autorizada (31/10/2026), encerrada para material novo pela regra de harness:** Gabriel autorizou o próprio Claude, que extraiu, a conferir as provas restantes (2005, 2008 Q1–Q22, 2011 e só-Licenciatura). Esses arquivos usam o conferente `claude-autoconferencia` e dizem em cada nota que não é conferência independente. As explicações dessa rodada estão em `explanations/`.
 
 ## Recortes e relatório commitados
 
@@ -26,10 +28,10 @@ O extrator roda `node scripts/extract-questions.mjs --id <prova> --crops <pasta>
 
 Só **fidelidade** bloqueia (`verdict: "BLOCKED"`, com `reason`):
 
-1. o recorte não contém a questão inteira (enunciado, textos, figuras, código, as cinco alternativas) ou traz pedaço de outra questão/instrução;
+1. o recorte não contém a questão inteira (enunciado, textos, figuras, código, todas as alternativas) ou traz pedaço de outra questão/instrução;
 2. o número impresso não é o da chave;
 3. a letra do gabarito oficial para esse número não é a registrada, ou a questão foi anulada;
-4. a quantidade de alternativas impressas não é 5;
+4. a quantidade de alternativas impressas difere do formato da edição (`option_count` do `exam_blueprint`: 5 no ENADE até 2025 e no POSCOMP, 4 no ENADE 2026 e na PND);
 5. a imagem está ilegível em algum trecho necessário.
 
 Ressalva de **conteúdo** do próprio Inep (dado inconsistente no texto, ambiguidade, informação datada, gabarito discutível) **não bloqueia**: vira `studentNote`, uma nota curta e neutra mostrada na questão. Erro da transcrição automática também não bloqueia: a imagem prevalece e a interface diz isso.
@@ -66,8 +68,9 @@ Conferente → `data/agent-reviews/<pacote>.json` (é o arquivo que o publicador
 ```json
 {
   "document": "<prova>", "examSha256": "…", "cropsManifestSha256": "…",
-  "extractor": "claude", "explainer": "claude-explain-01", "reviewer": "claude-review-01",
-  "reviewedAt": "2026-10-30T18:00:00Z",
+  "extractor": "claude", "explainer": "claude-explain-01", "reviewer": "codex-review-01",
+  "harness": { "extractor": "claude-code", "explainer": "claude-code", "reviewer": "codex" },
+  "reviewedAt": "2026-12-03T18:00:00Z",
   "items": [
     { "key": "Q1", "verdict": "APPROVED", "fragments": ["<sha256>"], "answer": "E", "optionCount": 5,
       "area": "Formação Geral", "subject": "…", "notes": "o que foi conferido",

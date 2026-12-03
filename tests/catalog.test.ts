@@ -2,7 +2,7 @@ import { after, before, test } from "node:test";
 import assert from "node:assert/strict";
 import { createHash, randomUUID } from "node:crypto";
 import { createApp, db } from "../apps/api/src/main.js";
-import { AREAS } from "../apps/api/src/question-areas.js";
+import { COMPUTACAO_AREAS } from "./fixtures/computacao-areas.js";
 
 // Only TEST ONLY synthetic content is inserted; no real review or publication.
 let app: Awaited<ReturnType<typeof createApp>>, base: string;
@@ -120,7 +120,7 @@ test("catalog requires a live session and rejects ambiguous filters and paginati
   ]) assert.equal((await request("catalog?" + query, user.cookie)).status, 400, query);
   const data = await catalog(user);
   assert.equal(data.limit, 20); assert.equal(data.offset, 0);
-  assert.deepEqual(data.facets.areas.map((area: any) => area.name), [...AREAS]);
+  assert.deepEqual(data.facets.areas.map((area: any) => area.name), [...COMPUTACAO_AREAS]);
   await db.query("UPDATE browser_session SET expires_at=now()-interval '1 second' WHERE identity_id=$1", [user.id]);
   assert.equal((await request("catalog", user.cookie)).status, 401);
 });

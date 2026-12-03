@@ -2,7 +2,11 @@
 // 2 a 5 alternativas, gabarito entre elas e, se forem imagem, com o recorte.
 // Fica num módulo próprio porque o treino, a prova da edição e o desempenho
 // por área contam a mesma seleção. Publicação e revisão pertencem à curadoria;
-// esta seleção não promove conteúdo privado.
+// esta seleção não promove conteúdo privado. Com `track` (parâmetro $n ou
+// coluna t.id), só entram as questões da trilha (ADR-018).
+import { familyEnabledSql } from "./exam-families.js";
+import { questionInTrackSql } from "./tracks.js";
+
 export type PracticeSource = "OFFICIAL" | "GENERATED" | "MIXED";
 export const PRACTICE_SOURCES: readonly PracticeSource[] = ["OFFICIAL", "GENERATED", "MIXED"];
 const ORIGINS: Record<PracticeSource, string> = {
@@ -11,10 +15,11 @@ const ORIGINS: Record<PracticeSource, string> = {
   GENERATED: "'AI_GENERATED'",
   MIXED: "'AUTHOR_CREATED','OFFICIAL','AI_GENERATED'",
 };
-export const eligible = (source: PracticeSource) => `SELECT q.id,q.question_id,q.topic,q.origin,q.exam_source_id,q.source_question_number
+export const eligible = (source: PracticeSource, track?: string) => `SELECT q.id,q.question_id,q.topic,q.origin,q.exam_source_id,q.source_question_number
   FROM editorial_question c JOIN question_version q ON q.id=c.current_version_id
   WHERE q.editorial_status='PUBLISHED' AND q.origin IN (${ORIGINS[source]})
     AND (SELECT count(*) FROM question_option o WHERE o.question_id=q.id) BETWEEN 2 AND 5
     AND EXISTS(SELECT 1 FROM question_option o WHERE o.question_id=q.id AND o.id=q.correct_option_id)
-    AND (q.presentation='TEXT' OR EXISTS(SELECT 1 FROM question_version_image i WHERE i.version_id=q.id))`;
+    AND (q.presentation='TEXT' OR EXISTS(SELECT 1 FROM question_version_image i WHERE i.version_id=q.id))
+    AND ${familyEnabledSql("q")}${track ? ` AND ${questionInTrackSql(track, "q")}` : ""}`;
 export const ELIGIBLE = eligible("OFFICIAL");

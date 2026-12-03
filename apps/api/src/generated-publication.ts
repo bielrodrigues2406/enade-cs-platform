@@ -3,7 +3,8 @@ import { readFile, readdir } from "node:fs/promises";
 import path from "node:path";
 import type { PoolClient } from "pg";
 import { db } from "./database.js";
-import { AREAS } from "./question-areas.js";
+import { areaNamesFor } from "./question-areas.js";
+import { COURSE_SLUG, DEFAULT_COURSE } from "./exam-courses.js";
 import { publicAssetExists } from "./public-assets.js";
 import { loadCore } from "./core-concepts.js";
 import {
@@ -30,7 +31,8 @@ export type GeneratedQuestion = {
   title: string; subject: string; prompt: string; options: string[]; answer: Letter;
   explanation: string; check: string; stimulus: (typeof STIMULI)[number][]; figure: GeneratedFigure | null;
 };
-export type GeneratedFile = { area: string; generator: string; checker: string; questions: GeneratedQuestion[] };
+/** `course` é o curso das questões (ADR-018); ausente no arquivo, vale computacao. */
+export type GeneratedFile = { area: string; course: string; generator: string; checker: string; questions: GeneratedQuestion[] };
 export type GeneratedSummary = { file: string; published: string[]; kept: string[] };
 
 const text = (value: unknown, where: string, max: number) => {
@@ -100,13 +102,16 @@ function figureOf(value: any, where: string): GeneratedFigure | null {
   return { src: value.src, alt };
 }
 
+/** Forma do arquivo. A área é conferida com o curso em readGeneratedFile. */
 export function parseGeneratedFile(data: any, where: string): GeneratedFile {
-  if (!(AREAS as readonly string[]).includes(data?.area)) throw new Error(`${where}: área inválida.`);
+  const area = text(data?.area, `${where}.area`, 80);
+  const course = data.course ?? DEFAULT_COURSE;
+  if (typeof course !== "string" || !COURSE_SLUG.test(course)) throw new Error(`${where}: curso inválido.`);
   if (!AGENT.test(data.generator) || !AGENT.test(data.checker)) throw new Error(`${where}: gerador ou conferência inválidos.`);
   if (!Array.isArray(data.questions) || !data.questions.length) throw new Error(`${where}: sem questões.`);
   const questions = data.questions.map((q: any, i: number) => parseGeneratedQuestion(q, `${where}.questions[${i}]`));
   if (new Set(questions.map((q: GeneratedQuestion) => q.id)).size !== questions.length) throw new Error(`${where}: ids repetidos.`);
-  return { area: data.area, generator: data.generator, checker: data.checker, questions };
+  return { area, course, generator: data.generator, checker: data.checker, questions };
 }
 
 /** Todo conceito citado existe no núcleo e pertence à área do arquivo. */
@@ -125,8 +130,11 @@ export async function generatedFiles() {
 }
 
 export async function readGeneratedFile(file: string) {
-  const parsed = parseGeneratedFile(JSON.parse(await readFile(file, "utf8")), path.basename(file));
-  await checkConcepts(parsed, path.basename(file));
+  const where = path.basename(file);
+  const parsed = parseGeneratedFile(JSON.parse(await readFile(file, "utf8")), where);
+  if (!(await areaNamesFor({ course: parsed.course, family: null })).includes(parsed.area))
+    throw new Error(`${where}: área inválida para o curso ${parsed.course}.`);
+  await checkConcepts(parsed, where);
   return parsed;
 }
 
@@ -142,7 +150,12 @@ async function publishOne(client: PoolClient, file: GeneratedFile, q: GeneratedQ
      WHERE c.id=$1`, [q.id],
   )).rows[0];
   if (current?.digest === digest) return false;
-  await client.query("INSERT INTO editorial_question(id,origin) VALUES($1,'AI_GENERATED') ON CONFLICT(id) DO NOTHING", [q.id]);
+  await client.query(
+    "INSERT INTO editorial_question(id,origin,course_slug) VALUES($1,'AI_GENERATED',$2) ON CONFLICT(id) DO NOTHING",
+    [q.id, file.course]);
+  const course = (await client.query<{ course: string }>(
+    "SELECT course_slug AS course FROM editorial_question WHERE id=$1", [q.id])).rows[0].course;
+  if (course !== file.course) throw new Error(`${q.id}: a questão é do curso ${course}; o curso não muda depois de publicada.`);
   const sequence = (await client.query<{ next: number }>(
     "SELECT COALESCE(max(version_number),0)+1 AS next FROM question_version WHERE question_id=$1", [q.id],
   )).rows[0].next;

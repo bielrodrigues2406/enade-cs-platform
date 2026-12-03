@@ -1,7 +1,7 @@
 import { createHash } from "node:crypto";
 import type { PoolClient } from "pg";
 import { db } from "./database.js";
-import { AREAS } from "./question-areas.js";
+import { areaNamesFor } from "./question-areas.js";
 import { storeAsset } from "./question-images.js";
 import { readArchive } from "./source-store.js";
 
@@ -26,7 +26,7 @@ export type DiscursiveReview = {
 };
 export type DiscursiveSummary = { document: string; published: number[]; kept: number[]; blocked: number[] };
 type SourceRecord = {
-  id: string; year: number; modality: string; sha256: string; byteSize: number;
+  id: string; year: number; modality: string; sha256: string; byteSize: number; examFamily: string; course: string;
 };
 
 function fail(message: string): never {
@@ -42,7 +42,7 @@ export function validateReview(review: DiscursiveReview) {
     const where = `${review.document} D${item.number}`;
     if (!Number.isInteger(item.number) || item.number < 1 || item.number > 1000) fail(`${where}: número inválido.`);
     if (!["APPROVED", "BLOCKED"].includes(item.decision)) fail(`${where}: decisão inválida.`);
-    if (!(AREAS as readonly string[]).includes(item.area)) fail(`${where}: área fora da lista.`);
+    if (typeof item.area !== "string") fail(`${where}: área inválida.`);
     const total = item.criteria.reduce((sum, c) => sum + c.points, 0);
     if (!item.criteria.length || item.criteria.length > 6 || total > 10 ||
       item.criteria.some((c) => c.points < 0.5 || c.points > 10 || !(c.label === null || /^[a-f]$/.test(c.label))))
@@ -57,9 +57,17 @@ export function validateReview(review: DiscursiveReview) {
 
 async function sourceId(sha256: string, kind: string): Promise<SourceRecord> {
   const row = (await db.query<SourceRecord>(
-    'SELECT id,year,modality,sha256,byte_size AS "byteSize" FROM source_document WHERE sha256=$1 AND kind=$2', [sha256, kind],
+    `SELECT id,year,modality,sha256,byte_size AS "byteSize",exam_family_id AS "examFamily",course_slug AS course
+     FROM source_document WHERE sha256=$1 AND kind=$2`, [sha256, kind],
   )).rows[0];
   return row ?? fail(`Fonte ${kind} ${sha256.slice(0, 12)} ainda não importada.`);
+}
+
+/** A área de cada discursiva precisa ser do curso ou da família da prova (ADR-018). */
+async function checkAreas(review: DiscursiveReview, exam: SourceRecord) {
+  const areas = await areaNamesFor({ course: exam.course, family: exam.examFamily });
+  for (const item of review.items)
+    if (!areas.includes(item.area)) fail(`${review.document} D${item.number}: área fora da lista.`);
 }
 
 /** A conferência do padrão acompanha a publicação; nunca promove só por importar. */
@@ -88,6 +96,7 @@ export async function publishDiscursiveReview(
   validateReview(review);
   const exam = await sourceId(review.examSha256, "EXAM");
   const standard = await sourceId(review.standardSha256, "RESPONSE_STANDARD");
+  await checkAreas(review, exam);
   const summary: DiscursiveSummary = { document: review.document, published: [], kept: [], blocked: [] };
   for (const item of review.items) {
     if (item.decision !== "APPROVED") { summary.blocked.push(item.number); continue; }

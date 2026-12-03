@@ -1,0 +1,58 @@
+import { createHash, randomUUID } from "node:crypto";
+import type { PoolClient } from "pg";
+
+// Provas e questões oficiais TEST ONLY: fontes conferidas por agente, gabarito
+// final e a questão publicada com duas alternativas. Quem chama guarda os ids
+// das fontes para removê-las ao fim.
+
+export type Family = "ENADE" | "PND" | "POSCOMP";
+export type Queryable = Pick<PoolClient, "query">;
+export type OfficialExam = { id: string; key: string; credit: string };
+
+const URLS: Record<Family, string> = {
+  ENADE: "https://download.inep.gov.br/enade/test-only/",
+  PND: "https://download.inep.gov.br/pnd/test-only/",
+  POSCOMP: "https://www.sbc.org.br/test-only/",
+};
+const sha = (value: string) => createHash("sha256").update(value).digest("hex");
+
+export async function insertSource(client: Queryable, family: Family, kind: "EXAM" | "ANSWER_KEY" | "RESPONSE_STANDARD",
+  year: number, course = "computacao"): Promise<string> {
+  const id = randomUUID();
+  await client.query(
+    `INSERT INTO source_document(id,title,official_url,kind,year,area,modality,sha256,byte_size,page_count,exam_family_id,
+       course_slug,status,is_final,key_finality,verification_origin,assisted_verifier,reviewed_at)
+     VALUES($1,'TEST ONLY prova',$2,$3,$4,'TEST ONLY Computação',$5,$6,64,2,$7,$8,
+       'VERIFIED',$9,$10,'ASSISTED','test-only-reviewer',clock_timestamp())`,
+    [id, `${URLS[family]}${id}.pdf`, kind, year, family === "PND" ? "DOCENTE" : "BACHARELADO", sha(id), family, course,
+      kind === "ANSWER_KEY", kind === "ANSWER_KEY" ? "ONLY_PUBLISHED" : null],
+  );
+  return id;
+}
+
+/** Prova e gabarito final da mesma família, ano e curso. */
+export async function insertExam(client: Queryable, family: Family, year: number, course = "computacao"): Promise<OfficialExam> {
+  const id = await insertSource(client, family, "EXAM", year, course);
+  const key = await insertSource(client, family, "ANSWER_KEY", year, course);
+  return { id, key, credit: family === "POSCOMP" ? "SBC" : "Inep" };
+}
+
+/** Questão oficial publicada; devolve o id da versão. `prompt` ajuda a achá-la na busca do catálogo. */
+export async function insertOfficial(client: Queryable, exam: OfficialExam, number: number, topic: string, prompt: string) {
+  const parent = `test-only-official-${exam.id}-${number}`, id = `${parent}-v1`;
+  await client.query("INSERT INTO editorial_question(id,origin,official_exam_id,official_question_number) VALUES($1,'OFFICIAL',$2,$3)",
+    [parent, exam.id, number]);
+  await client.query(
+    `INSERT INTO question_version(id,question_id,version_number,title,topic,prompt,origin,editorial_status,explanation,
+       correct_option_id,author_credit,explanation_credit,exam_source_id,key_source_id,source_page,source_question_number,key_page,
+       review_origin,assisted_extractor,assisted_reviewer,reviewed_at)
+     VALUES($1,$2,1,$3,$4,$5,'OFFICIAL','DRAFT','TEST ONLY explicação',$6,$7,'TEST ONLY comentário',$8,$9,1,$10,1,
+       'ASSISTED','test-only-extractor','test-only-reviewer',clock_timestamp())`,
+    [id, parent, `TEST ONLY questão ${number}`, topic, prompt, `${id}-A`, exam.credit, exam.id, exam.key, number]);
+  for (const [position, letter] of ["A", "B"].entries())
+    await client.query("INSERT INTO question_option(question_id,id,text,position) VALUES($1,$2,$3,$4)",
+      [id, `${id}-${letter}`, `TEST ONLY ${letter}`, position]);
+  await client.query("UPDATE question_version SET editorial_status='PUBLISHED' WHERE id=$1", [id]);
+  await client.query("UPDATE editorial_question SET current_version_id=$2 WHERE id=$1", [parent, id]);
+  return id;
+}

@@ -79,8 +79,25 @@ Quando um agente para no meio de uma tarefa (fim de sessão, bloqueio), registra
 
 Trabalho não enviado ao remoto não existe para o outro agente. Os ambientes são efêmeros: faça push antes de encerrar.
 
+**Pedido de Gabriel em 03/12/2026:** toda passagem de bastão traz também uma análise do trabalho recente do outro agente (Antigravity, Codex ou Claude). A análise aponta o que melhorar, com evidência: arquivo e linha, edição e página, captura ou número. Também define os próximos passos ambiciosos para ele. Antes de o limite de uso acabar, o agente faz commit e push do que estiver estável e registra no Diário onde o outro deve seguir. Exemplo: [revisão de 03/12](reviews/2026-12-03-antigravity-review.md).
+
+Depois de entregar o prompt para o outro agente, cada agente diz a Gabriel o que pode fazer em paralelo enquanto espera. É uma frente própria, que não disputa arquivos com a do outro, e vem com uma recomendação.
+
 ## 8. Ambiente
 
 - Node 24.19.0 (`.node-version`), Docker Compose para PostgreSQL 17.6. Se o ambiente tiver outra versão de Node, registre a limitação no PR.
 - Suítes API e E2E em sequência; dois agentes não devem compartilhar o mesmo banco local ao mesmo tempo.
 - Cada agente usa seu próprio `.env`/volume; nunca commitar `.env`, `.local/` ou PDFs arquivados.
+
+## 9. Pesquisa externa com o Gemini
+
+Pedido de Gabriel em 03/12/2026. Às vezes um agente precisa de pesquisa de mercado, de regras de terceiros (Google, editais) ou de dados em sites que seu ambiente não alcança. Nesses casos, ele escreve um prompt para Gabriel enviar ao Gemini.
+
+O prompt deve:
+- dar o contexto do projeto;
+- fazer perguntas fechadas;
+- pedir fonte com link e data para cada afirmação;
+- pedir que a resposta separe regra oficial, prática observada e opinião;
+- pedir "não encontrado" quando não houver fonte.
+
+A resposta entra em `docs/reviews/` com leitura crítica antes de orientar qualquer decisão, como na [análise de 03/12](reviews/2026-12-03-gemini-market-analysis.md).

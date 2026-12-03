@@ -6,8 +6,9 @@ import path from "node:path";
 import { Pool } from "pg";
 import { test, expect } from "@playwright/test";
 
-// Prova TEST ONLY de 2096: objetivas 1 a 21 sem a 5 (as três primeiras de
-// Formação Geral) e cinco discursivas. Nada real é publicado ou alterado.
+// Prova TEST ONLY de 2096: objetivas 1 a 21 sem a 5 e cinco discursivas. Como no
+// formato do ENADE desde 2026, as objetivas 1 a 15 são de Formação Geral. Nada
+// real é publicado ou alterado.
 const pool = new Pool({ connectionString: process.env.DATABASE_URL });
 const prefix = `test-only-edition-${randomUUID()}`;
 const numbers = Array.from({ length: 21 }, (_, i) => i + 1).filter((n) => n !== 5);
@@ -39,7 +40,7 @@ test.beforeAll(async () => {
            presentation,review_origin,assisted_extractor,assisted_reviewer,reviewed_at)
          VALUES($1,$2,$3,$4,$5,'OFFICIAL','DRAFT','TEST ONLY explicação.','A','Inep','TEST ONLY',$6,$7,1,$8,1,'TEXT','ASSISTED',
            'test-only-extractor','test-only-reviewer',now())`,
-        [version, parent, `ENADE 2096 · Questão ${n}`, n <= 3 ? "Formação Geral" : "Redes", `TEST ONLY enunciado ${n}.`, exam, key, n],
+        [version, parent, `ENADE 2096 · Questão ${n}`, n <= 15 ? "Formação Geral" : "Redes", `TEST ONLY enunciado ${n}.`, exam, key, n],
       );
       for (const [position, option] of ["A", "B", "C", "D", "E"].entries())
         await client.query("INSERT INTO question_option(question_id,id,text,position) VALUES($1,$2,$3,$4)", [version, option, `TEST ONLY ${option}`, position]);
@@ -184,8 +185,9 @@ test("a student takes the full edition exam with a countdown, pauses, leaves saf
   await footer.getByRole("button", { name: "Revisar e finalizar" }).click();
   await page.getByRole("button", { name: "Finalizar prova" }).click();
   await expect(page.getByRole("heading", { name: "Resultado da prova" })).toBeVisible();
-  await expect(page.locator(".practice-blocks")).toContainText("Formação Geral1 de 3");
-  await expect(page.locator(".practice-blocks")).toContainText("Componente específico0 de 17");
+  // Blocos do formato da edição, pelo número da questão (ENADE 2026+: FG de 1 a 15).
+  await expect(page.locator(".practice-blocks")).toContainText("Formação Geral (Q1–Q15)1 de 14");
+  await expect(page.locator(".practice-blocks")).toContainText("Componente específico (Q16–Q45)0 de 6");
   await page.screenshot({ path: "test-results/edition-result-390.png", fullPage: true });
   await page.getByRole("button", { name: "Abrir as discursivas" }).click();
   for (let number = 1; number <= 5; number++) {

@@ -1,0 +1,143 @@
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import { classify, cropBoxes, pageBands, segmentQuestions } from "../scripts/lib/question-extraction.mjs";
+import {
+  letterParenMarker,
+  markPageNoise,
+  parsePoscompAnswerKey,
+  poscompFormat,
+} from "../scripts/lib/poscomp-extraction.mjs";
+
+// Formato do POSCOMP na extração (POS-SRC1, inventário POS-INV1 §5). Páginas
+// e gabaritos sintéticos TEST ONLY, com a geometria dos cadernos da Fundatec.
+const catalog = JSON.parse(readFileSync("data/poscomp-sources.json", "utf8"));
+const format = (year: number, extra = {}) => poscompFormat({ id: `test-only-poscomp-${year}`, year, ...extra }, catalog);
+
+type Word = { text: string; xMin: number; yMin: number; xMax: number; yMax: number; noise?: boolean };
+const line = (text: string, x: number, y: number, height = 12.2): Word[] => {
+  let cursor = x;
+  return text.split(" ").map((t) => {
+    const word = { text: t, xMin: cursor, yMin: y, xMax: cursor + t.length * 6, yMax: y + height };
+    cursor = word.xMax + 4;
+    return word;
+  });
+};
+const a4 = (words: Word[]) => ({ width: 595.44, height: 842, words });
+const options = (letters: string, y: number, texts = ["1", "2", "3", "4", "5"]) =>
+  [...letters].flatMap((letter, i) => line(`${letter}) ${texts[i]}`, 49.7, y + i * 12.2));
+const footer = () => [...line("Execução: Fundatec", 49.7, 806.8), ...line("EXAME POSCOMP 2024", 250, 817.9)];
+
+test("the POSCOMP format follows the blueprints confirmed for each year", () => {
+  const recent = format(2024);
+  assert.equal(recent.expectedOptionLetters, "ABCDE");
+  assert.equal(recent.lastObjective, 70);
+  assert.deepEqual(recent.expectedDiscursive, []);
+  assert.deepEqual([1, 20, 21, 50, 51, 70, 71].map((number) => recent.blockFor({ number })), [
+    "Matemática", "Matemática", "Fundamentos da Computação", "Fundamentos da Computação",
+    "Tecnologia de Computação", "Tecnologia de Computação", null,
+  ]);
+  assert.equal(format(2026).expectedOptionLetters, "ABCD");
+  assert.equal(format(2026, { optionCount: 4 }).lastObjective, 70);
+  // Sem faixa conferida não há formato: nada de herdar o de outra edição.
+  assert.throws(() => format(2019), /2019 ainda não conferido/);
+  assert.throws(() => format(2026, { optionCount: 5 }), /5 alternativas e o formato da edição, 4/);
+  assert.throws(() => poscompFormat({ id: "test-only", year: 2024 }, { documents: [] }), /faixas de formato/);
+});
+
+test("option markers are the letter followed by a parenthesis", () => {
+  const marker = (text: string) => letterParenMarker({ text, xMin: 0, yMin: 0, xMax: 10, yMax: 12 });
+  assert.deepEqual(["A)", "E)", "F)", "A", "a)", "A)B"].map(marker), ["A", "E", null, null, null, null]);
+});
+
+test("answer keys read the grid, the vertical table, annulled items and the definitive label", () => {
+  // Grade de 2024 e 2026: a cópia da Autoavaliação precisa repetir a de Mestrado/Doutorado.
+  const grid = ["Gabarito Deﬁnitivo", "1 - Mestrado/Doutorado", "01 - D   02 - *   03 - A",
+    "2 - Autoavaliação", "01 - D   02 - *   03 - A"].join("\n");
+  const read = parsePoscompAnswerKey(grid);
+  assert.deepEqual([...read.answers], [["Q1", "D"], ["Q2", "ANULADA"], ["Q3", "A"]]);
+  assert.equal(read.definitive, true);
+  assert.throws(() => parsePoscompAnswerKey(grid.replace(/03 - A$/, "03 - B")), /Autoavaliação difere/);
+  assert.throws(() => parsePoscompAnswerKey(grid.replace(/   03 - A$/, "")), /Autoavaliação difere/);
+  // Tabela vertical de 2022 e 2023, com o componente ao lado.
+  const table = parsePoscompAnswerKey(["Gabaritos Definitivos", "Questão Respostas Componente",
+    "1 A Matemática", "17 * Matemática", "21 E Fundamentos da Computação",
+    "10/9/23, 4:25 PM .: Fundatec Concursos :.", "https://example.test/gabaritos 1/2"].join("\n"));
+  assert.deepEqual([...table.answers], [["Q1", "A"], ["Q17", "ANULADA"], ["Q21", "E"]]);
+  assert.equal(table.definitive, true);
+  // Preliminar, gabarito só em imagem (sem texto) e resposta contraditória.
+  assert.equal(parsePoscompAnswerKey("Gabarito Preliminar\n01 - A").definitive, false);
+  assert.deepEqual(parsePoscompAnswerKey(""), { answers: new Map(), definitive: false });
+  assert.throws(() => parsePoscompAnswerKey("01 - A   01 - B"), /contraditório para Q1/);
+});
+
+test("page header, footer and block titles leave by word, not the same text inside questions", () => {
+  const sheet = a4([
+    ...line("905_POSCOMP_NS_DM 6/9/202413:07:48", 49.7, 38.4, 9.6),
+    ...line("QUESTÃO 01 – Quantos anagramas tem POSCOMP?", 49.7, 48),
+    ...options("ABCDE", 70),
+    ...line("FUNDAMENTOS DA COMPUTAÇÃO", 220, 160),
+    ...line("QUESTÃO 21 – O EXAME POSCOMP 2024 cita Fundamentos da Computação.", 49.7, 190),
+    ...options("ABCDE", 212),
+    ...footer(),
+  ]);
+  markPageNoise([sheet], ["MATEMÁTICA", "FUNDAMENTOS DA COMPUTAÇÃO", "TECNOLOGIA DE COMPUTAÇÃO"]);
+  const noisy = sheet.words.filter((w) => w.noise).map((w) => w.text).join(" ");
+  assert.equal(noisy, "905_POSCOMP_NS_DM 6/9/202413:07:48 FUNDAMENTOS DA COMPUTAÇÃO Execução: Fundatec EXAME POSCOMP 2024");
+  // O mesmo texto no meio da página continua sendo conteúdo.
+  assert.ok(sheet.words.some((w) => w.text === "anagramas" && !w.noise));
+  assert.equal(sheet.words.filter((w) => w.text === "POSCOMP" && !w.noise).length, 1);
+});
+
+test("POSCOMP questions start under the header, keep options near the footer and lose the header dash", () => {
+  const recent = format(2024);
+  const sheet = a4([
+    ...line("905_POSCOMP_NS_DM 6/9/202413:07:48", 49.7, 38.4, 9.6),
+    ...line("QUESTÃO 01 – Calcule a soma.", 49.7, 48),
+    ...options("ABCDE", 70, ["10 e 20", "20 e 30", "30 e 40", "40 e 50", "50 e 60"]),
+    ...line("QUESTÃO 02 – Assinale a alternativa correta.", 49.7, 720),
+    // Alternativa "E) 20" a 15 pt do rodapé: não é número de página (2023, Q5).
+    ...options("ABCDE", 743.4, ["1024", "10", "100", "512", "20"]),
+    ...footer(),
+  ]);
+  recent.markNoise([sheet]);
+  assert.equal(pageBands(sheet).bottom, 841.5);
+  const questions = segmentQuestions([sheet], recent);
+  assert.deepEqual(questions.map((q) => q.key), ["Q1", "Q2"]);
+  const items = classify(questions, { answers: new Map([["Q1", "B"], ["Q2", "A"]]), definitive: true,
+    graphicsByPage: new Map(), symbolPages: new Set(), keyAvailable: true, ...recent });
+  assert.deepEqual(items.map((i) => [i.key, i.block, i.prompt, i.options.map((o) => `${o.letter} ${o.text}`).join(" | ")]), [
+    ["Q1", "Matemática", "Calcule a soma.", "A 10 e 20 | B 20 e 30 | C 30 e 40 | D 40 e 50 | E 50 e 60"],
+    ["Q2", "Matemática", "Assinale a alternativa correta.", "A 1024 | B 10 | C 100 | D 512 | E 20"],
+  ]);
+  assert.deepEqual(items.map((i) => i.status), ["rascunho", "rascunho"]);
+  // O recorte começa no cabeçalho da questão e termina antes do rodapé.
+  const [q1] = cropBoxes(questions[0], [sheet]), [q2] = cropBoxes(questions[1], [sheet]);
+  assert.ok(q1.y0 >= 48 && q1.y0 < 48.5, JSON.stringify(q1));
+  assert.ok(q2.y1 <= 806.8 && q2.y1 > 804, JSON.stringify(q2));
+});
+
+test("a formula raised above the next header belongs to that question, not to the last option", () => {
+  const recent = format(2024);
+  const sheet = a4([
+    ...line("QUESTÃO 07 – Calcule o limite.", 42.5, 171.8),
+    ...options("ABCDE", 192, ["-∞", "-1", "0", "1", "∞"]),
+    // Numerador da fração do cabeçalho seguinte (2024, Q8): sobe acima da linha.
+    ...line("√4 − x²", 513.3, 266.9, 12.9),
+    // A linha do cabeçalho atravessa o meio da página: a página tem uma coluna só.
+    ...line("QUESTÃO 08 – Assinale a alternativa que apresenta o intervalo", 42.5, 276.5),
+    { text: "g(x)", xMin: 450, yMin: 273.4, xMax: 480, yMax: 290.2 },
+    ...line("3x − 1", 516.4, 285.8, 11.6),
+    ...line("é contínua.", 42.5, 294.8),
+    ...options("ABCDE", 314.2),
+  ]);
+  const questions = segmentQuestions([sheet], recent);
+  const items = classify(questions, { answers: new Map([["Q7", "C"], ["Q8", "C"]]), definitive: true,
+    graphicsByPage: new Map(), symbolPages: new Set(), keyAvailable: true, ...recent });
+  const [q7, q8] = items;
+  assert.equal(q7.options.at(-1)?.text, "∞");
+  assert.match(q8.prompt, /^Assinale a alternativa que apresenta o intervalo g\(x\) √4 − x²\s3x − 1\sé contínua\.$/);
+  // A região da Q8 começa no numerador; a da Q7 termina antes dele.
+  assert.equal(questions[0].regions.at(-1).y1, 266.9);
+  assert.equal(questions[1].regions[0].y0, 266.9);
+});

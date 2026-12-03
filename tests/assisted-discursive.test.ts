@@ -146,9 +146,11 @@ test("a review with altered bytes, unknown sources or invalid fields publishes n
   await assert.rejects(publishDiscursiveReview(data, async () => BLACK), /bytes diferentes/);
   await assert.rejects(publishDiscursiveReview({ ...data, examSha256: sha("TEST ONLY missing") }, crops), /ainda não importada/);
   const item = data.items[0];
+  // A lista de áreas vem do curso e da família da prova (ADR-018).
+  await assert.rejects(publishDiscursiveReview({ ...data, items: [{ ...item, area: "TEST ONLY área" }] }, crops), /área fora da lista/);
   for (const bad of [
     { ...data, reviewer: "Reviewer With Spaces" },
-    { ...data, items: [{ ...item, area: "TEST ONLY área" }] },
+    { ...data, items: [{ ...item, area: 7 as unknown as string }] },
     { ...data, items: [{ ...item, criteria: [{ label: "a", points: 8 }, { label: "b", points: 8 }] }] },
     { ...data, items: [{ ...item, standard: [] }] },
     { ...data, items: [{ ...item, prompt: [{ ...item.prompt[0], file: "../segredo.webp" }] }] },

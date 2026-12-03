@@ -6,6 +6,12 @@ import { db } from "./database.js";
 import { fail } from "./api-error.js";
 import { canCurate, text } from "./editorial.js";
 import { sourceCatalog } from "./source-catalog.js";
+import { belongsToFamily, examFamily, type ExamFamilyId } from "./exam-families.js";
+import { courseOf, requireCourse } from "./exam-courses.js";
+export const MODALITIES = ["BACHARELADO", "LICENCIATURA", "CST", "COMUM", "POS_GRADUACAO", "DOCENTE"] as const;
+export type Modality = (typeof MODALITIES)[number];
+/** Primeira edição aceita: o POSCOMP começou em 2002; o ENADE, em 2004. */
+export const FIRST_EDITION_YEAR = 2002;
 export type Source = {
   id: string;
   title: string;
@@ -13,7 +19,10 @@ export type Source = {
   kind: "EXAM" | "ANSWER_KEY" | "RESPONSE_STANDARD" | "EXAM_MAP";
   year: number;
   area: string;
-  modality: "BACHARELADO" | "LICENCIATURA" | "CST" | "COMUM";
+  modality: Modality;
+  /** Família da prova (ENADE, PND, POSCOMP), fixa depois da importação. */
+  examFamily: ExamFamilyId;
+  course: string;
   acquisitionMethod: "DIRECT" | "MIRROR" | "LOCAL";
   retrievalUrl: string | null;
   sha256: string;
@@ -26,23 +35,19 @@ export type Source = {
   note: string | null;
   isFinal: boolean;
 };
-export const sourceFields = `id,title,official_url AS "officialUrl",kind,year,area,modality,sha256,byte_size AS "byteSize",page_count AS "pageCount",status,revision,imported_by AS "importedBy",last_editor_id AS "lastEditor",note,is_final AS "isFinal",acquisition_method AS "acquisitionMethod",retrieval_url AS "retrievalUrl"`;
-export function validateOfficialUrl(input: string) {
+export const sourceFields = `id,title,official_url AS "officialUrl",kind,year,area,modality,sha256,byte_size AS "byteSize",page_count AS "pageCount",status,revision,imported_by AS "importedBy",last_editor_id AS "lastEditor",note,is_final AS "isFinal",acquisition_method AS "acquisitionMethod",retrieval_url AS "retrievalUrl",exam_family_id AS "examFamily",course_slug AS "course"`;
+/** URL HTTPS de PDF publicada pela organizadora da família (Inep, SBC). */
+export function validateOfficialUrl(input: string, familyId: ExamFamilyId = "ENADE") {
+  const family = examFamily(familyId);
   let url: URL;
   try {
     url = new URL(input);
   } catch {
     return fail("URL oficial inválida.", 400);
   }
-  const allowed =
-    (url.hostname === "download.inep.gov.br" &&
-      /^\/(?:enade|pnd|educacao_superior\/enade|download\/(?:enade|Enade2008_RNP))\//.test(
-        url.pathname,
-      )) ||
-    (url.hostname === "www.gov.br" && url.pathname.startsWith("/inep/"));
   if (
     url.protocol !== "https:" ||
-    !allowed ||
+    !belongsToFamily(url.toString(), family) ||
     url.username ||
     url.password ||
     url.port ||
@@ -52,7 +57,7 @@ export function validateOfficialUrl(input: string) {
     input.length > 2000
   )
     fail(
-      "Use uma URL HTTPS de PDF do Inep, sem credenciais ou redirecionamentos externos.",
+      `Use uma URL HTTPS de PDF publicada para o ${family.name} (${family.authorCredit}), sem credenciais ou redirecionamentos externos.`,
       400,
     );
   return url.toString();
@@ -91,11 +96,9 @@ export function sourceMetadata(input: Record<string, unknown>) {
     !["EXAM", "ANSWER_KEY", "RESPONSE_STANDARD", "EXAM_MAP"].includes(
       kind as string,
     ) ||
-    !["BACHARELADO", "LICENCIATURA", "CST", "COMUM"].includes(
-      modality as string,
-    ) ||
+    !(MODALITIES as readonly unknown[]).includes(modality) ||
     !Number.isInteger(year) ||
-    (year as number) < 2004 ||
+    (year as number) < FIRST_EDITION_YEAR ||
     (year as number) > new Date().getUTCFullYear()
   )
     fail("Tipo, modalidade ou edição da fonte inválidos.", 400);
@@ -181,9 +184,15 @@ export async function importDocument(input: {
   actorId?: string;
   acquisitionMethod?: Source["acquisitionMethod"];
   retrievalUrl?: string;
+  /** Padrão ENADE: o acervo anterior à migration 035 é todo do Inep. */
+  family?: ExamFamilyId;
+  /** Padrão computacao; o curso precisa estar cadastrado (ADR-018). */
+  course?: string;
 }) {
-  const meta = sourceMetadata(input),
-    url = validateOfficialUrl(input.officialUrl),
+  const family = examFamily(input.family ?? "ENADE").id,
+    course = courseOf(input.course),
+    meta = sourceMetadata(input),
+    url = validateOfficialUrl(input.officialUrl, family),
     bytes = input.bytes;
   const method = input.acquisitionMethod ?? "DIRECT";
   if (!["DIRECT", "MIRROR", "LOCAL"].includes(method))
@@ -202,6 +211,8 @@ export async function importDocument(input: {
     input.pageCount > 1000
   )
     fail("PDF ou número de páginas inválido.", 400);
+  // Antes de arquivar: um curso desconhecido não deixa PDF no acervo.
+  await requireCourse(db, course);
   const sha256 = createHash("sha256").update(bytes).digest("hex"),
     file = sourcePath(sha256);
   await mkdir(path.dirname(file), { recursive: true, mode: 0o700 });
@@ -231,7 +242,7 @@ export async function importDocument(input: {
     }
     const id = randomUUID();
     const inserted = await client.query(
-      "INSERT INTO source_document(id,title,official_url,kind,year,area,modality,sha256,byte_size,page_count,imported_by,last_editor_id,acquisition_method,retrieval_url) VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$11,$12,$13) ON CONFLICT(sha256) DO NOTHING RETURNING id",
+      "INSERT INTO source_document(id,title,official_url,kind,year,area,modality,sha256,byte_size,page_count,imported_by,last_editor_id,acquisition_method,retrieval_url,exam_family_id,course_slug) VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$11,$12,$13,$14,$15) ON CONFLICT(sha256) DO NOTHING RETURNING id",
       [
         id,
         meta.title,
@@ -246,6 +257,8 @@ export async function importDocument(input: {
         input.actorId ?? null,
         method,
         retrievalUrl,
+        family,
+        course,
       ],
     );
     if (!inserted.rowCount) {
@@ -261,6 +274,8 @@ export async function importDocument(input: {
         old.year !== meta.year ||
         old.area !== meta.area ||
         old.modality !== meta.modality ||
+        old.examFamily !== family ||
+        old.course !== course ||
         old.pageCount !== input.pageCount
       )
         fail(
@@ -306,6 +321,8 @@ export async function verifyProvenance(
     exam.year !== key.year ||
     exam.area !== key.area ||
     exam.modality !== key.modality ||
+    exam.examFamily !== key.examFamily ||
+    exam.course !== key.course ||
     !Number.isInteger(p.page) ||
     p.page < 1 ||
     p.page > exam.pageCount ||
@@ -317,7 +334,7 @@ export async function verifyProvenance(
     p.questionNumber > 1000
   )
     fail(
-      "Confira prova, gabarito definitivo, edição, modalidade, área e páginas da questão.",
+      "Confira prova, gabarito definitivo, família, edição, modalidade, área e páginas da questão.",
       400,
     );
   const catalog = await sourceCatalog(true);
@@ -325,7 +342,8 @@ export async function verifyProvenance(
       (document.sha256 === exam.sha256 || document.sha256 === key.sha256)))
     fail("Trechos derivados de compilações ficam na fila auxiliar. Obtenha e confira os documentos originais antes de criar ou publicar uma questão oficial.", 400);
   if (checkFiles) await Promise.all([readArchive(exam), readArchive(key)]);
-  return { exam, key };
+  // O crédito da questão oficial é o da organizadora da prova (Inep, SBC).
+  return { exam, key, authorCredit: examFamily(exam.examFamily).authorCredit };
 }
 export const publicExam = (exam: Source) => ({
   id: exam.id,
@@ -335,5 +353,6 @@ export const publicExam = (exam: Source) => ({
   year: exam.year,
   area: exam.area,
   modality: exam.modality,
+  examFamily: exam.examFamily,
   pageCount: exam.pageCount,
 });

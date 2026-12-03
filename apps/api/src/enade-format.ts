@@ -17,7 +17,7 @@ export const FORMAT_OBJECTIVES = `WITH eligible AS (${ELIGIBLE})
   SELECT e.* FROM eligible e JOIN question_version q ON q.id=e.id
     JOIN source_document s ON s.id=e.exam_source_id
   WHERE e.origin='OFFICIAL' AND NOT q.demonstration AND q.reviewed_at IS NOT NULL
-    AND s.status='VERIFIED' AND s.year<2026 AND s.modality IN ('BACHARELADO','COMUM')
+    AND s.exam_family_id='ENADE' AND s.status='VERIFIED' AND s.year<2026 AND s.modality IN ('BACHARELADO','COMUM')
     AND s.area IN ('Computação','Ciência da Computação')
     AND (SELECT count(*) FROM question_option o WHERE o.question_id=e.id)=5`;
 export const FORMAT_DISCURSIVES = `SELECT d.id FROM discursive_question d
@@ -25,6 +25,7 @@ export const FORMAT_DISCURSIVES = `SELECT d.id FROM discursive_question d
   WHERE d.area<>'Formação Geral' AND d.year<2026 AND d.modality IN ('BACHARELADO','COMUM')
     AND e.status='VERIFIED' AND s.status='VERIFIED' AND e.year=d.year AND s.year=d.year
     AND e.modality=d.modality AND s.modality=d.modality AND e.area IN ('Computação','Ciência da Computação')
+    AND e.exam_family_id='ENADE'
     AND EXISTS(SELECT 1 FROM discursive_image i WHERE i.question_id=d.id AND i.part='PROMPT')
     AND EXISTS(SELECT 1 FROM discursive_image i WHERE i.question_id=d.id AND i.part='STANDARD')`;
 

@@ -2,14 +2,16 @@ import { Controller, Get, Query, Req } from "@nestjs/common";
 import { db } from "./database.js";
 import { fail } from "./api-error.js";
 import { requireIdentity } from "./session.js";
-import { AREAS } from "./question-areas.js";
+import { trackAreas } from "./question-areas.js";
+import { familyEnabledSql } from "./exam-families.js";
+import { questionInTrackSql, trackParam } from "./tracks.js";
 
 // Autorais (sem edição) primeiro, como antes; depois as oficiais da edição mais
 // recente, na ordem da prova. O id desempata e mantém as páginas estáveis.
 /** Sugestões do início: oficiais antes das autorais, demonstrações por último, provas recentes primeiro. */
 const SUGGESTION_ORDER = `(origin='OFFICIAL') DESC,demonstration,year DESC NULLS LAST,"questionNumber" NULLS LAST,id`;
 const CATALOG_ORDER = `year DESC NULLS FIRST,modality,"questionNumber" NULLS FIRST,id`;
-const FILTERS = new Set(["q", "topic", "area", "year", "origin", "limit", "offset"]);
+const FILTERS = new Set(["q", "topic", "area", "year", "origin", "limit", "offset", "track"]);
 function text(value: unknown, max: number): string {
   if (value === undefined) return "";
   if (typeof value !== "string" || value.length > max)
@@ -35,7 +37,9 @@ export class CatalogController {
       fail("Filtro inválido.", 400);
     const search = text(query.q, 120), topic = text(query.topic, 80),
       area = text(query.area, 80), yearText = text(query.year, 4);
-    if (area && area !== "unclassified" && !(AREAS as readonly string[]).includes(area))
+    const track = await trackParam(query.track);
+    const areas = await trackAreas(track);
+    if (area && area !== "unclassified" && !areas.some((known) => known.name === area))
       fail("Área inválida.", 400);
     if (yearText && (!/^\d{4}$/.test(yearText) || Number(yearText) < 2000 || Number(yearText) > 2100))
       fail("Ano inválido.", 400);
@@ -58,8 +62,8 @@ export class CatalogController {
         FROM editorial_question c
         JOIN question_version q ON q.id=c.current_version_id
         LEFT JOIN source_document s ON s.id=q.exam_source_id AND s.kind='EXAM'
-        WHERE q.editorial_status='PUBLISHED'
-          AND (q.origin='AI_GENERATED')=($9='generated')
+        WHERE q.editorial_status='PUBLISHED' AND ${familyEnabledSql("q")}
+          AND (q.origin='AI_GENERATED')=($9='generated') AND ${questionInTrackSql("$11", "q")}
       ), filtered AS (
         SELECT * FROM published
         WHERE ($2='' OR strpos(lower(title),lower($2))>0 OR strpos(lower(prompt),lower($2))>0
@@ -99,9 +103,9 @@ export class CatalogController {
           ) per_area ORDER BY ${SUGGESTION_ORDER} LIMIT 3
         ) i),'[]'::json),
         'facets',json_build_object(
-          'areas',(SELECT json_agg(json_build_object(
-            'name',u.name,'count',(SELECT count(*)::integer FROM published p WHERE p.area=u.name)
-          ) ORDER BY u.ordinality) FROM unnest($8::text[]) WITH ORDINALITY u(name,ordinality)),
+          'areas',COALESCE((SELECT json_agg(json_build_object(
+            'name',u.name,'slug',u.slug,'count',(SELECT count(*)::integer FROM published p WHERE p.area=u.name)
+          ) ORDER BY u.ordinality) FROM unnest($8::text[],$10::text[]) WITH ORDINALITY u(name,slug,ordinality)),'[]'::json),
           'unclassified',(SELECT count(*)::integer FROM published WHERE area IS NULL),
           'topics',COALESCE((SELECT json_agg(t.subject ORDER BY t.subject) FROM (
             SELECT DISTINCT subject FROM published
@@ -111,7 +115,8 @@ export class CatalogController {
           ) y),'[]'::json)
         )
       ) AS catalog`,
-      [user.id, search, topic, area, year, limit, offset, [...AREAS], origin],
+      [user.id, search, topic, area, year, limit, offset, areas.map((a) => a.name), origin,
+        areas.map((a) => a.slug), track],
     );
     return result.rows[0].catalog;
   }
