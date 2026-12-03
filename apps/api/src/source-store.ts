@@ -7,6 +7,7 @@ import { fail } from "./api-error.js";
 import { canCurate, text } from "./editorial.js";
 import { sourceCatalog } from "./source-catalog.js";
 import { belongsToFamily, examFamily, type ExamFamilyId } from "./exam-families.js";
+import { courseOf, requireCourse } from "./exam-courses.js";
 export const MODALITIES = ["BACHARELADO", "LICENCIATURA", "CST", "COMUM", "POS_GRADUACAO", "DOCENTE"] as const;
 export type Modality = (typeof MODALITIES)[number];
 /** Primeira edição aceita: o POSCOMP começou em 2002; o ENADE, em 2004. */
@@ -185,8 +186,11 @@ export async function importDocument(input: {
   retrievalUrl?: string;
   /** Padrão ENADE: o acervo anterior à migration 035 é todo do Inep. */
   family?: ExamFamilyId;
+  /** Padrão computacao; o curso precisa estar cadastrado (ADR-018). */
+  course?: string;
 }) {
   const family = examFamily(input.family ?? "ENADE").id,
+    course = courseOf(input.course),
     meta = sourceMetadata(input),
     url = validateOfficialUrl(input.officialUrl, family),
     bytes = input.bytes;
@@ -207,6 +211,8 @@ export async function importDocument(input: {
     input.pageCount > 1000
   )
     fail("PDF ou número de páginas inválido.", 400);
+  // Antes de arquivar: um curso desconhecido não deixa PDF no acervo.
+  await requireCourse(db, course);
   const sha256 = createHash("sha256").update(bytes).digest("hex"),
     file = sourcePath(sha256);
   await mkdir(path.dirname(file), { recursive: true, mode: 0o700 });
@@ -236,7 +242,7 @@ export async function importDocument(input: {
     }
     const id = randomUUID();
     const inserted = await client.query(
-      "INSERT INTO source_document(id,title,official_url,kind,year,area,modality,sha256,byte_size,page_count,imported_by,last_editor_id,acquisition_method,retrieval_url,exam_family_id) VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$11,$12,$13,$14) ON CONFLICT(sha256) DO NOTHING RETURNING id",
+      "INSERT INTO source_document(id,title,official_url,kind,year,area,modality,sha256,byte_size,page_count,imported_by,last_editor_id,acquisition_method,retrieval_url,exam_family_id,course_slug) VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$11,$12,$13,$14,$15) ON CONFLICT(sha256) DO NOTHING RETURNING id",
       [
         id,
         meta.title,
@@ -252,6 +258,7 @@ export async function importDocument(input: {
         method,
         retrievalUrl,
         family,
+        course,
       ],
     );
     if (!inserted.rowCount) {
@@ -268,6 +275,7 @@ export async function importDocument(input: {
         old.area !== meta.area ||
         old.modality !== meta.modality ||
         old.examFamily !== family ||
+        old.course !== course ||
         old.pageCount !== input.pageCount
       )
         fail(

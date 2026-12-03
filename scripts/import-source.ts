@@ -8,6 +8,7 @@ import { resolve } from "node:path";
 import { db } from "../apps/api/src/database.js";
 import { downloadPdf } from "./lib/source-download.mjs";
 import { isExamFamilyId } from "../apps/api/src/exam-families.js";
+import { COURSE_SLUG, DEFAULT_COURSE } from "../apps/api/src/exam-courses.js";
 import { FIRST_EDITION_YEAR, MODALITIES, type Modality } from "../apps/api/src/source-store.js";
 
 const run = promisify(execFile);
@@ -18,12 +19,14 @@ Uso:
   npm run import:source -- --url URL --kind EXAM|ANSWER_KEY|RESPONSE_STANDARD|EXAM_MAP \\
     --year ANO --area AREA \\
     --modality BACHARELADO|LICENCIATURA|CST|COMUM|POS_GRADUACAO|DOCENTE \\
-    --title TITULO [--family ENADE|PND|POSCOMP] [--actor ID_DA_IDENTIDADE] \\
+    --title TITULO [--family ENADE|PND|POSCOMP] [--course SLUG] [--actor ID_DA_IDENTIDADE] \\
     [--mirror-url URL_COM_COMMIT | --file CAMINHO] [--sha256 HASH_ESPERADO]
 
 --family indica a família da prova (padrão ENADE). A URL precisa ser HTTPS,
 sem credenciais, porta, query ou fragmento, e começar por um dos endereços
 da família em apps/api/src/exam-families.ts (ENADE e PND: Inep; POSCOMP: SBC).
+--course indica o curso da prova (padrão computacao). O curso precisa estar
+cadastrado; um curso novo entra por migration (docs/ADR-018).
 
 --mirror-url baixa uma cópia raw.githubusercontent.com fixada em um commit.
 --file importa um PDF local, sem afirmar que o servidor o baixou do Inep.
@@ -41,6 +44,7 @@ class CliError extends Error {}
 type Flags = {
   url: string;
   family: "ENADE" | "PND" | "POSCOMP";
+  course: string;
   kind: "EXAM" | "ANSWER_KEY" | "RESPONSE_STANDARD" | "EXAM_MAP";
   year: number;
   area: string;
@@ -60,6 +64,7 @@ function parse(args: string[]): Flags {
     "--modality",
     "--title",
     "--family",
+    "--course",
     "--actor",
     "--mirror-url",
     "--file",
@@ -118,6 +123,9 @@ function parse(args: string[]): Flags {
   const family = values.get("--family") ?? "ENADE";
   if (!isExamFamilyId(family))
     throw new CliError("Família inválida. Use ENADE, PND ou POSCOMP.");
+  const course = values.get("--course") ?? DEFAULT_COURSE;
+  if (!COURSE_SLUG.test(course))
+    throw new CliError("Curso inválido. Use o slug de um curso cadastrado, como computacao.");
   const year = values.get("--year")!;
   const currentYear = new Date().getUTCFullYear();
   if (
@@ -146,6 +154,7 @@ function parse(args: string[]): Flags {
   return {
     url,
     family,
+    course,
     kind: kind as Flags["kind"],
     year: Number(year),
     area: text("--area", 120),
@@ -250,6 +259,7 @@ async function main() {
       area: flags.area,
       modality: flags.modality,
       family: flags.family,
+      course: flags.course,
       pageCount,
       bytes,
       ...(flags.actorId ? { actorId: flags.actorId } : {}),

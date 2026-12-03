@@ -18,7 +18,7 @@
     "curator:role": "tsx scripts/curator-role.ts",
     "import:source": "tsx scripts/import-source.ts",
     "download:sources": "node scripts/download-sources.mjs",
-    "import:sources": "node scripts/import-sources.mjs",
+    "import:sources": "tsx scripts/import-sources.mjs",
     "build:admin": "esbuild scripts/curator-role.ts scripts/seed.ts scripts/publish-assisted.ts scripts/admin-role.ts scripts/bootstrap-content.ts scripts/publish-generated.ts --bundle --platform=node --format=esm --packages=external --outdir=dist/admin --out-extension:.js=.mjs",
     "extract:questions": "node scripts/extract-questions.mjs",
     "import:questions": "tsx scripts/import-questions.ts",

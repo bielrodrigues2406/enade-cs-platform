@@ -3,6 +3,9 @@ import { readFile, realpath } from "node:fs/promises";
 import { resolve, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 import { promisify } from "node:util";
+// Roda com tsx (npm run import:sources): família e curso vêm das regras da API.
+import { familyOfCatalog } from "../apps/api/src/exam-families.js";
+import { courseOf } from "../apps/api/src/exam-courses.js";
 const run = promisify(execFile);
 const repository = fileURLToPath(new URL("../", import.meta.url));
 export async function bundleFile(directory, document) {
@@ -19,10 +22,27 @@ export async function bundleFile(directory, document) {
     throw new Error("O arquivo aponta para fora da pasta do pacote.");
   return file;
 }
+/** Argumentos de import:source para um documento do catálogo, com a família e o curso dele. */
+export function importArguments(document, file, actor) {
+  const flags = [
+    "--url", document.officialUrl,
+    "--kind", document.kind,
+    "--year", String(document.year),
+    "--area", document.area,
+    "--modality", document.modality,
+    "--title", document.title,
+    "--family", familyOfCatalog(document.family).id,
+    "--course", courseOf(document.course),
+    "--file", file,
+  ];
+  if (document.sha256) flags.push("--sha256", document.sha256);
+  if (actor) flags.push("--actor", actor);
+  return flags;
+}
 async function main() {
   if (process.argv.includes("--help")) {
     console.log(
-      "Importa PDFs locais do catálogo como pendentes de conferência.\nnode scripts/import-sources.mjs --directory PASTA [--years 2005,2008,...] [--actor UUID]\nO padrão inclui todos os anos catalogados. Arquivos ausentes/falhas são reportados e retornam exit 1.",
+      "Importa PDFs locais do catálogo como pendentes de conferência, com a família e o curso de cada documento.\nnpm run import:sources -- --directory PASTA [--years 2005,2008,...] [--actor UUID]\nO padrão inclui todos os anos catalogados. Arquivos ausentes/falhas são reportados e retornam exit 1.",
     );
     return;
   }
@@ -63,24 +83,7 @@ async function main() {
   for (const document of selected) {
     try {
       const file = await bundleFile(resolve(options["--directory"]), document);
-      const flags = [
-        "--url",
-        document.officialUrl,
-        "--kind",
-        document.kind,
-        "--year",
-        String(document.year),
-        "--area",
-        document.area,
-        "--modality",
-        document.modality,
-        "--title",
-        document.title,
-        "--file",
-        file,
-      ];
-      if (document.sha256) flags.push("--sha256", document.sha256);
-      if (options["--actor"]) flags.push("--actor", options["--actor"]);
+      const flags = importArguments(document, file, options["--actor"]);
       const output = await run(
         process.execPath,
         ["--import", "tsx", "scripts/import-source.ts", ...flags],

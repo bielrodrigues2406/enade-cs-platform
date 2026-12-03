@@ -15,6 +15,7 @@ import { promisify } from "node:util";
 import { db } from "../apps/api/src/database.js";
 import { importDocument, validateMirrorUrl, validateOfficialUrl, type Modality } from "../apps/api/src/source-store.js";
 import { familyOfCatalog } from "../apps/api/src/exam-families.js";
+import { courseOf } from "../apps/api/src/exam-courses.js";
 import { downloadPdf } from "./lib/source-download.mjs";
 import { describe, publishReview, reviewDocument } from "./lib/publish-review.js";
 import { describeDiscursive, discursiveReviewFiles, publishDiscursiveFile, readDiscursiveReview } from "./lib/publish-discursive.js";
@@ -23,7 +24,7 @@ import { describeGenerated, generatedFiles, publishGeneratedFile } from "../apps
 const run = promisify(execFile);
 const REVIEWS = "data/agent-reviews";
 type CatalogDocument = {
-  id: string; year: number; area: string; modality: Modality; family?: string;
+  id: string; year: number; area: string; modality: Modality; family?: string; course?: string;
   kind: "EXAM" | "ANSWER_KEY" | "RESPONSE_STANDARD"; title: string; officialUrl: string; mirrorUrl?: string; sha256: string;
 };
 
@@ -80,7 +81,7 @@ async function importSource(doc: CatalogDocument, work: string) {
   const pageCount = Number(/^Pages:\s+(\d+)/m.exec(stdout)?.[1] ?? 0);
   await importDocument({
     title: doc.title, officialUrl: doc.officialUrl, kind: doc.kind, year: doc.year, area: doc.area,
-    modality: doc.modality, family: familyOfCatalog(doc.family).id, pageCount, bytes, acquisitionMethod: method,
+    modality: doc.modality, family: familyOfCatalog(doc.family).id, course: courseOf(doc.course), pageCount, bytes, acquisitionMethod: method,
     ...(method === "MIRROR" ? { retrievalUrl } : {}),
   });
   return `${doc.id}: importado (${method === "DIRECT" ? "endereço oficial" : "cópia catalogada"}).`;

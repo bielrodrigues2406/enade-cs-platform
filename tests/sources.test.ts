@@ -28,6 +28,7 @@ type Source = {
   modality: "BACHARELADO" | "LICENCIATURA" | "CST" | "COMUM";
   acquisitionMethod?: "DIRECT" | "MIRROR" | "LOCAL";
   retrievalUrl?: string | null;
+  course?: string;
   sha256: string;
   byteSize: number;
   pageCount: number;
@@ -998,4 +999,36 @@ test("source URLs reject unpinned mirrors and preserve HTTPS for historical Inep
   assert.throws(() =>
     validateOfficialUrl("https://download.inep.gov.br/unrelated/file.pdf"),
   );
+});
+
+test("an import declares its course: unknown courses leave no archived file and a re-import cannot move the source", async () => {
+  const bytes = Buffer.from(`%PDF-1.7\n% TEST ONLY course fixture ${randomUUID()}\n%%EOF\n`);
+  const sha256 = createHash("sha256").update(bytes).digest("hex");
+  const input = (course?: string) => ({
+    title: "TEST ONLY course import",
+    officialUrl: "https://download.inep.gov.br/enade/test-only/course.pdf",
+    kind: "EXAM" as const, year: 2008, area: "Computação — TEST ONLY", modality: "COMUM" as const,
+    pageCount: 1, bytes, actorId: author.identityId, ...(course === undefined ? {} : { course }),
+  });
+  const { sourcePath } = await import("../apps/api/src/source-store.js");
+
+  await assert.rejects(importDocument(input("Computação")), /Curso inválido/);
+  await assert.rejects(importDocument(input("sem-curso-test-only")), /Curso não cadastrado: sem-curso-test-only/);
+  await assert.rejects(readFile(sourcePath(sha256)), { code: "ENOENT" }, "nada fica no acervo");
+
+  // Sem curso, vale computacao, como todo o acervo anterior ao ADR-018.
+  const imported = await importDocument(input());
+  sourceIds.add(imported.id);
+  assert.equal((await getSource(imported.id, reviewer)).course, "computacao");
+  assert.equal((await importDocument(input("computacao"))).duplicate, true);
+
+  // Os mesmos bytes declarados como de outro curso cadastrado: conflito, a fonte não muda.
+  const other = `test-only-${randomUUID().slice(0, 8)}`;
+  await db.query("INSERT INTO exam_course(slug,name) VALUES($1,$2)", [other, `TEST ONLY ${other}`]);
+  try {
+    await assert.rejects(importDocument(input(other)), /metadados diferentes/);
+  } finally {
+    await db.query("DELETE FROM exam_course WHERE slug=$1", [other]);
+  }
+  assert.equal((await getSource(imported.id, reviewer)).course, "computacao");
 });

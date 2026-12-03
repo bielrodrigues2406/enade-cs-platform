@@ -5,7 +5,8 @@ import { fail } from "./api-error.js";
 export type CatalogDocument = {
   id: string; kind: string; year: number; area: string; modality: string;
   officialUrl: string; sha256: string | null; byteSize?: number; pageCount?: number;
-  family?: string; variant?: string | null;
+  /** Família e curso da prova (ADR-017/018); ausentes, ENADE e computacao. */
+  family?: string; course?: string; variant?: string | null;
   auxiliary?: boolean; originalBytesAvailable?: boolean;
   derivation?: Record<string, unknown>;
 };

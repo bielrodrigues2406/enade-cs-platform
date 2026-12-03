@@ -10,6 +10,7 @@ import { MAX_IMAGE_BYTES, storeAsset, versionImages, webpSize } from "./question
 import { areaNamesFor } from "./question-areas.js";
 import { blueprintForSource } from "./exam-blueprint.js";
 import { familyOfCatalog, officialQuestionTitle } from "./exam-families.js";
+import { courseOf } from "./exam-courses.js";
 
 /**
  * Publicação assistida (PUB-A1, ADR-010, ADR-011). Entrada administrativa,
@@ -293,7 +294,7 @@ async function publicationSource(client: PoolClient, doc: CatalogDocument) {
     )
   ).rows[0];
   if (!source || source.status === "REJECTED" || source.kind !== doc.kind || source.officialUrl !== doc.officialUrl ||
-    source.examFamily !== familyOfCatalog(doc.family).id ||
+    source.examFamily !== familyOfCatalog(doc.family).id || source.course !== courseOf(doc.course) ||
     source.year !== doc.year || source.modality !== doc.modality || source.area !== doc.area ||
     (doc.byteSize !== undefined && source.byteSize !== doc.byteSize) ||
     (doc.pageCount !== undefined && source.pageCount !== doc.pageCount))

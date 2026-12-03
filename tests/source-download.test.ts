@@ -328,3 +328,28 @@ test("local bundle import rejects path traversal and symlinks escaping the selec
     await rm(root, { recursive: true, force: true });
   }
 });
+
+test("every catalog document declares its family and course, and the batch import passes both", async () => {
+  const { importArguments } = await import("../scripts/import-sources.mjs");
+  const { familyOfCatalog } = await import("../apps/api/src/exam-families.js");
+  const flag = (flags: string[], name: string) => flags[flags.indexOf(name) + 1];
+  const expected: Record<string, string> = { ENADE: "ENADE", ENADE_LICENCIATURAS: "ENADE", PND: "PND" };
+  for (const file of ["official-sources.json", "auxiliary-sources.json"]) {
+    const { documents } = JSON.parse(await readFile(new URL(`../data/${file}`, import.meta.url), "utf8"));
+    for (const document of documents) {
+      assert.ok(document.family in expected, `${document.id}: família ${document.family}`);
+      assert.match(document.course, /^[a-z][a-z0-9-]{1,39}$/, `${document.id}: curso`);
+      const flags = importArguments(document, "/pacote/prova.pdf", undefined);
+      assert.equal(flag(flags, "--family"), expected[document.family], document.id);
+      assert.equal(flag(flags, "--family"), familyOfCatalog(document.family).id, document.id);
+      assert.equal(flag(flags, "--course"), document.course, document.id);
+      assert.equal(flags.includes("--actor"), false);
+    }
+  }
+  // Sem família e curso no documento, valem ENADE e computacao, como no acervo anterior.
+  const legacy = importArguments({ id: "x", officialUrl: url, kind: "EXAM", year: 2021, area: "Computação",
+    modality: "BACHARELADO", title: "x" }, "/pacote/x.pdf", "00000000-0000-4000-8000-000000000001");
+  assert.deepEqual([flag(legacy, "--family"), flag(legacy, "--course"), flag(legacy, "--actor")],
+    ["ENADE", "computacao", "00000000-0000-4000-8000-000000000001"]);
+  assert.throws(() => importArguments({ family: "ENADE", course: "Computação" }, "/x.pdf", undefined), /Curso inválido/);
+});

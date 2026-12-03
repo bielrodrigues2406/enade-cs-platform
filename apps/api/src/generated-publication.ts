@@ -4,6 +4,7 @@ import path from "node:path";
 import type { PoolClient } from "pg";
 import { db } from "./database.js";
 import { areaNamesFor } from "./question-areas.js";
+import { COURSE_SLUG, DEFAULT_COURSE } from "./exam-courses.js";
 import { publicAssetExists } from "./public-assets.js";
 import { loadCore } from "./core-concepts.js";
 import {
@@ -21,7 +22,6 @@ import {
 
 const ROOT = process.env.STUDY_CONTENT_DIR || path.resolve("data");
 const AGENT = /^[a-z][a-z0-9-]{1,39}$/;
-const COURSE = /^[a-z][a-z0-9-]{1,39}$/;
 export const KINDS = ["ESPELHO", "LACUNA", "QUENTE"] as const;
 export const GENERATED_CREDIT = "Gerada por IA (Claude) para o CadernoCC, conferida por nova resolução, sem revisão humana";
 
@@ -105,8 +105,8 @@ function figureOf(value: any, where: string): GeneratedFigure | null {
 /** Forma do arquivo. A área é conferida com o curso em readGeneratedFile. */
 export function parseGeneratedFile(data: any, where: string): GeneratedFile {
   const area = text(data?.area, `${where}.area`, 80);
-  const course = data.course ?? "computacao";
-  if (typeof course !== "string" || !COURSE.test(course)) throw new Error(`${where}: curso inválido.`);
+  const course = data.course ?? DEFAULT_COURSE;
+  if (typeof course !== "string" || !COURSE_SLUG.test(course)) throw new Error(`${where}: curso inválido.`);
   if (!AGENT.test(data.generator) || !AGENT.test(data.checker)) throw new Error(`${where}: gerador ou conferência inválidos.`);
   if (!Array.isArray(data.questions) || !data.questions.length) throw new Error(`${where}: sem questões.`);
   const questions = data.questions.map((q: any, i: number) => parseGeneratedQuestion(q, `${where}.questions[${i}]`));

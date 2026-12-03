@@ -450,9 +450,13 @@ test("reviews from the harness cutoff name a distinct harness for the reviewer",
   assert.deepEqual((await publishAssisted({ ...input, review: distinct })).published, ["Q1"]);
 });
 
-test("publication needs a blueprint for the edition and a source in the catalog family", async () => {
+test("publication needs a blueprint for the edition and a source in the catalog family and course", async () => {
   // ENADE de 2003 não existe: sem formato cadastrado, nada é publicado.
   const early = await scenario(true, { year: 2003 }, { year: 2003 });
   await assert.rejects(publishAssisted(early.input), /formato cadastrado/);
   await noPublication(early.exam);
+  // O catálogo passou a dizer outro curso que o da fonte importada (ADR-018): reimporte antes.
+  const course = await scenario(true, { course: "outro-curso" });
+  await assert.rejects(publishAssisted(course.input), /importe a fonte do catálogo/);
+  await noPublication(course.exam);
 });
