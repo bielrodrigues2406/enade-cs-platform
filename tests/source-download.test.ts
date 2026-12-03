@@ -353,3 +353,57 @@ test("every catalog document declares its family and course, and the batch impor
     ["ENADE", "computacao", "00000000-0000-4000-8000-000000000001"]);
   assert.throws(() => importArguments({ family: "ENADE", course: "Computação" }, "/x.pdf", undefined), /Curso inválido/);
 });
+
+test("SBC uploads are accepted for POSCOMP and nothing else on its hosts", () => {
+  for (const accepted of [
+    "https://www.sbc.org.br/wp-content/uploads/2025/02/0905.001_Exame_POSCOMP_2024.pdf",
+    "https://sbc.org.br/wp-content/uploads/2024/07/Gabarito_Definitivo_2022.pdf",
+  ]) assert.equal(validateDownloadUrl(accepted), accepted);
+  for (const rejected of [
+    "http://www.sbc.org.br/wp-content/uploads/2025/02/prova.pdf",
+    "https://www.sbc.org.br/poscomp/prova.pdf",
+    "https://www.sbc.org.br/wp-content/uploads/2025/prova.pdf",
+    "https://www.sbc.org.br/wp-content/uploads/2025/02/prova.pdf?download=1",
+    "https://www.sbc.org.br/wp-content/uploads/2025/02/pasta/prova.pdf",
+    "https://www.sbc.org.br.example.com/wp-content/uploads/2025/02/prova.pdf",
+    "https://portal.sbc.org.br/wp-content/uploads/2025/02/prova.pdf",
+  ]) assert.throws(() => validateDownloadUrl(rejected), /não permitido/, rejected);
+});
+
+test("the POSCOMP catalog joins the source flow with unique ids and allowed URLs", async () => {
+  const { allCatalogDocuments, loadCatalog } = await import("../scripts/lib/source-catalogs.mjs");
+  const { sourceCatalog } = await import("../apps/api/src/source-catalog.js");
+  await assert.rejects(loadCatalog("enem"), /Catálogo desconhecido: enem/);
+  const all = await allCatalogDocuments();
+  assert.equal(new Set(all.map((document: { id: string }) => document.id)).size, all.length);
+  const { documents } = await loadCatalog("poscomp");
+  for (const document of documents) {
+    assert.match(document.id, /^poscomp-[a-z0-9-]{1,140}$/);
+    assert.deepEqual([document.family, document.course, document.modality], ["POSCOMP", "computacao", "POS_GRADUACAO"], document.id);
+    assert.match(document.sha256, /^[a-f0-9]{64}$/, document.id);
+    for (const link of [document.officialUrl, document.mirrorUrl].filter(Boolean))
+      assert.equal(validateDownloadUrl(link), link, document.id);
+  }
+  // A API lista o que pode virar fonte: o documento só de espelho fica de fora.
+  const api = new Map((await sourceCatalog()).map((document) => [document.id, document]));
+  for (const document of documents)
+    assert.equal(api.has(document.id), Boolean(document.officialUrl), document.id);
+  assert.equal(api.get("poscomp-2024-exam")?.family, "POSCOMP");
+});
+
+test("the batch import skips a catalog document without an official URL", async () => {
+  const { execFile } = await import("node:child_process");
+  const { promisify } = await import("node:util");
+  const directory = await mkdtemp(join(tmpdir(), "import-sources-"));
+  try {
+    const failure = await promisify(execFile)(process.execPath,
+      ["--import", "tsx", "scripts/import-sources.mjs", "--directory", directory, "--catalog", "poscomp", "--years", "2026"],
+      { encoding: "utf8" }).then(() => null, (error) => error);
+    assert.equal(failure?.code, 1, "documento sem fonte oficial devolve exit 1");
+    const report = JSON.parse(failure.stdout);
+    assert.deepEqual([report.documents, report.imported, report.failed], [2, 0, 2]);
+    for (const result of report.results) assert.match(result.error, /Sem URL oficial no catálogo/);
+  } finally {
+    await rm(directory, { recursive: true, force: true });
+  }
+});

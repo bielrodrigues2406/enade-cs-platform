@@ -1,11 +1,12 @@
 import { execFile } from "node:child_process";
-import { readFile, realpath } from "node:fs/promises";
+import { realpath } from "node:fs/promises";
 import { resolve, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 import { promisify } from "node:util";
 // Roda com tsx (npm run import:sources): família e curso vêm das regras da API.
 import { familyOfCatalog } from "../apps/api/src/exam-families.js";
 import { courseOf } from "../apps/api/src/exam-courses.js";
+import { loadCatalog } from "./lib/source-catalogs.mjs";
 const run = promisify(execFile);
 const repository = fileURLToPath(new URL("../", import.meta.url));
 export async function bundleFile(directory, document) {
@@ -42,7 +43,7 @@ export function importArguments(document, file, actor) {
 async function main() {
   if (process.argv.includes("--help")) {
     console.log(
-      "Importa PDFs locais do catálogo como pendentes de conferência, com a família e o curso de cada documento.\nnpm run import:sources -- --directory PASTA [--years 2005,2008,...] [--actor UUID]\nO padrão inclui todos os anos catalogados. Arquivos ausentes/falhas são reportados e retornam exit 1.",
+      "Importa PDFs locais do catálogo como pendentes de conferência, com a família e o curso de cada documento.\nnpm run import:sources -- --directory PASTA [--catalog official|poscomp] [--years 2005,2008,...] [--actor UUID]\nCatálogos: official (ENADE e PND, padrão) e poscomp. O padrão inclui todos os anos catalogados.\nDocumento sem URL oficial, arquivo ausente ou falha é reportado e retorna exit 1.",
     );
     return;
   }
@@ -50,7 +51,7 @@ async function main() {
   const args = process.argv.slice(2);
   for (let i = 0; i < args.length; i += 2) {
     if (
-      !["--directory", "--years", "--actor"].includes(args[i]) ||
+      !["--directory", "--catalog", "--years", "--actor"].includes(args[i]) ||
       !args[i + 1] ||
       Object.hasOwn(options, args[i])
     )
@@ -68,12 +69,7 @@ async function main() {
   const years = options["--years"]
     ? new Set(options["--years"].split(",").map(Number))
     : null;
-  const manifest = JSON.parse(
-    await readFile(
-      new URL("../data/official-sources.json", import.meta.url),
-      "utf8",
-    ),
-  );
+  const manifest = await loadCatalog(options["--catalog"] ?? "official");
   const selected = manifest.documents.filter(
     (d) => !years || years.has(d.year),
   );
@@ -82,6 +78,11 @@ async function main() {
   const results = [];
   for (const document of selected) {
     try {
+      // A fonte guarda a URL da organizadora; cópia só de espelho espera a publicação oficial.
+      if (!document.officialUrl) {
+        results.push({ catalogId: document.id, error: "Sem URL oficial no catálogo; aguarde a publicação da organizadora." });
+        continue;
+      }
       const file = await bundleFile(resolve(options["--directory"]), document);
       const flags = importArguments(document, file, options["--actor"]);
       const output = await run(

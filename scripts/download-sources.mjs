@@ -1,5 +1,4 @@
 import {
-  readFile,
   writeFile,
   mkdir,
   copyFile,
@@ -15,14 +14,21 @@ import { createHash } from "node:crypto";
 import { resolve, join, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 import { downloadPdf, MAX_PDF_BYTES } from "./lib/source-download.mjs";
+import { loadCatalog } from "./lib/source-catalogs.mjs";
 
+// Destinos aceitos: o Inep (ENADE, PND), a SBC (POSCOMP, uploads do site) e o
+// espelho no GitHub fixado por commit. Vale também para cada redirecionamento.
+const SBC_HOSTS = ["www.sbc.org.br", "sbc.org.br"];
 export function validateDownloadUrl(input) {
   const url = new URL(input);
-  const official =
+  const inep =
     url.hostname === "download.inep.gov.br" &&
     /^\/(?:enade|pnd|educacao_superior\/enade|download\/(?:enade|Enade2008_RNP))\//.test(
       url.pathname,
     );
+  const sbc =
+    SBC_HOSTS.includes(url.hostname) &&
+    /^\/wp-content\/uploads\/\d{4}\/\d{2}\/[^/]+\.pdf$/.test(url.pathname);
   const mirror =
     url.hostname === "raw.githubusercontent.com" &&
     /^\/[A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+\/[a-f0-9]{40}\/.+\.pdf$/.test(
@@ -36,7 +42,7 @@ export function validateDownloadUrl(input) {
     url.search ||
     url.hash ||
     !url.pathname.endsWith(".pdf") ||
-    (!official && !mirror)
+    (!inep && !sbc && !mirror)
   )
     throw new Error("Destino de PDF não permitido.");
   return url.toString();
@@ -137,13 +143,15 @@ function parse(args) {
     output: resolve("enade-pdfs"),
     source: "official",
     years: null,
+    catalog: "official",
   };
   for (let i = 0; i < args.length; i += 2) {
     const value = args[i + 1];
-    if (!value || !["--output", "--source", "--years"].includes(args[i]))
+    if (!value || !["--catalog", "--output", "--source", "--years"].includes(args[i]))
       throw new Error(
-        "Use --output PASTA, --source official|mirror ou --years 2005,2008,...",
+        "Use --catalog official|poscomp, --output PASTA, --source official|mirror ou --years 2005,2008,...",
       );
+    if (args[i] === "--catalog") options.catalog = value;
     if (args[i] === "--output") options.output = resolve(value);
     if (args[i] === "--source") options.source = value;
     if (args[i] === "--years") {
@@ -196,7 +204,9 @@ export async function downloadCatalog(
     try {
       if (!url)
         throw new Error(
-          "Não há cópia alternativa catalogada para este documento.",
+          options.source === "mirror"
+            ? "Não há cópia alternativa catalogada para este documento."
+            : "O catálogo não tem URL oficial para este documento; use --source mirror se houver cópia alternativa.",
         );
       validateDownloadUrl(url);
       const directory = await confinedDirectory(output, String(document.year));
@@ -279,17 +289,12 @@ export async function downloadCatalog(
 async function main() {
   if (process.argv.includes("--help")) {
     console.log(
-      "Baixa todos os documentos catalogados, sem banco ou npm install. Requer Node 24 e curl.\nnode scripts/download-sources.mjs [--output enade-pdfs] [--source official|mirror] [--years 2005,2008,...]\nO padrão inclui todos os anos/famílias. PDFs existentes nunca são substituídos.\nAs cópias continuam pendentes de revisão humana; hashes conhecidos são de cópias catalogadas, não de uma assinatura do Inep.",
+      "Baixa todos os documentos catalogados, sem banco ou npm install. Requer Node 24 e curl.\nnode scripts/download-sources.mjs [--catalog official|poscomp] [--output enade-pdfs] [--source official|mirror] [--years 2005,2008,...]\nCatálogos: official (ENADE e PND, Inep) e poscomp (POSCOMP, SBC). O padrão é official, com todos os anos.\nPDFs existentes nunca são substituídos. As cópias continuam pendentes de revisão humana; hashes conhecidos são de cópias catalogadas, não de uma assinatura da organizadora.",
     );
     return;
   }
   const options = parse(process.argv.slice(2));
-  const manifest = JSON.parse(
-    await readFile(
-      new URL("../data/official-sources.json", import.meta.url),
-      "utf8",
-    ),
-  );
+  const manifest = await loadCatalog(options.catalog);
   const results = await downloadCatalog(options, manifest.documents);
   const failed = results.filter((r) => r.status === "FAILED").length;
   console.log(
