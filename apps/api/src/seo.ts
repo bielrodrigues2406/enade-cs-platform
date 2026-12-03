@@ -9,8 +9,8 @@ import { listTracks, type Track } from "./track-catalog.js";
 export type PageHead = { title: string; description: string; url: string };
 
 const SITE_NAME = "CadernoCC";
-/** Fora do índice: a API e as telas de conta ou de equipe. */
-const PRIVATE_PATHS = ["/api/", "/curadoria", "/administracao", "/perfil"];
+/** Fora do índice: a API, as telas de estudo pessoal (erros, treino, conquistas, perfil) e as de equipe. */
+const PRIVATE_PATHS = ["/api/", "/caderno", "/treino", "/conquistas", "/perfil", "/curadoria", "/administracao"];
 /** Páginas públicas fixas do sitemap, além das trilhas disponíveis. */
 const STATIC_PAGES = ["/", "/gabarito-2026"];
 /** As trilhas mudam com a publicação; um minuto de atraso no SEO basta. */

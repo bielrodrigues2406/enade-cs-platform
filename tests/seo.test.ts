@@ -81,8 +81,10 @@ test("robots.txt and sitemap.xml list only public pages and available tracks", a
   assert.equal(robots.status, 200);
   assert.match(robots.headers.get("content-type") ?? "", /^text\/plain/);
   const rules = await robots.text();
-  for (const line of ["User-agent: *", "Disallow: /api/", "Disallow: /curadoria", "Disallow: /administracao",
-    "Disallow: /perfil", `Sitemap: ${ORIGIN}/sitemap.xml`]) assert.ok(rules.split("\n").includes(line), line);
+  for (const path of ["/api/", "/caderno", "/treino", "/conquistas", "/perfil", "/curadoria", "/administracao"])
+    assert.ok(rules.split("\n").includes(`Disallow: ${path}`), path);
+  for (const line of ["User-agent: *", `Sitemap: ${ORIGIN}/sitemap.xml`]) assert.ok(rules.split("\n").includes(line), line);
+  assert.doesNotMatch(rules, /Disallow: \/(questoes|provas|discursivas|biblioteca|enade|pnd)/, "conteúdo público fica indexável");
 
   const sitemap = await fetch(`${base}/sitemap.xml`);
   assert.equal(sitemap.status, 200);
