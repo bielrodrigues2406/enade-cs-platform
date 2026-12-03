@@ -10,7 +10,7 @@
     "explainer": "antigravity",
     "reviewer": "claude-code"
   },
-  "reviewedAt": "2026-12-03T16:27:51Z",
+  "reviewedAt": "2026-12-03T21:29:38Z",
   "items": [
     {
       "key": "Q1",
@@ -262,7 +262,7 @@
       "optionCount": 5,
       "area": "Arquitetura de computadores",
       "subject": "Análise de circuito lógico combinacional",
-      "notes": "Recorte da p. 5 termina na alternativa E, sem a instrução de Q19 e Q20 (override); figura legível. Gabarito A: U6 = AB, U7 = AB + B, U9 = B̄, U8 = NAND, S = ¬((AB + B)B̄). Classificada por conteúdo (circuitos digitais), embora esteja no bloco de Matemática. Observação: a expressão simplifica para S = 1, o que a explicação não precisa dizer. Letra conferida no gabarito definitivo da SBC.",
+      "notes": "Recorte da p. 5 termina na alternativa E, sem a instrução de Q19 e Q20 (override); figura legível. Gabarito A: U6 = AB, U7 = AB + B, U9 = B̄, U8 = NAND, S = ¬((AB + B)B̄). Classificada por conteúdo (circuitos digitais), embora esteja no bloco de Matemática. Observação: a expressão simplifica para S = 1, o que a explicação não precisa dizer. A descrição da figura no relatório, refeita em e7c6f6a, traz só portas e ligações, sem as saídas intermediárias; conferida no recorte em 03/12. Letra conferida no gabarito definitivo da SBC.",
       "studentNote": "",
       "explanation": "A questão cobra a leitura de um circuito lógico combinacional composto por portas AND, OR, NOT e NAND para escrever sua expressão booleana de saída.\n\nA alternativa A está correta. Acompanhando o circuito da esquerda para a direita a partir das entradas A e B: a porta AND U6 recebe A e B, produzindo A·B; a porta OR U7 recebe a saída de U6 e a entrada B, produzindo A·B + B; a porta NOT U9 inverte a entrada B, gerando ¬B; por fim, a porta NAND U8 recebe as saídas de U7 e U9, negando o produto de ambas e resultando em S = ¬((A·B + B)·¬B).\n\nAs demais alternativas distorcem alguma porta do diagrama: B ignora o ramo da porta NOT U9 e a operação com ¬B; C omite a inversão realizada pela porta U9; D troca o produto da porta NAND por uma soma lógica; e E substitui a porta AND U6 por uma operação OR entre A e B.",
       "explanationCheck": "OK",
@@ -279,11 +279,11 @@
       "optionCount": 5,
       "area": "Matemática",
       "subject": "Frequência relativa em conjunto de dados",
-      "notes": "Dois fragmentos: a lista compartilhada (80 valores, 4 linhas de 19 e 1 de 4) e o enunciado com as cinco alternativas. Gabarito C. Recontei: 26 valores abaixo de 65, 26/80 = 32,5%; a lista de 26 valores da explicação confere na ordem. A frase sobre D e E é aproximada (incluir os 65 dá 30/80 = 37,5%, que não é alternativa), mas a explicação a apresenta como uma de duas formas de contar a mais; aceita. Letra conferida no gabarito definitivo da SBC.",
+      "notes": "Dois fragmentos: a lista compartilhada (80 valores, 4 linhas de 19 e 1 de 4) e o enunciado com as cinco alternativas. Gabarito C. Recontado em código: 26 valores abaixo de 65, na ordem da lista da explicação, 26/80 = 32,5%; há quatro valores iguais a 65, e incluí-los daria 30/80 = 37,5%. Texto refeito em e7c6f6a e reconferido em 03/12: D e E agora correspondem a 29 e 32 valores, como devem. Letra conferida no gabarito definitivo da SBC.",
       "studentNote": "",
-      "explanation": "A questão cobra estatística descritiva básica, especificamente o cálculo de frequência relativa percentual em uma amostra de dados.\n\nA alternativa C está correta. A lista apresentada contém exatamente 80 medições de tempo em segundos (quatro linhas de 19 valores e uma quinta linha com 4 valores). Contando estritamente os valores inferiores a 65 segundos (ou seja, menores ou iguais a 64, sem incluir o próprio 65), encontram-se 26 ocorrências: 60, 57, 52, 58, 61, 63, 59, 64, 62, 64, 56, 54, 61, 57, 62, 63, 61, 62, 63, 61, 64, 64, 58, 59, 62 e 63. A frequência relativa é 26 / 80 = 0,325, o que corresponde a 32,5%.\n\nAs alternativas A (28,8%) e B (30,0%) subestimam a contagem (corresponderiam a 23 e 24 valores), enquanto D (36,3%) e E (40,0%) resultam de incluir valores iguais a 65 ou contar acima do número real de ocorrências abaixo de 65.",
+      "explanation": "A questão cobra estatística descritiva básica, especificamente o cálculo de frequência relativa percentual em uma amostra de dados.\n\nA alternativa C está correta. A lista apresentada contém exatamente 80 medições de tempo em segundos (quatro linhas de 19 valores e uma quinta linha com 4 valores). Contando estritamente os valores inferiores a 65 segundos (ou seja, menores ou iguais a 64, sem incluir o próprio 65), encontram-se 26 ocorrências: 60, 57, 52, 58, 61, 63, 59, 64, 62, 64, 56, 54, 61, 57, 62, 63, 61, 62, 63, 61, 64, 64, 58, 59, 62 e 63. A frequência relativa é 26 / 80 = 0,325, o que corresponde a 32,5%.\n\nAs demais alternativas correspondem a contagens incorretas sobre os 80 valores: A (28,8%) equivale a 23 valores e B (30,0%) a 24 valores, ambos abaixo da contagem real; D (36,3%) corresponde a 29 valores e E (40,0%) a 32 valores, ambos acima dos 26 valores inferiores a 65 (mesmo incluindo os quatro valores iguais a 65 obteria-se 30 / 80 = 37,5%).",
       "explanationCheck": "OK",
-      "explanationNote": "Na próxima rodada, trocar a justificativa de D e E: incluir os 65 dá 37,5%; D corresponde a 29 valores e E a 32."
+      "explanationNote": "Ajuste de língua para a próxima edição do texto: \"obteria-se\" deve ser \"obter-se-ia\" (ou \"seriam 30 / 80 = 37,5%\")."
     },
     {
       "key": "Q20",
@@ -296,11 +296,11 @@
       "optionCount": 5,
       "area": "Matemática",
       "subject": "Média aritmética de conjunto de dados",
-      "notes": "Mesma lista compartilhada de Q19 como primeiro fragmento; enunciado e cinco alternativas no segundo. Gabarito C: soma 5362, média 67,025. Letra conferida no gabarito definitivo da SBC.",
+      "notes": "Mesma lista compartilhada de Q19 como primeiro fragmento; enunciado e cinco alternativas no segundo. Gabarito C. Texto refeito em e7c6f6a e reconferido em 03/12 em código: somas por linha 1258, 1317, 1259, 1271 e 257, total 5362, média 67,025; as somas que tornariam A, B, D e E certas (5200, 5280, 5440 e 5520) também conferem. Letra conferida no gabarito definitivo da SBC.",
       "studentNote": "",
-      "explanation": "A questão cobra o cálculo da média aritmética simples de um conjunto de observações numéricas.\n\nA alternativa C está correta. Somando as 80 observações da tabela linha por linha obtém-se 1258 na primeira linha, 1297 na segunda, 1256 na terceira, 1294 na quarta e 257 nos quatro valores finais, totalizando 5362 segundos. Dividindo a soma pelo número total de observações, encontra-se a média aritmética 5362 / 80 = 67,025 segundos, cujo valor inteiro mais próximo é 67.\n\nAs alternativas A (65) e B (66) subestimam o centro da distribuição, pois a maior concentração de valores está entre 66 e 71 segundos; já D (68) e E (69) superestimam a média em mais de uma unidade em relação ao quociente exato 67,025.",
-      "explanationCheck": "REJECTED",
-      "explanationNote": "Três das cinco somas por linha estão erradas: a 2ª linha soma 1317 (não 1297), a 3ª 1259 (não 1256) e a 4ª 1271 (não 1294). O total 5362 e a média 67,025 estão certos, mas quem refizer a conta linha a linha não chega aos números da explicação."
+      "explanation": "A questão cobra o cálculo da média aritmética simples de um conjunto de observações numéricas.\n\nA alternativa C está correta. Somando as 80 observações da tabela linha por linha obtém-se 1258 na primeira linha (19 valores), 1317 na segunda (19 valores), 1259 na terceira (19 valores), 1271 na quarta (19 valores) e 257 na quinta (4 valores), totalizando 1258 + 1317 + 1259 + 1271 + 257 = 5362 segundos. Dividindo a soma pelo número total de observações, encontra-se a média aritmética 5362 / 80 = 67,025 segundos, cujo valor inteiro aproximado é 67.\n\nAs alternativas A (65) e B (66) subestimam o centro da distribuição (exigiriam somas próximas de 5200 e 5280), enquanto D (68) e E (69) superestimam a média em cerca de uma ou duas unidades em relação ao quociente exato 67,025 (exigiriam somas próximas de 5440 e 5520).",
+      "explanationCheck": "OK",
+      "explanationNote": ""
     },
     {
       "key": "Q21",
@@ -472,11 +472,11 @@
       "optionCount": 5,
       "area": "Arquitetura de computadores",
       "subject": "Simplificação booleana em produto de somas",
-      "notes": "Recorte completo; barras legíveis. Gabarito A, conferido nas 16 combinações: zeros {0, 1, 2, 3, 11, 12, 15}, com o don't care 7 aproveitado no fator (Ȳ + Z̄). A alternativa E também vale 0 exatamente nesses maxtermos e 1 nos mintermos (o don't care 7 vira 1), mas tem 9 literais contra 8 de A: é produto de somas válido, não o mínimo. B erra em 0, 10, 11, 13 e 14; C em 0, 3, 8, 9, 10, 12 e 15; D em 12. Letra conferida no gabarito definitivo da SBC.",
+      "notes": "Recorte completo; barras legíveis. Gabarito A, conferido nas 16 combinações: zeros {0, 1, 2, 3, 11, 12, 15}, com o don't care 7 aproveitado no fator (Ȳ + Z̄), 8 literais. Texto refeito em e7c6f6a e reconferido em 03/12 na tabela-verdade: E vale 0 exatamente nos maxtermos e tem 9 literais (válida, não mínima); B zera os mintermos 10, 13 e 14 e vale 1 nos maxtermos 0 e 11; C zera 8, 9 e 10 e vale 1 em 0, 3, 12 e 15; D vale 1 no maxtermo 12. Tudo como a explicação diz. Letra conferida no gabarito definitivo da SBC.",
       "studentNote": "A alternativa E também representa a função (vale 0 nos mesmos maxtermos), mas não é a forma mais simples: não aproveita o don't care 7 e usa um literal a mais. A forma mínima é a da alternativa A.",
-      "explanation": "A questão cobra a minimização de uma função booleana de quatro variáveis com condições irrelevantes (don't care) na forma de produto de somas (POS).\n\nA alternativa A está correta. Para obter o produto de somas no mapa de Karnaugh, agrupam-se os zeros da função (maxtermos), que são {0, 1, 2, 3, 11, 12, 15}, podendo aproveitar os termos don't care {5, 6, 7} quando ampliarem grupos. O grupo {0, 1, 2, 3} tem W = 0 e X = 0, gerando o fator (W + X). O grupo {3, 7, 11, 15} usa o don't care 7 e tem Y = 1 e Z = 1, gerando (¬Y + ¬Z). O zero isolado 12 (1100) gera o fator (¬W + ¬X + Y + Z). O produto é (W + X)·(¬W + ¬X + Y + Z)·(¬Y + ¬Z).\n\nAs demais alternativas falham ao testar pontos da tabela: D deixa o maxtermo 12 com valor 1 em vez de 0; E deixa o maxtermo 11 com valor 1; B e C zeram mintermos válidos como m(8) ou m(4).",
-      "explanationCheck": "REJECTED",
-      "explanationNote": "A justificativa de A está certa, mas a de E é falsa: E vale 0 em 11 (fator W̄ + Ȳ + Z̄), não 1. E é um produto de somas válido para F e só perde por não ser mínimo (9 literais contra 8). A frase sobre B também não confere: B não zera m(8) nem m(4), e sim m(10), m(13) e m(14)."
+      "explanation": "A questão cobra a minimização de uma função booleana de quatro variáveis com condições irrelevantes (don't care) na forma de produto de somas (POS).\n\nA alternativa A está correta. Para obter o produto de somas mínimo no mapa de Karnaugh, agrupam-se os zeros da função (maxtermos {0, 1, 2, 3, 11, 12, 15}), aproveitando os termos don't care {5, 6, 7} quando ampliarem grupos. O grupo {0, 1, 2, 3} fixa W = 0 e X = 0, gerando (W + X); o grupo {3, 7, 11, 15} usa o don't care 7 e fixa Y = 1 e Z = 1, gerando (¬Y + ¬Z); e o zero isolado 12 (1100) gera (¬W + ¬X + Y + Z). Isso produz a forma mínima com 8 literais: (W + X)·(¬W + ¬X + Y + Z)·(¬Y + ¬Z).\n\nQuanto às demais: E também representa corretamente a função F (zera exatamente os sete maxtermos), mas deixa de aproveitar o don't care 7 e usa 9 literais em vez de 8, não sendo mínima. D falha no maxtermo 12, onde avalia para 1; B falha ao zerar os mintermos m(10), m(13) e m(14) e devolver 1 nos maxtermos 0 e 11; e C falha ao zerar m(8), m(9) e m(10) e devolver 1 nos maxtermos 0, 3, 12 e 15.",
+      "explanationCheck": "OK",
+      "explanationNote": ""
     },
     {
       "key": "Q32",
@@ -664,11 +664,11 @@
       "optionCount": 5,
       "area": "Sistemas operacionais",
       "subject": "Condição de corrida em threads POSIX (pthreads)",
-      "notes": "Recorte completo com o quadro do código; gabarito C. Os dois laços for abrem chave e não fecham no caderno (keyConcern do explicador confirmado no recorte); a leitura pretendida é cada laço com uma instrução. Incremento não atômico em 10 threads: de 1 a 10. A frase \"E é impossível\" é imprecisa (lbm = 10 pode ocorrer), mas a razão dada, nunca passar de 10, é certa; aceita. Letra conferida no gabarito definitivo da SBC.",
+      "notes": "Recorte completo com o quadro do código; gabarito C. Os dois laços for abrem chave e não fecham no caderno (keyConcern do explicador confirmado no recorte); a leitura pretendida é cada laço com uma instrução. Incremento não atômico em 10 threads, um por thread: de 1 a 10. Texto refeito em e7c6f6a e reconferido em 03/12: E agora falha pela razão certa (admite valores acima de 10 e exclui os abaixo de 10, embora 10 seja possível). Letra conferida no gabarito definitivo da SBC.",
       "studentNote": "O código do caderno não fecha as chaves dos dois laços for. A questão supõe cada laço fechado logo depois da sua única instrução (criar e depois aguardar as dez threads).",
-      "explanation": "A questão cobra concorrência em memória compartilhada e o efeito de condições de corrida quando não há sincronização.\n\nA alternativa C está correta. O programa cria 10 threads que executam concorrentemente a instrução lbm = lbm + 1 sobre a variável global compartilhada lbm, inicializada em 0, e depois aguarda todas terminarem com pthread_join. Como a operação de incremento não é atômica, ela envolve ler lbm, somar 1 em registrador e gravar de volta. Se duas ou mais threads lerem o mesmo valor simultaneamente antes da escrita, uma sobrescreve o incremento da outra (perda de atualização). No melhor escalonamento sem sobreposição obtém-se 10; havendo sobreposições, obtém-se menos que 10, logo lbm ≤ 10.\n\nAs alternativas A (1), B (9) e D (10) falham por fixar um único resultado determinístico em uma execução concorrente não sincronizada; e E (lbm ≥ 10) é impossível, pois dez incrementos unitários a partir de zero nunca produzem valor superior a 10.",
+      "explanation": "A questão cobra concorrência em memória compartilhada e o efeito de condições de corrida quando não há sincronização.\n\nA alternativa C está correta. O programa cria 10 threads que executam concorrentemente a instrução lbm = lbm + 1 sobre a variável global compartilhada lbm, inicializada em 0, e depois aguarda todas terminarem com pthread_join. Como a operação de incremento não é atômica, ela envolve ler lbm, somar 1 em registrador e gravar de volta. Se duas ou mais threads lerem o mesmo valor simultaneamente antes da escrita, uma sobrescreve o incremento da outra (perda de atualização). Sem sobreposição obtém-se 10; havendo sobreposições, obtém-se menos que 10 (no mínimo 1), logo lbm ≤ 10.\n\nAs alternativas A (1), B (9) e D (10) falham por fixar um único resultado determinístico em uma execução concorrente não sincronizada. Já E (lbm ≥ 10) falha porque admite valores acima de 10 (que não podem ocorrer com dez incrementos unitários a partir de zero) e exclui os resultados abaixo de 10 causados pelas perdas de atualização, embora lbm = 10 em si seja possível.",
       "explanationCheck": "OK",
-      "explanationNote": "Na próxima rodada: E falha porque admite valores acima de 10 e exclui os resultados abaixo de 10, que ocorrem; lbm = 10 é possível."
+      "explanationNote": ""
     },
     {
       "key": "Q44",
@@ -792,11 +792,11 @@
       "optionCount": 5,
       "area": "Banco de dados",
       "subject": "Auto-junção e RIGHT OUTER JOIN em SQL",
-      "notes": "Recorte completo; gabarito D. Contagem conferida: 2 + 1 + 1 + 1 = 5; INNER JOIN daria 3, LEFT OUTER JOIN 4 e FULL OUTER JOIN 6. Letra conferida no gabarito definitivo da SBC.",
+      "notes": "Recorte completo; gabarito D. Contagem conferida: 2 + 1 + 1 + 1 = 5. Texto refeito em e7c6f6a e reconferido em 03/12 no SQLite 3.53 com as quatro tuplas: INNER JOIN 3, LEFT OUTER JOIN 4, RIGHT OUTER JOIN 5 e FULL OUTER JOIN 6, como a explicação diz. Letra conferida no gabarito definitivo da SBC.",
       "studentNote": "",
-      "explanation": "A questão cobra a avaliação de uma consulta SQL com auto-junção externa à direita (RIGHT OUTER JOIN) sobre uma tabela hierárquica.\n\nA alternativa D está correta. Na junção ITEM AS FILHO RIGHT OUTER JOIN ITEM AS PAI ON FILHO.Fk = PAI.Id, todas as tuplas da tabela da direita (PAI) precisam aparecer no resultado, associadas a cada linha de FILHO cuja chave estrangeira Fk coincida com PAI.Id, ou preenchidas com NULL quando não houver filho. Avaliando cada PAI: PAI = 1 casa com FILHO = 2 (Fk = 1) e FILHO = 3 (Fk = 1), gerando 2 tuplas; PAI = 2 não tem filhos, gerando 1 tupla com NULL; PAI = 3 casa com FILHO = 4 (Fk = 3), gerando 1 tupla; e PAI = 4 não tem filhos, gerando 1 tupla com NULL. Somando, obtêm-se 2 + 1 + 1 + 1 = 5 tuplas.\n\nAs demais alternativas erram a contagem: B (3) seria o resultado de um INNER JOIN; C (4) ignora que o Item 1 tem dois filhos e gera duas linhas; A (2) e E (6) não correspondem ao casamento de chaves.",
+      "explanation": "A questão cobra a avaliação de uma consulta SQL com auto-junção externa à direita (RIGHT OUTER JOIN) sobre uma tabela hierárquica.\n\nA alternativa D está correta. Na junção ITEM AS FILHO RIGHT OUTER JOIN ITEM AS PAI ON FILHO.Fk = PAI.Id, todas as tuplas da tabela da direita (PAI) precisam aparecer no resultado, associadas a cada linha de FILHO cuja chave estrangeira Fk coincida com PAI.Id, ou preenchidas com NULL quando não houver filho. Avaliando cada PAI: PAI = 1 casa com FILHO = 2 e FILHO = 3 (2 tuplas); PAI = 2 não tem filhos (1 tupla com NULL); PAI = 3 casa com FILHO = 4 (1 tupla); e PAI = 4 não tem filhos (1 tupla com NULL). Somando, obtêm-se 2 + 1 + 1 + 1 = 5 tuplas.\n\nAs demais alternativas correspondem a outros tipos de junção ou contagem: B (3) é o resultado do INNER JOIN (apenas os três casamentos com Fk não nulo); C (4) é o resultado do LEFT OUTER JOIN (preserva o Item 1 sem pai e descarta os pais sem filho); E (6) é o resultado do FULL OUTER JOIN (inclui tanto o Item 1 sem pai quanto os dois pais sem filho); e A (2) subestima as associações válidas.",
       "explanationCheck": "OK",
-      "explanationNote": "A justificativa de C e E pode ser mais precisa: 4 é o resultado do LEFT OUTER JOIN (preserva o Item 1, sem pai) e 6 o do FULL OUTER JOIN. São as confusões mais prováveis de quem erra."
+      "explanationNote": ""
     },
     {
       "key": "Q52",
