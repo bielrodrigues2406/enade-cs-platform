@@ -64,6 +64,8 @@ A migration `035` semeou uma única faixa `poscomp-computacao-2022-2026` com `op
 
 ## 5. Especificação técnica para o extrator e parser de gabarito (PR 3)
 
+> **Implementado no `POS-SRC1`** (03/12): `scripts/lib/poscomp-extraction.mjs` traz o formato do POSCOMP para `extract-questions.mjs`, e `--catalog poscomp` liga o catálogo ao downloader e ao importador de fontes ([OFFICIAL-SOURCES](OFFICIAL-SOURCES.md#poscomp-sbc)). As correções que os cadernos reais pediram e o resultado por edição estão em [5.1](#51-validação-nos-cadernos-reais-pos-src1-0312).
+
 Achados diretos nos PDFs reais 2022–2026 para evitar retrabalho na adaptação de `scripts/extract-questions.mjs` e `scripts/download-sources.mjs`:
 
 1. **Cabeçalhos e rodapés de ruído (`POSCOMP` 2022–2026):**
@@ -79,6 +81,28 @@ Achados diretos nos PDFs reais 2022–2026 para evitar retrabalho na adaptação
    - **Imagem rasterizada sem camada de texto (`2025` no espelho):** `pdftotext` devolve apenas `\f` (1 byte). Exige OCR (Tesseract) ou leitura visual conferida contra o PNG renderizado (`Assinatura Eletrônica Total: 36530`).
 4. **Regra de `officialUrl` para edições ainda não espelhadas na SBC (`2023` gabarito, `2025`, `2026`):**
    - A `source_document` exige `official_url` começando por prefixo da `exam_family` (`www.sbc.org.br/` ou `sbc.org.br/`). Para `2024` (100% SBC) e `2022` (prova com URL oficial listada na SBC + espelho, gabarito oficial HTTP 200 na SBC), já é possível importar sem mudar nenhuma restrição. Para `2023` (gabarito), `2025` e `2026`, recomenda-se começar o piloto por **2024 e 2022** enquanto monitoramos o upload oficial da SBC (ou decidimos em ADR dedicada se cadastraremos o prefixo da Fundatec).
+
+### 5.1 Validação nos cadernos reais (`POS-SRC1`, 03/12)
+
+O que os PDFs mostraram além do que está acima, já tratado no extrator:
+
+- **Cabeçalho de 2022 sem `_DM`:** `675_POSCOMP_NS_6/9/2022…`, com a data colada. O extrator aceita `^\d{3,4}_POSCOMP_NS`. O cabeçalho encosta na primeira linha da página (fim do código = topo da linha seguinte), então sai por palavra, não por faixa; por faixa, a primeira questão da página sumia.
+- **Rodapé em duas linhas e sem número de página:** `Execução: Fundatec` e `EXAME POSCOMP AAAA`, logo abaixo de um fio. Também sai por palavra: a regra de número de página do ENADE tomava a alternativa `E) 20` (2023, Q5) por número e cortava D e E.
+- **Títulos de bloco** (`MATEMÁTICA`, `FUNDAMENTOS DA COMPUTAÇÃO`, `TECNOLOGIA DE COMPUTAÇÃO`) têm faixa cinza atrás; sem tratamento, a faixa virava "figura" da questão seguinte.
+- **Fórmula em destaque no cabeçalho** (fração em 2024 Q8, limites da integral em 2024 Q9) sobe acima de `QUESTÃO NN` e caía na alternativa E da questão anterior. Agora pertence ao cabeçalho.
+- **Fio separador entre questões:** a margem do recorte para nele, sem lascas de fio na borda da imagem.
+- **Gabarito 2023:** a coluna `Componente` chama o 3º bloco de `Tecnologia de Computadores`; o caderno e o edital usam `Tecnologia de Computação`, que vale (faixa 51–70 igual).
+- **Gabarito 2022 do espelho não é o oficial:** a cópia do espelho (`f5e4e49a…`) é uma impressão do navegador da página da Fundatec; o oficial da SBC é `44dcb653…`. O downloader põe a cópia em quarentena, e a extração de 2022 espera o PDF oficial.
+
+| Ano | Questões | Rascunho | Revisão manual | Anuladas | Gabarito | Conferência |
+| --- | --- | --- | --- | --- | --- | --- |
+| 2022 | 70, em ordem | — | — | — | só a cópia divergente do espelho | segmentação sem gabarito: blocos 20/30/20, 5 alternativas em todas, sem ruído |
+| 2023 | 70 | 29 | 40 | Q17 | tabela vertical | 70/70 respostas iguais à leitura independente (`pdftotext -raw`) |
+| 2024 | 70 | 22 | 46 | Q2, Q17 | grade + Autoavaliação idêntica | 70/70; recortes sem aviso |
+| 2025 | 70 | — | — | — | só imagem: nenhuma resposta inferida, 70 sem gabarito definitivo | segmentação e recortes sem aviso |
+| 2026 | 70 | 26 | 42 | Q9, Q25 | grade, alternativas A–D | 70/70 |
+
+A revisão manual vem sobretudo da fonte de símbolos da Matemática e das sobrelinhas (`notacao-combinada`), que o texto extraído não reproduz: a conferência usa o recorte. Nada disso publica; a importação continua dependendo da URL oficial no catálogo.
 
 ---
 
