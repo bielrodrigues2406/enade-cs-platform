@@ -82,7 +82,7 @@ Achados diretos nos PDFs reais 2022–2026 (com edição e página conferidas em
 3. **Três formatos distintos de gabarito definitivo no piloto:**
    - **Tabular vertical (`2022`, `2023`):** linhas `1   B   Álgebra Linear` ou `40   *   Linguagens Formais...` (conferido no PDF oficial SBC **2022 pp. 1–2**, `44dcb653…`, `Assinatura Eletrônica: 137975`; e em **2023 pp. 1–2** no espelho, onde `Q17` traz `*` e o 3º bloco aparece como `Tecnologia de Computadores`). No Windows, `pdftotext -layout` emite `\r\n`, exigindo quebra `/\r?\n/` em `parsePoscompAnswerKey`.
    - **Grade horizontal duplicada (`2024`, `2026`):** `01 - D   02 - *   ...` repetida **duas vezes na mesma página** sob `1 - Mestrado/Doutorado` e `2 - Autoavaliação` (conferido no PDF oficial SBC **2024 p. 1**, `bf7ffdc3…`, `Assinatura Eletrônica: 18329`, anuladas `Q02` e `Q17`; e no espelho **2026 p. 1**, `d8b54e87…`, `A–D`, anuladas `Q09` e `Q25`). O parser valida igualdade das duas grades.
-   - **Imagem rasterizada sem camada de texto (`2025` no espelho):** `pdftotext` devolve apenas `\f` (1 byte) em **2025 p. 1** (`d3a16913…`, `Assinatura Eletrônica: 18265` em cada grade, Total `36530`, anulada `Q13`). Leitura visual com dupla conferência registrada em [5.2](#52-fontes-da-sbc-e-dupla-leitura-do-gabarito-2025-0312).
+   - **Imagem rasterizada sem camada de texto (`2025` no espelho):** `pdftotext` devolve apenas `\f` (1 byte) em **2025 p. 1** (`d3a16913…`, `Assinatura Eletrônica: 18265` em cada grade, Total `36530`, anulada `Q13`). Leitura visual com dupla conferência registrada em [5.2](#52-fontes-da-sbc-e-dupla-leitura-do-gabarito-2025-0312) e transcrita para o extrator em `data/answer-key-transcriptions/`.
 4. **Regra de `officialUrl` para edições ainda não espelhadas na SBC (`2023` gabarito, `2025`, `2026`):**
    - A `source_document` exige `official_url` começando por prefixo da `exam_family` (`www.sbc.org.br/` ou `sbc.org.br/`). Nova consulta à API de mídia da SBC (`sbc.org.br/wp-json/wp/v2/media`) em **03/12/2026** confirmou que os gabaritos oficiais de `2023`, `2025` e `2026` continuam sem publicação no site da SBC. Para `2024` (100% SBC) e `2022` (gabarito oficial HTTP 200 na SBC + prova via espelho), o extrator já fecha 70/70.
 
@@ -103,7 +103,7 @@ O que os PDFs mostraram além do que está acima, já tratado no extrator:
 | 2022 | 70 | 21 | 48 | Q40 | tabela vertical oficial SBC (`44dcb653…`, pp. 1–2) | 70/70 após baixar o gabarito oficial da SBC (03/12); 5 alternativas em todas |
 | 2023 | 70 | 29 | 40 | Q17 | tabela vertical (espelho; ausente na SBC em 03/12) | 70/70 respostas iguais à leitura independente (`pdftotext -raw`); 69 recortes sem override, relatório e 69 explicações (`harness: "claude-code"`), à espera da conferência do Antigravity |
 | 2024 | 70 | 22 | 46 | Q2, Q17 | grade oficial SBC (`bf7ffdc3…`, p. 1) + Autoavaliação idêntica | 70/70; 46 revisões manuais e 68 explicações (`harness: "antigravity"`) com override Q18–Q20 na p. 5 |
-| 2025 | 70 | — | — | Q13 | só imagem no espelho (`d3a16913…`, p. 1): 70 sem texto no extrator | dupla leitura visual registrada em §5.2; segmentação e recortes sem aviso |
+| 2025 | 70 | 32 | 37 | Q13 | só imagem no espelho (`d3a16913…`, p. 1): respostas da transcrição versionada (§5.2) | 70/70 pelas duas leituras concordantes; segmentação e recortes sem aviso nem override |
 | 2026 | 70 | 26 | 42 | Q9, Q25 | grade no espelho (`d8b54e87…`, p. 1; ausente na SBC em 03/12), A–D | 70/70 |
 
 A revisão manual vem sobretudo da fonte de símbolos da Matemática e das sobrelinhas (`notacao-combinada`), que o texto extraído não reproduz: a conferência usa o recorte. Nada disso publica; a importação continua dependendo da URL oficial no catálogo.
@@ -127,6 +127,10 @@ A revisão manual vem sobretudo da fonte de símbolos da Matemática e das sobre
   - A leitura visual não foi cega, porque a tabela já estava neste inventário. Por isso houve uma checagem objetiva: em cada grade, as 69 letras recortadas da imagem foram comparadas entre si, sem a célula gêmea da outra grade.
   - Cada letra ficou mais parecida com outra lida igual do que com qualquer letra diferente. Nenhuma divergência nas 138 células, com folga mínima de 0,13 na distância normalizada.
   - Com isso, o gabarito 2025 tem leitura de dois agentes em harness diferentes. O documento é o "ANEXO II - Gabaritos Definitivos" da Fundatec, mas continua fora do prefixo oficial da SBC: a publicação espera o upload da SBC (regra de `officialUrl`, item 4 da §5).
+- **Transcrição versionada para o extrator (03/12/2026):** as duas leituras estão em `data/answer-key-transcriptions/poscomp-2025-answer-key.json`, cada uma no texto que a página mostra e presa ao SHA-256 `d3a16913…`.
+  - O extrator só usa a transcrição porque o PDF não tem texto. Cada leitura passa pelo mesmo leitor das grades em texto, e as duas precisam concordar.
+  - Resultado: 70/70, `Q13` anulada e `answerKeyDefinitive` verdadeiro pelo título transcrito ("Gabaritos Definitivos"). A procedência fica em `extraction.answerKey` do relatório e no pacote de conferência.
+  - `tests/answer-key-transcription.test.ts` confere o arquivo contra o catálogo e contra a tabela acima. Regras gerais em [OFFICIAL-SOURCES](OFFICIAL-SOURCES.md#extração-assistida-cnt-0-etapa-1).
 
 ---
 

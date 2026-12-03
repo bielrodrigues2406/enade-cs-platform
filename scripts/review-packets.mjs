@@ -1,10 +1,11 @@
 // Monta pacotes de conferência por agente (CNT-V1, ADR-010/011, D15).
 // Cada pacote reúne, para um lote de objetivas de uma prova: recortes
 // commitados, transcrição automática, letra lida do gabarito com o texto da
-// página do gabarito, alertas do extrator e achados anteriores de outros
-// agentes. O agente explicador e o agente conferente trabalham sobre o mesmo
-// pacote; o resultado vai para data/agent-reviews/ (formato no README dessa
-// pasta).
+// página do gabarito (ou, se o gabarito é só imagem, a procedência da
+// transcrição visual usada pelo extrator), alertas do extrator e achados
+// anteriores de outros agentes. O agente explicador e o agente conferente
+// trabalham sobre o mesmo pacote; o resultado vai para data/agent-reviews/
+// (formato no README dessa pasta).
 //
 //   node scripts/review-packets.mjs --exam enade-2014-bacharelado-exam \
 //     [--keys Q1-Q18] [--reports data/question-reports] \
@@ -93,7 +94,9 @@ const packet = {
   document: exam.id, year: exam.year, modality: exam.modality, examSha256: exam.sha256,
   cropsManifestSha256: createHash("sha256").update(manifestBytes).digest("hex"),
   examPdf: pdf(exam), answerKey: keyDoc ? { id: keyDoc.id, pdf: pdf(keyDoc),
-    pages: [...new Set(items.map((i) => i.answerKeyPage))].map((page) => ({ page, text: keyText(keyDoc, page) })) } : null,
+    pages: [...new Set(items.map((i) => i.answerKeyPage))].map((page) => ({ page, text: keyText(keyDoc, page) })),
+    // Letras transcritas da imagem: a conferência confronta cada uma com a página do PDF.
+    transcription: report.extraction?.answerKey ?? null } : null,
   areas: AREAS, items,
 };
 mkdirSync(opts.out, { recursive: true });
