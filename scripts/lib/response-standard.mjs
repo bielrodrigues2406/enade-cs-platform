@@ -9,7 +9,7 @@ const MARKER = /^PADR[ÃA]O DE RESPOSTA(?!S?\s+DAS?\s+QUEST)/i;
 const PAD = 6;
 // Títulos de seção do documento ("CIÊNCIA DA COMPUTAÇÃO – BACHARELADO",
 // "FORMAÇÃO GERAL") ficam fora do recorte do bloco que os antecede.
-const SECTION = /^(CI[ÊE]NCIA DA COMPUTA[ÇC][ÃA]O|COMPUTA[ÇC][ÃA]O|FORMA[ÇC][ÃA]O GERAL|COMPONENTE ESPEC[ÍI]FICO|LICENCIATURA|BACHARELADO)\b[^a-z]*$/;
+const SECTION = /^(CI[ÊE]NCIA DA COMPUTA[ÇC][ÃA]O|COMPUTA[ÇC][ÃA]O|SISTEMAS DE INFORMA[ÇC][ÃA]O|(?:TECNOLOGIA EM )?AN[ÁA]LISE E DESENVOLVIMENTO DE SISTEMAS|FORMA[ÇC][ÃA]O GERAL|COMPONENTE ESPEC[ÍI]FICO|LICENCIATURA|BACHARELADO|TECN[ÓO]LOGO|CST)\b[^a-z]*$/;
 
 /** Linhas de conteúdo de todas as páginas, em ordem de leitura (coluna única). */
 function documentLines(pages) {

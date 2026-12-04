@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { annotatePdfOptionFonts, classify, completeness, isOptionMarker, lineHeader, parseAnswerKey, parseOcrTsv,
+import { annotatePdfOptionFonts, classify, completeness, isOptionMarker, lineHeader, pageBands, parseAnswerKey, parseOcrTsv,
   restorePdfOptionMarkers, segmentQuestions, selectAnswerKey, splitColumns, splitOptions } from "../scripts/lib/question-extraction.mjs";
 
 // Synthetic source lines only; no official question or database mutation.
@@ -116,6 +116,21 @@ test("PND keys are selected by matching type and missing keys cannot fall back t
   assert.equal(selectAnswerKey(documents.slice(0, 1), exam), null);
   assert.equal(selectAnswerKey(documents, { ...exam, variant: null }), null);
   assert.throws(() => selectAnswerKey([...documents, documents[1]], exam), /mais de um gabarito/);
+});
+
+test("ENADE keys disambiguate courses sharing year and modality by area", () => {
+  const documents = [
+    { id: "gb-cc", kind: "ANSWER_KEY", family: "ENADE", year: 2021, modality: "BACHARELADO", area: "Ciência da Computação" },
+    { id: "gb-si", kind: "ANSWER_KEY", family: "ENADE", year: 2021, modality: "BACHARELADO", area: "Sistemas de Informação" },
+  ];
+  assert.equal(
+    selectAnswerKey(documents, { id: "pv-si", family: "ENADE", year: 2021, modality: "BACHARELADO", area: "Sistemas de Informação" })?.id,
+    "gb-si",
+  );
+  assert.equal(
+    selectAnswerKey(documents, { id: "pv-cc", family: "ENADE", year: 2021, modality: "BACHARELADO", area: "Ciência da Computação" })?.id,
+    "gb-cc",
+  );
 });
 
 test("four-option exams use their explicit alphabet without accepting a missing fifth option in ENADE", () => {
@@ -257,4 +272,33 @@ test("legacy gutters keep right-column prefixes out of the left question", () =>
   assert.equal(questions.length, 2);
   assert.ok(!questions[0].lines.some((l) => l.text.includes("Escolha")));
   assert.equal(splitOptions(questions[1].lines).options?.length, 5);
+});
+
+test("pageBands strips ENADE SI and ADS footers along with same-line page numbers", () => {
+  const siPage = {
+    width: 600,
+    height: 800,
+    words: [
+      provenWord("Questão", 36, 100),
+      provenWord("18", 30, 770),
+      provenWord("SISTEMAS", 200, 770),
+      provenWord("DE", 250, 770),
+      provenWord("INFORMAÇÃO", 270, 770),
+    ],
+  };
+  const adsPage = {
+    width: 600,
+    height: 800,
+    words: [
+      provenWord("Questão", 36, 100),
+      provenWord("ANÁLISE", 150, 770),
+      provenWord("E", 205, 770),
+      provenWord("DESENVOLVIMENTO", 215, 770),
+      provenWord("DE", 320, 770),
+      provenWord("SISTEMAS", 340, 770),
+      provenWord("24", 550, 770),
+    ],
+  };
+  assert.ok(pageBands(siPage).bottom < 770);
+  assert.ok(pageBands(adsPage).bottom < 770);
 });

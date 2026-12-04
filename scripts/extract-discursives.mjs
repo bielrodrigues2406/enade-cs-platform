@@ -76,12 +76,12 @@ async function refineStandard(pdf, boxes, pages, work) {
     const image = await grayPage(pdf, box.page, work);
     let bands = inkBands(inkRows(image, box));
     const words = pages[box.page - 1].words;
-    const hasText = ([a, b]) => words.some((w) => w.yMin >= a - 2 && w.yMax <= b + 2 && w.xMin >= box.x0 && w.xMax <= box.x1);
+    const hasText = ([a, b]) => words.some((w) => w.yMax >= a && w.yMin <= b && w.xMax >= box.x0 && w.xMin <= box.x1);
     // Logotipos de cabeçalho e rodapé são imagem: caem como faixa sem texto nas margens.
     const height = pages[box.page - 1].height;
-    bands = bands.filter((band) => hasText(band) || (band[0] > height * 0.08 && band[1] < height * 0.9));
+    bands = bands.filter((band) => hasText(band) || (band[0] > height * 0.06 && band[1] < height * 0.935));
     const last = index === boxes.length - 1;
-    while (last && bands.length && !hasText(bands.at(-1))) bands = bands.slice(0, -1);
+    while (last && box.y1 < height * 0.93 && bands.length && !hasText(bands.at(-1))) bands = bands.slice(0, -1);
     if (!bands.length) continue;
     const y0 = Math.max(box.y0, bands[0][0] - PAD), y1 = Math.min(box.y1, bands.at(-1)[1] + PAD);
     const columns = inkColumns(image, y0, y1) ?? [box.x0, box.x1];

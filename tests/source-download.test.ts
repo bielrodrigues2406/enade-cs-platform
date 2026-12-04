@@ -293,6 +293,10 @@ test("the curated inventory distinguishes retrieved copies from pending links an
       assert.match(document.sha256, /^[a-f0-9]{64}$/);
       assert.ok(document.byteSize > 5 && document.pageCount > 0);
       assert.equal(validateDownloadUrl(document.mirrorUrl), document.mirrorUrl);
+    } else if (document.status === "DOWNLOADED_OFFICIAL") {
+      assert.match(document.sha256, /^[a-f0-9]{64}$/);
+      assert.ok(document.byteSize > 5 && document.pageCount > 0);
+      assert.equal(document.mirrorUrl, null);
     } else {
       assert.equal(document.sha256, null);
       assert.equal(document.pageCount, null);
