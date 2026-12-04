@@ -1,43 +1,42 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { readdirSync, readFileSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync } from "node:fs";
 import path from "node:path";
 
 // O bootstrap do deploy (DEP-2, scripts/bootstrap-content.ts) publica toda
 // conferência do nível de cima de data/agent-reviews e busca a prova e o
-// gabarito só no catálogo do Inep. Uma conferência de outra família nesse
-// nível derruba a carga de conteúdo no início do contêiner, ou publicaria
-// antes das salvaguardas do ADR-017. Ela espera em held/ até o POS-IMP1.
+// gabarito nos catálogos. Uma conferência sem prova ou gabarito catalogado
+// fica sem publicação no deploy; a que ainda não pode ser publicada espera
+// em held/.
 const REVIEWS = "data/agent-reviews";
+const HELD = path.join(REVIEWS, "held");
+const CATALOGS = ["data/official-sources.json", "data/auxiliary-sources.json", "data/poscomp-sources.json"];
 const readJson = (file: string) => JSON.parse(readFileSync(file, "utf8"));
+const catalogIds = (file: string) => (readJson(file).documents as { id: string }[]).map((doc) => doc.id);
 
-const bootstrapCatalog = new Set(
-  (readJson("data/official-sources.json").documents as { id: string }[]).map((doc) => doc.id),
-);
-const topLevelReviews = readdirSync(REVIEWS).filter((name) => name.endsWith(".json"));
+const bootstrapCatalog = new Set(CATALOGS.filter((file) => existsSync(file)).flatMap(catalogIds));
+const poscompCatalog = new Set(catalogIds("data/poscomp-sources.json"));
+const jsonFiles = (dir: string) => (existsSync(dir) ? readdirSync(dir).filter((name) => name.endsWith(".json")) : []);
+const topLevelReviews = jsonFiles(REVIEWS);
+const examOf = (file: string) => String(readJson(file).document);
 
-test("every review the deploy bootstrap publishes has its exam and key in the catalog it reads", () => {
+test("every review the deploy bootstrap publishes has its exam and key in a catalog it reads", () => {
   assert.ok(topLevelReviews.length > 0);
   for (const name of topLevelReviews) {
-    const exam = String(readJson(path.join(REVIEWS, name)).document);
+    const exam = examOf(path.join(REVIEWS, name));
     const answerKey = exam.replace(/-exam$/, "-answer-key");
     assert.ok(
       bootstrapCatalog.has(exam) && bootstrapCatalog.has(answerKey),
-      `${name}: ${exam} não está em data/official-sources.json. Deixe a conferência em ${REVIEWS}/held/ ` +
-        "até o bootstrap ler o catálogo da família e as salvaguardas do ADR-017 existirem.",
+      `${name}: ${exam} ou seu gabarito fora dos catálogos (${CATALOGS.join(", ")}). Deixe a conferência em ${HELD}/.`,
     );
   }
 });
 
-test("held reviews stay out of the bootstrap and name an exam of another catalog", () => {
-  const held = readdirSync(path.join(REVIEWS, "held")).filter((name) => name.endsWith(".json"));
-  const poscomp = new Set(
-    (readJson("data/poscomp-sources.json").documents as { id: string }[]).map((doc) => doc.id),
-  );
-  assert.ok(held.length > 0);
-  for (const name of held) {
-    const exam = String(readJson(path.join(REVIEWS, "held", name)).document);
+test("the POSCOMP 2022–2026 pilot is published and held reviews stay out of the bootstrap", () => {
+  for (const year of [2022, 2023, 2024, 2025, 2026])
+    assert.ok(topLevelReviews.includes(`poscomp-${year}-exam.json`), `POSCOMP ${year} fora da publicação`);
+  for (const name of jsonFiles(HELD)) {
     assert.ok(!topLevelReviews.includes(name), `${name} aparece também no nível de cima`);
-    assert.ok(poscomp.has(exam), `${name}: prova ${exam} fora do catálogo do POSCOMP`);
+    assert.ok(poscompCatalog.has(examOf(path.join(HELD, name))), `${name}: prova fora do catálogo do POSCOMP`);
   }
 });
