@@ -225,6 +225,7 @@
             <!-- Só quem não entrou vê: carregada sob demanda, fora do pacote inicial. -->
             @defer (on immediate) {
               <app-landing
+                [trackId]="tracks.landingTrackId()"
                 (start)="back()"
                 (login)="openAccount('login')"
                 (register)="openAccount('register')"

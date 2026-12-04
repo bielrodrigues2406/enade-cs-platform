@@ -2,12 +2,15 @@ import {
   Component,
   ElementRef,
   EventEmitter,
+  Input,
   Output,
+  type SimpleChanges,
   inject,
   signal,
 } from "@angular/core";
 import { MascotService } from "./mascot.service";
 import { AnswerKeyPromoComponent } from "./answer-key-promo.component";
+import { withTrackParam } from "./exam-tracks";
 
 // Página pública (HOME-2): apresenta a preparação a quem ainda não entrou.
 // Usa só dados reais do catálogo; nada de métricas, depoimentos ou contagens
@@ -22,7 +25,7 @@ type Catalog = {
 type Edition = { year: number; total: number };
 type Sheet = { url: string; title: string };
 
-type Snapshot = { catalog: Catalog; editions: Edition[]; sheets: Sheet[] };
+type Snapshot = { trackId: string | null; catalog: Catalog; editions: Edition[]; sheets: Sheet[] };
 /**
  * Último conteúdo carregado, guardado enquanto a aba estiver aberta. Ao voltar
  * à página, ela aparece pronta na hora e só se atualiza em segundo plano,
@@ -41,6 +44,8 @@ const EXAM_DATE = new Date(2026, 10, 29);
 })
 export class LandingComponent {
   readonly mascot = inject(MascotService);
+  /** Trilha do ENADE de Computação: a página apresenta essa trilha, e só as questões dela entram nas contas e nas edições. */
+  @Input() trackId: string | null = null;
   @Output() start = new EventEmitter<void>();
   @Output() login = new EventEmitter<void>();
   @Output() register = new EventEmitter<void>();
@@ -100,8 +105,11 @@ export class LandingComponent {
   private demoStarted = false;
 
   ngOnInit() {
-    if (lastSnapshot) this.apply(lastSnapshot);
+    if (lastSnapshot?.trackId === this.trackId) this.apply(lastSnapshot);
     void this.load();
+  }
+  ngOnChanges(changes: SimpleChanges) {
+    if (changes["trackId"] && !changes["trackId"].firstChange) void this.load();
   }
   ngAfterViewInit() {
     const root = this.host.nativeElement as HTMLElement;
@@ -194,14 +202,15 @@ export class LandingComponent {
     this.sheets.set(snapshot.sheets);
   }
   private async load() {
-    const catalog = await this.get<Catalog>("catalog?limit=12");
+    const trackId = this.trackId;
+    const catalog = await this.get<Catalog>(withTrackParam("catalog?limit=12", trackId));
     if (!catalog) {
       this.sheetsFailed.set(!this.sheets().length);
       return;
     }
     const years = [...catalog.facets.years].sort((a, b) => b - a);
     const byYear = await Promise.all(
-      years.map((year) => this.get<{ total: number; items: Catalog["items"] }>(`catalog?year=${year}&limit=1`)),
+      years.map((year) => this.get<{ total: number; items: Catalog["items"] }>(withTrackParam(`catalog?year=${year}&limit=1`, trackId))),
     );
     const editions = years.map((year, i) => ({ year, total: byYear[i]?.total ?? 0 })).filter((e) => e.total);
     // Catálogo e edições entram juntos: sem o intervalo em que a lista parecia vazia.
@@ -219,7 +228,7 @@ export class LandingComponent {
     // Mantém as folhas já mostradas se a nova busca falhar.
     if (sheets.length || !this.sheets().length) this.sheets.set(sheets);
     this.sheetsFailed.set(!this.sheets().length);
-    lastSnapshot = { catalog, editions, sheets: this.sheets() };
+    lastSnapshot = { trackId, catalog, editions, sheets: this.sheets() };
     // Linhas que chegaram depois do primeiro desenho também se revelam.
     queueMicrotask(() => setTimeout(() => this.observeReveals(), 0));
   }

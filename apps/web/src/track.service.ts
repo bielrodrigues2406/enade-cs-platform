@@ -38,6 +38,8 @@ export class TrackService {
     return this.tracks().find((track) => track.id === id) ?? null;
   });
   readonly examSlug = computed(() => trackSpineSlug(this.activeTrack()));
+  /** Trilha apresentada na página pública inicial, cujo texto é o do ENADE de Computação. */
+  readonly landingTrackId = computed(() => this.availableTracks().find((track) => track.family.id === "ENADE")?.id ?? null);
 
   private loadPromise: Promise<ExamTrack[]> | null = null;
 
