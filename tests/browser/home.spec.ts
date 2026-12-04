@@ -38,7 +38,7 @@ test("home shows the study board and leads to study and back", async ({
   );
   for (const name of [
     "Para você estudar",
-    "A prova de 2026",
+    "Formato da prova",
     "Seu desempenho por área",
   ])
     await expect(page.getByRole("heading", { name })).toBeVisible();

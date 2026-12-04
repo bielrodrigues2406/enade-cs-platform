@@ -154,6 +154,32 @@ export function formatMinutesLabel(minutes: number | null | undefined): string |
   return rest ? `${hours} h ${rest} min` : `${hours} h`;
 }
 
+/** Formato vigente da trilha: o de início mais recente que tem blocos de questões. */
+export function latestFormat(formats: readonly TrackFormat[]): TrackFormat | null {
+  return formats.filter((format) => format.blocks.length > 0).reduce<TrackFormat | null>(
+    (latest, format) => (!latest || format.yearFrom > latest.yearFrom ? format : latest),
+    null,
+  );
+}
+
+const blockSize = (block: TrackFormatBlock) => block.last - block.first + 1;
+const questionsLabel = (count: number) => `${count} ${count === 1 ? "questão" : "questões"}`;
+
+/** "70 questões · 4 h · 4 alternativas", só com o que o formato informa. */
+export function formatFactsLabel(format: TrackFormat): string {
+  const questions = format.questionCount ?? format.blocks.reduce((total, block) => total + blockSize(block), 0);
+  return [questionsLabel(questions), formatMinutesLabel(format.minutes), `${format.optionCount} alternativas`]
+    .filter(Boolean)
+    .join(" · ");
+}
+
+/** Descrição do mapa de blocos para leitores de tela. */
+export function formatMapLabel(format: TrackFormat): string {
+  const parts = format.blocks.map((block) => `${questionsLabel(blockSize(block))} de ${block.label}`);
+  const list = parts.length > 1 ? `${parts.slice(0, -1).join(", ")} e ${parts.at(-1)}` : parts[0] ?? "";
+  return `Mapa da prova: ${list}.`;
+}
+
 /** Uma família na estante de provas, com as trilhas dela na ordem da API. */
 export type ShelfFamily = { family: ExamFamilySummary; tracks: ExamTrack[] };
 

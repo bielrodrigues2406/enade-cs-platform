@@ -3,8 +3,8 @@ import { libraryPath } from "./study-navigation";
 import { FormsModule } from "@angular/forms";
 import { MascotComponent, type MascotPose } from "./mascot.component";
 import { MascotService } from "./mascot.service";
-import { Component, EventEmitter, Input, OnChanges, Output, SimpleChanges, inject, signal } from "@angular/core";
-import { withTrackParam } from "./exam-tracks";
+import { Component, EventEmitter, Input, OnChanges, Output, SimpleChanges, computed, inject, signal } from "@angular/core";
+import { formatFactsLabel, formatMapLabel, latestFormat, supportsEnade2026Format, withTrackParam, type ExamTrack, type TrackDossier, type TrackFormat } from "./exam-tracks";
 import { AREA_SIMULATION_LIMIT, chooseAreaSimulation, type PracticeRequest } from "./practice-request";
 import { ChoiceService } from "./choice-dialog";
 import { EngagementService } from "./engagement.service";
@@ -17,12 +17,10 @@ import { recallHomeSnapshot, rememberHomeSnapshot, type AreaProgress, type HomeC
 
 type Week = { label: string; now: boolean; exam: boolean };
 
-// Data de aplicação para bacharelados/CST segundo o Inep (MASTER-SPEC §2).
-// Revalidar a cada edição; a página informa a fonte.
+// Data de aplicação do ENADE para bacharelados/CST segundo o Inep (MASTER-SPEC
+// §2). Vale só para a trilha ENADE Computação; revalidar a cada edição.
 const EXAM_DATE = new Date(2026, 10, 29);
 const AFTER_EXAM_DAYS = 14;
-const EXAM_SOURCE =
-  "https://www.gov.br/inep/pt-br/acesso-a-informacao/perguntas-frequentes/exame-nacional-de-desempenho-dos-estudantes-enade";
 const DAY = 86400000;
 const MONTHS = "jan fev mar abr mai jun jul ago set out nov dez".split(" ");
 /** Abaixo disso, o acerto da área é só um indício: a página avisa. */
@@ -44,10 +42,11 @@ const monday = (date: Date) => {
 };
 
 /**
- * Painel de quem já entrou: capa com data e semanas até a prova; o que fazer
- * agora (treino em andamento, erros prontos, questões a retomar e novas);
- * desempenho por área com simulado de cada uma; andamento e prova ao lado.
- * Usa somente dados reais da pessoa; não estima nota do ENADE.
+ * Painel de quem já entrou, sempre da prova aberta: capa com saudação; o que
+ * fazer agora (treino em andamento, erros prontos, questões a retomar e
+ * novas); desempenho por área com simulado de cada uma; andamento e formato
+ * da prova ao lado. Contagem regressiva, gabarito 2026 e Biblioteca por peso
+ * na prova existem só no ENADE Computação. Usa somente dados reais da pessoa.
  */
 @Component({
   imports: [MascotComponent, FormsModule, AnswerKeyPromoComponent],
@@ -60,7 +59,8 @@ export class HomeComponent implements OnChanges {
   readonly mascot = inject(MascotService);
   readonly introPose = signal<MascotPose | null>(null);
   @Input() sessionMode: "guest" | "account" = "guest";
-  @Input() trackId: string | null = null;
+  /** Prova aberta; sem trilhas carregadas, o painel é o do ENADE Computação. */
+  @Input() track: ExamTrack | null = null;
   @Output() browse = new EventEmitter<void>();
   @Output() answerKey = new EventEmitter<void>();
   @Output() review = new EventEmitter<void>();
@@ -83,7 +83,6 @@ export class HomeComponent implements OnChanges {
   /** Abre a seção Provas completas. */
   @Output() editionsHub = new EventEmitter<void>();
 
-  readonly examSource = EXAM_SOURCE;
   private readonly now = new Date();
   readonly greeting =
     this.now.getHours() < 5 || this.now.getHours() >= 18
@@ -106,13 +105,11 @@ export class HomeComponent implements OnChanges {
     .format(this.now)
     .replace("-feira", "")
     .toUpperCase();
-  readonly weeks = this.weeksUntilExam();
-  // Formato de 2026 para bacharelados (MASTER-SPEC §2). Revalidar por edição.
-  readonly examParts = [
-    { label: "Formação Geral", count: "15 objetivas", kind: "general", cells: range(0, 15) },
-    { label: "Computação", count: "30 objetivas", kind: "specific", cells: range(15, 45) },
-    { label: "Computação", count: "1 discursiva", kind: "essay", cells: range(45, 46) },
-  ];
+  private readonly weeksToEnade = this.weeksUntilExam();
+  /** Formato vigente da prova aberta (GET /api/tracks/:id). */
+  readonly format = signal<TrackFormat | null>(null);
+  readonly formatFacts = formatFactsLabel;
+  readonly formatMapLabel = formatMapLabel;
 
   catalog = signal<HomeCatalog | null>(null);
   notebook = signal<Notebook | null>(null);
@@ -127,13 +124,39 @@ export class HomeComponent implements OnChanges {
       this.progress.set(snapshot.progress);
     }
     void this.load();
-    void this.loadStudyArea();
+    if (this.isEnadeComputing()) void this.loadStudyArea();
   }
   ngOnChanges(changes: SimpleChanges) {
-    if (changes["trackId"] && !changes["trackId"].firstChange) {
+    const change = changes["track"];
+    if (change && !change.firstChange && change.previousValue?.id !== change.currentValue?.id) {
+      this.format.set(null);
+      this.studyArea.set(null);
       void this.load();
+      if (this.isEnadeComputing()) void this.loadStudyArea();
     }
   }
+  private get trackId() {
+    return this.track?.id ?? null;
+  }
+  /** Contagem regressiva, gabarito 2026 e prioridade da Biblioteca são do ENADE Computação. */
+  isEnadeComputing() {
+    return supportsEnade2026Format(this.trackId);
+  }
+  /** "POSCOMP" ou "ENADE": a prova que a pessoa está estudando. */
+  examName() {
+    return this.track?.family.name ?? "ENADE";
+  }
+  weeks(): Week[] {
+    return this.isEnadeComputing() ? this.weeksToEnade : [];
+  }
+  /** Blocos do formato em células, uma por questão, na ordem da prova. */
+  readonly formatParts = computed(() =>
+    (this.format()?.blocks ?? []).map((block) => ({
+      label: block.label,
+      count: `${block.last - block.first + 1} questões`,
+      cells: range(block.first - 1, block.last),
+    })),
+  );
   ngOnDestroy() {
     this.abort.abort();
   }
@@ -263,10 +286,12 @@ export class HomeComponent implements OnChanges {
   }
   /** Até duas semanas depois da prova o painel lembra do gabarito extraoficial. */
   justAfterExam() {
+    if (!this.isEnadeComputing()) return false;
     const daysSince = Math.round((startOfDay(this.now).getTime() - EXAM_DATE.getTime()) / DAY);
     return daysSince >= 1 && daysSince <= AFTER_EXAM_DAYS;
   }
   daysLeft() {
+    if (!this.isEnadeComputing()) return null;
     const days = Math.round(
       (EXAM_DATE.getTime() - startOfDay(this.now).getTime()) / DAY,
     );
@@ -308,18 +333,21 @@ export class HomeComponent implements OnChanges {
         return null;
       }
     };
-    const [catalog, notebook, progress] = await Promise.all([
-      get<HomeCatalog>(withTrackParam("catalog?limit=1", this.trackId)),
-      get<Notebook>(withTrackParam("review?topic=&offset=0", this.trackId)),
-      get<Progress>(withTrackParam("me/progress", this.trackId)),
+    const trackId = this.trackId;
+    const [catalog, notebook, progress, dossier] = await Promise.all([
+      get<HomeCatalog>(withTrackParam("catalog?limit=1", trackId)),
+      get<Notebook>(withTrackParam("review?topic=&offset=0", trackId)),
+      get<Progress>(withTrackParam("me/progress", trackId)),
+      trackId ? get<TrackDossier>(`tracks/${encodeURIComponent(trackId)}`) : Promise.resolve(null),
     ]);
-    if (this.abort.signal.aborted) return;
+    if (this.abort.signal.aborted || trackId !== this.trackId) return;
+    this.format.set(dossier ? latestFormat(dossier.formats) : null);
     if (notebook) this.notebook.set(notebook);
     if (progress) this.progress.set(progress);
     if (catalog) this.catalog.set(catalog);
     // Escolhe a pose com os dados resolvidos, antes do primeiro gesto.
     this.introPose.set(this.active() ? "relogio" : this.readyErrors() ? "lupa" : this.justAfterExam() ? "prova-entregue" : "contente");
-    if (catalog && notebook && progress) rememberHomeSnapshot({ trackId: this.trackId, catalog, notebook, progress });
+    if (catalog && notebook && progress) rememberHomeSnapshot({ trackId, catalog, notebook, progress });
   }
 
   /**

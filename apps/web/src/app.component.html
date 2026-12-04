@@ -235,7 +235,7 @@
             @defer (on immediate) {
               <app-home
                 [sessionMode]="session().mode"
-                [trackId]="tracks.activeTrackId()"
+                [track]="tracks.activeTrack()"
                 (browse)="back()"
                 (answerKey)="openAnswerKey()"
                 (review)="openReview()"
