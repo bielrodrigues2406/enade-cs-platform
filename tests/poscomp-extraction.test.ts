@@ -82,8 +82,8 @@ test("answer keys read the grid, the vertical table, annulled items and the defi
   ].join("\n"));
   assert.deepEqual([...pairs2018.answers], [
     ["Q1", "D"], ["Q2", "A"], ["Q3", "ANULADA"], ["Q4", "E"], ["Q5", "B"],
-    ["Q6", "A"], ["Q7", "D"], ["Q8", "ANULADA"], ["Q9", "A"],
-  ].map(([k, v], i) => [i >= 5 ? `Q${61 + i - 5}` : k, v]));
+    ["Q61", "A"], ["Q62", "D"], ["Q63", "ANULADA"], ["Q64", "A"],
+  ]);
   assert.equal(pairs2018.definitive, true);
   assert.throws(() => parsePoscompAnswerKey("1 2\nA B\n1 2\nC B"), /contraditório para Q1/);
   // Preliminar, gabarito só em imagem (sem texto) e resposta contraditória.
