@@ -82,3 +82,5 @@ Conferente → `data/agent-reviews/<pacote>.json` (é o arquivo que o publicador
 ```
 
 `fragments` repete os SHA-256 do pacote, na ordem. `studentNote` tem até 400 caracteres. Para publicar: `npm run publish:assisted -- --review data/agent-reviews/<pacote>.json`.
+
+**POSCOMP (e qualquer família fora de `data/official-sources.json`):** o arquivo do conferente vai para `data/agent-reviews/held/<pacote>.json`. O `bootstrap-content` do deploy publica a pasta principal e ainda lê só o catálogo do Inep; o `POS-IMP1` move o arquivo quando o bootstrap ler o catálogo da família e as salvaguardas do ADR-017 existirem. Ver o [README](README.md#conferências-retidas-held).

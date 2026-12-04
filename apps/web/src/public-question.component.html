@@ -1,0 +1,37 @@
+@let q = question();
+<app-public-trail [crumbs]="crumbs()" (navigate)="navigate.emit($event)" />
+<p class="pq-position">Questão {{ q.number }} · {{ q.position }} de {{ q.total }} nesta prova</p>
+
+<ng-content />
+
+@if (!answered()) {
+  <details class="pq-key">
+    <summary>Ver o gabarito oficial</summary>
+    <p>
+      Alternativa <strong>{{ q.officialAnswer.letter }}</strong>. {{ keyLabel() }}:
+      <a [href]="q.officialAnswer.key.url" target="_blank" rel="noopener noreferrer">{{ q.officialAnswer.key.title }}</a>,
+      página {{ q.officialAnswer.key.page }}.
+    </p>
+    @if (q.officialAnswer.key.finality === "ONLY_PUBLISHED") {
+      <p class="pq-note">Este gabarito não foi indicado como definitivo; é o único publicado para a edição.</p>
+    }
+  </details>
+}
+
+<nav class="pq-pager" aria-label="Questões desta prova">
+  @if (q.previous; as previous) {
+    <a rel="prev" class="pq-step" [href]="previous.path" (click)="follow($event, previous.path)">
+      <span aria-hidden="true">←</span> Questão {{ previous.number }}
+    </a>
+  } @else {
+    <span class="pq-step is-empty" aria-hidden="true"></span>
+  }
+  <a class="pq-all" [href]="q.edition.path" (click)="follow($event, q.edition.path)">Todas as {{ q.total }} questões</a>
+  @if (q.next; as next) {
+    <a rel="next" class="pq-step is-next" [href]="next.path" (click)="follow($event, next.path)">
+      Questão {{ next.number }} <span aria-hidden="true">→</span>
+    </a>
+  } @else {
+    <span class="pq-step is-empty" aria-hidden="true"></span>
+  }
+</nav>

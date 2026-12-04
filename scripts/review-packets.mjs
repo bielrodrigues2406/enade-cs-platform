@@ -1,10 +1,11 @@
 // Monta pacotes de conferência por agente (CNT-V1, ADR-010/011, D15).
 // Cada pacote reúne, para um lote de objetivas de uma prova: recortes
 // commitados, transcrição automática, letra lida do gabarito com o texto da
-// página do gabarito, alertas do extrator e achados anteriores de outros
-// agentes. O agente explicador e o agente conferente trabalham sobre o mesmo
-// pacote; o resultado vai para data/agent-reviews/ (formato no README dessa
-// pasta).
+// página do gabarito (ou, se o gabarito é só imagem, a procedência da
+// transcrição visual usada pelo extrator), alertas do extrator e achados
+// anteriores de outros agentes. O agente explicador e o agente conferente
+// trabalham sobre o mesmo pacote; o resultado vai para data/agent-reviews/
+// (formato no README dessa pasta).
 //
 //   node scripts/review-packets.mjs --exam enade-2014-bacharelado-exam \
 //     [--keys Q1-Q18] [--reports data/question-reports] \
@@ -13,6 +14,7 @@ import { execFileSync } from "node:child_process";
 import { createHash } from "node:crypto";
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
+import { allCatalogDocuments } from "./lib/source-catalogs.mjs";
 
 const AREAS = [
   "Formação Geral", "Algoritmos", "Programação", "Teoria da computação", "Compiladores", "Matemática",
@@ -35,7 +37,8 @@ function options(argv) {
 
 const json = (file) => JSON.parse(readFileSync(file, "utf8"));
 const opts = options(process.argv.slice(2));
-const catalog = json("data/official-sources.json").documents;
+// Todos os catálogos (Inep e SBC): o pacote do POSCOMP lê a prova e o gabarito do catálogo dele.
+const catalog = await allCatalogDocuments();
 const exam = catalog.find((d) => d.id === opts.exam && d.kind === "EXAM");
 if (!exam) throw new Error(`${opts.exam}: prova fora do catálogo.`);
 const pdf = (doc) => path.resolve(opts.directory, String(doc.year), `${doc.id}.pdf`);
@@ -91,7 +94,9 @@ const packet = {
   document: exam.id, year: exam.year, modality: exam.modality, examSha256: exam.sha256,
   cropsManifestSha256: createHash("sha256").update(manifestBytes).digest("hex"),
   examPdf: pdf(exam), answerKey: keyDoc ? { id: keyDoc.id, pdf: pdf(keyDoc),
-    pages: [...new Set(items.map((i) => i.answerKeyPage))].map((page) => ({ page, text: keyText(keyDoc, page) })) } : null,
+    pages: [...new Set(items.map((i) => i.answerKeyPage))].map((page) => ({ page, text: keyText(keyDoc, page) })),
+    // Letras transcritas da imagem: a conferência confronta cada uma com a página do PDF.
+    transcription: report.extraction?.answerKey ?? null } : null,
   areas: AREAS, items,
 };
 mkdirSync(opts.out, { recursive: true });
