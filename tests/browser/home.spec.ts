@@ -38,7 +38,6 @@ test("home shows the study board and leads to study and back", async ({
   );
   for (const name of [
     "Para você estudar",
-    "Formato da prova",
     "Seu desempenho por área",
   ])
     await expect(page.getByRole("heading", { name })).toBeVisible();
@@ -49,9 +48,6 @@ test("home shows the study board and leads to study and back", async ({
   await expect(weeks.getByRole("listitem")).toHaveCount(5);
   await expect(weeks).toContainText("HOJE · QUA 28");
   await expect(weeks).toContainText("DOM 29 · PROVA");
-  await expect(
-    page.getByRole("img", { name: /Mapa da prova: 15 questões/ }),
-  ).toBeVisible();
   await expect(page.getByText("Autoral demonstrativa").first()).toBeVisible();
   await expect(
     page.getByLabel("Treinar por área", { exact: true }),
@@ -222,7 +218,7 @@ test("the library leads the menu and the home suggests where to study", async ({
 
   await page.goto("/questoes");
   await page.setViewportSize({ width: 1280, height: 900 });
-  // Visível sem abrir "Apoio": é o primeiro grupo do menu.
+  // Visível de cara: é o primeiro grupo do menu.
   const estudar = page.getByRole("navigation", { name: "Estudo" }).getByRole("region", { name: "Estudar" });
   await expect(estudar.getByRole("link", { name: "Biblioteca", exact: true })).toBeVisible();
 });

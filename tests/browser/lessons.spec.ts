@@ -15,8 +15,8 @@ test("classes and attendance are hidden from navigation and /aulas falls back to
   await page.goto("/questoes");
   const nav = page.getByRole("navigation", { name: "Estudo", exact: true });
   await expect(nav).toBeVisible();
-  await nav.getByText("Apoio", { exact: true }).click();
-  await expect(nav.getByRole("link", { name: "Conquistas", exact: true })).toBeVisible();
+  // Conquistas fica em "Revisar", sem grupo recolhido.
+  await expect(nav.getByRole("region", { name: "Revisar" }).getByRole("link", { name: "Conquistas", exact: true })).toBeVisible();
   await expect(nav.getByRole("link", { name: "Aulas", exact: true })).toHaveCount(0);
 
   await page.goto("/aulas");
