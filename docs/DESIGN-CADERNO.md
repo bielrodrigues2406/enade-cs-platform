@@ -81,9 +81,9 @@ Mesma composição atual (capa, para você estudar, lateral), mas **toda frase e
 | A | Marca Caderno, estante, cabeçalho, menu lateral por capacidade, rodapé e crédito por família; `@defer` no início para o pacote inicial voltar a ~470 kB | entregue em `claude/design-caderno` |
 | B | Questão e prova limpas (barra única, folha de baixo, linha de fonte, leitura em texto) e banco com assunto no título | a fazer |
 | C | Página inicial deslogada (masthead, estante viva, questão do dia, princípios) com CSS próprio | a fazer |
-| D | Início logado por trilha (saudação, gabarito, formato da prova e Biblioteca vindos da trilha aberta) | a fazer |
+| D | Início logado por trilha (saudação, gabarito, formato da prova e Biblioteca vindos da trilha aberta) | entregue em `claude/design-caderno` |
 
-## 8. Onde está no código (etapa A)
+## 8. Onde está no código (etapas A e D)
 
 | Peça | Arquivos |
 | --- | --- |
@@ -93,5 +93,6 @@ Mesma composição atual (capa, para você estudar, lateral), mas **toda frase e
 | Menu por capacidade | `trackCapabilities` em `exam-tracks.ts`; `studyGroups` e `destinationAvailable` em `study-navigation.ts`; ficha da prova aberta em `study-navigation.component.html` |
 | Crédito da banca | `authorCredit` no catálogo e no caderno de erros (API); `originLabel` em `origin-label.ts` |
 | Pacote inicial | início com `@defer (on immediate)`; cache do painel em `home-snapshot.ts` |
+| Início por trilha | `home.component.*` recebe a trilha aberta; formato vigente, fatos e mapa em `exam-tracks.ts` (`latestFormat`, `formatFactsLabel`, `formatMapLabel`) |
 
-Testes: `tests/exam-shelf.test.ts` (unitários) e `tests/browser/tracks-ui.spec.ts` (estante, troca de prova e menu no navegador).
+Testes: `tests/exam-shelf.test.ts` e `tests/exam-tracks-routing.test.ts` (unitários); `tests/browser/tracks-ui.spec.ts` (estante, troca de prova e menu) e `tests/browser/home-tracks.spec.ts` (início por trilha) no navegador.
