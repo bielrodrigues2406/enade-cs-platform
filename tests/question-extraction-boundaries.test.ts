@@ -302,3 +302,51 @@ test("pageBands strips ENADE SI and ADS footers along with same-line page number
   assert.ok(pageBands(siPage).bottom < 770);
   assert.ok(pageBands(adsPage).bottom < 770);
 });
+
+test("pageBands strips ENADE 2023 EC watermarks and 2021 Redes/GTI footers", () => {
+  const ec2023Page = {
+    width: 600,
+    height: 800,
+    words: [
+      provenWord("VALIDINEP2023VALIDINEP2023VALIDINEP", 55, 52),
+      provenWord("Questão", 36, 100),
+      provenWord("VALIDINEP2023VALIDINEP2023VALIDINEP", 30, 744),
+      provenWord("14", 30, 755),
+      provenWord("Engenharia", 460, 755),
+      provenWord("de", 510, 755),
+      provenWord("Computação", 525, 755),
+    ],
+  };
+  const redesPage = {
+    width: 600,
+    height: 800,
+    words: [
+      provenWord("*r30202114*", 36, 28),
+      provenWord("Questão", 36, 100),
+      provenWord("TECNOLOGIA", 30, 755),
+      provenWord("EM", 95, 755),
+      provenWord("REDES", 115, 755),
+      provenWord("DE", 155, 755),
+      provenWord("COMPUTADORES", 175, 755),
+      provenWord("14", 550, 755),
+    ],
+  };
+  const gtiPage = {
+    width: 600,
+    height: 800,
+    words: [
+      provenWord("Questão", 36, 100),
+      provenWord("14", 30, 755),
+      provenWord("GESTÃO", 200, 755),
+      provenWord("DA", 245, 755),
+      provenWord("TECNOLOGIA", 265, 755),
+      provenWord("DA", 335, 755),
+      provenWord("INFORMAÇÃO", 355, 755),
+    ],
+  };
+  assert.ok(pageBands(ec2023Page).top > 52);
+  assert.ok(pageBands(ec2023Page).bottom < 744);
+  assert.ok(pageBands(redesPage).top > 30);
+  assert.ok(pageBands(redesPage).bottom < 755);
+  assert.ok(pageBands(gtiPage).bottom < 755);
+});

@@ -1,0 +1,1192 @@
+{
+ "document": "enade-2021-gti-exam",
+ "examSha256": "07821239b6a987923d85bc7923b13db556eff546e99ea139f32a1ef8476e0653",
+ "renderer": {
+  "dpi": 200,
+  "format": "image/webp",
+  "lossless": true,
+  "pages": [
+   {
+    "page": 1,
+    "width": 566.929,
+    "height": 779.528
+   },
+   {
+    "page": 2,
+    "width": 566.929,
+    "height": 779.528
+   },
+   {
+    "page": 3,
+    "width": 566.929,
+    "height": 779.528
+   },
+   {
+    "page": 4,
+    "width": 566.929,
+    "height": 779.528
+   },
+   {
+    "page": 5,
+    "width": 566.929,
+    "height": 779.528
+   },
+   {
+    "page": 6,
+    "width": 566.929,
+    "height": 779.528
+   },
+   {
+    "page": 7,
+    "width": 566.929,
+    "height": 779.528
+   },
+   {
+    "page": 8,
+    "width": 566.929,
+    "height": 779.528
+   },
+   {
+    "page": 9,
+    "width": 566.929,
+    "height": 779.528
+   },
+   {
+    "page": 10,
+    "width": 566.929,
+    "height": 779.528
+   },
+   {
+    "page": 11,
+    "width": 566.929,
+    "height": 779.528
+   },
+   {
+    "page": 12,
+    "width": 566.929,
+    "height": 779.528
+   },
+   {
+    "page": 13,
+    "width": 566.929,
+    "height": 779.528
+   },
+   {
+    "page": 14,
+    "width": 566.929,
+    "height": 779.528
+   },
+   {
+    "page": 15,
+    "width": 566.929,
+    "height": 779.528
+   },
+   {
+    "page": 16,
+    "width": 566.929,
+    "height": 779.528
+   },
+   {
+    "page": 17,
+    "width": 566.929,
+    "height": 779.528
+   },
+   {
+    "page": 18,
+    "width": 566.929,
+    "height": 779.528
+   },
+   {
+    "page": 19,
+    "width": 566.929,
+    "height": 779.528
+   },
+   {
+    "page": 20,
+    "width": 566.929,
+    "height": 779.528
+   },
+   {
+    "page": 21,
+    "width": 566.929,
+    "height": 779.528
+   },
+   {
+    "page": 22,
+    "width": 566.929,
+    "height": 779.528
+   },
+   {
+    "page": 23,
+    "width": 566.929,
+    "height": 779.528
+   },
+   {
+    "page": 24,
+    "width": 566.929,
+    "height": 779.528
+   },
+   {
+    "page": 25,
+    "width": 566.929,
+    "height": 779.528
+   },
+   {
+    "page": 26,
+    "width": 566.929,
+    "height": 779.528
+   },
+   {
+    "page": 27,
+    "width": 566.929,
+    "height": 779.528
+   },
+   {
+    "page": 28,
+    "width": 566.929,
+    "height": 779.528
+   },
+   {
+    "page": 29,
+    "width": 566.929,
+    "height": 779.528
+   },
+   {
+    "page": 30,
+    "width": 566.929,
+    "height": 779.528
+   },
+   {
+    "page": 31,
+    "width": 566.929,
+    "height": 779.528
+   },
+   {
+    "page": 32,
+    "width": 566.929,
+    "height": 779.528
+   },
+   {
+    "page": 33,
+    "width": 566.929,
+    "height": 779.528
+   },
+   {
+    "page": 34,
+    "width": 566.929,
+    "height": 779.528
+   },
+   {
+    "page": 35,
+    "width": 566.929,
+    "height": 779.528
+   },
+   {
+    "page": 36,
+    "width": 566.929,
+    "height": 779.528
+   },
+   {
+    "page": 37,
+    "width": 566.929,
+    "height": 779.528
+   },
+   {
+    "page": 38,
+    "width": 566.929,
+    "height": 779.528
+   },
+   {
+    "page": 39,
+    "width": 566.929,
+    "height": 779.528
+   },
+   {
+    "page": 40,
+    "width": 566.929,
+    "height": 779.528
+   }
+  ],
+  "pdftoppm": "pdftoppm version 25.07.0",
+  "imagemagick": "Version: ImageMagick 7.1.2-36 Q16 x64 dcec873:20261116 https://imagemagick.org"
+ },
+ "items": [
+  {
+   "key": "D1",
+   "number": 1,
+   "kind": "DISCURSIVE",
+   "status": "discursiva",
+   "answer": null,
+   "warnings": [
+    "15 linha(s) da transcrição fora do recorte"
+   ],
+   "fragments": [
+    {
+     "file": "D1-1.webp",
+     "page": 2,
+     "box": {
+      "x0": 23.76,
+      "y0": 70.72,
+      "x1": 543.18,
+      "y1": 706.3
+     },
+     "width": 1443,
+     "height": 1766,
+     "byteSize": 117322,
+     "sha256": "95d1ed1beba7ec36940b5c9faf3bf19300e721f81a56d737ef69d87b633ab1fb"
+    }
+   ]
+  },
+  {
+   "key": "D2",
+   "number": 2,
+   "kind": "DISCURSIVE",
+   "status": "discursiva",
+   "answer": null,
+   "warnings": [
+    "15 linha(s) da transcrição fora do recorte"
+   ],
+   "fragments": [
+    {
+     "file": "D2-1.webp",
+     "page": 4,
+     "box": {
+      "x0": 23.76,
+      "y0": 70.72,
+      "x1": 543.17,
+      "y1": 396.12
+     },
+     "width": 1443,
+     "height": 904,
+     "byteSize": 71230,
+     "sha256": "550d1f0eb2c66b3c7d014d61441320e429e9d4af67bc4769b6968ceef2a41c12"
+    }
+   ]
+  },
+  {
+   "key": "Q1",
+   "number": 1,
+   "kind": "OBJECTIVE",
+   "status": "rascunho",
+   "answer": "E",
+   "fragments": [
+    {
+     "file": "Q1-1.webp",
+     "page": 5,
+     "box": {
+      "x0": 23.76,
+      "y0": 70.72,
+      "x1": 543.16,
+      "y1": 585.65
+     },
+     "width": 1443,
+     "height": 1431,
+     "byteSize": 100982,
+     "sha256": "31c4b99c5979a57ecd8b1cb1d9b00b228a5420fce321b6f677031f8bf4667b17"
+    }
+   ]
+  },
+  {
+   "key": "Q2",
+   "number": 2,
+   "kind": "OBJECTIVE",
+   "status": "revisao-manual",
+   "answer": "C",
+   "fragments": [
+    {
+     "file": "Q2-1.webp",
+     "page": 6,
+     "box": {
+      "x0": 23.76,
+      "y0": 70.72,
+      "x1": 543.17,
+      "y1": 668.83
+     },
+     "width": 1443,
+     "height": 1662,
+     "byteSize": 377050,
+     "sha256": "abde955cb82413f3591d4fbe2a30de233fbab4282929cc4d4311c1bf65bfa476"
+    },
+    {
+     "file": "Q2-2.webp",
+     "page": 7,
+     "box": {
+      "x0": 23.74,
+      "y0": 70.72,
+      "x1": 543.18,
+      "y1": 658.47
+     },
+     "width": 1443,
+     "height": 1633,
+     "byteSize": 101966,
+     "sha256": "d6654c3db362269637a69c3ce5b332de4ba31cd1b505ebe579a979613974c6c6"
+    }
+   ]
+  },
+  {
+   "key": "Q3",
+   "number": 3,
+   "kind": "OBJECTIVE",
+   "status": "revisao-manual",
+   "answer": "B",
+   "fragments": [
+    {
+     "file": "Q3-1.webp",
+     "page": 8,
+     "box": {
+      "x0": 23.76,
+      "y0": 70.72,
+      "x1": 543.18,
+      "y1": 741.86
+     },
+     "width": 1443,
+     "height": 1865,
+     "byteSize": 399156,
+     "sha256": "b17066f2f323c59fb9f6b229e6ddfc2856b8eb075fae61936746c4a8ade766c3"
+    }
+   ]
+  },
+  {
+   "key": "Q4",
+   "number": 4,
+   "kind": "OBJECTIVE",
+   "status": "rascunho",
+   "answer": "B",
+   "fragments": [
+    {
+     "file": "Q4-1.webp",
+     "page": 9,
+     "box": {
+      "x0": 23.75,
+      "y0": 70.72,
+      "x1": 543.18,
+      "y1": 580.8
+     },
+     "width": 1443,
+     "height": 1417,
+     "byteSize": 99108,
+     "sha256": "a52b567a9932c8fc51d06b1991ebe54aa4a7ce4510aa3cfd332acf4b7ca0488f"
+    }
+   ]
+  },
+  {
+   "key": "Q5",
+   "number": 5,
+   "kind": "OBJECTIVE",
+   "status": "revisao-manual",
+   "answer": "A",
+   "fragments": [
+    {
+     "file": "Q5-1.webp",
+     "page": 10,
+     "box": {
+      "x0": 23.76,
+      "y0": 70.72,
+      "x1": 543.17,
+      "y1": 743.04
+     },
+     "width": 1443,
+     "height": 1868,
+     "byteSize": 321842,
+     "sha256": "71155d10af7ea3e47bf91b97a79b681c89fae444bd3609954375f4563ce9c6e3"
+    },
+    {
+     "file": "Q5-2.webp",
+     "page": 11,
+     "box": {
+      "x0": 23.76,
+      "y0": 70.95,
+      "x1": 543.17,
+      "y1": 333.95
+     },
+     "width": 1443,
+     "height": 731,
+     "byteSize": 35542,
+     "sha256": "69c328554e331730660125249a7b176ec91a50de8814706f1f5249cb454b6492"
+    }
+   ]
+  },
+  {
+   "key": "Q6",
+   "number": 6,
+   "kind": "OBJECTIVE",
+   "status": "rascunho",
+   "answer": "A",
+   "fragments": [
+    {
+     "file": "Q6-1.webp",
+     "page": 11,
+     "box": {
+      "x0": 23.75,
+      "y0": 328.24,
+      "x1": 543.17,
+      "y1": 742.58
+     },
+     "width": 1443,
+     "height": 1151,
+     "byteSize": 75868,
+     "sha256": "44c290fbe39e103e56810e5e6c40f96505056761a69611dcd176fb5ce3451423"
+    }
+   ]
+  },
+  {
+   "key": "Q7",
+   "number": 7,
+   "kind": "OBJECTIVE",
+   "status": "rascunho",
+   "answer": "C",
+   "fragments": [
+    {
+     "file": "Q7-1.webp",
+     "page": 12,
+     "box": {
+      "x0": 23.76,
+      "y0": 70.72,
+      "x1": 543.17,
+      "y1": 743.04
+     },
+     "width": 1443,
+     "height": 1868,
+     "byteSize": 132760,
+     "sha256": "330844e4fca3f9ae938c304a0055f7043ad05d8d1d109a8a7f1f857ccd559a30"
+    }
+   ]
+  },
+  {
+   "key": "Q8",
+   "number": 8,
+   "kind": "OBJECTIVE",
+   "status": "rascunho",
+   "answer": "D",
+   "fragments": [
+    {
+     "file": "Q8-1.webp",
+     "page": 13,
+     "box": {
+      "x0": 24.01,
+      "y0": 70.53,
+      "x1": 543.43,
+      "y1": 589.34
+     },
+     "width": 1443,
+     "height": 1441,
+     "byteSize": 85096,
+     "sha256": "dc8c5c5fa417ed94a556c7c23d3a8a9f1b30a97e753ffd0f80d8e3b1ec52dbbb"
+    }
+   ]
+  },
+  {
+   "key": "D3",
+   "number": 3,
+   "kind": "DISCURSIVE",
+   "status": "discursiva",
+   "answer": null,
+   "warnings": [
+    "15 linha(s) da transcrição fora do recorte"
+   ],
+   "fragments": [
+    {
+     "file": "D3-1.webp",
+     "page": 14,
+     "box": {
+      "x0": 23.76,
+      "y0": 70.72,
+      "x1": 543.17,
+      "y1": 643.84
+     },
+     "width": 1443,
+     "height": 1592,
+     "byteSize": 104524,
+     "sha256": "36c0387e55d8ed9a741a81c0287e2aa4f6911b1974a3f98e95122f40e064bc5b"
+    }
+   ]
+  },
+  {
+   "key": "D4",
+   "number": 4,
+   "kind": "DISCURSIVE",
+   "status": "discursiva",
+   "answer": null,
+   "warnings": [
+    "15 linha(s) da transcrição fora do recorte"
+   ],
+   "fragments": [
+    {
+     "file": "D4-1.webp",
+     "page": 16,
+     "box": {
+      "x0": 23.76,
+      "y0": 70.72,
+      "x1": 543.16,
+      "y1": 742.25
+     },
+     "width": 1443,
+     "height": 1866,
+     "byteSize": 90674,
+     "sha256": "597a37e835b52b8e4ddd2f4e06b6c6cea1289a52459d008a5f33220a1f5598e8"
+    },
+    {
+     "file": "D4-2.webp",
+     "page": 17,
+     "box": {
+      "x0": 23.76,
+      "y0": 70.95,
+      "x1": 543.14,
+      "y1": 154.07
+     },
+     "width": 1443,
+     "height": 231,
+     "byteSize": 17334,
+     "sha256": "262e43ea0c1a8c28c7c05a52c731de43932609d94050c74741a64fe062dc0c62"
+    }
+   ]
+  },
+  {
+   "key": "D5",
+   "number": 5,
+   "kind": "DISCURSIVE",
+   "status": "discursiva",
+   "answer": null,
+   "warnings": [
+    "15 linha(s) da transcrição fora do recorte"
+   ],
+   "fragments": [
+    {
+     "file": "D5-1.webp",
+     "page": 18,
+     "box": {
+      "x0": 23.76,
+      "y0": 70.72,
+      "x1": 543.18,
+      "y1": 328.94
+     },
+     "width": 1443,
+     "height": 718,
+     "byteSize": 69128,
+     "sha256": "01537f49d0e9cf9962d63e12ae8aebb38e5c56e35c9aa5952ce3e66f6d1f5456"
+    }
+   ]
+  },
+  {
+   "key": "Q9",
+   "number": 9,
+   "kind": "OBJECTIVE",
+   "status": "rascunho",
+   "answer": "C",
+   "fragments": [
+    {
+     "file": "Q9-1.webp",
+     "page": 19,
+     "box": {
+      "x0": 23.76,
+      "y0": 70.72,
+      "x1": 543.16,
+      "y1": 461.15
+     },
+     "width": 1443,
+     "height": 1085,
+     "byteSize": 79516,
+     "sha256": "353ab362354e5d181e14e25803938b4a7c3bd1c85e9332f61d57ee555684f311"
+    }
+   ]
+  },
+  {
+   "key": "Q10",
+   "number": 10,
+   "kind": "OBJECTIVE",
+   "status": "rascunho",
+   "answer": "D",
+   "fragments": [
+    {
+     "file": "Q10-1.webp",
+     "page": 20,
+     "box": {
+      "x0": 23.76,
+      "y0": 70.72,
+      "x1": 543.17,
+      "y1": 494.63
+     },
+     "width": 1443,
+     "height": 1178,
+     "byteSize": 64730,
+     "sha256": "a9ed6dcd820736a58de22779620152f14f940347108aa5455ab9812cdc68baab"
+    }
+   ]
+  },
+  {
+   "key": "Q11",
+   "number": 11,
+   "kind": "OBJECTIVE",
+   "status": "rascunho",
+   "answer": "C",
+   "fragments": [
+    {
+     "file": "Q11-1.webp",
+     "page": 21,
+     "box": {
+      "x0": 23.76,
+      "y0": 70.72,
+      "x1": 543.14,
+      "y1": 390.16
+     },
+     "width": 1443,
+     "height": 888,
+     "byteSize": 50714,
+     "sha256": "b0ae2d4b433de4aadd97a28aaf157505fc04b94510dea4e1ec27f1e151990c75"
+    }
+   ]
+  },
+  {
+   "key": "Q12",
+   "number": 12,
+   "kind": "OBJECTIVE",
+   "status": "rascunho",
+   "answer": "B",
+   "fragments": [
+    {
+     "file": "Q12-1.webp",
+     "page": 21,
+     "box": {
+      "x0": 23.76,
+      "y0": 387.08,
+      "x1": 543.18,
+      "y1": 740.02
+     },
+     "width": 1443,
+     "height": 981,
+     "byteSize": 61656,
+     "sha256": "9f21d752b4606064221dc88fc92d6beb4d5e6dee7b75a8d97d6df25374215199"
+    }
+   ]
+  },
+  {
+   "key": "Q13",
+   "number": 13,
+   "kind": "OBJECTIVE",
+   "status": "rascunho",
+   "answer": "B",
+   "fragments": [
+    {
+     "file": "Q13-1.webp",
+     "page": 22,
+     "box": {
+      "x0": 23.76,
+      "y0": 70.72,
+      "x1": 543.17,
+      "y1": 512.63
+     },
+     "width": 1443,
+     "height": 1228,
+     "byteSize": 75374,
+     "sha256": "5c1ee6b559346cf5df3dab483314fb597f04e3457ae1918dfe99fccad7b09a6a"
+    }
+   ]
+  },
+  {
+   "key": "Q14",
+   "number": 14,
+   "kind": "OBJECTIVE",
+   "status": "revisao-manual",
+   "answer": "E",
+   "fragments": [
+    {
+     "file": "Q14-1.webp",
+     "page": 23,
+     "box": {
+      "x0": 23.52,
+      "y0": 70.72,
+      "x1": 543.16,
+      "y1": 730.32
+     },
+     "width": 1444,
+     "height": 1833,
+     "byteSize": 80992,
+     "sha256": "809588938205c4345408137725e0987ead4207bd4633c152efdf5143e16b7f35"
+    }
+   ]
+  },
+  {
+   "key": "Q15",
+   "number": 15,
+   "kind": "OBJECTIVE",
+   "status": "rascunho",
+   "answer": "A",
+   "fragments": [
+    {
+     "file": "Q15-1.webp",
+     "page": 24,
+     "box": {
+      "x0": 23.76,
+      "y0": 70.72,
+      "x1": 543.16,
+      "y1": 391.76
+     },
+     "width": 1443,
+     "height": 892,
+     "byteSize": 54872,
+     "sha256": "cf8a9952706beee3c5ba0097974e8d184097403b32ab076a8e50ec40f56d4cbd"
+    }
+   ]
+  },
+  {
+   "key": "Q16",
+   "number": 16,
+   "kind": "OBJECTIVE",
+   "status": "rascunho",
+   "answer": "B",
+   "fragments": [
+    {
+     "file": "Q16-1.webp",
+     "page": 25,
+     "box": {
+      "x0": 23.76,
+      "y0": 70.72,
+      "x1": 543.16,
+      "y1": 639
+     },
+     "width": 1443,
+     "height": 1579,
+     "byteSize": 98050,
+     "sha256": "416059878ddc209ddb92908fe45d0413405794529163196a6ec3abe4279b7eca"
+    }
+   ]
+  },
+  {
+   "key": "Q17",
+   "number": 17,
+   "kind": "OBJECTIVE",
+   "status": "rascunho",
+   "answer": "D",
+   "fragments": [
+    {
+     "file": "Q17-1.webp",
+     "page": 26,
+     "box": {
+      "x0": 23.76,
+      "y0": 70.72,
+      "x1": 543.15,
+      "y1": 331.55
+     },
+     "width": 1443,
+     "height": 725,
+     "byteSize": 68870,
+     "sha256": "14c459bda55d093b4d73c60d1ed1e4cf371a4b2d1955d510657076ca19376c60"
+    }
+   ]
+  },
+  {
+   "key": "Q18",
+   "number": 18,
+   "kind": "OBJECTIVE",
+   "status": "rascunho",
+   "answer": "E",
+   "fragments": [
+    {
+     "file": "Q18-1.webp",
+     "page": 26,
+     "box": {
+      "x0": 23.76,
+      "y0": 326.67,
+      "x1": 543.16,
+      "y1": 741.31
+     },
+     "width": 1443,
+     "height": 1152,
+     "byteSize": 87284,
+     "sha256": "7638d68fa7501faae412982302f02335c5461e28e10d1bb6ba5031cfc91b0a51"
+    }
+   ]
+  },
+  {
+   "key": "Q19",
+   "number": 19,
+   "kind": "OBJECTIVE",
+   "status": "rascunho",
+   "answer": "C",
+   "fragments": [
+    {
+     "file": "Q19-1.webp",
+     "page": 27,
+     "box": {
+      "x0": 23.76,
+      "y0": 70.72,
+      "x1": 543.17,
+      "y1": 415.59
+     },
+     "width": 1443,
+     "height": 958,
+     "byteSize": 69948,
+     "sha256": "0f000bd2efe094bd95c5a61e4779db7d5146106fb091d40308ce4628bfad5143"
+    }
+   ]
+  },
+  {
+   "key": "Q20",
+   "number": 20,
+   "kind": "OBJECTIVE",
+   "status": "revisao-manual",
+   "answer": "A",
+   "fragments": [
+    {
+     "file": "Q20-1.webp",
+     "page": 28,
+     "box": {
+      "x0": 23.76,
+      "y0": 70.72,
+      "x1": 543.14,
+      "y1": 556.59
+     },
+     "width": 1443,
+     "height": 1350,
+     "byteSize": 71296,
+     "sha256": "90bc53d0a677533adfe69466c2d9f03713a2b29e4ac18e8fc692a26ade9ab208"
+    }
+   ]
+  },
+  {
+   "key": "Q21",
+   "number": 21,
+   "kind": "OBJECTIVE",
+   "status": "rascunho",
+   "answer": "E",
+   "fragments": [
+    {
+     "file": "Q21-1.webp",
+     "page": 29,
+     "box": {
+      "x0": 23.76,
+      "y0": 70.72,
+      "x1": 283.48,
+      "y1": 628.59
+     },
+     "width": 721,
+     "height": 1550,
+     "byteSize": 69716,
+     "sha256": "5297b9e73d793f188f52321e273cbdaa07230dbc5f2e5a4ac16492ff9ab05412"
+    }
+   ]
+  },
+  {
+   "key": "Q22",
+   "number": 22,
+   "kind": "OBJECTIVE",
+   "status": "rascunho",
+   "answer": "B",
+   "fragments": [
+    {
+     "file": "Q22-1.webp",
+     "page": 29,
+     "box": {
+      "x0": 283.46,
+      "y0": 70.72,
+      "x1": 543.17,
+      "y1": 691.58
+     },
+     "width": 722,
+     "height": 1725,
+     "byteSize": 77770,
+     "sha256": "13769f35162df5b48588b015619b8ce4f0a81acaaa9ec098bc5e4dd202b09828"
+    }
+   ]
+  },
+  {
+   "key": "Q23",
+   "number": 23,
+   "kind": "OBJECTIVE",
+   "status": "rascunho",
+   "answer": "E",
+   "fragments": [
+    {
+     "file": "Q23-1.webp",
+     "page": 30,
+     "box": {
+      "x0": 23.76,
+      "y0": 70.72,
+      "x1": 283.48,
+      "y1": 674.05
+     },
+     "width": 721,
+     "height": 1676,
+     "byteSize": 63174,
+     "sha256": "74720c5511b988285fe52e2ce32073bf00e56bb4883e16be985e6c1a53013e2e"
+    }
+   ]
+  },
+  {
+   "key": "Q24",
+   "number": 24,
+   "kind": "OBJECTIVE",
+   "status": "rascunho",
+   "answer": "B",
+   "fragments": [
+    {
+     "file": "Q24-1.webp",
+     "page": 30,
+     "box": {
+      "x0": 283.46,
+      "y0": 70.72,
+      "x1": 543.18,
+      "y1": 743.04
+     },
+     "width": 722,
+     "height": 1868,
+     "byteSize": 87518,
+     "sha256": "dde64c7be4d950c67a64cd2775102c29399382ed37e574c6a847c4f2867bb9d3"
+    }
+   ]
+  },
+  {
+   "key": "Q25",
+   "number": 25,
+   "kind": "OBJECTIVE",
+   "status": "revisao-manual",
+   "answer": "D",
+   "fragments": [
+    {
+     "file": "Q25-1.webp",
+     "page": 31,
+     "box": {
+      "x0": 23.76,
+      "y0": 70.72,
+      "x1": 543.16,
+      "y1": 474.56
+     },
+     "width": 1443,
+     "height": 1122,
+     "byteSize": 70654,
+     "sha256": "57b24d86e113132a3aeb29492045f1c6ad46f39e179ffb985ab11d21096f8bb7"
+    }
+   ]
+  },
+  {
+   "key": "Q26",
+   "number": 26,
+   "kind": "OBJECTIVE",
+   "status": "rascunho",
+   "answer": "A",
+   "fragments": [
+    {
+     "file": "Q26-1.webp",
+     "page": 32,
+     "box": {
+      "x0": 23.76,
+      "y0": 70.72,
+      "x1": 543.16,
+      "y1": 415.16
+     },
+     "width": 1443,
+     "height": 957,
+     "byteSize": 69050,
+     "sha256": "1e89e4ce3c626f5ddd9cb5cccbb184b69d69c907b77db067e773f7fddb3aceb9"
+    }
+   ]
+  },
+  {
+   "key": "Q27",
+   "number": 27,
+   "kind": "OBJECTIVE",
+   "status": "rascunho",
+   "answer": "D",
+   "fragments": [
+    {
+     "file": "Q27-1.webp",
+     "page": 33,
+     "box": {
+      "x0": 23.76,
+      "y0": 70.72,
+      "x1": 283.49,
+      "y1": 639.36
+     },
+     "width": 721,
+     "height": 1580,
+     "byteSize": 71442,
+     "sha256": "71fc11caf5ea289d4e2f07affb9079bdc5aeb6622e9f0b95aee8c047312616c1"
+    }
+   ]
+  },
+  {
+   "key": "Q28",
+   "number": 28,
+   "kind": "OBJECTIVE",
+   "status": "revisao-manual",
+   "answer": "C",
+   "fragments": [
+    {
+     "file": "Q28-1.webp",
+     "page": 33,
+     "box": {
+      "x0": 283.46,
+      "y0": 70.72,
+      "x1": 543.19,
+      "y1": 739.96
+     },
+     "width": 722,
+     "height": 1859,
+     "byteSize": 91668,
+     "sha256": "fdf5df83632fd927a7043146ccd7a20b31e4748279d7622a9932c178ce30428a"
+    }
+   ]
+  },
+  {
+   "key": "Q29",
+   "number": 29,
+   "kind": "OBJECTIVE",
+   "status": "rascunho",
+   "answer": "A",
+   "fragments": [
+    {
+     "file": "Q29-1.webp",
+     "page": 34,
+     "box": {
+      "x0": 23.76,
+      "y0": 70.72,
+      "x1": 283.48,
+      "y1": 741.58
+     },
+     "width": 721,
+     "height": 1864,
+     "byteSize": 91758,
+     "sha256": "a33f2b9d78f48473dce2840b31c699ebeeb9eb8201968451432dacf4d56e55a4"
+    }
+   ]
+  },
+  {
+   "key": "Q30",
+   "number": 30,
+   "kind": "OBJECTIVE",
+   "status": "rascunho",
+   "answer": "A",
+   "fragments": [
+    {
+     "file": "Q30-1.webp",
+     "page": 34,
+     "box": {
+      "x0": 283.46,
+      "y0": 70.72,
+      "x1": 543.18,
+      "y1": 741.83
+     },
+     "width": 722,
+     "height": 1865,
+     "byteSize": 67416,
+     "sha256": "d833d203ae4312df8e0651ecae3bfac0d7a7acd364cf257003771a2f2de100a6"
+    }
+   ]
+  },
+  {
+   "key": "Q31",
+   "number": 31,
+   "kind": "OBJECTIVE",
+   "status": "rascunho",
+   "answer": "E",
+   "fragments": [
+    {
+     "file": "Q31-1.webp",
+     "page": 35,
+     "box": {
+      "x0": 23.76,
+      "y0": 70.72,
+      "x1": 543.16,
+      "y1": 419.03
+     },
+     "width": 1443,
+     "height": 968,
+     "byteSize": 69922,
+     "sha256": "30dd26780e844be9c68fa35e79418b63f53298a8e16939ae092acbccab79093c"
+    }
+   ]
+  },
+  {
+   "key": "Q32",
+   "number": 32,
+   "kind": "OBJECTIVE",
+   "status": "revisao-manual",
+   "answer": "C",
+   "fragments": [
+    {
+     "file": "Q32-1.webp",
+     "page": 36,
+     "box": {
+      "x0": 23.76,
+      "y0": 70.72,
+      "x1": 543.19,
+      "y1": 552.99
+     },
+     "width": 1443,
+     "height": 1340,
+     "byteSize": 106672,
+     "sha256": "54fd84008f4d9e0d31bc93488570948592888f0e87c589e35bee6cdbaadbef5c"
+    }
+   ]
+  },
+  {
+   "key": "Q33",
+   "number": 33,
+   "kind": "OBJECTIVE",
+   "status": "revisao-manual",
+   "answer": "E",
+   "fragments": [
+    {
+     "file": "Q33-1.webp",
+     "page": 37,
+     "box": {
+      "x0": 23.76,
+      "y0": 70.72,
+      "x1": 543.18,
+      "y1": 521.83
+     },
+     "width": 1443,
+     "height": 1254,
+     "byteSize": 70520,
+     "sha256": "fbf588f66f00ec91cd3b53083518f1b11fdc351ee755c4a98b76e6a8bc904c7f"
+    }
+   ]
+  },
+  {
+   "key": "Q34",
+   "number": 34,
+   "kind": "OBJECTIVE",
+   "status": "rascunho",
+   "answer": "D",
+   "fragments": [
+    {
+     "file": "Q34-1.webp",
+     "page": 38,
+     "box": {
+      "x0": 23.76,
+      "y0": 70.72,
+      "x1": 543.17,
+      "y1": 468.66
+     },
+     "width": 1443,
+     "height": 1106,
+     "byteSize": 71720,
+     "sha256": "343beb7125c866a817994d4ddf7226c03dfe082d41838c1500568a9ab9f66bbe"
+    }
+   ]
+  },
+  {
+   "key": "Q35",
+   "number": 35,
+   "kind": "OBJECTIVE",
+   "status": "rascunho",
+   "answer": "C",
+   "fragments": [
+    {
+     "file": "Q35-1.webp",
+     "page": 39,
+     "box": {
+      "x0": 23.76,
+      "y0": 70.72,
+      "x1": 543.17,
+      "y1": 460.16
+     },
+     "width": 1443,
+     "height": 1082,
+     "byteSize": 60500,
+     "sha256": "2fcccd16b97630b6e32c52503f60bd38b747a1bce08e27e0cf3adb06eca0707a"
+    }
+   ]
+  }
+ ]
+}
