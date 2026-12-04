@@ -1,0 +1,11 @@
+<nav class="trail" aria-label="Você está em">
+  <ol>
+    @for (crumb of crumbs(); track crumb.path; let last = $last) {
+      @if (last) {
+        <li aria-current="page">{{ crumb.name }}</li>
+      } @else {
+        <li><a [href]="crumb.path" (click)="follow($event, crumb.path)">{{ crumb.name }}</a></li>
+      }
+    }
+  </ol>
+</nav>

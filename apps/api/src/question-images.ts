@@ -128,39 +128,64 @@ export const imageView = (image: QuestionImage) => ({
   page: image.page,
 });
 
+type StoredImage = { byteSize: number };
+/** O nome é o hash: os bytes nunca mudam. O cache público é curto para que uma retirada chegue em um dia. */
+const PUBLIC_IMAGE_CACHE = "public, max-age=86400";
+const PRIVATE_IMAGE_CACHE = "private, max-age=31536000, immutable";
+
+/**
+ * Recorte da versão atual de uma questão oficial publicada em imagem, de
+ * família ligada: aparece nas páginas públicas (ADR-019, item 5) e sai sem sessão.
+ */
+async function publicImage(sha256: string): Promise<StoredImage | null> {
+  return (
+    await db.query<StoredImage>(
+      `SELECT a.byte_size AS "byteSize" FROM question_asset a WHERE a.sha256=$1 AND EXISTS(
+         SELECT 1 FROM question_version_image i JOIN question_version v ON v.id=i.version_id
+         JOIN editorial_question c ON c.current_version_id=v.id
+         WHERE i.asset_sha256=a.sha256 AND v.editorial_status='PUBLISHED' AND v.origin='OFFICIAL'
+           AND v.presentation='IMAGE' AND ${familyEnabledSql("v")})`,
+      [sha256],
+    )
+  ).rows[0] ?? null;
+}
+
+/**
+ * Demais recortes, com sessão: de versão publicada, de discursiva publicada
+ * ou de rascunho (somente curadoria).
+ */
+async function sessionImage(sha256: string, identityId: string): Promise<StoredImage | null> {
+  return (
+    await db.query<StoredImage>(
+      `SELECT a.byte_size AS "byteSize" FROM question_asset a WHERE a.sha256=$1 AND (
+         EXISTS(SELECT 1 FROM question_version_image i JOIN question_version v ON v.id=i.version_id
+                WHERE i.asset_sha256=a.sha256 AND v.editorial_status='PUBLISHED' AND ${familyEnabledSql("v")})
+         -- Discursiva: enunciado para todos; padrão de resposta só para quem já enviou a resposta.
+         OR EXISTS(SELECT 1 FROM discursive_image d WHERE d.asset_sha256=a.sha256 AND d.part='PROMPT')
+         OR EXISTS(SELECT 1 FROM discursive_image d JOIN discursive_response r ON r.question_id=d.question_id
+                   WHERE d.asset_sha256=a.sha256 AND r.owner_id=$2 AND r.submitted_at IS NOT NULL)
+         OR (EXISTS(SELECT 1 FROM account ac WHERE ac.identity_id=$2)
+             AND (EXISTS(SELECT 1 FROM curator_role c WHERE c.identity_id=$2)
+                  OR EXISTS(SELECT 1 FROM account_role r WHERE r.identity_id=$2 AND r.role IN ('PROFESSOR','ADMIN')))))`,
+      [sha256, identityId],
+    )
+  ).rows[0] ?? null;
+}
+
 @Controller("api")
 export class QuestionImagesController {
-  // Recorte de uma versão publicada (qualquer sessão), de discursiva
-  // publicada ou de rascunho (somente curadoria). O nome é o hash: pode
-  // ficar em cache para sempre.
   @Get("question-images/:file") async image(
     @Req() req: any,
     @Res() res: any,
     @Param("file") file: string,
   ) {
-    const match = /^([a-f0-9]{64})\.webp$/.exec(file);
-    if (!match) fail("Imagem não encontrada.", 404);
-    const user = await requireIdentity(req);
-    const row = (
-      await db.query<{ byteSize: number }>(
-        `SELECT a.byte_size AS "byteSize" FROM question_asset a WHERE a.sha256=$1 AND (
-           EXISTS(SELECT 1 FROM question_version_image i JOIN question_version v ON v.id=i.version_id
-                  WHERE i.asset_sha256=a.sha256 AND v.editorial_status='PUBLISHED' AND ${familyEnabledSql("v")})
-           -- Discursiva: enunciado para todos; padrão de resposta só para quem já enviou a resposta.
-           OR EXISTS(SELECT 1 FROM discursive_image d WHERE d.asset_sha256=a.sha256 AND d.part='PROMPT')
-           OR EXISTS(SELECT 1 FROM discursive_image d JOIN discursive_response r ON r.question_id=d.question_id
-                     WHERE d.asset_sha256=a.sha256 AND r.owner_id=$2 AND r.submitted_at IS NOT NULL)
-           OR (EXISTS(SELECT 1 FROM account ac WHERE ac.identity_id=$2)
-               AND (EXISTS(SELECT 1 FROM curator_role c WHERE c.identity_id=$2)
-                    OR EXISTS(SELECT 1 FROM account_role r WHERE r.identity_id=$2 AND r.role IN ('PROFESSOR','ADMIN')))))`,
-        [match![1], user.id],
-      )
-    ).rows[0];
-    if (!row) fail("Imagem não encontrada.", 404);
-    const bytes = await readAsset(match![1], row.byteSize);
+    const sha256 = /^([a-f0-9]{64})\.webp$/.exec(file)?.[1] ?? fail("Imagem não encontrada.", 404);
+    const shared = await publicImage(sha256);
+    const row = shared ?? (await sessionImage(sha256, (await requireIdentity(req)).id)) ?? fail("Imagem não encontrada.", 404);
+    const bytes = await readAsset(sha256, row.byteSize);
     res.setHeader("Content-Type", "image/webp");
     res.setHeader("Content-Length", bytes.length);
-    res.setHeader("Cache-Control", "private, max-age=31536000, immutable");
+    res.setHeader("Cache-Control", shared ? PUBLIC_IMAGE_CACHE : PRIVATE_IMAGE_CACHE);
     res.end(bytes);
   }
 }

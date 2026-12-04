@@ -97,6 +97,16 @@
                 </div>
               </div>
               <div class="td-ledger-actions">
+                @if (edition.path) {
+                  <a
+                    class="td-questions-link"
+                    [href]="edition.path"
+                    [attr.aria-label]="'Ver as questões de ' + edition.year + ' · ' + modality(edition.modality)"
+                    (click)="follow($event, edition.path)"
+                  >
+                    Ver as questões <span aria-hidden="true">→</span>
+                  </a>
+                }
                 <a [href]="edition.officialUrl" target="_blank" rel="noopener noreferrer" class="td-ext-link">
                   PDF oficial
                 </a>

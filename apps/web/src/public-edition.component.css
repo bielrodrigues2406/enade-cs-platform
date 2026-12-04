@@ -1,0 +1,134 @@
+/* Página da edição: o que não está na folha do dossiê (track-dossier.component.css). */
+
+.pe-sources {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 var(--space-5);
+  margin: var(--space-4) 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.pe-sources a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  text-decoration-color: var(--color-accent-tint);
+  text-underline-offset: 3px;
+}
+
+.pe-sources a:hover {
+  text-decoration-color: currentColor;
+}
+
+/* Link com a forma do botão principal: leva ao endereço da primeira questão. */
+.pe-start {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 10px 18px;
+  border: var(--border-thin) solid var(--color-accent);
+  border-radius: var(--radius-sm);
+  background: var(--color-accent);
+  color: var(--color-on-accent);
+  font-size: var(--text-md);
+  font-weight: var(--weight-semibold);
+  text-decoration: none;
+  transition: background-color var(--duration-fast) var(--ease-out);
+}
+
+.pe-start:hover {
+  background: var(--color-accent-hover);
+  border-color: var(--color-accent-hover);
+}
+
+.pe-questions {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.pe-questions li {
+  border-bottom: var(--border-thin) solid var(--color-border);
+}
+
+.pe-question {
+  display: grid;
+  grid-template-columns: 3.25rem minmax(0, 1fr) auto;
+  align-items: baseline;
+  gap: var(--space-3);
+  min-height: 44px;
+  padding: var(--space-4) var(--space-1);
+  color: var(--color-text);
+  text-decoration: none;
+  transition: background-color var(--duration-fast) var(--ease-out);
+}
+
+.pe-question:hover {
+  background: var(--color-surface);
+}
+
+.pe-number {
+  font-family: var(--font-mono);
+  font-size: var(--text-lg);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  color: var(--color-exam-spine, var(--color-accent));
+}
+
+.pe-copy {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+
+.pe-topic {
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  letter-spacing: var(--tracking-label);
+  text-transform: uppercase;
+  color: var(--color-text-muted);
+}
+
+.pe-excerpt {
+  font-family: var(--font-reading);
+  font-size: var(--text-base);
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+  text-wrap: pretty;
+}
+
+.pe-go {
+  color: var(--color-accent);
+  transition: transform var(--spring-snappy-duration) var(--spring-snappy);
+}
+
+.pe-question:hover .pe-go {
+  transform: translateX(3px);
+}
+
+.pe-start:focus-visible,
+.pe-question:focus-visible,
+.pe-sources a:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 2px;
+}
+
+@media (max-width: 600px) {
+  .pe-question {
+    grid-template-columns: 2.5rem minmax(0, 1fr);
+  }
+  .pe-go {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pe-start,
+  .pe-question,
+  .pe-go {
+    transition: none;
+  }
+}

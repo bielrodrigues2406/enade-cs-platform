@@ -1,18 +1,21 @@
+import { escapeMarkup } from "./page-head.js";
+import type { PublicCatalog, PublicQuestionRef, PublicTrack } from "./public-catalog.js";
 import { listTracks, type Track } from "./track-catalog.js";
+import { ttlCache } from "./ttl-cache.js";
 
-// SEO no servidor (ADR-018, decisão 8). A web é uma SPA, e nem todo robô
-// executa JavaScript: o HTML servido no endereço de uma trilha disponível já
-// traz título, descrição, canonical e Open Graph dela. robots.txt e
-// sitemap.xml saem da mesma lista de trilhas.
+// Arquivos de SEO servidos junto com a web (ADR-018, decisão 8, e ADR-019):
+// robots.txt e os sitemaps. /sitemap.xml é um índice: as páginas fixas e as
+// trilhas ficam em /sitemaps/paginas.xml; as edições e as questões de cada
+// trilha, em /sitemaps/{trilha}.xml. O HTML de cada página sai de site-pages.ts.
 
-/** Cabeçalho próprio de uma página; `url` é o endereço canônico absoluto. */
-export type PageHead = { title: string; description: string; url: string };
-
-const SITE_NAME = "CadernoCC";
 /** Fora do índice: a API, as telas de estudo pessoal (erros, treino, conquistas, perfil) e as de equipe. */
 const PRIVATE_PATHS = ["/api/", "/caderno", "/treino", "/conquistas", "/perfil", "/curadoria", "/administracao"];
+/** Exceção na API: os recortes que as páginas de questão mostram (ADR-019, item 5). */
+const PUBLIC_API_PATHS = ["/api/question-images/"];
 /** Páginas públicas fixas do sitemap, além das trilhas disponíveis. */
 const STATIC_PAGES = ["/", "/gabarito-2026"];
+const PAGES_SITEMAP = "/sitemaps/paginas.xml";
+const TRACK_SITEMAP = /^\/sitemaps\/([a-z][a-z0-9-]{1,63})\.xml$/;
 /** As trilhas mudam com a publicação; um minuto de atraso no SEO basta. */
 const TRACKS_TTL_MS = 60_000;
 
@@ -23,61 +26,13 @@ export function appOrigin(value = process.env.APP_ORIGIN): string {
 
 /** Trilhas disponíveis com cache curto. Um erro do banco não fica em cache. */
 export function availableTracks(load: () => Promise<Track[]> = () => listTracks(), ttlMs = TRACKS_TTL_MS) {
-  let cached: { at: number; tracks: Promise<Track[]> } | null = null;
-  return (): Promise<Track[]> => {
-    if (!cached || Date.now() - cached.at > ttlMs) {
-      const tracks = load().then((all) => all.filter((track) => track.available));
-      const entry = { at: Date.now(), tracks };
-      cached = entry;
-      tracks.catch(() => { if (cached === entry) cached = null; });
-    }
-    return cached.tracks;
-  };
-}
-
-/** Cabeçalho da página de uma trilha. */
-export function trackHead(track: Track, origin: string): PageHead {
-  return {
-    title: `${track.name}: questões oficiais com gabarito · ${SITE_NAME}`,
-    description: track.description,
-    url: origin + track.path,
-  };
-}
-
-/** Resolve o cabeçalho de um caminho do site: só endereços de trilha disponível têm um próprio. */
-export function trackHeads(tracks: () => Promise<Track[]>, origin: string) {
-  return async (path: string): Promise<PageHead | null> => {
-    const normalized = path.length > 1 ? path.replace(/\/+$/, "") : path;
-    const track = (await tracks()).find((candidate) => candidate.path === normalized);
-    return track ? trackHead(track, origin) : null;
-  };
-}
-
-const ENTITIES: Record<string, string> = { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" };
-const escapeMarkup = (value: string) => value.replace(/[&<>"']/g, (char) => ENTITIES[char]);
-
-/** Troca o título do HTML base pelo da página e acrescenta descrição, canonical e Open Graph. */
-export function withHead(template: string, head: PageHead): string {
-  const title = escapeMarkup(head.title), description = escapeMarkup(head.description), url = escapeMarkup(head.url);
-  const tags = [
-    `<title>${title}</title>`,
-    `<meta name="description" content="${description}" />`,
-    `<link rel="canonical" href="${url}" />`,
-    `<meta property="og:type" content="website" />`,
-    `<meta property="og:site_name" content="${SITE_NAME}" />`,
-    `<meta property="og:locale" content="pt_BR" />`,
-    `<meta property="og:url" content="${url}" />`,
-    `<meta property="og:title" content="${title}" />`,
-    `<meta property="og:description" content="${description}" />`,
-  ].join("\n    ");
-  return template
-    .replace(/[ \t]*<meta name="description"[^>]*>\n?/, "")
-    .replace(/<title>[^<]*<\/title>/, () => tags);
+  return ttlCache(async () => (await load()).filter((track) => track.available), ttlMs);
 }
 
 export function robotsTxt(origin: string): string {
   return [
     "User-agent: *",
+    ...PUBLIC_API_PATHS.map((path) => `Allow: ${path}`),
     ...PRIVATE_PATHS.map((path) => `Disallow: ${path}`),
     "",
     `Sitemap: ${origin}/sitemap.xml`,
@@ -85,10 +40,73 @@ export function robotsTxt(origin: string): string {
   ].join("\n");
 }
 
-export function sitemapXml(origin: string, paths: readonly string[]): string {
-  const urls = paths.map((path) => `  <url><loc>${escapeMarkup(origin + path)}</loc></url>`);
-  return ['<?xml version="1.0" encoding="UTF-8"?>',
-    '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">', ...urls, "</urlset>", ""].join("\n");
+/** Um endereço do sitemap; `images` são caminhos de recortes mostrados na página. */
+export type SitemapEntry = { path: string; lastmod?: Date | null; images?: readonly string[] };
+
+const day = (date: Date) => date.toISOString().slice(0, 10);
+const lastmodTag = (date: Date | null | undefined) => (date ? `<lastmod>${day(date)}</lastmod>` : "");
+
+/** A data mais recente, ou null se nenhuma for conhecida. */
+function latest(dates: readonly (Date | null)[]): Date | null {
+  return dates.reduce<Date | null>((newest, date) => (date && (!newest || date > newest) ? date : newest), null);
+}
+
+const trackLastmod = (track: PublicTrack) => latest(track.editions.flatMap((edition) => edition.questions.map((q) => q.publishedAt)));
+
+export function urlsetXml(origin: string, entries: readonly SitemapEntry[]): string {
+  const withImages = entries.some((entry) => entry.images?.length);
+  const urls = entries.map((entry) => `  <url><loc>${escapeMarkup(origin + entry.path)}</loc>${lastmodTag(entry.lastmod)}`
+    + (entry.images ?? []).map((image) => `<image:image><image:loc>${escapeMarkup(origin + image)}</image:loc></image:image>`).join("")
+    + "</url>");
+  const namespaces = 'xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"'
+    + (withImages ? ' xmlns:image="http://www.google.com/schemas/sitemap-image/1.1"' : "");
+  return ['<?xml version="1.0" encoding="UTF-8"?>', `<urlset ${namespaces}>`, ...urls, "</urlset>", ""].join("\n");
+}
+
+export function sitemapIndexXml(origin: string, sitemaps: readonly SitemapEntry[]): string {
+  const entries = sitemaps.map((sitemap) =>
+    `  <sitemap><loc>${escapeMarkup(origin + sitemap.path)}</loc>${lastmodTag(sitemap.lastmod)}</sitemap>`);
+  return ['<?xml version="1.0" encoding="UTF-8"?>', '<sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">',
+    ...entries, "</sitemapindex>", ""].join("\n");
+}
+
+/** Páginas fixas e trilhas disponíveis; a trilha com edições públicas leva a data da última publicação. */
+export function pagesSitemap(tracks: readonly Track[], catalog: PublicCatalog): SitemapEntry[] {
+  const published = new Map(catalog.tracks.map((track) => [track.id, trackLastmod(track)]));
+  return [
+    ...STATIC_PAGES.map((path) => ({ path })),
+    ...tracks.map((track) => ({ path: track.path, lastmod: published.get(track.id) ?? null })),
+  ];
+}
+
+const questionImages = (question: PublicQuestionRef) => question.imageHashes.map((sha) => `/api/question-images/${sha}.webp`);
+
+/** Edições e questões de uma trilha. A questão repetida fica de fora: o endereço dela aponta para outro (canonical). */
+export function trackSitemap(track: PublicTrack): SitemapEntry[] {
+  return track.editions.flatMap((edition) => [
+    { path: edition.path, lastmod: latest(edition.questions.map((question) => question.publishedAt)) },
+    ...edition.questions
+      .filter((question) => question.canonicalPath === question.path)
+      .map((question) => ({ path: question.path, lastmod: question.publishedAt, images: questionImages(question) })),
+  ]);
+}
+
+type SeoFile = { type: "text/plain" | "application/xml"; body: string };
+
+async function seoFile(path: string, tracks: () => Promise<Track[]>, catalog: () => Promise<PublicCatalog>, origin: string)
+  : Promise<SeoFile | null> {
+  if (path === "/robots.txt") return { type: "text/plain", body: robotsTxt(origin) };
+  if (path === "/sitemap.xml") {
+    const sitemaps = (await catalog()).tracks.map((track) => ({ path: `/sitemaps/${track.id}.xml`, lastmod: trackLastmod(track) }));
+    return { type: "application/xml", body: sitemapIndexXml(origin, [{ path: PAGES_SITEMAP }, ...sitemaps]) };
+  }
+  if (path === PAGES_SITEMAP) {
+    const [available, current] = await Promise.all([tracks(), catalog()]);
+    return { type: "application/xml", body: urlsetXml(origin, pagesSitemap(available, current)) };
+  }
+  const trackId = TRACK_SITEMAP.exec(path)?.[1];
+  const track = trackId ? (await catalog()).tracks.find((candidate) => candidate.id === trackId) : undefined;
+  return track ? { type: "application/xml", body: urlsetXml(origin, trackSitemap(track)) } : null;
 }
 
 type SeoRequest = { method: string; path: string };
@@ -98,24 +116,21 @@ type SeoResponse = {
   send(body: string): unknown;
 };
 
-/** GET /robots.txt e GET /sitemap.xml, servidos junto com a web. */
-export function seoRoutes(tracks: () => Promise<Track[]>, origin: string) {
+/** GET /robots.txt, /sitemap.xml e /sitemaps/*.xml. Outro caminho, ou sitemap de trilha sem página pública, segue adiante (404). */
+export function seoRoutes(tracks: () => Promise<Track[]>, catalog: () => Promise<PublicCatalog>, origin: string) {
   return (req: SeoRequest, res: SeoResponse, next: (error?: unknown) => void): void => {
-    if (!["GET", "HEAD"].includes(req.method) || (req.path !== "/robots.txt" && req.path !== "/sitemap.xml")) {
+    const candidate = req.path === "/robots.txt" || req.path === "/sitemap.xml" || req.path.startsWith("/sitemaps/");
+    if (!["GET", "HEAD"].includes(req.method) || !candidate) {
       next();
       return;
     }
-    const send = (type: string, body: string) => {
+    seoFile(req.path, tracks, catalog, origin).then((file) => {
+      if (!file) {
+        next();
+        return;
+      }
       res.setHeader("Cache-Control", "public, max-age=3600");
-      res.type(type).send(body);
-    };
-    if (req.path === "/robots.txt") {
-      send("text/plain", robotsTxt(origin));
-      return;
-    }
-    tracks().then(
-      (available) => send("application/xml", sitemapXml(origin, [...STATIC_PAGES, ...available.map((track) => track.path)])),
-      next,
-    );
+      res.type(file.type).send(file.body);
+    }, next);
   };
 }

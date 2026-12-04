@@ -1,0 +1,69 @@
+{
+  "schemaVersion": 1,
+  "description": "Transcrição visual do gabarito sem camada de texto, lida pelo extrator em scripts/lib/answer-key-transcription.mjs. Cada leitura independente fica à parte, no texto que a página mostra; o extrator passa cada uma pelo leitor do gabarito em texto e exige que concordem. Procedência das leituras em docs/POSCOMP-INVENTORY.md §5.2.",
+  "document": "poscomp-2025-answer-key",
+  "sha256": "d3a16913d2a68da926defe24c2692a0ffbea2f0440d185fd7eafb87e56b5220e",
+  "page": 1,
+  "readings": [
+    {
+      "reader": "antigravity",
+      "harness": "antigravity",
+      "date": "2026-12-03",
+      "method": "Três passagens: grade 1 linha a linha, grade 2 linha a linha e coluna a coluna, com 70/70 de concordância. Transcrita para este arquivo a partir da tabela consolidada do inventário (commit e72b940).",
+      "lines": [
+        "Exame POSCOMP 2025",
+        "(Exame POSCOMP 2025)",
+        "ANEXO II - Gabaritos Definitivos",
+        "1 - Mestrado/Doutorado",
+        "01 - A   02 - E   03 - E   04 - C   05 - B   06 - A   07 - B   08 - C   09 - A   10 - A",
+        "11 - B   12 - E   13 - *   14 - C   15 - C   16 - D   17 - C   18 - A   19 - D   20 - B",
+        "21 - C   22 - B   23 - D   24 - A   25 - C   26 - B   27 - D   28 - E   29 - D   30 - E",
+        "31 - A   32 - E   33 - E   34 - C   35 - E   36 - D   37 - B   38 - A   39 - E   40 - D",
+        "41 - A   42 - C   43 - B   44 - D   45 - A   46 - D   47 - A   48 - B   49 - A   50 - C",
+        "51 - D   52 - E   53 - A   54 - C   55 - E   56 - A   57 - E   58 - E   59 - B   60 - C",
+        "61 - B   62 - D   63 - A   64 - C   65 - D   66 - D   67 - B   68 - B   69 - D   70 - C",
+        "(*) Questão(ões) anulada(s) - a pontuação será revertida a todos os candidatos   Assinatura Eletrônica: 18265",
+        "2 - Autoavaliação",
+        "01 - A   02 - E   03 - E   04 - C   05 - B   06 - A   07 - B   08 - C   09 - A   10 - A",
+        "11 - B   12 - E   13 - *   14 - C   15 - C   16 - D   17 - C   18 - A   19 - D   20 - B",
+        "21 - C   22 - B   23 - D   24 - A   25 - C   26 - B   27 - D   28 - E   29 - D   30 - E",
+        "31 - A   32 - E   33 - E   34 - C   35 - E   36 - D   37 - B   38 - A   39 - E   40 - D",
+        "41 - A   42 - C   43 - B   44 - D   45 - A   46 - D   47 - A   48 - B   49 - A   50 - C",
+        "51 - D   52 - E   53 - A   54 - C   55 - E   56 - A   57 - E   58 - E   59 - B   60 - C",
+        "61 - B   62 - D   63 - A   64 - C   65 - D   66 - D   67 - B   68 - B   69 - D   70 - C",
+        "(*) Questão(ões) anulada(s) - a pontuação será revertida a todos os candidatos   Assinatura Eletrônica: 18265",
+        "Assinatura Eletrônica Total: 36530."
+      ]
+    },
+    {
+      "reader": "claude",
+      "harness": "claude-code",
+      "date": "2026-12-03",
+      "method": "As duas grades lidas célula a célula no PDF renderizado a 300 dpi, mais a comparação das 138 letras recortadas da imagem (commit 7b23ee8). Título e grades conferidos de novo na página renderizada a 110 dpi.",
+      "lines": [
+        "Exame POSCOMP 2025",
+        "(Exame POSCOMP 2025)",
+        "ANEXO II - Gabaritos Definitivos",
+        "1 - Mestrado/Doutorado",
+        "01 - A   02 - E   03 - E   04 - C   05 - B   06 - A   07 - B   08 - C   09 - A   10 - A",
+        "11 - B   12 - E   13 - *   14 - C   15 - C   16 - D   17 - C   18 - A   19 - D   20 - B",
+        "21 - C   22 - B   23 - D   24 - A   25 - C   26 - B   27 - D   28 - E   29 - D   30 - E",
+        "31 - A   32 - E   33 - E   34 - C   35 - E   36 - D   37 - B   38 - A   39 - E   40 - D",
+        "41 - A   42 - C   43 - B   44 - D   45 - A   46 - D   47 - A   48 - B   49 - A   50 - C",
+        "51 - D   52 - E   53 - A   54 - C   55 - E   56 - A   57 - E   58 - E   59 - B   60 - C",
+        "61 - B   62 - D   63 - A   64 - C   65 - D   66 - D   67 - B   68 - B   69 - D   70 - C",
+        "(*) Questão(ões) anulada(s) - a pontuação será revertida a todos os candidatos   Assinatura Eletrônica: 18265",
+        "2 - Autoavaliação",
+        "01 - A   02 - E   03 - E   04 - C   05 - B   06 - A   07 - B   08 - C   09 - A   10 - A",
+        "11 - B   12 - E   13 - *   14 - C   15 - C   16 - D   17 - C   18 - A   19 - D   20 - B",
+        "21 - C   22 - B   23 - D   24 - A   25 - C   26 - B   27 - D   28 - E   29 - D   30 - E",
+        "31 - A   32 - E   33 - E   34 - C   35 - E   36 - D   37 - B   38 - A   39 - E   40 - D",
+        "41 - A   42 - C   43 - B   44 - D   45 - A   46 - D   47 - A   48 - B   49 - A   50 - C",
+        "51 - D   52 - E   53 - A   54 - C   55 - E   56 - A   57 - E   58 - E   59 - B   60 - C",
+        "61 - B   62 - D   63 - A   64 - C   65 - D   66 - D   67 - B   68 - B   69 - D   70 - C",
+        "(*) Questão(ões) anulada(s) - a pontuação será revertida a todos os candidatos   Assinatura Eletrônica: 18265",
+        "Assinatura Eletrônica Total: 36530."
+      ]
+    }
+  ]
+}
