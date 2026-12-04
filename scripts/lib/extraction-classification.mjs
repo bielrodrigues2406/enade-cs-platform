@@ -55,10 +55,11 @@ export function parseAnswerKey(text) {
   return { answers, definitive: /DEFINITIV/i.test(text) };
 }
 
-/** PND tem gabarito próprio por tipo; nunca substituir pela primeira variante. */
+/** PND tem gabarito próprio por tipo; ENADE separa cursos de mesma modalidade pela área. */
 export function selectAnswerKey(documents, exam) {
   let candidates = documents.filter((d) => d.kind === "ANSWER_KEY" &&
-    d.year === exam.year && d.modality === exam.modality && d.family === exam.family);
+    d.year === exam.year && d.modality === exam.modality && d.family === exam.family &&
+    (!exam.area || !d.area || d.area === exam.area));
   if (exam.family === "PND") {
     const variant = /tipo\s+(\d+)\s*$/i.exec(exam.variant ?? "")?.[1];
     if (!variant) return null;

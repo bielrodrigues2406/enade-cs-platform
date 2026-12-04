@@ -190,6 +190,14 @@ const isFooterNoise = (w, words) =>
   (w.text === "CIÊNCIA" &&
     words.some(
       (o) => o.text === "COMPUTAÇÃO" && Math.abs(o.yMin - w.yMin) < 2,
+    )) ||
+  (w.text === "SISTEMAS" &&
+    words.some(
+      (o) => o.text === "INFORMAÇÃO" && Math.abs(o.yMin - w.yMin) < 2,
+    )) ||
+  (w.text === "ANÁLISE" &&
+    words.some(
+      (o) => o.text === "DESENVOLVIMENTO" && Math.abs(o.yMin - w.yMin) < 2,
     ));
 
 export function pageBands(page) {

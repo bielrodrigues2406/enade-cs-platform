@@ -1,0 +1,189 @@
+{
+  "packet": "enade-2021-si-exam-q9-q35",
+  "explainer": "antigravity-enade-2026-12-04",
+  "cropsManifestSha256": "7ce1bf855f5cdf413780d04e9f53ec0308d8521665444f6931cce323799fd8d8",
+  "items": [
+    {
+      "key": "Q9",
+      "area": "Engenharia de software",
+      "subject": "Associação, cardinalidade e herança simples em UML",
+      "explanation": "A questão apresenta um diagrama de classes UML ligando Segurado a Seguro (multiplicidade 1..1 em Segurado e 0..n em Seguro) e mostrando Residencial, Automotivo e Vida ligados a Seguro por generalização (triângulo aberto).\n\nA alternativa C está correta (II e IV). Em II, a linha contínua com multiplicidades 1..1 e 0..n entre Segurado e Seguro representa uma associação estrutural simples entre classes (verdadeira). Em IV, a leitura da multiplicidade 0..n próxima a Seguro indica que um Segurado pode estar associado a zero, uma ou múltiplas apólices de Seguro (verdadeira).\n\nEm I, a figura ilustra herança simples (uma única superclasse Seguro especializada em três subclasses), não herança múltipla (que ocorreria se uma subclasse herdasse de duas ou mais superclasses — falsa). Em III, embora Seguro possa ser abstrata, as subclasses folha Residencial, Automotivo e Vida são classes concretas instanciáveis, não classes abstratas obrigatórias (falsa).",
+      "keyConcern": ""
+    },
+    {
+      "key": "Q10",
+      "area": "Sistemas de informação",
+      "subject": "Redes sociais, inteligência organizacional e arquitetura",
+      "explanation": "A questão exibe gráfico de pesquisa sobre benefícios de redes sociais para empresas e avalia quatro afirmações sobre inteligência organizacional e tomada de decisão.\n\nA alternativa E está correta (I, II e IV). A afirmação I é verdadeira: ao possibilitar divulgação de marca (53,0%), engajamento (44,2%) e vendas (38,1%), as redes sociais atuam como fontes estratégicas de dados para inteligência organizacional/competitiva, exigindo novas arquiteturas informacionais. A II é verdadeira: interações digitais de consumidores e colaboradores fornecem sinais contínuos que apoiam análises e decisões empresariais. A IV é verdadeira: monitorar e analisar sistematicamente essas informações externas e internas é fundamento da inteligência competitiva para adaptação sustentável.\n\nJá a afirmação III é falsa: o simples uso comercial ou de marketing das redes sociais não comprova, por si só, capacidade técnica estruturada na arquitetura de informação ou no planejamento estratégico organizacional.",
+      "keyConcern": ""
+    },
+    {
+      "key": "Q11",
+      "area": "Sistemas operacionais",
+      "subject": "Virtualização de tipo II: isolamento, recursos e recuperação",
+      "explanation": "A questão descreve uma migração para virtualização com hipervisor de tipo II (hospedado sobre um único Sistema Operacional hospedeiro, rodando sistemas Windows e Linux como visitantes em processos desse hospedeiro).\n\nA alternativa C está correta (II e IV). Em II, consolidar vários servidores físicos subutilizados em máquinas virtuais sobre menor quantidade de servidores físicos reduz despesas com aquisição de hardware e melhora o aproveitamento dos recursos computacionais (verdadeira). Em IV, como as máquinas virtuais são encapsuladas em arquivos de imagem e snapshots no ambiente virtualizado, sua restauração e recuperação após falhas tendem a ser mais rápidas e simples que reinstalações físicas (verdadeira).\n\nEm I, um malware no hospedeiro compromete a base que controla a infraestrutura, mas não infecta automaticamente de forma indistinta todos os convidados sem quebra de isolamento específico (falsa segundo o gabarito). Em III, o tipo II justamente permite manter diversos SOs convidados executando sobre o hospedeiro (falsa).",
+      "keyConcern": ""
+    },
+    {
+      "key": "Q12",
+      "area": "Segurança",
+      "subject": "Tríade CIA em BDs: confidencialidade e disponibilidade",
+      "explanation": "A questão traz asserções com 'PORQUE' sobre confidencialidade e disponibilidade na segurança de bancos de dados.\n\nA alternativa B está correta ('As asserções I e II são proposições verdadeiras, mas a II não é uma justificativa correta da I'). A asserção I é verdadeira: a confidencialidade garante que os dados não sejam acessados por indivíduos não autorizados e que usuários legítimos respeitem a finalidade autorizada. A asserção II também é verdadeira: políticas efetivas de acesso dependem de o sistema garantir disponibilidade para que usuários autorizados consultem os dados quando necessário.\n\nEntretanto, II não justifica I: a disponibilidade é um princípio complementar distinto da tríade de segurança (confidencialidade, integridade e disponibilidade) e não constitui a causa ou definição de por que a confidencialidade protege os dados contra acesso indevido. Por isso A é descartada e B prevalece.",
+      "keyConcern": ""
+    },
+    {
+      "key": "Q13",
+      "area": "Engenharia de software",
+      "subject": "Gerenciamento da qualidade de processo e produto de software",
+      "explanation": "A questão aborda a relação entre qualidade de processo de desenvolvimento e qualidade do produto de software, avaliando quatro afirmações.\n\nA alternativa D está correta (I, II e III). Em I, gerenciar e aprimorar continuamente o processo reduz falhas sistemáticas e tende a gerar software com menos defeitos (verdadeira). Em II, definir padrões de processo claros — especificando critérios para revisões técnicas e inspeções — é base essencial da gestão de qualidade de processo (verdadeira). Em III, monitorar o cumprimento do processo assegura que os padrões definidos estejam realmente sendo seguidos pela equipe (verdadeira).\n\nA afirmação IV falha ao responsabilizar o gerente de projetos isoladamente pela criação organizacional de processos e métricas globais de qualidade (papel tipicamente atribuído à engenharia de qualidade/SEPG da organização, além de extrapolar a autonomia isolada do gerente de projeto segundo o texto).",
+      "keyConcern": ""
+    },
+    {
+      "key": "Q14",
+      "area": "Engenharia de software",
+      "subject": "Modelos de maturidade CMMI-Dev e MPS-SW",
+      "explanation": "A questão compara os modelos de melhoria de processo de software CMMI-Dev e MPS-SW em três afirmações.\n\nA alternativa C está correta (I e III, apenas). Em I, ambos os modelos estruturam evolução organizacional em níveis de maturidade, tendo o MPS-SW sete níveis (G a A) frente aos cinco níveis clássicos do CMMI-Dev (1 a 5), logo a quantidade no MPS-SW é maior (verdadeira). Em III, quanto mais elevado o nível de maturidade atingido, maior o alinhamento estratégico e a capacidade institucional de execução e melhoria dos processos, favorecendo melhores resultados (verdadeira).\n\nA afirmação II é falsa: ambos os modelos enfatizam justamente que a implementação dos processos de engenharia e gestão deve estar alinhada aos objetivos de negócio e ao planejamento estratégico da organização — jamais desvinculada dele.",
+      "keyConcern": ""
+    },
+    {
+      "key": "Q15",
+      "area": "Engenharia de software",
+      "subject": "Projetos versus operações contínuas segundo o guia PMBOK",
+      "explanation": "A questão apresenta a definição do Guia PMBOK de projeto como esforço temporário empreendido para criar um produto, serviço ou resultado único e avalia quatro afirmações.\n\nA alternativa D está correta (I, II e IV). De acordo com o texto e os conceitos do guia: I é verdadeira pois um projeto pode criar um produto único completo ou componente de produto; II é verdadeira pois o entregável pode ser um serviço exclusivo ou a capacidade de prestá-lo; e IV é verdadeira pois um projeto frequentemente resulta da combinação única de um ou mais produtos, serviços ou resultados.\n\nJá a afirmação III é falsa: a operação contínua e repetitiva de um software em produção caracteriza atividade operacional rotineira (processo permanente), contrapondo-se exatamente à natureza temporária e singular que define um projeto — descartando A, B e E.",
+      "keyConcern": ""
+    },
+    {
+      "key": "Q16",
+      "area": "Sistemas distribuídos",
+      "subject": "Modelos de computação em nuvem: IaaS, PaaS e SaaS",
+      "explanation": "A questão descreve computação em nuvem e os modelos IaaS, PaaS e SaaS, avaliando quatro cenários de adoção empresarial.\n\nA alternativa A está correta (I e II). Em I, IaaS oferece infraestrutura elástica sob demanda com cobrança por uso, sendo vantajosa para pequenas e médias empresas com crescimento rápido ou demandas sazonais oscilantes (como comércio eletrônico — verdadeira). Em II, quando há restrições legais rigorosas sobre localização física, custódia ou terceirização de dados sensíveis (comuns em órgãos e autarquias públicas), o uso de modelos em nuvem pública como IaaS e SaaS enfrenta restrições e frequentemente não é recomendado (verdadeira).\n\nEm III, SaaS dispensa compra em larga escala de licenças perpétuas locais, operando tipicamente por assinatura; em IV, PaaS é justamente indicado para equipes próprias de desenvolvimento focarem no código sem gerenciar servidores subjacentes (ambas falsas).",
+      "keyConcern": ""
+    },
+    {
+      "key": "Q17",
+      "area": "Redes",
+      "subject": "Roteamento IPv4, TTL, fragmentação MTU e máscara de sub-rede",
+      "explanation": "A questão avalia quatro afirmações sobre funcionamento de roteadores, pacotes IPv4, TTL, MTU e máscara de sub-rede.\n\nA alternativa C está correta (III e IV). Em III, sempre que um datagrama IPv4 excede o MTU (Maximum Transmission Unit) do enlace seguinte, os dispositivos intermediários (roteadores) ou de origem fragmentam o pacote IPv4 para possibilitar o encaminhamento (verdadeira — ao contrário do IPv6, o IPv4 permite fragmentação nos roteadores). Em IV, aplicando operação bit a bit com a máscara de sub-rede ao IP de destino e ao IP local, o hospedeiro ou roteador determina se o destino pertence à mesma sub-rede local ou exige próximo salto (verdadeira).\n\nEm I, erros em tabelas de roteamento podem gerar laços temporários, mas um pacote IPv4 NÃO fica em loop indefinidamente porque o campo TTL (Time to Live) é decrementado a cada salto e o pacote é descartado quando TTL atinge zero (falsa). Em II, TTL controla tempo de vida em saltos, jamais sequenciamento ou reordenação de pacotes (falsa).",
+      "keyConcern": ""
+    },
+    {
+      "key": "Q18",
+      "area": "Engenharia de software",
+      "subject": "Níveis de maturidade por estágios do CMMI",
+      "explanation": "A questão descreve a representação por estágios do modelo CMMI e apresenta uma organização com processos de gerenciamento bem caracterizados, descritos por padrões organizacionais, utilizando ferramentas e métodos estabelecidos.\n\nA alternativa B está correta ('Definido'). Na escala de cinco níveis da representação por estágios do CMMI: (1) Inicial (processos ad hoc e imprevisíveis); (2) Gerenciado (projetos gerenciados em nível local com acompanhamento de cronograma e requisitos, porém ainda sem processo padrão único institucionalizado); (3) Definido (processos caracterizados, documentados e padronizados para toda a organização, com métodos e ferramentas estabelecidos — exatamente a descrição do enunciado); (4) Gerenciado quantitativamente (controle estatístico com métricas quantitativas); e (5) Em otimização (melhoria contínua orientada por inovação).\n\nAs demais alternativas nomeiam os outros quatro níveis da escala por estágios.",
+      "keyConcern": ""
+    },
+    {
+      "key": "Q19",
+      "area": "Sistemas de informação",
+      "subject": "Acordos de nível de serviço (SLA) e monitoramento em TI",
+      "explanation": "A questão trata de gerenciamento de serviços de TI e avalia duas asserções com 'PORQUE' envolvendo acordos de nível de serviço (SLA).\n\nA alternativa A está correta ('As asserções I e II são proposições verdadeiras, e a II é uma justificativa correta da I'). A asserção I é verdadeira: o acordo de nível de serviço (SLA) formaliza o compromisso entre provedor de TI e cliente detalhando serviços fornecidos, metas e responsabilidades. A asserção II também é verdadeira e explica o propósito operacional desse contrato formalizado na I: os serviços precisam ser continuamente monitorados quanto a desempenho e disponibilidade em face dos patamares acordados entre as partes para garantir o alinhamento de custos e entrega esperado.\n\nAs demais alternativas falham ao negar o vínculo justificativo entre monitoramento acordado e formalização do SLA (B) ou ao classificar como falsa alguma das asserções (C, D e E).",
+      "keyConcern": ""
+    },
+    {
+      "key": "Q20",
+      "area": "Programação",
+      "subject": "Fatos, consultas e regras em programação em lógica",
+      "explanation": "A questão apresenta fatos pai(joão,maria) e mãe(maria,luiz), além da regra avô_materno(joão,luiz) :- pai(joão,maria), mãe(maria,luiz), e avalia quatro afirmações sobre programação em lógica.\n\nA alternativa B está correta (II e III). Em II, na sintaxe de cláusulas de Horn (cabeça :- corpo), a conclusão à esquerda do operador ':-' (joão é avô materno de luiz) é denominada cabeça da cláusula, enquanto as condições à direita formam o corpo (verdadeira). Em III, irmão(X, Y) :- pai(Z, X), pai(Z, Y) utiliza variáveis lógicas maiúsculas para expressar genericamente que X e Y compartilham um mesmo pai Z (verdadeira).\n\nEm I, a consulta mãe(maria, X) não retorna apenas booleano 'verdadeiro', e sim encontra/instancia a variável X = luiz (ou exige cuidado com retorno de substituição — falsa pelo gabarito). Em IV, as variáveis Y e Z na regra avo_materno(X,Y) :- pai(Z,X), mae(Y,Z) estão invertidas (deveria ser pai(X,Z), mae(Z,Y) para X ser avô materno de Y — falsa).",
+      "keyConcern": "Na afirmativa I, o gabarito considera falsa a leitura 'retorna verdadeiro' porque consultas com variável livre devolvem a substituição que satisfaz o predicado (X = luiz); além disso, a afirmativa III admite formalmente X = Y (reflexividade) caso não haja restrição explícita X \\= Y."
+    },
+    {
+      "key": "Q21",
+      "area": "Banco de dados",
+      "subject": "Consultas SQL com subconsulta IN, junção implícita e JOIN",
+      "explanation": "A questão mostra o esquema Peça(CodPeça, NomePeça, …), Fornecedor e Embarque(CodPeça, CodFornecedor, QuantidadeEmbarque) e avalia quatro comandos SQL para recuperar (CodPeça, NomePeça) com QuantidadeEmbarque > 100.\n\nA alternativa C está correta (II e III). O comando III usa junção explícita com aliases (Peça P JOIN Embarque E ON P.CodPeça = E.CodPeça AND E.QuantidadeEmbarque > 100), selecionando P.CodPeça e P.NomePeça sem ambiguidade. O comando II traz a junção cartesiana filtrada no WHERE (qualificando Peça.CodPeça e Peça.NomePeça).\n\nO comando I falha porque Embarque está no escopo apenas da subconsulta interna, tornando inválida a referência Embarque.CodPeça no SELECT externo. O comando IV falha porque CodPeça existe tanto em Peça quanto em Embarque, gerando ambiguidade na cláusula SELECT sem prefixo de tabela.",
+      "keyConcern": "No item II impresso falta a vírgula entre `Peça` e `Embarque` na cláusula `FROM Peça Embarque` (o que em SQL padrão define `Embarque` como alias de `Peça`, falhando em execução literal; além disso, peças com múltiplos embarques acima de 100 repetem-se sem `DISTINCT`), enquanto III funciona exatamente como escrito no teste em SQLite."
+    },
+    {
+      "key": "Q22",
+      "area": "Engenharia de software",
+      "subject": "Termo de abertura, EAP e matriz de responsabilidades",
+      "explanation": "A questão trata de gerenciamento de projetos e avalia quatro afirmações sobre termo de abertura, Estrutura Analítica do Projeto (EAP), papel do gerente e matriz de responsabilidades.\n\nA alternativa E está correta (I, III e IV). Em I, o termo de abertura do projeto (TAP/Project Charter) registra limites iniciais, objetivos, orçamento resumido e principais partes interessadas (verdadeira). Em III, faz parte das competências do gerente de projetos gerenciar e reorganizar recursos humanos da equipe quando necessário para preservar prazos e entregas (verdadeira). Em IV, a matriz de responsabilidades cruza os pacotes de trabalho/entregáveis oriundos da EAP com os papéis/membros responsáveis e prazos associados (verdadeira).\n\nA afirmação II é falsa porque a EAP (WBS) decompõe o escopo em pacotes de entrega hierárquicos — sem atribuir responsabilidades nominais aos pacotes, tarefa realizada posteriormente pela matriz de responsabilidades (RACI).",
+      "keyConcern": ""
+    },
+    {
+      "key": "Q23",
+      "area": "Banco de dados",
+      "subject": "Subconsultas SQL aninhadas com IN sobre múltiplas tabelas",
+      "explanation": "A questão apresenta as tabelas MOTORISTA(IDMOTO, NOME, TELEFONE, IDADE), CARRO(IDCARRO, NOMECARRO, COR) e RESERVAS(IDMOTO, IDCARRO, DIA) e pede a consulta SQL que retorna os nomes dos motoristas que reservaram carros vermelhos.\n\nA alternativa B está correta. A consulta mais interna SELECT C.IDCARRO FROM CARRO C WHERE C.COR = 'Vermelho' retorna os IDs 101 (Ônix) e 102 (Gol). Em seguida, SELECT R.IDMOTO FROM RESERVAS R WHERE R.IDCARRO IN (…) seleciona os IDs dos motoristas que fizeram reserva para 101 ou 102 (22, 31 e 64). Por fim, a consulta externa retorna seus nomes: José, Antônio e Marilda.\n\nAs alternativas A e C (idênticas na prova) usam NOT IN (CARRO vermelho), trazendo motoristas que reservaram carros verdes ou azuis (José e Antônio); D usa dupla negação e traz apenas quem reservou EXCLUSIVAMENTE carros vermelhos ou nunca reservou (excluindo José e Antônio); e E referencia tabelas inexistentes (MARINHEIROS/BARCO).",
+      "keyConcern": "Na prova impressa, as opções A e C são textualmente idênticas (`WHERE R.IDCARRO NOT IN`), e a alternativa E contém nomes de um domínio distinto (`MARINHEIROS` e `BARCO`). A única consulta com resposta correta ao problema proposto é a alternativa B."
+    },
+    {
+      "key": "Q24",
+      "area": "Matemática",
+      "subject": "Modelagem de problema de programação linear de custo mínimo",
+      "explanation": "A questão pede o modelo de programação linear para determinar os dias x (fábrica Manaus, R$ 150.000/dia) e y (fábrica Sul, R$ 210.000/dia) minimizando custos para entregar pelo menos 16 mil desktops, 6 mil notebooks e 28 mil netbooks.\n\nA alternativa B está correta: Min Z = 150.000x + 210.000y sujeito a R1: 8x + 2y >= 16, R2: x + y >= 6 e R3: 2x + 7y >= 28. A fábrica de Manaus produz diariamente 8 mil desktops, 1 mil notebooks e 2 mil netbooks; a do Sul produz 2 mil desktops, 1 mil notebooks e 7 mil netbooks. Como é necessário 'atender à demanda do pedido' (produzir ao menos o total vendido em cada produto ao menor custo), todas as três restrições devem ser desigualdades de maior ou igual (>=).\n\nA opção A erra o sentido (<= permite produzir zero!); C impõe igualdade estrita (=) na produção de desktops e notebooks; e D e E trocam sinais para subtração e usam <=.",
+      "keyConcern": ""
+    },
+    {
+      "key": "Q25",
+      "area": "Segurança",
+      "subject": "Disponibilidade, confidencialidade, integridade e lei",
+      "explanation": "A questão cita a norma ABNT NBR ISO/IEC 27002 e avalia cinco afirmações sobre propriedades da segurança da informação.\n\nA alternativa E está correta (II, III, IV e V). Em II, disponibilidade garante que usuários e processos autorizados tenham acesso à informação e aos ativos associados sempre que necessário (verdadeira). Em III, confidencialidade restringe o acesso apenas a indivíduos devidamente autorizados conforme o grau de sigilo (verdadeira). Em IV, legalidade (conformidade legal) assegura aderência dos registros e processos à legislação vigente (verdadeira). Em V, autenticidade assegura que a identidade declarada por entidades/remetentes na comunicação é verdadeira e verificável (verdadeira).\n\nA afirmação I é falsa: garantir a 'acessibilidade' tempestiva por usuários autorizados é o papel da disponibilidade — a integridade visa proteger a exatidão e completude da informação contra alterações ou destruições não autorizadas.",
+      "keyConcern": ""
+    },
+    {
+      "key": "Q26",
+      "area": "Sistemas de informação",
+      "subject": "Os 4 Vs de Big Data: volume, variedade e velocidade",
+      "explanation": "A questão apresenta os quatro Vs de Big Data (volume, variedade, velocidade e veracidade) e avalia afirmações sobre cada um.\n\nA alternativa E está correta (I, II e IV). Em I, o crescimento exponencial da geração e coleta de dados caracteriza o desafio de Volume (verdadeira). Em II, a Variedade abrange fontes heterogêneas em formatos estruturados, semiestruturados e não estruturados como vídeos e fluxos de sensores (verdadeira). Em IV, a Veracidade exige avaliar confiabilidade e consistência de múltiplas origens para evitar distorções analíticas (verdadeira).\n\nJá a afirmação III é falsa ao afirmar que o processamento de Big Data sob requisito de Velocidade deve ocorrer em condições de 'alta latência': dados efêmeros em tempo real (sensores de trânsito, redes sociais) exigem BAIXA latência (resposta rápida/tempo real ou próximo do real) para manterem utilidade.",
+      "keyConcern": ""
+    },
+    {
+      "key": "Q27",
+      "area": "Sistemas operacionais",
+      "subject": "Cálculo de throughput de I/O e taxa de utilização de disco",
+      "explanation": "A questão informa que uma aplicação executa 7.200 transações por hora, cada transação realiza em média 4,5 operações de I/O e cada I/O consome 20 ms de disco, pedindo throughput médio e utilização percentual média do disco.\n\nO gabarito oficial marca a alternativa D ('9 e 18'). Convertendo para segundos: em 1 hora (3.600 s), a taxa de transações é 7.200 / 3.600 = 2 transações por segundo. Como cada transação dispara em média 4,5 operações no disco, a taxa de requisições atendidas pelo disco (throughput de I/O do disco) é 2 × 4,5 = 9 operações/s. Pela Lei de Utilização U = X · S (throughput de disco × tempo de serviço por operação): U = 9 × 0,020 s = 0,18 = 18%.\n\nNota ao estudante: o enunciado coloca entre parênteses '(em transações por segundo)', unidade que corresponderia ao valor 2 (alternativa B: '2 e 18'), enquanto o cálculo do gabarito D ('9 e 18') toma o throughput físico de operações de I/O no disco (9 I/Os/s).",
+      "keyConcern": "Diferença de unidade no enunciado: embora a questão peça entre parênteses o throughput médio do disco '(em transações por segundo)' (cujo valor calculado é 7.200 / 3.600 = 2, correspondente à alternativa B: '2 e 18'), o gabarito definitivo oficial é a alternativa D ('9 e 18'), usando a taxa de operações de I/O por segundo no disco (2 × 4,5 = 9 ops/s) e utilização U = 9 × 0,020 = 18%."
+    },
+    {
+      "key": "Q28",
+      "area": "Sistemas de informação",
+      "subject": "Fatores motivadores da Governança de TI corporativa",
+      "explanation": "A questão apresenta um esquema conceitual de fatores motivadores da Governança de TI (TI como prestadora de serviços, ambientes de negócios, marcos de regulação, integração tecnológica e segurança da informação).\n\nA alternativa A está correta ('A segurança da informação é definida pela Política da Segurança da Informação, não levando em conta cargos e salários'). As políticas de segurança da informação estabelecem diretrizes institucionais de proteção de ativos e controles para toda a organização independentemente da estrutura de remuneração ou tabela salarial interna.\n\nAs demais alternativas contêm restrições falsas frente aos conceitos usuais da área: B exclui erroneamente hardware e software da prestação de serviços de TI; C exclui fabricantes das considerações de integração tecnológica; D afirma que marcos regulatórios ignoram regulações políticas/legais externas (quando justamente englobam leis e normas setoriais); e E reduz o ambiente de negócios apenas a clientes ignorando políticas e restrições internas.",
+      "keyConcern": ""
+    },
+    {
+      "key": "Q29",
+      "area": "Banco de dados",
+      "subject": "Cardinalidade e restrições de participação em diagrama ER",
+      "explanation": "A questão apresenta um diagrama Entidade-Relacionamento estendido de clínica médica (MÉDICO–ESPECIALIDADE, PACIENTE–DEPENDENTE, PACIENTE–CONSULTA) e avalia quatro afirmações sobre participação total/parcial e cardinalidade.\n\nA alternativa D está correta (I, II e III). Na notação apresentada (mínimo, máximo): I é verdadeira porque MÉDICO participa com (1,1) em 'Atua na' (participação total/obrigatória em uma especialidade), enquanto ESPECIALIDADE participa com (1,N)? Observando o diagrama para III e II: PACIENTE tem (0,N) com 'Depende de' (parcial — paciente pode não ter dependentes) e DEPENDENTE tem (1,1) (total — todo dependente vincula-se a um paciente responsável); em 'Marca', PACIENTE tem (0,N) (parcial) e CONSULTA tem (1,1) (total — toda consulta pertence a um único paciente). Logo I, II e III conferem (e note o texto de I dizendo que especialidade é parcial).\n\nIV é falsa porque (0,N) de PACIENTE e (1,1) de CONSULTA indica razão 1:N onde cada consulta pertence a exatamente um paciente (não a 'vários pacientes').",
+      "keyConcern": "No diagrama ER da questão, a cardinalidade impressa junto a ESPECIALIDADE na relação 'Atua na' é (1,N), embora a assertiva I aprovada pelo gabarito descreva ESPECIALIDADE como participação parcial ('pode haver especialidade sem nenhum médico associado')."
+    },
+    {
+      "key": "Q30",
+      "area": "Inteligência artificial",
+      "subject": "Componentes de sistemas especialistas médicos em IA",
+      "explanation": "A questão contextualiza Sistemas de Informação Gerenciais e Sistemas Especialistas voltados a diagnósticos médicos, pedindo a alternativa correta sobre seus componentes.\n\nA alternativa E está correta ('Motor de inferência é o componente que possui um conjunto de heurísticas adotadas para a resolução de problemas na execução das tarefas'). Na arquitetura clássica de sistemas especialistas, o conhecimento do domínio (fatos e regras de produção) fica separado na base de conhecimento, enquanto o motor (ou máquina) de inferência aplica estratégias de busca e encadeamento heurístico sobre essas regras para deduzir conclusões ou diagnósticos.\n\nAs demais alternativas trocam papéis dos componentes: A reduz a base de conhecimento a 'axiomas gramaticais e léxicos'; B atribui as técnicas de inferência a uma 'base de informações estratégicas'; C atribui à base de regras função de interface de tradução externa; e D confunde o módulo diagnóstico especialista com um analisador semântico de compiladores.",
+      "keyConcern": ""
+    },
+    {
+      "key": "Q31",
+      "area": "Sistemas de informação",
+      "subject": "Modelos de Governança de TI: ISO/IEC 38500 e CobiT",
+      "explanation": "A questão apresenta a governança de TI com foco em direcionamento, avaliação e monitoramento das instâncias de gestão de TI, listando quatro referências e pedindo quais são modelos de governança de TI.\n\nA alternativa A está correta (I e II). Tanto a norma ISO/IEC 38500 (norma internacional específica para governança corporativa de TI, estruturada exatamente no modelo Avaliar–Dirigir–Monitorar — Evaluate, Direct, Monitor) quanto o framework CobiT (Control Objectives for Information and related Technology, voltado à governança e gestão de TI empresarial) definem mecanismos para direcionar, avaliar e monitorar a gestão de TI.\n\nOs itens III e IV têm finalidades distintas: BSC (Balanced Scorecard) é uma metodologia genérica de gestão estratégica e medição de desempenho empresarial por indicadores; CMMI (Capability Maturity Model Integration) é um modelo de maturidade e melhoria de processos de engenharia e desenvolvimento de sistemas/serviços, não um framework de governança corporativa de TI.",
+      "keyConcern": ""
+    },
+    {
+      "key": "Q32",
+      "area": "Engenharia de software",
+      "subject": "Chamadas em paralelo e sequenciais em diagrama UML",
+      "explanation": "A questão mostra um diagrama de sequência UML do módulo de integração do SAMU com hospitalA e hospitalB (mensagens 1 a 15) e avalia duas asserções com 'PORQUE'.\n\nA alternativa C está correta ('A asserção I é uma proposição verdadeira, e a II é uma proposição falsa'). Na primeira parte do diagrama, após a chamada síncrona 2: procurarLeitos(), a :API executa a autochamada 3: verificarTodos() e dispara 4: procurarVaga() para :hospitalA e em seguida 5: procurarVaga() para :hospitalB antes de receber ambos os retornos tracejados 6 e 7, modelando busca concorrente para reduzir a latência da etapa 2 (asserção I considerada verdadeira pelo gabarito).\n\nNa segunda parte, após 9: escolherLeito(hosp), a :API envia 10: definirVaga() a :hospitalA, AGUARDA o retorno explícito 11: ok para só então enviar 12: definirVaga() a :hospitalB e aguardar 13: ok — logo as chamadas 10 e 12 são estritamente sequenciais (não simultâneas/em paralelo), tornando a asserção II claramente falsa.",
+      "keyConcern": "Na UML estrita, mensagens de seta cheia fechada (4 e 5) representam chamadas síncronas com bloqueio até o retorno (não assíncronas paralelas, salvo região `par`), mas no diagrama a :API emite 5 antes da seta tracejada 6; em contrapartida, na etapa 10–13 o retorno 11 precede visivelmente a chamada 12, tornando I verdadeira e II falsa conforme o gabarito C."
+    },
+    {
+      "key": "Q34",
+      "area": "Sistemas de informação",
+      "subject": "Cidades inteligentes, plataformas de TIC e protocolos em IoT",
+      "explanation": "A questão discute desafios científicos e técnicos de cidades inteligentes e Internet das Coisas (IoT), avaliando quatro afirmações.\n\nA alternativa D está correta (I, II e III). Em I, TICs coletam e integram dados de sensores urbanos, tráfego e cidadãos para tornar serviços urbanos mais eficientes (verdadeira). Em II, grande parte das soluções nasce isolada para problemas pontuais (silos verticais), com baixo reuso e pouca interoperabilidade entre domínios diferentes (verdadeira). Em III, privacidade e proteção de dados dos cidadãos, armazenamento/processamento em larga escala e heterogeneidade de dispositivos estão entre os maiores desafios técnicos (verdadeira).\n\nA afirmação IV é falsa: a Internet das Coisas (IoT) apoia-se fundamentalmente em padrões abertos e interoperáveis de rede (como pilha IP/TCP/UDP, HTTP/CoAP/MQTT, Wi-Fi, Bluetooth, LoRaWAN) e conectividade heterogênea (não exclusivamente protocolos proprietários nem apenas redes móveis celulares).",
+      "keyConcern": ""
+    },
+    {
+      "key": "Q35",
+      "area": "Interação humano-computador",
+      "subject": "Legibilidade textual, caixa mista e contraste em IHC",
+      "explanation": "A questão apresenta fatores ergonômicos de legibilidade textual e avalia três afirmações sobre formatação de texto em interfaces.\n\nA alternativa D está correta (I e III, apenas). Em I, para facilitar a leitura corrida de textos longos em interfaces digitais, recomenda-se a combinação natural de maiúsculas e minúsculas (caixa mista, com iniciais maiúsculas em sentenças e nomes próprios), pois blocos inteiros em caixa alta perdem os contornos distintivos ascendentes e descendentes das palavras e desaceleram a leitura (verdadeira). Em III, segundo a referência ergonômica adaptada na questão, para usuários idosos ou com deficiência visual em determinados contextos de emissão luminosa, fundos muito brilhantes podem gerar ofuscamento nas letras escuras, justificando polaridade negativa com letras claras sobre fundo escuro (verdadeira).\n\nEm II, recomenda-se contraste MÁXIMO/elevado e comprimento de linha moderado (não o 'menor comprimento possível' nem o 'mínimo contraste efetivo' — falsa).",
+      "keyConcern": ""
+    }
+  ]
+}
