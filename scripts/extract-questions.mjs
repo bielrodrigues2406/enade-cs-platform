@@ -27,6 +27,7 @@ import {
 import { assertCalibriTextDocument, assertTextCopyGeometry,
   createDerivedQuestionText } from "./lib/derived-question-text.mjs";
 import { poscompFormat } from "./lib/poscomp-extraction.mjs";
+import { answerKeyFrom, loadKeyTranscription } from "./lib/answer-key-transcription.mjs";
 import { allCatalogDocuments, loadCatalog } from "./lib/source-catalogs.mjs";
 
 const run = promisify(execFile);
@@ -289,12 +290,10 @@ async function extract({ documents, poscompCatalog }, id, opts) {
     const readKey = format.parseAnswerKey ?? parseAnswerKey;
     const keyText = keyPath ? (await run("pdftotext", ["-layout", keyPath, "-"])).stdout : "";
     const keyWithoutText = keyPath !== null && !keyText.replace(/\f/g, "").trim();
-    const { answers, definitive } = readKey(keyText);
-    const keyPages = new Map();
-    keyText.split("\f").forEach((page, index) => {
-      for (const [key, answer] of readKey(page).answers)
-        if (answers.get(key) === answer) keyPages.set(key, index + 1);
-    });
+    // Gabarito só em imagem usa a transcrição visual versionada, se houver (POSCOMP 2025).
+    const transcription = keyAvailable ? await loadKeyTranscription(keyDoc) : null;
+    const key = answerKeyFrom({ keyDoc, keyText, transcription, readKey });
+    const { answers, definitive, pages: keyPages } = key;
     const questions = segmentQuestions(pages, format);
     // Gabaritos de 2008 explicitam "Discursiva" na mesma numeração Qn.
     for (const question of questions)
@@ -341,7 +340,8 @@ async function extract({ documents, poscompCatalog }, id, opts) {
       ...(doc.year < 2014 ? ["Caderno compartilhado: os blocos de outros cursos foram preservados com courseScope e não são automaticamente questões de Ciência da Computação."] : []),
       ...(!definitive ? ["O gabarito não se declara definitivo; confirmação documental pendente."] : []),
       ...(!keyAvailable ? ["Gabarito correspondente não disponível: nenhuma resposta inferida ou substituída por outro tipo de prova."] : []),
-      ...(keyWithoutText ? ["O gabarito não tem camada de texto (só imagem): leia as respostas na página renderizada; nenhuma foi inferida."] : []),
+      ...(keyWithoutText && !key.transcription ? ["O gabarito não tem camada de texto (só imagem): leia as respostas na página renderizada; nenhuma foi inferida."] : []),
+      ...(key.transcription ? [`O gabarito não tem camada de texto: as respostas vêm da transcrição visual ${key.transcription.file}, com ${key.transcription.readers.length} leituras concordantes. O extrator não leu nem inferiu respostas; a conferência confronta cada letra com a imagem do gabarito.`] : []),
       ...(format.unnumberedDiscursive ? ["D1 é identificador técnico da única discursiva sem número impresso (*** na capa), não uma numeração atribuída pelo Inep."] : []),
     ];
     // Numeração incompleta compromete a segmentação de todas as questões.
@@ -355,7 +355,9 @@ async function extract({ documents, poscompCatalog }, id, opts) {
     await writeFile(
       join(opts.output, `${id}.questions.json`),
       JSON.stringify(
-        { document: doc.id, completeness: check, extraction, warnings, items },
+        { document: doc.id, completeness: check,
+          extraction: key.transcription ? { ...extraction, answerKey: key.transcription } : extraction,
+          warnings, items },
         null,
         2,
       ) + "\n",

@@ -1,0 +1,271 @@
+import { after, before, test } from "node:test";
+import assert from "node:assert/strict";
+import { randomBytes } from "node:crypto";
+import { copyFileSync, mkdtempSync, rmSync } from "node:fs";
+import { readFile } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { insertExam, insertOfficial, type Family } from "./fixtures/official-questions.js";
+
+// Páginas públicas de edição e de questão oficial (ADR-019) contra o
+// PostgreSQL: o que entra e o que fica fora, o canonical da questão repetida, o
+// 404 abaixo da trilha, os recortes sem sessão, a API pública e o sitemap da
+// trilha. Como na produção, o POSCOMP fica desligado neste processo. O ano 2094
+// não é usado por outras suítes, que rodam em paralelo: as asserções olham só
+// para as fixtures daqui.
+process.env.EXAM_FAMILIES = "ENADE,PND";
+process.env.APP_ORIGIN = "https://caderno.example";
+const web = mkdtempSync(join(tmpdir(), "public-pages-web-"));
+copyFileSync("tests/fixtures/test-only-shell.html", join(web, "index.html"));
+process.env.WEB_DIST = web;
+const assetDir = mkdtempSync(join(tmpdir(), "public-pages-assets-"));
+process.env.QUESTION_ASSET_DIR = assetDir;
+const { createApp, db } = await import("../apps/api/src/main.js");
+const { storeAsset } = await import("../apps/api/src/question-images.js");
+
+const ORIGIN = "https://caderno.example";
+const YEAR = 2094;
+const AREA = "Interação humano-computador";
+const BACH = `/enade/computacao/${YEAR}-bacharelado`;
+const LIC = `/enade/computacao/${YEAR}-licenciatura`;
+const CODE_PROMPT = "TEST ONLY PUBLIC enunciado com <script>alert(1)</script> & código:\n```c\nint x = 1;\n```\nQual é o valor de x?";
+// Só ASCII: a comparação usa lower() do banco, que depende da localidade fora do ASCII.
+const REPEATED_PROMPT = "TEST ONLY PUBLIC Formacao Geral repetida nas provas de bacharelado e licenciatura do mesmo ano.";
+const SECRET_TEXTS = ["TEST ONLY explicação", "TEST ONLY comentário"];
+
+const sources: string[] = [];
+const images = { published: "", draft: "", disabled: "" };
+let withdrawnParent = "";
+let app: Awaited<ReturnType<typeof createApp>>, base: string;
+
+/** Recorte com bytes únicos: o mesmo arquivo publicado por outra suíte não deixa este público. */
+async function uniqueWebp(): Promise<Buffer> {
+  const fixture = await readFile("tests/fixtures/test-only-question.webp");
+  const padding = Buffer.concat([Buffer.from("TEST", "latin1"), Buffer.from([16, 0, 0, 0]), randomBytes(16)]);
+  const bytes = Buffer.concat([fixture, padding]);
+  bytes.writeUInt32LE(bytes.length - 8, 4);
+  return bytes;
+}
+
+before(async () => {
+  const client = await db.connect();
+  try {
+    await client.query("BEGIN");
+    for (const name of Object.keys(images) as (keyof typeof images)[])
+      images[name] = (await storeAsset(client, await uniqueWebp())).sha256;
+    const exam = async (family: Family, modality?: string) => {
+      const created = await insertExam(client, family, YEAR, "computacao", modality);
+      sources.push(created.id, created.key);
+      return created;
+    };
+    const bach = await exam("ENADE"), lic = await exam("ENADE", "LICENCIATURA");
+    await insertOfficial(client, bach, 1, AREA, CODE_PROMPT);
+    await insertOfficial(client, bach, 2, AREA, REPEATED_PROMPT);
+    await insertOfficial(client, bach, 3, AREA, "TEST ONLY PUBLIC recorte", { imageSha: images.published });
+    await insertOfficial(client, bach, 4, AREA, "TEST ONLY PUBLIC rascunho", { draft: true, imageSha: images.draft });
+    // A mesma questão, com caixa e espaços diferentes, na prova de licenciatura.
+    await insertOfficial(client, lic, 2, AREA, `\n${REPEATED_PROMPT.toUpperCase().replaceAll(" ", "  ")}\n`);
+    await insertOfficial(client, lic, 7, AREA, "TEST ONLY PUBLIC questão só da licenciatura, com texto próprio.");
+    await insertOfficial(client, lic, 8, AREA, "TEST ONLY PUBLIC questão que sai do ar depois do cache.");
+    withdrawnParent = `test-only-official-${lic.id}-8`;
+    // Dois tipos da PND no mesmo ano cairiam no mesmo endereço: nenhum fica público.
+    for (const variant of [1, 2]) await insertOfficial(client, await exam("PND"), 1, AREA, `TEST ONLY PUBLIC PND tipo ${variant}`);
+    // POSCOMP desligado: fica no banco, fora das páginas e das imagens públicas.
+    await insertOfficial(client, await exam("POSCOMP"), 1, AREA, "TEST ONLY PUBLIC POSCOMP", { imageSha: images.disabled });
+    await client.query("COMMIT");
+  } catch (error) { await client.query("ROLLBACK"); throw error; }
+  finally { client.release(); }
+  app = await createApp(); await app.listen(0, "127.0.0.1"); base = await app.getUrl();
+});
+
+after(async () => {
+  try {
+    await db.query("DELETE FROM editorial_question WHERE official_exam_id=ANY($1::uuid[])", [sources]);
+    await db.query("DELETE FROM source_document WHERE id=ANY($1::uuid[])", [sources]);
+    await db.query("DELETE FROM question_asset WHERE sha256=ANY($1::text[])", [Object.values(images)]);
+  } finally {
+    await app?.close(); await db.end();
+    rmSync(web, { recursive: true, force: true }); rmSync(assetDir, { recursive: true, force: true });
+  }
+});
+
+/** HTML de um caminho da web; nenhuma página pública cria sessão (robôs não viram visitantes). */
+async function page(path: string, status = 200): Promise<string> {
+  const response = await fetch(base + path);
+  assert.equal(response.status, status, path);
+  assert.equal(response.headers.get("set-cookie"), null, `${path}: sem sessão`);
+  return response.text();
+}
+
+async function json(path: string): Promise<any> {
+  const response = await fetch(base + path);
+  assert.equal(response.status, 200, path);
+  assert.equal(response.headers.get("set-cookie"), null, `${path}: sem sessão`);
+  return response.json();
+}
+
+const previewOf = (html: string) => /<div id="page-preview"[\s\S]*<\/article><\/div>/.exec(html)?.[0] ?? "";
+const canonicalOf = (html: string) => /<link rel="canonical" href="([^"]+)" \/>/.exec(html)?.[1];
+const breadcrumbOf = (html: string) => {
+  const data = JSON.parse(/<script type="application\/ld\+json">(.+?)<\/script>/.exec(html)![1]);
+  assert.equal(data["@type"], "BreadcrumbList");
+  return data.itemListElement.map((item: { name: string; item: string }) => [item.name, item.item]);
+};
+const noSecrets = (text: string, where: string) => {
+  for (const secret of SECRET_TEXTS) assert.ok(!text.includes(secret), `${where}: ${secret}`);
+};
+
+test("the track page lists its public editions in the preview", async () => {
+  const html = await page("/enade/computacao");
+  const preview = previewOf(html);
+  assert.ok(preview.includes(`<a href="${BACH}">ENADE Computação ${YEAR} · Bacharelado</a> <span class="pp-note">3 questões objetivas</span>`));
+  assert.ok(preview.includes(`<a href="${LIC}">ENADE Computação ${YEAR} · Licenciatura</a> <span class="pp-note">3 questões objetivas</span>`));
+  assert.deepEqual(breadcrumbOf(html), [["CadernoCC", `${ORIGIN}/`], ["ENADE Computação", `${ORIGIN}/enade/computacao`]]);
+  assert.match(html, /<app-root ngCspNonce="[^"]+" hidden><\/app-root>/, "a web carrega oculta, atrás da prévia");
+});
+
+test("an edition page lists only its published official questions", async () => {
+  const html = await page(BACH);
+  assert.ok(html.includes(`<title>ENADE Computação ${YEAR} · Bacharelado: prova oficial com gabarito · CadernoCC</title>`));
+  assert.equal(canonicalOf(html), ORIGIN + BACH);
+  assert.deepEqual(breadcrumbOf(html).map(([name]: string[]) => name), ["CadernoCC", "ENADE Computação", `ENADE Computação ${YEAR} · Bacharelado`]);
+  const preview = previewOf(html);
+  const questions = [...preview.matchAll(/<a href="([^"]+)"><span class="pp-number">/g)].map((match) => match[1]);
+  assert.deepEqual(questions, [`${BACH}/q1`, `${BACH}/q2`, `${BACH}/q3`], "o rascunho fica fora");
+  assert.ok(preview.includes('<span class="pp-note">TEST ONLY PUBLIC enunciado com &lt;script&gt;alert(1)&lt;/script&gt; &amp; código: int x = 1; Qual é o valor de x?</span>'),
+    "o trecho da lista tira o marcador de código e escapa o texto");
+  assert.ok(preview.includes("Gabarito publicado (PDF)"), "o gabarito TEST ONLY é o único publicado");
+  assert.ok(!html.includes("TEST ONLY PUBLIC rascunho"));
+  noSecrets(html, BACH);
+});
+
+test("a question page shows the statement and the official answer behind details, never the explanation", async () => {
+  const html = await page(`${BACH}/q1`);
+  assert.equal(canonicalOf(html), `${ORIGIN}${BACH}/q1`);
+  assert.ok(html.includes(`<title>ENADE Computação ${YEAR} · Bacharelado · Questão 1 · CadernoCC</title>`));
+  assert.match(html, /<meta name="description" content="TEST ONLY PUBLIC enunciado com &lt;script&gt;alert\(1\)&lt;\/script&gt; &amp; código: int x = 1; Qual é o valor de x\?" \/>/);
+  assert.ok(!html.includes("<script>alert(1)"), "o enunciado chega escapado");
+  const preview = previewOf(html);
+  assert.ok(preview.includes('<p class="pp-prompt">TEST ONLY PUBLIC enunciado com &lt;script&gt;alert(1)&lt;/script&gt; &amp; código:</p>'));
+  assert.ok(preview.includes('<pre class="pp-code"><code>int x = 1;</code></pre>'));
+  assert.ok(preview.includes('<ol class="pp-options"><li><span class="pp-letter">A</span> TEST ONLY A</li><li><span class="pp-letter">B</span> TEST ONLY B</li></ol>'));
+  assert.match(preview, /<details class="pp-key"><summary>Ver o gabarito oficial<\/summary><p>Alternativa <strong>A<\/strong>\. Gabarito publicado: /);
+  assert.ok(preview.includes("conferida por agentes, sem revisão humana"), "mesma ressalva da web");
+  assert.ok(preview.includes(`<a rel="next" href="${BACH}/q2">Questão 2 →</a>`));
+  assert.ok(!preview.includes('rel="prev"'));
+  assert.ok(preview.includes(`<a href="${BACH}">Todas as 3 questões</a>`));
+  assert.ok(preview.includes(`<li><a href="${BACH}">${YEAR} · Bacharelado</a></li><li aria-current="page">Questão 1</li>`),
+    "o caminho visível usa o rótulo curto; os dados estruturados, o completo");
+  assert.ok(preview.includes('<nav class="pp-trail" aria-label="Você está em"><ol><li><a href="/">Início</a></li>'),
+    "o caminho começa em Início, como na aplicação; o JSON-LD leva o nome do site");
+  assert.ok(preview.includes("Ajuste de crédito ou retirada"));
+  noSecrets(html, `${BACH}/q1`);
+});
+
+test("a question repeated in another edition of the same year points its canonical to the first one", async () => {
+  const repeated = await page(`${LIC}/q2`);
+  assert.equal(canonicalOf(repeated), `${ORIGIN}${BACH}/q2`);
+  assert.ok(repeated.includes(`<meta property="og:url" content="${ORIGIN}${BACH}/q2" />`));
+  assert.equal(breadcrumbOf(repeated).at(-1)[1], `${ORIGIN}${LIC}/q2`, "a trilha de navegação continua sendo a da página");
+  assert.equal(canonicalOf(await page(`${BACH}/q2`)), `${ORIGIN}${BACH}/q2`);
+  assert.equal(canonicalOf(await page(`${LIC}/q7`)), `${ORIGIN}${LIC}/q7`);
+});
+
+test("an image question shows the official crop, and only published official crops leave without a session", async () => {
+  const url = `/api/question-images/${images.published}.webp`;
+  const preview = previewOf(await page(`${BACH}/q3`));
+  assert.match(preview, new RegExp(`<img src="${url}" width="\\d+" height="\\d+" alt="Questão 3 da prova ENADE Computação ${YEAR} · Bacharelado, recortada da página 1 do PDF oficial\\. O texto está transcrito abaixo\\." />`));
+  assert.ok(preview.includes('<details class="pp-transcription" open><summary>Transcrição do enunciado</summary><p class="pp-prompt">TEST ONLY PUBLIC recorte</p>'));
+  const image = await fetch(base + url);
+  assert.equal(image.status, 200);
+  assert.equal(image.headers.get("content-type"), "image/webp");
+  assert.equal(image.headers.get("cache-control"), "public, max-age=86400");
+  assert.equal(image.headers.get("set-cookie"), null);
+  for (const sha of [images.draft, images.disabled])
+    assert.equal((await fetch(`${base}/api/question-images/${sha}.webp`)).status, 401, "rascunho e família desligada pedem sessão");
+});
+
+test("addresses under an available track that are not pages answer 404 outside the index", async () => {
+  const missing = [`${BACH}/q4`, `${BACH}/q99`, `${BACH}/q01`, `/enade/computacao/${YEAR}`,
+    `/enade/computacao/${YEAR}-BACHARELADO`, "/enade/computacao/extra", `/pnd/computacao/${YEAR}`];
+  for (const path of missing) {
+    const html = await page(path, 404);
+    assert.ok(html.includes('<meta name="robots" content="noindex" />'), path);
+    assert.ok(!html.includes('id="page-preview"'), path);
+    assert.match(html, /<app-root ngCspNonce="[^"]+"><\/app-root>/, `${path}: a web abre visível`);
+  }
+  for (const path of [`/poscomp/${YEAR}`, `/poscomp/${YEAR}/q1`, "/enade", "/questoes"]) {
+    const html = await page(path);
+    assert.match(html, /<title>shell<\/title>/, path);
+    assert.equal(canonicalOf(html), undefined, path);
+  }
+});
+
+test("the public API reads editions and questions without a session and never returns the explanation", async () => {
+  const edition = await json(`/api/tracks/enade-computacao/editions/${YEAR}-bacharelado`);
+  assert.deepEqual([edition.label, edition.shortLabel], [`ENADE Computação ${YEAR} · Bacharelado`, `${YEAR} · Bacharelado`]);
+  assert.equal(edition.pageTitle, `ENADE Computação ${YEAR} · Bacharelado: prova oficial com gabarito · CadernoCC`);
+  assert.deepEqual([edition.track.id, edition.family.id, edition.questionCount, edition.answerKey.finality],
+    ["enade-computacao", "ENADE", 3, "ONLY_PUBLISHED"]);
+  // Três objetivas não fazem prova completa; os minutos vêm do formato do ENADE até 2025.
+  assert.deepEqual([edition.editionId, edition.fullExam, edition.minutes], [sources[0], false, 240]);
+  assert.deepEqual(edition.questions.map((question: any) => [question.number, question.path, question.canonicalPath]),
+    [1, 2, 3].map((n) => [n, `${BACH}/q${n}`, `${BACH}/q${n}`]));
+  assert.equal(edition.questions[0].excerpt, "TEST ONLY PUBLIC enunciado com <script>alert(1)</script> & código: int x = 1; Qual é o valor de x?",
+    "texto puro: a web escapa ao mostrar");
+
+  const question = await json(`/api/tracks/enade-computacao/editions/${YEAR}-licenciatura/questions/2`);
+  assert.deepEqual([question.path, question.canonicalPath, question.position, question.total], [`${LIC}/q2`, `${BACH}/q2`, 1, 3]);
+  assert.equal(question.pageTitle, `ENADE Computação ${YEAR} · Licenciatura · Questão 2 · CadernoCC`);
+  assert.deepEqual([question.officialAnswer.letter, question.officialAnswer.key.page, question.source.page], ["A", 1, 1]);
+  assert.deepEqual(question.options.map((option: any) => option.letter), ["A", "B"]);
+  assert.equal(question.reviewOrigin, "ASSISTED");
+  assert.deepEqual([question.previous, question.next?.path], [null, `${LIC}/q7`]);
+  assert.ok(!("explanation" in question));
+  noSecrets(JSON.stringify([edition, question]), "API");
+
+  const image = await json(`/api/tracks/enade-computacao/editions/${YEAR}-bacharelado/questions/3`);
+  assert.equal(image.presentation, "IMAGE");
+  assert.deepEqual(image.images.map((item: any) => item.url), [`/api/question-images/${images.published}.webp`]);
+
+  const missing = [`enade-computacao/editions/${YEAR}`, `ENADE/editions/${YEAR}-bacharelado`, `poscomp/editions/${YEAR}-bacharelado`,
+    `pnd-computacao/editions/${YEAR}`, `enade-computacao/editions/${YEAR}-bacharelado/questions/4`,
+    `enade-computacao/editions/${YEAR}-bacharelado/questions/0`, `enade-computacao/editions/${YEAR}-bacharelado/questions/x`];
+  for (const path of missing) assert.equal((await fetch(`${base}/api/tracks/${path}`)).status, 404, path);
+});
+
+test("the track dossier links each edition to its public page; variants without an address get null", async () => {
+  const enade = await json("/api/tracks/enade-computacao");
+  assert.equal(enade.pageTitle, "ENADE Computação: questões oficiais com gabarito · CadernoCC");
+  const mine = enade.editions.filter((edition: any) => edition.year === YEAR);
+  assert.deepEqual(mine.map((edition: any) => [edition.modality, edition.path]), [["BACHARELADO", BACH], ["LICENCIATURA", LIC]]);
+  const pnd = (await json("/api/tracks/pnd-computacao")).editions.filter((edition: any) => edition.year === YEAR);
+  assert.deepEqual(pnd.map((edition: any) => edition.path), [null, null], "dois tipos da PND no mesmo ano: sem endereço");
+});
+
+test("the track sitemap lists editions and canonical questions with dates and crops", async () => {
+  const index = await (await fetch(`${base}/sitemap.xml`)).text();
+  assert.match(index, new RegExp(`<sitemap><loc>${ORIGIN}/sitemaps/enade-computacao\\.xml</loc><lastmod>\\d{4}-\\d{2}-\\d{2}</lastmod></sitemap>`));
+  assert.ok(!index.includes("/sitemaps/poscomp.xml"));
+
+  const response = await fetch(`${base}/sitemaps/enade-computacao.xml`);
+  assert.equal(response.status, 200);
+  assert.match(response.headers.get("content-type") ?? "", /^application\/xml/);
+  const sitemap = await response.text();
+  assert.ok(sitemap.includes('xmlns:image="http://www.google.com/schemas/sitemap-image/1.1"'));
+  const mine = [...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map((match) => match[1]).filter((loc) => loc.includes(`/${YEAR}-`));
+  assert.deepEqual(mine, [BACH, `${BACH}/q1`, `${BACH}/q2`, `${BACH}/q3`, LIC, `${LIC}/q7`, `${LIC}/q8`].map((path) => ORIGIN + path),
+    "a repetida da licenciatura e o rascunho ficam fora");
+  assert.match(sitemap, new RegExp(`<url><loc>${ORIGIN}${BACH}/q3</loc><lastmod>\\d{4}-\\d{2}-\\d{2}</lastmod><image:image><image:loc>${ORIGIN}/api/question-images/${images.published}\\.webp</image:loc></image:image></url>`));
+  assert.ok(!sitemap.includes(images.draft) && !sitemap.includes(images.disabled));
+  for (const path of ["/sitemaps/poscomp.xml", "/sitemaps/nada.xml", "/sitemaps/ENADE-computacao.xml"])
+    assert.equal((await fetch(base + path)).status, 404, path);
+});
+
+test("a question withdrawn after the catalog was cached stops being served", async () => {
+  assert.ok((await page(`${LIC}/q8`)).includes("TEST ONLY PUBLIC questão que sai do ar"));
+  await db.query("UPDATE editorial_question SET current_version_id=NULL WHERE id=$1", [withdrawnParent]);
+  const html = await page(`${LIC}/q8`, 404);
+  assert.ok(html.includes('<meta name="robots" content="noindex" />'));
+  assert.equal((await fetch(`${base}/api/tracks/enade-computacao/editions/${YEAR}-licenciatura/questions/8`)).status, 404);
+});

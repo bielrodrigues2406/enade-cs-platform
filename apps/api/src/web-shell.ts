@@ -1,18 +1,17 @@
 import { randomBytes } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
-import { withHead, type PageHead } from "./seo.js";
+import { hasEmptyAppRoot, withHead, withPreview, type PageResolver, type ServerPage } from "./page-head.js";
 
 type ShellRequest = { method: string; path: string };
 type ShellResponse = {
   setHeader(name: string, value: string): unknown;
+  status(code: number): ShellResponse;
   type(contentType: string): ShellResponse;
   send(body: string): unknown;
 };
 
 const NONCE_PLACEHOLDER = "__CSP_NONCE__";
-/** Cabeçalho próprio do caminho (página de trilha), ou null para o padrão do index.html. */
-export type HeadResolver = (path: string) => Promise<PageHead | null>;
 
 /** Scripts ficam externos; apenas os estilos Angular recebem autorização por página. */
 export function webContentPolicy(nonce?: string): string {
@@ -30,17 +29,26 @@ export function webContentPolicy(nonce?: string): string {
   ].join("; ");
 }
 
+/** O index.html com o cabeçalho da página e, se houver, a prévia do corpo (ADR-019). */
+function render(template: string, page: ServerPage): string {
+  const html = withHead(template, page.head);
+  return page.preview ? withPreview(html, page.preview) : html;
+}
+
 /**
  * O mesmo nonce vai no cabeçalho e no ngCspNonce lido pelo Angular. Com
- * `headFor`, o endereço de uma trilha recebe título e descrição próprios; se a
- * consulta falhar, a página sai com o cabeçalho padrão.
+ * `pageFor`, trilhas, edições e questões públicas recebem cabeçalho, status e
+ * prévia próprios (site-pages.ts); se a consulta falhar, a página sai com o
+ * index.html padrão.
  */
-export function webShell(root: string, headFor?: HeadResolver) {
+export function webShell(root: string, pageFor?: PageResolver) {
   const template = readFileSync(join(root, "index.html"), "utf8");
   if (!template.includes(NONCE_PLACEHOLDER))
     throw new Error("WEB_DIST: index.html precisa do marcador ngCspNonce.");
   if (!/<title>[^<]*<\/title>/.test(template))
     throw new Error("WEB_DIST: index.html precisa de <title>.");
+  if (!hasEmptyAppRoot(template))
+    throw new Error("WEB_DIST: index.html precisa de <app-root> vazio para receber a prévia.");
 
   return (req: ShellRequest, res: ShellResponse, next: () => void): void => {
     if (!["GET", "HEAD"].includes(req.method)
@@ -49,17 +57,17 @@ export function webShell(root: string, headFor?: HeadResolver) {
       next();
       return;
     }
-    const send = (head: PageHead | null) => {
+    const send = (page: ServerPage | null) => {
       const nonce = randomBytes(16).toString("base64");
-      const html = head ? withHead(template, head) : template;
+      const html = page ? render(template, page) : template;
       res.setHeader("Content-Security-Policy", webContentPolicy(nonce));
       res.setHeader("Cache-Control", "no-store");
-      res.type("html").send(html.replaceAll(NONCE_PLACEHOLDER, nonce));
+      res.status(page?.status ?? 200).type("html").send(html.replaceAll(NONCE_PLACEHOLDER, nonce));
     };
-    if (!headFor) {
+    if (!pageFor) {
       send(null);
       return;
     }
-    headFor(req.path).then(send, () => send(null));
+    pageFor(req.path).then(send, () => send(null));
   };
 }

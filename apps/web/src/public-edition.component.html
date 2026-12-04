@@ -1,0 +1,117 @@
+<article class="td pe" [attr.data-exam]="address().track.family.slug">
+  <app-public-trail [crumbs]="crumbs()" (navigate)="navigate.emit($event)" />
+  @switch (state()) {
+    @case ("loading") {
+      <p class="td-status" role="status">Carregando a prova…</p>
+    }
+    @case ("missing") {
+      <app-public-missing [track]="address().track" (navigate)="navigate.emit($event)" (browse)="browse.emit()" />
+    }
+    @case ("error") {
+      <section class="notice" role="alert">
+        <h1>Prova indisponível</h1>
+        <p>{{ error() }}</p>
+        <button type="button" (click)="load()">Tentar novamente</button>
+      </section>
+    }
+    @case ("ready") {
+      @if (edition(); as data) {
+        <div class="td-masthead">
+          <div class="td-masthead-bar">
+            <span>{{ data.family.fullName }}</span>
+            <span class="td-masthead-meta">Fonte: {{ data.family.authorCredit }} · {{ data.year }}</span>
+          </div>
+
+          <div class="td-cover">
+            <span class="td-spine" aria-hidden="true"></span>
+            <div class="td-cover-copy">
+              <p class="td-stamp-row">
+                <span class="td-stamp">{{ data.family.name }}</span>
+                <span class="td-course-label">{{ modality(data.modality) }} · {{ data.area }}</span>
+              </p>
+              <h1>{{ data.label }}</h1>
+              <p class="td-description">
+                Questões objetivas da prova oficial, cada uma com o gabarito e a página de origem no PDF.
+                Responda e veja a correção comentada logo em seguida.
+              </p>
+
+              <dl class="td-counts" aria-label="Resumo desta prova">
+                <div>
+                  <dt>Objetivas publicadas</dt>
+                  <dd>{{ data.questionCount }}</dd>
+                </div>
+                @if (duration(data.minutes); as time) {
+                  <div>
+                    <dt>Duração da prova</dt>
+                    <dd>{{ time }}</dd>
+                  </div>
+                }
+              </dl>
+
+              <ul class="pe-sources" aria-label="Documentos oficiais">
+                <li>
+                  <a [href]="data.exam.url" target="_blank" rel="noopener noreferrer">Prova oficial (PDF)</a>
+                </li>
+                <li>
+                  <a [href]="data.answerKey.url" target="_blank" rel="noopener noreferrer">{{ keyLabel(data.answerKey.finality) }} (PDF)</a>
+                </li>
+              </ul>
+
+              <div class="td-actions">
+                @if (data.questions[0]; as first) {
+                  <a class="pe-start" [href]="first.path" (click)="follow($event, first.path)">
+                    Começar pela questão {{ first.number }}
+                  </a>
+                }
+                @if (data.fullExam) {
+                  <button type="button" class="outline" (click)="startFullExam(data)">
+                    Fazer a prova completa
+                  </button>
+                }
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <section class="td-section" aria-labelledby="pe-questions-title">
+          <div class="td-section-head">
+            <span class="td-index" aria-hidden="true"></span>
+            <div>
+              <h2 id="pe-questions-title">Questões da prova</h2>
+              <p class="td-section-note">
+                {{ data.questionCount }} {{ data.questionCount === 1 ? "questão publicada" : "questões publicadas" }}, na numeração oficial.
+              </p>
+            </div>
+          </div>
+          <ol class="pe-questions">
+            @for (question of data.questions; track question.path) {
+              <li>
+                <a class="pe-question" [href]="question.path" (click)="follow($event, question.path)">
+                  <span class="pe-number"><span class="visually-hidden">Questão </span>{{ questionNumber(question.number) }}</span>
+                  <span class="pe-copy">
+                    <span class="pe-topic">{{ question.topic }}</span>
+                    <span class="pe-excerpt">{{ question.excerpt }}</span>
+                  </span>
+                  <span class="pe-go" aria-hidden="true">→</span>
+                </a>
+              </li>
+            }
+          </ol>
+        </section>
+
+        <footer class="td-colophon" aria-label="Procedência e independência">
+          <p>
+            <strong>Procedência:</strong> questões e gabarito oficiais atribuídos a
+            <strong>{{ data.family.authorCredit }}</strong>, sempre gratuitos. Comentários e classificações
+            são assistidos por IA e identificados em cada questão; na dúvida, vale o PDF oficial.
+          </p>
+          <p>
+            Projeto educacional independente, sem vínculo institucional com Inep, MEC, SBC ou Fundatec.
+            Ajuste de crédito ou retirada:
+            <a href="mailto:direitos@cadernocc.com.br">direitos&#64;cadernocc.com.br</a>.
+          </p>
+        </footer>
+      }
+    }
+  }
+</article>

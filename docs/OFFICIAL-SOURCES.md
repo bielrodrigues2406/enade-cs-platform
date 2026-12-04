@@ -160,6 +160,8 @@ Alertas e por que existem:
 
 Respostas diferentes para o mesmo número no gabarito interrompem a extração desse documento, em vez de selecionar silenciosamente a primeira. A detecção de figuras é heurística; a ausência de alertas não representa aprovação editorial.
 
+Gabarito só em imagem: quando o PDF do gabarito não tem camada de texto, o extrator procura uma transcrição visual versionada em `data/answer-key-transcriptions/<id do gabarito>.json` (`scripts/lib/answer-key-transcription.mjs`). A transcrição fica presa ao SHA-256 do catálogo e guarda cada leitura independente à parte, no texto que a página mostra. Cada leitura passa pelo mesmo leitor do gabarito em texto, e o extrator exige ao menos duas leituras concordantes, de harnesses diferentes. A procedência (arquivo, SHA-256 e leitores) vai para `extraction.answerKey` do relatório e para o pacote de conferência, que continua confrontando cada letra com a imagem. Se o PDF tiver texto, o texto prevalece e uma transcrição registrada para ele é erro. Único caso até agora: o gabarito do POSCOMP 2025 ([POSCOMP-INVENTORY §5.2](POSCOMP-INVENTORY.md#52-fontes-da-sbc-e-dupla-leitura-do-gabarito-2025-0312)).
+
 Ligaduras (fi, fl, ti) extraídas como palavras separadas ("afi rma") são juntadas e listadas em `ligatureJoins` para conferência. A extração termina no questionário de percepção e confere a numeração contra o gabarito: prova incompleta não gera rascunho.
 
 Resultado em 26/10/2026:

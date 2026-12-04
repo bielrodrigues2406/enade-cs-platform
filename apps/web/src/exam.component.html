@@ -212,8 +212,8 @@
                     <app-question-concepts [versionId]="item.question.id" (open)="library.emit($event)" />
                   }
                   @if (result.answerKey; as key) {
-                    <p><a [href]="key.officialUrl" target="_blank" rel="noopener noreferrer">{{ key.finality === 'ONLY_PUBLISHED' ? 'Gabarito publicado pelo Inep' : 'Gabarito definitivo' }}: {{ key.title }}</a> · página {{ key.page }}</p>
-                    @if (key.finality === 'ONLY_PUBLISHED') { <p class="metadata">O Inep não indicou este gabarito como definitivo. É o único gabarito publicado que foi localizado para esta prova.</p> }
+                    <p><a [href]="key.officialUrl" target="_blank" rel="noopener noreferrer">{{ keyLabel(key.finality) }}: {{ key.title }}</a> · página {{ key.page }}</p>
+                    @if (key.finality === 'ONLY_PUBLISHED') { <p class="metadata">Este gabarito não foi indicado como definitivo; é o único publicado para a edição.</p> }
                   }
                 </section>
               }

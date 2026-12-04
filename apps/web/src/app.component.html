@@ -97,12 +97,59 @@
             @defer (on immediate) {
               <app-track-dossier
                 [trackId]="activeTrackViewId"
+                (navigate)="openPublicPath($event)"
+                (settled)="publicPageSettled($event)"
                 (studyCatalog)="studyFromTrack($event)"
                 (studyEditions)="openEditionsForTrack($event)"
                 (studyPractice)="openPracticeForTrack($event)"
               />
             } @placeholder {
-              <p class="track-dossier-placeholder" role="status">Carregando a trilha…</p>
+              <p class="public-placeholder" role="status">Carregando a trilha…</p>
+            }
+          } @else if (publicPage(); as page) {
+            <!-- Páginas públicas abaixo da trilha (ADR-019): edição, questão ou endereço inexistente. -->
+            @if (page.kind === "edition") {
+              @defer (on immediate) {
+                <app-public-edition
+                  [address]="page"
+                  (navigate)="openPublicPath($event)"
+                  (browse)="back()"
+                  (fullExam)="openEditionsForTrack($event)"
+                  (settled)="publicPageSettled($event)"
+                />
+              } @placeholder {
+                <p class="public-placeholder" role="status">Carregando a prova…</p>
+              }
+            } @else if (page.kind === "missing") {
+              @defer (on immediate) {
+                <app-public-missing [track]="page.track" (navigate)="openPublicPath($event)" (browse)="back()" (shown)="publicPageShown()" />
+              } @placeholder {
+                <p class="public-placeholder"></p>
+              }
+            } @else {
+              <!-- O pedaço da moldura baixa junto com os dados; a prévia só sai quando ela desenha a questão. -->
+              @defer (on immediate) {
+                @if (publicQuestion(); as context) {
+                  <app-public-question
+                    [question]="context"
+                    [answered]="!!question()?.answer && !editing()"
+                    (navigate)="openPublicPath($event)"
+                    (shown)="publicPageShown()"
+                  >
+                    <ng-container *ngTemplateOutlet="resolution" />
+                  </app-public-question>
+                } @else if (publicError()) {
+                  <section class="notice" role="alert">
+                    <h1>Não foi possível abrir a questão</h1>
+                    <p>{{ publicError() }}</p>
+                    <button type="button" (click)="retryPublicQuestion()">Tentar novamente</button>
+                  </section>
+                } @else {
+                  <p class="public-placeholder" role="status">Carregando a questão…</p>
+                }
+              } @placeholder {
+                <p class="public-placeholder" role="status">Carregando a questão…</p>
+              }
             }
           } @else if (answerKeyView()) {
             @defer (on immediate) {
@@ -453,261 +500,7 @@
                 </p>
               }
             </div>
-            @if (reviewReturn()) {
-              <p class="review-context">
-                {{
-                  question()!.answer && !editing()
-                    ? "Resposta confirmada. Volte ao caderno para conferir as questões a retomar."
-                    : "Resolva novamente. A resposta anterior só será substituída após confirmar."
-                }}
-              </p>
-              @if (
-                reviewCurrentVersion() &&
-                reviewCurrentVersion() !== question()!.id
-              ) {
-                <p class="review-version">
-                  Existe uma versão publicada mais recente. O resultado desta
-                  resolução usa o gabarito da versão
-                  {{ question()!.versionNumber }}.
-                </p>
-              }
-            }
-            <article class="resolution">
-              <app-question-content [question]="question()!" />
-              <form (ngSubmit)="save()">
-                <fieldset
-                  [class.answer-sheet]="isImage()"
-                  [disabled]="saving() || (!!question()!.answer && !editing())"
-                >
-                  <legend>
-                    {{
-                      isImage()
-                        ? "Marque a alternativa da imagem"
-                        : "Selecione uma alternativa"
-                    }}
-                  </legend>
-                  @for (
-                    option of question()!.options;
-                    track option.id;
-                    let i = $index
-                  ) {
-                    <div
-                      class="option-row"
-                      [class.is-correct]="
-                        optionOutcome(option.id) === 'correct'
-                      "
-                      [class.is-wrong]="optionOutcome(option.id) === 'wrong'"
-                    >
-                      <label
-                        class="option"
-                        [class.selected]="selected === option.id"
-                        ><input
-                          type="radio"
-                          name="answer"
-                          [value]="option.id"
-                          [(ngModel)]="selected"
-                          [attr.aria-label]="
-                            isImage() ? 'Alternativa ' + option.id : null
-                          "
-                          [attr.aria-describedby]="
-                            optionOutcome(option.id)
-                              ? 'outcome-' + option.id
-                              : null
-                          "
-                        /><span class="letter" aria-hidden="true">{{
-                          "ABCDE"[i]
-                        }}</span
-                        >@if (!isImage()) {
-                          <span>{{ option.text }}</span>
-                        }</label
-                      >
-                      @if (optionOutcome(option.id); as outcome) {
-                        <span class="option-tag" [id]="'outcome-' + option.id">
-                          @if (outcome === "correct") {
-                            <svg
-                              class="status-icon"
-                              viewBox="0 0 16 16"
-                              aria-hidden="true"
-                            >
-                              <path
-                                d="M3.5 8.5l3 3 6-7"
-                                fill="none"
-                                stroke="currentColor"
-                                stroke-width="1.8"
-                                stroke-linecap="round"
-                                stroke-linejoin="round"
-                              />
-                            </svg>
-                            {{ isImage() ? "Correta" : "Alternativa correta" }}
-                          } @else {
-                            <svg
-                              class="status-icon"
-                              viewBox="0 0 16 16"
-                              aria-hidden="true"
-                            >
-                              <path
-                                d="M4.5 4.5l7 7m0-7l-7 7"
-                                fill="none"
-                                stroke="currentColor"
-                                stroke-width="1.8"
-                                stroke-linecap="round"
-                              />
-                            </svg>
-                            Sua resposta
-                          }
-                        </span>
-                      }
-                    </div>
-                  }
-                </fieldset>
-                @if (!question()!.answer || editing()) {
-                  <div class="submit-row">
-                    <button type="submit" [disabled]="!selected || saving()">
-                      {{
-                        saving() ? "Confirmando…" : "Confirmar resposta"
-                      }}</button
-                    ><span>O feedback aparece após a confirmação.</span>
-                  </div>
-                }
-              </form>
-              @if (error()) {
-                <div class="notice" role="alert">
-                  <p>{{ error() }}</p>
-                  <p>
-                    Sua seleção foi preservada. Tente confirmar novamente; se
-                    houver conflito, reabra a questão.
-                  </p>
-                  <button class="outline" (click)="open(question()!.id)">
-                    Reabrir questão
-                  </button>
-                </div>
-              }
-              @if (question()!.answer && !editing()) {
-                <section
-                  class="feedback"
-                  [class.is-correct]="question()!.answer!.correct"
-                  [class.is-wrong]="!question()!.answer!.correct"
-                  aria-label="Resultado da resposta"
-                  role="status"
-                >
-                  <p class="feedback-result">
-                    @if (question()!.answer!.correct) {
-                      <svg
-                        class="status-icon"
-                        viewBox="0 0 16 16"
-                        aria-hidden="true"
-                      >
-                        <path
-                          d="M3.5 8.5l3 3 6-7"
-                          fill="none"
-                          stroke="currentColor"
-                          stroke-width="1.8"
-                          stroke-linecap="round"
-                          stroke-linejoin="round"
-                        />
-                      </svg>
-                      Resposta correta
-                    } @else {
-                      <svg
-                        class="status-icon"
-                        viewBox="0 0 16 16"
-                        aria-hidden="true"
-                      >
-                        <path
-                          d="M4.5 4.5l7 7m0-7l-7 7"
-                          fill="none"
-                          stroke="currentColor"
-                          stroke-width="1.8"
-                          stroke-linecap="round"
-                        />
-                      </svg>
-                      Resposta incorreta
-                    }
-                  </p>
-                  <p class="eyebrow">RESPOSTA SALVA</p>
-                  <h2>
-                    {{
-                      question()!.answer!.correct
-                        ? "Você acertou."
-                        : "Vamos entender este conceito."
-                    }}
-                  </h2>
-                  <p>
-                    <strong>Alternativa correta:</strong> {{ correctText() }}
-                  </p>
-                  @if (question()!.answer!.reviewNote) {
-                    <p class="review-note">
-                      <strong>Nota da conferência:</strong>
-                      {{ question()!.answer!.reviewNote }}
-                    </p>
-                  }
-                  @if (question()!.answer!.explanation) {
-                    <p class="feedback-explanation">
-                      {{ question()!.answer!.explanation }}
-                    </p>
-                    @if (question()!.answer!.explanationCredit) {
-                      <p class="metadata">
-                        @if (question()!.reviewOrigin !== "ASSISTED") {
-                          Explicação editorial:
-                        }
-                        {{ question()!.answer!.explanationCredit }}
-                      </p>
-                    }
-                  } @else {
-                    <p class="metadata">
-                      Ainda não há explicação para esta questão. Confira o
-                      raciocínio na prova original.
-                    </p>
-                  }
-                  @if (question()!.answer!.answerKey) {
-                    <p class="answer-key-source">
-                      <a
-                        [href]="question()!.answer!.answerKey!.officialUrl"
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        >{{
-                          question()!.answer!.answerKey!.finality ===
-                          "ONLY_PUBLISHED"
-                            ? "Gabarito publicado pelo Inep"
-                            : "Gabarito definitivo"
-                        }}:
-                        {{ question()!.answer!.answerKey!.title }}</a
-                      >
-                      · página {{ question()!.answer!.answerKey!.page }}
-                    </p>
-                    @if (
-                      question()!.answer!.answerKey!.finality ===
-                      "ONLY_PUBLISHED"
-                    ) {
-                      <p class="metadata">
-                        O Inep não indicou este gabarito como definitivo; é o
-                        único publicado para a edição.
-                      </p>
-                    }
-                  }
-                  <app-question-concepts [versionId]="question()!.id" (open)="openLibraryPath($event)" />
-                  @if (!question()!.answer!.correct) {
-                    @defer (on immediate) {
-                      <app-answer-reflection [versionId]="question()!.id" (stateChange)="reflectionState.set($event)" />
-                    }
-                  }
-                  <div class="feedback-actions">
-                    @if (nextQuestion(); as next) {
-                      <button
-                        (click)="openNext()"
-                        [disabled]="loading()"
-                        [attr.aria-label]="'Próxima questão: ' + next.title"
-                      >
-                        Próxima questão <span aria-hidden="true">→</span>
-                      </button>
-                    }
-                    <button class="text-button" (click)="editAnswer()">
-                      Alterar resposta
-                    </button>
-                  </div>
-                </section>
-              }
-            </article>
+            <ng-container *ngTemplateOutlet="resolution" />
           }
         }
         @if (!accountView() && !booting()) {
@@ -748,3 +541,249 @@
         }
       </main>
     </div>
+    <!-- Resolução da questão: a mesma no banco, no caderno de erros e na página pública (ADR-019). -->
+    <ng-template #resolution>
+      @if (reviewReturn()) {
+        <p class="review-context">
+          {{
+            question()!.answer && !editing()
+              ? "Resposta confirmada. Volte ao caderno para conferir as questões a retomar."
+              : "Resolva novamente. A resposta anterior só será substituída após confirmar."
+          }}
+        </p>
+        @if (
+          reviewCurrentVersion() &&
+          reviewCurrentVersion() !== question()!.id
+        ) {
+          <p class="review-version">
+            Existe uma versão publicada mais recente. O resultado desta
+            resolução usa o gabarito da versão
+            {{ question()!.versionNumber }}.
+          </p>
+        }
+      }
+      <article class="resolution">
+        <app-question-content [question]="question()!" />
+        <form (ngSubmit)="save()">
+          <fieldset
+            [class.answer-sheet]="isImage()"
+            [disabled]="saving() || (!!question()!.answer && !editing())"
+          >
+            <legend>
+              {{
+                isImage()
+                  ? "Marque a alternativa da imagem"
+                  : "Selecione uma alternativa"
+              }}
+            </legend>
+            @for (
+              option of question()!.options;
+              track option.id;
+              let i = $index
+            ) {
+              <div
+                class="option-row"
+                [class.is-correct]="
+                  optionOutcome(option.id) === 'correct'
+                "
+                [class.is-wrong]="optionOutcome(option.id) === 'wrong'"
+              >
+                <label
+                  class="option"
+                  [class.selected]="selected === option.id"
+                  ><input
+                    type="radio"
+                    name="answer"
+                    [value]="option.id"
+                    [(ngModel)]="selected"
+                    [attr.aria-label]="
+                      isImage() ? 'Alternativa ' + option.id : null
+                    "
+                    [attr.aria-describedby]="
+                      optionOutcome(option.id)
+                        ? 'outcome-' + option.id
+                        : null
+                    "
+                  /><span class="letter" aria-hidden="true">{{
+                    "ABCDE"[i]
+                  }}</span
+                  >@if (!isImage()) {
+                    <span>{{ option.text }}</span>
+                  }</label
+                >
+                @if (optionOutcome(option.id); as outcome) {
+                  <span class="option-tag" [id]="'outcome-' + option.id">
+                    @if (outcome === "correct") {
+                      <svg
+                        class="status-icon"
+                        viewBox="0 0 16 16"
+                        aria-hidden="true"
+                      >
+                        <path
+                          d="M3.5 8.5l3 3 6-7"
+                          fill="none"
+                          stroke="currentColor"
+                          stroke-width="1.8"
+                          stroke-linecap="round"
+                          stroke-linejoin="round"
+                        />
+                      </svg>
+                      {{ isImage() ? "Correta" : "Alternativa correta" }}
+                    } @else {
+                      <svg
+                        class="status-icon"
+                        viewBox="0 0 16 16"
+                        aria-hidden="true"
+                      >
+                        <path
+                          d="M4.5 4.5l7 7m0-7l-7 7"
+                          fill="none"
+                          stroke="currentColor"
+                          stroke-width="1.8"
+                          stroke-linecap="round"
+                        />
+                      </svg>
+                      Sua resposta
+                    }
+                  </span>
+                }
+              </div>
+            }
+          </fieldset>
+          @if (!question()!.answer || editing()) {
+            <div class="submit-row">
+              <button type="submit" [disabled]="!selected || saving()">
+                {{
+                  saving() ? "Confirmando…" : "Confirmar resposta"
+                }}</button
+              ><span>O feedback aparece após a confirmação.</span>
+            </div>
+          }
+        </form>
+        @if (error()) {
+          <div class="notice" role="alert">
+            <p>{{ error() }}</p>
+            <p>
+              Sua seleção foi preservada. Tente confirmar novamente; se
+              houver conflito, reabra a questão.
+            </p>
+            <button class="outline" (click)="reopenQuestion()">
+              Reabrir questão
+            </button>
+          </div>
+        }
+        @if (question()!.answer && !editing()) {
+          <section
+            class="feedback"
+            [class.is-correct]="question()!.answer!.correct"
+            [class.is-wrong]="!question()!.answer!.correct"
+            aria-label="Resultado da resposta"
+            role="status"
+          >
+            <p class="feedback-result">
+              @if (question()!.answer!.correct) {
+                <svg
+                  class="status-icon"
+                  viewBox="0 0 16 16"
+                  aria-hidden="true"
+                >
+                  <path
+                    d="M3.5 8.5l3 3 6-7"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="1.8"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                  />
+                </svg>
+                Resposta correta
+              } @else {
+                <svg
+                  class="status-icon"
+                  viewBox="0 0 16 16"
+                  aria-hidden="true"
+                >
+                  <path
+                    d="M4.5 4.5l7 7m0-7l-7 7"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="1.8"
+                    stroke-linecap="round"
+                  />
+                </svg>
+                Resposta incorreta
+              }
+            </p>
+            <p class="eyebrow">RESPOSTA SALVA</p>
+            <h2>
+              {{
+                question()!.answer!.correct
+                  ? "Você acertou."
+                  : "Vamos entender este conceito."
+              }}
+            </h2>
+            <p>
+              <strong>Alternativa correta:</strong> {{ correctText() }}
+            </p>
+            @if (question()!.answer!.reviewNote) {
+              <p class="review-note">
+                <strong>Nota da conferência:</strong>
+                {{ question()!.answer!.reviewNote }}
+              </p>
+            }
+            @if (question()!.answer!.explanation) {
+              <p class="feedback-explanation">
+                {{ question()!.answer!.explanation }}
+              </p>
+              @if (question()!.answer!.explanationCredit) {
+                <p class="metadata">
+                  @if (question()!.reviewOrigin !== "ASSISTED") {
+                    Explicação editorial:
+                  }
+                  {{ question()!.answer!.explanationCredit }}
+                </p>
+              }
+            } @else {
+              <p class="metadata">
+                Ainda não há explicação para esta questão. Confira o
+                raciocínio na prova original.
+              </p>
+            }
+            @if (question()!.answer!.answerKey; as key) {
+              <p class="answer-key-source">
+                <a [href]="key.officialUrl" target="_blank" rel="noopener noreferrer"
+                  >{{ keyLabel(key.finality) }}: {{ key.title }}</a
+                >
+                · página {{ key.page }}
+              </p>
+              @if (key.finality === "ONLY_PUBLISHED") {
+                <p class="metadata">
+                  Este gabarito não foi indicado como definitivo; é o único
+                  publicado para a edição.
+                </p>
+              }
+            }
+            <app-question-concepts [versionId]="question()!.id" (open)="openLibraryPath($event)" />
+            @if (!question()!.answer!.correct) {
+              @defer (on immediate) {
+                <app-answer-reflection [versionId]="question()!.id" (stateChange)="reflectionState.set($event)" />
+              }
+            }
+            <div class="feedback-actions">
+              @if (nextQuestion(); as next) {
+                <button
+                  (click)="openNext()"
+                  [disabled]="loading()"
+                  [attr.aria-label]="'Próxima questão: ' + next.title"
+                >
+                  Próxima questão <span aria-hidden="true">→</span>
+                </button>
+              }
+              <button class="text-button" (click)="editAnswer()">
+                Alterar resposta
+              </button>
+            </div>
+          </section>
+        }
+      </article>
+    </ng-template>

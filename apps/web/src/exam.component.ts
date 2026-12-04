@@ -15,6 +15,7 @@ import type {
 } from "./exam.types";
 import { formatMinutesLabel, modalityLabel, supportsEnade2026Format, withTrackParam } from "./exam-tracks";
 import { AREA_SIMULATION_LIMIT, attemptLabel, chooseAreaSimulation, type PracticeRequest } from "./practice-request";
+import { keyLabel } from "./public-pages";
 
 /** Folga para o servidor encerrar a prova depois do prazo (igual à da API). */
 const DEADLINE_GRACE_MS = 16000;
@@ -433,6 +434,9 @@ export class ExamComponent {
   partialRecent(data: PracticeAvailability) {
     return data.recent.filter((row) => !row.kind || row.kind === "PARTIAL");
   }
+
+  readonly keyLabel = keyLabel;
+
   modalityLabel(modality: string) {
     return modalityLabel(modality);
   }

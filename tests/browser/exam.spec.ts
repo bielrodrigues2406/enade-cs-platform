@@ -362,8 +362,8 @@ test("image practice reuses zoom and preserves keyboard and reflow across study 
   await finish(page);
   await page.getByRole("button", { name: "Rever respostas", exact: true }).click();
   await questionButton(page, image.position).click();
-  await expect(page.getByRole("link", { name: /^Gabarito publicado pelo Inep:/ })).toBeVisible();
-  await expect(page.getByText(/O Inep não indicou este gabarito como definitivo/)).toBeVisible();
+  await expect(page.getByRole("link", { name: /^Gabarito publicado:/ })).toBeVisible();
+  await expect(page.getByText(/Este gabarito não foi indicado como definitivo/)).toBeVisible();
 });
 
 test("registering preserves the guest attempt and logout isolates it from a fresh visitor", async ({ page, context }) => {
