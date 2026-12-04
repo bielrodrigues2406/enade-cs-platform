@@ -19,6 +19,12 @@ export type ExamFamily = {
   catalogFamilies: readonly string[];
   /** A URL oficial do PDF precisa começar por um destes prefixos. */
   officialUrlPrefixes: readonly string[];
+  /**
+   * Página oficial do exame na organizadora (migration 038). Vale como URL
+   * oficial só para documento que a organizadora não publicou em PDF e que
+   * entra pela cópia catalogada; sem página, toda fonte precisa de PDF oficial.
+   */
+  officialPageUrl: string | null;
 };
 
 const INEP_PORTAL = "https://www.gov.br/inep/";
@@ -38,6 +44,7 @@ export const EXAM_FAMILIES: Readonly<Record<ExamFamilyId, ExamFamily>> = {
       "https://download.inep.gov.br/download/Enade2008_RNP/",
       INEP_PORTAL,
     ],
+    officialPageUrl: null,
   },
   PND: {
     id: "PND",
@@ -47,6 +54,7 @@ export const EXAM_FAMILIES: Readonly<Record<ExamFamilyId, ExamFamily>> = {
     authorCredit: "Inep",
     catalogFamilies: ["PND"],
     officialUrlPrefixes: ["https://download.inep.gov.br/pnd/", INEP_PORTAL],
+    officialPageUrl: null,
   },
   POSCOMP: {
     id: "POSCOMP",
@@ -57,6 +65,7 @@ export const EXAM_FAMILIES: Readonly<Record<ExamFamilyId, ExamFamily>> = {
     catalogFamilies: ["POSCOMP"],
     // Hosts a confirmar no inventário POS-INV1; outro host entra por nova migration.
     officialUrlPrefixes: ["https://www.sbc.org.br/", "https://sbc.org.br/"],
+    officialPageUrl: "https://www.sbc.org.br/poscomp/",
   },
 };
 
