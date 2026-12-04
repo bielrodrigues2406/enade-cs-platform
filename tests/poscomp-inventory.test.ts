@@ -107,3 +107,23 @@ test("POS-INV1 flags known provenance hazards explicitly (2012 provisional key, 
   const exam2026 = catalog.documents.find((d) => d.id === "poscomp-2026-exam");
   assert.equal(exam2026?.optionCount, 4);
 });
+
+test("POS-IMP1: the pilot documents the SBC never published resolve to the POSCOMP page as mirror copies", async () => {
+  // Migration 038: o leitor de catálogo da API (e o bootstrap) dá a página
+  // oficial a cópia de documento sem PDF da SBC; o catálogo continua como o
+  // inventário registrou (sem officialUrl).
+  const { sourceCatalog } = await import("../apps/api/src/source-catalog.js");
+  const { EXAM_FAMILIES } = await import("../apps/api/src/exam-families.js");
+  const page = EXAM_FAMILIES.POSCOMP.officialPageUrl;
+  const byId = new Map((await sourceCatalog()).map((document) => [document.id, document]));
+  for (const id of ["poscomp-2023-answer-key", "poscomp-2025-exam", "poscomp-2025-answer-key", "poscomp-2026-exam", "poscomp-2026-answer-key"]) {
+    const document = byId.get(id);
+    assert.equal(document?.officialUrl, page, id);
+    assert.match(document?.mirrorUrl ?? "", /^https:\/\/raw\.githubusercontent\.com\/[^/]+\/[^/]+\/[a-f0-9]{40}\//, id);
+  }
+  // O que a SBC publicou mantém o PDF oficial, inclusive a prova 2022 (404 hoje, cópia catalogada).
+  assert.match(byId.get("poscomp-2024-exam")?.officialUrl ?? "", /^https:\/\/www\.sbc\.org\.br\/.+\.pdf$/);
+  assert.match(byId.get("poscomp-2022-exam")?.officialUrl ?? "", /\.pdf$/);
+  const raw = JSON.parse(readFileSync(path.resolve("data/poscomp-sources.json"), "utf8")).documents as { id: string; officialUrl: string | null }[];
+  assert.equal(raw.find((document) => document.id === "poscomp-2025-exam")?.officialUrl, null);
+});

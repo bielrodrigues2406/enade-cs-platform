@@ -384,10 +384,11 @@ test("the POSCOMP catalog joins the source flow with unique ids and allowed URLs
     for (const link of [document.officialUrl, document.mirrorUrl].filter(Boolean))
       assert.equal(validateDownloadUrl(link), link, document.id);
   }
-  // A API lista o que pode virar fonte: o documento só de espelho fica de fora.
+  // A API lista o que pode virar fonte: documento só de espelho entra com a
+  // página oficial do POSCOMP (migration 038), sem mudar o catálogo.
   const api = new Map((await sourceCatalog()).map((document) => [document.id, document]));
   for (const document of documents)
-    assert.equal(api.has(document.id), Boolean(document.officialUrl), document.id);
+    assert.equal(api.get(document.id)?.officialUrl, document.officialUrl ?? "https://www.sbc.org.br/poscomp/", document.id);
   assert.equal(api.get("poscomp-2024-exam")?.family, "POSCOMP");
 });
 

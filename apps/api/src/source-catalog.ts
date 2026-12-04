@@ -1,10 +1,12 @@
 import { readFile } from "node:fs/promises";
 import path from "node:path";
 import { fail } from "./api-error.js";
+import { familyOfCatalog } from "./exam-families.js";
 
 export type CatalogDocument = {
-  id: string; kind: string; year: number; area: string; modality: string;
-  officialUrl: string; sha256: string | null; byteSize?: number; pageCount?: number;
+  id: string; kind: string; year: number; area: string; modality: string; title?: string;
+  /** PDF da organizadora ou, para cópia de documento que ela não publicou, a página oficial do exame. */
+  officialUrl: string; mirrorUrl?: string; sha256: string | null; byteSize?: number; pageCount?: number;
   /** Família e curso da prova (ADR-017/018); ausentes, ENADE e computacao. */
   family?: string; course?: string; variant?: string | null;
   auxiliary?: boolean; originalBytesAvailable?: boolean;
@@ -36,9 +38,19 @@ export async function sourceCatalog(requireAuxiliary = false): Promise<CatalogDo
       return [];
     }
   }));
-  // Cópia só de espelho, sem URL da organizadora, não pode virar fonte: fica fora.
-  const documents = catalogs.flat().filter((document) => document.officialUrl);
+  const documents = catalogs.flat().flatMap(withOfficialUrl);
   if (new Set(documents.map((d) => d.id)).size !== documents.length)
     fail("Há identificadores repetidos nos catálogos de fontes.", 400);
   return documents;
+}
+
+/**
+ * Documento sem PDF da organizadora entra pela página oficial da família, se
+ * houver cópia catalogada (migration 038: só com obtenção MIRROR). Sem página
+ * ou sem cópia, não pode virar fonte e fica fora.
+ */
+function withOfficialUrl(document: CatalogDocument): CatalogDocument[] {
+  if (document.officialUrl) return [document];
+  const page = familyOfCatalog(document.family).officialPageUrl;
+  return page && document.mirrorUrl ? [{ ...document, officialUrl: page }] : [];
 }
