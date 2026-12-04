@@ -1,0 +1,97 @@
+# Caderno: identidade e navegação multiexame
+
+Status: direção aprovada por Gabriel em 04/12/2026 (marca **Caderno**, papel editorial claro, bastão de design e `apps/web` com o Claude). Executada em etapas revisáveis (seção 7). Complementa [DESIGN-QUALITY.md](DESIGN-QUALITY.md) e [UX-DESIGN-SPEC.md](UX-DESIGN-SPEC.md); em conflito, este documento vale para marca, navegação e as telas citadas.
+
+## 1. Leitura do problema
+
+A interface nasceu para uma prova (ENADE Computação) e recebeu o POSCOMP por cima. Auditoria em Chromium em 04/12/2026, com ENADE e POSCOMP ligados, em 1440, 768 e 390 px:
+
+| Prioridade | Achado | Onde |
+| --- | --- | --- |
+| P0 | Página inicial somava as duas provas e chamava POSCOMP 2023–2026 de "ENADE" | `landing` (corrigido no #100) |
+| P0 | Questão oficial do POSCOMP rotulada "Oficial · Inep" no banco e no início | `originLabel` sem crédito da família |
+| P1 | Marca "Preparação ENADE · Ciência da Computação" ao lado de um seletor "POSCOMP": três nomes para o produto (marca, título da aba "CadernoCC", rodapé) | cabeçalho, rodapé, `index.html` |
+| P1 | Seletor de trilha como caixa branca de formulário com barra grossa; vira adesivo sobre a capa azul | `track-selector` |
+| P1 | Prova no celular: cerca de 88% da primeira tela antes do enunciado; a folha de respostas e "Revisar e finalizar" sobem para o topo; a mesma origem aparece cinco vezes; o assunto da questão aparece durante a prova (é pista) | `exam`, `question-content` |
+| P1 | Início logado no POSCOMP fala de "próximo ENADE", do gabarito ENADE 2026 e da prova de 29/11 com 15 FG + 30 + 1 discursiva | `home` |
+| P1 | Menu lateral plano, grupos de um item, "Discursivas" e "Gabarito ENADE 2026" fixos no POSCOMP | `study-navigation` |
+| P1 | Recorte da questão ilegível a 390 px (texto do PDF fica com cerca de 6 px) | `question-content` |
+| P2 | Banco lista "POSCOMP 2026 · Questão 1, 2, 3…": o título não informa; o assunto fica em letra miúda | `app.component.html` |
+| P2 | Seção de edições da página inicial invisível até rolar (`opacity: 0`), deixando papel vazio abaixo da capa | `landing` |
+| P2 | Grade de quatro cartões iguais com ícone ("Tudo o que a preparação pede") | `landing` |
+
+Referência de qualidade dentro do próprio produto: `/gabarito-2026` (masthead de fio duplo, título em serifa, metadados em mono, folha com índice lateral). Tudo o que for redesenhado precisa estar no mesmo nível ou acima.
+
+## 2. Leitura de design
+
+Plataforma pública e gratuita de estudo para provas oficiais brasileiras, começando por Computação; público de graduação e pós, sessões longas no celular e no computador. Linguagem de **caderno impresso e jornal**: papel claro, tinta, uma caneta azul, fios finos, serifa para títulos e enunciados, mono para índices e metadados. Movimento contido. O produto é o conteúdo: a prova original, a página do PDF e o gabarito da banca.
+
+## 3. Marca
+
+- **Nome:** Caderno. Curto, editorial e independente de prova ou curso. O domínio continua `cadernocc.com.br`; o título da aba e o SEO usam "Caderno" (ADR-019 continua valendo para a estrutura dos títulos).
+- **Símbolo:** uma página de caderno vista de frente: capa azul (`--color-cover`), a **linha de margem** em marca-texto e três pautas. É o único elemento de marca e aparece no cabeçalho, no favicon e no rodapé.
+- **Assinatura:** "Caderno" em Source Serif 4 (tamanho óptico de título), sem subtítulo fixo. O curso e a prova não fazem parte da marca; eles são o **caderno aberto** (seção 4).
+- **Linha de margem:** fio vertical fino na cor de marca-texto atenuada, usado só em três lugares (símbolo, masthead da página inicial e folha da questão). É assinatura, não estado.
+
+## 4. Navegação multiexame: a estante
+
+Hoje há três trilhas (ENADE Computação, POSCOMP, PND sem conteúdo). O FRONT-MAP prevê dezenas: 17 áreas do ENADE 2027, outras famílias e cursos. Um dropdown com caixa não escala e não informa. Decisão:
+
+1. **O caderno aberto é o título da sessão.** No cabeçalho, depois do símbolo, a prova aberta aparece como texto: o nome da família em versalete mono com a cor da família, e o curso ao lado ("POSCOMP · Computação"). Sem caixa, sem barra; um chevron discreto e sublinhado no foco/hover. No celular, só o nome da família.
+2. **A estante** abre ao tocar no caderno aberto: painel grande no computador (popover ancorado, 720 px) e folha de baixo no celular (diálogo em tela cheia). Lista as famílias como seções; cada trilha é uma linha de índice com nome, crédito da banca (Inep, SBC), contagens reais (questões oficiais, edições, intervalo de anos) e dois destinos explícitos: **Estudar aqui** (troca a trilha) e **Página da prova** (dossiê público). Trilhas sem conteúdo aparecem como "em preparação", sem link. Com mais de oito trilhas, aparece um campo de busca que filtra por família, curso e banca.
+3. **O menu lateral mostra o contexto.** No topo do menu, a ficha do caderno aberto (família, curso, banca, "Trocar") repete o contexto onde o estudante decide para onde ir; no celular é a primeira coisa do menu.
+4. **Itens por capacidade, não por lista fixa.** Discursivas só aparecem em trilha com discursivas; o gabarito ENADE 2026 só na trilha ENADE Computação; Biblioteca e Flashcards nas trilhas do curso de Computação (o núcleo é de Computação). Grupos: Estudar (Biblioteca, Flashcards), Praticar (banco, treino, provas completas, discursivas, gabarito) e Revisar (caderno de erros, conquistas); Conquistas fica no menu porque o visitante sem conta também a usa. Nenhum grupo fica com um item só. Ao trocar para uma prova que não tem a tela aberta, o app volta ao banco de questões.
+5. **A página inicial deslogada é a própria estante** (seção 5.1).
+
+## 5. Telas
+
+### 5.1 Página inicial deslogada (`/`)
+
+- **Masthead** no papel claro, fio duplo como `/gabarito-2026`: à esquerda "Caderno" e a data por extenso em mono; à direita "Gratuito · sem anúncios · fonte oficial em cada questão".
+- **Título editorial** em serifa grande, sobre o que o produto é, não sobre uma prova: provas oficiais, questão por questão. Linha de margem à esquerda do bloco.
+- **Estante viva** logo abaixo do título, no lugar das folhas tortas: índice com pontilhado ligando o nome de cada prova à contagem real (como sumário de caderno), anos cobertos e destino. É a primeira escolha da página.
+- **Questão do dia:** uma única folha real e legível (recorte oficial com crédito e página do PDF), escolhida de forma determinística pela data entre as trilhas disponíveis, com "Resolver esta questão" para a página pública dela.
+- **Como funciona:** a demonstração animada atual, reduzida a uma coluna com três frases.
+- **Princípios** em três colunas separadas por fio (não cartões): fonte primeiro, sem pista antes de responder, aberto e com retirada a pedido (`direitos@`).
+- Nenhum conteúdo acima da dobra começa invisível; revelação ao rolar só com deslocamento curto e opacidade a partir de 0,6 quando o movimento é permitido.
+
+### 5.2 Início logado
+
+Mesma composição atual (capa, para você estudar, lateral), mas **toda frase e todo painel vêm da trilha aberta**: saudação sem nome de prova, gabarito ENADE 2026 só no ENADE Computação, painel "Formato da prova" a partir do formato oficial da trilha (blocos, tempo, alternativas) em vez da prova de 29/11 fixa, recomendação da Biblioteca só onde há núcleo.
+
+### 5.3 Questão e prova
+
+- **Durante a prova:** uma barra fixa de uma linha (sair, "POSCOMP 2024 · 12/68", tempo, pausar, folha). A folha de respostas é coluna lateral no computador e folha de baixo no celular, aberta pelo botão "Folha"; nunca vem antes da questão. A questão mostra só o recorte e uma linha de fonte ("SBC · POSCOMP 2024 · questão 12 · página 4 do PDF"); área, assunto e versão ficam para o resultado.
+- **Fora da prova (banco, página pública):** título, uma linha de assunto, uma linha de fonte com o PDF; versão vai para "Sobre esta questão".
+- **Leitura no celular:** abaixo de 600 px, o recorte ganha "Ler em texto" ao lado de "Ampliar"; a transcrição continua identificada como automática e conferida por agente, e a imagem continua valendo em caso de diferença.
+- **Banco:** o assunto vira o título da linha; "POSCOMP 2026 · Q1" vira metadado.
+
+## 6. Regras de implementação
+
+- Componentes novos com `templateUrl`/`styleUrl`; nada de HTML ou CSS em string TypeScript.
+- CSS específico de uma tela sai de `styles.css` para o componente (o pacote inicial está a 4 kB do aviso de 500 kB).
+- Só dados reais: contagens de `/api/tracks` e do catálogo; formato de prova do dossiê. Nada de data de prova inventada.
+- Acessibilidade: estante com `popover`/`dialog` nativos, foco no título ao abrir, Esc fecha e devolve o foco; alvos de 44 px; contraste conferido para a cor de cada família sobre o papel.
+- Validação de cada etapa: E2E existentes, Chromium em 1440/768/390 px com ENADE e POSCOMP ligados, teclado e movimento reduzido.
+
+## 7. Etapas
+
+| Etapa | Entrega | Estado |
+| --- | --- | --- |
+| A | Marca Caderno, estante, cabeçalho, menu lateral por capacidade, rodapé e crédito por família; `@defer` no início para o pacote inicial voltar a ~470 kB | entregue em `claude/design-caderno` |
+| B | Questão e prova limpas (barra única, folha de baixo, linha de fonte, leitura em texto) e banco com assunto no título | a fazer |
+| C | Página inicial deslogada (masthead, estante viva, questão do dia, princípios) com CSS próprio | a fazer |
+| D | Início logado por trilha (saudação, gabarito, formato da prova e Biblioteca vindos da trilha aberta) | a fazer |
+
+## 8. Onde está no código (etapa A)
+
+| Peça | Arquivos |
+| --- | --- |
+| Símbolo e assinatura | `#brandMark` em `app.component.html`; `.brand-*` em `styles.css`; `SITE_NAME` em `apps/api/src/page-head.ts`; título em `index.html` e `public-pages.ts` |
+| Estante | `exam-shelf.component.{ts,html,css}`; agrupamento, busca e contagens puras em `exam-tracks.ts` (`shelfFamilies`, `matchesShelfQuery`, `officialCountLabel`, `editionsCountLabel`) |
+| Cor da família | `[data-exam]` → `--color-family` em `styles.css` (estante, menu, dossiê e páginas públicas) |
+| Menu por capacidade | `trackCapabilities` em `exam-tracks.ts`; `studyGroups` e `destinationAvailable` em `study-navigation.ts`; ficha da prova aberta em `study-navigation.component.html` |
+| Crédito da banca | `authorCredit` no catálogo e no caderno de erros (API); `originLabel` em `origin-label.ts` |
+| Pacote inicial | início com `@defer (on immediate)`; cache do painel em `home-snapshot.ts` |
+
+Testes: `tests/exam-shelf.test.ts` (unitários) e `tests/browser/tracks-ui.spec.ts` (estante, troca de prova e menu no navegador).

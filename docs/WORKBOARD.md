@@ -18,6 +18,7 @@ Sem lote oficial conferido, R1 sai com conteúdo autoral identificado como tal. 
 
 | ID | Tarefa | Dono | Status | Depende de | Branch / PR | Arquivos principais |
 | --- | --- | --- | --- | --- | --- | --- |
+| DESIGN-CAD | Marca **Caderno**, estante de provas no topo, menu por capacidade da prova, crédito da banca por família e telas redesenhadas em quatro etapas ([DESIGN-CADERNO](DESIGN-CADERNO.md)); bastão de design e `apps/web` com o Claude por decisão de Gabriel (04/12) | Claude | etapa A pronta para revisão; B, C e D a seguir | `POS-PUB1` (#100) | `claude/design-caderno` | `apps/web/src/exam-shelf.component.*`, `study-navigation*`, `exam-tracks.ts`, `origin-label.ts`, `home-snapshot.ts`, [DESIGN-CADERNO](DESIGN-CADERNO.md) |
 | GAB-26 | Gabarito extraoficial do ENADE 2026: cadernos 3103, 3104 e 3105, conferência local, discursiva e Novidades | Claude (pedido de Gabriel em 30/11) | integrado | conferência posterior com o gabarito oficial do Inep | [#71](https://github.com/bielrodrigues2406/enade-cs-platform/pull/71) | `apps/web/src/answer-key-*`, `apps/web/public/enade-2026/`, [ENADE-2026-GABARITO](ENADE-2026-GABARITO.md), testes |
 | GAB-26-3101 | Conferir as fotos do caderno 3101, compor o gabarito e revisar as justificativas compartilhadas | Codex (pedido de Gabriel em 01/12) | integrado (`1750412`) | conferência posterior com o gabarito oficial do Inep | [#72](https://github.com/bielrodrigues2406/enade-cs-platform/pull/72) | `apps/web/src/answer-key-*`, `data/news/news.json`, [ENADE-2026-GABARITO](ENADE-2026-GABARITO.md), testes |
 | GAB-26-UI | Mesa unificada de conferência, painel rápido (`peek`), caderno comentado paginado, correções responsivas e revisão de link/acessibilidade da gaveta | Antigravity (01–02/12) | entregue junto ao merge do PR #73 | GAB-26, GAB-26-3101; sem migration | [#73](https://github.com/bielrodrigues2406/enade-cs-platform/pull/73), `feat/gabarito-2026-paginated-quality` | `apps/web/src/answer-key-*`, `apps/web/src/styles.css`, `tests/answer-key-2026.test.ts`, `tests/browser/answer-key.spec.ts` |
@@ -246,6 +247,15 @@ Pedido de Gabriel após o panorama: analisar Todas do ENEM e estudar referência
 ## Diário (handoffs)
 
 Entradas mais novas no topo. Formato: data · agente · tarefa · branch@commit · estado · próximo passo.
+
+- **04/12/2026 · Claude · `DESIGN-CAD` etapa A (marca, estante e menu) · `claude/design-caderno` · pronta para revisão:**
+  1. Gabriel passou o design e `apps/web` ao Claude; o Antigravity segue em conteúdo, extrator e FRONT-MAP. Visão, auditoria e etapas em [DESIGN-CADERNO](DESIGN-CADERNO.md).
+  2. **Marca:** "Caderno" com símbolo de página de caderno (capa azul, linha de margem em marca-texto e três pautas). Título padrão, manifest, sufixo dos títulos públicos ("· Caderno") e mensagens de serviço trocados; `GENERATED_CREDIT` mantido, porque está gravado nas questões publicadas.
+  3. **Estante:** a prova aberta é texto no topo (família na cor dela e curso); ao tocar, abre a estante por família, com contagens reais, "Estudar" e "Página da prova", trilhas "em preparação" e busca a partir de nove trilhas. Substitui o `track-selector`.
+  4. **Menu por capacidade:** ficha da prova aberta no topo; Discursivas só com discursivas, Gabarito ENADE 2026 só no ENADE Computação, Biblioteca e Flashcards nas trilhas de Computação; trocar para uma prova sem a tela aberta volta ao banco. O rodapé segue as mesmas capacidades, lista as provas e perdeu a data do ENADE 2026.
+  5. **Crédito:** o catálogo e o caderno de erros devolvem `authorCredit`; o POSCOMP aparece como "Oficial · SBC", e sem crédito fica "Oficial", sem supor o Inep.
+  6. **Pacote inicial:** o início passou a `@defer (on immediate)` e o cache do painel saiu para `home-snapshot.ts`: 469 kB (estava 508 kB com a estante).
+  7. **Próximo (Claude):** etapa B (prova e questão limpas no celular), C (página inicial deslogada) e D (início por trilha, sem "próximo ENADE" no POSCOMP).
 
 - **04/12/2026 · Claude · `POS-PUB1` (publicar o POSCOMP 2022–2026) · `claude/pos-pub1` · PR aberto; ativação com Gabriel:**
   1. Salvaguarda 4 do ADR-017 cumprida: `direitos@` recebe pelo MX (log do ImprovMX e caixa conferidos por Gabriel).

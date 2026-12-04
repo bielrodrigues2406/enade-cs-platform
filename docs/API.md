@@ -320,7 +320,7 @@ Uma **trilha** é o que o estudante escolhe estudar: uma família de provas ofer
 - O HTML de um caminho de trilha disponível, de edição ou de questão pública (com ou sem barra final) sai com `<title>`, `description`, `canonical` (a partir de `APP_ORIGIN`), Open Graph, `BreadcrumbList` e uma prévia do conteúdo (`<div id="page-preview">`) logo depois do `<app-root hidden>`. A web troca a prévia pela página interativa. Na questão repetida, o canonical aponta para a primeira ocorrência.
 - Qualquer outro caminho abaixo de uma trilha disponível responde 404 com `noindex` e sem prévia. Os demais caminhos mantêm o cabeçalho do `index.html`.
 - As trilhas e o catálogo público ficam em cache por um minuto. Se o banco falhar, a página sai com o cabeçalho padrão e o erro não fica em cache.
-- O título acompanha a navegação na web: trilha, edição e questão usam o `pageTitle` da API (o mesmo do servidor); o endereço inexistente, "Página não encontrada · CadernoCC"; as demais telas, o título do `index.html`.
+- O título acompanha a navegação na web: trilha, edição e questão usam o `pageTitle` da API (o mesmo do servidor); o endereço inexistente, "Página não encontrada · Caderno"; as demais telas, o título do `index.html`.
 
 ## Páginas públicas de edição e de questão (SEO-Q1, ADR-019)
 
