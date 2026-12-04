@@ -79,6 +79,37 @@
       }
     ]
   },
+  "historicalExtractionBlueprints": [
+    {
+      "id": "poscomp-computacao-2017-2019",
+      "yearFrom": 2017,
+      "yearTo": 2019,
+      "minutes": 240,
+      "questionCount": 70,
+      "optionCount": 5,
+      "blocks": [
+        {
+          "position": 1,
+          "label": "Matemática",
+          "first": 1,
+          "last": 20
+        },
+        {
+          "position": 2,
+          "label": "Fundamentos da Computação",
+          "first": 21,
+          "last": 50
+        },
+        {
+          "position": 3,
+          "label": "Tecnologia da Computação",
+          "first": 51,
+          "last": 70
+        }
+      ],
+      "note": "Faixa conferida nos cadernos oficiais 2017–2019 (bloco 3 impresso como 'Tecnologia da Computação'); entra no banco por migration própria pós-POS-IMP1."
+    }
+  ],
   "editions": [
     {
       "year": 2026,
