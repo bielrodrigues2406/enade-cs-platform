@@ -55,7 +55,7 @@ export class CatalogController {
     // snapshot. Only current published pointers enter any public aggregate.
     const result = await db.query(
       `WITH published AS (
-        SELECT q.id,q.title,q.topic,COALESCE(q.subject,q.topic) AS subject,q.prompt,q.origin,q.demonstration,
+        SELECT q.id,q.title,q.topic,COALESCE(q.subject,q.topic) AS subject,q.prompt,q.origin,q.author_credit AS "authorCredit",q.demonstration,
           q.version_number AS "versionNumber",q.source_question_number AS "questionNumber",
           CASE WHEN q.topic=ANY($8::text[]) THEN q.topic ELSE NULL END AS area,
           s.year,s.modality,
@@ -80,7 +80,7 @@ export class CatalogController {
       )
       SELECT json_build_object(
         'items',COALESCE((SELECT json_agg(i ORDER BY i.year DESC NULLS FIRST,i.modality,i."questionNumber" NULLS FIRST,i.id) FROM (
-          SELECT id,title,topic,subject,origin,demonstration,"versionNumber",answered,
+          SELECT id,title,topic,subject,origin,"authorCredit",demonstration,"versionNumber",answered,
             area,year,modality,"questionNumber"
           FROM filtered ORDER BY ${CATALOG_ORDER} LIMIT $6 OFFSET (SELECT effective_offset FROM page_bounds)
         ) i),'[]'::json),
@@ -97,7 +97,7 @@ export class CatalogController {
         'suggestions',COALESCE((SELECT json_agg(i ORDER BY i.rank) FROM (
           SELECT *,row_number() OVER (ORDER BY ${SUGGESTION_ORDER}) AS rank FROM (
             -- Uma não respondida por área, para variar o que o início sugere.
-            SELECT DISTINCT ON (COALESCE(area,topic)) id,title,topic,subject,origin,demonstration,
+            SELECT DISTINCT ON (COALESCE(area,topic)) id,title,topic,subject,origin,"authorCredit",demonstration,
               "versionNumber",answered,area,year,modality,"questionNumber"
             FROM published WHERE NOT answered
             ORDER BY COALESCE(area,topic),${SUGGESTION_ORDER}
