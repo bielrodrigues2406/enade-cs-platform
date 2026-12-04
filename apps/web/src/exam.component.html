@@ -326,7 +326,15 @@
         }
         @if (editions()?.editions?.length) {
           <section class="practice-editions" aria-label="Edições disponíveis">
-            @if (data.active) { <p id="editions-active-note" class="practice-blocked-note">Para começar outra prova, retome ou cancele a tentativa em andamento acima.</p> }
+            @if (data.active) {
+              <p id="editions-active-note" class="practice-blocked-note">
+                @if (blockedEdition(); as requested) {
+                  Você pediu a prova de {{ requested.year }}. Retome ou cancele a tentativa em andamento para começar outra.
+                } @else {
+                  Para começar outra prova, retome ou cancele a tentativa em andamento acima.
+                }
+              </p>
+            }
             @if (editionModalities().length > 1) {
               <div class="edition-filter" role="radiogroup" aria-label="Filtrar por curso">
                 <label><input type="radio" name="edition-filter" value="" [checked]="!editionFilter()" (change)="editionFilter.set('')" /> Todas</label>

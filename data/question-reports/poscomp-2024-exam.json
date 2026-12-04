@@ -819,7 +819,7 @@
         "notacao-combinada"
       ],
       "answer": "A",
-      "prompt": "Determine a saída S do circuito lógico abaixo:\n[Figura: circuito lógico combinacional com entradas A e B. A porta AND U6 recebe A e B (saída A·B); a porta OR U7 recebe a saída de U6 e a entrada B (saída A·B + B); a porta NOT U9 recebe a entrada B (saída ¬B); a porta NAND U8 recebe as saídas de U7 e U9, produzindo a saída S.]",
+      "prompt": "Determine a saída S do circuito lógico abaixo:\n[Figura: circuito lógico combinacional com duas entradas A e B e quatro portas lógicas: porta AND U6 recebendo as entradas A e B; porta OR U7 recebendo a saída de U6 e a entrada B; porta NOT U9 recebendo a entrada B; e porta NAND U8 recebendo as saídas de U7 e U9 para produzir a saída S.]",
       "options": [
         {
           "letter": "A",

@@ -9,6 +9,7 @@ import { startApiServer, type ApiServer } from "./api-server";
 // servido pelo webShell + seo.ts reais (CSP real, cabeçalho HTML do servidor,
 // POSCOMP ligado exclusivamente neste processo de teste, dados TEST ONLY).
 const PORT = 4311;
+const TEST_YEAR = 2099;
 const ORIGIN = `http://localhost:${PORT}`;
 const pool = new Pool({ connectionString: process.env.DATABASE_URL });
 const batch = `TEST ONLY tracks-ssr ${randomUUID()}`;
@@ -21,15 +22,15 @@ test.beforeAll(async () => {
   const client = await pool.connect();
   try {
     await client.query("BEGIN");
-    await removeTestExams(client, "ENADE", 2099);
-    await removeTestExams(client, "POSCOMP", 2099);
-    const enade = await insertExam(client, "ENADE", 2099, "computacao", "BACHARELADO");
+    await removeTestExams(client, "ENADE", TEST_YEAR);
+    await removeTestExams(client, "POSCOMP", TEST_YEAR);
+    const enade = await insertExam(client, "ENADE", TEST_YEAR, "computacao", "BACHARELADO");
     sourceIds.push(enade.id, enade.key);
     examIds.push(enade.id);
     for (let n = 1; n <= 10; n++) {
       await insertOfficial(client, enade, n, n <= 3 ? "Formação Geral" : "Redes", `${batch} ENADE Q${n}`);
     }
-    const poscomp = await insertExam(client, "POSCOMP", 2099, "computacao", "POS_GRADUACAO");
+    const poscomp = await insertExam(client, "POSCOMP", TEST_YEAR, "computacao", "POS_GRADUACAO");
     sourceIds.push(poscomp.id, poscomp.key);
     examIds.push(poscomp.id);
     for (let n = 1; n <= 10; n++) {

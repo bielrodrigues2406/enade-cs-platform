@@ -20,9 +20,10 @@ import {
   sourceView,
   type Source,
 } from "./source-store.js";
+import type { ApiRequest, ApiResponse } from "./http-request.js";
 @Controller("api/curation/sources")
 export class SourcesController {
-  @Get() async list(@Req() req: any) {
+  @Get() async list(@Req() req: ApiRequest) {
     const actor = await curator(req);
     return (
       await db.query<Source>(
@@ -30,14 +31,14 @@ export class SourcesController {
       )
     ).rows.map((s) => sourceView(s, actor.id));
   }
-  @Get(":id") async get(@Req() req: any, @Param("id") id: string) {
+  @Get(":id") async get(@Req() req: ApiRequest, @Param("id") id: string) {
     const actor = await curator(req);
     return sourceView(await sourceById(id), actor.id);
   }
   @Get(":id/file") async file(
-    @Req() req: any,
+    @Req() req: ApiRequest,
     @Param("id") id: string,
-    @Res() res: any,
+    @Res() res: ApiResponse,
   ) {
     await curator(req);
     const source = await sourceById(id),
@@ -51,7 +52,7 @@ export class SourcesController {
     res.send(bytes);
   }
   @Put(":id") async edit(
-    @Req() req: any,
+    @Req() req: ApiRequest,
     @Param("id") id: string,
     @Body() body: unknown,
   ) {
@@ -87,7 +88,7 @@ export class SourcesController {
     });
   }
   @Post(":id/review") @HttpCode(200) async review(
-    @Req() req: any,
+    @Req() req: ApiRequest,
     @Param("id") id: string,
     @Body() body: unknown,
   ) {
