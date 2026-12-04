@@ -2,17 +2,17 @@
   "schemaVersion": 1,
   "scope": "REPOSITORY_FILES_ONLY; not a production inventory or proof of publication; no canonical deduplication or reviewed topic classification",
   "totals": {
-    "documents": 60,
-    "withReports": 16,
-    "occurrences": 890,
+    "documents": 63,
+    "withReports": 19,
+    "occurrences": 1010,
     "objectiveApprovedInFiles": 246,
     "discursiveApprovedInFiles": 39
   },
   "totalsByFamily": {
     "ENADE": {
-      "documents": 11,
-      "withReports": 11,
-      "occurrences": 540,
+      "documents": 14,
+      "withReports": 14,
+      "occurrences": 660,
       "objectiveApprovedInFiles": 246,
       "discursiveApprovedInFiles": 39
     },
@@ -598,6 +598,68 @@
       ]
     },
     {
+      "document": "enade-2021-gti-exam",
+      "family": "ENADE",
+      "year": 2021,
+      "modality": "CST",
+      "title": "ENADE 2021 · Gestão da Tecnologia da Informação · CST · Prova",
+      "officialUrl": "https://download.inep.gov.br/enade/provas_e_gabaritos/2021_PV_tecnologia_gestao_tecnologia_informacao.pdf",
+      "sha256": "07821239b6a987923d85bc7923b13db556eff546e99ea139f32a1ef8476e0653",
+      "acquisitionStatusInCatalog": "DOWNLOADED_OFFICIAL",
+      "reportAvailable": true,
+      "extractionCompleteness": {
+        "missing": [],
+        "unexpected": []
+      },
+      "officialMatrix": "NOT_ACQUIRED",
+      "components": [
+        {
+          "kind": "OBJECTIVE",
+          "block": "COMPONENTE_ESPECIFICO",
+          "extracted": 27,
+          "outsideCC": 0,
+          "annulledInCC": 0,
+          "eligibleExtracted": 27,
+          "approvedInFiles": 0,
+          "analysisClassified": 0,
+          "topicIncidence": null
+        },
+        {
+          "kind": "OBJECTIVE",
+          "block": "FORMACAO_GERAL",
+          "extracted": 8,
+          "outsideCC": 0,
+          "annulledInCC": 0,
+          "eligibleExtracted": 8,
+          "approvedInFiles": 0,
+          "analysisClassified": 0,
+          "topicIncidence": null
+        },
+        {
+          "kind": "DISCURSIVE",
+          "block": "COMPONENTE_ESPECIFICO",
+          "extracted": 3,
+          "outsideCC": 0,
+          "annulledInCC": 0,
+          "eligibleExtracted": 3,
+          "approvedInFiles": 0,
+          "analysisClassified": 0,
+          "topicIncidence": null
+        },
+        {
+          "kind": "DISCURSIVE",
+          "block": "FORMACAO_GERAL",
+          "extracted": 2,
+          "outsideCC": 0,
+          "annulledInCC": 0,
+          "eligibleExtracted": 2,
+          "approvedInFiles": 0,
+          "analysisClassified": 0,
+          "topicIncidence": null
+        }
+      ]
+    },
+    {
       "document": "enade-2021-licenciatura-exam",
       "family": "ENADE",
       "year": 2021,
@@ -660,6 +722,68 @@
       ]
     },
     {
+      "document": "enade-2021-redes-exam",
+      "family": "ENADE",
+      "year": 2021,
+      "modality": "CST",
+      "title": "ENADE 2021 · Redes de Computadores · CST · Prova",
+      "officialUrl": "https://download.inep.gov.br/enade/provas_e_gabaritos/2021_PV_tecnologia_redes_computadores.pdf",
+      "sha256": "285a80b6a59c7f4d6ce08cf0c4791b545d18110c699a7e9bf715eae784f8faa7",
+      "acquisitionStatusInCatalog": "DOWNLOADED_OFFICIAL",
+      "reportAvailable": true,
+      "extractionCompleteness": {
+        "missing": [],
+        "unexpected": []
+      },
+      "officialMatrix": "NOT_ACQUIRED",
+      "components": [
+        {
+          "kind": "OBJECTIVE",
+          "block": "COMPONENTE_ESPECIFICO",
+          "extracted": 27,
+          "outsideCC": 0,
+          "annulledInCC": 0,
+          "eligibleExtracted": 27,
+          "approvedInFiles": 0,
+          "analysisClassified": 0,
+          "topicIncidence": null
+        },
+        {
+          "kind": "OBJECTIVE",
+          "block": "FORMACAO_GERAL",
+          "extracted": 8,
+          "outsideCC": 0,
+          "annulledInCC": 0,
+          "eligibleExtracted": 8,
+          "approvedInFiles": 0,
+          "analysisClassified": 0,
+          "topicIncidence": null
+        },
+        {
+          "kind": "DISCURSIVE",
+          "block": "COMPONENTE_ESPECIFICO",
+          "extracted": 3,
+          "outsideCC": 0,
+          "annulledInCC": 0,
+          "eligibleExtracted": 3,
+          "approvedInFiles": 0,
+          "analysisClassified": 0,
+          "topicIncidence": null
+        },
+        {
+          "kind": "DISCURSIVE",
+          "block": "FORMACAO_GERAL",
+          "extracted": 2,
+          "outsideCC": 0,
+          "annulledInCC": 0,
+          "eligibleExtracted": 2,
+          "approvedInFiles": 0,
+          "analysisClassified": 0,
+          "topicIncidence": null
+        }
+      ]
+    },
+    {
       "document": "enade-2021-si-exam",
       "family": "ENADE",
       "year": 2021,
@@ -715,6 +839,68 @@
           "outsideCC": 0,
           "annulledInCC": 0,
           "eligibleExtracted": 2,
+          "approvedInFiles": 0,
+          "analysisClassified": 0,
+          "topicIncidence": null
+        }
+      ]
+    },
+    {
+      "document": "enade-2023-engcomp-exam",
+      "family": "ENADE",
+      "year": 2023,
+      "modality": "BACHARELADO",
+      "title": "ENADE 2023 · Engenharia de Computação · Bacharelado · Prova",
+      "officialUrl": "https://download.inep.gov.br/enade/provas_e_gabaritos/2023_PV_engenharia_da_computacao.pdf",
+      "sha256": "e9939d226a450fb55b09cc4caa7c1e44bb7f22933769bda5c0902ee8aa0021b4",
+      "acquisitionStatusInCatalog": "DOWNLOADED_OFFICIAL",
+      "reportAvailable": true,
+      "extractionCompleteness": {
+        "missing": [],
+        "unexpected": []
+      },
+      "officialMatrix": "NOT_ACQUIRED",
+      "components": [
+        {
+          "kind": "OBJECTIVE",
+          "block": "COMPONENTE_ESPECIFICO",
+          "extracted": 29,
+          "outsideCC": 0,
+          "annulledInCC": 0,
+          "eligibleExtracted": 29,
+          "approvedInFiles": 0,
+          "analysisClassified": 0,
+          "topicIncidence": null
+        },
+        {
+          "kind": "OBJECTIVE",
+          "block": "FORMACAO_GERAL",
+          "extracted": 9,
+          "outsideCC": 0,
+          "annulledInCC": 0,
+          "eligibleExtracted": 9,
+          "approvedInFiles": 0,
+          "analysisClassified": 0,
+          "topicIncidence": null
+        },
+        {
+          "kind": "DISCURSIVE",
+          "block": "COMPONENTE_ESPECIFICO",
+          "extracted": 1,
+          "outsideCC": 0,
+          "annulledInCC": 0,
+          "eligibleExtracted": 1,
+          "approvedInFiles": 0,
+          "analysisClassified": 0,
+          "topicIncidence": null
+        },
+        {
+          "kind": "DISCURSIVE",
+          "block": "FORMACAO_GERAL",
+          "extracted": 1,
+          "outsideCC": 0,
+          "annulledInCC": 0,
+          "eligibleExtracted": 1,
           "approvedInFiles": 0,
           "analysisClassified": 0,
           "topicIncidence": null
@@ -12798,6 +12984,971 @@
       "textFingerprint": "9f9e99fba79dd74da46345d6c12fcba1572923a588b08b7d96aaa597641d9617"
     },
     {
+      "id": "enade-2021-gti-exam:D1",
+      "document": "enade-2021-gti-exam",
+      "key": "D1",
+      "kind": "DISCURSIVE",
+      "block": "FORMACAO_GERAL",
+      "pages": [
+        2,
+        3
+      ],
+      "scope": "CC_DOCUMENT_SCOPE",
+      "annulled": false,
+      "extractionStatus": "discursiva",
+      "reviewStatus": "NO_ACTIVE_REVIEW",
+      "reviewFile": null,
+      "catalogArea": null,
+      "catalogSubject": null,
+      "analysis": {
+        "status": "PENDING",
+        "topic": null,
+        "skill": null,
+        "canonicalId": null
+      },
+      "textFingerprint": "6bcb359dc989434372af906d9bc274eee1068ccacd4d0cd0b8b3a0f440c75961"
+    },
+    {
+      "id": "enade-2021-gti-exam:D2",
+      "document": "enade-2021-gti-exam",
+      "key": "D2",
+      "kind": "DISCURSIVE",
+      "block": "FORMACAO_GERAL",
+      "pages": [
+        4
+      ],
+      "scope": "CC_DOCUMENT_SCOPE",
+      "annulled": false,
+      "extractionStatus": "discursiva",
+      "reviewStatus": "NO_ACTIVE_REVIEW",
+      "reviewFile": null,
+      "catalogArea": null,
+      "catalogSubject": null,
+      "analysis": {
+        "status": "PENDING",
+        "topic": null,
+        "skill": null,
+        "canonicalId": null
+      },
+      "textFingerprint": "6301fb4cca52309567f79991fce7d18713ca862be7e2c3de0158cd9cf80c9064"
+    },
+    {
+      "id": "enade-2021-gti-exam:D3",
+      "document": "enade-2021-gti-exam",
+      "key": "D3",
+      "kind": "DISCURSIVE",
+      "block": "COMPONENTE_ESPECIFICO",
+      "pages": [
+        14,
+        15
+      ],
+      "scope": "CC_DOCUMENT_SCOPE",
+      "annulled": false,
+      "extractionStatus": "discursiva",
+      "reviewStatus": "NO_ACTIVE_REVIEW",
+      "reviewFile": null,
+      "catalogArea": null,
+      "catalogSubject": null,
+      "analysis": {
+        "status": "PENDING",
+        "topic": null,
+        "skill": null,
+        "canonicalId": null
+      },
+      "textFingerprint": "bb095efd51da28120aa36e56211a32478a3e48ea7dbefc645df9b3c3fe021b4d"
+    },
+    {
+      "id": "enade-2021-gti-exam:D4",
+      "document": "enade-2021-gti-exam",
+      "key": "D4",
+      "kind": "DISCURSIVE",
+      "block": "COMPONENTE_ESPECIFICO",
+      "pages": [
+        16,
+        17
+      ],
+      "scope": "CC_DOCUMENT_SCOPE",
+      "annulled": false,
+      "extractionStatus": "discursiva",
+      "reviewStatus": "NO_ACTIVE_REVIEW",
+      "reviewFile": null,
+      "catalogArea": null,
+      "catalogSubject": null,
+      "analysis": {
+        "status": "PENDING",
+        "topic": null,
+        "skill": null,
+        "canonicalId": null
+      },
+      "textFingerprint": "b9628ee429079de1314d2f150868a6b4645ba86d39bb59ecfa38bf639c07977a"
+    },
+    {
+      "id": "enade-2021-gti-exam:D5",
+      "document": "enade-2021-gti-exam",
+      "key": "D5",
+      "kind": "DISCURSIVE",
+      "block": "COMPONENTE_ESPECIFICO",
+      "pages": [
+        18
+      ],
+      "scope": "CC_DOCUMENT_SCOPE",
+      "annulled": false,
+      "extractionStatus": "discursiva",
+      "reviewStatus": "NO_ACTIVE_REVIEW",
+      "reviewFile": null,
+      "catalogArea": null,
+      "catalogSubject": null,
+      "analysis": {
+        "status": "PENDING",
+        "topic": null,
+        "skill": null,
+        "canonicalId": null
+      },
+      "textFingerprint": "07d7d530574a4353ec1dfd14075a3b0515c20741fcd19b120cdb6c0c06401068"
+    },
+    {
+      "id": "enade-2021-gti-exam:Q1",
+      "document": "enade-2021-gti-exam",
+      "key": "Q1",
+      "kind": "OBJECTIVE",
+      "block": "FORMACAO_GERAL",
+      "pages": [
+        5
+      ],
+      "scope": "CC_DOCUMENT_SCOPE",
+      "annulled": false,
+      "extractionStatus": "rascunho",
+      "reviewStatus": "NO_ACTIVE_REVIEW",
+      "reviewFile": null,
+      "catalogArea": null,
+      "catalogSubject": null,
+      "analysis": {
+        "status": "PENDING",
+        "topic": null,
+        "skill": null,
+        "canonicalId": null
+      },
+      "textFingerprint": "00049aa0743da96222d43b17fcf6bbb9988eac4404348fe46763575aaf6b76e3"
+    },
+    {
+      "id": "enade-2021-gti-exam:Q10",
+      "document": "enade-2021-gti-exam",
+      "key": "Q10",
+      "kind": "OBJECTIVE",
+      "block": "COMPONENTE_ESPECIFICO",
+      "pages": [
+        20
+      ],
+      "scope": "CC_DOCUMENT_SCOPE",
+      "annulled": false,
+      "extractionStatus": "rascunho",
+      "reviewStatus": "NO_ACTIVE_REVIEW",
+      "reviewFile": null,
+      "catalogArea": null,
+      "catalogSubject": null,
+      "analysis": {
+        "status": "PENDING",
+        "topic": null,
+        "skill": null,
+        "canonicalId": null
+      },
+      "textFingerprint": "4a2f42222cd2dfe0c150b8e2dc39af51b6fe79e71477303304925520a68dcfbb"
+    },
+    {
+      "id": "enade-2021-gti-exam:Q11",
+      "document": "enade-2021-gti-exam",
+      "key": "Q11",
+      "kind": "OBJECTIVE",
+      "block": "COMPONENTE_ESPECIFICO",
+      "pages": [
+        21
+      ],
+      "scope": "CC_DOCUMENT_SCOPE",
+      "annulled": false,
+      "extractionStatus": "rascunho",
+      "reviewStatus": "NO_ACTIVE_REVIEW",
+      "reviewFile": null,
+      "catalogArea": null,
+      "catalogSubject": null,
+      "analysis": {
+        "status": "PENDING",
+        "topic": null,
+        "skill": null,
+        "canonicalId": null
+      },
+      "textFingerprint": "9529a624811fbbdf9b80363332c165ba9a1bcb63c5ed685a1b345c94ae1b9e98"
+    },
+    {
+      "id": "enade-2021-gti-exam:Q12",
+      "document": "enade-2021-gti-exam",
+      "key": "Q12",
+      "kind": "OBJECTIVE",
+      "block": "COMPONENTE_ESPECIFICO",
+      "pages": [
+        21
+      ],
+      "scope": "CC_DOCUMENT_SCOPE",
+      "annulled": false,
+      "extractionStatus": "rascunho",
+      "reviewStatus": "NO_ACTIVE_REVIEW",
+      "reviewFile": null,
+      "catalogArea": null,
+      "catalogSubject": null,
+      "analysis": {
+        "status": "PENDING",
+        "topic": null,
+        "skill": null,
+        "canonicalId": null
+      },
+      "textFingerprint": "9e52538ee386b9883d06b280bb1c347f905d7997f40f139fe71b5131f7871188"
+    },
+    {
+      "id": "enade-2021-gti-exam:Q13",
+      "document": "enade-2021-gti-exam",
+      "key": "Q13",
+      "kind": "OBJECTIVE",
+      "block": "COMPONENTE_ESPECIFICO",
+      "pages": [
+        22
+      ],
+      "scope": "CC_DOCUMENT_SCOPE",
+      "annulled": false,
+      "extractionStatus": "rascunho",
+      "reviewStatus": "NO_ACTIVE_REVIEW",
+      "reviewFile": null,
+      "catalogArea": null,
+      "catalogSubject": null,
+      "analysis": {
+        "status": "PENDING",
+        "topic": null,
+        "skill": null,
+        "canonicalId": null
+      },
+      "textFingerprint": "b583a65a85620328d9a5fbc0761d633716fe8d774643613ce5337f2eafb47fe8"
+    },
+    {
+      "id": "enade-2021-gti-exam:Q14",
+      "document": "enade-2021-gti-exam",
+      "key": "Q14",
+      "kind": "OBJECTIVE",
+      "block": "COMPONENTE_ESPECIFICO",
+      "pages": [
+        23
+      ],
+      "scope": "CC_DOCUMENT_SCOPE",
+      "annulled": false,
+      "extractionStatus": "revisao-manual",
+      "reviewStatus": "NO_ACTIVE_REVIEW",
+      "reviewFile": null,
+      "catalogArea": null,
+      "catalogSubject": null,
+      "analysis": {
+        "status": "PENDING",
+        "topic": null,
+        "skill": null,
+        "canonicalId": null
+      },
+      "textFingerprint": "220ceebfe43e1756f2aa26f282f53f5b6d69bec1405e95e87eba3f8b5dec0662"
+    },
+    {
+      "id": "enade-2021-gti-exam:Q15",
+      "document": "enade-2021-gti-exam",
+      "key": "Q15",
+      "kind": "OBJECTIVE",
+      "block": "COMPONENTE_ESPECIFICO",
+      "pages": [
+        24
+      ],
+      "scope": "CC_DOCUMENT_SCOPE",
+      "annulled": false,
+      "extractionStatus": "rascunho",
+      "reviewStatus": "NO_ACTIVE_REVIEW",
+      "reviewFile": null,
+      "catalogArea": null,
+      "catalogSubject": null,
+      "analysis": {
+        "status": "PENDING",
+        "topic": null,
+        "skill": null,
+        "canonicalId": null
+      },
+      "textFingerprint": "e6ad765ec66b363873ed841eec657a33840fd9a0c72da6e7ce437f9a77abea43"
+    },
+    {
+      "id": "enade-2021-gti-exam:Q16",
+      "document": "enade-2021-gti-exam",
+      "key": "Q16",
+      "kind": "OBJECTIVE",
+      "block": "COMPONENTE_ESPECIFICO",
+      "pages": [
+        25
+      ],
+      "scope": "CC_DOCUMENT_SCOPE",
+      "annulled": false,
+      "extractionStatus": "rascunho",
+      "reviewStatus": "NO_ACTIVE_REVIEW",
+      "reviewFile": null,
+      "catalogArea": null,
+      "catalogSubject": null,
+      "analysis": {
+        "status": "PENDING",
+        "topic": null,
+        "skill": null,
+        "canonicalId": null
+      },
+      "textFingerprint": "0fb55e1b27684c961a88c38b53a2fb994e36d2ebc8c155da9fb176566c9dc00e"
+    },
+    {
+      "id": "enade-2021-gti-exam:Q17",
+      "document": "enade-2021-gti-exam",
+      "key": "Q17",
+      "kind": "OBJECTIVE",
+      "block": "COMPONENTE_ESPECIFICO",
+      "pages": [
+        26
+      ],
+      "scope": "CC_DOCUMENT_SCOPE",
+      "annulled": false,
+      "extractionStatus": "rascunho",
+      "reviewStatus": "NO_ACTIVE_REVIEW",
+      "reviewFile": null,
+      "catalogArea": null,
+      "catalogSubject": null,
+      "analysis": {
+        "status": "PENDING",
+        "topic": null,
+        "skill": null,
+        "canonicalId": null
+      },
+      "textFingerprint": "49aaa6f005bd4d63a0806bd55e88cd92d58d9c225ffb100034b57e2c482b2ee6"
+    },
+    {
+      "id": "enade-2021-gti-exam:Q18",
+      "document": "enade-2021-gti-exam",
+      "key": "Q18",
+      "kind": "OBJECTIVE",
+      "block": "COMPONENTE_ESPECIFICO",
+      "pages": [
+        26
+      ],
+      "scope": "CC_DOCUMENT_SCOPE",
+      "annulled": false,
+      "extractionStatus": "rascunho",
+      "reviewStatus": "NO_ACTIVE_REVIEW",
+      "reviewFile": null,
+      "catalogArea": null,
+      "catalogSubject": null,
+      "analysis": {
+        "status": "PENDING",
+        "topic": null,
+        "skill": null,
+        "canonicalId": null
+      },
+      "textFingerprint": "c4ba5faf238730cf337685b83e1dd51c76de6a6f45ca4b9b172bf8661a9ea8e3"
+    },
+    {
+      "id": "enade-2021-gti-exam:Q19",
+      "document": "enade-2021-gti-exam",
+      "key": "Q19",
+      "kind": "OBJECTIVE",
+      "block": "COMPONENTE_ESPECIFICO",
+      "pages": [
+        27
+      ],
+      "scope": "CC_DOCUMENT_SCOPE",
+      "annulled": false,
+      "extractionStatus": "rascunho",
+      "reviewStatus": "NO_ACTIVE_REVIEW",
+      "reviewFile": null,
+      "catalogArea": null,
+      "catalogSubject": null,
+      "analysis": {
+        "status": "PENDING",
+        "topic": null,
+        "skill": null,
+        "canonicalId": null
+      },
+      "textFingerprint": "aba3cec1bb00d17d07e5460a2f32e03a62eaf0e890a511d10975cd9109357cab"
+    },
+    {
+      "id": "enade-2021-gti-exam:Q2",
+      "document": "enade-2021-gti-exam",
+      "key": "Q2",
+      "kind": "OBJECTIVE",
+      "block": "FORMACAO_GERAL",
+      "pages": [
+        6,
+        7
+      ],
+      "scope": "CC_DOCUMENT_SCOPE",
+      "annulled": false,
+      "extractionStatus": "revisao-manual",
+      "reviewStatus": "NO_ACTIVE_REVIEW",
+      "reviewFile": null,
+      "catalogArea": null,
+      "catalogSubject": null,
+      "analysis": {
+        "status": "PENDING",
+        "topic": null,
+        "skill": null,
+        "canonicalId": null
+      },
+      "textFingerprint": "86d52e5edb28b0f04f34c3af40297b7b3b8811b9f80ace36715cf4e829111cca"
+    },
+    {
+      "id": "enade-2021-gti-exam:Q20",
+      "document": "enade-2021-gti-exam",
+      "key": "Q20",
+      "kind": "OBJECTIVE",
+      "block": "COMPONENTE_ESPECIFICO",
+      "pages": [
+        28
+      ],
+      "scope": "CC_DOCUMENT_SCOPE",
+      "annulled": false,
+      "extractionStatus": "revisao-manual",
+      "reviewStatus": "NO_ACTIVE_REVIEW",
+      "reviewFile": null,
+      "catalogArea": null,
+      "catalogSubject": null,
+      "analysis": {
+        "status": "PENDING",
+        "topic": null,
+        "skill": null,
+        "canonicalId": null
+      },
+      "textFingerprint": "dbf9eb2d76168db7bfd3455127dd0a2f965471fd409dd6a2f6ca8fc9711c28ee"
+    },
+    {
+      "id": "enade-2021-gti-exam:Q21",
+      "document": "enade-2021-gti-exam",
+      "key": "Q21",
+      "kind": "OBJECTIVE",
+      "block": "COMPONENTE_ESPECIFICO",
+      "pages": [
+        29
+      ],
+      "scope": "CC_DOCUMENT_SCOPE",
+      "annulled": false,
+      "extractionStatus": "rascunho",
+      "reviewStatus": "NO_ACTIVE_REVIEW",
+      "reviewFile": null,
+      "catalogArea": null,
+      "catalogSubject": null,
+      "analysis": {
+        "status": "PENDING",
+        "topic": null,
+        "skill": null,
+        "canonicalId": null
+      },
+      "textFingerprint": "e80a0d6b9dcb36b7656b20ae2b8f5aa98519ec5865ec10775e729f4179923197"
+    },
+    {
+      "id": "enade-2021-gti-exam:Q22",
+      "document": "enade-2021-gti-exam",
+      "key": "Q22",
+      "kind": "OBJECTIVE",
+      "block": "COMPONENTE_ESPECIFICO",
+      "pages": [
+        29
+      ],
+      "scope": "CC_DOCUMENT_SCOPE",
+      "annulled": false,
+      "extractionStatus": "rascunho",
+      "reviewStatus": "NO_ACTIVE_REVIEW",
+      "reviewFile": null,
+      "catalogArea": null,
+      "catalogSubject": null,
+      "analysis": {
+        "status": "PENDING",
+        "topic": null,
+        "skill": null,
+        "canonicalId": null
+      },
+      "textFingerprint": "4aced93332b5c058c110c2b5207ee6d8378e01daa8cf9e87bb248a658b96bae6"
+    },
+    {
+      "id": "enade-2021-gti-exam:Q23",
+      "document": "enade-2021-gti-exam",
+      "key": "Q23",
+      "kind": "OBJECTIVE",
+      "block": "COMPONENTE_ESPECIFICO",
+      "pages": [
+        30
+      ],
+      "scope": "CC_DOCUMENT_SCOPE",
+      "annulled": false,
+      "extractionStatus": "rascunho",
+      "reviewStatus": "NO_ACTIVE_REVIEW",
+      "reviewFile": null,
+      "catalogArea": null,
+      "catalogSubject": null,
+      "analysis": {
+        "status": "PENDING",
+        "topic": null,
+        "skill": null,
+        "canonicalId": null
+      },
+      "textFingerprint": "275f75b418c21d29455fc7ce6e1329e46e6cecb7befd58af8516bbf900891c72"
+    },
+    {
+      "id": "enade-2021-gti-exam:Q24",
+      "document": "enade-2021-gti-exam",
+      "key": "Q24",
+      "kind": "OBJECTIVE",
+      "block": "COMPONENTE_ESPECIFICO",
+      "pages": [
+        30
+      ],
+      "scope": "CC_DOCUMENT_SCOPE",
+      "annulled": false,
+      "extractionStatus": "rascunho",
+      "reviewStatus": "NO_ACTIVE_REVIEW",
+      "reviewFile": null,
+      "catalogArea": null,
+      "catalogSubject": null,
+      "analysis": {
+        "status": "PENDING",
+        "topic": null,
+        "skill": null,
+        "canonicalId": null
+      },
+      "textFingerprint": "7040fe58f75e092e15fd9b869beb3bacbf41d20f3cf9a47fa6d83071c4467ac5"
+    },
+    {
+      "id": "enade-2021-gti-exam:Q25",
+      "document": "enade-2021-gti-exam",
+      "key": "Q25",
+      "kind": "OBJECTIVE",
+      "block": "COMPONENTE_ESPECIFICO",
+      "pages": [
+        31
+      ],
+      "scope": "CC_DOCUMENT_SCOPE",
+      "annulled": false,
+      "extractionStatus": "revisao-manual",
+      "reviewStatus": "NO_ACTIVE_REVIEW",
+      "reviewFile": null,
+      "catalogArea": null,
+      "catalogSubject": null,
+      "analysis": {
+        "status": "PENDING",
+        "topic": null,
+        "skill": null,
+        "canonicalId": null
+      },
+      "textFingerprint": "b0a25aef1c8d4f858cf8708c8e7fc743b906a6bea8927577bda74cc5a021228d"
+    },
+    {
+      "id": "enade-2021-gti-exam:Q26",
+      "document": "enade-2021-gti-exam",
+      "key": "Q26",
+      "kind": "OBJECTIVE",
+      "block": "COMPONENTE_ESPECIFICO",
+      "pages": [
+        32
+      ],
+      "scope": "CC_DOCUMENT_SCOPE",
+      "annulled": false,
+      "extractionStatus": "rascunho",
+      "reviewStatus": "NO_ACTIVE_REVIEW",
+      "reviewFile": null,
+      "catalogArea": null,
+      "catalogSubject": null,
+      "analysis": {
+        "status": "PENDING",
+        "topic": null,
+        "skill": null,
+        "canonicalId": null
+      },
+      "textFingerprint": "76f164fe9063b5bdfe79869ac23eae409914eae997c04522f964cecbb1371327"
+    },
+    {
+      "id": "enade-2021-gti-exam:Q27",
+      "document": "enade-2021-gti-exam",
+      "key": "Q27",
+      "kind": "OBJECTIVE",
+      "block": "COMPONENTE_ESPECIFICO",
+      "pages": [
+        33
+      ],
+      "scope": "CC_DOCUMENT_SCOPE",
+      "annulled": false,
+      "extractionStatus": "rascunho",
+      "reviewStatus": "NO_ACTIVE_REVIEW",
+      "reviewFile": null,
+      "catalogArea": null,
+      "catalogSubject": null,
+      "analysis": {
+        "status": "PENDING",
+        "topic": null,
+        "skill": null,
+        "canonicalId": null
+      },
+      "textFingerprint": "69e8c802bf03508410cfb7b646a2459cae91546f88b378dd1e8113cb4ff17cd5"
+    },
+    {
+      "id": "enade-2021-gti-exam:Q28",
+      "document": "enade-2021-gti-exam",
+      "key": "Q28",
+      "kind": "OBJECTIVE",
+      "block": "COMPONENTE_ESPECIFICO",
+      "pages": [
+        33
+      ],
+      "scope": "CC_DOCUMENT_SCOPE",
+      "annulled": false,
+      "extractionStatus": "revisao-manual",
+      "reviewStatus": "NO_ACTIVE_REVIEW",
+      "reviewFile": null,
+      "catalogArea": null,
+      "catalogSubject": null,
+      "analysis": {
+        "status": "PENDING",
+        "topic": null,
+        "skill": null,
+        "canonicalId": null
+      },
+      "textFingerprint": "1b10b896c0699af61c42cf77479dc7a0c70494908633ede92416d4de5420758e"
+    },
+    {
+      "id": "enade-2021-gti-exam:Q29",
+      "document": "enade-2021-gti-exam",
+      "key": "Q29",
+      "kind": "OBJECTIVE",
+      "block": "COMPONENTE_ESPECIFICO",
+      "pages": [
+        34
+      ],
+      "scope": "CC_DOCUMENT_SCOPE",
+      "annulled": false,
+      "extractionStatus": "rascunho",
+      "reviewStatus": "NO_ACTIVE_REVIEW",
+      "reviewFile": null,
+      "catalogArea": null,
+      "catalogSubject": null,
+      "analysis": {
+        "status": "PENDING",
+        "topic": null,
+        "skill": null,
+        "canonicalId": null
+      },
+      "textFingerprint": "8f898f0f79fa272339060ab59145d0b6026e4f9ad7b79e5ca7eb129b03f9f428"
+    },
+    {
+      "id": "enade-2021-gti-exam:Q3",
+      "document": "enade-2021-gti-exam",
+      "key": "Q3",
+      "kind": "OBJECTIVE",
+      "block": "FORMACAO_GERAL",
+      "pages": [
+        8
+      ],
+      "scope": "CC_DOCUMENT_SCOPE",
+      "annulled": false,
+      "extractionStatus": "revisao-manual",
+      "reviewStatus": "NO_ACTIVE_REVIEW",
+      "reviewFile": null,
+      "catalogArea": null,
+      "catalogSubject": null,
+      "analysis": {
+        "status": "PENDING",
+        "topic": null,
+        "skill": null,
+        "canonicalId": null
+      },
+      "textFingerprint": "aba736ed2c1dace8b0ad2e8b80cb2601f7793085e8308e1228e4a3c02726b8d2"
+    },
+    {
+      "id": "enade-2021-gti-exam:Q30",
+      "document": "enade-2021-gti-exam",
+      "key": "Q30",
+      "kind": "OBJECTIVE",
+      "block": "COMPONENTE_ESPECIFICO",
+      "pages": [
+        34
+      ],
+      "scope": "CC_DOCUMENT_SCOPE",
+      "annulled": false,
+      "extractionStatus": "rascunho",
+      "reviewStatus": "NO_ACTIVE_REVIEW",
+      "reviewFile": null,
+      "catalogArea": null,
+      "catalogSubject": null,
+      "analysis": {
+        "status": "PENDING",
+        "topic": null,
+        "skill": null,
+        "canonicalId": null
+      },
+      "textFingerprint": "8edbe1ad7427b055c6dca2fe2eb1418126933286ab98e39a8bbfc7817d9f139a"
+    },
+    {
+      "id": "enade-2021-gti-exam:Q31",
+      "document": "enade-2021-gti-exam",
+      "key": "Q31",
+      "kind": "OBJECTIVE",
+      "block": "COMPONENTE_ESPECIFICO",
+      "pages": [
+        35
+      ],
+      "scope": "CC_DOCUMENT_SCOPE",
+      "annulled": false,
+      "extractionStatus": "rascunho",
+      "reviewStatus": "NO_ACTIVE_REVIEW",
+      "reviewFile": null,
+      "catalogArea": null,
+      "catalogSubject": null,
+      "analysis": {
+        "status": "PENDING",
+        "topic": null,
+        "skill": null,
+        "canonicalId": null
+      },
+      "textFingerprint": "d6eed33eee418b64d13c6564989858d29cfec555d6c3d703104d952de310b894"
+    },
+    {
+      "id": "enade-2021-gti-exam:Q32",
+      "document": "enade-2021-gti-exam",
+      "key": "Q32",
+      "kind": "OBJECTIVE",
+      "block": "COMPONENTE_ESPECIFICO",
+      "pages": [
+        36
+      ],
+      "scope": "CC_DOCUMENT_SCOPE",
+      "annulled": false,
+      "extractionStatus": "revisao-manual",
+      "reviewStatus": "NO_ACTIVE_REVIEW",
+      "reviewFile": null,
+      "catalogArea": null,
+      "catalogSubject": null,
+      "analysis": {
+        "status": "PENDING",
+        "topic": null,
+        "skill": null,
+        "canonicalId": null
+      },
+      "textFingerprint": "d848e822264d3dc46f567bd50ad45b67e68bf10862c38534c895a96a3b24b1d0"
+    },
+    {
+      "id": "enade-2021-gti-exam:Q33",
+      "document": "enade-2021-gti-exam",
+      "key": "Q33",
+      "kind": "OBJECTIVE",
+      "block": "COMPONENTE_ESPECIFICO",
+      "pages": [
+        37
+      ],
+      "scope": "CC_DOCUMENT_SCOPE",
+      "annulled": false,
+      "extractionStatus": "revisao-manual",
+      "reviewStatus": "NO_ACTIVE_REVIEW",
+      "reviewFile": null,
+      "catalogArea": null,
+      "catalogSubject": null,
+      "analysis": {
+        "status": "PENDING",
+        "topic": null,
+        "skill": null,
+        "canonicalId": null
+      },
+      "textFingerprint": "229780df1501e11732780000824fd216b1ca5484f2d62b218a2165eb28794099"
+    },
+    {
+      "id": "enade-2021-gti-exam:Q34",
+      "document": "enade-2021-gti-exam",
+      "key": "Q34",
+      "kind": "OBJECTIVE",
+      "block": "COMPONENTE_ESPECIFICO",
+      "pages": [
+        38
+      ],
+      "scope": "CC_DOCUMENT_SCOPE",
+      "annulled": false,
+      "extractionStatus": "rascunho",
+      "reviewStatus": "NO_ACTIVE_REVIEW",
+      "reviewFile": null,
+      "catalogArea": null,
+      "catalogSubject": null,
+      "analysis": {
+        "status": "PENDING",
+        "topic": null,
+        "skill": null,
+        "canonicalId": null
+      },
+      "textFingerprint": "ded66e14643e3c70d7c13ee35d5a5573870b8e90aa1b75d709c1684c969b5ae3"
+    },
+    {
+      "id": "enade-2021-gti-exam:Q35",
+      "document": "enade-2021-gti-exam",
+      "key": "Q35",
+      "kind": "OBJECTIVE",
+      "block": "COMPONENTE_ESPECIFICO",
+      "pages": [
+        39
+      ],
+      "scope": "CC_DOCUMENT_SCOPE",
+      "annulled": false,
+      "extractionStatus": "rascunho",
+      "reviewStatus": "NO_ACTIVE_REVIEW",
+      "reviewFile": null,
+      "catalogArea": null,
+      "catalogSubject": null,
+      "analysis": {
+        "status": "PENDING",
+        "topic": null,
+        "skill": null,
+        "canonicalId": null
+      },
+      "textFingerprint": "68a1703049b65d854a2193f5251ea991766c1cc4a828594014a61959b9bb36a5"
+    },
+    {
+      "id": "enade-2021-gti-exam:Q4",
+      "document": "enade-2021-gti-exam",
+      "key": "Q4",
+      "kind": "OBJECTIVE",
+      "block": "FORMACAO_GERAL",
+      "pages": [
+        9
+      ],
+      "scope": "CC_DOCUMENT_SCOPE",
+      "annulled": false,
+      "extractionStatus": "rascunho",
+      "reviewStatus": "NO_ACTIVE_REVIEW",
+      "reviewFile": null,
+      "catalogArea": null,
+      "catalogSubject": null,
+      "analysis": {
+        "status": "PENDING",
+        "topic": null,
+        "skill": null,
+        "canonicalId": null
+      },
+      "textFingerprint": "1b0c7996d373c0a3c72dee263da2583626116ed642383cd3036cbba858eee360"
+    },
+    {
+      "id": "enade-2021-gti-exam:Q5",
+      "document": "enade-2021-gti-exam",
+      "key": "Q5",
+      "kind": "OBJECTIVE",
+      "block": "FORMACAO_GERAL",
+      "pages": [
+        10,
+        11
+      ],
+      "scope": "CC_DOCUMENT_SCOPE",
+      "annulled": false,
+      "extractionStatus": "revisao-manual",
+      "reviewStatus": "NO_ACTIVE_REVIEW",
+      "reviewFile": null,
+      "catalogArea": null,
+      "catalogSubject": null,
+      "analysis": {
+        "status": "PENDING",
+        "topic": null,
+        "skill": null,
+        "canonicalId": null
+      },
+      "textFingerprint": "f603e3445c6db3e256b04812708496ead01237718269fb6d0f0c62b6577b04b0"
+    },
+    {
+      "id": "enade-2021-gti-exam:Q6",
+      "document": "enade-2021-gti-exam",
+      "key": "Q6",
+      "kind": "OBJECTIVE",
+      "block": "FORMACAO_GERAL",
+      "pages": [
+        11
+      ],
+      "scope": "CC_DOCUMENT_SCOPE",
+      "annulled": false,
+      "extractionStatus": "rascunho",
+      "reviewStatus": "NO_ACTIVE_REVIEW",
+      "reviewFile": null,
+      "catalogArea": null,
+      "catalogSubject": null,
+      "analysis": {
+        "status": "PENDING",
+        "topic": null,
+        "skill": null,
+        "canonicalId": null
+      },
+      "textFingerprint": "df2aae3722d8966ee1e58fc65a3d01f99aade59e58ff8b8618ee112efc80260e"
+    },
+    {
+      "id": "enade-2021-gti-exam:Q7",
+      "document": "enade-2021-gti-exam",
+      "key": "Q7",
+      "kind": "OBJECTIVE",
+      "block": "FORMACAO_GERAL",
+      "pages": [
+        12
+      ],
+      "scope": "CC_DOCUMENT_SCOPE",
+      "annulled": false,
+      "extractionStatus": "rascunho",
+      "reviewStatus": "NO_ACTIVE_REVIEW",
+      "reviewFile": null,
+      "catalogArea": null,
+      "catalogSubject": null,
+      "analysis": {
+        "status": "PENDING",
+        "topic": null,
+        "skill": null,
+        "canonicalId": null
+      },
+      "textFingerprint": "aa2e9bb21ed00203665c001557fd5f4cb1a3ce81e9f6e92a4c726168fa2da5da"
+    },
+    {
+      "id": "enade-2021-gti-exam:Q8",
+      "document": "enade-2021-gti-exam",
+      "key": "Q8",
+      "kind": "OBJECTIVE",
+      "block": "FORMACAO_GERAL",
+      "pages": [
+        13
+      ],
+      "scope": "CC_DOCUMENT_SCOPE",
+      "annulled": false,
+      "extractionStatus": "rascunho",
+      "reviewStatus": "NO_ACTIVE_REVIEW",
+      "reviewFile": null,
+      "catalogArea": null,
+      "catalogSubject": null,
+      "analysis": {
+        "status": "PENDING",
+        "topic": null,
+        "skill": null,
+        "canonicalId": null
+      },
+      "textFingerprint": "56ef03df979fa25875b9169cd93444b57d64edbe0634af7a9a1f5c2167d324a1"
+    },
+    {
+      "id": "enade-2021-gti-exam:Q9",
+      "document": "enade-2021-gti-exam",
+      "key": "Q9",
+      "kind": "OBJECTIVE",
+      "block": "COMPONENTE_ESPECIFICO",
+      "pages": [
+        19
+      ],
+      "scope": "CC_DOCUMENT_SCOPE",
+      "annulled": false,
+      "extractionStatus": "rascunho",
+      "reviewStatus": "NO_ACTIVE_REVIEW",
+      "reviewFile": null,
+      "catalogArea": null,
+      "catalogSubject": null,
+      "analysis": {
+        "status": "PENDING",
+        "topic": null,
+        "skill": null,
+        "canonicalId": null
+      },
+      "textFingerprint": "533cef877fca8fb80c1f8871aed9645bf33f95006748c20091bc679a4e954dfc"
+    },
+    {
       "id": "enade-2021-licenciatura-exam:D1",
       "document": "enade-2021-licenciatura-exam",
       "key": "D1",
@@ -13761,6 +14912,970 @@
         "canonicalId": null
       },
       "textFingerprint": "9f9e99fba79dd74da46345d6c12fcba1572923a588b08b7d96aaa597641d9617"
+    },
+    {
+      "id": "enade-2021-redes-exam:D1",
+      "document": "enade-2021-redes-exam",
+      "key": "D1",
+      "kind": "DISCURSIVE",
+      "block": "FORMACAO_GERAL",
+      "pages": [
+        2,
+        3
+      ],
+      "scope": "CC_DOCUMENT_SCOPE",
+      "annulled": false,
+      "extractionStatus": "discursiva",
+      "reviewStatus": "NO_ACTIVE_REVIEW",
+      "reviewFile": null,
+      "catalogArea": null,
+      "catalogSubject": null,
+      "analysis": {
+        "status": "PENDING",
+        "topic": null,
+        "skill": null,
+        "canonicalId": null
+      },
+      "textFingerprint": "6a13e816a86c1294720153ed28a0d7c62dbf486d2f684a2c008f2a36e225ceb3"
+    },
+    {
+      "id": "enade-2021-redes-exam:D2",
+      "document": "enade-2021-redes-exam",
+      "key": "D2",
+      "kind": "DISCURSIVE",
+      "block": "FORMACAO_GERAL",
+      "pages": [
+        4
+      ],
+      "scope": "CC_DOCUMENT_SCOPE",
+      "annulled": false,
+      "extractionStatus": "discursiva",
+      "reviewStatus": "NO_ACTIVE_REVIEW",
+      "reviewFile": null,
+      "catalogArea": null,
+      "catalogSubject": null,
+      "analysis": {
+        "status": "PENDING",
+        "topic": null,
+        "skill": null,
+        "canonicalId": null
+      },
+      "textFingerprint": "f6b9f3564ff7080f7f06143f925e4c7db14c7812b97e8aa81202fbd2ee07195f"
+    },
+    {
+      "id": "enade-2021-redes-exam:D3",
+      "document": "enade-2021-redes-exam",
+      "key": "D3",
+      "kind": "DISCURSIVE",
+      "block": "COMPONENTE_ESPECIFICO",
+      "pages": [
+        14,
+        15
+      ],
+      "scope": "CC_DOCUMENT_SCOPE",
+      "annulled": false,
+      "extractionStatus": "discursiva",
+      "reviewStatus": "NO_ACTIVE_REVIEW",
+      "reviewFile": null,
+      "catalogArea": null,
+      "catalogSubject": null,
+      "analysis": {
+        "status": "PENDING",
+        "topic": null,
+        "skill": null,
+        "canonicalId": null
+      },
+      "textFingerprint": "1385f4d63c7545d2ded9af07f4f6e75e4ffbbc104be5ca1161e4afa4a638fba7"
+    },
+    {
+      "id": "enade-2021-redes-exam:D4",
+      "document": "enade-2021-redes-exam",
+      "key": "D4",
+      "kind": "DISCURSIVE",
+      "block": "COMPONENTE_ESPECIFICO",
+      "pages": [
+        16
+      ],
+      "scope": "CC_DOCUMENT_SCOPE",
+      "annulled": false,
+      "extractionStatus": "discursiva",
+      "reviewStatus": "NO_ACTIVE_REVIEW",
+      "reviewFile": null,
+      "catalogArea": null,
+      "catalogSubject": null,
+      "analysis": {
+        "status": "PENDING",
+        "topic": null,
+        "skill": null,
+        "canonicalId": null
+      },
+      "textFingerprint": "e4fdfa59b966b407c19be3a8aa487554ee605be2cf387d369abd097fa598d111"
+    },
+    {
+      "id": "enade-2021-redes-exam:D5",
+      "document": "enade-2021-redes-exam",
+      "key": "D5",
+      "kind": "DISCURSIVE",
+      "block": "COMPONENTE_ESPECIFICO",
+      "pages": [
+        17
+      ],
+      "scope": "CC_DOCUMENT_SCOPE",
+      "annulled": false,
+      "extractionStatus": "discursiva",
+      "reviewStatus": "NO_ACTIVE_REVIEW",
+      "reviewFile": null,
+      "catalogArea": null,
+      "catalogSubject": null,
+      "analysis": {
+        "status": "PENDING",
+        "topic": null,
+        "skill": null,
+        "canonicalId": null
+      },
+      "textFingerprint": "2c442d7a170817e4006c6879d6335478ccd456d824eac0eb8a2b3aeb6db8f114"
+    },
+    {
+      "id": "enade-2021-redes-exam:Q1",
+      "document": "enade-2021-redes-exam",
+      "key": "Q1",
+      "kind": "OBJECTIVE",
+      "block": "FORMACAO_GERAL",
+      "pages": [
+        5
+      ],
+      "scope": "CC_DOCUMENT_SCOPE",
+      "annulled": false,
+      "extractionStatus": "rascunho",
+      "reviewStatus": "NO_ACTIVE_REVIEW",
+      "reviewFile": null,
+      "catalogArea": null,
+      "catalogSubject": null,
+      "analysis": {
+        "status": "PENDING",
+        "topic": null,
+        "skill": null,
+        "canonicalId": null
+      },
+      "textFingerprint": "4139c7b719e6657dd38b53242d459c1444343e622de1c22f1c46552cf573eab7"
+    },
+    {
+      "id": "enade-2021-redes-exam:Q10",
+      "document": "enade-2021-redes-exam",
+      "key": "Q10",
+      "kind": "OBJECTIVE",
+      "block": "COMPONENTE_ESPECIFICO",
+      "pages": [
+        19
+      ],
+      "scope": "CC_DOCUMENT_SCOPE",
+      "annulled": false,
+      "extractionStatus": "rascunho",
+      "reviewStatus": "NO_ACTIVE_REVIEW",
+      "reviewFile": null,
+      "catalogArea": null,
+      "catalogSubject": null,
+      "analysis": {
+        "status": "PENDING",
+        "topic": null,
+        "skill": null,
+        "canonicalId": null
+      },
+      "textFingerprint": "e5c10f7bb438521dbc61ca65e1352c12eeb431da44c9b024bf3695aa611fb9b6"
+    },
+    {
+      "id": "enade-2021-redes-exam:Q11",
+      "document": "enade-2021-redes-exam",
+      "key": "Q11",
+      "kind": "OBJECTIVE",
+      "block": "COMPONENTE_ESPECIFICO",
+      "pages": [
+        19
+      ],
+      "scope": "CC_DOCUMENT_SCOPE",
+      "annulled": false,
+      "extractionStatus": "revisao-manual",
+      "reviewStatus": "NO_ACTIVE_REVIEW",
+      "reviewFile": null,
+      "catalogArea": null,
+      "catalogSubject": null,
+      "analysis": {
+        "status": "PENDING",
+        "topic": null,
+        "skill": null,
+        "canonicalId": null
+      },
+      "textFingerprint": "caaf6ccf7a82823a996f2c748691e2bd4729a1aca64806ed02f1b869fb97ddbe"
+    },
+    {
+      "id": "enade-2021-redes-exam:Q12",
+      "document": "enade-2021-redes-exam",
+      "key": "Q12",
+      "kind": "OBJECTIVE",
+      "block": "COMPONENTE_ESPECIFICO",
+      "pages": [
+        20
+      ],
+      "scope": "CC_DOCUMENT_SCOPE",
+      "annulled": false,
+      "extractionStatus": "revisao-manual",
+      "reviewStatus": "NO_ACTIVE_REVIEW",
+      "reviewFile": null,
+      "catalogArea": null,
+      "catalogSubject": null,
+      "analysis": {
+        "status": "PENDING",
+        "topic": null,
+        "skill": null,
+        "canonicalId": null
+      },
+      "textFingerprint": "e940d37a428b9e5b834cc5d5749e210cd5eea0c71b6319b384004af53cec5cbf"
+    },
+    {
+      "id": "enade-2021-redes-exam:Q13",
+      "document": "enade-2021-redes-exam",
+      "key": "Q13",
+      "kind": "OBJECTIVE",
+      "block": "COMPONENTE_ESPECIFICO",
+      "pages": [
+        21
+      ],
+      "scope": "CC_DOCUMENT_SCOPE",
+      "annulled": false,
+      "extractionStatus": "rascunho",
+      "reviewStatus": "NO_ACTIVE_REVIEW",
+      "reviewFile": null,
+      "catalogArea": null,
+      "catalogSubject": null,
+      "analysis": {
+        "status": "PENDING",
+        "topic": null,
+        "skill": null,
+        "canonicalId": null
+      },
+      "textFingerprint": "a780b7eff8d9972b3b1d347bded1bc4f37fce2e27c69002b402751f2197178c8"
+    },
+    {
+      "id": "enade-2021-redes-exam:Q14",
+      "document": "enade-2021-redes-exam",
+      "key": "Q14",
+      "kind": "OBJECTIVE",
+      "block": "COMPONENTE_ESPECIFICO",
+      "pages": [
+        22
+      ],
+      "scope": "CC_DOCUMENT_SCOPE",
+      "annulled": false,
+      "extractionStatus": "revisao-manual",
+      "reviewStatus": "NO_ACTIVE_REVIEW",
+      "reviewFile": null,
+      "catalogArea": null,
+      "catalogSubject": null,
+      "analysis": {
+        "status": "PENDING",
+        "topic": null,
+        "skill": null,
+        "canonicalId": null
+      },
+      "textFingerprint": "c6a374331eda27263ab6b20555d1e3cac06c968a6dcb1f89e8b78b1fd94a0864"
+    },
+    {
+      "id": "enade-2021-redes-exam:Q15",
+      "document": "enade-2021-redes-exam",
+      "key": "Q15",
+      "kind": "OBJECTIVE",
+      "block": "COMPONENTE_ESPECIFICO",
+      "pages": [
+        23
+      ],
+      "scope": "CC_DOCUMENT_SCOPE",
+      "annulled": false,
+      "extractionStatus": "revisao-manual",
+      "reviewStatus": "NO_ACTIVE_REVIEW",
+      "reviewFile": null,
+      "catalogArea": null,
+      "catalogSubject": null,
+      "analysis": {
+        "status": "PENDING",
+        "topic": null,
+        "skill": null,
+        "canonicalId": null
+      },
+      "textFingerprint": "44060f43b79a3d4034bae5661e0464c4283d080db13fcb149246f9995758503e"
+    },
+    {
+      "id": "enade-2021-redes-exam:Q16",
+      "document": "enade-2021-redes-exam",
+      "key": "Q16",
+      "kind": "OBJECTIVE",
+      "block": "COMPONENTE_ESPECIFICO",
+      "pages": [
+        24
+      ],
+      "scope": "CC_DOCUMENT_SCOPE",
+      "annulled": false,
+      "extractionStatus": "revisao-manual",
+      "reviewStatus": "NO_ACTIVE_REVIEW",
+      "reviewFile": null,
+      "catalogArea": null,
+      "catalogSubject": null,
+      "analysis": {
+        "status": "PENDING",
+        "topic": null,
+        "skill": null,
+        "canonicalId": null
+      },
+      "textFingerprint": "ce65bf74cedfbf8096925e67481039342abf103fc47581a154fa3802102f2c72"
+    },
+    {
+      "id": "enade-2021-redes-exam:Q17",
+      "document": "enade-2021-redes-exam",
+      "key": "Q17",
+      "kind": "OBJECTIVE",
+      "block": "COMPONENTE_ESPECIFICO",
+      "pages": [
+        25
+      ],
+      "scope": "CC_DOCUMENT_SCOPE",
+      "annulled": false,
+      "extractionStatus": "rascunho",
+      "reviewStatus": "NO_ACTIVE_REVIEW",
+      "reviewFile": null,
+      "catalogArea": null,
+      "catalogSubject": null,
+      "analysis": {
+        "status": "PENDING",
+        "topic": null,
+        "skill": null,
+        "canonicalId": null
+      },
+      "textFingerprint": "8b3e33acc74e9722b999fd196a774516050f2468fb09774cad3d486b6b69b397"
+    },
+    {
+      "id": "enade-2021-redes-exam:Q18",
+      "document": "enade-2021-redes-exam",
+      "key": "Q18",
+      "kind": "OBJECTIVE",
+      "block": "COMPONENTE_ESPECIFICO",
+      "pages": [
+        26
+      ],
+      "scope": "CC_DOCUMENT_SCOPE",
+      "annulled": false,
+      "extractionStatus": "revisao-manual",
+      "reviewStatus": "NO_ACTIVE_REVIEW",
+      "reviewFile": null,
+      "catalogArea": null,
+      "catalogSubject": null,
+      "analysis": {
+        "status": "PENDING",
+        "topic": null,
+        "skill": null,
+        "canonicalId": null
+      },
+      "textFingerprint": "94e4500cb34750ac68a3e80c6a5b18f88fcbca5490ac045c82f64723bf68b51f"
+    },
+    {
+      "id": "enade-2021-redes-exam:Q19",
+      "document": "enade-2021-redes-exam",
+      "key": "Q19",
+      "kind": "OBJECTIVE",
+      "block": "COMPONENTE_ESPECIFICO",
+      "pages": [
+        27
+      ],
+      "scope": "CC_DOCUMENT_SCOPE",
+      "annulled": false,
+      "extractionStatus": "rascunho",
+      "reviewStatus": "NO_ACTIVE_REVIEW",
+      "reviewFile": null,
+      "catalogArea": null,
+      "catalogSubject": null,
+      "analysis": {
+        "status": "PENDING",
+        "topic": null,
+        "skill": null,
+        "canonicalId": null
+      },
+      "textFingerprint": "11956b3c1727227e10c8d977d74e1b1d56a61c66bebb470221cd4424c10e9f82"
+    },
+    {
+      "id": "enade-2021-redes-exam:Q2",
+      "document": "enade-2021-redes-exam",
+      "key": "Q2",
+      "kind": "OBJECTIVE",
+      "block": "FORMACAO_GERAL",
+      "pages": [
+        6,
+        7
+      ],
+      "scope": "CC_DOCUMENT_SCOPE",
+      "annulled": false,
+      "extractionStatus": "revisao-manual",
+      "reviewStatus": "NO_ACTIVE_REVIEW",
+      "reviewFile": null,
+      "catalogArea": null,
+      "catalogSubject": null,
+      "analysis": {
+        "status": "PENDING",
+        "topic": null,
+        "skill": null,
+        "canonicalId": null
+      },
+      "textFingerprint": "045618b46ae1cefd70719dd639d03a3e7192ab144cf2b26f72c489a716e48831"
+    },
+    {
+      "id": "enade-2021-redes-exam:Q20",
+      "document": "enade-2021-redes-exam",
+      "key": "Q20",
+      "kind": "OBJECTIVE",
+      "block": "COMPONENTE_ESPECIFICO",
+      "pages": [
+        28
+      ],
+      "scope": "CC_DOCUMENT_SCOPE",
+      "annulled": false,
+      "extractionStatus": "revisao-manual",
+      "reviewStatus": "NO_ACTIVE_REVIEW",
+      "reviewFile": null,
+      "catalogArea": null,
+      "catalogSubject": null,
+      "analysis": {
+        "status": "PENDING",
+        "topic": null,
+        "skill": null,
+        "canonicalId": null
+      },
+      "textFingerprint": "231ca779b252d53c107abeae1e29e00d4dc99398932dfe872e4f6e7292894fc1"
+    },
+    {
+      "id": "enade-2021-redes-exam:Q21",
+      "document": "enade-2021-redes-exam",
+      "key": "Q21",
+      "kind": "OBJECTIVE",
+      "block": "COMPONENTE_ESPECIFICO",
+      "pages": [
+        28
+      ],
+      "scope": "CC_DOCUMENT_SCOPE",
+      "annulled": false,
+      "extractionStatus": "rascunho",
+      "reviewStatus": "NO_ACTIVE_REVIEW",
+      "reviewFile": null,
+      "catalogArea": null,
+      "catalogSubject": null,
+      "analysis": {
+        "status": "PENDING",
+        "topic": null,
+        "skill": null,
+        "canonicalId": null
+      },
+      "textFingerprint": "e5fad79de8b16ca70096c09b23c165b9704e67f7cf7d26fb287cb6f66f9061f4"
+    },
+    {
+      "id": "enade-2021-redes-exam:Q22",
+      "document": "enade-2021-redes-exam",
+      "key": "Q22",
+      "kind": "OBJECTIVE",
+      "block": "COMPONENTE_ESPECIFICO",
+      "pages": [
+        29
+      ],
+      "scope": "CC_DOCUMENT_SCOPE",
+      "annulled": false,
+      "extractionStatus": "rascunho",
+      "reviewStatus": "NO_ACTIVE_REVIEW",
+      "reviewFile": null,
+      "catalogArea": null,
+      "catalogSubject": null,
+      "analysis": {
+        "status": "PENDING",
+        "topic": null,
+        "skill": null,
+        "canonicalId": null
+      },
+      "textFingerprint": "5380d70cd12ed32c3987d3a995406d51b8cfb1efb7e388b7748538672f1d5564"
+    },
+    {
+      "id": "enade-2021-redes-exam:Q23",
+      "document": "enade-2021-redes-exam",
+      "key": "Q23",
+      "kind": "OBJECTIVE",
+      "block": "COMPONENTE_ESPECIFICO",
+      "pages": [
+        29
+      ],
+      "scope": "CC_DOCUMENT_SCOPE",
+      "annulled": false,
+      "extractionStatus": "rascunho",
+      "reviewStatus": "NO_ACTIVE_REVIEW",
+      "reviewFile": null,
+      "catalogArea": null,
+      "catalogSubject": null,
+      "analysis": {
+        "status": "PENDING",
+        "topic": null,
+        "skill": null,
+        "canonicalId": null
+      },
+      "textFingerprint": "59bf53c52a3831b12525d3a73f5da2c134f7a2a4c7e9ab287aa8154294500291"
+    },
+    {
+      "id": "enade-2021-redes-exam:Q24",
+      "document": "enade-2021-redes-exam",
+      "key": "Q24",
+      "kind": "OBJECTIVE",
+      "block": "COMPONENTE_ESPECIFICO",
+      "pages": [
+        30
+      ],
+      "scope": "CC_DOCUMENT_SCOPE",
+      "annulled": false,
+      "extractionStatus": "revisao-manual",
+      "reviewStatus": "NO_ACTIVE_REVIEW",
+      "reviewFile": null,
+      "catalogArea": null,
+      "catalogSubject": null,
+      "analysis": {
+        "status": "PENDING",
+        "topic": null,
+        "skill": null,
+        "canonicalId": null
+      },
+      "textFingerprint": "8ffc719b864ae7b1d0e935279d04be3b01bdc9a1c2d2354a0ade442ced786b0d"
+    },
+    {
+      "id": "enade-2021-redes-exam:Q25",
+      "document": "enade-2021-redes-exam",
+      "key": "Q25",
+      "kind": "OBJECTIVE",
+      "block": "COMPONENTE_ESPECIFICO",
+      "pages": [
+        31
+      ],
+      "scope": "CC_DOCUMENT_SCOPE",
+      "annulled": false,
+      "extractionStatus": "revisao-manual",
+      "reviewStatus": "NO_ACTIVE_REVIEW",
+      "reviewFile": null,
+      "catalogArea": null,
+      "catalogSubject": null,
+      "analysis": {
+        "status": "PENDING",
+        "topic": null,
+        "skill": null,
+        "canonicalId": null
+      },
+      "textFingerprint": "f4b34c241b6aef5483fa68e3409125d0e5138ff678a851fcedd70f79c3b9170e"
+    },
+    {
+      "id": "enade-2021-redes-exam:Q26",
+      "document": "enade-2021-redes-exam",
+      "key": "Q26",
+      "kind": "OBJECTIVE",
+      "block": "COMPONENTE_ESPECIFICO",
+      "pages": [
+        32
+      ],
+      "scope": "CC_DOCUMENT_SCOPE",
+      "annulled": false,
+      "extractionStatus": "revisao-manual",
+      "reviewStatus": "NO_ACTIVE_REVIEW",
+      "reviewFile": null,
+      "catalogArea": null,
+      "catalogSubject": null,
+      "analysis": {
+        "status": "PENDING",
+        "topic": null,
+        "skill": null,
+        "canonicalId": null
+      },
+      "textFingerprint": "7c174884fb4f28623dd69962cf1051c13f232aef07f9ceda52989fe5a39476b8"
+    },
+    {
+      "id": "enade-2021-redes-exam:Q27",
+      "document": "enade-2021-redes-exam",
+      "key": "Q27",
+      "kind": "OBJECTIVE",
+      "block": "COMPONENTE_ESPECIFICO",
+      "pages": [
+        33
+      ],
+      "scope": "CC_DOCUMENT_SCOPE",
+      "annulled": false,
+      "extractionStatus": "rascunho",
+      "reviewStatus": "NO_ACTIVE_REVIEW",
+      "reviewFile": null,
+      "catalogArea": null,
+      "catalogSubject": null,
+      "analysis": {
+        "status": "PENDING",
+        "topic": null,
+        "skill": null,
+        "canonicalId": null
+      },
+      "textFingerprint": "d883c97a426cdfee7cafe79c1e3e0912e316a68ae8d73064c0d25adddba67266"
+    },
+    {
+      "id": "enade-2021-redes-exam:Q28",
+      "document": "enade-2021-redes-exam",
+      "key": "Q28",
+      "kind": "OBJECTIVE",
+      "block": "COMPONENTE_ESPECIFICO",
+      "pages": [
+        34
+      ],
+      "scope": "CC_DOCUMENT_SCOPE",
+      "annulled": false,
+      "extractionStatus": "revisao-manual",
+      "reviewStatus": "NO_ACTIVE_REVIEW",
+      "reviewFile": null,
+      "catalogArea": null,
+      "catalogSubject": null,
+      "analysis": {
+        "status": "PENDING",
+        "topic": null,
+        "skill": null,
+        "canonicalId": null
+      },
+      "textFingerprint": "efc4fb6be5b4fe506fe09c2ec40c4f320525a35bf81e121440f7d2c71122d8e2"
+    },
+    {
+      "id": "enade-2021-redes-exam:Q29",
+      "document": "enade-2021-redes-exam",
+      "key": "Q29",
+      "kind": "OBJECTIVE",
+      "block": "COMPONENTE_ESPECIFICO",
+      "pages": [
+        34
+      ],
+      "scope": "CC_DOCUMENT_SCOPE",
+      "annulled": false,
+      "extractionStatus": "rascunho",
+      "reviewStatus": "NO_ACTIVE_REVIEW",
+      "reviewFile": null,
+      "catalogArea": null,
+      "catalogSubject": null,
+      "analysis": {
+        "status": "PENDING",
+        "topic": null,
+        "skill": null,
+        "canonicalId": null
+      },
+      "textFingerprint": "1b83ea88997af1f0867b70333356798b008a1348a08d2f51c74b847da912e6c5"
+    },
+    {
+      "id": "enade-2021-redes-exam:Q3",
+      "document": "enade-2021-redes-exam",
+      "key": "Q3",
+      "kind": "OBJECTIVE",
+      "block": "FORMACAO_GERAL",
+      "pages": [
+        8
+      ],
+      "scope": "CC_DOCUMENT_SCOPE",
+      "annulled": false,
+      "extractionStatus": "revisao-manual",
+      "reviewStatus": "NO_ACTIVE_REVIEW",
+      "reviewFile": null,
+      "catalogArea": null,
+      "catalogSubject": null,
+      "analysis": {
+        "status": "PENDING",
+        "topic": null,
+        "skill": null,
+        "canonicalId": null
+      },
+      "textFingerprint": "e6cc583271c070fde34654ccbc7e0ef60265e2686fe7af36b7f4e30ff5540896"
+    },
+    {
+      "id": "enade-2021-redes-exam:Q30",
+      "document": "enade-2021-redes-exam",
+      "key": "Q30",
+      "kind": "OBJECTIVE",
+      "block": "COMPONENTE_ESPECIFICO",
+      "pages": [
+        35
+      ],
+      "scope": "CC_DOCUMENT_SCOPE",
+      "annulled": false,
+      "extractionStatus": "rascunho",
+      "reviewStatus": "NO_ACTIVE_REVIEW",
+      "reviewFile": null,
+      "catalogArea": null,
+      "catalogSubject": null,
+      "analysis": {
+        "status": "PENDING",
+        "topic": null,
+        "skill": null,
+        "canonicalId": null
+      },
+      "textFingerprint": "ac6157cfa215d77f30d73f4044b060c01f997959b0d2bc03ab9d71c032747e81"
+    },
+    {
+      "id": "enade-2021-redes-exam:Q31",
+      "document": "enade-2021-redes-exam",
+      "key": "Q31",
+      "kind": "OBJECTIVE",
+      "block": "COMPONENTE_ESPECIFICO",
+      "pages": [
+        36
+      ],
+      "scope": "CC_DOCUMENT_SCOPE",
+      "annulled": false,
+      "extractionStatus": "rascunho",
+      "reviewStatus": "NO_ACTIVE_REVIEW",
+      "reviewFile": null,
+      "catalogArea": null,
+      "catalogSubject": null,
+      "analysis": {
+        "status": "PENDING",
+        "topic": null,
+        "skill": null,
+        "canonicalId": null
+      },
+      "textFingerprint": "43e195f36851f7231cbb5cdd7b6b5b6a00c493b82695ed2c3b8e5f05706c0969"
+    },
+    {
+      "id": "enade-2021-redes-exam:Q32",
+      "document": "enade-2021-redes-exam",
+      "key": "Q32",
+      "kind": "OBJECTIVE",
+      "block": "COMPONENTE_ESPECIFICO",
+      "pages": [
+        36
+      ],
+      "scope": "CC_DOCUMENT_SCOPE",
+      "annulled": false,
+      "extractionStatus": "rascunho",
+      "reviewStatus": "NO_ACTIVE_REVIEW",
+      "reviewFile": null,
+      "catalogArea": null,
+      "catalogSubject": null,
+      "analysis": {
+        "status": "PENDING",
+        "topic": null,
+        "skill": null,
+        "canonicalId": null
+      },
+      "textFingerprint": "7be2d4b57c05a554210e5d101d8c3635fdfa64b699505fa1e852e5ad739b520e"
+    },
+    {
+      "id": "enade-2021-redes-exam:Q33",
+      "document": "enade-2021-redes-exam",
+      "key": "Q33",
+      "kind": "OBJECTIVE",
+      "block": "COMPONENTE_ESPECIFICO",
+      "pages": [
+        37
+      ],
+      "scope": "CC_DOCUMENT_SCOPE",
+      "annulled": false,
+      "extractionStatus": "rascunho",
+      "reviewStatus": "NO_ACTIVE_REVIEW",
+      "reviewFile": null,
+      "catalogArea": null,
+      "catalogSubject": null,
+      "analysis": {
+        "status": "PENDING",
+        "topic": null,
+        "skill": null,
+        "canonicalId": null
+      },
+      "textFingerprint": "b978615fb9d583b461b077ad9e15476babf615de9a1b23766b4a49d5c8ca22e5"
+    },
+    {
+      "id": "enade-2021-redes-exam:Q34",
+      "document": "enade-2021-redes-exam",
+      "key": "Q34",
+      "kind": "OBJECTIVE",
+      "block": "COMPONENTE_ESPECIFICO",
+      "pages": [
+        38
+      ],
+      "scope": "CC_DOCUMENT_SCOPE",
+      "annulled": false,
+      "extractionStatus": "rascunho",
+      "reviewStatus": "NO_ACTIVE_REVIEW",
+      "reviewFile": null,
+      "catalogArea": null,
+      "catalogSubject": null,
+      "analysis": {
+        "status": "PENDING",
+        "topic": null,
+        "skill": null,
+        "canonicalId": null
+      },
+      "textFingerprint": "5ccf4e1700d90b54295be85954bd63be356ef7752561951d70992916d47271b8"
+    },
+    {
+      "id": "enade-2021-redes-exam:Q35",
+      "document": "enade-2021-redes-exam",
+      "key": "Q35",
+      "kind": "OBJECTIVE",
+      "block": "COMPONENTE_ESPECIFICO",
+      "pages": [
+        39
+      ],
+      "scope": "CC_DOCUMENT_SCOPE",
+      "annulled": false,
+      "extractionStatus": "revisao-manual",
+      "reviewStatus": "NO_ACTIVE_REVIEW",
+      "reviewFile": null,
+      "catalogArea": null,
+      "catalogSubject": null,
+      "analysis": {
+        "status": "PENDING",
+        "topic": null,
+        "skill": null,
+        "canonicalId": null
+      },
+      "textFingerprint": "290d81faf4120ddbb3066abae16d81d4432234f6c5d9a6edb72dc5dd62972fdc"
+    },
+    {
+      "id": "enade-2021-redes-exam:Q4",
+      "document": "enade-2021-redes-exam",
+      "key": "Q4",
+      "kind": "OBJECTIVE",
+      "block": "FORMACAO_GERAL",
+      "pages": [
+        9
+      ],
+      "scope": "CC_DOCUMENT_SCOPE",
+      "annulled": false,
+      "extractionStatus": "revisao-manual",
+      "reviewStatus": "NO_ACTIVE_REVIEW",
+      "reviewFile": null,
+      "catalogArea": null,
+      "catalogSubject": null,
+      "analysis": {
+        "status": "PENDING",
+        "topic": null,
+        "skill": null,
+        "canonicalId": null
+      },
+      "textFingerprint": "8746b59c02da1a822eb1a497a756741b191e91b14d24a391b085f6e9c4eec814"
+    },
+    {
+      "id": "enade-2021-redes-exam:Q5",
+      "document": "enade-2021-redes-exam",
+      "key": "Q5",
+      "kind": "OBJECTIVE",
+      "block": "FORMACAO_GERAL",
+      "pages": [
+        10,
+        11
+      ],
+      "scope": "CC_DOCUMENT_SCOPE",
+      "annulled": false,
+      "extractionStatus": "revisao-manual",
+      "reviewStatus": "NO_ACTIVE_REVIEW",
+      "reviewFile": null,
+      "catalogArea": null,
+      "catalogSubject": null,
+      "analysis": {
+        "status": "PENDING",
+        "topic": null,
+        "skill": null,
+        "canonicalId": null
+      },
+      "textFingerprint": "f603e3445c6db3e256b04812708496ead01237718269fb6d0f0c62b6577b04b0"
+    },
+    {
+      "id": "enade-2021-redes-exam:Q6",
+      "document": "enade-2021-redes-exam",
+      "key": "Q6",
+      "kind": "OBJECTIVE",
+      "block": "FORMACAO_GERAL",
+      "pages": [
+        11
+      ],
+      "scope": "CC_DOCUMENT_SCOPE",
+      "annulled": false,
+      "extractionStatus": "rascunho",
+      "reviewStatus": "NO_ACTIVE_REVIEW",
+      "reviewFile": null,
+      "catalogArea": null,
+      "catalogSubject": null,
+      "analysis": {
+        "status": "PENDING",
+        "topic": null,
+        "skill": null,
+        "canonicalId": null
+      },
+      "textFingerprint": "df2aae3722d8966ee1e58fc65a3d01f99aade59e58ff8b8618ee112efc80260e"
+    },
+    {
+      "id": "enade-2021-redes-exam:Q7",
+      "document": "enade-2021-redes-exam",
+      "key": "Q7",
+      "kind": "OBJECTIVE",
+      "block": "FORMACAO_GERAL",
+      "pages": [
+        12
+      ],
+      "scope": "CC_DOCUMENT_SCOPE",
+      "annulled": false,
+      "extractionStatus": "revisao-manual",
+      "reviewStatus": "NO_ACTIVE_REVIEW",
+      "reviewFile": null,
+      "catalogArea": null,
+      "catalogSubject": null,
+      "analysis": {
+        "status": "PENDING",
+        "topic": null,
+        "skill": null,
+        "canonicalId": null
+      },
+      "textFingerprint": "0583050aefd245a656153254f9f1d33b1d333e91c6bb43287077d08582be6ba7"
+    },
+    {
+      "id": "enade-2021-redes-exam:Q8",
+      "document": "enade-2021-redes-exam",
+      "key": "Q8",
+      "kind": "OBJECTIVE",
+      "block": "FORMACAO_GERAL",
+      "pages": [
+        13
+      ],
+      "scope": "CC_DOCUMENT_SCOPE",
+      "annulled": false,
+      "extractionStatus": "rascunho",
+      "reviewStatus": "NO_ACTIVE_REVIEW",
+      "reviewFile": null,
+      "catalogArea": null,
+      "catalogSubject": null,
+      "analysis": {
+        "status": "PENDING",
+        "topic": null,
+        "skill": null,
+        "canonicalId": null
+      },
+      "textFingerprint": "56ef03df979fa25875b9169cd93444b57d64edbe0634af7a9a1f5c2167d324a1"
+    },
+    {
+      "id": "enade-2021-redes-exam:Q9",
+      "document": "enade-2021-redes-exam",
+      "key": "Q9",
+      "kind": "OBJECTIVE",
+      "block": "COMPONENTE_ESPECIFICO",
+      "pages": [
+        18
+      ],
+      "scope": "CC_DOCUMENT_SCOPE",
+      "annulled": false,
+      "extractionStatus": "revisao-manual",
+      "reviewStatus": "NO_ACTIVE_REVIEW",
+      "reviewFile": null,
+      "catalogArea": null,
+      "catalogSubject": null,
+      "analysis": {
+        "status": "PENDING",
+        "topic": null,
+        "skill": null,
+        "canonicalId": null
+      },
+      "textFingerprint": "1d037a35647ac5ac7d64496f6e0c4dda46e62b315db5eba8c784bdafae061acb"
     },
     {
       "id": "enade-2021-si-exam:D1",
@@ -14727,6 +16842,971 @@
         "canonicalId": null
       },
       "textFingerprint": "98bf2dc73e6089b01325f90d1a9b8e412a9c2a6a24db174e2c7cbcee2c5ef6cf"
+    },
+    {
+      "id": "enade-2023-engcomp-exam:D1",
+      "document": "enade-2023-engcomp-exam",
+      "key": "D1",
+      "kind": "DISCURSIVE",
+      "block": "FORMACAO_GERAL",
+      "pages": [
+        2
+      ],
+      "scope": "CC_DOCUMENT_SCOPE",
+      "annulled": false,
+      "extractionStatus": "discursiva",
+      "reviewStatus": "NO_ACTIVE_REVIEW",
+      "reviewFile": null,
+      "catalogArea": null,
+      "catalogSubject": null,
+      "analysis": {
+        "status": "PENDING",
+        "topic": null,
+        "skill": null,
+        "canonicalId": null
+      },
+      "textFingerprint": "39cbe52f7de297484272e09d948d3ca9311502e8f06502ad8a738908e54c9fd9"
+    },
+    {
+      "id": "enade-2023-engcomp-exam:D2",
+      "document": "enade-2023-engcomp-exam",
+      "key": "D2",
+      "kind": "DISCURSIVE",
+      "block": "COMPONENTE_ESPECIFICO",
+      "pages": [
+        12,
+        13
+      ],
+      "scope": "CC_DOCUMENT_SCOPE",
+      "annulled": false,
+      "extractionStatus": "discursiva",
+      "reviewStatus": "NO_ACTIVE_REVIEW",
+      "reviewFile": null,
+      "catalogArea": null,
+      "catalogSubject": null,
+      "analysis": {
+        "status": "PENDING",
+        "topic": null,
+        "skill": null,
+        "canonicalId": null
+      },
+      "textFingerprint": "5381a9c53da864d03713f4c0953a6aa7ddc29fca08fad3dd7e8ae8d65d999e3b"
+    },
+    {
+      "id": "enade-2023-engcomp-exam:Q1",
+      "document": "enade-2023-engcomp-exam",
+      "key": "Q1",
+      "kind": "OBJECTIVE",
+      "block": "FORMACAO_GERAL",
+      "pages": [
+        3
+      ],
+      "scope": "CC_DOCUMENT_SCOPE",
+      "annulled": false,
+      "extractionStatus": "revisao-manual",
+      "reviewStatus": "NO_ACTIVE_REVIEW",
+      "reviewFile": null,
+      "catalogArea": null,
+      "catalogSubject": null,
+      "analysis": {
+        "status": "PENDING",
+        "topic": null,
+        "skill": null,
+        "canonicalId": null
+      },
+      "textFingerprint": "f43a03a78689cfecafad6c060af5b1bd39e72ee178f632dad551c1a9bd8a1cf0"
+    },
+    {
+      "id": "enade-2023-engcomp-exam:Q10",
+      "document": "enade-2023-engcomp-exam",
+      "key": "Q10",
+      "kind": "OBJECTIVE",
+      "block": "COMPONENTE_ESPECIFICO",
+      "pages": [
+        14
+      ],
+      "scope": "CC_DOCUMENT_SCOPE",
+      "annulled": false,
+      "extractionStatus": "revisao-manual",
+      "reviewStatus": "NO_ACTIVE_REVIEW",
+      "reviewFile": null,
+      "catalogArea": null,
+      "catalogSubject": null,
+      "analysis": {
+        "status": "PENDING",
+        "topic": null,
+        "skill": null,
+        "canonicalId": null
+      },
+      "textFingerprint": "8400697bbdbab9fd50607300430952774e6bbd951a68d3b268ef1626e1573e9e"
+    },
+    {
+      "id": "enade-2023-engcomp-exam:Q11",
+      "document": "enade-2023-engcomp-exam",
+      "key": "Q11",
+      "kind": "OBJECTIVE",
+      "block": "COMPONENTE_ESPECIFICO",
+      "pages": [
+        15
+      ],
+      "scope": "CC_DOCUMENT_SCOPE",
+      "annulled": false,
+      "extractionStatus": "revisao-manual",
+      "reviewStatus": "NO_ACTIVE_REVIEW",
+      "reviewFile": null,
+      "catalogArea": null,
+      "catalogSubject": null,
+      "analysis": {
+        "status": "PENDING",
+        "topic": null,
+        "skill": null,
+        "canonicalId": null
+      },
+      "textFingerprint": "5b91744960d4b20627f217cf13f904f9f180c0d392eec62efa876d220f3e1eae"
+    },
+    {
+      "id": "enade-2023-engcomp-exam:Q12",
+      "document": "enade-2023-engcomp-exam",
+      "key": "Q12",
+      "kind": "OBJECTIVE",
+      "block": "COMPONENTE_ESPECIFICO",
+      "pages": [
+        16
+      ],
+      "scope": "CC_DOCUMENT_SCOPE",
+      "annulled": false,
+      "extractionStatus": "revisao-manual",
+      "reviewStatus": "NO_ACTIVE_REVIEW",
+      "reviewFile": null,
+      "catalogArea": null,
+      "catalogSubject": null,
+      "analysis": {
+        "status": "PENDING",
+        "topic": null,
+        "skill": null,
+        "canonicalId": null
+      },
+      "textFingerprint": "88d4054144bebf9f82e9d0712c396caddf4ef856374f45b13651d58ba9016608"
+    },
+    {
+      "id": "enade-2023-engcomp-exam:Q13",
+      "document": "enade-2023-engcomp-exam",
+      "key": "Q13",
+      "kind": "OBJECTIVE",
+      "block": "COMPONENTE_ESPECIFICO",
+      "pages": [
+        17
+      ],
+      "scope": "CC_DOCUMENT_SCOPE",
+      "annulled": false,
+      "extractionStatus": "revisao-manual",
+      "reviewStatus": "NO_ACTIVE_REVIEW",
+      "reviewFile": null,
+      "catalogArea": null,
+      "catalogSubject": null,
+      "analysis": {
+        "status": "PENDING",
+        "topic": null,
+        "skill": null,
+        "canonicalId": null
+      },
+      "textFingerprint": "1eddbcf79606a365b79d4489c8e88500a7949c368f2c758b4fab6f5e7973ae0a"
+    },
+    {
+      "id": "enade-2023-engcomp-exam:Q14",
+      "document": "enade-2023-engcomp-exam",
+      "key": "Q14",
+      "kind": "OBJECTIVE",
+      "block": "COMPONENTE_ESPECIFICO",
+      "pages": [
+        18
+      ],
+      "scope": "CC_DOCUMENT_SCOPE",
+      "annulled": false,
+      "extractionStatus": "revisao-manual",
+      "reviewStatus": "NO_ACTIVE_REVIEW",
+      "reviewFile": null,
+      "catalogArea": null,
+      "catalogSubject": null,
+      "analysis": {
+        "status": "PENDING",
+        "topic": null,
+        "skill": null,
+        "canonicalId": null
+      },
+      "textFingerprint": "3d6f78cb910ce2034b6c9f8258e104dae96c58f94f4fcc0dff5834aa9b2b8bbd"
+    },
+    {
+      "id": "enade-2023-engcomp-exam:Q15",
+      "document": "enade-2023-engcomp-exam",
+      "key": "Q15",
+      "kind": "OBJECTIVE",
+      "block": "COMPONENTE_ESPECIFICO",
+      "pages": [
+        19
+      ],
+      "scope": "CC_DOCUMENT_SCOPE",
+      "annulled": false,
+      "extractionStatus": "revisao-manual",
+      "reviewStatus": "NO_ACTIVE_REVIEW",
+      "reviewFile": null,
+      "catalogArea": null,
+      "catalogSubject": null,
+      "analysis": {
+        "status": "PENDING",
+        "topic": null,
+        "skill": null,
+        "canonicalId": null
+      },
+      "textFingerprint": "705db5a5b16f4129af64b02727c317b04f879ee5a822a479bd3c944cec43794c"
+    },
+    {
+      "id": "enade-2023-engcomp-exam:Q16",
+      "document": "enade-2023-engcomp-exam",
+      "key": "Q16",
+      "kind": "OBJECTIVE",
+      "block": "COMPONENTE_ESPECIFICO",
+      "pages": [
+        20
+      ],
+      "scope": "CC_DOCUMENT_SCOPE",
+      "annulled": false,
+      "extractionStatus": "revisao-manual",
+      "reviewStatus": "NO_ACTIVE_REVIEW",
+      "reviewFile": null,
+      "catalogArea": null,
+      "catalogSubject": null,
+      "analysis": {
+        "status": "PENDING",
+        "topic": null,
+        "skill": null,
+        "canonicalId": null
+      },
+      "textFingerprint": "c579a101132f9d309543e734c118ba6bcb842ce85467d5e0ef09584fd6e97a4a"
+    },
+    {
+      "id": "enade-2023-engcomp-exam:Q17",
+      "document": "enade-2023-engcomp-exam",
+      "key": "Q17",
+      "kind": "OBJECTIVE",
+      "block": "COMPONENTE_ESPECIFICO",
+      "pages": [
+        21
+      ],
+      "scope": "CC_DOCUMENT_SCOPE",
+      "annulled": false,
+      "extractionStatus": "revisao-manual",
+      "reviewStatus": "NO_ACTIVE_REVIEW",
+      "reviewFile": null,
+      "catalogArea": null,
+      "catalogSubject": null,
+      "analysis": {
+        "status": "PENDING",
+        "topic": null,
+        "skill": null,
+        "canonicalId": null
+      },
+      "textFingerprint": "7ba101a355f651498ebc6fcf3743fa8015cff7c91a3619bf7dd5ba5653b060ab"
+    },
+    {
+      "id": "enade-2023-engcomp-exam:Q18",
+      "document": "enade-2023-engcomp-exam",
+      "key": "Q18",
+      "kind": "OBJECTIVE",
+      "block": "COMPONENTE_ESPECIFICO",
+      "pages": [
+        22
+      ],
+      "scope": "CC_DOCUMENT_SCOPE",
+      "annulled": false,
+      "extractionStatus": "revisao-manual",
+      "reviewStatus": "NO_ACTIVE_REVIEW",
+      "reviewFile": null,
+      "catalogArea": null,
+      "catalogSubject": null,
+      "analysis": {
+        "status": "PENDING",
+        "topic": null,
+        "skill": null,
+        "canonicalId": null
+      },
+      "textFingerprint": "b2716bd4ee4d58610728cc98d276a30c4fa2d7106f4479bc2e874678839984fd"
+    },
+    {
+      "id": "enade-2023-engcomp-exam:Q19",
+      "document": "enade-2023-engcomp-exam",
+      "key": "Q19",
+      "kind": "OBJECTIVE",
+      "block": "COMPONENTE_ESPECIFICO",
+      "pages": [
+        22
+      ],
+      "scope": "CC_DOCUMENT_SCOPE",
+      "annulled": false,
+      "extractionStatus": "revisao-manual",
+      "reviewStatus": "NO_ACTIVE_REVIEW",
+      "reviewFile": null,
+      "catalogArea": null,
+      "catalogSubject": null,
+      "analysis": {
+        "status": "PENDING",
+        "topic": null,
+        "skill": null,
+        "canonicalId": null
+      },
+      "textFingerprint": "ace22d86afc929080be4f4213cedef2f4e9a7c75d183ae5706fdaaa3231f58b6"
+    },
+    {
+      "id": "enade-2023-engcomp-exam:Q2",
+      "document": "enade-2023-engcomp-exam",
+      "key": "Q2",
+      "kind": "OBJECTIVE",
+      "block": "FORMACAO_GERAL",
+      "pages": [
+        4
+      ],
+      "scope": "CC_DOCUMENT_SCOPE",
+      "annulled": false,
+      "extractionStatus": "rascunho",
+      "reviewStatus": "NO_ACTIVE_REVIEW",
+      "reviewFile": null,
+      "catalogArea": null,
+      "catalogSubject": null,
+      "analysis": {
+        "status": "PENDING",
+        "topic": null,
+        "skill": null,
+        "canonicalId": null
+      },
+      "textFingerprint": "38c387a7a27ed3b67b7fb77ee27b03768127430fb4de98af3b8c63656fac6347"
+    },
+    {
+      "id": "enade-2023-engcomp-exam:Q20",
+      "document": "enade-2023-engcomp-exam",
+      "key": "Q20",
+      "kind": "OBJECTIVE",
+      "block": "COMPONENTE_ESPECIFICO",
+      "pages": [
+        23
+      ],
+      "scope": "CC_DOCUMENT_SCOPE",
+      "annulled": false,
+      "extractionStatus": "rascunho",
+      "reviewStatus": "NO_ACTIVE_REVIEW",
+      "reviewFile": null,
+      "catalogArea": null,
+      "catalogSubject": null,
+      "analysis": {
+        "status": "PENDING",
+        "topic": null,
+        "skill": null,
+        "canonicalId": null
+      },
+      "textFingerprint": "edc301ff56db5107faa8e82300745cd472754b2790ef24667e7faf18662c0a26"
+    },
+    {
+      "id": "enade-2023-engcomp-exam:Q21",
+      "document": "enade-2023-engcomp-exam",
+      "key": "Q21",
+      "kind": "OBJECTIVE",
+      "block": "COMPONENTE_ESPECIFICO",
+      "pages": [
+        24
+      ],
+      "scope": "CC_DOCUMENT_SCOPE",
+      "annulled": false,
+      "extractionStatus": "revisao-manual",
+      "reviewStatus": "NO_ACTIVE_REVIEW",
+      "reviewFile": null,
+      "catalogArea": null,
+      "catalogSubject": null,
+      "analysis": {
+        "status": "PENDING",
+        "topic": null,
+        "skill": null,
+        "canonicalId": null
+      },
+      "textFingerprint": "57a2984d021f1c04635c601482e016275a2f22e0ad12f54322ae0e40f3d483d1"
+    },
+    {
+      "id": "enade-2023-engcomp-exam:Q22",
+      "document": "enade-2023-engcomp-exam",
+      "key": "Q22",
+      "kind": "OBJECTIVE",
+      "block": "COMPONENTE_ESPECIFICO",
+      "pages": [
+        25
+      ],
+      "scope": "CC_DOCUMENT_SCOPE",
+      "annulled": false,
+      "extractionStatus": "revisao-manual",
+      "reviewStatus": "NO_ACTIVE_REVIEW",
+      "reviewFile": null,
+      "catalogArea": null,
+      "catalogSubject": null,
+      "analysis": {
+        "status": "PENDING",
+        "topic": null,
+        "skill": null,
+        "canonicalId": null
+      },
+      "textFingerprint": "82cdb0c13e7f91fb7e8fe753beb08f4cea01dc3cfde19bd6e75c0acd32b4f232"
+    },
+    {
+      "id": "enade-2023-engcomp-exam:Q23",
+      "document": "enade-2023-engcomp-exam",
+      "key": "Q23",
+      "kind": "OBJECTIVE",
+      "block": "COMPONENTE_ESPECIFICO",
+      "pages": [
+        26
+      ],
+      "scope": "CC_DOCUMENT_SCOPE",
+      "annulled": false,
+      "extractionStatus": "revisao-manual",
+      "reviewStatus": "NO_ACTIVE_REVIEW",
+      "reviewFile": null,
+      "catalogArea": null,
+      "catalogSubject": null,
+      "analysis": {
+        "status": "PENDING",
+        "topic": null,
+        "skill": null,
+        "canonicalId": null
+      },
+      "textFingerprint": "7e2511a032bc2a18c02ffd2f13d0f04ab64e2c15fdf89304c21403e018980db6"
+    },
+    {
+      "id": "enade-2023-engcomp-exam:Q24",
+      "document": "enade-2023-engcomp-exam",
+      "key": "Q24",
+      "kind": "OBJECTIVE",
+      "block": "COMPONENTE_ESPECIFICO",
+      "pages": [
+        27
+      ],
+      "scope": "CC_DOCUMENT_SCOPE",
+      "annulled": false,
+      "extractionStatus": "revisao-manual",
+      "reviewStatus": "NO_ACTIVE_REVIEW",
+      "reviewFile": null,
+      "catalogArea": null,
+      "catalogSubject": null,
+      "analysis": {
+        "status": "PENDING",
+        "topic": null,
+        "skill": null,
+        "canonicalId": null
+      },
+      "textFingerprint": "b47ba54817920b92e3a2e7faa723b0c0a22ccc9ef4e10c705af11a8fb537b6d3"
+    },
+    {
+      "id": "enade-2023-engcomp-exam:Q25",
+      "document": "enade-2023-engcomp-exam",
+      "key": "Q25",
+      "kind": "OBJECTIVE",
+      "block": "COMPONENTE_ESPECIFICO",
+      "pages": [
+        28,
+        29
+      ],
+      "scope": "CC_DOCUMENT_SCOPE",
+      "annulled": false,
+      "extractionStatus": "revisao-manual",
+      "reviewStatus": "NO_ACTIVE_REVIEW",
+      "reviewFile": null,
+      "catalogArea": null,
+      "catalogSubject": null,
+      "analysis": {
+        "status": "PENDING",
+        "topic": null,
+        "skill": null,
+        "canonicalId": null
+      },
+      "textFingerprint": "beae7df7f9d44dcf549442abd70927c57a4583ae42b1af72b8ee1be0c460e97f"
+    },
+    {
+      "id": "enade-2023-engcomp-exam:Q26",
+      "document": "enade-2023-engcomp-exam",
+      "key": "Q26",
+      "kind": "OBJECTIVE",
+      "block": "COMPONENTE_ESPECIFICO",
+      "pages": [
+        30
+      ],
+      "scope": "CC_DOCUMENT_SCOPE",
+      "annulled": false,
+      "extractionStatus": "rascunho",
+      "reviewStatus": "NO_ACTIVE_REVIEW",
+      "reviewFile": null,
+      "catalogArea": null,
+      "catalogSubject": null,
+      "analysis": {
+        "status": "PENDING",
+        "topic": null,
+        "skill": null,
+        "canonicalId": null
+      },
+      "textFingerprint": "292e087f98e714b6ccb0b35b5ad8829b598da6dccd83e6dc86b26b35665b4165"
+    },
+    {
+      "id": "enade-2023-engcomp-exam:Q27",
+      "document": "enade-2023-engcomp-exam",
+      "key": "Q27",
+      "kind": "OBJECTIVE",
+      "block": "COMPONENTE_ESPECIFICO",
+      "pages": [
+        30
+      ],
+      "scope": "CC_DOCUMENT_SCOPE",
+      "annulled": false,
+      "extractionStatus": "rascunho",
+      "reviewStatus": "NO_ACTIVE_REVIEW",
+      "reviewFile": null,
+      "catalogArea": null,
+      "catalogSubject": null,
+      "analysis": {
+        "status": "PENDING",
+        "topic": null,
+        "skill": null,
+        "canonicalId": null
+      },
+      "textFingerprint": "2e34521eb0ebe785dcc0656c3e9cc0fce6a2e52d62ceaea4dfa3ad013ea3c0e8"
+    },
+    {
+      "id": "enade-2023-engcomp-exam:Q28",
+      "document": "enade-2023-engcomp-exam",
+      "key": "Q28",
+      "kind": "OBJECTIVE",
+      "block": "COMPONENTE_ESPECIFICO",
+      "pages": [
+        31
+      ],
+      "scope": "CC_DOCUMENT_SCOPE",
+      "annulled": false,
+      "extractionStatus": "revisao-manual",
+      "reviewStatus": "NO_ACTIVE_REVIEW",
+      "reviewFile": null,
+      "catalogArea": null,
+      "catalogSubject": null,
+      "analysis": {
+        "status": "PENDING",
+        "topic": null,
+        "skill": null,
+        "canonicalId": null
+      },
+      "textFingerprint": "097c15a0d04e659093b760fb616497519d07aa83c3dcedbf672951c23f16d344"
+    },
+    {
+      "id": "enade-2023-engcomp-exam:Q29",
+      "document": "enade-2023-engcomp-exam",
+      "key": "Q29",
+      "kind": "OBJECTIVE",
+      "block": "COMPONENTE_ESPECIFICO",
+      "pages": [
+        32,
+        33
+      ],
+      "scope": "CC_DOCUMENT_SCOPE",
+      "annulled": false,
+      "extractionStatus": "revisao-manual",
+      "reviewStatus": "NO_ACTIVE_REVIEW",
+      "reviewFile": null,
+      "catalogArea": null,
+      "catalogSubject": null,
+      "analysis": {
+        "status": "PENDING",
+        "topic": null,
+        "skill": null,
+        "canonicalId": null
+      },
+      "textFingerprint": "c0ff82efbf17cf73b412f403d8e23a2e4f84cce6a95433413be0e34a9b05083a"
+    },
+    {
+      "id": "enade-2023-engcomp-exam:Q3",
+      "document": "enade-2023-engcomp-exam",
+      "key": "Q3",
+      "kind": "OBJECTIVE",
+      "block": "FORMACAO_GERAL",
+      "pages": [
+        5
+      ],
+      "scope": "CC_DOCUMENT_SCOPE",
+      "annulled": false,
+      "extractionStatus": "revisao-manual",
+      "reviewStatus": "NO_ACTIVE_REVIEW",
+      "reviewFile": null,
+      "catalogArea": null,
+      "catalogSubject": null,
+      "analysis": {
+        "status": "PENDING",
+        "topic": null,
+        "skill": null,
+        "canonicalId": null
+      },
+      "textFingerprint": "419f26a0bcdc062fbf644c41d2f59f0d299999597f1c193f3c019e706299f608"
+    },
+    {
+      "id": "enade-2023-engcomp-exam:Q30",
+      "document": "enade-2023-engcomp-exam",
+      "key": "Q30",
+      "kind": "OBJECTIVE",
+      "block": "COMPONENTE_ESPECIFICO",
+      "pages": [
+        33
+      ],
+      "scope": "CC_DOCUMENT_SCOPE",
+      "annulled": false,
+      "extractionStatus": "revisao-manual",
+      "reviewStatus": "NO_ACTIVE_REVIEW",
+      "reviewFile": null,
+      "catalogArea": null,
+      "catalogSubject": null,
+      "analysis": {
+        "status": "PENDING",
+        "topic": null,
+        "skill": null,
+        "canonicalId": null
+      },
+      "textFingerprint": "041a50759e0275f8330aec5e440c3ff142ea14fc3520cb40041e8fdea3c6c40a"
+    },
+    {
+      "id": "enade-2023-engcomp-exam:Q31",
+      "document": "enade-2023-engcomp-exam",
+      "key": "Q31",
+      "kind": "OBJECTIVE",
+      "block": "COMPONENTE_ESPECIFICO",
+      "pages": [
+        34
+      ],
+      "scope": "CC_DOCUMENT_SCOPE",
+      "annulled": false,
+      "extractionStatus": "rascunho",
+      "reviewStatus": "NO_ACTIVE_REVIEW",
+      "reviewFile": null,
+      "catalogArea": null,
+      "catalogSubject": null,
+      "analysis": {
+        "status": "PENDING",
+        "topic": null,
+        "skill": null,
+        "canonicalId": null
+      },
+      "textFingerprint": "93bf97dc9e1d1a3f4e700b58b64a54a71304d06fc94e9e49cb977dc000b452ce"
+    },
+    {
+      "id": "enade-2023-engcomp-exam:Q32",
+      "document": "enade-2023-engcomp-exam",
+      "key": "Q32",
+      "kind": "OBJECTIVE",
+      "block": "COMPONENTE_ESPECIFICO",
+      "pages": [
+        34,
+        35
+      ],
+      "scope": "CC_DOCUMENT_SCOPE",
+      "annulled": false,
+      "extractionStatus": "revisao-manual",
+      "reviewStatus": "NO_ACTIVE_REVIEW",
+      "reviewFile": null,
+      "catalogArea": null,
+      "catalogSubject": null,
+      "analysis": {
+        "status": "PENDING",
+        "topic": null,
+        "skill": null,
+        "canonicalId": null
+      },
+      "textFingerprint": "9d7d0c16472ff81ed4fbcdbeb54989c588dac9e5327d496996ceac59772c1796"
+    },
+    {
+      "id": "enade-2023-engcomp-exam:Q33",
+      "document": "enade-2023-engcomp-exam",
+      "key": "Q33",
+      "kind": "OBJECTIVE",
+      "block": "COMPONENTE_ESPECIFICO",
+      "pages": [
+        35
+      ],
+      "scope": "CC_DOCUMENT_SCOPE",
+      "annulled": false,
+      "extractionStatus": "rascunho",
+      "reviewStatus": "NO_ACTIVE_REVIEW",
+      "reviewFile": null,
+      "catalogArea": null,
+      "catalogSubject": null,
+      "analysis": {
+        "status": "PENDING",
+        "topic": null,
+        "skill": null,
+        "canonicalId": null
+      },
+      "textFingerprint": "4865891726bef6617e8f04ea76708b6f43004f38f43a3c1ce9a2e133bb4098e2"
+    },
+    {
+      "id": "enade-2023-engcomp-exam:Q34",
+      "document": "enade-2023-engcomp-exam",
+      "key": "Q34",
+      "kind": "OBJECTIVE",
+      "block": "COMPONENTE_ESPECIFICO",
+      "pages": [
+        36
+      ],
+      "scope": "CC_DOCUMENT_SCOPE",
+      "annulled": false,
+      "extractionStatus": "rascunho",
+      "reviewStatus": "NO_ACTIVE_REVIEW",
+      "reviewFile": null,
+      "catalogArea": null,
+      "catalogSubject": null,
+      "analysis": {
+        "status": "PENDING",
+        "topic": null,
+        "skill": null,
+        "canonicalId": null
+      },
+      "textFingerprint": "f2c44e3f2722ba7537c8c8943b4404ce7409526a7d1f67a99ca99e07a35d1a6c"
+    },
+    {
+      "id": "enade-2023-engcomp-exam:Q35",
+      "document": "enade-2023-engcomp-exam",
+      "key": "Q35",
+      "kind": "OBJECTIVE",
+      "block": "COMPONENTE_ESPECIFICO",
+      "pages": [
+        37
+      ],
+      "scope": "CC_DOCUMENT_SCOPE",
+      "annulled": false,
+      "extractionStatus": "rascunho",
+      "reviewStatus": "NO_ACTIVE_REVIEW",
+      "reviewFile": null,
+      "catalogArea": null,
+      "catalogSubject": null,
+      "analysis": {
+        "status": "PENDING",
+        "topic": null,
+        "skill": null,
+        "canonicalId": null
+      },
+      "textFingerprint": "dcf14e35f6fdba9ceb2b8b8987ff7e8d3eb344e464afbb18efb543a78aca2330"
+    },
+    {
+      "id": "enade-2023-engcomp-exam:Q36",
+      "document": "enade-2023-engcomp-exam",
+      "key": "Q36",
+      "kind": "OBJECTIVE",
+      "block": "COMPONENTE_ESPECIFICO",
+      "pages": [
+        37
+      ],
+      "scope": "CC_DOCUMENT_SCOPE",
+      "annulled": false,
+      "extractionStatus": "rascunho",
+      "reviewStatus": "NO_ACTIVE_REVIEW",
+      "reviewFile": null,
+      "catalogArea": null,
+      "catalogSubject": null,
+      "analysis": {
+        "status": "PENDING",
+        "topic": null,
+        "skill": null,
+        "canonicalId": null
+      },
+      "textFingerprint": "4501f2b96cc4fc9b40bde4495d872c07b79bb3e98b8e7b651663bf7d4bcccf8c"
+    },
+    {
+      "id": "enade-2023-engcomp-exam:Q37",
+      "document": "enade-2023-engcomp-exam",
+      "key": "Q37",
+      "kind": "OBJECTIVE",
+      "block": "COMPONENTE_ESPECIFICO",
+      "pages": [
+        38
+      ],
+      "scope": "CC_DOCUMENT_SCOPE",
+      "annulled": false,
+      "extractionStatus": "rascunho",
+      "reviewStatus": "NO_ACTIVE_REVIEW",
+      "reviewFile": null,
+      "catalogArea": null,
+      "catalogSubject": null,
+      "analysis": {
+        "status": "PENDING",
+        "topic": null,
+        "skill": null,
+        "canonicalId": null
+      },
+      "textFingerprint": "fe1b3620fe89708ea657b28331b16d0d578fb7e33283e1fb7242810bfb547938"
+    },
+    {
+      "id": "enade-2023-engcomp-exam:Q38",
+      "document": "enade-2023-engcomp-exam",
+      "key": "Q38",
+      "kind": "OBJECTIVE",
+      "block": "COMPONENTE_ESPECIFICO",
+      "pages": [
+        38
+      ],
+      "scope": "CC_DOCUMENT_SCOPE",
+      "annulled": false,
+      "extractionStatus": "rascunho",
+      "reviewStatus": "NO_ACTIVE_REVIEW",
+      "reviewFile": null,
+      "catalogArea": null,
+      "catalogSubject": null,
+      "analysis": {
+        "status": "PENDING",
+        "topic": null,
+        "skill": null,
+        "canonicalId": null
+      },
+      "textFingerprint": "3d150bbd4460099c19db8e645de33e6b10cbe5f286e1ac5b5ddc8ed17f5da95e"
+    },
+    {
+      "id": "enade-2023-engcomp-exam:Q4",
+      "document": "enade-2023-engcomp-exam",
+      "key": "Q4",
+      "kind": "OBJECTIVE",
+      "block": "FORMACAO_GERAL",
+      "pages": [
+        6
+      ],
+      "scope": "CC_DOCUMENT_SCOPE",
+      "annulled": false,
+      "extractionStatus": "revisao-manual",
+      "reviewStatus": "NO_ACTIVE_REVIEW",
+      "reviewFile": null,
+      "catalogArea": null,
+      "catalogSubject": null,
+      "analysis": {
+        "status": "PENDING",
+        "topic": null,
+        "skill": null,
+        "canonicalId": null
+      },
+      "textFingerprint": "01cc2616df7be974a36aeff3375204a716f4dfbc7f32080b152576063a546064"
+    },
+    {
+      "id": "enade-2023-engcomp-exam:Q5",
+      "document": "enade-2023-engcomp-exam",
+      "key": "Q5",
+      "kind": "OBJECTIVE",
+      "block": "FORMACAO_GERAL",
+      "pages": [
+        7
+      ],
+      "scope": "CC_DOCUMENT_SCOPE",
+      "annulled": false,
+      "extractionStatus": "revisao-manual",
+      "reviewStatus": "NO_ACTIVE_REVIEW",
+      "reviewFile": null,
+      "catalogArea": null,
+      "catalogSubject": null,
+      "analysis": {
+        "status": "PENDING",
+        "topic": null,
+        "skill": null,
+        "canonicalId": null
+      },
+      "textFingerprint": "c8e5b3124855813069d0dfeea36d6b45a2dfcc97c5fabc785d5e195e7b979bb5"
+    },
+    {
+      "id": "enade-2023-engcomp-exam:Q6",
+      "document": "enade-2023-engcomp-exam",
+      "key": "Q6",
+      "kind": "OBJECTIVE",
+      "block": "FORMACAO_GERAL",
+      "pages": [
+        8,
+        9
+      ],
+      "scope": "CC_DOCUMENT_SCOPE",
+      "annulled": false,
+      "extractionStatus": "revisao-manual",
+      "reviewStatus": "NO_ACTIVE_REVIEW",
+      "reviewFile": null,
+      "catalogArea": null,
+      "catalogSubject": null,
+      "analysis": {
+        "status": "PENDING",
+        "topic": null,
+        "skill": null,
+        "canonicalId": null
+      },
+      "textFingerprint": "62fda879e8085466082e8e1336ab6537d3b0e70d35f0e26b9b75f7ad0516a51f"
+    },
+    {
+      "id": "enade-2023-engcomp-exam:Q7",
+      "document": "enade-2023-engcomp-exam",
+      "key": "Q7",
+      "kind": "OBJECTIVE",
+      "block": "FORMACAO_GERAL",
+      "pages": [
+        9
+      ],
+      "scope": "CC_DOCUMENT_SCOPE",
+      "annulled": false,
+      "extractionStatus": "rascunho",
+      "reviewStatus": "NO_ACTIVE_REVIEW",
+      "reviewFile": null,
+      "catalogArea": null,
+      "catalogSubject": null,
+      "analysis": {
+        "status": "PENDING",
+        "topic": null,
+        "skill": null,
+        "canonicalId": null
+      },
+      "textFingerprint": "b264c0e2912e90b3eaccbfaf8266ecac7a827c222660b2087a87135168b9a5b6"
+    },
+    {
+      "id": "enade-2023-engcomp-exam:Q8",
+      "document": "enade-2023-engcomp-exam",
+      "key": "Q8",
+      "kind": "OBJECTIVE",
+      "block": "FORMACAO_GERAL",
+      "pages": [
+        10
+      ],
+      "scope": "CC_DOCUMENT_SCOPE",
+      "annulled": false,
+      "extractionStatus": "rascunho",
+      "reviewStatus": "NO_ACTIVE_REVIEW",
+      "reviewFile": null,
+      "catalogArea": null,
+      "catalogSubject": null,
+      "analysis": {
+        "status": "PENDING",
+        "topic": null,
+        "skill": null,
+        "canonicalId": null
+      },
+      "textFingerprint": "1971a4044d430a777020514b27f889fdb7f062d0b9632960f4d6d13d01649cbb"
+    },
+    {
+      "id": "enade-2023-engcomp-exam:Q9",
+      "document": "enade-2023-engcomp-exam",
+      "key": "Q9",
+      "kind": "OBJECTIVE",
+      "block": "FORMACAO_GERAL",
+      "pages": [
+        11
+      ],
+      "scope": "CC_DOCUMENT_SCOPE",
+      "annulled": false,
+      "extractionStatus": "rascunho",
+      "reviewStatus": "NO_ACTIVE_REVIEW",
+      "reviewFile": null,
+      "catalogArea": null,
+      "catalogSubject": null,
+      "analysis": {
+        "status": "PENDING",
+        "topic": null,
+        "skill": null,
+        "canonicalId": null
+      },
+      "textFingerprint": "c61a5ac1eefe337672489cb58562da113d88da3b54fab9a3cff3e12f53136ebf"
     },
     {
       "id": "poscomp-2022-exam:Q1",
@@ -23135,6 +26215,7 @@
       "occurrences": [
         "enade-2021-ads-exam:Q1",
         "enade-2021-bacharelado-exam:Q1",
+        "enade-2021-gti-exam:Q1",
         "enade-2021-licenciatura-exam:Q1"
       ],
       "status": "NEEDS_VISUAL_AND_KEY_REVIEW"
@@ -23200,6 +26281,14 @@
       "occurrences": [
         "enade-2021-bacharelado-exam:D4",
         "enade-2021-licenciatura-exam:D4"
+      ],
+      "status": "NEEDS_VISUAL_AND_KEY_REVIEW"
+    },
+    {
+      "fingerprint": "1b0c7996d373c0a3c72dee263da2583626116ed642383cd3036cbba858eee360",
+      "occurrences": [
+        "enade-2021-ads-exam:Q4",
+        "enade-2021-gti-exam:Q4"
       ],
       "status": "NEEDS_VISUAL_AND_KEY_REVIEW"
     },
@@ -23320,7 +26409,9 @@
       "occurrences": [
         "enade-2021-ads-exam:Q8",
         "enade-2021-bacharelado-exam:Q8",
-        "enade-2021-licenciatura-exam:Q8"
+        "enade-2021-gti-exam:Q8",
+        "enade-2021-licenciatura-exam:Q8",
+        "enade-2021-redes-exam:Q8"
       ],
       "status": "NEEDS_VISUAL_AND_KEY_REVIEW"
     },
@@ -23329,6 +26420,14 @@
       "occurrences": [
         "enade-2017-bacharelado-exam:D3",
         "enade-2017-licenciatura-exam:D3"
+      ],
+      "status": "NEEDS_VISUAL_AND_KEY_REVIEW"
+    },
+    {
+      "fingerprint": "6301fb4cca52309567f79991fce7d18713ca862be7e2c3de0158cd9cf80c9064",
+      "occurrences": [
+        "enade-2021-ads-exam:D2",
+        "enade-2021-gti-exam:D2"
       ],
       "status": "NEEDS_VISUAL_AND_KEY_REVIEW"
     },
@@ -23345,6 +26444,14 @@
       "occurrences": [
         "enade-2014-bacharelado-exam:Q16",
         "enade-2014-licenciatura-exam:Q16"
+      ],
+      "status": "NEEDS_VISUAL_AND_KEY_REVIEW"
+    },
+    {
+      "fingerprint": "6bcb359dc989434372af906d9bc274eee1068ccacd4d0cd0b8b3a0f440c75961",
+      "occurrences": [
+        "enade-2021-ads-exam:D1",
+        "enade-2021-gti-exam:D1"
       ],
       "status": "NEEDS_VISUAL_AND_KEY_REVIEW"
     },
@@ -23421,6 +26528,14 @@
       "status": "NEEDS_VISUAL_AND_KEY_REVIEW"
     },
     {
+      "fingerprint": "86d52e5edb28b0f04f34c3af40297b7b3b8811b9f80ace36715cf4e829111cca",
+      "occurrences": [
+        "enade-2021-ads-exam:Q2",
+        "enade-2021-gti-exam:Q2"
+      ],
+      "status": "NEEDS_VISUAL_AND_KEY_REVIEW"
+    },
+    {
       "fingerprint": "8c644363d9d3b2edb0f52322ffdf3e395577c7b420f9530e32cc61969b593ff0",
       "occurrences": [
         "enade-2017-bacharelado-exam:Q6",
@@ -23485,6 +26600,14 @@
       "status": "NEEDS_VISUAL_AND_KEY_REVIEW"
     },
     {
+      "fingerprint": "aa2e9bb21ed00203665c001557fd5f4cb1a3ce81e9f6e92a4c726168fa2da5da",
+      "occurrences": [
+        "enade-2021-ads-exam:Q7",
+        "enade-2021-gti-exam:Q7"
+      ],
+      "status": "NEEDS_VISUAL_AND_KEY_REVIEW"
+    },
+    {
       "fingerprint": "ab3afde3e5d5e814e6381cfa37eb39340b1c5f306fe9c13d95fb400dd3bd58ac",
       "occurrences": [
         "enade-2021-bacharelado-exam:Q21",
@@ -23497,6 +26620,7 @@
       "occurrences": [
         "enade-2021-ads-exam:Q3",
         "enade-2021-bacharelado-exam:Q3",
+        "enade-2021-gti-exam:Q3",
         "enade-2021-licenciatura-exam:Q3"
       ],
       "status": "NEEDS_VISUAL_AND_KEY_REVIEW"
@@ -23614,6 +26738,15 @@
       "status": "NEEDS_VISUAL_AND_KEY_REVIEW"
     },
     {
+      "fingerprint": "df2aae3722d8966ee1e58fc65a3d01f99aade59e58ff8b8618ee112efc80260e",
+      "occurrences": [
+        "enade-2021-ads-exam:Q6",
+        "enade-2021-gti-exam:Q6",
+        "enade-2021-redes-exam:Q6"
+      ],
+      "status": "NEEDS_VISUAL_AND_KEY_REVIEW"
+    },
+    {
       "fingerprint": "e5e477a45d5acc7557ca2833b863233555d76e34c92476008474cd5b8e6ffdb6",
       "occurrences": [
         "enade-2017-bacharelado-exam:Q19",
@@ -23658,6 +26791,15 @@
       "occurrences": [
         "enade-2017-bacharelado-exam:Q11",
         "enade-2017-licenciatura-exam:Q11"
+      ],
+      "status": "NEEDS_VISUAL_AND_KEY_REVIEW"
+    },
+    {
+      "fingerprint": "f603e3445c6db3e256b04812708496ead01237718269fb6d0f0c62b6577b04b0",
+      "occurrences": [
+        "enade-2021-ads-exam:Q5",
+        "enade-2021-gti-exam:Q5",
+        "enade-2021-redes-exam:Q5"
       ],
       "status": "NEEDS_VISUAL_AND_KEY_REVIEW"
     },
@@ -23817,7 +26959,7 @@
     },
     {
       "file": "data/official-sources.json",
-      "sha256": "a6f1cdb0109c8c8ced55e2152ea205cff4fd5fd86c2254561e6df34253102c5d"
+      "sha256": "10dc61f47746f6ba26522712b1608aa935857beaf8023e64fc31667c955e1bf9"
     },
     {
       "file": "data/poscomp-sources.json",
@@ -23860,12 +27002,24 @@
       "sha256": "39210f00242c3c69e9037770cda82da471489792eb53e52a23e713f087d70858"
     },
     {
+      "file": "data/question-reports/enade-2021-gti-exam.json",
+      "sha256": "8d67fb14a08aaf4e54ea9d3772fc9ee3d248f75f9b42738ade96e6d89cebd82c"
+    },
+    {
       "file": "data/question-reports/enade-2021-licenciatura-exam.json",
       "sha256": "34da77dda61fc5a8d92cc0b89db0f1f04305456bbfbce4af050af5657c49c030"
     },
     {
+      "file": "data/question-reports/enade-2021-redes-exam.json",
+      "sha256": "3c0bc4804bd3c91c6edcfdb4ff6df5f8e71ab61da855717d0727b327aecc5f08"
+    },
+    {
       "file": "data/question-reports/enade-2021-si-exam.json",
       "sha256": "13ee73f64ac135e453bc32a78e55a04f601b2b77d1e90a54931b9c018d639d90"
+    },
+    {
+      "file": "data/question-reports/enade-2023-engcomp-exam.json",
+      "sha256": "1e566ce9d1b21fe362a64f3080a71ff1cbef80180a8e178e83321543fd360653"
     },
     {
       "file": "data/question-reports/poscomp-2022-exam.json",
