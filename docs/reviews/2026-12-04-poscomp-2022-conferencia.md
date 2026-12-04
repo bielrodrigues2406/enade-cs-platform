@@ -13,7 +13,7 @@ Nada aqui é revisão humana.
 | Fidelidade | 69 de 69 aprovadas. Q40 é anulada e fica fora. Prova com 5 alternativas (A–E), `optionCount` 5. |
 | Letra do gabarito | Igual nas quatro leituras: gabarito definitivo da Fundatec (cópia do espelho `f5e4e49a…`, impressão do navegador da mesma tabela, 70 de 70 letras iguais), leitura do extrator sobre o PDF da SBC (`44dcb653…`, pelos pacotes), arquivo do explicador e a resolução do conferente, feita antes de ler cada explicação. |
 | Recortes | Mesmos SHA-256 no manifesto (`53c86f9f…`), nos pacotes e no arquivo do explicador. Prova com o SHA do catálogo (`e445ac0b…`). |
-| Explicações | 59 aceitas e 10 recusadas. As recusadas saem sem explicação até nova rodada (D11). |
+| Explicações | Na primeira leitura, 59 aceitas e 10 recusadas. Depois da rodada única do Antigravity (#94), as 10 refeitas foram reconferidas e aceitas: 69 de 69. |
 | Área e assunto | Áreas mantidas; batem com o componente que o gabarito atribui a cada questão (Q63 e Q68 ficam em Compiladores, como no gabarito). Um assunto encurtado para caber em 60 caracteres (Q55). |
 | Notas ao estudante | 8: Q23, Q24, Q30, Q33, Q44, Q45, Q54 e Q70. |
 | Sugestões sem recusa | Q4, Q5, Q17, Q20, Q54 e Q58, em `explanationNote`. |
@@ -52,6 +52,18 @@ Em Q4, Q5, Q17 e Q20, a origem atribuída às alternativas erradas não fecha qu
 - Q45: E (swapping) também é defensável; o gabarito definitivo manteve D.
 - Q54: a quarta assertiva é discutível; B é a única alternativa compatível com as três primeiras.
 - Q70: I pode ser lida como verdadeira; nenhuma alternativa traz I, II e III.
+
+## Reconferência da rodada única (04/12)
+
+O Antigravity refez as 10 explicações no #94, e cada uma foi comparada palavra a palavra com a versão anterior:
+
+- **Q48, Q49, Q53, Q64 e Q67:** só a atribuição saiu (Jouppi, que está no enunciado, ficou em Q49).
+- **Q33 e Q45:** a outra alternativa é tratada como defensável, sem afirmar motivo da banca, com remissão à nota ao estudante; `keyConcern` preenchido.
+- **Q44:** sem atribuição de origem; mostra a conta com os dados impressos (equilíbrio em 2 escritas) e que 4, 8, 12, 16 e 32 ficam acima do limiar, conferido contra o recorte.
+- **Q59:** III recusada pelo próprio exagero do enunciado.
+- **Q70:** sem citação, com I reconhecida como defensável. Sugestão não bloqueante em `explanationNote`: dividir a frase longa do último parágrafo.
+
+Resultado: 69 aprovadas e nenhuma explicação recusada. O arquivo em `held/` foi reconstruído com as explicações do #94 e passa no `parseReview()` e no `publishAssisted` (até a checagem de catálogo).
 
 ## Limitações
 
