@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { classify, cropBoxes, pageBands, segmentQuestions } from "../scripts/lib/question-extraction.mjs";
+import { classify, cropBoxes, pageBands, segmentQuestions, selectAnswerKey } from "../scripts/lib/question-extraction.mjs";
 import {
   letterParenMarker,
   markPageNoise,
@@ -39,8 +39,15 @@ test("the POSCOMP format follows the blueprints confirmed for each year", () => 
   ]);
   assert.equal(format(2026).expectedOptionLetters, "ABCD");
   assert.equal(format(2026, { optionCount: 4 }).lastObjective, 70);
+  // Edições históricas 2017–2019: 5 alternativas e 3º bloco impresso como "Tecnologia da Computação".
+  for (const year of [2017, 2018, 2019]) {
+    const historic = format(year);
+    assert.equal(historic.expectedOptionLetters, "ABCDE");
+    assert.equal(historic.lastObjective, 70);
+    assert.equal(historic.blockFor({ number: 51 }), "Tecnologia da Computação");
+  }
   // Sem faixa conferida não há formato: nada de herdar o de outra edição.
-  assert.throws(() => format(2019), /2019 ainda não conferido/);
+  assert.throws(() => format(2016), /2016 ainda não conferido/);
   assert.throws(() => format(2026, { optionCount: 5 }), /5 alternativas e o formato da edição, 4/);
   assert.throws(() => poscompFormat({ id: "test-only", year: 2024 }, { documents: [] }), /faixas de formato/);
 });
@@ -65,6 +72,20 @@ test("answer keys read the grid, the vertical table, annulled items and the defi
     "10/9/23, 4:25 PM .: Fundatec Concursos :.", "https://example.test/gabaritos 1/2"].join("\r\n"));
   assert.deepEqual([...table.answers], [["Q1", "A"], ["Q17", "ANULADA"], ["Q21", "E"]]);
   assert.equal(table.definitive, true);
+  // Pares horizontais de 2018: linha de números seguida da linha de letras.
+  const pairs2018 = parsePoscompAnswerKey([
+    "GABARITOS DEFINITIVOS",
+    "1 2 3 4 5",
+    "D A * E B",
+    "61 62 63 64",
+    "A D * A",
+  ].join("\n"));
+  assert.deepEqual([...pairs2018.answers], [
+    ["Q1", "D"], ["Q2", "A"], ["Q3", "ANULADA"], ["Q4", "E"], ["Q5", "B"],
+    ["Q6", "A"], ["Q7", "D"], ["Q8", "ANULADA"], ["Q9", "A"],
+  ].map(([k, v], i) => [i >= 5 ? `Q${61 + i - 5}` : k, v]));
+  assert.equal(pairs2018.definitive, true);
+  assert.throws(() => parsePoscompAnswerKey("1 2\nA B\n1 2\nC B"), /contraditório para Q1/);
   // Preliminar, gabarito só em imagem (sem texto) e resposta contraditória.
   assert.equal(parsePoscompAnswerKey("Gabarito Preliminar\n01 - A").definitive, false);
   assert.deepEqual(parsePoscompAnswerKey(""), { answers: new Map(), definitive: false });
@@ -115,6 +136,33 @@ test("POSCOMP questions start under the header, keep options near the footer and
   const [q1] = cropBoxes(questions[0], [sheet]), [q2] = cropBoxes(questions[1], [sheet]);
   assert.ok(q1.y0 >= 48 && q1.y0 < 48.5, JSON.stringify(q1));
   assert.ok(q2.y1 <= 806.8 && q2.y1 > 804, JSON.stringify(q2));
+});
+
+test("historical 2017–2019 headers/footers, lowercase question references and variant keys work accurately", () => {
+  // Cabeçalhos EXAME_ / EXAME e rodapé numerado ("Execução: Fundatec   3") de 2017–2019.
+  const historicSheet = a4([
+    ...line("421_EXAME POSCOMP_NS_22/8/201711:56:14", 42.5, 35.5, 9.6),
+    ...line("518_EXAME_POSCOMP_NS_15/8/201910:15:04", 42.5, 50.0, 9.6),
+    ...line("TECNOLOGIA DA COMPUTAÇÃO", 220, 120),
+    ...line("QUESTÃO 22 – A complexidade de tempo da questão 21 é:", 42.5, 220),
+    ...options("ABCDE", 242),
+    ...line("Execução: Fundatec   3", 42.5, 786.9),
+    ...line("EXAME POSCOMP 2017", 250, 797.9),
+  ]);
+  markPageNoise([historicSheet], ["MATEMÁTICA", "FUNDAMENTOS DA COMPUTAÇÃO", "TECNOLOGIA DA COMPUTAÇÃO"]);
+  const nonNoise = historicSheet.words.filter((w) => !w.noise).map((w) => w.text);
+  assert.equal(nonNoise.includes("EXAME"), false);
+  assert.equal(nonNoise.includes("Fundatec"), false);
+  assert.equal(nonNoise.includes("TECNOLOGIA"), false);
+  // "questão 21" em minúsculas no meio da Q22 (xMin >= 43% da página) não vira segunda coluna nem gera Q21 falsa.
+  const segmented = segmentQuestions([historicSheet], format(2017));
+  assert.deepEqual(segmented.map((q) => q.key), ["Q22"]);
+  // Gabarito de variante (POSCOMP 2017 TIPO_1 vs TIPO_2) casa só com a mesma variante.
+  const docs = catalog.documents;
+  const tipo1 = docs.find((d: { id: string }) => d.id === "poscomp-2017-tipo1-exam");
+  const tipo2 = docs.find((d: { id: string }) => d.id === "poscomp-2017-tipo2-exam");
+  assert.equal(selectAnswerKey(docs, tipo1)?.id, "poscomp-2017-tipo1-answer-key");
+  assert.equal(selectAnswerKey(docs, tipo2), null);
 });
 
 test("a formula raised above the next header belongs to that question, not to the last option", () => {

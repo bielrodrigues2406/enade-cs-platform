@@ -320,7 +320,7 @@ export function lineHeader(line) {
 export function splitColumns(page, words) {
   let middle = page.width / 2;
   const anchors = words.filter((word) => {
-    if (!/^(?:quest[ãa]o|q)$/i.test(word.text) || word.xMin < page.width * 0.43)
+    if (!/^(?:QUEST[ÃA]O|Q)$/.test(word.text) || word.xMin < page.width * 0.43)
       return false;
     const line = { words: words.filter((w) => w.xMin >= word.xMin &&
       Math.abs((w.yMin + w.yMax - word.yMin - word.yMax) / 2) < (word.yMax - word.yMin) * 0.45)
@@ -336,7 +336,7 @@ export function splitColumns(page, words) {
   const initialColumns = !!columns;
   const initialMiddle = middle;
   if (words.some((word) => word.pdfOptionFontChecked)) {
-    const headerTops = words.filter((w) => /^(?:quest[ãa]o|q)$/i.test(w.text)).filter((w) =>
+    const headerTops = words.filter((w) => /^(?:QUEST[ÃA]O|Q)$/.test(w.text)).filter((w) =>
       lineHeader({ words: words.filter((o) => o.xMin >= w.xMin &&
         Math.abs((o.yMin + o.yMax - w.yMin - w.yMax) / 2) < (w.yMax - w.yMin) * 0.45)
         .sort((a, b) => a.xMin - b.xMin) }),
