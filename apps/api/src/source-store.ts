@@ -60,9 +60,14 @@ export type ImportDocumentInput = {
 
 export const sourceFields = `id,title,official_url AS "officialUrl",kind,year,area,modality,sha256,byte_size AS "byteSize",page_count AS "pageCount",status,revision,imported_by AS "importedBy",last_editor_id AS "lastEditor",note,is_final AS "isFinal",acquisition_method AS "acquisitionMethod",retrieval_url AS "retrievalUrl",exam_family_id AS "examFamily",course_slug AS "course"`;
 
-/** URL HTTPS de PDF publicada pela organizadora da família (Inep, SBC). */
-export function validateOfficialUrl(input: string, familyId: ExamFamilyId = "ENADE") {
+/**
+ * URL HTTPS de PDF publicada pela organizadora da família (Inep, SBC). Para a
+ * cópia catalogada (MIRROR) de documento que a organizadora não publicou em
+ * PDF, vale também a página oficial do exame (migration 038).
+ */
+export function validateOfficialUrl(input: string, familyId: ExamFamilyId = "ENADE", method: Source["acquisitionMethod"] = "DIRECT") {
   const family = examFamily(familyId);
+  if (method === "MIRROR" && family.officialPageUrl !== null && input === family.officialPageUrl) return input;
   let url: URL;
   try {
     url = new URL(input);
@@ -179,9 +184,9 @@ function validateImportInput(input: ImportDocumentInput) {
   const family = examFamily(input.family ?? "ENADE").id;
   const course = courseOf(input.course);
   const meta = sourceMetadata(input);
-  const url = validateOfficialUrl(input.officialUrl, family);
   const method = input.acquisitionMethod ?? "DIRECT";
   if (!["DIRECT", "MIRROR", "LOCAL"].includes(method)) fail("Forma de obtenção inválida.", 400);
+  const url = validateOfficialUrl(input.officialUrl, family, method);
   const retrievalUrl = method === "MIRROR" ? validateMirrorUrl(input.retrievalUrl ?? "") : null;
   if (method !== "MIRROR" && input.retrievalUrl !== undefined)
     fail("Somente cópias remotas registram URL de obtenção.", 400);

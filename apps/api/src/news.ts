@@ -4,6 +4,7 @@ import { Body, Controller, Get, HttpCode, Post, Req } from "@nestjs/common";
 import { db } from "./database.js";
 import { fail } from "./api-error.js";
 import { requireIdentity } from "./session.js";
+import { asRecord, type ApiRequest } from "./http-request.js";
 
 // Novidades (NEWS-1, ver docs/NEWS.md): o texto fica em data/news/news.json e
 // o que cada identidade já viu, em news_seen (migration 033). O aviso abre
@@ -24,17 +25,22 @@ const text = (value: unknown, where: string, max: number) => {
 };
 
 /** Mais recentes primeiro; ids únicos e datas válidas. */
-export function parseNews(data: any): NewsItem[] {
-  if (!Array.isArray(data?.news) || data.news.length > 50) throw new Error("news.json: lista inválida.");
+export function parseNews(data: unknown): NewsItem[] {
+  const root = asRecord(data);
+  if (!Array.isArray(root.news) || root.news.length > 50) throw new Error("news.json: lista inválida.");
   const seen = new Set<string>();
-  const items = data.news.map((n: any, i: number): NewsItem => {
+  const items = root.news.map((raw: unknown, i: number): NewsItem => {
+    const n = asRecord(raw);
     const where = `news.json[${i}]`;
-    if (!ID.test(n?.id) || seen.has(n.id)) throw new Error(`${where}: id inválido ou repetido.`);
-    seen.add(n.id);
-    if (!/^\d{4}-\d{2}-\d{2}$/.test(n.date) || Number.isNaN(Date.parse(n.date))) throw new Error(`${where}: data inválida.`);
-    if (n.action != null && !NEWS_DESTINATIONS.includes(n.action.destination)) throw new Error(`${where}: destino desconhecido.`);
-    const action = n.action == null ? null : { label: text(n.action.label, `${where}.action.label`, 40), destination: n.action.destination };
-    return { id: n.id, date: n.date, title: text(n.title, `${where}.title`, 80), summary: text(n.summary, `${where}.summary`, 400), action };
+    const id = n.id;
+    if (typeof id !== "string" || !ID.test(id) || seen.has(id)) throw new Error(`${where}: id inválido ou repetido.`);
+    seen.add(id);
+    if (typeof n.date !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(n.date) || Number.isNaN(Date.parse(n.date))) throw new Error(`${where}: data inválida.`);
+    const actionRaw = n.action == null ? null : asRecord(n.action);
+    const destination = actionRaw?.destination as (typeof NEWS_DESTINATIONS)[number] | undefined;
+    if (actionRaw != null && (!destination || !NEWS_DESTINATIONS.includes(destination))) throw new Error(`${where}: destino desconhecido.`);
+    const action = actionRaw == null ? null : { label: text(actionRaw.label, `${where}.action.label`, 40), destination: destination! };
+    return { id, date: n.date, title: text(n.title, `${where}.title`, 80), summary: text(n.summary, `${where}.summary`, 400), action };
   });
   return items.sort((a: NewsItem, b: NewsItem) => b.date.localeCompare(a.date));
 }
@@ -60,16 +66,16 @@ async function view(owner: string) {
 
 @Controller("api/news")
 export class NewsController {
-  @Get() async list(@Req() req: any) {
+  @Get() async list(@Req() req: ApiRequest) {
     const user = await requireIdentity(req);
     return view(user.id);
   }
 
   /** Marca como vistas; ids desconhecidos são recusados. Repetir não muda nada. */
-  @Post("seen") @HttpCode(200) async seen(@Req() req: any, @Body() body: any) {
+  @Post("seen") @HttpCode(200) async seen(@Req() req: ApiRequest, @Body() body: unknown) {
     const user = await requireIdentity(req);
-    const ids = body?.ids;
-    if (!Array.isArray(ids) || !ids.length || ids.length > 50) fail("Informe as novidades vistas.", 400);
+    const ids = asRecord(body).ids;
+    if (!Array.isArray(ids) || !ids.length || ids.length > 50) return fail("Informe as novidades vistas.", 400);
     const known = new Set((await loadNews()).map((n) => n.id));
     if (!ids.every((id: unknown) => typeof id === "string" && known.has(id))) fail("Novidade desconhecida.", 400);
     await db.query(

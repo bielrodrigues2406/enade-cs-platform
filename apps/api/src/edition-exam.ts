@@ -7,6 +7,7 @@ import { ATTEMPT_FIELDS, closed, owned, view, type Attempt } from "./exam.js";
 import { ELIGIBLE } from "./practice-eligibility.js";
 import { BLUEPRINT_KEY, blueprintForSource, MAX_EDITION_QUESTIONS } from "./exam-blueprint.js";
 import { trackParam } from "./tracks.js";
+import type { ApiRequest } from "./http-request.js";
 
 // Prova completa da edição (SIM-1, ADR-014): as objetivas publicadas de uma
 // prova oficial, na ordem original, com o tempo da prova. Usa a mesma
@@ -70,7 +71,7 @@ async function lastResults(owner: string): Promise<Map<string, LastResult>> {
 
 @Controller("api/editions")
 export class EditionExamController {
-  @Get() async list(@Req() req: any) {
+  @Get() async list(@Req() req: ApiRequest) {
     const user = await requireIdentity(req);
     const track = await trackParam(req.query?.track);
     const last = await lastResults(user.id);
@@ -85,7 +86,7 @@ export class EditionExamController {
     };
   }
 
-  @Post(":source/attempts") async start(@Req() req: any, @Param("source") source: string, @Body() body: unknown) {
+  @Post(":source/attempts") async start(@Req() req: ApiRequest, @Param("source") source: string, @Body() body: unknown) {
     await requireIdentity(req);
     const data = closed(body, ["requestId"]);
     if (!UUID.test(source) || typeof data.requestId !== "string" || !UUID.test(data.requestId))

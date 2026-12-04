@@ -5,6 +5,7 @@ import { requireIdentity } from "./session.js";
 import { trackAreas } from "./question-areas.js";
 import { familyEnabledSql } from "./exam-families.js";
 import { questionInTrackSql, trackParam } from "./tracks.js";
+import type { ApiRequest } from "./http-request.js";
 
 // Autorais (sem edição) primeiro, como antes; depois as oficiais da edição mais
 // recente, na ordem da prova. O id desempata e mantém as páginas estáveis.
@@ -31,7 +32,7 @@ function integer(value: unknown, fallback: number, min: number, max: number) {
 @Controller("api/catalog")
 export class CatalogController {
   @Get()
-  async catalog(@Req() req: any, @Query() query: Record<string, unknown>) {
+  async catalog(@Req() req: ApiRequest, @Query() query: Record<string, unknown>) {
     const user = await requireIdentity(req);
     if (Object.keys(query).some((key) => !FILTERS.has(key)))
       fail("Filtro inválido.", 400);

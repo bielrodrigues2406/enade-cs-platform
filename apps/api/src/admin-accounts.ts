@@ -9,6 +9,7 @@ import { hashPassword, verifyPassword } from "./password.js";
 import { AuthThrottle, credentials, emailAddress, profile } from "./auth.js";
 import { applyInvitations, requireRole, rolesOf, type Role } from "./roles.js";
 import { logActivity, recordActivity, requestIp } from "./activity.js";
+import { asRecord, pgErrorCode, type ApiRequest, type ApiResponse } from "./http-request.js";
 
 // Manutenção administrativa de contas (ADM-2): correção cadastral (nome,
 // matrícula e e-mail), redefinição de senha com encerramento de sessões e
@@ -45,8 +46,8 @@ function withReason(summary: string, reason: string | null): string {
 }
 
 async function verifyAdminPassword(
-  req: any,
-  res: any,
+  req: ApiRequest,
+  res: ApiResponse,
   adminId: string,
   adminEmail: string,
   password: unknown,
@@ -72,7 +73,7 @@ async function verifyAdminPassword(
   throttle.refund(req, adminEmail);
 }
 
-async function requireLockedAdmin(req: any, client: PoolClient) {
+async function requireLockedAdmin(req: ApiRequest, client: PoolClient) {
   const user = await requireIdentity(req, client, true);
   if (!user.email || !(await rolesOf(user.id, client)).includes("ADMIN"))
     fail("Esta área é restrita.", 403);
@@ -121,8 +122,8 @@ export async function eraseAccountData(
     await client.query("DELETE FROM account WHERE identity_id=$1", [id]);
     await client.query("DELETE FROM study_identity WHERE id=$1", [id]);
     await client.query("RELEASE SAVEPOINT hard_delete_account");
-  } catch (error: any) {
-    if (error?.code !== "23503") throw error;
+  } catch (error: unknown) {
+    if (pgErrorCode(error) !== "23503") throw error;
     await client.query("ROLLBACK TO SAVEPOINT hard_delete_account");
     mode = "ANONYMIZED";
     await client.query("DELETE FROM practice_attempt WHERE owner_id=$1", [id]);
@@ -166,9 +167,9 @@ async function inTransaction<T>(work: (client: PoolClient) => Promise<T>): Promi
     const result = await work(client);
     await client.query("COMMIT");
     return result;
-  } catch (error: any) {
+  } catch (error: unknown) {
     await client.query("ROLLBACK");
-    if (error?.code === "23505") fail("Esse e-mail ou matrícula já está em uso por outra conta.", 409);
+    if (pgErrorCode(error) === "23505") fail("Esse e-mail ou matrícula já está em uso por outra conta.", 409);
     throw error;
   } finally {
     client.release();
@@ -181,19 +182,20 @@ export class AdminAccountsController {
 
   @Put(":id")
   async updateProfile(
-    @Req() req: any,
-    @Res({ passthrough: true }) res: any,
+    @Req() req: ApiRequest,
+    @Res({ passthrough: true }) res: ApiResponse,
     @Param("id") rawId: string,
-    @Body() body: any,
+    @Body() body: unknown,
   ) {
+    const payload = asRecord(body);
     const admin = await requireRole(req, "ADMIN");
     const id = parseAccountId(rawId);
     const { name, enrollment } = profile({
-      name: body?.name ?? "",
-      enrollment: body?.enrollment ?? "",
+      name: payload.name ?? "",
+      enrollment: payload.enrollment ?? "",
     });
-    const requestedEmail = body?.email === undefined ? null : emailAddress(body.email);
-    const reason = parseReason(body?.reason);
+    const requestedEmail = payload.email === undefined ? null : emailAddress(payload.email);
+    const reason = parseReason(payload.reason);
 
     // Se o cliente informou um e-mail diferente do atual, exigimos a senha do admin antes de abrir escrita.
     const existingEmail = (
@@ -201,7 +203,7 @@ export class AdminAccountsController {
     ).rows[0]?.email;
     if (!existingEmail) fail("Conta não encontrada.", 404);
     if (requestedEmail && requestedEmail !== existingEmail) {
-      await verifyAdminPassword(req, res, admin.id, admin.email!, body?.adminPassword, this.throttle);
+      await verifyAdminPassword(req, res, admin.id, admin.email!, payload.adminPassword, this.throttle);
     }
 
     return inTransaction(async (client) => {
@@ -258,18 +260,19 @@ export class AdminAccountsController {
   @Post(":id/reset-password")
   @HttpCode(200)
   async resetPassword(
-    @Req() req: any,
-    @Res({ passthrough: true }) res: any,
+    @Req() req: ApiRequest,
+    @Res({ passthrough: true }) res: ApiResponse,
     @Param("id") rawId: string,
-    @Body() body: any,
+    @Body() body: unknown,
   ) {
+    const payload = asRecord(body);
     const admin = await requireRole(req, "ADMIN");
     const id = parseAccountId(rawId);
-    const reason = parseReason(body?.reason);
-    const { password } = credentials({ email: admin.email, password: body?.newPassword });
+    const reason = parseReason(payload.reason);
+    const { password } = credentials({ email: admin.email, password: payload.newPassword });
     // A senha provisória é da pessoa cuja conta muda: compara com os dados dela (revisão do Codex, R8).
     requireNewPassword(password, await passwordOwnerOf(db, id));
-    await verifyAdminPassword(req, res, admin.id, admin.email!, body?.adminPassword, this.throttle);
+    await verifyAdminPassword(req, res, admin.id, admin.email!, payload.adminPassword, this.throttle);
     const encoded = await hashPassword(password);
 
     return inTransaction(async (client) => {
@@ -297,10 +300,10 @@ export class AdminAccountsController {
 
   @Post(":id/revoke-sessions")
   @HttpCode(200)
-  async revokeSessions(@Req() req: any, @Param("id") rawId: string, @Body() body: any) {
+  async revokeSessions(@Req() req: ApiRequest, @Param("id") rawId: string, @Body() body: unknown) {
     await requireRole(req, "ADMIN");
     const id = parseAccountId(rawId);
-    const reason = parseReason(body?.reason);
+    const reason = parseReason(asRecord(body).reason);
 
     return inTransaction(async (client) => {
       const actor = await requireLockedAdmin(req, client);
@@ -331,15 +334,16 @@ export class AdminAccountsController {
   @Post(":id/delete")
   @HttpCode(200)
   async deleteAccount(
-    @Req() req: any,
-    @Res({ passthrough: true }) res: any,
+    @Req() req: ApiRequest,
+    @Res({ passthrough: true }) res: ApiResponse,
     @Param("id") rawId: string,
-    @Body() body: any,
+    @Body() body: unknown,
   ) {
+    const payload = asRecord(body);
     const admin = await requireRole(req, "ADMIN");
     const id = parseAccountId(rawId);
-    const reason = parseReason(body?.reason);
-    await verifyAdminPassword(req, res, admin.id, admin.email!, body?.adminPassword, this.throttle);
+    const reason = parseReason(payload.reason);
+    await verifyAdminPassword(req, res, admin.id, admin.email!, payload.adminPassword, this.throttle);
     const disabledHash = await hashPassword(randomBytes(32).toString("hex"));
 
     return inTransaction(async (client) => {

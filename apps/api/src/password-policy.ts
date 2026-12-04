@@ -65,7 +65,15 @@ export function requireNewPassword(password: unknown, owner: PasswordOwner = {})
 }
 
 /** Dados guardados da conta, para a política comparar com a senha nova (troca e reset). */
-export async function passwordOwnerOf(db: { query: (sql: string, args: unknown[]) => Promise<{ rows: any[] }> }, identityId: string): Promise<PasswordOwner> {
-  const row = (await db.query("SELECT email, display_name, enrollment FROM account WHERE identity_id=$1", [identityId])).rows[0];
+export async function passwordOwnerOf(
+  db: { query: <R = Record<string, unknown>>(sql: string, args: unknown[]) => Promise<{ rows: R[] }> },
+  identityId: string,
+): Promise<PasswordOwner> {
+  const row = (
+    await db.query<{ email: string | null; display_name: string | null; enrollment: string | null }>(
+      "SELECT email, display_name, enrollment FROM account WHERE identity_id=$1",
+      [identityId],
+    )
+  ).rows[0];
   return row ? { email: row.email, name: row.display_name, enrollment: row.enrollment } : {};
 }

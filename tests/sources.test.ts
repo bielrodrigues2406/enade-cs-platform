@@ -969,6 +969,31 @@ test("mirror and local imports preserve their acquisition provenance and remain 
   assert.equal((await verify(map)).kind, "EXAM_MAP");
 });
 
+test("a catalogued copy of a document the SBC never published imports under the POSCOMP page", async () => {
+  // POS-IMP1 (migration 038): sem PDF da SBC, a URL oficial é a página do
+  // exame e a fonte só entra pela cópia fixada no commit.
+  const page = "https://www.sbc.org.br/poscomp/";
+  const input = (acquisitionMethod: "DIRECT" | "MIRROR") => ({
+    title: "TEST ONLY POSCOMP mirror-only source", officialUrl: page,
+    kind: "ANSWER_KEY" as const, year: 2025, area: "Computação — TEST ONLY", modality: "POS_GRADUACAO" as const,
+    family: "POSCOMP" as const, pageCount: 1, actorId: author.identityId, acquisitionMethod,
+    bytes: Buffer.from(`%PDF-1.7\n% TEST ONLY POSCOMP ${randomUUID()}\n%%EOF\n`),
+    ...(acquisitionMethod === "MIRROR"
+      ? { retrievalUrl: `https://raw.githubusercontent.com/test-only/poscomp/${"c".repeat(40)}/gabarito.pdf` } : {}),
+  });
+  await assert.rejects(importDocument(input("DIRECT")), /PDF/);
+  const imported = await importDocument(input("MIRROR"));
+  sourceIds.add(imported.id);
+  const source = await getSource(imported.id, reviewer);
+  assert.equal(source.officialUrl, page);
+  assert.equal(source.acquisitionMethod, "MIRROR");
+  // A forma de obtenção não muda depois: a página não vira download direto.
+  await assert.rejects(
+    db.query("UPDATE source_document SET acquisition_method='LOCAL',retrieval_url=NULL WHERE id=$1", [source.id]),
+    { code: "23514" },
+  );
+});
+
 test("source URLs reject unpinned mirrors and preserve HTTPS for historical Inep paths", () => {
   for (const url of [
     "https://download.inep.gov.br/download/enade/2005/provas/COMPUTACAO.pdf",

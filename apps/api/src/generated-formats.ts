@@ -40,8 +40,10 @@ function parseCombo(value: unknown, total: number, where: string): Roman[] {
   return [...items].sort((x, y) => rank(x) - rank(y));
 }
 
+import { asRecord } from "./http-request.js";
+
 /** Itens I, II, III (e IV): opções no molde e letra da combinação verdadeira. */
-export function itemsOptions(data: any, format: "ITENS3" | "ITENS4", where: string) {
+export function itemsOptions(data: Record<string, unknown>, format: "ITENS3" | "ITENS4", where: string) {
   const total = format === "ITENS3" ? 3 : 4;
   const truth = parseCombo(data.truth, total, `${where}.truth`);
   if (data.combos === undefined && format === "ITENS4") throw new Error(`${where}: ITENS4 precisa de "combos".`);
@@ -64,8 +66,8 @@ export const ASSERTION_OPTIONS = [
 ] as const;
 
 /** Asserção-razão: as cinco alternativas fixas e a letra pelo valor de cada asserção. */
-export function assertionOptions(data: any, where: string) {
-  const a = data.assertion;
+export function assertionOptions(data: Record<string, unknown>, where: string) {
+  const a = data.assertion && typeof data.assertion === "object" && !Array.isArray(data.assertion) ? asRecord(data.assertion) : null;
   if (!a || typeof a.first !== "boolean" || typeof a.second !== "boolean")
     throw new Error(`${where}: "assertion" pede first e second (verdadeiro ou falso).`);
   if (a.first && a.second && typeof a.justifies !== "boolean")

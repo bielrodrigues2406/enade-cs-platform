@@ -5,6 +5,7 @@ import { requireIdentity } from "./session.js";
 import { imageView, type QuestionImage } from "./question-images.js";
 import { familyEnabledSql } from "./exam-families.js";
 import { discursiveInTrackSql, trackParam } from "./tracks.js";
+import { asRecord, type ApiRequest } from "./http-request.js";
 
 // Discursivas (DISC-1, ADR-013). O aluno escreve a resposta (rascunho salvo),
 // envia, e só então vê o padrão de resposta do Inep e se autoavalia item a
@@ -57,10 +58,11 @@ async function response(owner: string, id: string): Promise<Response | null> {
   )).rows[0] ?? null;
 }
 
-function readBody(input: any) {
-  const body = typeof input?.body === "string" ? input.body.replace(/\r\n/g, "\n") : fail("Resposta inválida.", 400);
+function readBody(input: unknown) {
+  const payload = asRecord(input);
+  const body = typeof payload.body === "string" ? payload.body.replace(/\r\n/g, "\n") : fail("Resposta inválida.", 400);
   if (body.length > MAX_BODY) fail(`A resposta passa de ${MAX_BODY} caracteres.`, 400);
-  const base = Number(input?.baseRevision);
+  const base = Number(payload.baseRevision);
   if (!Number.isInteger(base) || base < 0 || base > 1_000_000) fail("Revisão inválida.", 400);
   return { body, base };
 }
@@ -83,7 +85,7 @@ async function saveDraft(owner: string, id: string, body: string, base: number, 
 
 @Controller("api/discursive")
 export class DiscursiveController {
-  @Get() async list(@Req() req: any) {
+  @Get() async list(@Req() req: ApiRequest) {
     const user = await requireIdentity(req);
     const track = await trackParam(req.query?.track);
     const rows = (await db.query(
@@ -99,7 +101,7 @@ export class DiscursiveController {
     return rows.map((row) => ({ ...row, title: title(row) }));
   }
 
-  @Get(":id") async detail(@Req() req: any, @Param("id") id: string) {
+  @Get(":id") async detail(@Req() req: ApiRequest, @Param("id") id: string) {
     const user = await requireIdentity(req);
     const row = await question(id);
     const mine = await response(user.id, id);
@@ -114,14 +116,14 @@ export class DiscursiveController {
     };
   }
 
-  @Put(":id/response") async save(@Req() req: any, @Param("id") id: string, @Body() input: any) {
+  @Put(":id/response") async save(@Req() req: ApiRequest, @Param("id") id: string, @Body() input: unknown) {
     const user = await requireIdentity(req);
     await question(id);
     const { body, base } = readBody(input);
     return { revision: await saveDraft(user.id, id, body, base, false) };
   }
 
-  @Post(":id/submit") @HttpCode(200) async submit(@Req() req: any, @Param("id") id: string, @Body() input: any) {
+  @Post(":id/submit") @HttpCode(200) async submit(@Req() req: ApiRequest, @Param("id") id: string, @Body() input: unknown) {
     const user = await requireIdentity(req);
     const row = await question(id);
     const { body, base } = readBody(input);
@@ -134,11 +136,11 @@ export class DiscursiveController {
     };
   }
 
-  @Put(":id/assessment") async assess(@Req() req: any, @Param("id") id: string, @Body() input: any) {
+  @Put(":id/assessment") async assess(@Req() req: ApiRequest, @Param("id") id: string, @Body() input: unknown) {
     const user = await requireIdentity(req);
     const row = await question(id);
     const criteria = row.criteria as Criterion[];
-    const levels = input?.levels;
+    const levels = asRecord(input).levels;
     if (!Array.isArray(levels) || levels.length !== criteria.length || !levels.every((l) => l === 0 || l === 1 || l === 2))
       fail("Avalie cada item com 0, 1 ou 2.", 400);
     const assessment = { levels, score: estimateScore(criteria, levels as Level[]) };

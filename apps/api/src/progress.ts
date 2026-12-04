@@ -5,6 +5,7 @@ import { trackAreas } from "./question-areas.js";
 import { eligible } from "./practice-eligibility.js";
 import { familyEnabledSql } from "./exam-families.js";
 import { questionInTrackSql, trackParam } from "./tracks.js";
+import type { ApiRequest } from "./http-request.js";
 
 // Desempenho da pessoa (o "Meu desempenho" da página inicial). Conta a
 // primeira resposta a cada questão — no estudo livre ou em treino/prova
@@ -68,7 +69,7 @@ export async function errorCounts(owner: string, track: string | null = null) {
 
 @Controller("api/me")
 export class ProgressController {
-  @Get("progress") async progress(@Req() req: any) {
+  @Get("progress") async progress(@Req() req: ApiRequest) {
     const user = await requireIdentity(req);
     const track = await trackParam(req.query?.track);
     const [areas, errors, active] = await Promise.all([

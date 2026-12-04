@@ -191,15 +191,17 @@ async function main() {
   const { validateOfficialUrl, validateMirrorUrl, importDocument } =
     await import("../apps/api/src/source-store.js");
   // Reject invalid URLs before creating files or attempting any network access.
-  const validateFamilyUrl = (url: string) => {
+  const method = flags.file ? "LOCAL" : flags.mirrorUrl ? "MIRROR" : "DIRECT";
+  const validateFamilyUrl = (url: string, urlMethod: typeof method = "DIRECT") => {
     try {
-      return validateOfficialUrl(url, flags.family);
+      return validateOfficialUrl(url, flags.family, urlMethod);
     } catch (error) {
       // Mostra qual organizadora a família exige, em vez da mensagem genérica.
       throw new CliError(error instanceof Error ? error.message : "URL oficial inválida.");
     }
   };
-  const officialUrl = validateFamilyUrl(flags.url);
+  // Com cópia catalogada, a página oficial do exame vale como URL oficial (migration 038).
+  const officialUrl = validateFamilyUrl(flags.url, method);
   if (flags.mirrorUrl) validateMirrorUrl(flags.mirrorUrl);
   const temporary = await mkdtemp(join(tmpdir(), "enade-source-"));
   try {
@@ -211,7 +213,7 @@ async function main() {
       : await download(
           flags.mirrorUrl ?? officialUrl,
           file,
-          flags.mirrorUrl ? validateMirrorUrl : validateFamilyUrl,
+          flags.mirrorUrl ? validateMirrorUrl : (url) => validateFamilyUrl(url),
         );
     const info = await stat(file);
     if (!info.isFile() || info.size < 5 || info.size > MAX_BYTES)
@@ -248,11 +250,7 @@ async function main() {
     const result = await importDocument({
       title: flags.title,
       officialUrl: flags.file || flags.mirrorUrl ? officialUrl : finalUrl!,
-      acquisitionMethod: flags.file
-        ? "LOCAL"
-        : flags.mirrorUrl
-          ? "MIRROR"
-          : "DIRECT",
+      acquisitionMethod: method,
       ...(flags.mirrorUrl ? { retrievalUrl: finalUrl! } : {}),
       kind: flags.kind,
       year: flags.year,

@@ -4,6 +4,7 @@ import { fail } from "./api-error.js";
 import { requireIdentity } from "./session.js";
 import { preview, review, type Grade } from "./fsrs.js";
 import { loadDecks, loadSheets } from "./study-content.js";
+import { asRecord, type ApiRequest } from "./http-request.js";
 
 // Flashcards (FLASH-1) e biblioteca de fichas (LIB-1). O cartão vem do
 // repositório; o que é da pessoa (estabilidade, dificuldade, prazo) fica no
@@ -28,7 +29,7 @@ const elapsed = (state?: State, now = Date.now()) => (state ? (now - state.last_
 @Controller("api")
 export class FlashcardsController {
   /** Baralhos com o que vence hoje, o que é novo e o que já está guardado (estabilidade ≥ 21 dias). */
-  @Get("flashcards") async decks(@Req() req: any) {
+  @Get("flashcards") async decks(@Req() req: ApiRequest) {
     const user = await requireIdentity(req);
     const [all, mine] = await Promise.all([loadDecks(), states(user.id)]);
     const now = Date.now();
@@ -51,7 +52,7 @@ export class FlashcardsController {
   }
 
   /** Sessão de estudo de um baralho (ou de todos): vencidos primeiro, depois até 10 novos. */
-  @Get("flashcards/session") async session(@Req() req: any, @Query("deck") deckId?: string) {
+  @Get("flashcards/session") async session(@Req() req: ApiRequest, @Query("deck") deckId?: string) {
     const user = await requireIdentity(req);
     const [all, mine] = await Promise.all([loadDecks(), states(user.id)]);
     const chosen = deckId ? all.filter((d) => d.deck === deckId) : all;
@@ -68,9 +69,9 @@ export class FlashcardsController {
     };
   }
 
-  @Post("flashcards/:card/review") @HttpCode(200) async grade(@Req() req: any, @Param("card") cardId: string, @Body() body: any) {
+  @Post("flashcards/:card/review") @HttpCode(200) async grade(@Req() req: ApiRequest, @Param("card") cardId: string, @Body() body: unknown) {
     const user = await requireIdentity(req);
-    const grade = Number(body?.grade);
+    const grade = Number(asRecord(body).grade);
     if (![1, 2, 3, 4].includes(grade)) fail("Escolha uma nota de 1 a 4.", 400);
     if (!(await loadDecks()).some((deck) => deck.cards.some((card) => card.id === cardId))) fail("Cartão não encontrado.", 404);
     const client = await db.connect();
@@ -99,12 +100,12 @@ export class FlashcardsController {
     }
   }
 
-  @Get("sheets") async sheets(@Req() req: any) {
+  @Get("sheets") async sheets(@Req() req: ApiRequest) {
     await requireIdentity(req);
     return (await loadSheets()).map(({ slug, area, title, summary }) => ({ slug, area, title, summary }));
   }
 
-  @Get("sheets/:slug") async sheet(@Req() req: any, @Param("slug") slug: string) {
+  @Get("sheets/:slug") async sheet(@Req() req: ApiRequest, @Param("slug") slug: string) {
     await requireIdentity(req);
     return (await loadSheets()).find((s) => s.slug === slug) ?? fail("Ficha não encontrada.", 404);
   }

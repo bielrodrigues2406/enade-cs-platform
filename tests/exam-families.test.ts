@@ -5,7 +5,7 @@ import { readFileSync } from "node:fs";
 import { db } from "../apps/api/src/database.js";
 import { EXAM_FAMILIES, familyOfCatalog, officialQuestionTitle } from "../apps/api/src/exam-families.js";
 import { blockOf, blueprintForSource } from "../apps/api/src/exam-blueprint.js";
-import { verifyProvenance } from "../apps/api/src/source-store.js";
+import { validateOfficialUrl, verifyProvenance } from "../apps/api/src/source-store.js";
 
 // Famílias, formatos e proveniência multiexame (migration 035, ADR-017).
 // Fontes sintéticas TEST ONLY, removidas ao fim; nenhum documento real muda.
@@ -15,19 +15,22 @@ after(async () => {
   await db.end();
 });
 
-type SourceInput = { family: string; url: string; year: number; modality: string; kind?: string; verified?: boolean };
+type SourceInput = {
+  family: string; url: string; year: number; modality: string; kind?: string; verified?: boolean; mirror?: boolean;
+};
 async function insertSource(input: SourceInput) {
   const id = randomUUID();
   const verified = input.verified ?? false, kind = input.kind ?? "EXAM";
   await db.query(
     `INSERT INTO source_document(id,title,official_url,kind,year,area,modality,sha256,byte_size,page_count,exam_family_id,
-       status,is_final,key_finality,verification_origin,assisted_verifier,reviewed_at)
+       status,is_final,key_finality,verification_origin,assisted_verifier,reviewed_at,acquisition_method,retrieval_url)
      VALUES($1,'TEST ONLY family source',$2,$3,$4,'TEST ONLY Computação',$5,$6,64,4,$7,
-       $8,$9,$10,'ASSISTED',$11,$12)`,
+       $8,$9,$10,'ASSISTED',$11,$12,$13,$14)`,
     [id, input.url.replace("{id}", id), kind, input.year, input.modality, createHash("sha256").update(id).digest("hex"),
       input.family, verified ? "VERIFIED" : "IMPORTED", verified && kind === "ANSWER_KEY",
       verified && kind === "ANSWER_KEY" ? "ONLY_PUBLISHED" : null, verified ? "test-only-reviewer" : null,
-      verified ? new Date() : null],
+      verified ? new Date() : null, input.mirror ? "MIRROR" : "DIRECT",
+      input.mirror ? `https://raw.githubusercontent.com/test-only/mirror/${"0".repeat(40)}/${id}.pdf` : null],
   );
   sources.push(id);
   return id;
@@ -38,7 +41,8 @@ const poscomp = (extra: Partial<SourceInput> = {}) => insertSource({
 
 test("the exam_family rows match the API mirror", async () => {
   const rows = (await db.query(
-    `SELECT id,slug,name,full_name AS "fullName",author_credit AS "authorCredit",official_url_prefixes AS "officialUrlPrefixes"
+    `SELECT id,slug,name,full_name AS "fullName",author_credit AS "authorCredit",official_url_prefixes AS "officialUrlPrefixes",
+       official_page_url AS "officialPageUrl"
      FROM exam_family ORDER BY id`,
   )).rows;
   const mirror = Object.values(EXAM_FAMILIES)
@@ -58,6 +62,29 @@ test("a source keeps the URL, year floor and immutability of its family", async 
   await assert.rejects(poscomp({ year: 2001 }), { code: "23514" });
   for (const column of ["exam_family_id='ENADE'", "course_slug='matematica'"])
     await assert.rejects(db.query(`UPDATE source_document SET ${column} WHERE id=$1`, [first]), { code: "23514" });
+});
+
+test("the official exam page stands in for a PDF the organizer never published, only for a mirror copy", async () => {
+  // Migration 038: a página do POSCOMP vale como URL oficial só com obtenção MIRROR.
+  const page = EXAM_FAMILIES.POSCOMP.officialPageUrl!;
+  await poscomp({ url: page, year: 2025, mirror: true });
+  await assert.rejects(poscomp({ url: page, year: 2025 }), { code: "23514" });
+  // Outra página da SBC, página de outra família e família sem página continuam exigindo PDF.
+  await assert.rejects(poscomp({ url: "https://www.sbc.org.br/documentosinstitucionais/", mirror: true }), { code: "23514" });
+  await assert.rejects(insertSource({ family: "ENADE", url: page, year: 2021, modality: "BACHARELADO", mirror: true }), { code: "23514" });
+  await assert.rejects(insertSource({ family: "ENADE", url: "https://www.gov.br/inep/pt-br/", year: 2021, modality: "BACHARELADO", mirror: true }), { code: "23514" });
+  // O PDF oficial continua aceito com cópia, e a CHECK segue barrando consulta.
+  await poscomp({ year: 2023, mirror: true });
+  await assert.rejects(poscomp({ url: `${page}?id={id}`, mirror: true }), { code: "23514" });
+});
+
+test("the API accepts the official page only for a mirror copy of its family", () => {
+  const page = EXAM_FAMILIES.POSCOMP.officialPageUrl!;
+  assert.equal(validateOfficialUrl(page, "POSCOMP", "MIRROR"), page);
+  assert.throws(() => validateOfficialUrl(page, "POSCOMP"), /PDF/);
+  assert.throws(() => validateOfficialUrl(page, "POSCOMP", "LOCAL"), /PDF/);
+  assert.throws(() => validateOfficialUrl(page, "ENADE", "MIRROR"), /PDF/);
+  assert.throws(() => validateOfficialUrl("https://www.sbc.org.br/poscomp", "POSCOMP", "MIRROR"), /PDF/);
 });
 
 test("blueprints resolve by family, course, modality and year, with blocks in order", async () => {
