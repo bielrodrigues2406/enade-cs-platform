@@ -2,6 +2,7 @@ import type { PoolClient } from "pg";
 import { db } from "./database.js";
 import { fail } from "./api-error.js";
 import { requireIdentity } from "./session.js";
+import type { ApiRequest } from "./http-request.js";
 
 export const object = (value: unknown): Record<string, unknown> => {
   if (!value || typeof value !== "object" || Array.isArray(value))
@@ -44,13 +45,13 @@ export async function canCurate(client: PoolClient | typeof db, identityId: stri
     `SELECT 1 FROM account_role WHERE identity_id=$1 AND role IN ('PROFESSOR','ADMIN')${share}`, [identityId]);
   return Boolean(staff.rowCount);
 }
-export async function curator(req: any, client?: PoolClient, lock = false) {
+export async function curator(req: ApiRequest, client?: PoolClient, lock = false) {
   const user = await requireIdentity(req, client, lock);
   if (!user.email || !(await canCurate(client ?? db, user.id, lock))) fail("Acesso reservado à curadoria.", 403);
   return user;
 }
 export async function transaction<T>(
-  req: any,
+  req: ApiRequest,
   action: (client: PoolClient, actorId: string) => Promise<T>,
 ): Promise<T> {
   const client = await db.connect();
