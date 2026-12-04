@@ -5,6 +5,7 @@ import { fail } from "./api-error.js";
 import { requireIdentity } from "./session.js";
 import { rolesOf } from "./roles.js";
 import { recordActivity } from "./activity.js";
+import { asRecord, type ApiRequest, type ApiResponse } from "./http-request.js";
 
 // Turmas, aulas e presença (AULA-1, D13). Professores e administração
 // gerenciam; o aluno vê as aulas da turma em que sua matrícula está.
@@ -14,7 +15,7 @@ const ENROLLMENT = /^[A-Z]{2}[0-9]{6,8}X?$/;
 const STATUSES = ["PRESENT", "ABSENT", "LATE", "EXCUSED"] as const;
 const STATUS_CSV: Record<string, string> = { PRESENT: "P", ABSENT: "F", LATE: "A", EXCUSED: "J" };
 
-export async function requireStaff(req: any) {
+export async function requireStaff(req: ApiRequest) {
   const user = await requireIdentity(req);
   const roles = user.email ? await rolesOf(user.id) : [];
   if (!roles.includes("PROFESSOR") && !roles.includes("ADMIN")) fail("Área de professores.", 403);
@@ -50,7 +51,7 @@ export function parseRoster(input: string): { rows: RosterRow[]; skipped: number
 
 @Controller("api")
 export class LessonsController {
-  @Get("classes") async classes(@Req() req: any) {
+  @Get("classes") async classes(@Req() req: ApiRequest) {
     await requireStaff(req);
     return (await db.query(
       `SELECT c.id,c.name,c.edition_year AS "editionYear",
@@ -61,17 +62,18 @@ export class LessonsController {
     )).rows;
   }
 
-  @Post("classes") @HttpCode(201) async createClass(@Req() req: any, @Body() body: any) {
+  @Post("classes") @HttpCode(201) async createClass(@Req() req: ApiRequest, @Body() body: unknown) {
+    const payload = asRecord(body);
     const user = await requireStaff(req);
-    const year = Number(body?.editionYear);
+    const year = Number(payload.editionYear);
     if (!Number.isInteger(year) || year < 2004 || year > 2100) fail("Ano inválido.", 400);
-    const id = randomUUID(), name = text(body?.name, "Nome da turma", 2, 120);
+    const id = randomUUID(), name = text(payload.name, "Nome da turma", 2, 120);
     await db.query("INSERT INTO study_class(id,name,edition_year,created_by) VALUES($1,$2,$3,$4)", [id, name, year, user.id]);
     await recordActivity(db, { category: "CLASS", action: "CLASS_CREATED", actorId: user.id, subject: name, detail: `ENADE ${year}` });
     return { id };
   }
 
-  @Get("classes/:id") async classDetail(@Req() req: any, @Param("id") id: string) {
+  @Get("classes/:id") async classDetail(@Req() req: ApiRequest, @Param("id") id: string) {
     const user = await requireStaff(req);
     uuid(id, "Turma");
     const info = (await db.query(`SELECT id,name,edition_year AS "editionYear" FROM study_class WHERE id=$1`, [id])).rows[0];
@@ -106,11 +108,13 @@ export class LessonsController {
     return { ...info, members, lessons, teachers, suggestedTeacherId };
   }
 
-  @Post("classes/:id/members") @HttpCode(200) async importMembers(@Req() req: any, @Param("id") id: string, @Body() body: any) {
+  @Post("classes/:id/members") @HttpCode(200) async importMembers(@Req() req: ApiRequest, @Param("id") id: string, @Body() body: unknown) {
+    const payload = asRecord(body);
     const user = await requireStaff(req);
     uuid(id, "Turma");
-    if (typeof body?.text !== "string" || body.text.length > 60000) fail("Cole a lista da planilha.", 400);
-    const { rows, skipped } = parseRoster(body.text);
+    const rosterText = payload.text;
+    if (typeof rosterText !== "string" || rosterText.length > 60000) return fail("Cole a lista da planilha.", 400);
+    const { rows, skipped } = parseRoster(rosterText);
     if (!rows.length) fail("Nenhuma linha com nome e matrícula foi encontrada.", 400);
     if (rows.length > 300) fail("Importe no máximo 300 alunos por vez.", 400);
     const client = await db.connect();
@@ -141,33 +145,34 @@ export class LessonsController {
   }
 
   @Post("classes/:id/members/:member/remove") @HttpCode(200) async removeMember(
-    @Req() req: any, @Param("id") id: string, @Param("member") member: string,
+    @Req() req: ApiRequest, @Param("id") id: string, @Param("member") member: string,
   ) {
     await requireStaff(req);
     await db.query("DELETE FROM class_member WHERE id=$1 AND class_id=$2", [uuid(member, "Pessoa"), uuid(id, "Turma")]);
     return { removed: true };
   }
 
-  @Post("classes/:id/lessons") @HttpCode(201) async createLesson(@Req() req: any, @Param("id") id: string, @Body() body: any) {
+  @Post("classes/:id/lessons") @HttpCode(201) async createLesson(@Req() req: ApiRequest, @Param("id") id: string, @Body() body: unknown) {
+    const payload = asRecord(body);
     const user = await requireStaff(req);
     uuid(id, "Turma");
-    const startsAt = new Date(body?.startsAt), endsAt = new Date(body?.endsAt);
+    const startsAt = new Date(payload.startsAt as string | number | Date), endsAt = new Date(payload.endsAt as string | number | Date);
     if (Number.isNaN(+startsAt) || Number.isNaN(+endsAt) || endsAt <= startsAt) fail("Horário inválido: o fim deve ser depois do início.", 400);
     if (!(await db.query("SELECT 1 FROM study_class WHERE id=$1", [id])).rowCount) fail("Turma não encontrada.", 404);
-    const teacher = uuid(String(body?.teacherId ?? ""), "Professor");
+    const teacher = uuid(String(payload.teacherId ?? ""), "Professor");
     if (!(await rolesOf(teacher)).length) fail("Escolha um professor cadastrado.", 400);
     const lessonId = randomUUID();
     await db.query(
       `INSERT INTO lesson(id,class_id,starts_at,ends_at,room,subject,topic,teacher_id,created_by)
        VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9)`,
-      [lessonId, id, startsAt, endsAt, text(body?.room, "Sala", 1, 60), text(body?.subject, "Matéria", 2, 80),
-        body?.topic ? text(body.topic, "Tema", 1, 200) : null, teacher, user.id],
+      [lessonId, id, startsAt, endsAt, text(payload.room, "Sala", 1, 60), text(payload.subject, "Matéria", 2, 80),
+        payload.topic ? text(payload.topic, "Tema", 1, 200) : null, teacher, user.id],
     );
     return { id: lessonId };
   }
 
   // Chamada: lista da turma com a situação de cada um nesta aula.
-  @Get("lessons/:id") async lessonDetail(@Req() req: any, @Param("id") id: string) {
+  @Get("lessons/:id") async lessonDetail(@Req() req: ApiRequest, @Param("id") id: string) {
     await requireStaff(req);
     uuid(id, "Aula");
     const info = (await db.query(
@@ -184,10 +189,11 @@ export class LessonsController {
     return { ...info, roll };
   }
 
-  @Put("lessons/:id/attendance") async mark(@Req() req: any, @Param("id") id: string, @Body() body: any) {
+  @Put("lessons/:id/attendance") async mark(@Req() req: ApiRequest, @Param("id") id: string, @Body() body: unknown) {
+    const payload = asRecord(body);
     const user = await requireStaff(req);
     uuid(id, "Aula");
-    const entries: unknown[] = Array.isArray(body?.entries) ? body.entries : [];
+    const entries: unknown[] = Array.isArray(payload.entries) ? payload.entries : [];
     if (!entries.length || entries.length > 500) fail("Informe a presença.", 400);
     const client = await db.connect();
     try {
@@ -215,7 +221,7 @@ export class LessonsController {
   }
 
   // Exportação no formato da planilha: uma linha por aluno, uma coluna por aula.
-  @Get("classes/:id/attendance.csv") async exportCsv(@Req() req: any, @Res() res: any, @Param("id") id: string) {
+  @Get("classes/:id/attendance.csv") async exportCsv(@Req() req: ApiRequest, @Res() res: ApiResponse, @Param("id") id: string) {
     await requireStaff(req);
     uuid(id, "Turma");
     const lessons = (await db.query("SELECT id,starts_at FROM lesson WHERE class_id=$1 ORDER BY starts_at", [id])).rows;
@@ -238,11 +244,11 @@ export class LessonsController {
     }
     res.setHeader("Content-Type", "text/csv; charset=utf-8");
     res.setHeader("Content-Disposition", `attachment; filename="presenca-${id.slice(0, 8)}.csv"`);
-    res.end("﻿" + lines.join("\r\n") + "\r\n");
+    res.end!("﻿" + lines.join("\r\n") + "\r\n");
   }
 
   // Aluno: aulas da(s) turma(s) da sua matrícula e a própria presença.
-  @Get("my/lessons") async myLessons(@Req() req: any) {
+  @Get("my/lessons") async myLessons(@Req() req: ApiRequest) {
     const user = await requireIdentity(req);
     if (!user.email) return { lessons: [] };
     const lessons = (await db.query(

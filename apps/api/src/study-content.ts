@@ -1,5 +1,6 @@
 import { readFile, readdir } from "node:fs/promises";
 import path from "node:path";
+import { asRecord } from "./http-request.js";
 
 // Conteúdo de estudo versionado no repositório (FLASH-1, LIB-1): baralhos de
 // flashcards em data/flashcards e fichas de uma página em data/study-sheets.
@@ -32,28 +33,32 @@ async function jsonFiles(folder: string) {
   return Promise.all(names.map(async (name) => ({ name, data: JSON.parse(await readFile(path.join(dir, name), "utf8")) })));
 }
 
-export function parseDeck(data: any, where: string): Deck {
-  if (!SLUG.test(data?.deck)) throw new Error(`${where}: identificador do baralho inválido.`);
+export function parseDeck(raw: unknown, where: string): Deck {
+  const data = asRecord(raw);
+  if (typeof data.deck !== "string" || !SLUG.test(data.deck)) throw new Error(`${where}: identificador do baralho inválido.`);
   if (!Array.isArray(data.cards) || !data.cards.length || data.cards.length > 400) throw new Error(`${where}: cartões ausentes.`);
   return {
     deck: data.deck, area: text(data.area, `${where}.area`, 60), title: text(data.title, `${where}.title`, 80),
     description: text(data.description, `${where}.description`, 300),
-    cards: data.cards.map((card: any, i: number) => {
-      if (!SLUG.test(card?.id)) throw new Error(`${where}.cards[${i}]: id inválido.`);
+    cards: data.cards.map((rawCard: unknown, i: number) => {
+      const card = asRecord(rawCard);
+      if (typeof card.id !== "string" || !SLUG.test(card.id)) throw new Error(`${where}.cards[${i}]: id inválido.`);
       return { id: card.id, front: text(card.front, `${where}.cards[${i}].front`, 600), back: text(card.back, `${where}.cards[${i}].back`, 1200) };
     }),
   };
 }
 
-export function parseSheet(data: any, where: string): Sheet {
-  if (!SLUG.test(data?.slug)) throw new Error(`${where}: slug inválido.`);
+export function parseSheet(raw: unknown, where: string): Sheet {
+  const data = asRecord(raw);
+  if (typeof data.slug !== "string" || !SLUG.test(data.slug)) throw new Error(`${where}: slug inválido.`);
   if (!Array.isArray(data.sections) || !data.sections.length || data.sections.length > 8) throw new Error(`${where}: seções inválidas.`);
   return {
     slug: data.slug, area: text(data.area, `${where}.area`, 60), title: text(data.title, `${where}.title`, 80),
     summary: text(data.summary, `${where}.summary`, 400),
-    sections: data.sections.map((s: any, i: number) => ({
-      title: text(s?.title, `${where}.sections[${i}].title`, 80), points: list(s?.points, `${where}.sections[${i}].points`, 10, 400),
-    })),
+    sections: data.sections.map((rawSection: unknown, i: number) => {
+      const s = asRecord(rawSection);
+      return { title: text(s.title, `${where}.sections[${i}].title`, 80), points: list(s.points, `${where}.sections[${i}].points`, 10, 400) };
+    }),
     pitfalls: list(data.pitfalls ?? [], `${where}.pitfalls`, 8, 300),
     references: list(data.references ?? [], `${where}.references`, 6, 300),
   };

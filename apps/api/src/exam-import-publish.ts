@@ -23,11 +23,22 @@ type Box = { page: number; x0: number; y0: number; x1: number; y1: number };
 type Item = { key: string; number: number; kind: "OBJECTIVE" | "DISCURSIVE"; answer: string; keyAnswer: string | null;
   answerNote: string | null; boxes: Box[]; prompt: string; options: { letter: string; text: string }[]; area: string;
   subject: string | null; confirmedBy: string; standardBoxes: Box[]; criteria: unknown[] };
+type ImportBatchRow = {
+  year: number;
+  modality: string;
+  state: string;
+  exam_sha256: string;
+  exam_url: string;
+  key_sha256: string;
+  key_url: string;
+  standard_sha256: string | null;
+  standard_url: string | null;
+};
 type SourceKind = "EXAM" | "ANSWER_KEY" | "RESPONSE_STANDARD";
-const SOURCE: Record<SourceKind, { column: "exam" | "key" | "standard"; label: string }> = {
-  EXAM: { column: "exam", label: "Prova" },
-  ANSWER_KEY: { column: "key", label: "Gabarito" },
-  RESPONSE_STANDARD: { column: "standard", label: "Padrão de resposta" },
+const SOURCE_LABEL: Record<SourceKind, string> = {
+  EXAM: "Prova",
+  ANSWER_KEY: "Gabarito",
+  RESPONSE_STANDARD: "Padrão de resposta",
 };
 
 async function renderCrop(pdf: string, box: Box, work: string) {
@@ -46,9 +57,14 @@ async function pageCount(pdf: string) {
 }
 
 /** Registra (ou reaproveita) a fonte conferida pela importação. */
-async function source(client: PoolClient, batch: any, kind: SourceKind, admin: string) {
-  const { column, label } = SOURCE[kind];
-  const sha256 = batch[`${column}_sha256`];
+async function source(client: PoolClient, batch: ImportBatchRow, kind: SourceKind, admin: string) {
+  const label = SOURCE_LABEL[kind];
+  const { sha256, url } =
+    kind === "EXAM"
+      ? { sha256: batch.exam_sha256, url: batch.exam_url }
+      : kind === "ANSWER_KEY"
+        ? { sha256: batch.key_sha256, url: batch.key_url }
+        : { sha256: batch.standard_sha256!, url: batch.standard_url! };
   const existing = (await client.query("SELECT id,status FROM source_document WHERE sha256=$1", [sha256])).rows[0];
   if (existing) {
     if (existing.status !== "VERIFIED") fail("Este PDF já está cadastrado como fonte ainda não conferida.", 409);
@@ -61,7 +77,7 @@ async function source(client: PoolClient, batch: any, kind: SourceKind, admin: s
        status,verification_origin,imported_by,last_editor_id,reviewed_by,reviewed_at,is_final,key_finality)
      VALUES($1,$2,$3,$4,$5,'Ciência da Computação',$6,$7,$8,$9,'VERIFIED','IMPORT',$10,$10,$10,now(),$11,$12)`,
     [id, `ENADE ${batch.year} · ${batch.modality.toLowerCase()} · ${label}`,
-      batch[`${column}_url`], kind, batch.year, batch.modality, sha256,
+      url, kind, batch.year, batch.modality, sha256,
       (await readFile(file)).length, await pageCount(file), admin, kind === "ANSWER_KEY",
       kind === "ANSWER_KEY" ? "DECLARED" : null],
   );
@@ -74,7 +90,7 @@ async function cropAll(pdf: string, boxes: Box[], work: string, client: PoolClie
   return images;
 }
 
-async function publishDiscursive(client: PoolClient, batch: any, item: Item, ids: { exam: string; standard: string }, work: string) {
+async function publishDiscursive(client: PoolClient, batch: ImportBatchRow, item: Item, ids: { exam: string; standard: string }, work: string) {
   const id = `discursive-${batch.exam_sha256.slice(0, 12)}-${item.key.toLowerCase()}`;
   const created = await client.query(
     `INSERT INTO discursive_question(id,exam_source_id,standard_source_id,year,modality,number,area,subject,criteria,reviewed_by)
@@ -85,7 +101,7 @@ async function publishDiscursive(client: PoolClient, batch: any, item: Item, ids
   if (!created.rowCount) return false; // já publicada antes: não duplica
   const parts = [
     { part: "PROMPT", pdf: sourcePath(batch.exam_sha256), boxes: item.boxes },
-    { part: "STANDARD", pdf: sourcePath(batch.standard_sha256), boxes: item.standardBoxes },
+    { part: "STANDARD", pdf: sourcePath(batch.standard_sha256!), boxes: item.standardBoxes },
   ];
   for (const { part, pdf, boxes } of parts)
     for (const [index, image] of (await cropAll(pdf, boxes, work, client)).entries())
@@ -96,7 +112,7 @@ async function publishDiscursive(client: PoolClient, batch: any, item: Item, ids
   return true;
 }
 
-async function publishItem(client: PoolClient, batch: any, item: Item, ids: { exam: string; key: string }, work: string) {
+async function publishItem(client: PoolClient, batch: ImportBatchRow, item: Item, ids: { exam: string; key: string }, work: string) {
   const questionId = `official-${batch.exam_sha256.slice(0, 12)}-${item.key.toLowerCase()}`;
   // Já publicada por outro caminho (conferência por agentes): não duplica.
   if ((await client.query("SELECT 1 FROM editorial_question WHERE official_exam_id=$1 AND official_question_number=$2",
@@ -146,7 +162,7 @@ export async function publishImport(id: string, admin: string) {
   const work = await mkdtemp(path.join(tmpdir(), "enade-import-publish-"));
   try {
     await client.query("BEGIN");
-    const batch = (await client.query("SELECT * FROM exam_import WHERE id=$1 FOR UPDATE", [id])).rows[0];
+    const batch = (await client.query<ImportBatchRow>("SELECT * FROM exam_import WHERE id=$1 FOR UPDATE", [id])).rows[0];
     if (batch.state !== "READY") fail("Esta importação não está pronta para publicar.", 409);
     const items = (await client.query<Item>(
       `SELECT question_key AS key,number,kind,answer,key_answer AS "keyAnswer",answer_note AS "answerNote",

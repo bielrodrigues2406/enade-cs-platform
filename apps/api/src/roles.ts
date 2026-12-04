@@ -8,7 +8,7 @@ import { randomUUID } from "node:crypto";
 import { credentials, profile } from "./auth.js";
 import { hashPassword } from "./password.js";
 import { recordActivity } from "./activity.js";
-import type { ApiRequest } from "./http-request.js";
+import { asRecord, type ApiRequest } from "./http-request.js";
 
 // Papéis da plataforma (ROLE-1, D14). A curadoria editorial continua em
 // curator_role; aqui ficam administração e docência.
@@ -162,9 +162,10 @@ export class RolesController {
     return { ...result.rows[0], page: Number(page), pageSize: PAGE_SIZE };
   }
 
-  @Post("admin/roles") @HttpCode(200) async grant(@Req() req: ApiRequest, @Body() body: any) {
+  @Post("admin/roles") @HttpCode(200) async grant(@Req() req: ApiRequest, @Body() body: unknown) {
+    const payload = asRecord(body);
     const admin = await requireRole(req, "ADMIN");
-    const email = parseEmail(body?.email), role = parseRole(body?.role);
+    const email = parseEmail(payload.email), role = parseRole(payload.role);
     return inTransaction((client) => authorize(client, email, role, admin.id));
   }
 
@@ -173,12 +174,13 @@ export class RolesController {
    * cria a conta com uma senha inicial e, se pedido, já com o papel. A pessoa
    * troca a senha em "Meu perfil".
    */
-  @Post("admin/accounts") @HttpCode(201) async createAccount(@Req() req: ApiRequest, @Body() body: any) {
+  @Post("admin/accounts") @HttpCode(201) async createAccount(@Req() req: ApiRequest, @Body() body: unknown) {
+    const payload = asRecord(body);
     const admin = await requireRole(req, "ADMIN");
     const { email, password } = credentials(body);
-    const { name, enrollment } = profile({ name: body?.name ?? "", enrollment: body?.enrollment ?? "" });
+    const { name, enrollment } = profile({ name: payload.name ?? "", enrollment: payload.enrollment ?? "" });
     requireNewPassword(password, { email, name, enrollment });
-    const role = body?.role ? parseRole(body.role) : null;
+    const role = payload.role ? parseRole(payload.role) : null;
     const encoded = await hashPassword(password);
     return inTransaction(async (client) => {
       if (enrollment && (await client.query("SELECT 1 FROM account WHERE enrollment=$1", [enrollment])).rowCount)
@@ -197,9 +199,10 @@ export class RolesController {
     });
   }
 
-  @Post("admin/roles/revoke") @HttpCode(200) async remove(@Req() req: ApiRequest, @Body() body: any) {
+  @Post("admin/roles/revoke") @HttpCode(200) async remove(@Req() req: ApiRequest, @Body() body: unknown) {
+    const payload = asRecord(body);
     const admin = await requireRole(req, "ADMIN");
-    const email = parseEmail(body?.email), role = parseRole(body?.role);
+    const email = parseEmail(payload.email), role = parseRole(payload.role);
     if (email === admin.email && role === "ADMIN")
       fail("Você não pode remover o próprio acesso de administrador.", 409);
     await inTransaction((client) => revoke(client, email, role, admin.id));

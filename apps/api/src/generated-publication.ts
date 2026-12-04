@@ -7,6 +7,7 @@ import { areaNamesFor } from "./question-areas.js";
 import { COURSE_SLUG, DEFAULT_COURSE } from "./exam-courses.js";
 import { publicAssetExists } from "./public-assets.js";
 import { loadCore } from "./core-concepts.js";
+import { asRecord } from "./http-request.js";
 import {
   FORMATS, LETTERS, STIMULI, TEMPLATED, assertionOptions, checkPromptShape, checkSequence, itemsOptions,
   type Format, type Letter,
@@ -41,21 +42,24 @@ const text = (value: unknown, where: string, max: number) => {
 };
 
 /** Forma e qualidade mínima de uma questão; os conceitos são conferidos à parte, contra o núcleo. */
-export function parseGeneratedQuestion(data: any, where: string): GeneratedQuestion {
-  if (!/^gen-[a-z0-9-]{3,60}$/.test(data?.id)) throw new Error(`${where}: id inválido.`);
-  if (!KINDS.includes(data.kind)) throw new Error(`${where}: tipo inválido.`);
-  if (!FORMATS.includes(data.format)) throw new Error(`${where}: formato inválido.`);
+export function parseGeneratedQuestion(raw: unknown, where: string): GeneratedQuestion {
+  const data = asRecord(raw);
+  if (typeof data.id !== "string" || !/^gen-[a-z0-9-]{3,60}$/.test(data.id)) throw new Error(`${where}: id inválido.`);
+  if (typeof data.kind !== "string" || !(KINDS as readonly string[]).includes(data.kind)) throw new Error(`${where}: tipo inválido.`);
+  if (typeof data.format !== "string" || !(FORMATS as readonly string[]).includes(data.format)) throw new Error(`${where}: formato inválido.`);
   if (!Array.isArray(data.concepts) || !data.concepts.length || data.concepts.length > 4) throw new Error(`${where}: conceitos inválidos.`);
-  const { options, answer } = answerOf(data, where);
+  const format = data.format as Format;
+  const kind = data.kind as (typeof KINDS)[number];
+  const { options, answer } = answerOf(data, format, where);
   const explanation = text(data.explanation, `${where}.explanation`, 6000);
   if (!explanation.startsWith(`Resposta: ${answer}.`)) throw new Error(`${where}: a explicação começa por "Resposta: ${answer}."`);
   for (const letter of LETTERS.filter((l) => l !== answer))
     if (!new RegExp(`(^|\\n)${letter}\\) `).test(explanation)) throw new Error(`${where}: a explicação não comenta a alternativa ${letter}.`);
   const prompt = text(data.prompt, `${where}.prompt`, 8000);
-  checkPromptShape(prompt, data.format, where);
+  checkPromptShape(prompt, format, where);
   if (/—/.test(prompt + explanation + options.join(""))) throw new Error(`${where}: sem travessão (—).`);
   return {
-    id: data.id, kind: data.kind, format: data.format, concepts: data.concepts.map(String),
+    id: data.id, kind, format, concepts: data.concepts.map(String),
     title: text(data.title, `${where}.title`, 200), subject: text(data.subject, `${where}.subject`, 80),
     prompt, options, answer, explanation, check: text(data.check, `${where}.check`, 600),
     stimulus: stimulusOf(data.stimulus, where), figure: placedFigure(prompt, data.figure, where),
@@ -71,18 +75,19 @@ function placedFigure(prompt: string, value: unknown, where: string) {
 }
 
 /** Alternativas e gabarito: do molde (itens, asserção) ou escritos no arquivo (demais formas). */
-function answerOf(data: any, where: string): { options: string[]; answer: Letter } {
-  if (TEMPLATED.includes(data.format)) {
+function answerOf(data: Record<string, unknown>, format: Format, where: string): { options: string[]; answer: Letter } {
+  if (TEMPLATED.includes(format)) {
     if (data.options !== undefined || data.answer !== undefined)
-      throw new Error(`${where}: ${data.format} usa o molde da prova; não escreva options nem answer.`);
-    return data.format === "ASSERCAO" ? assertionOptions(data, where) : itemsOptions(data, data.format, where);
+      throw new Error(`${where}: ${format} usa o molde da prova; não escreva options nem answer.`);
+    return format === "ASSERCAO" ? assertionOptions(data, where) : itemsOptions(data, format as "ITENS3" | "ITENS4", where);
   }
   if (!Array.isArray(data.options) || data.options.length !== 5) throw new Error(`${where}: são cinco alternativas.`);
   const options = data.options.map((o: unknown, i: number) => text(o, `${where}.options[${i}]`, 600));
   if (new Set(options).size !== 5) throw new Error(`${where}: alternativas repetidas.`);
-  if (!LETTERS.includes(data.answer)) throw new Error(`${where}: gabarito inválido.`);
-  if (data.format === "ORDEM") checkSequence(options, where);
-  return { options, answer: data.answer };
+  if (typeof data.answer !== "string" || !(LETTERS as readonly string[]).includes(data.answer)) throw new Error(`${where}: gabarito inválido.`);
+  const answer = data.answer as Letter;
+  if (format === "ORDEM") checkSequence(options, where);
+  return { options, answer };
 }
 
 function stimulusOf(value: unknown, where: string) {
@@ -93,23 +98,26 @@ function stimulusOf(value: unknown, where: string) {
 }
 
 /** Figura do enunciado: SVG feito a partir dos dados ou ilustração do catálogo, sempre com texto alternativo. */
-function figureOf(value: any, where: string): GeneratedFigure | null {
+function figureOf(value: unknown, where: string): GeneratedFigure | null {
   if (value === undefined || value === null) return null;
-  if (!/^\/(figures|illustrations)\/[A-Za-z0-9-]+\.(svg|webp)$/.test(value?.src)) throw new Error(`${where}: figura inválida.`);
-  const alt = text(value.alt, `${where}.figure.alt`, 600);
+  const figure = asRecord(value);
+  if (typeof figure.src !== "string" || !/^\/(figures|illustrations)\/[A-Za-z0-9-]+\.(svg|webp)$/.test(figure.src)) throw new Error(`${where}: figura inválida.`);
+  const alt = text(figure.alt, `${where}.figure.alt`, 600);
   if (alt.length < 20) throw new Error(`${where}: o texto alternativo da figura descreve o que ela mostra.`);
-  if (!publicAssetExists(value.src)) throw new Error(`${where}: arquivo da figura não encontrado (${value.src}).`);
-  return { src: value.src, alt };
+  if (!publicAssetExists(figure.src)) throw new Error(`${where}: arquivo da figura não encontrado (${figure.src}).`);
+  return { src: figure.src, alt };
 }
 
 /** Forma do arquivo. A área é conferida com o curso em readGeneratedFile. */
-export function parseGeneratedFile(data: any, where: string): GeneratedFile {
-  const area = text(data?.area, `${where}.area`, 80);
+export function parseGeneratedFile(raw: unknown, where: string): GeneratedFile {
+  const data = asRecord(raw);
+  const area = text(data.area, `${where}.area`, 80);
   const course = data.course ?? DEFAULT_COURSE;
   if (typeof course !== "string" || !COURSE_SLUG.test(course)) throw new Error(`${where}: curso inválido.`);
-  if (!AGENT.test(data.generator) || !AGENT.test(data.checker)) throw new Error(`${where}: gerador ou conferência inválidos.`);
+  if (typeof data.generator !== "string" || typeof data.checker !== "string" || !AGENT.test(data.generator) || !AGENT.test(data.checker))
+    throw new Error(`${where}: gerador ou conferência inválidos.`);
   if (!Array.isArray(data.questions) || !data.questions.length) throw new Error(`${where}: sem questões.`);
-  const questions = data.questions.map((q: any, i: number) => parseGeneratedQuestion(q, `${where}.questions[${i}]`));
+  const questions = data.questions.map((q: unknown, i: number) => parseGeneratedQuestion(q, `${where}.questions[${i}]`));
   if (new Set(questions.map((q: GeneratedQuestion) => q.id)).size !== questions.length) throw new Error(`${where}: ids repetidos.`);
   return { area, course, generator: data.generator, checker: data.checker, questions };
 }
