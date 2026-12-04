@@ -79,9 +79,7 @@
         }
       ],
       "note": null,
-      "reviewConcerns": [
-        "No padrão oficial impresso de D3, o enunciado textual das alíneas b e c repete 'exemplos de dados', embora os exemplos listados em seguida correspondam respectivamente a informação e conhecimento."
-      ],
+      "reviewConcerns": [],
       "decision": "PENDING",
       "prompt": [
         {
@@ -131,9 +129,7 @@
         }
       ],
       "note": null,
-      "reviewConcerns": [
-        "No padrão oficial impresso de D3, o enunciado textual das alíneas b e c repete 'exemplos de dados', embora os exemplos listados em seguida correspondam respectivamente a informação e conhecimento."
-      ],
+      "reviewConcerns": [],
       "decision": "PENDING",
       "prompt": [
         {
