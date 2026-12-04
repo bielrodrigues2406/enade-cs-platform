@@ -5,16 +5,18 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { insertExam, insertOfficial } from "./fixtures/official-questions.js";
 
-// SEO no servidor (ADR-018, decisão 8): cabeçalho próprio no endereço de cada
-// trilha disponível, robots.txt e sitemap.xml. As variáveis valem só neste
-// processo; o POSCOMP fica desligado, como na produção.
+// SEO no servidor (ADR-018, decisão 8, e ADR-019): cabeçalho próprio no
+// endereço de cada trilha disponível, robots.txt e o índice de sitemaps. As
+// páginas de edição e de questão têm suíte própria (public-pages.test.ts). As
+// variáveis valem só neste processo; o POSCOMP fica desligado, como na produção.
 process.env.EXAM_FAMILIES = "ENADE,PND";
 process.env.APP_ORIGIN = "https://caderno.example";
 const web = mkdtempSync(join(tmpdir(), "seo-web-"));
 copyFileSync("tests/fixtures/test-only-shell.html", join(web, "index.html"));
 process.env.WEB_DIST = web;
 const { createApp, db } = await import("../apps/api/src/main.js");
-const { availableTracks, withHead } = await import("../apps/api/src/seo.js");
+const { availableTracks } = await import("../apps/api/src/seo.js");
+const { withHead, withPreview } = await import("../apps/api/src/page-head.js");
 const { webShell } = await import("../apps/api/src/web-shell.js");
 
 const ORIGIN = "https://caderno.example";
@@ -69,28 +71,36 @@ test("a track address is served with its own title, description, canonical and O
 });
 
 test("other addresses and tracks of disabled families keep the default head", async () => {
-  for (const path of ["/", "/questoes", "/poscomp", "/enade", "/enade/computacao/extra"]) {
+  for (const path of ["/", "/questoes", "/poscomp", "/enade"]) {
     const html = await page(path);
     assert.match(html, /<title>shell<\/title>/, path);
     assert.doesNotMatch(html, /name="description"|rel="canonical"/, path);
   }
 });
 
-test("robots.txt and sitemap.xml list only public pages and available tracks", async () => {
+test("robots.txt and the sitemaps list only public pages and available tracks", async () => {
   const robots = await fetch(`${base}/robots.txt`);
   assert.equal(robots.status, 200);
   assert.match(robots.headers.get("content-type") ?? "", /^text\/plain/);
   const rules = await robots.text();
   for (const path of ["/api/", "/caderno", "/treino", "/conquistas", "/perfil", "/curadoria", "/administracao"])
     assert.ok(rules.split("\n").includes(`Disallow: ${path}`), path);
-  for (const line of ["User-agent: *", `Sitemap: ${ORIGIN}/sitemap.xml`]) assert.ok(rules.split("\n").includes(line), line);
+  for (const line of ["User-agent: *", "Allow: /api/question-images/", `Sitemap: ${ORIGIN}/sitemap.xml`])
+    assert.ok(rules.split("\n").includes(line), line);
   assert.doesNotMatch(rules, /Disallow: \/(questoes|provas|discursivas|biblioteca|enade|pnd)/, "conteúdo público fica indexável");
 
-  const sitemap = await fetch(`${base}/sitemap.xml`);
-  assert.equal(sitemap.status, 200);
-  assert.match(sitemap.headers.get("content-type") ?? "", /^application\/xml/);
-  const locations = [...(await sitemap.text()).matchAll(/<loc>([^<]+)<\/loc>/g)].map((match) => match[1]);
-  assert.deepEqual(locations, ["/", "/gabarito-2026", "/enade/computacao", "/pnd/computacao"].map((path) => ORIGIN + path));
+  const locations = async (path: string) => {
+    const response = await fetch(base + path);
+    assert.equal(response.status, 200, path);
+    assert.match(response.headers.get("content-type") ?? "", /^application\/xml/, path);
+    return [...(await response.text()).matchAll(/<loc>([^<]+)<\/loc>/g)].map((match) => match[1]);
+  };
+  // O índice aponta as páginas fixas e um sitemap por trilha com edição pública (só as famílias ligadas).
+  assert.deepEqual(await locations("/sitemap.xml"),
+    ["/sitemaps/paginas.xml", "/sitemaps/enade-computacao.xml", "/sitemaps/pnd-computacao.xml"].map((path) => ORIGIN + path));
+  assert.deepEqual(await locations("/sitemaps/paginas.xml"),
+    ["/", "/gabarito-2026", "/enade/computacao", "/pnd/computacao"].map((path) => ORIGIN + path));
+  assert.ok((await locations("/sitemaps/enade-computacao.xml")).includes(`${ORIGIN}/enade/computacao/2095-bacharelado`));
   assert.equal((await fetch(`${base}/sitemap.xml`, { method: "HEAD" })).status, 200);
   assert.ok((await fetch(`${base}/sitemap.xml`, { method: "POST" })).status >= 400, "só GET e HEAD");
 });
@@ -98,12 +108,18 @@ test("robots.txt and sitemap.xml list only public pages and available tracks", a
 test("head values are escaped, the track list is cached and a failed lookup keeps the default head", async () => {
   const html = withHead('<head><title>x</title>\n<meta name="description" content="antiga">\n</head>', {
     title: "<script>alert(1)</script>", description: '" onfocus="x', url: `${ORIGIN}/a?b=1&c=2`,
+    noindex: true, structuredData: { name: "</script><script>alert(1)</script>" },
   });
   assert.ok(!html.includes("<script>"));
   assert.ok(html.includes("<title>&lt;script&gt;alert(1)&lt;/script&gt;</title>"));
   assert.ok(html.includes('content="&quot; onfocus=&quot;x"'));
   assert.ok(html.includes(`href="${ORIGIN}/a?b=1&amp;c=2"`));
   assert.equal(html.match(/name="description"/g)?.length, 1, "a descrição antiga sai");
+  assert.ok(html.includes('<meta name="robots" content="noindex" />'));
+  assert.ok(html.includes('<script type="application/ld+json">{"name":"\\u003c/script>\\u003cscript>alert(1)\\u003c/script>"}</script>'),
+    "o JSON-LD não fecha o bloco antes da hora");
+  assert.equal(withPreview('<body><app-root ngCspNonce="n"></app-root></body>', '<div id="page-preview">p</div>'),
+    '<body><app-root ngCspNonce="n" hidden></app-root>\n    <div id="page-preview">p</div></body>');
 
   let calls = 0, down = true;
   const tracks = availableTracks(async () => {
@@ -119,7 +135,7 @@ test("head values are escaped, the track list is cached and a failed lookup keep
 
   const shell = webShell(web, async () => { throw new Error("banco fora do ar"); });
   const sent = await new Promise<string>((resolve) => {
-    const res: any = { setHeader: () => res, type: () => res, send: (body: string) => resolve(body) };
+    const res: any = { setHeader: () => res, status: () => res, type: () => res, send: (body: string) => resolve(body) };
     shell({ method: "GET", path: "/enade/computacao" }, res, () => resolve("next"));
   });
   assert.match(sent, /<title>shell<\/title>/);

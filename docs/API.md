@@ -14,7 +14,7 @@ REST JSON, prefixo `/api`, sem CORS entre origens; a web usa proxy na mesma orig
 | GET /catalog | cookie; `q` até 120, `topic` até 80, `area` canônica ou `unclassified`, `year` 2000–2100; `limit` 1–50 (padrão 20), `offset` 0–1.000.000 | 200 catálogo paginado com totais, filtros globais, resumo e sugestões; contrato abaixo |
 | GET /questions | cookie; `q` até 120 caracteres, `topic` até 80 | 200 lista de `{id,title,topic,origin,demonstration,versionNumber,answered}`; somente ponteiros publicados atuais, ordenados por id, máximo 50; substring literal sem distinção de maiúsculas |
 | GET /questions/:id | cookie | 200 `{id,title,topic,subject,prompt,origin,authorCredit,demonstration,versionNumber,options:[{id,text}],presentation,images,reviewOrigin,provenance,answer}`; gabarito/explicação ausentes até haver resposta desta sessão |
-| GET /question-images/:sha256.webp | cookie | 200 `image/webp` do recorte; só se a imagem pertence a uma versão publicada (ou a sessão é de curadoria); `Cache-Control: private, max-age=31536000, immutable`, pois o nome é o hash. Bytes conferidos pelo SHA-256 a cada leitura (409 se divergirem) |
+| GET /question-images/:sha256.webp | cookie opcional | 200 `image/webp` do recorte. Sem sessão: só o recorte da versão atual de questão oficial publicada em imagem, de família servida (ADR-019), com `Cache-Control: public, max-age=86400`, para que uma retirada chegue aos caches em um dia. Com sessão: também os de outra versão publicada, de discursiva e, para a curadoria, de rascunho, com `private, max-age=31536000, immutable`, pois o nome é o hash. Sem sessão e sem ser público: 401. Bytes conferidos pelo SHA-256 a cada leitura (409 se divergirem) |
 | PUT /questions/:id/answer | cookie; `{optionId,baseRevision}` | 200 `{optionId,revision,correct,correctOptionId,explanation,explanationCredit,answerKey?}`; valida alternativa da versão, persiste antes de confirmar |
 
 `answer` é `null` antes da resposta; depois possui o mesmo formato do retorno de PUT. O servidor deriva o dono do histórico do token: IDs de identidade enviados pelo cliente não concedem acesso a dados. Nenhum endpoint retorna respostas de outra sessão.
@@ -275,10 +275,10 @@ Uma **trilha** é o que o estudante escolhe estudar: uma família de provas ofer
   - `fullExams` conta as que viram prova completa (formato cadastrado e ao menos 10 objetivas).
 - `available` é verdadeiro quando a trilha tem ao menos uma questão **oficial** publicada, objetiva ou discursiva (`official + discursive > 0`). Autorais e geradas sozinhas não abrem uma trilha: o acervo autoral de Computação vale para todas as trilhas do curso, e o POSCOMP ficaria disponível sem nenhuma prova. O seletor e o `sitemap.xml` mostram só trilhas disponíveis.
 
-`TrackDossier` = `{track: Track, areas, formats, editions, years}`, para a página da trilha:
+`TrackDossier` = `{track: Track, pageTitle, areas, formats, editions, years}`, para a página da trilha. `pageTitle` é o mesmo `<title>` do HTML do servidor.
 - `areas`: `[{slug, name, scope: "FAMILY"|"COURSE", official, authored, generated}]`. As áreas da família (FG do ENADE) vêm primeiro, depois as do curso, por posição; áreas sem questão entram com zero.
 - `formats`: `[{id, yearFrom, yearTo, modality, minutes, questionCount, optionCount, blocks:[{label, first, last}]}]`, do mais recente ao mais antigo (`exam_blueprint` da família e do curso).
-- `editions`: `[{id, year, modality, area, title, officialUrl, objectives, general, discursive, fullExam, minutes, questionCount}]`. São as provas conferidas da família e do curso com ao menos uma questão publicada, objetiva ou discursiva, do ano mais recente ao mais antigo. `objectives` conta as objetivas elegíveis; `general`, quantas delas são de área da família (FG no ENADE; zero nas demais). `fullExam` indica se a prova completa está disponível; `minutes` e `questionCount` vêm do formato (nulos sem formato).
+- `editions`: `[{id, year, modality, area, title, officialUrl, objectives, general, discursive, fullExam, minutes, questionCount, path}]`. São as provas conferidas da família e do curso com ao menos uma questão publicada, objetiva ou discursiva, do ano mais recente ao mais antigo. `objectives` conta as objetivas elegíveis; `general`, quantas delas são de área da família (FG no ENADE; zero nas demais). `fullExam` indica se a prova completa está disponível; `minutes` e `questionCount` vêm do formato (nulos sem formato). `path` é a página pública da edição (ADR-019), ou `null` quando ela não tem página: variante que dividiria o endereço, ou edição sem objetiva pública (só discursivas).
 - `years`: `{first, last}` das edições, ou `null` sem edição.
 
 **Parâmetro `track`** (id da trilha, opcional) nas rotas do aluno:
@@ -310,12 +310,40 @@ Uma **trilha** é o que o estudante escolhe estudar: uma família de provas ofer
 - `practice_attempt.track_id`: só no treino parcial.
 - `source_document.course_slug` e `exam_blueprint.course_slug` passam a referenciar `exam_course`.
 
-**SEO no servidor** (só quando a API serve a web, com `WEB_DIST`; código em `apps/api/src/seo.ts`):
-- `GET /robots.txt` bloqueia `/api/`, as telas de estudo pessoal (`/caderno`, `/treino`, `/conquistas`, `/perfil`) e as de equipe (`/curadoria`, `/administracao`) e aponta o sitemap.
-- `GET /sitemap.xml` lista `/`, `/gabarito-2026` e as trilhas disponíveis. As duas rotas respondem a GET e HEAD com `Cache-Control: public, max-age=3600`.
-- O HTML de um caminho de trilha disponível (`/enade/computacao`, `/poscomp`…, com ou sem barra final) sai com `<title>`, `description`, `canonical` (a partir de `APP_ORIGIN`) e Open Graph da trilha. Os demais caminhos mantêm o cabeçalho do `index.html`.
-- A lista de trilhas fica em cache por um minuto. Se o banco falhar, a página sai com o cabeçalho padrão e o erro não fica em cache.
-- A web não troca o título ao navegar entre telas; o cabeçalho do servidor vale para a primeira carga.
+**SEO no servidor** (só quando a API serve a web, com `WEB_DIST`; código em `apps/api/src/seo.ts`, `site-pages.ts` e `public-page-html.ts`):
+- `GET /robots.txt` libera `/api/question-images/`, bloqueia o resto de `/api/`, as telas de estudo pessoal (`/caderno`, `/treino`, `/conquistas`, `/perfil`) e as de equipe (`/curadoria`, `/administracao`) e aponta o sitemap.
+- `GET /sitemap.xml` é um índice (ADR-019):
+  - `/sitemaps/paginas.xml` lista `/`, `/gabarito-2026` e as trilhas disponíveis;
+  - cada trilha com edição pública tem `/sitemaps/{id da trilha}.xml`, com as edições e as questões canônicas, o `lastmod` da última publicação e os recortes na extensão de imagens do Google;
+  - o índice leva o `lastmod` de cada trilha. Sitemap de trilha sem edição pública responde 404.
+  - Todas as rotas respondem a GET e HEAD com `Cache-Control: public, max-age=3600`.
+- O HTML de um caminho de trilha disponível, de edição ou de questão pública (com ou sem barra final) sai com `<title>`, `description`, `canonical` (a partir de `APP_ORIGIN`), Open Graph, `BreadcrumbList` e uma prévia do conteúdo (`<div id="page-preview">`) logo depois do `<app-root hidden>`. A web troca a prévia pela página interativa. Na questão repetida, o canonical aponta para a primeira ocorrência.
+- Qualquer outro caminho abaixo de uma trilha disponível responde 404 com `noindex` e sem prévia. Os demais caminhos mantêm o cabeçalho do `index.html`.
+- As trilhas e o catálogo público ficam em cache por um minuto. Se o banco falhar, a página sai com o cabeçalho padrão e o erro não fica em cache.
+- O título acompanha a navegação na web: trilha, edição e questão usam o `pageTitle` da API (o mesmo do servidor); o endereço inexistente, "Página não encontrada · CadernoCC"; as demais telas, o título do `index.html`.
+
+## Páginas públicas de edição e de questão (SEO-Q1, ADR-019)
+
+Leitura pública, sem sessão, como `GET /tracks`. Nenhuma das rotas cria sessão nem traz a explicação. Regras na [ADR-019](ADR-019-public-question-pages.md); código em `apps/api/src/public-catalog.ts` (catálogo) e `public-pages.ts` (leitura e rotas).
+
+| Rota | Entrada | Resposta |
+|---|---|---|
+| GET /tracks/:trackId/editions/:segment | id da trilha; segmento `2021-bacharelado`, `2024`… | 200 `PublicEdition`; 404 "Página não encontrada." se o formato for inválido, a trilha estiver indisponível ou a edição não tiver página pública |
+| GET /tracks/:trackId/editions/:segment/questions/:number | número oficial, 1–999 | 200 `PublicQuestion`; 404 se a questão não for pública ou tiver saído do ar |
+
+- **Segmento:** o ano, mais `-bacharelado` ou `-licenciatura` nessas modalidades. Caderno comum, docente, tecnologia e pós-graduação ficam só com o ano.
+- **`PublicEdition`:** `{path, segment, label, shortLabel, year, modality, area, exam:{title,url}, answerKey:{title,url,finality}, questionCount, pageTitle, track:{id,path,name}, family:{id,name,fullName,authorCredit}, editionId, fullExam, minutes, questions:[{number,path,canonicalPath,title,topic,excerpt}]}`, com as questões em ordem de número.
+  - `label` é o nome completo ("ENADE Computação 2021 · Bacharelado"); `shortLabel`, o do caminho de navegação ("2021 · Bacharelado").
+  - `editionId` é a prova em `/provas`; `fullExam` e `minutes` dizem se a prova completa está disponível e quanto dura, como no dossiê.
+  - `excerpt` é o início do enunciado em uma linha de texto (até 110 caracteres, sem marcadores de código ou de figura), o mesmo da prévia.
+- **`PublicQuestion`:** `{path, canonicalPath, pageTitle, number, versionId, title, topic, track, edition, family, prompt, presentation, reviewOrigin, options:[{id,letter,text}], images:[{url,width,height,page}], officialAnswer:{optionId,letter,key:{title,url,finality,page}}, source:{page}, position, total, previous, next}`. `edition` é o resumo da edição, sem a lista; `previous` e `next` são `{number,path,title}` ou `null`.
+- **`finality` do gabarito** (D10): `ONLY_PUBLISHED` aparece como "Gabarito publicado", com o aviso de que é o único publicado; `DECLARED` ou nulo, como "Gabarito definitivo". O rótulo não nomeia a instituição, para valer em todas as famílias.
+- **O que entra:** a versão atual publicada de questão oficial, com a mesma seleção do treino (`eligible`), de família servida e de trilha disponível.
+- **O que fica fora:** questões autorais, geradas, não publicadas e discursivas, e as variantes, que são edições que dividiriam o mesmo segmento na trilha.
+- **`canonicalPath`:** igual a `path`, salvo quando a mesma questão aparece antes em outra edição.
+  - Mesma questão: enunciado e alternativas normalizados iguais, na mesma família e no mesmo ano. Enunciado com menos de 40 caracteres não é comparado.
+  - A primeira é decidida pela trilha, depois pela modalidade e, por fim, pelo número.
+- **Cache:** o catálogo (edições, números e canonicais) fica 60 s em memória. A questão é lida do banco a cada pedido. Uma retirada vale na hora para a questão e em até um minuto para a lista.
 
 ## Discursivas (DISC-1, ADR-013)
 

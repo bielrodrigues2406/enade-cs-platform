@@ -1,0 +1,287 @@
+import "dotenv/config";
+import { createHash, randomUUID } from "node:crypto";
+import { Pool } from "pg";
+import { test, expect, type Page } from "@playwright/test";
+import { insertExam, insertOfficial, removeTestExams } from "../fixtures/official-questions";
+import { startApiServer, type ApiServer } from "./api-server";
+
+// Páginas públicas de edição e de questão (ADR-019) sobre o build otimizado e
+// a CSP real: a prévia do servidor se lê sem JavaScript e dá lugar à aplicação
+// quando a mesma página está desenhada. Dados TEST ONLY de uma edição ENADE
+// fictícia; o servidor sobe depois do seed porque o catálogo público fica em
+// cache por 60 s.
+const PORT = 4312;
+const ORIGIN = `http://localhost:${PORT}`;
+const YEAR = 2098;
+const TRACK = { path: "/enade/computacao", name: "ENADE Computação" };
+const EDITION = `${TRACK.path}/${YEAR}-bacharelado`;
+const LABEL = `ENADE Computação ${YEAR} · Bacharelado`;
+const TITLES = {
+  edition: `${LABEL}: prova oficial com gabarito · CadernoCC`,
+  question: (number: number) => `${LABEL} · Questão ${number} · CadernoCC`,
+  missing: "Página não encontrada · CadernoCC",
+};
+const TOPICS = ["Redes de computadores", "Algoritmos", "Banco de dados"];
+const batch = `TEST ONLY public-pages ${randomUUID()}`;
+const pool = new Pool({ connectionString: process.env.DATABASE_URL });
+const sessionOwners = new Set<string>();
+let api: ApiServer | null = null;
+
+test.beforeAll(async () => {
+  const client = await pool.connect();
+  try {
+    await client.query("BEGIN");
+    await removeTestExams(client, "ENADE", YEAR);
+    const exam = await insertExam(client, "ENADE", YEAR, "computacao", "BACHARELADO");
+    for (const [index, topic] of TOPICS.entries()) {
+      const prompt = `${batch}: enunciado da questão ${index + 1}, longo o bastante para a linha da lista.`;
+      await insertOfficial(client, exam, index + 1, topic, prompt);
+    }
+    await client.query("COMMIT");
+  } catch (error) {
+    await client.query("ROLLBACK");
+    throw error;
+  } finally {
+    client.release();
+  }
+
+  api = await startApiServer(PORT, { EXAM_FAMILIES: "ENADE,PND" });
+});
+
+test.afterEach(async ({ context }) => {
+  const cookie = (await context.cookies()).find((row) => row.name === "enade_session");
+  if (!cookie) return;
+  const hash = createHash("sha256").update(cookie.value).digest("hex");
+  const row = (await pool.query("SELECT identity_id FROM browser_session WHERE token_hash=$1", [hash])).rows[0];
+  if (row) sessionOwners.add(row.identity_id);
+});
+
+test.afterAll(async () => {
+  await api?.stop();
+  const client = await pool.connect();
+  try {
+    await client.query("BEGIN");
+    await removeTestExams(client, "ENADE", YEAR);
+    const owners = [...sessionOwners];
+    if (owners.length) {
+      await client.query("DELETE FROM browser_session WHERE identity_id=ANY($1::uuid[])", [owners]);
+      await client.query(
+        "DELETE FROM study_identity WHERE id=ANY($1::uuid[]) AND NOT EXISTS(SELECT 1 FROM account a WHERE a.identity_id=study_identity.id)",
+        [owners],
+      );
+    }
+    await client.query("COMMIT");
+  } catch (error) {
+    await client.query("ROLLBACK");
+    throw error;
+  } finally {
+    client.release();
+    await pool.end();
+  }
+});
+
+/** Erros de CSP e exceções da página: os dois têm de ficar vazios. */
+function watchErrors(page: Page): string[] {
+  const errors: string[] = [];
+  page.on("console", (message) => {
+    if (message.type() === "error" && /Content Security Policy/.test(message.text())) errors.push(message.text());
+  });
+  page.on("pageerror", (error) => errors.push(error.message));
+  return errors;
+}
+
+/** Soma dos deslocamentos de layout sem interação, como o CLS. */
+async function watchLayoutShift(page: Page) {
+  await page.addInitScript(() => {
+    const w = window as unknown as { __cls: number };
+    w.__cls = 0;
+    new PerformanceObserver((list) => {
+      for (const entry of list.getEntries() as Array<PerformanceEntry & { hadRecentInput?: boolean; value?: number }>) {
+        if (!entry.hadRecentInput && typeof entry.value === "number") w.__cls += entry.value;
+      }
+    }).observe({ type: "layout-shift", buffered: true });
+  });
+}
+
+const layoutShift = (page: Page) => page.evaluate(() => (window as unknown as { __cls: number }).__cls);
+
+/** A aplicação tomou o lugar da prévia do servidor. */
+async function expectApp(page: Page) {
+  await expect(page.locator("#page-preview")).toHaveCount(0);
+  await expect(page.locator("app-root")).not.toHaveAttribute("hidden");
+}
+
+async function expectNoOverflow(page: Page, label: string) {
+  for (const width of [320, 390, 768, 1440]) {
+    await page.setViewportSize({ width, height: 840 });
+    const overflow = await page.evaluate(() => document.documentElement.scrollWidth > innerWidth + 1);
+    expect(overflow, `horizontal overflow on ${label} at ${width}px`).toBe(false);
+  }
+  await page.setViewportSize({ width: 1440, height: 900 });
+}
+
+/** Marca a janela: se a navegação recarregar a página, a marca some. */
+const markWindow = (page: Page) => page.evaluate(() => ((window as unknown as { __kept: boolean }).__kept = true));
+const windowKept = (page: Page) => page.evaluate(() => (window as unknown as { __kept?: boolean }).__kept === true);
+
+test("edition: the server preview reads without JavaScript, then the app takes its place under the real CSP", async ({ browser, page }) => {
+  test.setTimeout(60_000);
+  const raw = await fetch(ORIGIN + EDITION);
+  expect(raw.status).toBe(200);
+  const html = await raw.text();
+  expect(html).toContain(`<title>${TITLES.edition}</title>`);
+  expect(html).toContain(`<link rel="canonical" href="${ORIGIN}${EDITION}" />`);
+  expect(html).toMatch(/<app-root[^>]* hidden><\/app-root>/);
+
+  // Sem JavaScript, como um leitor ou um robô: a prévia é a página, com o estilo do Caderno.
+  const readerContext = await browser.newContext({ javaScriptEnabled: false, viewport: { width: 390, height: 844 } });
+  const reader = await readerContext.newPage();
+  await reader.goto(ORIGIN + EDITION);
+  const preview = reader.locator("#page-preview");
+  await expect(preview.getByRole("heading", { level: 1, name: LABEL })).toBeVisible();
+  await expect(preview.getByRole("link", { name: /^Questão 1\b/ })).toHaveAttribute("href", `${EDITION}/q1`);
+  await expect(reader.locator("app-root")).toBeHidden();
+  expect(await preview.locator(".pp-head").evaluate((element) => getComputedStyle(element).borderTopWidth)).toBe("2px");
+  expect(await reader.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+  await reader.screenshot({ path: "test-results/public-edition-preview-390.png", fullPage: true });
+  await readerContext.close();
+
+  // Com JavaScript: a aplicação aparece já com a edição, sem salto de layout.
+  const errors = watchErrors(page);
+  await watchLayoutShift(page);
+  await page.goto(ORIGIN + EDITION, { waitUntil: "networkidle" });
+  await expectApp(page);
+  await expect(page.getByRole("heading", { level: 1, name: LABEL })).toBeVisible();
+  await expect(page).toHaveTitle(TITLES.edition);
+  const trail = page.getByRole("navigation", { name: "Você está em" });
+  await expect(trail.getByRole("link", { name: TRACK.name })).toHaveAttribute("href", TRACK.path);
+  await expect(trail.getByText(`${YEAR} · Bacharelado`)).toHaveAttribute("aria-current", "page");
+  const list = page.locator(".pe-questions");
+  await expect(list.getByRole("link")).toHaveCount(TOPICS.length);
+  await expect(list.getByRole("link").first()).toContainText(TOPICS[0]);
+  await expect(page.getByRole("link", { name: "Gabarito publicado (PDF)" })).toBeVisible();
+  expect(await layoutShift(page), "CLS on the edition page").toBeLessThan(0.1);
+  await expectNoOverflow(page, EDITION);
+  await page.screenshot({ path: "test-results/public-edition-1440.png", fullPage: true });
+  expect(errors).toEqual([]);
+});
+
+test("question: the official key waits behind a summary, the answer replaces it, and links move through the edition without reloading", async ({ page }) => {
+  test.setTimeout(60_000);
+  const errors = watchErrors(page);
+  await page.goto(ORIGIN + EDITION, { waitUntil: "networkidle" });
+  await expectApp(page);
+  await markWindow(page);
+
+  await page.getByRole("link", { name: "Começar pela questão 1" }).click();
+  await expect(page).toHaveURL(`${ORIGIN}${EDITION}/q1`);
+  await expect(page.getByRole("heading", { level: 1, name: "TEST ONLY questão 1" })).toBeVisible();
+  await expect(page).toHaveTitle(TITLES.question(1));
+  await expect(page.getByText(`Questão 1 · 1 de ${TOPICS.length} nesta prova`)).toBeVisible();
+
+  // O gabarito oficial fica fechado; abre pelo teclado.
+  const key = page.locator("details.pq-key");
+  await expect(key.getByText(/^Alternativa A\./)).toBeHidden();
+  await key.locator("summary").focus();
+  await page.keyboard.press("Enter");
+  await expect(key.getByText(/Alternativa A\. Gabarito publicado:/)).toBeVisible();
+  await expect(key.getByText("Este gabarito não foi indicado como definitivo; é o único publicado para a edição.")).toBeVisible();
+
+  // Resposta errada de propósito: a correção mostra a certa e o gabarito sai da moldura.
+  await page.getByRole("radio", { name: "TEST ONLY B" }).check();
+  await page.getByRole("button", { name: "Confirmar resposta" }).click();
+  const feedback = page.getByRole("status", { name: "Resultado da resposta" });
+  await expect(feedback).toBeVisible();
+  await expect(key).toHaveCount(0);
+  await expect(page.getByRole("link", { name: /^Gabarito publicado:/ })).toBeVisible();
+
+  // "Próxima questão" segue a prova, não o banco.
+  await page.getByRole("button", { name: "Próxima questão: TEST ONLY questão 2" }).click();
+  await expect(page).toHaveURL(`${ORIGIN}${EDITION}/q2`);
+  await expect(page.getByRole("heading", { level: 1, name: "TEST ONLY questão 2" })).toBeVisible();
+  await expect(page).toHaveTitle(TITLES.question(2));
+  await expect(page.locator("details.pq-key")).toHaveCount(1);
+
+  // Paginação, voltar do navegador e volta para a edição, sem recarregar.
+  const pager = page.getByRole("navigation", { name: "Questões desta prova" });
+  await pager.getByRole("link", { name: /Questão 3/ }).click();
+  await expect(page).toHaveURL(`${ORIGIN}${EDITION}/q3`);
+  await expect(pager.getByRole("link", { name: /Questão 3/ })).toHaveCount(0);
+  await page.goBack();
+  await expect(page).toHaveURL(`${ORIGIN}${EDITION}/q2`);
+  await expect(page.getByRole("heading", { level: 1, name: "TEST ONLY questão 2" })).toBeVisible();
+  await page.getByRole("navigation", { name: "Você está em" }).getByRole("link", { name: `${YEAR} · Bacharelado` }).click();
+  await expect(page).toHaveURL(ORIGIN + EDITION);
+  await expect(page.getByRole("heading", { level: 1, name: LABEL })).toBeVisible();
+  await expect(page).toHaveTitle(TITLES.edition);
+  expect(await windowKept(page), "links followed inside the app").toBe(true);
+
+  // De volta à questão já respondida: a correção continua, e o aviso de novidades
+  // (que abre para quem já estudou) não cobre a questão.
+  await page.goto(`${ORIGIN}${EDITION}/q1`, { waitUntil: "networkidle" });
+  await expectApp(page);
+  await expect(page.getByRole("status", { name: "Resultado da resposta" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Fechar aviso de novidades" })).toHaveCount(0);
+  await expectNoOverflow(page, `${EDITION}/q1`);
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.screenshot({ path: "test-results/public-question-answered-390.png", fullPage: true });
+  expect(errors).toEqual([]);
+});
+
+test("question opened directly: the preview carries the prompt and the key, never the explanation", async ({ browser, page }) => {
+  const html = await (await fetch(`${ORIGIN}${EDITION}/q3`)).text();
+  expect(html).toContain(`<title>${TITLES.question(3)}</title>`);
+  expect(html).toContain("Ver o gabarito oficial");
+  expect(html).not.toContain("TEST ONLY explicação");
+  expect(html).not.toContain("TEST ONLY comentário");
+
+  const readerContext = await browser.newContext({ javaScriptEnabled: false });
+  const reader = await readerContext.newPage();
+  await reader.goto(`${ORIGIN}${EDITION}/q3`);
+  await expect(reader.getByRole("heading", { level: 1, name: `${LABEL} · Questão 3` })).toBeVisible();
+  await expect(reader.getByText("TEST ONLY B")).toBeVisible();
+  await reader.getByText("Ver o gabarito oficial").click();
+  await expect(reader.locator(".pp-key")).toContainText("Alternativa A");
+  await readerContext.close();
+
+  const errors = watchErrors(page);
+  await watchLayoutShift(page);
+  await page.goto(`${ORIGIN}${EDITION}/q3`, { waitUntil: "networkidle" });
+  await expectApp(page);
+  await expect(page.getByRole("heading", { level: 1, name: "TEST ONLY questão 3" })).toBeVisible();
+  await expect(page).toHaveTitle(TITLES.question(3));
+  await expect(page.getByRole("navigation", { name: "Questões desta prova" }).getByRole("link", { name: /Questão 2/ })).toBeVisible();
+  expect(await layoutShift(page), "CLS on a question page").toBeLessThan(0.1);
+  expect(errors).toEqual([]);
+});
+
+test("an address under the track that is not a page answers 404 and leads back to the track", async ({ page }) => {
+  for (const missing of [`${EDITION}/q99`, `${TRACK.path}/${YEAR}-licenciatura`, `${EDITION}/q1/extra`]) {
+    const raw = await fetch(ORIGIN + missing);
+    expect(raw.status, missing).toBe(404);
+    expect(await raw.text(), missing).toContain('<meta name="robots" content="noindex" />');
+  }
+
+  const errors = watchErrors(page);
+  await page.goto(`${ORIGIN}${EDITION}/q99`, { waitUntil: "networkidle" });
+  await expectApp(page);
+  await expect(page.getByRole("heading", { level: 1, name: "Página não encontrada" })).toBeVisible();
+  await expect(page).toHaveTitle(TITLES.missing);
+  await markWindow(page);
+  await page.getByRole("link", { name: `Ver as provas de ${TRACK.name}` }).click();
+  await expect(page).toHaveURL(ORIGIN + TRACK.path);
+  await expect(page.getByRole("heading", { level: 1, name: TRACK.name })).toBeVisible();
+  expect(await windowKept(page)).toBe(true);
+  expect(errors).toEqual([]);
+});
+
+test("when the API cannot open a session, the server preview and its title stay", async ({ page }) => {
+  await page.route("**/api/session", (route) => route.abort());
+  const failed = page.waitForEvent("requestfailed", (request) => request.url().endsWith("/api/session"));
+  await page.goto(ORIGIN + EDITION);
+  await failed;
+  await page.waitForTimeout(500);
+  await expect(page.locator("#page-preview").getByRole("heading", { level: 1, name: LABEL })).toBeVisible();
+  await expect(page.locator("app-root")).toBeHidden();
+  await expect(page).toHaveTitle(TITLES.edition);
+});

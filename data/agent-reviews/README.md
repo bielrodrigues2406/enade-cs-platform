@@ -81,4 +81,10 @@ A partir de 30/10 os recortes ficam commitados em `data/question-crops/` e o man
 
 ## Conferências substituídas
 
-`superseded/` guarda conferências feitas sobre um manifesto de recortes anterior e já refeitas por um lote novo (as de 2021 Q1–Q8 e Q9–Q16, substituídas por `enade-2021-bacharelado-exam-q1-q20.json`). Ficam como histórico; o publicador e o `bootstrap-content` leem só os arquivos da pasta principal (nem `pending/`, nem `superseded/`).
+`superseded/` guarda conferências feitas sobre um manifesto de recortes anterior e já refeitas por um lote novo (as de 2021 Q1–Q8 e Q9–Q16, substituídas por `enade-2021-bacharelado-exam-q1-q20.json`). Ficam como histórico; o publicador e o `bootstrap-content` leem só os arquivos da pasta principal (nem `superseded/`, nem `held/`).
+
+## Conferências retidas (`held/`)
+
+`held/` guarda conferências completas cuja publicação ainda não foi liberada. O `bootstrap-content` do deploy publica toda conferência da pasta principal e busca prova e gabarito só no catálogo do Inep (`data/official-sources.json`). Por isso, uma prova de outra família nessa pasta derruba a carga de conteúdo ao iniciar o contêiner ou publica antes da hora. O teste `tests/agent-reviews.test.ts` barra esse caso.
+
+- `held/poscomp-2024-exam.json`: conferência independente do POSCOMP 2024 (harness `claude-code`; extração e explicações do Antigravity). Sai daqui quando o `POS-IMP1` fizer o bootstrap ler o catálogo do POSCOMP e as salvaguardas do ADR-017 existirem. Resumo em [docs/reviews/2026-12-03-poscomp-2024-conferencia.md](../../docs/reviews/2026-12-03-poscomp-2024-conferencia.md).

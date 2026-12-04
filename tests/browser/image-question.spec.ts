@@ -165,10 +165,10 @@ for (const width of [390, 1440]) {
     await expect(page.getByText("Correta", { exact: true })).toBeVisible();
     await expect(page.getByText("Sua resposta", { exact: true })).toBeVisible();
     await expect(
-      page.getByRole("link", { name: /^Gabarito publicado pelo Inep:/ }),
+      page.getByRole("link", { name: /^Gabarito publicado:/ }),
     ).toBeVisible();
     await expect(feedback).toContainText(
-      "O Inep não indicou este gabarito como definitivo",
+      "Este gabarito não foi indicado como definitivo",
     );
     expect(
       await page.evaluate(

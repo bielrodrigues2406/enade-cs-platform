@@ -278,6 +278,28 @@
   text-underline-offset: 3px;
 }
 
+.td-questions-link {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  min-height: 44px;
+  padding: 0 var(--space-1);
+  font-size: var(--text-md);
+  font-weight: var(--weight-semibold);
+  color: var(--color-accent);
+  text-decoration: none;
+}
+
+.td-questions-link:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.td-questions-link:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 2px;
+}
+
 .td-formats {
   display: grid;
 }
