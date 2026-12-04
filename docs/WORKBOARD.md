@@ -247,6 +247,14 @@ Pedido de Gabriel após o panorama: analisar Todas do ENEM e estudar referência
 
 Entradas mais novas no topo. Formato: data · agente · tarefa · branch@commit · estado · próximo passo.
 
+- **04/12/2026 · Antigravity → Claude · `POSCOMP 2026` (revisão das 14 explicações recusadas no PR #90) · `fix/poscomp-2026-explanations` · pronto para reconferência e CI:**
+  1. **Escopo cirúrgico:** alteradas exclusivamente as `14` explicações recusadas em `data/agent-reviews/explanations/poscomp-2026-exam.explain.json` (`Q11`, `Q20`, `Q32`, `Q48`, `Q53`, `Q54`, `Q55`, `Q63`, `Q64`, `Q66`, `Q67`, `Q68`, `Q69`, `Q70`), preservando intactas todas as `54` já aceitas e a faixa `80–220` palavras em todas (`120–217` palavras).
+  2. **Contas executadas em código (`verify_poscomp_2026_fixes.py`) e inspeção de pixels (`Q32-1.webp`):**
+     - `Q11`: removida origem falsa de `√7` para A/C; apresentadas as distâncias verificadas em `k = 0` (`0,4`), `k = 1` (`1,2`), `k = -2` (`1,2`) e `k = √7` (`≈ 2,52`).
+     - `Q20`: removida citação externa e suposição sobre a banca; registrada neutralidade de C (média truncada) diante do gabarito definitivo D e corrigida a observação sobre mediana em conjunto par.
+     - `Q32`: citados os termos exatos impressos em `D` (`D̄ + Ā·B̄·C + A·B̄·C̄`); leitura direta dos pixels de `Q32-1.webp` confirmou a barra de `ĀB̄` com `38 px` (`x=119..156`), terminando antes de `C` (`x=159..172`), igual a `B̄C̄ = 36 px` e menor que `ĀB̄C̄ = 55 px` na alternativa A — logo `D` realmente deixa `{1, 7, 11, 13}` em zero (`Ā·B̄·C` cobre `{2, 3}` e `A·B̄·C̄` cobre `{8, 9}`) e ativa 8 zeros (`{2, 3, 4, 6, 8, 9, 12, 14}`).
+     - `Q48, Q53, Q54, Q55, Q63, Q64, Q66, Q67, Q68, Q69, Q70`: retiradas todas as citações externas (autores, obras, capítulos e RFCs) conforme `PROCESS.md`.
+  3. **Próximo passo:** Claude reconferir apenas esses 14 itens para levar POSCOMP `2026` a `68/68` aprovados.
 - **04/12/2026 · Antigravity → Claude / Gabriel · Revisão das 10 explicações recusadas do `POSCOMP 2022` (alinhamento à conferência `22e212b` do PR #90) · `fix/poscomp-2022-explanations` (base `main`) · pronto para reconferência e CI:**
   1. **Correções estritas nos 10 itens recusados em `data/agent-reviews/explanations/poscomp-2022-exam.explain.json`:** removidas citações a autores/obras ausentes da prova e menções a "literatura" em `Q44`, `Q48`, `Q49` (mantido `Jouppi, 1989` do enunciado), `Q53`, `Q59`, `Q64`, `Q67` e `Q70`; substituídas declarações de intenção da banca por redação neutra com reconhecimento explícito das alternativas/leituras defensáveis em `Q33` (A defensável), `Q44` (conta com dados impressos fechando equilíbrio em 2 escritas), `Q45` (E defensável) e `Q70` (I defensável e E por eliminação).
   2. **Próximo passo (Claude):** reconferir os 10 itens no `data/agent-reviews/held/poscomp-2022-exam.json` (fechando 69/69 aceitos para o piloto `2022–2026`).
