@@ -8,6 +8,7 @@ import { randomUUID } from "node:crypto";
 import { credentials, profile } from "./auth.js";
 import { hashPassword } from "./password.js";
 import { recordActivity } from "./activity.js";
+import type { ApiRequest } from "./http-request.js";
 
 // Papéis da plataforma (ROLE-1, D14). A curadoria editorial continua em
 // curator_role; aqui ficam administração e docência.
@@ -38,7 +39,7 @@ export async function rolesOf(identityId: string, client?: PoolClient): Promise<
 }
 
 /** Exige conta com o papel; 403 para quem não tem, sem revelar mais nada. */
-export async function requireRole(req: any, role: Role) {
+export async function requireRole(req: ApiRequest, role: Role) {
   const user = await requireIdentity(req);
   if (!user.email || !(await rolesOf(user.id)).includes(role))
     fail("Esta área é restrita.", 403);
@@ -128,12 +129,12 @@ async function inTransaction<T>(work: (client: PoolClient) => Promise<T>) {
 @Controller("api")
 export class RolesController {
   // Papéis da sessão atual, para a interface decidir o que mostrar.
-  @Get("access") async access(@Req() req: any) {
+  @Get("access") async access(@Req() req: ApiRequest) {
     const user = await requireIdentity(req);
     return { roles: user.email ? await rolesOf(user.id) : [] };
   }
 
-  @Get("admin/users") async users(@Req() req: any, @Query("q") q = "", @Query("page") page = "1") {
+  @Get("admin/users") async users(@Req() req: ApiRequest, @Query("q") q = "", @Query("page") page = "1") {
     await requireRole(req, "ADMIN");
     if (typeof q !== "string" || q.length > 120 || !/^[1-9]\d{0,4}$/.test(String(page)))
       fail("Filtro inválido.", 400);
@@ -161,7 +162,7 @@ export class RolesController {
     return { ...result.rows[0], page: Number(page), pageSize: PAGE_SIZE };
   }
 
-  @Post("admin/roles") @HttpCode(200) async grant(@Req() req: any, @Body() body: any) {
+  @Post("admin/roles") @HttpCode(200) async grant(@Req() req: ApiRequest, @Body() body: any) {
     const admin = await requireRole(req, "ADMIN");
     const email = parseEmail(body?.email), role = parseRole(body?.role);
     return inTransaction((client) => authorize(client, email, role, admin.id));
@@ -172,7 +173,7 @@ export class RolesController {
    * cria a conta com uma senha inicial e, se pedido, já com o papel. A pessoa
    * troca a senha em "Meu perfil".
    */
-  @Post("admin/accounts") @HttpCode(201) async createAccount(@Req() req: any, @Body() body: any) {
+  @Post("admin/accounts") @HttpCode(201) async createAccount(@Req() req: ApiRequest, @Body() body: any) {
     const admin = await requireRole(req, "ADMIN");
     const { email, password } = credentials(body);
     const { name, enrollment } = profile({ name: body?.name ?? "", enrollment: body?.enrollment ?? "" });
@@ -196,7 +197,7 @@ export class RolesController {
     });
   }
 
-  @Post("admin/roles/revoke") @HttpCode(200) async remove(@Req() req: any, @Body() body: any) {
+  @Post("admin/roles/revoke") @HttpCode(200) async remove(@Req() req: ApiRequest, @Body() body: any) {
     const admin = await requireRole(req, "ADMIN");
     const email = parseEmail(body?.email), role = parseRole(body?.role);
     if (email === admin.email && role === "ADMIN")
