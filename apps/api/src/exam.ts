@@ -13,6 +13,7 @@ import { eligible, PRACTICE_SOURCES, type PracticeSource } from "./practice-elig
 import { formatDiscursiveSummary } from "./practice-discursive.js";
 import { blockOf, blueprintForSource, MAX_EDITION_QUESTIONS, type BlueprintBlock } from "./exam-blueprint.js";
 import { enabledFamilies } from "./exam-families.js";
+import type { ApiRequest } from "./http-request.js";
 
 /** Texto mostrado no lugar de uma questão cuja família foi desligada (ADR-017). */
 export const WITHDRAWN_PROMPT = "Questão retirada do acervo. A tentativa e as respostas continuam registradas.";
@@ -79,7 +80,7 @@ export function closed(body: unknown, keys: string[]) {
     || Object.keys(body).some((key) => !keys.includes(key))) fail("Dados do treino inválidos.", 400);
   return body as Record<string, unknown>;
 }
-function noQuery(req: any, allowed: readonly string[] = []) {
+function noQuery(req: ApiRequest, allowed: readonly string[] = []) {
   if (Object.keys(req.query ?? {}).some((key) => !allowed.includes(key))) fail("Filtro de treino inválido.", 400);
 }
 export function attemptId(value: string) {
@@ -296,7 +297,7 @@ export async function view(client: PoolClient, attempt: Attempt) {
 }
 
 /** Pausa ou retoma o cronômetro (prova completa ou treino cronometrado). Pausado, não vence e não aceita respostas. */
-async function setPaused(req: any, rawId: string, paused: boolean) {
+async function setPaused(req: ApiRequest, rawId: string, paused: boolean) {
   const id = attemptId(rawId);
   const client = await db.connect();
   try {
@@ -323,9 +324,9 @@ async function setPaused(req: any, rawId: string, paused: boolean) {
 @Controller("api/practice")
 export class PracticeController {
   @Get()
-  async availability(@Req() req: any) {
+  async availability(@Req() req: ApiRequest) {
     const user = await requireIdentity(req); noQuery(req, ["track"]);
-    const track = await trackParam(req.query.track);
+    const track = await trackParam(req.query?.track);
     const areas = await trackAreas(track);
     const data = (await db.query(
       `WITH eligible AS (${eligible("OFFICIAL", "$3")}), generated AS (${eligible("GENERATED", "$3")}), owned AS (
@@ -362,7 +363,7 @@ export class PracticeController {
   }
 
   @Post()
-  async start(@Req() req: any, @Body() body: unknown) {
+  async start(@Req() req: ApiRequest, @Body() body: unknown) {
     await requireIdentity(req); noQuery(req);
     const data = closed(body, ["requestId", "size", "area", "timed", "focus", "retryOf", "source", "track"]);
     const track = await trackParam(data.track);
@@ -438,7 +439,7 @@ export class PracticeController {
   }
 
   @Get(":id")
-  async get(@Req() req: any, @Param("id") rawId: string) {
+  async get(@Req() req: ApiRequest, @Param("id") rawId: string) {
     const user = await requireIdentity(req); noQuery(req);
     const id = attemptId(rawId);
     const client = await db.connect();
@@ -453,7 +454,7 @@ export class PracticeController {
   }
 
   @Put(":id/items/:position")
-  async save(@Req() req: any, @Param("id") rawId: string, @Param("position") rawPosition: string, @Body() body: unknown) {
+  async save(@Req() req: ApiRequest, @Param("id") rawId: string, @Param("position") rawPosition: string, @Body() body: unknown) {
     await requireIdentity(req); noQuery(req);
     const id = attemptId(rawId);
     const data = closed(body, ["optionId", "marked", "baseRevision"]);
@@ -495,13 +496,13 @@ export class PracticeController {
   }
 
   @Post(":id/pause") @HttpCode(200)
-  pause(@Req() req: any, @Param("id") id: string) { return setPaused(req, id, true); }
+  pause(@Req() req: ApiRequest, @Param("id") id: string) { return setPaused(req, id, true); }
 
   @Post(":id/resume") @HttpCode(200)
-  resume(@Req() req: any, @Param("id") id: string) { return setPaused(req, id, false); }
+  resume(@Req() req: ApiRequest, @Param("id") id: string) { return setPaused(req, id, false); }
 
   @Post(":id/finish") @HttpCode(200)
-  async finish(@Req() req: any, @Param("id") rawId: string, @Body() body: unknown) {
+  async finish(@Req() req: ApiRequest, @Param("id") rawId: string, @Body() body: unknown) {
     await requireIdentity(req); noQuery(req); closed(body, []);
     const id = attemptId(rawId), client = await db.connect();
     try {
@@ -521,7 +522,7 @@ export class PracticeController {
    * somem, sem resultado. Concluídos não podem ser cancelados.
    */
   @Post(":id/cancel") @HttpCode(200)
-  async cancel(@Req() req: any, @Param("id") rawId: string, @Body() body: unknown) {
+  async cancel(@Req() req: ApiRequest, @Param("id") rawId: string, @Body() body: unknown) {
     await requireIdentity(req); noQuery(req); closed(body, []);
     const id = attemptId(rawId), client = await db.connect();
     try {
