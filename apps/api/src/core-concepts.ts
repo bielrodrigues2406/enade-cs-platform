@@ -118,15 +118,23 @@ type Occurrence = {
   document: string; key: string; kind: string; block: string; scope: string; annulled: boolean;
   reviewStatus: string; reviewFile: string | null; catalogArea: string | null; catalogSubject: string | null;
 };
-/** Questão oficial objetiva de Bacharelado ou caderno comum, válida e conferida. */
+/** Questão oficial objetiva de Bacharelado ou caderno comum do ENADE, válida e conferida. */
 export type OfficialItem = { id: string; year: number; area: string; subject: string };
+type Edition = { document: string; family?: string };
 
-/** Mesmo id que a publicação assistida grava: official-<sha12 da prova>-<chave>. */
+/**
+ * Mesmo id que a publicação assistida grava: official-<sha12 da prova>-<chave>.
+ * O núcleo foi escrito a partir do ENADE de Computação; provas de outras
+ * famílias (POSCOMP) ficam fora até terem núcleo próprio.
+ */
 export async function officialItems(): Promise<OfficialItem[]> {
   const inventory = JSON.parse(await readFile(path.join(ROOT, "study-analysis", "inventory.json"), "utf8"));
+  const enadeDocuments = new Set((inventory.editions as Edition[])
+    .filter((edition) => (edition.family ?? "ENADE") === "ENADE").map((edition) => edition.document));
   const shaOf = new Map<string, string>();
   const items: OfficialItem[] = [];
   for (const o of inventory.occurrences as Occurrence[]) {
+    if (!enadeDocuments.has(o.document)) continue;
     if (o.kind !== "OBJECTIVE" || o.scope !== "CC_DOCUMENT_SCOPE" || o.annulled) continue;
     if (o.document.includes("licenciatura") || o.reviewStatus !== "APPROVED_IN_FILE" || !o.reviewFile || !o.catalogSubject) continue;
     if (!shaOf.has(o.reviewFile)) {

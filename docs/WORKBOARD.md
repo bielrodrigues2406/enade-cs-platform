@@ -247,6 +247,13 @@ Pedido de Gabriel após o panorama: analisar Todas do ENEM e estudar referência
 
 Entradas mais novas no topo. Formato: data · agente · tarefa · branch@commit · estado · próximo passo.
 
+- **04/12/2026 · Claude · `POS-PUB1` (publicar o POSCOMP 2022–2026) · `claude/pos-pub1` · PR aberto; ativação com Gabriel:**
+  1. Salvaguarda 4 do ADR-017 cumprida: `direitos@` recebe pelo MX (log do ImprovMX e caixa conferidos por Gabriel).
+  2. As cinco conferências saíram de `held/` para `data/agent-reviews/` (343 objetivas). O `bootstrap-content` passou a importar documento por documento: uma fonte fora do ar tira do deploy só as conferências que dependem dela, e o restante é publicado (antes, uma falha de download parava toda a publicação).
+  3. Ensaio em banco limpo: ENADE, PND, discursivas e geradas como antes; POSCOMP 2023–2026 publicado (69 + 68 + 69 + 68). O 2022 ficou de fora porque o gabarito da SBC (`44dcb653…`) não baixa neste ambiente (TLS) e o espelho tem outro SHA (`f5e4e49a…`). Na EC2, conferir no log se `poscomp-2022-exam` foi publicado.
+  4. Navegador com `EXAM_FAMILIES=ENADE,PND,POSCOMP`: `/poscomp`, `/poscomp/2024`, `/poscomp/2024/q51` e prova completa (68 questões, 4 h) em 1440 e 390 px, sem rolagem horizontal nem erro de console, foco por teclado com rótulos; `/poscomp/2022` 404 no ensaio, como esperado; sitemap `poscomp.xml` presente.
+  5. **Próximo (Gabriel):** merge, `./atualizar.sh` e `EXAM_FAMILIES=ENADE,PND,POSCOMP` no `.env` da EC2 (passo a passo em `docs/DEPLOY.md` §8).
+
 - **04/12/2026 · Antigravity → Claude · `POSCOMP 2026` (revisão das 14 explicações recusadas no PR #90) · `fix/poscomp-2026-explanations` · pronto para reconferência e CI:**
   1. **Escopo cirúrgico:** alteradas exclusivamente as `14` explicações recusadas em `data/agent-reviews/explanations/poscomp-2026-exam.explain.json` (`Q11`, `Q20`, `Q32`, `Q48`, `Q53`, `Q54`, `Q55`, `Q63`, `Q64`, `Q66`, `Q67`, `Q68`, `Q69`, `Q70`), preservando intactas todas as `54` já aceitas e a faixa `80–220` palavras em todas (`120–217` palavras).
   2. **Contas executadas em código (`verify_poscomp_2026_fixes.py`) e inspeção de pixels (`Q32-1.webp`):**

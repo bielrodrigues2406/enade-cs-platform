@@ -157,3 +157,13 @@ Como o uso intensivo ocorre no período do ENADE (ex.: mês de novembro), a plat
 ## 7. Reverter atualização de código
 
 Migrations só avançam e são aditivas. Para voltar à versão anterior da aplicação em `deploy/campus/`: faça checkout do commit anterior validado (ou defina `VERSAO=<sha7>` no `.env` com `./atualizar.sh --pull`). Se for necessário reverter alteração destrutiva de dados, utilize `./restaurar.sh` apontando para o backup anterior ao incidente.
+
+## 8. Ligar ou desligar o POSCOMP
+
+As conferências do POSCOMP 2022–2026 são publicadas no banco pela carga de conteúdo, como as do ENADE, mas só aparecem no site quando `EXAM_FAMILIES` inclui `POSCOMP` ([ADR-017](ADR-017-multi-exam-architecture.md#uso-das-provas-do-poscomp-decisão-de-gabriel-02122026)).
+
+1. Atualize a aplicação normalmente (`./atualizar.sh`) e confira no log do contêiner (`docker compose logs app`) as linhas `poscomp-AAAA-exam` da carga de conteúdo. Uma fonte que não baixar (site da SBC fora do ar, por exemplo) aparece como `não publicada; faltam …`, e só aquela edição fica de fora; a carga roda de novo a cada reinício.
+2. No `.env` do servidor, troque para `EXAM_FAMILIES=ENADE,PND,POSCOMP` e reinicie o app: `docker compose up -d app`.
+3. Confira `/poscomp`, uma prova completa (70 questões, 4 h), uma página de questão (`/poscomp/AAAA/qN`, por exemplo `/poscomp/2024/q51`) e o aviso de independência com o `direitos@cadernocc.com.br`.
+
+**Retirada imediata:** volte para `EXAM_FAMILIES=ENADE,PND` e reinicie o app. As questões saem das rotas públicas sem apagar dados; provas em andamento mostram o aviso de retirada. Registre o pedido no diário do `WORKBOARD.md`.
