@@ -177,7 +177,7 @@ test("question: the official key waits behind a summary, the answer replaces it,
   await expect(page).toHaveURL(`${ORIGIN}${EDITION}/q1`);
   await expect(page.getByRole("heading", { level: 1, name: "TEST ONLY questão 1" })).toBeVisible();
   await expect(page).toHaveTitle(TITLES.question(1));
-  await expect(page.getByText(`Questão 1 · 1 de ${TOPICS.length} nesta prova`)).toBeVisible();
+  await expect(page.getByText(`1 de ${TOPICS.length} nesta prova`)).toBeVisible();
 
   // O gabarito oficial fica fechado; abre pelo teclado.
   const key = page.locator("details.pq-key");

@@ -74,5 +74,5 @@ test("practice can be set to generated questions only, with the AI notice and ba
   await page.getByRole("radio", { name: "5 questões" }).check();
   await page.getByRole("button", { name: "Começar treino" }).click();
   await expect(page.locator(".ai-flag").first()).toContainText("Gerada por IA");
-  await expect(page.locator(".ai-flag").first()).toContainText("Não é da prova do Inep.");
+  await expect(page.locator(".ai-flag").first()).toContainText("Não é de prova oficial.");
 });
