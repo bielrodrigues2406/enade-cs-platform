@@ -1,5 +1,6 @@
 import { readFile, readdir } from "node:fs/promises";
 import path from "node:path";
+import { asRecord } from "./http-request.js";
 
 // Núcleo por área (NUC-1, ver docs/CORE-CONCEPTS.md): o que é preciso saber
 // em cada área para resolver e para cortar alternativas. O conteúdo fica em
@@ -31,7 +32,7 @@ const text = (value: unknown, where: string, max: number) => {
   if (typeof value !== "string" || !value.trim() || value.length > max) throw new Error(`${where}: texto inválido.`);
   return value.trim();
 };
-const list = <T>(value: unknown, where: string, max: number, item: (v: any, w: string) => T): T[] => {
+const list = <T>(value: unknown, where: string, max: number, item: (v: unknown, w: string) => T): T[] => {
   if (!Array.isArray(value) || !value.length || value.length > max) throw new Error(`${where}: lista inválida.`);
   return value.map((v, i) => item(v, `${where}[${i}]`));
 };
@@ -49,16 +50,23 @@ export const normalize = (value: string) => value.normalize("NFD").replace(/[̀-
  * Ligações conferidas (data/study-analysis/concept-links.json): questão oficial ->
  * conceitos que ela cobra. Recusa questão ou conceito desconhecido e questão sem conceito.
  */
-export function parseConceptLinks(data: any, itemIds: Set<string>, conceptIds: Set<string>) {
+export function parseConceptLinks(data: unknown, itemIds: Set<string>, conceptIds: Set<string>) {
+  const root = asRecord(data);
   const links = new Map<string, string[]>();
-  if (!data?.links || typeof data.links !== "object") throw new Error("concept-links: falta links.");
-  for (const [id, entry] of Object.entries<any>(data.links)) {
+  const rawLinks = root.links;
+  if (!rawLinks || typeof rawLinks !== "object" || Array.isArray(rawLinks)) throw new Error("concept-links: falta links.");
+  for (const [id, rawEntry] of Object.entries(rawLinks as Record<string, unknown>)) {
     if (!itemIds.has(id)) throw new Error(`concept-links: questão desconhecida ${id}.`);
-    const concepts = entry?.concepts;
+    const entry = asRecord(rawEntry);
+    const concepts = entry.concepts;
     if (!Array.isArray(concepts) || !concepts.length) throw new Error(`concept-links: ${id} sem conceito.`);
-    for (const c of concepts) if (!conceptIds.has(c)) throw new Error(`concept-links: ${id} cita conceito desconhecido ${c}.`);
-    if (new Set(concepts).size !== concepts.length) throw new Error(`concept-links: ${id} repete conceito.`);
-    links.set(id, concepts);
+    const typedConcepts: string[] = [];
+    for (const c of concepts) {
+      if (typeof c !== "string" || !conceptIds.has(c)) throw new Error(`concept-links: ${id} cita conceito desconhecido ${c}.`);
+      typedConcepts.push(c);
+    }
+    if (new Set(typedConcepts).size !== typedConcepts.length) throw new Error(`concept-links: ${id} repete conceito.`);
+    links.set(id, typedConcepts);
   }
   return links;
 }
@@ -69,10 +77,12 @@ export function matches(concept: Concept, subject: string) {
   return concept.match.some((key) => new RegExp(`(?<![a-z0-9])${normalize(key).replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}`).test(target));
 }
 
-export function parseCoreArea(data: any, where: string): CoreArea {
-  if (!ID.test(data?.slug)) throw new Error(`${where}: slug inválido.`);
-  const concepts = list(data.concepts, `${where}.concepts`, 20, (c, w) => {
-    if (!ID.test(c?.id)) throw new Error(`${w}: id inválido.`);
+export function parseCoreArea(data: unknown, where: string): CoreArea {
+  const root = asRecord(data);
+  if (typeof root.slug !== "string" || !ID.test(root.slug)) throw new Error(`${where}: slug inválido.`);
+  const concepts = list(root.concepts, `${where}.concepts`, 20, (rawConcept, w) => {
+    const c = asRecord(rawConcept);
+    if (typeof c.id !== "string" || !ID.test(c.id)) throw new Error(`${w}: id inválido.`);
     return {
       id: c.id, name: text(c.name, `${w}.name`, 120), definition: text(c.definition, `${w}.definition`, 600),
       example: text(c.example, `${w}.example`, 400), match: list(c.match, `${w}.match`, 20, (k, kw) => text(k, kw, 60)),
@@ -81,23 +91,26 @@ export function parseCoreArea(data: any, where: string): CoreArea {
   const ids = new Set(concepts.map((c) => c.id));
   if (ids.size !== concepts.length) throw new Error(`${where}: conceitos repetidos.`);
   return {
-    slug: data.slug, area: text(data.area, `${where}.area`, 60), title: text(data.title, `${where}.title`, 80),
-    summary: text(data.summary, `${where}.summary`, 400),
-    deck: optionalSlug(data.deck, `${where}.deck`), sheet: optionalSlug(data.sheet, `${where}.sheet`),
+    slug: root.slug, area: text(root.area, `${where}.area`, 60), title: text(root.title, `${where}.title`, 80),
+    summary: text(root.summary, `${where}.summary`, 400),
+    deck: optionalSlug(root.deck, `${where}.deck`), sheet: optionalSlug(root.sheet, `${where}.sheet`),
     concepts,
-    facts: list(data.facts, `${where}.facts`, 16, (f, w) => text(f, w, 300)),
-    pairs: list(data.pairs, `${where}.pairs`, 10, (p, w) => ({
-      a: text(p?.a, `${w}.a`, 80), b: text(p?.b, `${w}.b`, 80), difference: text(p?.difference, `${w}.difference`, 300),
-    })),
-    cues: list(data.cues, `${where}.cues`, 12, (c, w) => {
-      if (!ids.has(c?.concept)) throw new Error(`${w}: conceito inexistente.`);
+    facts: list(root.facts, `${where}.facts`, 16, (f, w) => text(f, w, 300)),
+    pairs: list(root.pairs, `${where}.pairs`, 10, (rawPair, w) => {
+      const p = asRecord(rawPair);
+      return { a: text(p.a, `${w}.a`, 80), b: text(p.b, `${w}.b`, 80), difference: text(p.difference, `${w}.difference`, 300) };
+    }),
+    cues: list(root.cues, `${where}.cues`, 12, (rawCue, w) => {
+      const c = asRecord(rawCue);
+      if (typeof c.concept !== "string" || !ids.has(c.concept)) throw new Error(`${w}: conceito inexistente.`);
       return { cue: text(c.cue, `${w}.cue`, 120), concept: c.concept };
     }),
-    traps: list(data.traps, `${where}.traps`, 10, (t, w) => {
-      if (!TRAP_PATTERNS.includes(t?.pattern)) throw new Error(`${w}: padrão de pegadinha inválido.`);
-      return { pattern: t.pattern, text: text(t.text, `${w}.text`, 300) };
+    traps: list(root.traps, `${where}.traps`, 10, (rawTrap, w) => {
+      const t = asRecord(rawTrap);
+      if (typeof t.pattern !== "string" || !(TRAP_PATTERNS as readonly string[]).includes(t.pattern)) throw new Error(`${w}: padrão de pegadinha inválido.`);
+      return { pattern: t.pattern as TrapPattern, text: text(t.text, `${w}.text`, 300) };
     }),
-    references: list(data.references, `${where}.references`, 8, (r, w) => text(r, w, 200)),
+    references: list(root.references, `${where}.references`, 8, (r, w) => text(r, w, 200)),
   };
 }
 

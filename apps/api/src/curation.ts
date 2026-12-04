@@ -15,11 +15,11 @@ import { db } from "./database.js";
 import { fail } from "./api-error.js";
 import { requireIdentity } from "./session.js";
 import { object, text, revision, curator, canCurate, transaction } from "./editorial.js";
-import { verifyProvenance, type Provenance } from "./source-store.js";
+import { verifyProvenance } from "./source-store.js";
 import { recordActivity } from "./activity.js";
 import type { ApiRequest } from "./http-request.js";
+import { parseCurationContent, type Content, type Option } from "./curation-validation.js";
 
-type Option = { id: string; text: string };
 const QUEUE_ORDER = `CASE "editorialStatus" WHEN 'IN_REVIEW' THEN 0 WHEN 'DRAFT' THEN 1 ELSE 2 END,
   regexp_replace(title,'[0-9]+$',''),(substring(title from '([0-9]+)$'))::numeric NULLS FIRST,"questionId"`;
 
@@ -32,18 +32,6 @@ function queueInteger(value: unknown, fallback: number, min: number, max: number
   return parsed;
 }
 
-type Content = {
-  origin: "AUTHOR_CREATED" | "OFFICIAL";
-  explanationCredit: string;
-  provenance: Provenance | null;
-  title: string;
-  topic: string;
-  prompt: string;
-  authorCredit: string;
-  explanation: string;
-  correctOptionId: string;
-  options: Option[];
-};
 type Version = Content & {
   demonstration: boolean;
   id: string;
@@ -54,73 +42,7 @@ type Version = Content & {
   createdBy: string | null;
   lastEditor: string | null;
 };
-function content(body: Record<string, unknown>): Content {
-  const origin = body.origin ?? "AUTHOR_CREATED";
-  if (!["AUTHOR_CREATED", "OFFICIAL"].includes(origin as string))
-    fail("Origem inválida.", 400);
-  let provenance: Provenance | null = null;
-  if (origin === "OFFICIAL") {
-    const raw = object(body.provenance);
-    if (
-      ![raw.examSourceId, raw.keySourceId].every(
-        (id) =>
-          typeof id === "string" &&
-          /^[a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12}$/i.test(id),
-      ) ||
-      ![raw.page, raw.keyPage, raw.questionNumber].every(
-        (n) =>
-          Number.isInteger(n) && (n as number) > 0 && (n as number) <= 1000,
-      )
-    )
-      fail("Informe fontes, páginas e número original válidos.", 400);
-    provenance = {
-      examSourceId: raw.examSourceId as string,
-      keySourceId: raw.keySourceId as string,
-      page: raw.page as number,
-      questionNumber: raw.questionNumber as number,
-      keyPage: raw.keyPage as number,
-    };
-  } else if (body.provenance != null)
-    fail("Questões autorais não recebem procedência oficial.", 400);
-  // Oficial: o crédito é o da família da prova, definido em officialCredit().
-  const authorCredit =
-    origin === "OFFICIAL"
-      ? ""
-      : text(body.authorCredit, "Crédito autoral", 160);
-  const options = body.options;
-  if (!Array.isArray(options) || options.length < 2 || options.length > 5)
-    fail("Use de 2 a 5 alternativas.", 400);
-  const parsed = (options as unknown[]).map((value) => {
-    const option = object(value);
-    const id = text(option.id, "Identificador de alternativa", 64);
-    if (!/^[a-zA-Z0-9_-]+$/.test(id))
-      fail("Identificador de alternativa inválido.", 400);
-    return { id, text: text(option.text, "Alternativa", 1000) };
-  });
-  const correctOptionId = text(body.correctOptionId, "Gabarito", 64);
-  if (
-    new Set(parsed.map((o) => o.id)).size !== parsed.length ||
-    !parsed.some((o) => o.id === correctOptionId)
-  )
-    fail("Alternativas repetidas ou gabarito incompatível.", 400);
-  return {
-    origin: origin as Content["origin"],
-    provenance,
-    explanationCredit:
-      origin === "OFFICIAL"
-        ? text(body.explanationCredit, "Crédito do comentário editorial", 160)
-        : body.explanationCredit === undefined
-          ? authorCredit
-          : text(body.explanationCredit, "Crédito da explicação", 160),
-    title: text(body.title, "Título", 160),
-    topic: text(body.topic, "Assunto", 80),
-    prompt: text(body.prompt, "Enunciado", 6000),
-    authorCredit,
-    explanation: text(body.explanation, "Explicação", 4000),
-    correctOptionId,
-    options: parsed,
-  };
-}
+const content = parseCurationContent;
 const fields = `v.id,v.question_id AS "questionId",v.version_number AS sequence,v.editorial_revision AS revision,v.title,v.topic,v.prompt,v.origin,v.editorial_status AS "editorialStatus",v.author_credit AS "authorCredit",v.explanation,v.correct_option_id AS "correctOptionId",v.demonstration,v.created_by AS "createdBy",v.last_editor_id AS "lastEditor",COALESCE(v.explanation_credit,v.author_credit) AS "explanationCredit",CASE WHEN v.origin='OFFICIAL' THEN json_build_object('examSourceId',v.exam_source_id,'keySourceId',v.key_source_id,'page',v.source_page,'questionNumber',v.source_question_number,'keyPage',v.key_page) ELSE NULL END AS provenance`;
 async function detail(id: string, actorId: string, client?: PoolClient) {
   if (id.length > 100) fail("Versão não encontrada.", 404);

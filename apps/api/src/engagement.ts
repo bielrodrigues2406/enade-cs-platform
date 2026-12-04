@@ -3,6 +3,7 @@ import { db } from "./database.js";
 import { fail } from "./api-error.js";
 import { requireIdentity } from "./session.js";
 import { evaluateAchievements, type AchievementView } from "./achievements.js";
+import { asRecord, type ApiRequest } from "./http-request.js";
 
 // Engajamento (ENG-1): meta diária de questões, sequência de dias, conquistas
 // e ranking de constância. Os dias seguem o horário de Brasília. Conta cada
@@ -108,14 +109,14 @@ export function rankingName(name: string | null) {
 
 @Controller("api")
 export class EngagementController {
-  @Get("me/engagement") async get(@Req() req: any) {
+  @Get("me/engagement") async get(@Req() req: ApiRequest) {
     const user = await requireIdentity(req);
     return engagement(user.id);
   }
 
-  @Put("me/goal") async setGoal(@Req() req: any, @Body() body: any) {
+  @Put("me/goal") async setGoal(@Req() req: ApiRequest, @Body() body: unknown) {
     const user = await requireIdentity(req);
-    const target = Number(body?.dailyTarget);
+    const target = Number(asRecord(body).dailyTarget);
     if (!Number.isInteger(target) || target < 1 || target > 50) fail("Escolha uma meta de 1 a 50 questões por dia.", 400);
     await db.query(
       `INSERT INTO study_goal(identity_id,daily_target) VALUES($1,$2)
@@ -125,7 +126,7 @@ export class EngagementController {
   }
 
   /** O aviso animado já apareceu: não repete. */
-  @Post("me/achievements/seen") @HttpCode(200) async seen(@Req() req: any) {
+  @Post("me/achievements/seen") @HttpCode(200) async seen(@Req() req: ApiRequest) {
     const user = await requireIdentity(req);
     await db.query("UPDATE achievement_unlock SET seen_at=clock_timestamp() WHERE identity_id=$1 AND seen_at IS NULL", [user.id]);
     return { status: "SEEN" };
@@ -135,7 +136,7 @@ export class EngagementController {
    * Ranking de constância: dias com estudo (questão ou flashcard) nos últimos
    * 7 e 30 dias. Só contas que não saíram do ranking; nunca mostra acerto.
    */
-  @Get("ranking") async ranking(@Req() req: any) {
+  @Get("ranking") async ranking(@Req() req: ApiRequest) {
     const user = await requireIdentity(req);
     const rows = (await db.query<{ id: string; name: string | null; days7: number; days30: number; visible: boolean }>(
       `WITH activity AS (
@@ -167,11 +168,12 @@ export class EngagementController {
     };
   }
 
-  @Put("me/ranking") async setRanking(@Req() req: any, @Body() body: any) {
+  @Put("me/ranking") async setRanking(@Req() req: ApiRequest, @Body() body: unknown) {
     const user = await requireIdentity(req);
     if (!user.email) fail("Crie uma conta para aparecer no ranking.", 403);
-    if (typeof body?.visible !== "boolean") fail("Informe se quer aparecer no ranking.", 400);
-    await db.query("UPDATE account SET ranking_visible=$2 WHERE identity_id=$1", [user.id, body.visible]);
-    return { visible: body.visible };
+    const visible = asRecord(body).visible;
+    if (typeof visible !== "boolean") fail("Informe se quer aparecer no ranking.", 400);
+    await db.query("UPDATE account SET ranking_visible=$2 WHERE identity_id=$1", [user.id, visible]);
+    return { visible };
   }
 }

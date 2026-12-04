@@ -8,6 +8,7 @@ import { retrievability } from "./fsrs.js";
 import { FORMACAO_GERAL, loadCore, type CoreArea } from "./core-concepts.js";
 import { loadLessons } from "./core-lessons.js";
 import { familyEnabledSql } from "./exam-families.js";
+import { asRecord, type ApiRequest } from "./http-request.js";
 
 // Núcleo por área (NUC-1): conteúdo, autoavaliação e confiança por área.
 // A confiança junta três sinais independentes e mostra cada um separado:
@@ -98,7 +99,7 @@ async function snapshot(owner: string) {
 @Controller("api/core")
 export class CoreConceptsController {
   /** Mapa de confiança: áreas com histórico, confiança e prioridade (peso na prova × o que falta saber). */
-  @Get() async areas(@Req() req: any) {
+  @Get() async areas(@Req() req: ApiRequest) {
     const user = await requireIdentity(req);
     const { core, of } = await snapshot(user.id);
     const lessons = await loadLessons(core.areas).catch(() => new Map() as Awaited<ReturnType<typeof loadLessons>>);
@@ -123,7 +124,7 @@ export class CoreConceptsController {
    * Conceitos que uma questão publicada cobra, para a correção levar à lição.
    * Oficial: ligação conferida (concept-links.json, R4). Gerada: conceitos do gerador.
    */
-  @Get("question/:version") async questionConcepts(@Req() req: any, @Param("version") version: string) {
+  @Get("question/:version") async questionConcepts(@Req() req: ApiRequest, @Param("version") version: string) {
     await requireIdentity(req);
     if (!/^[A-Za-z0-9._:-]{1,160}$/.test(version)) fail("Questão não encontrada.", 404);
     const row = (await db.query<{ question: string; generated: string[] | null }>(
@@ -140,7 +141,7 @@ export class CoreConceptsController {
     return { concepts };
   }
 
-  @Get(":slug") async area(@Req() req: any, @Param("slug") slug: string) {
+  @Get(":slug") async area(@Req() req: ApiRequest, @Param("slug") slug: string) {
     const user = await requireIdentity(req);
     const { core, ratings, of } = await snapshot(user.id);
     const area = core.areas.find((a) => a.slug === slug) ?? fail("Área não encontrada.", 404);
@@ -177,7 +178,7 @@ export class CoreConceptsController {
   }
 
   /** Lição de um conceito (LIB-2); as questões ligadas já vêm na página da área. */
-  @Get(":slug/lessons/:concept") async lesson(@Req() req: any, @Param("slug") slug: string, @Param("concept") concept: string) {
+  @Get(":slug/lessons/:concept") async lesson(@Req() req: ApiRequest, @Param("slug") slug: string, @Param("concept") concept: string) {
     await requireIdentity(req);
     const core = await loadCore();
     const lesson = (await loadLessons(core.areas)).get(slug)?.lessons.get(concept) ?? fail("Lição não encontrada.", 404);
@@ -185,10 +186,10 @@ export class CoreConceptsController {
   }
 
   /** Autoavaliação: 0 não sei, 1 mais ou menos, 2 sei explicar; null apaga. */
-  @Put("concepts/:id") @HttpCode(200) async rate(@Req() req: any, @Param("id") id: string, @Body() body: any) {
+  @Put("concepts/:id") @HttpCode(200) async rate(@Req() req: ApiRequest, @Param("id") id: string, @Body() body: unknown) {
     const user = await requireIdentity(req);
-    const level = body?.level;
-    if (level !== null && ![0, 1, 2].includes(level)) fail("Escolha não sei, mais ou menos ou sei explicar.", 400);
+    const level = asRecord(body).level;
+    if (level !== null && level !== 0 && level !== 1 && level !== 2) return fail("Escolha não sei, mais ou menos ou sei explicar.", 400);
     const core = await loadCore();
     const area = core.areas.find((a) => a.concepts.some((c) => c.id === id)) ?? fail("Conceito não encontrado.", 404);
     if (level === null) await db.query("DELETE FROM core_concept_rating WHERE identity_id=$1 AND concept_id=$2", [user.id, id]);

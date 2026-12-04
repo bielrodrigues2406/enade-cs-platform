@@ -233,8 +233,14 @@ export async function expire(client: PoolClient, attempt: Attempt, owner: string
   return late as boolean;
 }
 
-export async function view(client: PoolClient, attempt: Attempt) {
-  const rows = await items(client, attempt.id);
+type AttemptResources = {
+  options: { questionId: string; id: string; text: string }[];
+  images: (QuestionImage & { versionId: string })[];
+  bySource: Map<string, Source & { finality: string | null }>;
+  edition: Source | null;
+};
+
+async function loadAttemptResources(client: PoolClient, attempt: Attempt, rows: Item[]): Promise<AttemptResources> {
   const ids = rows.map((row) => row.id);
   const options = (await client.query<{ questionId: string; id: string; text: string }>(
     'SELECT question_id AS "questionId",id,text FROM question_option WHERE question_id=ANY($1::text[]) ORDER BY position', [ids],
@@ -249,50 +255,58 @@ export async function view(client: PoolClient, attempt: Attempt) {
   const sources = (await client.query<Source & { finality: string | null }>(
     `SELECT ${sourceFields},key_finality AS finality FROM source_document WHERE id=ANY($1::uuid[])`, [sourceIds],
   )).rows;
-  const bySource = new Map(sources.map((source) => [source.id, source]));
-  // Família desligada: a tentativa continua utilizável, sem o conteúdo da prova.
-  const enabled: string[] = enabledFamilies();
   const edition = attempt.examSourceId
     ? (await client.query<Source>(`SELECT ${sourceFields} FROM source_document WHERE id=$1`, [attempt.examSourceId])).rows[0]
     : null;
+  return { options, images, bySource: new Map(sources.map((source) => [source.id, source])), edition };
+}
+
+function formatAttemptItem(row: Item, complete: boolean, resources: AttemptResources, enabled: string[]) {
+  const exam = row.examSourceId ? resources.bySource.get(row.examSourceId) : null;
+  const key = row.keySourceId ? resources.bySource.get(row.keySourceId) : null;
+  const withdrawn = exam ? !enabled.includes(exam.examFamily) : false;
+  return {
+    position: row.position,
+    // Explicit projection prevents study answers and editorial keys from
+    // leaking into an in-progress attempt, even when already studied.
+    question: {
+      id: row.id, title: row.title, topic: row.topic, subject: row.subject,
+      prompt: withdrawn ? WITHDRAWN_PROMPT : row.prompt,
+      origin: row.origin, authorCredit: row.authorCredit, demonstration: row.demonstration,
+      versionNumber: row.versionNumber,
+      options: resources.options.filter((option) => option.questionId === row.id)
+        .map(({ id, text }) => ({ id, text: withdrawn ? "" : text })),
+      presentation: withdrawn ? "TEXT" : row.presentation,
+      images: withdrawn ? [] : resources.images.filter((image) => image.versionId === row.id).map(imageView),
+      ...(withdrawn ? { withdrawn: true } : {}),
+      reviewOrigin: row.reviewOrigin,
+      provenance: exam ? { exam: publicExam(exam), page: row.sourcePage, questionNumber: row.sourceQuestionNumber } : null,
+    },
+    answer: { optionId: row.optionId, marked: row.marked, revision: row.revision },
+    ...(complete ? { result: {
+      correct: row.optionId === null ? null : row.optionId === row.correctOptionId,
+      correctOptionId: row.correctOptionId, explanation: withdrawn ? "" : row.explanation, reviewNote: withdrawn ? null : row.reviewNote,
+      explanationCredit: row.explanationCredit || row.authorCredit,
+      ...(key ? { answerKey: {
+        id: key.id, title: key.title, officialUrl: key.officialUrl, sha256: key.sha256,
+        page: row.keyPage, finality: key.finality,
+      } } : {}),
+    } } : {}),
+  };
+}
+
+export async function view(client: PoolClient, attempt: Attempt) {
+  const rows = await items(client, attempt.id);
+  const complete = attempt.state === "COMPLETED";
+  const resources = await loadAttemptResources(client, attempt, rows);
+  // Família desligada: a tentativa continua utilizável, sem o conteúdo da prova.
+  const enabled: string[] = enabledFamilies();
   return {
     ...attemptSummary(attempt), answered: rows.filter((row) => row.optionId !== null).length,
     summary: complete ? attempt.summary : null,
-    edition: edition ? publicExam(edition) : null,
+    edition: resources.edition ? publicExam(resources.edition) : null,
     discursive: attempt.kind === "FORMAT" ? await formatDiscursiveSummary(client, attempt) : await editionDiscursive(client, attempt),
-    items: rows.map((row) => {
-      const exam = row.examSourceId ? bySource.get(row.examSourceId) : null;
-      const key = row.keySourceId ? bySource.get(row.keySourceId) : null;
-      const withdrawn = exam ? !enabled.includes(exam.examFamily) : false;
-      return {
-        position: row.position,
-        // Explicit projection prevents study answers and editorial keys from
-        // leaking into an in-progress attempt, even when already studied.
-        question: {
-          id: row.id, title: row.title, topic: row.topic, subject: row.subject,
-          prompt: withdrawn ? WITHDRAWN_PROMPT : row.prompt,
-          origin: row.origin, authorCredit: row.authorCredit, demonstration: row.demonstration,
-          versionNumber: row.versionNumber,
-          options: options.filter((option) => option.questionId === row.id)
-            .map(({ id, text }) => ({ id, text: withdrawn ? "" : text })),
-          presentation: withdrawn ? "TEXT" : row.presentation,
-          images: withdrawn ? [] : images.filter((image) => image.versionId === row.id).map(imageView),
-          ...(withdrawn ? { withdrawn: true } : {}),
-          reviewOrigin: row.reviewOrigin,
-          provenance: exam ? { exam: publicExam(exam), page: row.sourcePage, questionNumber: row.sourceQuestionNumber } : null,
-        },
-        answer: { optionId: row.optionId, marked: row.marked, revision: row.revision },
-        ...(complete ? { result: {
-          correct: row.optionId === null ? null : row.optionId === row.correctOptionId,
-          correctOptionId: row.correctOptionId, explanation: withdrawn ? "" : row.explanation, reviewNote: withdrawn ? null : row.reviewNote,
-          explanationCredit: row.explanationCredit || row.authorCredit,
-          ...(key ? { answerKey: {
-            id: key.id, title: key.title, officialUrl: key.officialUrl, sha256: key.sha256,
-            page: row.keyPage, finality: key.finality,
-          } } : {}),
-        } } : {}),
-      };
-    }),
+    items: rows.map((row) => formatAttemptItem(row, complete, resources, enabled)),
   };
 }
 
@@ -319,6 +333,44 @@ async function setPaused(req: ApiRequest, rawId: string, paused: boolean) {
   } finally {
     client.release();
   }
+}
+
+type StartPracticeInput = {
+  requestId: string;
+  size: number;
+  area: string | null;
+  timed: boolean;
+  focus: "ERRORS" | "RETRY" | null;
+  retryOf: string | null;
+  source: PracticeSource;
+};
+
+function parseStartPracticeBody(data: Record<string, unknown>, areaNames: string[]): StartPracticeInput {
+  const timed = data.timed === true;
+  if (!(data.source === undefined || (PRACTICE_SOURCES as readonly unknown[]).includes(data.source)))
+    return fail("Origem das questões inválida.", 400);
+  const source = (data.source ?? "OFFICIAL") as PracticeSource;
+  const focus = data.focus === "ERRORS" || data.focus === "RETRY" ? data.focus : null;
+  if (data.focus !== undefined && (!focus || data.area !== null
+    || (focus === "RETRY") !== (typeof data.retryOf === "string" && UUID.test(data.retryOf))))
+    return fail("Treino de erros inválido.", 400);
+  if (focus && source !== "OFFICIAL") return fail("Treino de erros usa as questões em que você errou.", 400);
+  const rawSize = focus ? 1 : data.size; // o tamanho vem da seleção
+  if (typeof data.requestId !== "string" || !UUID.test(data.requestId)
+    || typeof rawSize !== "number" || !Number.isInteger(rawSize) || rawSize < 1 || rawSize > 30
+    || !(data.timed === undefined || typeof data.timed === "boolean")
+    || !(data.area === null || typeof data.area === "string" && areaNames.includes(data.area))
+    || (data.area === null && !focus && !SIZES.includes(rawSize)))
+    return fail("Escolha 10, 20 ou 30 questões, ou uma área com a quantidade disponível.", 400);
+  return {
+    requestId: data.requestId,
+    size: rawSize,
+    area: data.area as string | null,
+    timed,
+    focus,
+    retryOf: focus === "RETRY" ? (data.retryOf as string) : null,
+    source,
+  };
 }
 
 @Controller("api/practice")
@@ -368,33 +420,18 @@ export class PracticeController {
     const data = closed(body, ["requestId", "size", "area", "timed", "focus", "retryOf", "source", "track"]);
     const track = await trackParam(data.track);
     const areaNames = (await trackAreas(track)).map((area) => area.name);
-    const timed = data.timed === true;
-    if (!(data.source === undefined || (PRACTICE_SOURCES as readonly unknown[]).includes(data.source)))
-      fail("Origem das questões inválida.", 400);
-    const source = (data.source ?? "OFFICIAL") as PracticeSource;
-    const focus = data.focus === "ERRORS" || data.focus === "RETRY" ? data.focus : null;
-    if (data.focus !== undefined && (!focus || data.area !== null
-      || (focus === "RETRY") !== (typeof data.retryOf === "string" && UUID.test(data.retryOf))))
-      fail("Treino de erros inválido.", 400);
-    if (focus && source !== "OFFICIAL") fail("Treino de erros usa as questões em que você errou.", 400);
-    if (focus) data.size = 1; // o tamanho vem da seleção
-    if (typeof data.requestId !== "string" || !UUID.test(data.requestId)
-      || typeof data.size !== "number" || !Number.isInteger(data.size) || data.size < 1 || data.size > 30
-      || !(data.timed === undefined || typeof data.timed === "boolean")
-      || !(data.area === null || typeof data.area === "string" && areaNames.includes(data.area))
-      || (data.area === null && !focus && !SIZES.includes(data.size)))
-      fail("Escolha 10, 20 ou 30 questões, ou uma área com a quantidade disponível.", 400);
+    const input = parseStartPracticeBody(data, areaNames);
     const client = await db.connect();
     try {
       await client.query("BEGIN");
       const user = await requireIdentity(req, client, true);
       await client.query("SELECT id FROM study_identity WHERE id=$1 FOR UPDATE", [user.id]);
       const previous = (await client.query<Attempt>(
-        `SELECT ${ATTEMPT_FIELDS} FROM practice_attempt p WHERE p.owner_id=$1 AND p.request_id=$2 FOR UPDATE OF p`, [user.id, data.requestId],
+        `SELECT ${ATTEMPT_FIELDS} FROM practice_attempt p WHERE p.owner_id=$1 AND p.request_id=$2 FOR UPDATE OF p`, [user.id, input.requestId],
       )).rows[0];
       if (previous) {
-        if ((!focus && (previous.size !== data.size || previous.area !== data.area))
-          || previous.focus !== focus || previous.source !== source || Boolean(previous.deadlineAt) !== timed
+        if ((!input.focus && (previous.size !== input.size || previous.area !== input.area))
+          || previous.focus !== input.focus || previous.source !== input.source || Boolean(previous.deadlineAt) !== input.timed
           || previous.track !== track)
           fail("Esta solicitação já iniciou um treino com outra configuração.", 409);
         const dto = await view(client, previous);
@@ -403,30 +440,30 @@ export class PracticeController {
       }
       if ((await client.query("SELECT 1 FROM practice_attempt WHERE owner_id=$1 AND state='IN_PROGRESS'", [user.id])).rowCount)
         fail("Você já tem um treino em andamento. Retome-o antes de iniciar outro.", 409);
-      const size = data.size as number;
-      if (!focus && data.area !== null && !AREA_SIZES.includes(size)) {
+      let targetSize = input.size;
+      if (!input.focus && input.area !== null && !AREA_SIZES.includes(targetSize)) {
         // Fora de 5/10/20/30, só vale "todas da área": o tamanho é o total publicado dela.
         const available = (await client.query(
-          `WITH eligible AS (${eligible(source, "$2")}) SELECT count(*)::integer AS n FROM eligible WHERE topic=$1`,
-          [data.area, track])).rows[0].n;
-        if (size !== available) fail("Escolha 5, 10, 20, 30 ou todas as questões da área.", 400);
+          `WITH eligible AS (${eligible(input.source, "$2")}) SELECT count(*)::integer AS n FROM eligible WHERE topic=$1`,
+          [input.area, track])).rows[0].n;
+        if (targetSize !== available) fail("Escolha 5, 10, 20, 30 ou todas as questões da área.", 400);
       }
       // Inéditas para a pessoa primeiro; depois as já vistas, em ordem aleatória.
-      const selected = focus ? await focusSelection(client, user.id, focus, (data.retryOf as string) ?? null, track) : (await client.query<{ id: string; question_id: string }>(
-        `WITH eligible AS (${eligible(source, "$4")}) SELECT e.id,e.question_id FROM eligible e
+      const selected = input.focus ? await focusSelection(client, user.id, input.focus, input.retryOf, track) : (await client.query<{ id: string; question_id: string }>(
+        `WITH eligible AS (${eligible(input.source, "$4")}) SELECT e.id,e.question_id FROM eligible e
           WHERE ($1::text IS NULL OR e.topic=$1) ORDER BY ${SEEN.replaceAll("$OWNER", "$3")},random() LIMIT $2`,
-        [data.area, data.size, user.id, track],
+        [input.area, targetSize, user.id, track],
       )).rows;
-      if (focus && !selected.length)
-        fail(focus === "ERRORS" ? "Nenhum erro pronto para revisar agora." : "Nada para refazer neste treino.", 409);
-      if (focus) data.size = selected.length;
-      if (selected.length !== data.size)
+      if (input.focus && !selected.length)
+        fail(input.focus === "ERRORS" ? "Nenhum erro pronto para revisar agora." : "Nada para refazer neste treino.", 409);
+      if (input.focus) targetSize = selected.length;
+      if (selected.length !== targetSize)
         fail("Ainda não há questões publicadas suficientes para esse tamanho. Escolha outra quantidade ou área.", 409);
       const id = randomUUID();
       await client.query(
         `INSERT INTO practice_attempt(id,owner_id,request_id,size,area,deadline_at,focus,retry_of,source,track_id)
          VALUES($1,$2,$3,$4,$5,CASE WHEN $6::boolean THEN clock_timestamp() + make_interval(mins => $4::integer * $7::integer) END,$8,$9,$10,$11)`,
-        [id, user.id, data.requestId, data.size, data.area, timed, MINUTES_PER_QUESTION, focus, focus === "RETRY" ? data.retryOf : null, source, track]);
+        [id, user.id, input.requestId, targetSize, input.area, input.timed, MINUTES_PER_QUESTION, input.focus, input.retryOf, input.source, track]);
       for (const [index, row] of selected.entries()) {
         await client.query("INSERT INTO practice_item(attempt_id,position,question_id,version_id) VALUES($1,$2,$3,$4)", [id, index + 1, row.question_id, row.id]);
       }

@@ -4,12 +4,13 @@ import { fail } from "./api-error.js";
 import { requireIdentity } from "./session.js";
 import { familyEnabledSql } from "./exam-families.js";
 import { questionInTrackSql, trackParam } from "./tracks.js";
+import type { ApiRequest } from "./http-request.js";
 
 @Controller("api/review")
 export class ReviewController {
   @Get()
   async notebook(
-    @Req() req: any,
+    @Req() req: ApiRequest,
     @Query("topic") topic = "",
     @Query("offset") offset = "0",
     @Query("track") rawTrack?: unknown,

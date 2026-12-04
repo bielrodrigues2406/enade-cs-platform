@@ -2,6 +2,7 @@ import { Controller, Get, Param, Req } from "@nestjs/common";
 import { db } from "./database.js";
 import { fail } from "./api-error.js";
 import { requireStaff } from "./lessons.js";
+import type { ApiRequest } from "./http-request.js";
 
 // Painel do professor (PROF-1): presença e desempenho da turma. O desempenho
 // usa só a primeira tentativa de cada questão, para não premiar quem repete
@@ -83,7 +84,7 @@ export async function classDashboard(classId: string): Promise<ClassDashboard> {
 
 @Controller("api")
 export class ClassDashboardController {
-  @Get("classes/:id/dashboard") async dashboard(@Req() req: any, @Param("id") id: string) {
+  @Get("classes/:id/dashboard") async dashboard(@Req() req: ApiRequest, @Param("id") id: string) {
     await requireStaff(req);
     if (!ID.test(id)) fail("Turma não encontrada.", 404);
     return classDashboard(id);

@@ -6,18 +6,19 @@ import { requireIdentity, sessionHash } from "./session.js";
 import { hashPassword, verifyPassword } from "./password.js";
 import { AuthThrottle, credentials, emailAddress, profile } from "./auth.js";
 import { logActivity, recordActivity, requestIp } from "./activity.js";
+import { asRecord, pgErrorCode, type ApiRequest, type ApiResponse } from "./http-request.js";
 
 // Meu perfil: a própria pessoa vê e altera nome, matrícula e e-mail e troca a
 // senha. E-mail e senha exigem a senha atual; trocar a senha encerra as outras
 // sessões da conta.
 
-async function requireAccount(req: any) {
+async function requireAccount(req: ApiRequest) {
   const user = await requireIdentity(req);
   if (!user.email) fail("Entre na sua conta para ver o perfil.", 401);
   return user;
 }
 
-async function checkPassword(req: any, identityId: string, password: unknown) {
+async function checkPassword(req: ApiRequest, identityId: string, password: unknown) {
   const stored = (await db.query("SELECT password_hash FROM account WHERE identity_id=$1", [identityId])).rows[0]?.password_hash;
   if (typeof password !== "string" || !(await verifyPassword(password, stored))) {
     logActivity({ category: "SECURITY", action: "WRONG_PASSWORD", actorId: identityId, detail: "Senha atual errada no perfil", ip: requestIp(req) });
@@ -29,7 +30,7 @@ async function checkPassword(req: any, identityId: string, password: unknown) {
 export class AccountProfileController {
   private throttle = new AuthThrottle();
 
-  @Get("profile") async get(@Req() req: any) {
+  @Get("profile") async get(@Req() req: ApiRequest) {
     const user = await requireAccount(req);
     return (await db.query(
       `SELECT email,display_name AS name,enrollment,created_at AS "createdAt" FROM account WHERE identity_id=$1`, [user.id],
@@ -38,7 +39,8 @@ export class AccountProfileController {
 
   // Definir matrícula pela primeira vez é livre; alterar uma matrícula já salva
   // ou trocar o e-mail exige a senha atual (evita varredura de matrículas alheias).
-  @Put("profile") async update(@Req() req: any, @Res({ passthrough: true }) res: any, @Body() body: any) {
+  @Put("profile") async update(@Req() req: ApiRequest, @Res({ passthrough: true }) res: ApiResponse, @Body() body: unknown) {
+    const payload = asRecord(body);
     const user = await requireAccount(req);
     const current = (
       await db.query<{ email: string; enrollment: string | null }>(
@@ -48,18 +50,18 @@ export class AccountProfileController {
     ).rows[0];
     if (!current) fail("Conta não encontrada.", 404);
     const parsed = profile({
-      name: body?.name ?? "",
-      enrollment: body?.enrollment === undefined ? (current.enrollment ?? "") : body.enrollment,
+      name: payload.name ?? "",
+      enrollment: payload.enrollment === undefined ? (current.enrollment ?? "") : payload.enrollment,
     });
     const name = parsed.name;
-    const enrollment = body?.enrollment === undefined ? current.enrollment : parsed.enrollment;
-    const email = body?.email === undefined ? current.email : emailAddress(body.email);
+    const enrollment = payload.enrollment === undefined ? current.enrollment : parsed.enrollment;
+    const email = payload.email === undefined ? current.email : emailAddress(payload.email);
     const changingEmail = email !== current.email;
     const changingExistingEnrollment = Boolean(current.enrollment) && enrollment !== current.enrollment;
 
     if (changingEmail || changingExistingEnrollment) {
       this.throttle.check(req, res, current.email);
-      await checkPassword(req, user.id, body?.currentPassword);
+      await checkPassword(req, user.id, payload.currentPassword);
       this.throttle.refund(req, current.email);
     }
 
@@ -82,21 +84,22 @@ export class AccountProfileController {
           });
       await client.query("COMMIT");
       return { email, name, enrollment };
-    } catch (error: any) {
+    } catch (error: unknown) {
       await client.query("ROLLBACK");
-      if (error?.code === "23505") fail("Esse e-mail ou matrícula já está em uso por outra conta.", 409);
+      if (pgErrorCode(error) === "23505") fail("Esse e-mail ou matrícula já está em uso por outra conta.", 409);
       throw error;
     } finally {
       client.release();
     }
   }
 
-  @Post("password") @HttpCode(200) async password(@Req() req: any, @Res({ passthrough: true }) res: any, @Body() body: any) {
+  @Post("password") @HttpCode(200) async password(@Req() req: ApiRequest, @Res({ passthrough: true }) res: ApiResponse, @Body() body: unknown) {
+    const payload = asRecord(body);
     const user = await requireAccount(req);
     this.throttle.check(req, res, user.email!);
-    await checkPassword(req, user.id, body?.currentPassword);
+    await checkPassword(req, user.id, payload.currentPassword);
     this.throttle.refund(req, user.email!);
-    const { password } = credentials({ email: user.email, password: body?.newPassword });
+    const { password } = credentials({ email: user.email, password: payload.newPassword });
     // Nome e matrícula guardados também valem, como no cadastro (revisão do Codex, R8).
     requireNewPassword(password, await passwordOwnerOf(db, user.id));
     const encoded = await hashPassword(password);

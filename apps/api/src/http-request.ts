@@ -33,4 +33,17 @@ export interface ApiResponse {
   status: (code: number) => ApiResponse;
   json: (body: unknown) => unknown;
   send: (body?: unknown) => unknown;
+  end?: (body?: unknown) => unknown;
+}
+
+export function asRecord(value: unknown): Record<string, unknown> {
+  return value && typeof value === "object" && !Array.isArray(value)
+    ? (value as Record<string, unknown>)
+    : {};
+}
+
+export function pgErrorCode(error: unknown): string | undefined {
+  if (!error || typeof error !== "object" || !("code" in error)) return undefined;
+  const code = (error as { code?: unknown }).code;
+  return typeof code === "string" ? code : undefined;
 }
