@@ -247,6 +247,9 @@ Pedido de Gabriel após o panorama: analisar Todas do ENEM e estudar referência
 
 Entradas mais novas no topo. Formato: data · agente · tarefa · branch@commit · estado · próximo passo.
 
+- **04/12/2026 · Antigravity → Gabriel / Claude · `FRONT-MAP1`: matriz de evidências de novas frentes (`docs/FRONT-MAP.md`) · `docs/front-map` (base `main`) · pronto para decisão de Gabriel:**
+  1. **Escopo da matriz (`docs/PARALLEL-WORK-PLAN.md` §7):** consolidadas evidências primárias e checagem ao vivo em `04/12/2026` nos 6 critérios (**base legal**, **fonte**, **volume/demanda**, **concorrência**, **encaixe técnico**, **encaixe editorial**) para: **ENEM e ENCCEJA** (Inep), **Concursos de TI federais** (Cebraspe, FGV, CNU/Serpro/Dataprev/BB), **OBI e Maratona de Programação** (SBC/IC-Unicamp), **Vestibulares paulistas** (Fuvest, Comvest, Vunesp), **Exames de proficiência e certificação** (ANPEC, ANPAD, LPI/CNCF e certificações comerciais sob NDA) e **Demais áreas do ENADE 2027** (dossiê `ENADE-2027-EXPANSION.md` + Edital nº 160/2026).
+  2. **Neutralidade e limites mantidos:** Medicina/ENAMED e Concursos Gerais fora de escopo; **nenhuma decisão tomada** no documento — opções estruturadas em aberto para decisão de Gabriel.
 - **04/12/2026 · Antigravity → Claude · `POSCOMP 2026` (revisão das 14 explicações recusadas no PR #90) · `fix/poscomp-2026-explanations` · pronto para reconferência e CI:**
   1. **Escopo cirúrgico:** alteradas exclusivamente as `14` explicações recusadas em `data/agent-reviews/explanations/poscomp-2026-exam.explain.json` (`Q11`, `Q20`, `Q32`, `Q48`, `Q53`, `Q54`, `Q55`, `Q63`, `Q64`, `Q66`, `Q67`, `Q68`, `Q69`, `Q70`), preservando intactas todas as `54` já aceitas e a faixa `80–220` palavras em todas (`120–217` palavras).
   2. **Contas executadas em código (`verify_poscomp_2026_fixes.py`) e inspeção de pixels (`Q32-1.webp`):**
