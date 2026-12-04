@@ -93,8 +93,12 @@ test("a student takes the full edition exam with a countdown, pauses, leaves saf
   await expect(page.getByRole("dialog", { name: "Começar a prova de 2096?" })).toContainText("você pode pausar quando precisar");
   await page.getByRole("button", { name: "Começar agora" }).click();
 
-  await expect(page.getByText("Questão 1 de 20")).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Questão 1 de 20", level: 1 })).toBeVisible();
   await expect(page.locator(".practice-clock time")).toHaveText(/^3:59:\d\d$/);
+  // Sala de prova: com o cronômetro correndo, o índice recolhe para o Menu e a questão não mostra o assunto.
+  await expect(page.getByRole("navigation", { name: "Estudo", exact: true })).toBeHidden();
+  await expect(page.getByRole("button", { name: "Menu", exact: true })).toBeVisible();
+  await expect(page.locator("app-question-content .question-subject")).toHaveCount(0);
   const saved = page.waitForResponse((r) => r.url().includes("/items/1") && r.request().method() === "PUT");
   await page.getByRole("radio").first().check();
   expect((await saved).status()).toBe(200);
@@ -102,6 +106,8 @@ test("a student takes the full edition exam with a countdown, pauses, leaves saf
   // Pausar esconde as questões e para o tempo.
   await page.getByRole("button", { name: "Pausar prova" }).click();
   await expect(page.getByRole("heading", { name: "Prova pausada" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Prova pausada" })).toBeFocused();
+  await expect(page.getByRole("navigation", { name: "Estudo", exact: true })).toBeVisible();
   await page.getByRole("button", { name: "Continuar prova" }).click();
   await expect(page.getByText("Questão 1 de 20")).toBeVisible();
   // Recarregar (ou fechar) a página pede confirmação, pausa e não perde nada.

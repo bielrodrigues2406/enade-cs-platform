@@ -161,7 +161,7 @@ test("an area simulation starts from the home page and opens on its first questi
   await leave.getByRole("button", { name: "Pausar e sair" }).click();
   await expect(page.getByRole("heading", { name: "Em andamento" })).toBeVisible();
   await page.getByRole("button", { name: /^Retomar: Treino de Redes/ }).click();
-  await expect(page.getByText(/^Questão 1 de \d+$|Simulado pausado/)).toBeVisible();
+  await expect(page.getByRole("heading", { name: /^Questão 1 de \d+$/, level: 1 })).toBeVisible();
 });
 
 test("an untimed area simulation leaves through its own exit dialog", async ({
@@ -176,14 +176,14 @@ test("an untimed area simulation leaves through its own exit dialog", async ({
     .click();
   await expect(page.getByText("Redes · sem cronômetro")).toBeVisible();
   await expect(page.locator(".practice-clock")).toHaveCount(0);
-  await page.getByRole("button", { name: "← Sair do treino" }).click();
+  await page.getByRole("button", { name: "Sair do treino" }).click();
   const leave = page.getByRole("dialog", { name: "Sair do treino?" });
   await expect(leave.getByRole("button", { name: "Finalizar agora" })).toBeVisible();
   // Continuar respondendo é só fechar a janela.
   await leave.getByRole("button", { name: "Fechar" }).click();
   await expect(leave).toBeHidden();
   await expect(page.getByText(/^Questão 1 de \d+$/)).toBeVisible();
-  await page.getByRole("button", { name: "← Sair do treino" }).click();
+  await page.getByRole("button", { name: "Sair do treino" }).click();
   await leave.getByRole("button", { name: "Sair", exact: true }).click();
   // O treino fica salvo e aparece para retomar; cancelar apaga de vez.
   await expect(page.getByRole("button", { name: "Retomar treino", exact: true })).toBeVisible();

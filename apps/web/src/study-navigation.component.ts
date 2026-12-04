@@ -19,10 +19,13 @@ export class StudyNavigationComponent {
   readonly disabled = input(false);
   readonly curator = input(false);
   readonly admin = input(false);
+  /** Prova com cronômetro correndo: o índice vira gaveta também no computador. */
+  readonly compact = input(false);
   readonly navigate = output<Destination>();
   /** Pede ao app para abrir a estante de provas. */
   readonly changeTrack = output<void>();
   readonly mobile = signal(innerWidth <= 860);
+  readonly drawerMode = computed(() => this.mobile() || this.compact());
   readonly groups = computed(() => studyGroups(trackCapabilities(this.track())));
   readonly paths = SECTION_PATHS;
   readonly officialLabel = officialCountLabel;

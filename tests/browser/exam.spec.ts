@@ -339,13 +339,20 @@ test("image practice reuses zoom and preserves keyboard and reflow across study 
   for (const width of [320, 390, 768, 1440]) {
     await page.setViewportSize({ width, height: 900 });
     if (width === 320) {
-      const sheetMap = map(page).locator("details");
-      await expect(sheetMap).toHaveJSProperty("open", false);
-      await map(page).locator("summary").focus(); await page.keyboard.press("Enter");
-      await expect(sheetMap).toHaveJSProperty("open", true);
-      await questionButton(page, image.position).focus(); await page.keyboard.press("Enter");
-      await map(page).locator("summary").click();
-      await expect(sheetMap).toHaveJSProperty("open", false);
+      // No celular a folha de respostas é uma folha de baixo aberta pela barra da prova.
+      await expect(map(page)).toBeHidden();
+      const openSheet = page.getByRole("button", { name: /^Folha de respostas, \d+ de 30 respondidas$/ });
+      await openSheet.focus(); await page.keyboard.press("Enter");
+      const sheet = page.getByRole("dialog", { name: "Folha de respostas" });
+      await expect(sheet).toBeVisible();
+      await expect(questionButton(page, image.position)).toBeFocused();
+      await page.keyboard.press("Escape");
+      await expect(sheet).toBeHidden();
+      await expect(openSheet).toBeFocused();
+      await openSheet.click();
+      await questionButton(page, image.position).press("Enter");
+      await expect(sheet).toBeHidden();
+      await expect(page.locator("#practice-position")).toBeFocused();
     }
     const sheet = page.getByRole("img", { name: /Questão 1 da prova ENADE 2021/ });
     await expect(sheet).toBeVisible();

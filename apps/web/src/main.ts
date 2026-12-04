@@ -133,9 +133,11 @@ type Question = Summary & {
 
 @Component({
   selector: "app-root",
-  // A página pública ocupa a largura toda, sem o índice lateral.
+  // A página pública ocupa a largura toda, sem o índice lateral; com o
+  // cronômetro de uma prova correndo, o índice recolhe para o botão Menu.
   host: {
     "[class.landing-mode]": "landingMode()",
+    "[class.exam-focus]": "examRunning()",
     "[class.account-mode]": "!!accountView()",
     "[attr.data-exam]": "tracks.examSlug()",
   },

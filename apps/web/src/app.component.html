@@ -44,7 +44,7 @@
     </header>
     <div class="layout">
       @if (!booting() && !bootError() && !landingMode() && !accountView()) {
-        <app-study-navigation [active]="destination()" [track]="tracks.activeTrack()" (changeTrack)="openShelf()" [disabled]="navigationBusy()" [curator]="canCurate()" [admin]="roles().includes('ADMIN')" (navigate)="navigate($event)" />
+        <app-study-navigation [active]="destination()" [track]="tracks.activeTrack()" [compact]="examRunning()" (changeTrack)="openShelf()" [disabled]="navigationBusy()" [curator]="canCurate()" [admin]="roles().includes('ADMIN')" (navigate)="navigate($event)" />
       }
       <main id="content" tabindex="-1">
         <app-service-notice />

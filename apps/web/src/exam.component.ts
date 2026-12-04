@@ -6,6 +6,7 @@ import {
   ViewChild, computed, inject, signal, type SimpleChanges,
 } from "@angular/core";
 import { FormsModule } from "@angular/forms";
+import { NgTemplateOutlet } from "@angular/common";
 import { ChoiceService } from "./choice-dialog";
 import { EngagementService } from "./engagement.service";
 import { QuestionContentComponent } from "./question-content.component";
@@ -21,6 +22,9 @@ import { keyLabel } from "./public-pages";
 const DEADLINE_GRACE_MS = 16000;
 /** A partir daqui o cronômetro pede atenção. */
 const WARNING_MS = 15 * 60000;
+/** Acima desta largura a folha de respostas fica ao lado da questão; abaixo, vira folha de baixo. */
+const SIDE_SHEET_MIN_WIDTH = 1000;
+const LETTERS = "ABCDE";
 
 /** Tempo restante em h:mm:ss. */
 export function clock(ms: number) {
@@ -32,7 +36,7 @@ export function clock(ms: number) {
 
 @Component({
   selector: "app-exam",
-  imports: [MascotComponent, FormsModule, QuestionContentComponent, DiscursiveComponent, QuestionConceptsComponent],
+  imports: [MascotComponent, FormsModule, NgTemplateOutlet, QuestionContentComponent, DiscursiveComponent, QuestionConceptsComponent],
   templateUrl: "./exam.component.html",
   styleUrl: "./exam.component.css",
 })
@@ -55,6 +59,7 @@ export class ExamComponent {
   @Output() examRunningChange = new EventEmitter<boolean>();
   @ViewChild("finishDialog") finishDialog?: ElementRef<HTMLDialogElement>;
   @ViewChild("editionDialog") editionDialog?: ElementRef<HTMLDialogElement>;
+  @ViewChild("sheetDialog") private sheetDialog?: ElementRef<HTMLDialogElement>;
   @ViewChild(DiscursiveComponent) private discursive?: DiscursiveComponent;
   private host: ElementRef<HTMLElement> = inject(ElementRef);
   private injector = inject(Injector);
@@ -85,16 +90,16 @@ export class ExamComponent {
   draftMarked = signal(false);
   reviewing = signal(false);
   discardOpen = signal(false);
-  mapExpanded = signal(window.innerWidth > 1000);
-  private wideViewport = window.innerWidth > 1000;
+  /** Folha de respostas ao lado da questão (computador) ou em folha de baixo (celular). */
+  readonly wide = signal(window.innerWidth > SIDE_SHEET_MIN_WIDTH);
   size = 20;
   area = "";
   /** Origem das questões: oficiais (padrão), só geradas por IA ou misturadas. */
   source: PracticeSource = "OFFICIAL";
   readonly sourceOptions: { value: PracticeSource; label: string; hint: string }[] = [
-    { value: "OFFICIAL", label: "Só oficiais", hint: "Questões das provas do Inep (2005 a 2021)." },
+    { value: "OFFICIAL", label: "Só oficiais", hint: "Questões das provas oficiais publicadas aqui." },
     { value: "MIXED", label: "Oficiais + geradas por IA", hint: "Mistura as duas. Cada questão gerada vem marcada e o resultado separa os acertos." },
-    { value: "GENERATED", label: "Só geradas por IA", hint: "Questões novas no estilo do ENADE, escritas por IA. Não são da prova oficial." },
+    { value: "GENERATED", label: "Só geradas por IA", hint: "Questões novas de treino, escritas por IA. Não são de prova oficial." },
   ];
   /** Treino com tempo (minutos por questão vêm da API). */
   timed = false;
@@ -202,9 +207,11 @@ export class ExamComponent {
   @HostListener("window:pagehide")
   pageHide() { this.pauseOnExit(); }
   @HostListener("window:resize")
-  resizeMap() {
-    const wide = window.innerWidth > 1000;
-    if (wide !== this.wideViewport) { this.wideViewport = wide; this.mapExpanded.set(wide); }
+  resizeSheet() {
+    const wide = window.innerWidth > SIDE_SHEET_MIN_WIDTH;
+    if (wide === this.wide()) return;
+    this.closeSheet();
+    this.wide.set(wide);
   }
   protectedState() {
     const discursive = this.discursiveState();
@@ -571,8 +578,10 @@ export class ExamComponent {
   private focusContent() {
     afterNextRender(() => {
       if (this.destroyed) return;
-      const target = !this.attempt() ? "#practice-setup-title"
-        : this.attempt()?.state === "COMPLETED" && !this.reviewing() ? "#practice-result-title" : "#practice-position";
+      const data = this.attempt();
+      const target = !data ? "#practice-setup-title"
+        : data.state === "COMPLETED" && !this.reviewing() ? "#practice-result-title"
+        : data.state === "IN_PROGRESS" && data.pausedAt ? "#practice-paused-title" : "#practice-position";
       this.host.nativeElement.querySelector<HTMLElement>(target)?.focus();
     }, { injector: this.injector });
   }
@@ -580,6 +589,56 @@ export class ExamComponent {
   beginReview() { this.reviewing.set(true); this.go(this.position()); }
   /** Nome do que está aberto, para os rótulos de saída. */
   kindLabel(data: PracticeView) { return data.kind === "FORMAT" ? "simulado" : data.edition ? "prova" : data.deadlineAt ? "simulado" : "treino"; }
+
+  /** Nome acessível do botão de saída da barra da prova. */
+  exitLabel(data: PracticeView) {
+    if (data.state === "COMPLETED") return "Voltar ao resultado";
+    const kind = this.kindLabel(data);
+    return kind === "prova" ? "Sair da prova" : `Sair do ${kind}`;
+  }
+  /**
+   * O que está aberto, acima da posição: prova e ano, formato ou treino; o
+   * detalhe (curso, bloco ou cronômetro) some no celular, onde falta espaço.
+   */
+  barKicker(data: PracticeView): { name: string; detail: string } {
+    if (data.kind === "FORMAT") {
+      const block = this.discursiveOpen() ? "Discursiva" : this.position() <= 15 ? "Formação Geral" : "Componente específico";
+      return { name: attemptLabel(data), detail: block };
+    }
+    if (data.edition) return { name: `${data.edition.examFamily} ${data.edition.year}`, detail: modalityLabel(data.edition.modality) };
+    return { name: attemptLabel(data), detail: data.deadlineAt ? "com cronômetro" : "sem cronômetro" };
+  }
+  positionLabel(data: PracticeView) {
+    if (this.discursiveOpen()) return `Discursiva ${this.discursiveIndex() + 1} de ${data.discursive?.length ?? 0}`;
+    return `Questão ${this.position()} de ${data.size}`;
+  }
+
+  /** Letra marcada na folha, pela ordem das alternativas da questão. */
+  answerLetter(item: PracticeItem) {
+    const index = item.question.options.findIndex((option) => option.id === item.answer.optionId);
+    return index >= 0 ? LETTERS[index] : "";
+  }
+  sheetCellLabel(item: PracticeItem) {
+    const letter = this.answerLetter(item);
+    const answer = item.answer.optionId !== null ? `respondida${letter ? " " + letter : ""}` : "em branco";
+    const result = item.result?.correct === true ? ", certa" : item.result?.correct === false ? ", errada" : "";
+    return `Questão ${item.position}, ${answer}${item.answer.marked ? ", marcada para revisar" : ""}${result}`;
+  }
+  /** Abre a folha de baixo já na questão atual, para seguir dali pelo teclado. */
+  openSheet() {
+    const sheet = this.sheetDialog?.nativeElement;
+    if (!sheet) return;
+    sheet.showModal();
+    sheet.querySelector<HTMLElement>('[aria-current="step"]')?.focus();
+  }
+  closeSheet() { this.sheetDialog?.nativeElement.close(); }
+  /** Toque fora da folha (no fundo escurecido) fecha a folha. */
+  closeSheetOnBackdrop(event: MouseEvent) {
+    if (event.target === this.sheetDialog?.nativeElement) this.closeSheet();
+  }
+  goFromSheet(position: number) { this.closeSheet(); this.go(position); }
+  openDiscursiveFromSheet(id: string) { this.closeSheet(); this.openDiscursiveItem(id); }
+  finishFromSheet() { this.closeSheet(); this.openFinish(); }
   async showSelection() {
     if (this.protectedState()) return;
     const data = this.attempt();
