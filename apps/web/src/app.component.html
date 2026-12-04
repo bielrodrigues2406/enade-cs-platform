@@ -392,16 +392,14 @@
                     <span class="question-number" aria-hidden="true">{{
                       (catalogOffset() + i + 1).toString().padStart(2, "0")
                     }}</span>
+                    @let label = rowLabel(row);
                     <div class="question-summary">
                       <p class="metadata">
-                        {{ row.topic }} <span>·</span>
-                        {{ originLabel(row) }}
-                        @if (row.year) {
-                          <span>·</span> {{ row.year }} · {{ modalityLabel(row.modality || '') }}
-                          @if (row.questionNumber) { · Q{{ row.questionNumber }} }
+                        @for (part of rowMeta(row); track $index) {
+                          @if (!$first) { <span>·</span> }{{ part }}
                         }
                       </p>
-                      <h3>{{ row.title }}</h3>
+                      <h3>{{ label.heading }}</h3>
                       <p class="state">
                         @if (row.answered) {
                           <svg
@@ -452,7 +450,7 @@
                       (click)="open(row.id)"
                       [disabled]="loading()"
                       [attr.aria-label]="
-                        (row.answered ? 'Revisar: ' : 'Resolver: ') + row.title
+                        (row.answered ? 'Revisar: ' : 'Resolver: ') + label.heading + (label.reference ? ', ' + label.reference : '')
                       "
                     >
                       {{ row.answered ? "Revisar" : "Resolver" }}

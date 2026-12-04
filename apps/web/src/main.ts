@@ -41,7 +41,7 @@ import {
 } from "./public-pages";
 import { hasPagePreview, revealApp } from "./page-preview";
 import { TrackService } from "./track.service";
-import { modalityLabel, trackCapabilities, withTrackParam, type ExamTrack } from "./exam-tracks";
+import { trackCapabilities, withTrackParam, type ExamTrack } from "./exam-tracks";
 import { ChoiceDialogComponent, ChoiceService } from "./choice-dialog";
 import { requestPractice, type PracticeRequest } from "./practice-request";
 import {
@@ -55,11 +55,12 @@ import {
   type Credentials,
   type SessionStatus,
 } from "./account.component";
-import { originLabel } from "./origin-label";
+import { catalogRowLabel, catalogRowMeta } from "./catalog-row";
 type Summary = {
   id: string;
   title: string;
   topic: string;
+  subject?: string | null;
   origin: string;
   authorCredit?: string | null;
   answered: boolean;
@@ -1465,10 +1466,8 @@ class App {
       );
     }
   }
-  readonly originLabel = originLabel;
-  modalityLabel(modality: string) {
-    return modalityLabel(modality);
-  }
+  readonly rowLabel = catalogRowLabel;
+  readonly rowMeta = catalogRowMeta;
   /** Gabarito definitivo ou o único publicado, sem atribuir a banca (vale para Inep, SBC e Fundatec). */
   readonly keyLabel = keyLabel;
   correctText() {
