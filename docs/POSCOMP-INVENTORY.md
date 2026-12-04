@@ -104,7 +104,7 @@ O que os PDFs mostraram além do que está acima, já tratado no extrator:
 | 2023 | 70 | 29 | 40 | Q17 | tabela vertical (espelho; ausente na SBC em 03/12) | 70/70 respostas iguais à leitura independente (`pdftotext -raw`); 69 recortes sem override, relatório e 69 explicações (`harness: "claude-code"`), conferidas pelo Antigravity (PR #83) |
 | 2024 | 70 | 22 | 46 | Q2, Q17 | grade oficial SBC (`bf7ffdc3…`, p. 1) + Autoavaliação idêntica | 70/70; 46 revisões manuais e 68 explicações (`harness: "antigravity"`) com override Q18–Q20 na p. 5 |
 | 2025 | 70 | 32 | 37 | Q13 | só imagem no espelho (`d3a16913…`, p. 1): respostas da transcrição versionada (§5.2) | 70/70 pelas duas leituras concordantes; 69 recortes sem override, relatório e 69 explicações (`harness: "claude-code"`), conferidas pelo Antigravity (PR #84) |
-| 2026 | 70 | 26 | 42 | Q9, Q25 | grade no espelho (`d8b54e87…`, p. 1; ausente na SBC em 03/12), A–D | 70/70; 68 recortes sem override, relatório e 68 explicações (`harness: "antigravity"`) |
+| 2026 | 70 | 26 | 42 | Q9, Q25 | grade no espelho (`d8b54e87…`, p. 1; ausente na SBC em 03/12), A–D | 70/70; 68 recortes sem override, relatório e 68 explicações (`harness: "antigravity"`); conferência independente em 04/12 (68 aprovadas, 14 explicações recusadas) |
 
 A revisão manual vem sobretudo da fonte de símbolos da Matemática e das sobrelinhas (`notacao-combinada`), que o texto extraído não reproduz: a conferência usa o recorte. Nada disso publica; a importação continua dependendo da URL oficial no catálogo.
 
