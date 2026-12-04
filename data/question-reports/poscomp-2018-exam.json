@@ -1,0 +1,3180 @@
+{
+  "document": "poscomp-2018-exam",
+  "completeness": {
+    "missing": [],
+    "unexpected": []
+  },
+  "extraction": {
+    "method": "PDF_TEXT"
+  },
+  "warnings": [],
+  "items": [
+    {
+      "key": "Q1",
+      "kind": "OBJECTIVE",
+      "number": 1,
+      "block": "Matemática",
+      "pages": [
+        3
+      ],
+      "ligatureJoins": [],
+      "status": "revisao-manual",
+      "flags": [
+        "fonte-de-simbolos"
+      ],
+      "answer": "D",
+      "prompt": "Para quais valores de a, b, c, d, e, f a matriz 𝑎 2 𝑑 𝑒 é diagonalizável? 𝐽 = ( 1 0)\n𝑏 0 𝑐 0 𝑓 0",
+      "options": [
+        {
+          "letter": "A",
+          "text": "Não pode ser diagonalizável."
+        },
+        {
+          "letter": "B",
+          "text": "Apenas para números inteiros."
+        },
+        {
+          "letter": "C",
+          "text": "Somente para números positivos."
+        },
+        {
+          "letter": "D",
+          "text": "Para quaisquer valores."
+        },
+        {
+          "letter": "E",
+          "text": "Somente para valores nulos."
+        }
+      ],
+      "source": {
+        "examId": "poscomp-2018-exam",
+        "examSha256": "f32d14588519d7a9306c807ece6e6895cd1be448e6e15ff5b44df8c08822ced4",
+        "answerKeyId": "poscomp-2018-answer-key",
+        "answerKeySha256": "1338c8804ba36b5dbd0698eea6a79a7bdadf103b3cc9432f0ed1c131975a764d",
+        "answerKeyDefinitive": true,
+        "answerKeyPage": 1
+      }
+    },
+    {
+      "key": "Q2",
+      "kind": "OBJECTIVE",
+      "number": 2,
+      "block": "Matemática",
+      "pages": [
+        3
+      ],
+      "ligatureJoins": [],
+      "status": "revisao-manual",
+      "flags": [
+        "fonte-de-simbolos"
+      ],
+      "answer": "A",
+      "prompt": "Calcule as coordenadas de 1 + 𝑡 + 𝑡 2na base (1, 𝑡 − 1, (𝑡 − 1)2), considerando 𝑬 = ℝ [𝒕], sendo as coordenadas: (𝜆, 𝜇, 𝜂).\n𝟐",
+      "options": [
+        {
+          "letter": "A",
+          "text": "𝜂 = 1, 𝜇 = 3, 𝜆 = 3"
+        },
+        {
+          "letter": "B",
+          "text": "𝜂 = 0, 𝜇 = 3, 𝜆 = 3"
+        },
+        {
+          "letter": "C",
+          "text": "𝜂 = −1, 𝜇 = 1, 𝜆 = 1"
+        },
+        {
+          "letter": "D",
+          "text": "𝜂 = 1, 𝜇 = 2, 𝜆 = 1"
+        },
+        {
+          "letter": "E",
+          "text": "𝜂 = 3, 𝜇 = 3, 𝜆 = 3"
+        }
+      ],
+      "source": {
+        "examId": "poscomp-2018-exam",
+        "examSha256": "f32d14588519d7a9306c807ece6e6895cd1be448e6e15ff5b44df8c08822ced4",
+        "answerKeyId": "poscomp-2018-answer-key",
+        "answerKeySha256": "1338c8804ba36b5dbd0698eea6a79a7bdadf103b3cc9432f0ed1c131975a764d",
+        "answerKeyDefinitive": true,
+        "answerKeyPage": 1
+      }
+    },
+    {
+      "key": "Q3",
+      "kind": "OBJECTIVE",
+      "number": 3,
+      "block": "Matemática",
+      "pages": [
+        3
+      ],
+      "ligatureJoins": [],
+      "status": "revisao-manual",
+      "flags": [
+        "fonte-de-simbolos",
+        "notacao-combinada"
+      ],
+      "answer": "B",
+      "prompt": "O vetor diretor de uma reta r é 𝑣⃗ = (−1,2) e passa pelo ponto P(-5, -5). A outra reta s tem pendente m=-2 e passa pelo ponto N(0, 5). Em relação à disposição das retas, elas:",
+      "options": [
+        {
+          "letter": "A",
+          "text": "São perpendiculares."
+        },
+        {
+          "letter": "B",
+          "text": "São paralelas."
+        },
+        {
+          "letter": "C",
+          "text": "Se cruzam."
+        },
+        {
+          "letter": "D",
+          "text": "São tangentes."
+        },
+        {
+          "letter": "E",
+          "text": "Não são retas."
+        }
+      ],
+      "source": {
+        "examId": "poscomp-2018-exam",
+        "examSha256": "f32d14588519d7a9306c807ece6e6895cd1be448e6e15ff5b44df8c08822ced4",
+        "answerKeyId": "poscomp-2018-answer-key",
+        "answerKeySha256": "1338c8804ba36b5dbd0698eea6a79a7bdadf103b3cc9432f0ed1c131975a764d",
+        "answerKeyDefinitive": true,
+        "answerKeyPage": 1
+      }
+    },
+    {
+      "key": "Q4",
+      "kind": "OBJECTIVE",
+      "number": 4,
+      "block": "Matemática",
+      "pages": [
+        3
+      ],
+      "ligatureJoins": [],
+      "status": "revisao-manual",
+      "flags": [
+        "fonte-de-simbolos",
+        "notacao-combinada"
+      ],
+      "answer": "E",
+      "prompt": "Dados os vetores 𝑢⃗⃗ = (5,4) e 𝑣⃗ = (−3,2), calcule o produto escalar e o ângulo que elas formam entre si:",
+      "options": [
+        {
+          "letter": "A",
+          "text": "7; 107°"
+        },
+        {
+          "letter": "B",
+          "text": "7; -107°"
+        },
+        {
+          "letter": "C",
+          "text": "-7; 72°"
+        },
+        {
+          "letter": "D",
+          "text": "7; 72°"
+        },
+        {
+          "letter": "E",
+          "text": "-7; 107°"
+        }
+      ],
+      "source": {
+        "examId": "poscomp-2018-exam",
+        "examSha256": "f32d14588519d7a9306c807ece6e6895cd1be448e6e15ff5b44df8c08822ced4",
+        "answerKeyId": "poscomp-2018-answer-key",
+        "answerKeySha256": "1338c8804ba36b5dbd0698eea6a79a7bdadf103b3cc9432f0ed1c131975a764d",
+        "answerKeyDefinitive": true,
+        "answerKeyPage": 1
+      }
+    },
+    {
+      "key": "Q5",
+      "kind": "OBJECTIVE",
+      "number": 5,
+      "block": "Matemática",
+      "pages": [
+        3
+      ],
+      "ligatureJoins": [],
+      "status": "revisao-manual",
+      "flags": [
+        "fonte-de-simbolos"
+      ],
+      "answer": "E",
+      "prompt": "Calcule o limite de 𝑙𝑖𝑚 (√𝑥 4 + 𝑥 2 + √𝑥 2 + 5𝑥 − 𝑥 2 − 𝑥) : 𝑥→∞",
+      "options": [
+        {
+          "letter": "A",
+          "text": "1"
+        },
+        {
+          "letter": "B",
+          "text": "5"
+        },
+        {
+          "letter": "C",
+          "text": "∞"
+        },
+        {
+          "letter": "D",
+          "text": "0"
+        },
+        {
+          "letter": "E",
+          "text": "3"
+        }
+      ],
+      "source": {
+        "examId": "poscomp-2018-exam",
+        "examSha256": "f32d14588519d7a9306c807ece6e6895cd1be448e6e15ff5b44df8c08822ced4",
+        "answerKeyId": "poscomp-2018-answer-key",
+        "answerKeySha256": "1338c8804ba36b5dbd0698eea6a79a7bdadf103b3cc9432f0ed1c131975a764d",
+        "answerKeyDefinitive": true,
+        "answerKeyPage": 1
+      }
+    },
+    {
+      "key": "Q6",
+      "kind": "OBJECTIVE",
+      "number": 6,
+      "block": "Matemática",
+      "pages": [
+        4
+      ],
+      "ligatureJoins": [],
+      "status": "revisao-manual",
+      "flags": [
+        "fonte-de-simbolos",
+        "codigo"
+      ],
+      "answer": "B",
+      "prompt": "Determine os valores de a e b para que a função abaixo seja contínua em todo o seu domínio:\n𝜋 −3. 𝑠𝑒𝑛(𝑥) 𝑠𝑒 𝑥<− 2 𝜋 𝜋 𝑓(𝑥) = 𝑎. 𝑠𝑒𝑛(𝑥) + 𝑏 𝑠𝑒 − ≤𝑥≤ 2 2 𝜋 cos(𝑥) 𝑠𝑒 𝑥> { 2 3 3",
+      "options": [
+        {
+          "letter": "A",
+          "text": "𝑎 = ;𝑏 = 2 2\n3 3"
+        },
+        {
+          "letter": "B",
+          "text": "𝑎 = − ;𝑏 = 2 2\n3 3"
+        },
+        {
+          "letter": "C",
+          "text": "𝑎 = ;𝑏 = − 2 2\n3 3"
+        },
+        {
+          "letter": "D",
+          "text": "𝑎 = − ;𝑏 = − 2 2\n2 3"
+        },
+        {
+          "letter": "E",
+          "text": "𝑎 = ;𝑏 = 3 2\n1 3 5"
+        }
+      ],
+      "source": {
+        "examId": "poscomp-2018-exam",
+        "examSha256": "f32d14588519d7a9306c807ece6e6895cd1be448e6e15ff5b44df8c08822ced4",
+        "answerKeyId": "poscomp-2018-answer-key",
+        "answerKeySha256": "1338c8804ba36b5dbd0698eea6a79a7bdadf103b3cc9432f0ed1c131975a764d",
+        "answerKeyDefinitive": true,
+        "answerKeyPage": 1
+      }
+    },
+    {
+      "key": "Q7",
+      "kind": "OBJECTIVE",
+      "number": 7,
+      "block": "Matemática",
+      "pages": [
+        4
+      ],
+      "ligatureJoins": [],
+      "status": "revisao-manual",
+      "flags": [
+        "fonte-de-simbolos"
+      ],
+      "answer": "C",
+      "prompt": "Determine a matriz inversa de 1 : 𝐴 = (0 −1 4) 13 1 1 0 1 1 0 1 𝐴−1 = (3 −1 1)",
+      "options": [
+        {
+          "letter": "A",
+          "text": "13 5 4 0\n1 3 5 𝐴−1 = (0 −1 4)"
+        },
+        {
+          "letter": "B",
+          "text": " 1 1 0\n−4 5 17 𝐴−1 = ( 4 −5 −4)"
+        },
+        {
+          "letter": "C",
+          "text": " 1 2 −1\n1 −4 5 17 𝐴−1 = ( 4 −5 −4)"
+        },
+        {
+          "letter": "D",
+          "text": "13 1 2 −1\n−5 3 12"
+        },
+        {
+          "letter": "E",
+          "text": "𝐴−1 =( 0 −1 4 ) −1 1 −4"
+        }
+      ],
+      "source": {
+        "examId": "poscomp-2018-exam",
+        "examSha256": "f32d14588519d7a9306c807ece6e6895cd1be448e6e15ff5b44df8c08822ced4",
+        "answerKeyId": "poscomp-2018-answer-key",
+        "answerKeySha256": "1338c8804ba36b5dbd0698eea6a79a7bdadf103b3cc9432f0ed1c131975a764d",
+        "answerKeyDefinitive": true,
+        "answerKeyPage": 1
+      }
+    },
+    {
+      "key": "Q8",
+      "kind": "OBJECTIVE",
+      "number": 8,
+      "block": "Matemática",
+      "pages": [
+        5
+      ],
+      "ligatureJoins": [],
+      "status": "revisao-manual",
+      "flags": [
+        "fonte-de-simbolos"
+      ],
+      "answer": "A",
+      "prompt": "O ponto P(3, 45°, 60°) está expresso em coordenadas esféricas. Encontre suas coordenadas cartesianas:\nAx = r . sen(𝜃).cos(𝜑)\nAy= r.sen(𝜃).sen(𝜑)\nAz = r.cos(𝜃)",
+      "options": [
+        {
+          "letter": "A",
+          "text": "3√2 3√6 3√2 𝑃 ( , , ) 4 4 2"
+        },
+        {
+          "letter": "B",
+          "text": "3√6 3√2 3√2 𝑃 ( , , ) 4 4 4"
+        },
+        {
+          "letter": "C",
+          "text": "3√2 3√2 3√2 𝑃 ( , , ) 2 4 2"
+        },
+        {
+          "letter": "D",
+          "text": "3√2 3√2 3√2 𝑃 ( , , ) 4 2 2"
+        },
+        {
+          "letter": "E",
+          "text": "3√2 3√6 3√6 𝑃 ( , , ) 4 4 4"
+        }
+      ],
+      "source": {
+        "examId": "poscomp-2018-exam",
+        "examSha256": "f32d14588519d7a9306c807ece6e6895cd1be448e6e15ff5b44df8c08822ced4",
+        "answerKeyId": "poscomp-2018-answer-key",
+        "answerKeySha256": "1338c8804ba36b5dbd0698eea6a79a7bdadf103b3cc9432f0ed1c131975a764d",
+        "answerKeyDefinitive": true,
+        "answerKeyPage": 1
+      }
+    },
+    {
+      "key": "Q9",
+      "kind": "OBJECTIVE",
+      "number": 9,
+      "block": "Matemática",
+      "pages": [
+        5
+      ],
+      "ligatureJoins": [],
+      "status": "revisao-manual",
+      "flags": [
+        "fonte-de-simbolos",
+        "notacao-combinada"
+      ],
+      "answer": "B",
+      "prompt": "Simplifique por Karnaugh a função cuja expressão, em termos canônicos, é 𝑓(𝑥, 𝑦, 𝑧) = ∑ 𝑚(2,5,6):\n3",
+      "options": [
+        {
+          "letter": "A",
+          "text": "𝑓(𝑥, 𝑦, 𝑧) = 𝑥𝑦𝑧 + 𝑥𝑦̅𝑧 + 𝑥̅𝑦̅𝑧"
+        },
+        {
+          "letter": "B",
+          "text": "𝑓(𝑥, 𝑦, 𝑧) = 𝑥𝑦̅𝑧 + 𝑥̅𝑦𝑧̅ + 𝑥𝑦𝑧̅"
+        },
+        {
+          "letter": "C",
+          "text": "𝑓(𝑥, 𝑦, 𝑧) = 𝑥𝑦̅𝑧̅ + 𝑥𝑦𝑧 + 𝑥̅𝑦̅𝑧"
+        },
+        {
+          "letter": "D",
+          "text": "𝑓(𝑥, 𝑦, 𝑧) = 𝑥𝑦𝑧 + 𝑥𝑦𝑧̅ + 𝑥̅𝑦𝑧"
+        },
+        {
+          "letter": "E",
+          "text": "𝑓(𝑥, 𝑦, 𝑧) = 𝑥𝑦𝑧 + 𝑥𝑦𝑧 + 𝑥̅ 𝑦𝑧"
+        }
+      ],
+      "source": {
+        "examId": "poscomp-2018-exam",
+        "examSha256": "f32d14588519d7a9306c807ece6e6895cd1be448e6e15ff5b44df8c08822ced4",
+        "answerKeyId": "poscomp-2018-answer-key",
+        "answerKeySha256": "1338c8804ba36b5dbd0698eea6a79a7bdadf103b3cc9432f0ed1c131975a764d",
+        "answerKeyDefinitive": true,
+        "answerKeyPage": 1
+      }
+    },
+    {
+      "key": "Q10",
+      "kind": "OBJECTIVE",
+      "number": 10,
+      "block": "Matemática",
+      "pages": [
+        5
+      ],
+      "ligatureJoins": [],
+      "status": "revisao-manual",
+      "flags": [
+        "fonte-de-simbolos"
+      ],
+      "answer": "B",
+      "prompt": "A primitiva de 𝑥 é: ∫ 𝑑𝑥 √𝑥 2+1\n−1",
+      "options": [
+        {
+          "letter": "A",
+          "text": "(√𝑥 2 + 1) +𝐶"
+        },
+        {
+          "letter": "B",
+          "text": "√𝑥 2 + 1 + 𝐶"
+        },
+        {
+          "letter": "C",
+          "text": "𝑥 2 + 1 + 𝐶"
+        },
+        {
+          "letter": "D",
+          "text": "𝑥 2 + 𝐶"
+        },
+        {
+          "letter": "E",
+          "text": "𝐶"
+        }
+      ],
+      "source": {
+        "examId": "poscomp-2018-exam",
+        "examSha256": "f32d14588519d7a9306c807ece6e6895cd1be448e6e15ff5b44df8c08822ced4",
+        "answerKeyId": "poscomp-2018-answer-key",
+        "answerKeySha256": "1338c8804ba36b5dbd0698eea6a79a7bdadf103b3cc9432f0ed1c131975a764d",
+        "answerKeyDefinitive": true,
+        "answerKeyPage": 1
+      }
+    },
+    {
+      "key": "Q11",
+      "kind": "OBJECTIVE",
+      "number": 11,
+      "block": "Matemática",
+      "pages": [
+        5
+      ],
+      "ligatureJoins": [],
+      "status": "revisao-manual",
+      "flags": [
+        "fonte-de-simbolos"
+      ],
+      "answer": "B",
+      "prompt": "Considere a proposição abaixo:\n“Em toda turma da minha universidade, existe pelo menos um aluno canhoto.”\nA negação da proposição acima é logicamente equivalente à proposição:",
+      "options": [
+        {
+          "letter": "A",
+          "text": "Existe uma turma na minha universidade na qual há, no máximo, um aluno canhoto."
+        },
+        {
+          "letter": "B",
+          "text": "Há, pelo menos, uma turma da minha universidade na qual não existe aluno canhoto."
+        },
+        {
+          "letter": "C",
+          "text": "Não há turma na minha universidade na qual todos os alunos sejam canhotos."
+        },
+        {
+          "letter": "D",
+          "text": "Em cada uma das turmas da minha universidade, não há aluno algum que seja canhoto."
+        },
+        {
+          "letter": "E",
+          "text": "Em nenhuma turma da minha universidade, há algum aluno que seja canhoto."
+        }
+      ],
+      "source": {
+        "examId": "poscomp-2018-exam",
+        "examSha256": "f32d14588519d7a9306c807ece6e6895cd1be448e6e15ff5b44df8c08822ced4",
+        "answerKeyId": "poscomp-2018-answer-key",
+        "answerKeySha256": "1338c8804ba36b5dbd0698eea6a79a7bdadf103b3cc9432f0ed1c131975a764d",
+        "answerKeyDefinitive": true,
+        "answerKeyPage": 1
+      }
+    },
+    {
+      "key": "Q12",
+      "kind": "OBJECTIVE",
+      "number": 12,
+      "block": "Matemática",
+      "pages": [
+        5
+      ],
+      "ligatureJoins": [],
+      "status": "revisao-manual",
+      "flags": [
+        "fonte-de-simbolos"
+      ],
+      "answer": "C",
+      "prompt": "A proposição (𝑝 ↔ 𝑞) → (𝑝 → 𝑞) é equivalente a:",
+      "options": [
+        {
+          "letter": "A",
+          "text": "Falso"
+        },
+        {
+          "letter": "B",
+          "text": "𝑝 → ~𝑞"
+        },
+        {
+          "letter": "C",
+          "text": "Verdadeiro"
+        },
+        {
+          "letter": "D",
+          "text": "𝑝 → 𝑞"
+        },
+        {
+          "letter": "E",
+          "text": "(𝑞 → 𝑝) ∧ (𝑝 → 𝑞)"
+        }
+      ],
+      "source": {
+        "examId": "poscomp-2018-exam",
+        "examSha256": "f32d14588519d7a9306c807ece6e6895cd1be448e6e15ff5b44df8c08822ced4",
+        "answerKeyId": "poscomp-2018-answer-key",
+        "answerKeySha256": "1338c8804ba36b5dbd0698eea6a79a7bdadf103b3cc9432f0ed1c131975a764d",
+        "answerKeyDefinitive": true,
+        "answerKeyPage": 1
+      }
+    },
+    {
+      "key": "Q13",
+      "kind": "OBJECTIVE",
+      "number": 13,
+      "block": "Matemática",
+      "pages": [
+        6
+      ],
+      "ligatureJoins": [],
+      "status": "revisao-manual",
+      "flags": [
+        "fonte-de-simbolos",
+        "mencao-a-figura"
+      ],
+      "answer": "D",
+      "prompt": "Um motoqueiro possui “n” entregas para realizar em “n” pontos distintos de uma cidade, podendo fazer a entrega em qualquer ordem. O entregador dispõe de uma tabela de distâncias que informa o tempo exato para se locomover de moto entre cada par de pontos de entrega. Considere distâncias assimétricas, ou seja, dist(a,b) e dist(b,a) podem ser diferentes. Se o entregador resolver avaliar todas as possíveis soluções para escolher a sequência de entregas cuja distância a ser percorrida seja mínima, quantas rotas ele iria avaliar para n=5? Resolva o problema ignorando a distância que seria gasta para o entregador se locomover até o primeiro ponto de entrega.",
+      "options": [
+        {
+          "letter": "A",
+          "text": "5."
+        },
+        {
+          "letter": "B",
+          "text": "25."
+        },
+        {
+          "letter": "C",
+          "text": "60."
+        },
+        {
+          "letter": "D",
+          "text": "120."
+        },
+        {
+          "letter": "E",
+          "text": "240."
+        }
+      ],
+      "source": {
+        "examId": "poscomp-2018-exam",
+        "examSha256": "f32d14588519d7a9306c807ece6e6895cd1be448e6e15ff5b44df8c08822ced4",
+        "answerKeyId": "poscomp-2018-answer-key",
+        "answerKeySha256": "1338c8804ba36b5dbd0698eea6a79a7bdadf103b3cc9432f0ed1c131975a764d",
+        "answerKeyDefinitive": true,
+        "answerKeyPage": 1
+      }
+    },
+    {
+      "key": "Q14",
+      "kind": "OBJECTIVE",
+      "number": 14,
+      "block": "Matemática",
+      "pages": [
+        6
+      ],
+      "ligatureJoins": [],
+      "status": "revisao-manual",
+      "flags": [
+        "fonte-de-simbolos"
+      ],
+      "answer": "C",
+      "prompt": "Seja um código de Hamming sistemático com a seguinte matriz de comprovação tal que 𝐻 = (−𝑃𝑇|𝐼 ):\n𝑟 1 1 0 ∗ ∗ ∗ ∗ 𝐻 = (0 1 1 ∗ ∗ ∗ ∗)\n1 0 1 ∗ ∗ ∗ ∗\nTransmite-se a palavra código Y=0000000 e, durante a transmissão, se produzem erros nas posições 2, 3, 4 e 5. Que mensagem de usuário descodificaríamos?",
+      "options": [
+        {
+          "letter": "A",
+          "text": "X = 0100"
+        },
+        {
+          "letter": "B",
+          "text": "X = 0111"
+        },
+        {
+          "letter": "C",
+          "text": "X = 0011"
+        },
+        {
+          "letter": "D",
+          "text": "X = 0010"
+        },
+        {
+          "letter": "E",
+          "text": "X = 1001"
+        }
+      ],
+      "source": {
+        "examId": "poscomp-2018-exam",
+        "examSha256": "f32d14588519d7a9306c807ece6e6895cd1be448e6e15ff5b44df8c08822ced4",
+        "answerKeyId": "poscomp-2018-answer-key",
+        "answerKeySha256": "1338c8804ba36b5dbd0698eea6a79a7bdadf103b3cc9432f0ed1c131975a764d",
+        "answerKeyDefinitive": true,
+        "answerKeyPage": 1
+      }
+    },
+    {
+      "key": "Q15",
+      "kind": "OBJECTIVE",
+      "number": 15,
+      "block": "Matemática",
+      "pages": [
+        6
+      ],
+      "ligatureJoins": [],
+      "status": "revisao-manual",
+      "flags": [
+        "fonte-de-simbolos"
+      ],
+      "answer": "C",
+      "prompt": "Considere as premissas a seguir verdadeiras:\nPremissa 1: Se hoje é sábado, então Heide vai à praia e Luiz vai assistir ao jogo de futebol. Premissa 2: Se Heide vai à praia ou Marcos vai trabalhar, então Alessandra faz o churrasco. Premissa 3: Hoje, Luiz foi assistir ao jogo de futebol.\nPremissa 4: Hoje, Alessandra não fez o churrasco.\nÉ correto concluir:",
+      "options": [
+        {
+          "letter": "A",
+          "text": "Hoje é sábado e Heide foi à praia."
+        },
+        {
+          "letter": "B",
+          "text": "Hoje não é sábado e Heide foi à praia."
+        },
+        {
+          "letter": "C",
+          "text": "Hoje não é sábado e Marcos não foi trabalhar."
+        },
+        {
+          "letter": "D",
+          "text": "Heide foi à praia ou Marcos foi trabalhar."
+        },
+        {
+          "letter": "E",
+          "text": "Hoje é sábado e Marcos foi trabalhar."
+        }
+      ],
+      "source": {
+        "examId": "poscomp-2018-exam",
+        "examSha256": "f32d14588519d7a9306c807ece6e6895cd1be448e6e15ff5b44df8c08822ced4",
+        "answerKeyId": "poscomp-2018-answer-key",
+        "answerKeySha256": "1338c8804ba36b5dbd0698eea6a79a7bdadf103b3cc9432f0ed1c131975a764d",
+        "answerKeyDefinitive": true,
+        "answerKeyPage": 1
+      }
+    },
+    {
+      "key": "Q16",
+      "kind": "OBJECTIVE",
+      "number": 16,
+      "block": "Matemática",
+      "pages": [
+        6
+      ],
+      "ligatureJoins": [],
+      "status": "revisao-manual",
+      "flags": [
+        "fonte-de-simbolos"
+      ],
+      "answer": "D",
+      "prompt": "Uma enquete foi realizada com 50 pessoas sobre as preferências de leitura de duas revistas, A e B. Observou-se que os que leem as duas revistas são o dobro do que os que leem apenas a A, o triplo do que os que leem apenas a B e o quádruplo do que os que não leem nenhuma das duas revistas. Quantas pessoas leem a revista A?",
+      "options": [
+        {
+          "letter": "A",
+          "text": "24"
+        },
+        {
+          "letter": "B",
+          "text": "30"
+        },
+        {
+          "letter": "C",
+          "text": "32"
+        },
+        {
+          "letter": "D",
+          "text": "36"
+        },
+        {
+          "letter": "E",
+          "text": "40"
+        }
+      ],
+      "source": {
+        "examId": "poscomp-2018-exam",
+        "examSha256": "f32d14588519d7a9306c807ece6e6895cd1be448e6e15ff5b44df8c08822ced4",
+        "answerKeyId": "poscomp-2018-answer-key",
+        "answerKeySha256": "1338c8804ba36b5dbd0698eea6a79a7bdadf103b3cc9432f0ed1c131975a764d",
+        "answerKeyDefinitive": true,
+        "answerKeyPage": 1
+      }
+    },
+    {
+      "key": "Q17",
+      "kind": "OBJECTIVE",
+      "number": 17,
+      "block": "Matemática",
+      "pages": [
+        7
+      ],
+      "ligatureJoins": [],
+      "status": "revisao-manual",
+      "flags": [
+        "figura",
+        "fonte-de-simbolos"
+      ],
+      "answer": "D",
+      "prompt": "Considere o grafo G abaixo e as afirmações feitas sobre G:\nI. O grafo é planar.\nII. O menor caminho direcionado medido em número de arcos entre os nós D e F tem comprimento 2.\nIII. DABCEF representa uma ordenação topológica válida dos nós do grafo.\nIV. Existe algum caminho direcionado entre D e todos os outros nós do grafo.\nV. O maior componente fortemente conexo de G é composto por um único nó, ou seja, não existe em G um par de nós distintos x e y que tenha um caminho direcionado entre x e y e um caminho direcionado entre y e x.\nQuais estão corretas?",
+      "options": [
+        {
+          "letter": "A",
+          "text": "Apenas II e III."
+        },
+        {
+          "letter": "B",
+          "text": "Apenas I, II e IV."
+        },
+        {
+          "letter": "C",
+          "text": "Apenas I, III e V."
+        },
+        {
+          "letter": "D",
+          "text": "Apenas I, II, III e V."
+        },
+        {
+          "letter": "E",
+          "text": "I, II, III, IV e V."
+        }
+      ],
+      "source": {
+        "examId": "poscomp-2018-exam",
+        "examSha256": "f32d14588519d7a9306c807ece6e6895cd1be448e6e15ff5b44df8c08822ced4",
+        "answerKeyId": "poscomp-2018-answer-key",
+        "answerKeySha256": "1338c8804ba36b5dbd0698eea6a79a7bdadf103b3cc9432f0ed1c131975a764d",
+        "answerKeyDefinitive": true,
+        "answerKeyPage": 1
+      }
+    },
+    {
+      "key": "Q18",
+      "kind": "OBJECTIVE",
+      "number": 18,
+      "block": "Matemática",
+      "pages": [
+        7
+      ],
+      "ligatureJoins": [],
+      "status": "revisao-manual",
+      "flags": [
+        "fonte-de-simbolos"
+      ],
+      "answer": "E",
+      "prompt": "O tempo, t, de um determinado processo, segue uma distribuição exponencial, tal que 𝑓(𝑡) = 0,25𝑒 −0,25𝑡 para 𝑡 > 0. Qual a probabilidade de a duração desse processo ser menor do que 10 segundos?",
+      "options": [
+        {
+          "letter": "A",
+          "text": "15,8%."
+        },
+        {
+          "letter": "B",
+          "text": "22,1%."
+        },
+        {
+          "letter": "C",
+          "text": "25,0%."
+        },
+        {
+          "letter": "D",
+          "text": "68,5%."
+        },
+        {
+          "letter": "E",
+          "text": "91,8%."
+        }
+      ],
+      "source": {
+        "examId": "poscomp-2018-exam",
+        "examSha256": "f32d14588519d7a9306c807ece6e6895cd1be448e6e15ff5b44df8c08822ced4",
+        "answerKeyId": "poscomp-2018-answer-key",
+        "answerKeySha256": "1338c8804ba36b5dbd0698eea6a79a7bdadf103b3cc9432f0ed1c131975a764d",
+        "answerKeyDefinitive": true,
+        "answerKeyPage": 1
+      }
+    },
+    {
+      "key": "Q19",
+      "kind": "OBJECTIVE",
+      "number": 19,
+      "block": "Matemática",
+      "pages": [
+        7
+      ],
+      "ligatureJoins": [],
+      "status": "revisao-manual",
+      "flags": [
+        "fonte-de-simbolos"
+      ],
+      "answer": "C",
+      "prompt": "Considere um conjunto S com “n” elementos distintos. Considerando n=10, quantos subconjuntos de S com até “n” elementos é possível formar?",
+      "options": [
+        {
+          "letter": "A",
+          "text": "120."
+        },
+        {
+          "letter": "B",
+          "text": "512."
+        },
+        {
+          "letter": "C",
+          "text": "1024."
+        },
+        {
+          "letter": "D",
+          "text": "1814400."
+        },
+        {
+          "letter": "E",
+          "text": "1240000."
+        }
+      ],
+      "source": {
+        "examId": "poscomp-2018-exam",
+        "examSha256": "f32d14588519d7a9306c807ece6e6895cd1be448e6e15ff5b44df8c08822ced4",
+        "answerKeyId": "poscomp-2018-answer-key",
+        "answerKeySha256": "1338c8804ba36b5dbd0698eea6a79a7bdadf103b3cc9432f0ed1c131975a764d",
+        "answerKeyDefinitive": true,
+        "answerKeyPage": 1
+      }
+    },
+    {
+      "key": "Q20",
+      "kind": "OBJECTIVE",
+      "number": 20,
+      "block": "Matemática",
+      "pages": [
+        7
+      ],
+      "ligatureJoins": [],
+      "status": "revisao-manual",
+      "flags": [
+        "fonte-de-simbolos"
+      ],
+      "answer": "A",
+      "prompt": "Calcule a média, a mediana e a moda da seguinte série de números: 5, 3, 6, 5, 4, 5, 2, 8, 6, 5, 4, 8, 3, 4, 5, 4, 8, 2, 5, 4.",
+      "options": [
+        {
+          "letter": "A",
+          "text": "4,8; 5; 5"
+        },
+        {
+          "letter": "B",
+          "text": "4,8; 10; 20"
+        },
+        {
+          "letter": "C",
+          "text": "5,0; 10; 10"
+        },
+        {
+          "letter": "D",
+          "text": "4,8; 20; 10"
+        },
+        {
+          "letter": "E",
+          "text": "4,8; 5; 10"
+        }
+      ],
+      "source": {
+        "examId": "poscomp-2018-exam",
+        "examSha256": "f32d14588519d7a9306c807ece6e6895cd1be448e6e15ff5b44df8c08822ced4",
+        "answerKeyId": "poscomp-2018-answer-key",
+        "answerKeySha256": "1338c8804ba36b5dbd0698eea6a79a7bdadf103b3cc9432f0ed1c131975a764d",
+        "answerKeyDefinitive": true,
+        "answerKeyPage": 1
+      }
+    },
+    {
+      "key": "Q21",
+      "kind": "OBJECTIVE",
+      "number": 21,
+      "block": "Fundamentos da Computação",
+      "pages": [
+        8
+      ],
+      "ligatureJoins": [],
+      "status": "revisao-manual",
+      "flags": [
+        "fonte-de-simbolos"
+      ],
+      "answer": "C",
+      "prompt": "Dadas as seguintes relações de recorrência:\nI. 𝑛 𝑇(𝑛) = 2𝑇 ( ) + 𝑂(𝑛)\n2\nII. 𝑛 2 𝑇(𝑛) = 8𝑇 ( ) + 𝑂(𝑛 )\n2\nIII. 𝑛 𝑇(𝑛) = 𝑇 ( ) + 𝑂(1)\n2\nAs relações de recorrência I, II, e III pertencem, nessa ordem, às classes de complexidade:",
+      "options": [
+        {
+          "letter": "A",
+          "text": "𝛩(𝑛2), 𝛩(𝑛3), e 𝛩(𝑛)"
+        },
+        {
+          "letter": "B",
+          "text": "𝛩(𝑛), 𝛩(𝑛2), e 𝛩(𝑛3)"
+        },
+        {
+          "letter": "C",
+          "text": "𝛩(𝑛 log 𝑛 ), 𝛩(𝑛3), e 𝛩(log 𝑛)"
+        },
+        {
+          "letter": "D",
+          "text": "𝛩(log 𝑛), 𝛩(𝑛 log 𝑛), e 𝛩(𝑛3)"
+        },
+        {
+          "letter": "E",
+          "text": "𝛩(𝑛2), 𝛩(𝑛2), e 𝛩(𝑛2)"
+        }
+      ],
+      "source": {
+        "examId": "poscomp-2018-exam",
+        "examSha256": "f32d14588519d7a9306c807ece6e6895cd1be448e6e15ff5b44df8c08822ced4",
+        "answerKeyId": "poscomp-2018-answer-key",
+        "answerKeySha256": "1338c8804ba36b5dbd0698eea6a79a7bdadf103b3cc9432f0ed1c131975a764d",
+        "answerKeyDefinitive": true,
+        "answerKeyPage": 1
+      }
+    },
+    {
+      "key": "Q22",
+      "kind": "OBJECTIVE",
+      "number": 22,
+      "block": "Fundamentos da Computação",
+      "pages": [
+        8
+      ],
+      "ligatureJoins": [],
+      "status": "revisao-manual",
+      "flags": [
+        "fonte-de-simbolos"
+      ],
+      "answer": "A",
+      "prompt": "Dado o trecho de código\nAssumindo que a instrução c=c+1 é 𝑂(1), a expressão que melhor define a ordem de complexidade desse trecho é:",
+      "options": [
+        {
+          "letter": "A",
+          "text": "𝑂(𝑛 log 𝑛)"
+        },
+        {
+          "letter": "B",
+          "text": "𝑂(log 𝑛)"
+        },
+        {
+          "letter": "C",
+          "text": "𝑂(𝑛)"
+        },
+        {
+          "letter": "D",
+          "text": "𝑂(𝑛2)"
+        },
+        {
+          "letter": "E",
+          "text": "𝑂(√𝑛)"
+        }
+      ],
+      "source": {
+        "examId": "poscomp-2018-exam",
+        "examSha256": "f32d14588519d7a9306c807ece6e6895cd1be448e6e15ff5b44df8c08822ced4",
+        "answerKeyId": "poscomp-2018-answer-key",
+        "answerKeySha256": "1338c8804ba36b5dbd0698eea6a79a7bdadf103b3cc9432f0ed1c131975a764d",
+        "answerKeyDefinitive": true,
+        "answerKeyPage": 1
+      }
+    },
+    {
+      "key": "Q23",
+      "kind": "OBJECTIVE",
+      "number": 23,
+      "block": "Fundamentos da Computação",
+      "pages": [
+        8
+      ],
+      "ligatureJoins": [],
+      "status": "revisao-manual",
+      "flags": [
+        "fonte-de-simbolos"
+      ],
+      "answer": "A",
+      "prompt": "Selecione o menor item do vetor e, a seguir, troque-o com o item que está na primeira posição do vetor. Repita essas duas operações com os n – 1 itens restantes, depois com os n – 2 itens, até que reste apenas um elemento. Qual é o método de ordenação descrito?",
+      "options": [
+        {
+          "letter": "A",
+          "text": "Por seleção."
+        },
+        {
+          "letter": "B",
+          "text": "Por inserção."
+        },
+        {
+          "letter": "C",
+          "text": "Shellsort."
+        },
+        {
+          "letter": "D",
+          "text": "Quicksort."
+        },
+        {
+          "letter": "E",
+          "text": "Heapsort."
+        }
+      ],
+      "source": {
+        "examId": "poscomp-2018-exam",
+        "examSha256": "f32d14588519d7a9306c807ece6e6895cd1be448e6e15ff5b44df8c08822ced4",
+        "answerKeyId": "poscomp-2018-answer-key",
+        "answerKeySha256": "1338c8804ba36b5dbd0698eea6a79a7bdadf103b3cc9432f0ed1c131975a764d",
+        "answerKeyDefinitive": true,
+        "answerKeyPage": 1
+      }
+    },
+    {
+      "key": "Q24",
+      "kind": "OBJECTIVE",
+      "number": 24,
+      "block": "Fundamentos da Computação",
+      "pages": [
+        9
+      ],
+      "ligatureJoins": [],
+      "status": "rascunho",
+      "flags": [],
+      "answer": "B",
+      "prompt": "Sobre árvores binárias, é correto afirmar que:",
+      "options": [
+        {
+          "letter": "A",
+          "text": "É uma árvore em que todo nó interno contém um registro e, para cada nó, a seguinte propriedade é verdadeira: todos os registros com chaves menores estão na subárvore esquerda e todos os registros com chaves maiores estão na subárvore direta."
+        },
+        {
+          "letter": "B",
+          "text": "A altura de um nó é o comprimento do caminho mais longo deste nó até um nó folha. A altura de uma árvore é a altura do nó raiz."
+        },
+        {
+          "letter": "C",
+          "text": "Se o nível do nó raiz de uma árvore binária é zero; se um nó está no nível i, a raiz de suas duas subárvores está no nível i+2."
+        },
+        {
+          "letter": "D",
+          "text": "O número de subárvores de um nó é chamado de grau. Um nó de grau dois é chamado de nó externo ou nó folha."
+        },
+        {
+          "letter": "E",
+          "text": "Para encontrar um registro que contém a chave x em uma árvore binária de pesquisa, primeiro compare-a com a chave que está na raiz. Se é menor, vá para a subárvore da direita; se é maior, vá para a subárvore da esquerda."
+        }
+      ],
+      "source": {
+        "examId": "poscomp-2018-exam",
+        "examSha256": "f32d14588519d7a9306c807ece6e6895cd1be448e6e15ff5b44df8c08822ced4",
+        "answerKeyId": "poscomp-2018-answer-key",
+        "answerKeySha256": "1338c8804ba36b5dbd0698eea6a79a7bdadf103b3cc9432f0ed1c131975a764d",
+        "answerKeyDefinitive": true,
+        "answerKeyPage": 1
+      }
+    },
+    {
+      "key": "Q25",
+      "kind": "OBJECTIVE",
+      "number": 25,
+      "block": "Fundamentos da Computação",
+      "pages": [
+        9
+      ],
+      "ligatureJoins": [],
+      "status": "rascunho",
+      "flags": [],
+      "answer": "E",
+      "prompt": "Para medir o custo de execução de um algoritmo, é comum definir uma função de complexidade f, em que f(n) é a medida de tempo necessário para executar um algoritmo para um problema de tamanho n. Considere as afirmações abaixo sobre funções de complexidade:\nI. Se f(n) é uma medida de quantidade de tempo necessário para executar um algoritmo em um problema de tamanho n, então f é chamada função de complexidade de tempo.\nII. Se f(n) é uma medida de quantidade de memória necessária para executar um algoritmo de tamanho n, então f é chamada função de complexidade de espaço.\nIII. A complexidade de tempo não representa o tempo diretamente, mas é estimada pelo número de vezes que determinada operação relevante é executada.\nQuais estão corretas?",
+      "options": [
+        {
+          "letter": "A",
+          "text": "Apenas I."
+        },
+        {
+          "letter": "B",
+          "text": "Apenas II."
+        },
+        {
+          "letter": "C",
+          "text": "Apenas III."
+        },
+        {
+          "letter": "D",
+          "text": "Apenas I e II."
+        },
+        {
+          "letter": "E",
+          "text": "I, II e III."
+        }
+      ],
+      "source": {
+        "examId": "poscomp-2018-exam",
+        "examSha256": "f32d14588519d7a9306c807ece6e6895cd1be448e6e15ff5b44df8c08822ced4",
+        "answerKeyId": "poscomp-2018-answer-key",
+        "answerKeySha256": "1338c8804ba36b5dbd0698eea6a79a7bdadf103b3cc9432f0ed1c131975a764d",
+        "answerKeyDefinitive": true,
+        "answerKeyPage": 1
+      }
+    },
+    {
+      "key": "Q26",
+      "kind": "OBJECTIVE",
+      "number": 26,
+      "block": "Fundamentos da Computação",
+      "pages": [
+        9
+      ],
+      "ligatureJoins": [],
+      "status": "revisao-manual",
+      "flags": [
+        "mencao-a-figura"
+      ],
+      "answer": "D",
+      "prompt": "Sobre funções de transformação (hashing), analise as seguintes assertivas:\nI. Se o número de chaves N e o tamanho da tabela M são iguais, então temos uma função de transformação perfeita mínima, isto é, apenas um acesso à tabela é necessário e não há lugares vazios na tabela.\nII. Uma das formas de resolver as colisões é construir uma lista encadeada para cada endereço da tabela, no qual as chaves com o mesmo endereço são encadeadas em uma lista linear.\nIII. Uma função transformação linear ocorre quando as chaves são localizadas em um único acesso, não há espaço vazio na tabela e o processamento é realizado na ordem lexicográfica.\nQuais estão corretas?",
+      "options": [
+        {
+          "letter": "A",
+          "text": "Apenas I."
+        },
+        {
+          "letter": "B",
+          "text": "Apenas II."
+        },
+        {
+          "letter": "C",
+          "text": "Apenas III."
+        },
+        {
+          "letter": "D",
+          "text": "Apenas I e II."
+        },
+        {
+          "letter": "E",
+          "text": "I, II e III."
+        }
+      ],
+      "source": {
+        "examId": "poscomp-2018-exam",
+        "examSha256": "f32d14588519d7a9306c807ece6e6895cd1be448e6e15ff5b44df8c08822ced4",
+        "answerKeyId": "poscomp-2018-answer-key",
+        "answerKeySha256": "1338c8804ba36b5dbd0698eea6a79a7bdadf103b3cc9432f0ed1c131975a764d",
+        "answerKeyDefinitive": true,
+        "answerKeyPage": 1
+      }
+    },
+    {
+      "key": "Q27",
+      "kind": "OBJECTIVE",
+      "number": 27,
+      "block": "Fundamentos da Computação",
+      "pages": [
+        10
+      ],
+      "ligatureJoins": [],
+      "status": "rascunho",
+      "flags": [],
+      "answer": "B",
+      "prompt": "Considere o seguinte código em Linguagem C:\nAssinale a alternativa que corresponde à saída impressa na tela.",
+      "options": [
+        {
+          "letter": "A",
+          "text": "7 9 -1 7 -1 9 6 10 -1 7 0 9"
+        },
+        {
+          "letter": "B",
+          "text": "7 9 -1 7 -1 9 6 10 -1 6 -1 10"
+        },
+        {
+          "letter": "C",
+          "text": "7 9 -1 7 -1 9 6 10 -1 3 -2 9"
+        },
+        {
+          "letter": "D",
+          "text": "7 9 -1 7 -1 9 6 10 -1 4 -3 10"
+        },
+        {
+          "letter": "E",
+          "text": "7 9 -1 7 -1 9 6 10 -1 5 -4 10"
+        }
+      ],
+      "source": {
+        "examId": "poscomp-2018-exam",
+        "examSha256": "f32d14588519d7a9306c807ece6e6895cd1be448e6e15ff5b44df8c08822ced4",
+        "answerKeyId": "poscomp-2018-answer-key",
+        "answerKeySha256": "1338c8804ba36b5dbd0698eea6a79a7bdadf103b3cc9432f0ed1c131975a764d",
+        "answerKeyDefinitive": true,
+        "answerKeyPage": 1
+      }
+    },
+    {
+      "key": "Q28",
+      "kind": "OBJECTIVE",
+      "number": 28,
+      "block": "Fundamentos da Computação",
+      "pages": [
+        10
+      ],
+      "ligatureJoins": [],
+      "status": "revisao-manual",
+      "flags": [
+        "figura",
+        "mencao-a-figura"
+      ],
+      "answer": "D",
+      "prompt": "De acordo com o diagrama de classes UML a seguir, assinale a alternativa correta.",
+      "options": [
+        {
+          "letter": "A",
+          "text": "O relacionamento entre “Veículo” e “Roda” se relaciona diretamente com polimorfismo."
+        },
+        {
+          "letter": "B",
+          "text": "O relacionamento entre “Roda” e “Pneu” se relaciona diretamente com polimorfismo."
+        },
+        {
+          "letter": "C",
+          "text": "O relacionamento entre “Veículo” e “Pneu” se relaciona diretamente com polimorfismo."
+        },
+        {
+          "letter": "D",
+          "text": "O relacionamento entre “Artefato” e “Veículo” se relaciona diretamente com polimorfismo."
+        },
+        {
+          "letter": "E",
+          "text": "O relacionamento entre “Veículo” e “Aerofólio” se relaciona diretamente com polimorfismo."
+        }
+      ],
+      "source": {
+        "examId": "poscomp-2018-exam",
+        "examSha256": "f32d14588519d7a9306c807ece6e6895cd1be448e6e15ff5b44df8c08822ced4",
+        "answerKeyId": "poscomp-2018-answer-key",
+        "answerKeySha256": "1338c8804ba36b5dbd0698eea6a79a7bdadf103b3cc9432f0ed1c131975a764d",
+        "answerKeyDefinitive": true,
+        "answerKeyPage": 1
+      }
+    },
+    {
+      "key": "Q29",
+      "kind": "OBJECTIVE",
+      "number": 29,
+      "block": "Fundamentos da Computação",
+      "pages": [
+        11
+      ],
+      "ligatureJoins": [],
+      "status": "rascunho",
+      "flags": [],
+      "answer": "E",
+      "prompt": "Um algoritmo de compressão toma como entrada uma sequência de bits (bitstream), e a converte em outro bitstream, representando a entrada comprimida. Analise as assertivas abaixo sobre a técnica de compressão de Huffman:\nI. É mais eficiente, para compressão de arquivos texto, do que a técnica de codificação corrida (do inglês RLE – run-length encoding).\nII. A técnica exige como entradas um bitstream e um conjunto de códigos livres de prefixo, que associa símbolos a um conjunto de bits.\nIII. O bitstream comprimido resultante inclui o conjunto de códigos utilizado para realizar a compressão.\nQuais estão corretas?",
+      "options": [
+        {
+          "letter": "A",
+          "text": "Apenas I."
+        },
+        {
+          "letter": "B",
+          "text": "Apenas II."
+        },
+        {
+          "letter": "C",
+          "text": "Apenas III."
+        },
+        {
+          "letter": "D",
+          "text": "Apenas I e II."
+        },
+        {
+          "letter": "E",
+          "text": "Apenas I e III."
+        }
+      ],
+      "source": {
+        "examId": "poscomp-2018-exam",
+        "examSha256": "f32d14588519d7a9306c807ece6e6895cd1be448e6e15ff5b44df8c08822ced4",
+        "answerKeyId": "poscomp-2018-answer-key",
+        "answerKeySha256": "1338c8804ba36b5dbd0698eea6a79a7bdadf103b3cc9432f0ed1c131975a764d",
+        "answerKeyDefinitive": true,
+        "answerKeyPage": 1
+      }
+    },
+    {
+      "key": "Q30",
+      "kind": "OBJECTIVE",
+      "number": 30,
+      "block": "Fundamentos da Computação",
+      "pages": [
+        11
+      ],
+      "ligatureJoins": [],
+      "status": "rascunho",
+      "flags": [],
+      "answer": "C",
+      "prompt": "Assinale a alternativa que contém uma estrutura de controle que permite que coleções de instruções, na linguagem de programação C, sejam executadas repetidamente com o controle de execução baseado em uma expressão booleana ao invés de um contador.",
+      "options": [
+        {
+          "letter": "A",
+          "text": "for"
+        },
+        {
+          "letter": "B",
+          "text": "if"
+        },
+        {
+          "letter": "C",
+          "text": "while"
+        },
+        {
+          "letter": "D",
+          "text": "switch"
+        },
+        {
+          "letter": "E",
+          "text": "else"
+        }
+      ],
+      "source": {
+        "examId": "poscomp-2018-exam",
+        "examSha256": "f32d14588519d7a9306c807ece6e6895cd1be448e6e15ff5b44df8c08822ced4",
+        "answerKeyId": "poscomp-2018-answer-key",
+        "answerKeySha256": "1338c8804ba36b5dbd0698eea6a79a7bdadf103b3cc9432f0ed1c131975a764d",
+        "answerKeyDefinitive": true,
+        "answerKeyPage": 1
+      }
+    },
+    {
+      "key": "Q31",
+      "kind": "OBJECTIVE",
+      "number": 31,
+      "block": "Fundamentos da Computação",
+      "pages": [
+        11
+      ],
+      "ligatureJoins": [],
+      "status": "rascunho",
+      "flags": [],
+      "answer": "E",
+      "prompt": "Assinale a alternativa correta em relação ao Paradigma Imperativo de Linguagens de Programação.",
+      "options": [
+        {
+          "letter": "A",
+          "text": "Não é baseado na arquitetura de Von Neumann."
+        },
+        {
+          "letter": "B",
+          "text": "É paradigma de linguagens não tipadas."
+        },
+        {
+          "letter": "C",
+          "text": "É paradigma de linguagens orientadas a objeto."
+        },
+        {
+          "letter": "D",
+          "text": "É baseado na arquitetura de Harvard."
+        },
+        {
+          "letter": "E",
+          "text": "Descreve uma sequência de passos que mudam o estado de um programa."
+        }
+      ],
+      "source": {
+        "examId": "poscomp-2018-exam",
+        "examSha256": "f32d14588519d7a9306c807ece6e6895cd1be448e6e15ff5b44df8c08822ced4",
+        "answerKeyId": "poscomp-2018-answer-key",
+        "answerKeySha256": "1338c8804ba36b5dbd0698eea6a79a7bdadf103b3cc9432f0ed1c131975a764d",
+        "answerKeyDefinitive": true,
+        "answerKeyPage": 1
+      }
+    },
+    {
+      "key": "Q32",
+      "kind": "OBJECTIVE",
+      "number": 32,
+      "block": "Fundamentos da Computação",
+      "pages": [
+        11
+      ],
+      "ligatureJoins": [],
+      "status": "rascunho",
+      "flags": [],
+      "answer": "E",
+      "prompt": "Assinale a alternativa correta sobre as definições básicas de grafos.",
+      "options": [
+        {
+          "letter": "A",
+          "text": "Um hipergrafo é um grafo direcionado em que cada aresta conecta dois vértices apenas."
+        },
+        {
+          "letter": "B",
+          "text": "Um grafo ponderado é um grafo não direcionado no qual todos os pares de vértices são adjacentes entre si."
+        },
+        {
+          "letter": "C",
+          "text": "Uma floresta é um grafo não direcionado acíclico e conectado."
+        },
+        {
+          "letter": "D",
+          "text": "Uma árvore livre é um grafo não direcionado acíclico, podendo ou não ser conectado."
+        },
+        {
+          "letter": "E",
+          "text": "Um grafo direcionado é fortemente conectado se cada dois vértices quaisquer forem alcançáveis a partir um do outro."
+        }
+      ],
+      "source": {
+        "examId": "poscomp-2018-exam",
+        "examSha256": "f32d14588519d7a9306c807ece6e6895cd1be448e6e15ff5b44df8c08822ced4",
+        "answerKeyId": "poscomp-2018-answer-key",
+        "answerKeySha256": "1338c8804ba36b5dbd0698eea6a79a7bdadf103b3cc9432f0ed1c131975a764d",
+        "answerKeyDefinitive": true,
+        "answerKeyPage": 1
+      }
+    },
+    {
+      "key": "Q33",
+      "kind": "OBJECTIVE",
+      "number": 33,
+      "block": "Fundamentos da Computação",
+      "pages": [
+        12
+      ],
+      "ligatureJoins": [],
+      "status": "rascunho",
+      "flags": [],
+      "answer": "E",
+      "prompt": "Quando um programa precisa classificar uma matriz de objetos de dados numéricos de algum tipo, normalmente usa um subprograma (ou função) para o processo de classificação. No ponto em que o processo de classificação é necessário, uma instrução como sort_int(list, list_len) é colocada no programa. Essa chamada é um exemplo de abstração de:",
+      "options": [
+        {
+          "letter": "A",
+          "text": "Dados."
+        },
+        {
+          "letter": "B",
+          "text": "Encapsulamento."
+        },
+        {
+          "letter": "C",
+          "text": "Repetição."
+        },
+        {
+          "letter": "D",
+          "text": "Condição."
+        },
+        {
+          "letter": "E",
+          "text": "Processo."
+        }
+      ],
+      "source": {
+        "examId": "poscomp-2018-exam",
+        "examSha256": "f32d14588519d7a9306c807ece6e6895cd1be448e6e15ff5b44df8c08822ced4",
+        "answerKeyId": "poscomp-2018-answer-key",
+        "answerKeySha256": "1338c8804ba36b5dbd0698eea6a79a7bdadf103b3cc9432f0ed1c131975a764d",
+        "answerKeyDefinitive": true,
+        "answerKeyPage": 1
+      }
+    },
+    {
+      "key": "Q34",
+      "kind": "OBJECTIVE",
+      "number": 34,
+      "block": "Fundamentos da Computação",
+      "pages": [
+        12
+      ],
+      "ligatureJoins": [],
+      "status": "rascunho",
+      "flags": [],
+      "answer": "E",
+      "prompt": "Quanto aos métodos de alocação de espaço em disco para arquivos, analise as afirmações abaixo e assinale V, se verdadeiras, ou F, se falsas.\n( ) Na alocação contígua, a alocação de espaço em disco para novos arquivos pode ser dificultada pelo problema de fragmentação externa.\n( ) A alocação interligada provê acesso eficiente tanto a arquivos de acesso sequencial quanto de acesso direto.\n( ) Na alocação indexada, cada arquivo possui um bloco de índice. Para arquivos grandes, são necessários mecanismos que vinculem diferentes blocos de índices, como índices multinível, por exemplo.\nA ordem correta de preenchimento dos parênteses, de cima para baixo, é:",
+      "options": [
+        {
+          "letter": "A",
+          "text": "V – V – F."
+        },
+        {
+          "letter": "B",
+          "text": "F – V – V."
+        },
+        {
+          "letter": "C",
+          "text": "V – F – F."
+        },
+        {
+          "letter": "D",
+          "text": "F – F – V."
+        },
+        {
+          "letter": "E",
+          "text": "V – F – V."
+        }
+      ],
+      "source": {
+        "examId": "poscomp-2018-exam",
+        "examSha256": "f32d14588519d7a9306c807ece6e6895cd1be448e6e15ff5b44df8c08822ced4",
+        "answerKeyId": "poscomp-2018-answer-key",
+        "answerKeySha256": "1338c8804ba36b5dbd0698eea6a79a7bdadf103b3cc9432f0ed1c131975a764d",
+        "answerKeyDefinitive": true,
+        "answerKeyPage": 1
+      }
+    },
+    {
+      "key": "Q35",
+      "kind": "OBJECTIVE",
+      "number": 35,
+      "block": "Fundamentos da Computação",
+      "pages": [
+        12
+      ],
+      "ligatureJoins": [],
+      "status": "rascunho",
+      "flags": [],
+      "answer": "E",
+      "prompt": "As árvores B+ são estruturas usadas para indexar campos de pesquisa e tornar eficiente o acesso a registros armazenados com base nos valores destes campos. Analise as afirmações abaixo sobre árvores B+, assinalando V, se verdadeiras, ou F, se falsas.\n( ) Os nodos folha são geralmente ligados entre si para proporcionar acesso ordenado aos registros a partir do campo de pesquisa.\n( ) Todos os nodos da árvore possuem valores relativos ao campo indexado, bem como ponteiros para o registro correspondente (ou para o bloco que contém o registro).\n( ) Alguns valores do campo indexado que aparecem em nós folhas são repetidos em nós não folha da árvore.\nA ordem correta de preenchimento dos parênteses, de cima para baixo, é:",
+      "options": [
+        {
+          "letter": "A",
+          "text": "V – F – F."
+        },
+        {
+          "letter": "B",
+          "text": "V – V – F."
+        },
+        {
+          "letter": "C",
+          "text": "F – V – V."
+        },
+        {
+          "letter": "D",
+          "text": "F – F – F."
+        },
+        {
+          "letter": "E",
+          "text": "V – F – V."
+        }
+      ],
+      "source": {
+        "examId": "poscomp-2018-exam",
+        "examSha256": "f32d14588519d7a9306c807ece6e6895cd1be448e6e15ff5b44df8c08822ced4",
+        "answerKeyId": "poscomp-2018-answer-key",
+        "answerKeySha256": "1338c8804ba36b5dbd0698eea6a79a7bdadf103b3cc9432f0ed1c131975a764d",
+        "answerKeyDefinitive": true,
+        "answerKeyPage": 1
+      }
+    },
+    {
+      "key": "Q36",
+      "kind": "OBJECTIVE",
+      "number": 36,
+      "block": "Fundamentos da Computação",
+      "pages": [
+        13
+      ],
+      "ligatureJoins": [],
+      "status": "rascunho",
+      "flags": [],
+      "answer": "B",
+      "prompt": "As arestas são exploradas a partir do vértice v mais recentemente descoberto que ainda possui arestas não exploradas saindo dele. Quando todas as arestas adjacentes a v tiverem sido exploradas, a busca anda para trás para explorar vértices que saem do vértice do qual v foi descoberto. O processo continua até que sejam descobertos todos os vértices alcançáveis a partir do vértice original. Qual algoritmo de grafos possui a estratégia descrita acima?",
+      "options": [
+        {
+          "letter": "A",
+          "text": "Ordenação topológica."
+        },
+        {
+          "letter": "B",
+          "text": "Busca em profundidade."
+        },
+        {
+          "letter": "C",
+          "text": "Componentes fortemente conectados."
+        },
+        {
+          "letter": "D",
+          "text": "Árvore geradora mínima."
+        },
+        {
+          "letter": "E",
+          "text": "Busca em largura."
+        }
+      ],
+      "source": {
+        "examId": "poscomp-2018-exam",
+        "examSha256": "f32d14588519d7a9306c807ece6e6895cd1be448e6e15ff5b44df8c08822ced4",
+        "answerKeyId": "poscomp-2018-answer-key",
+        "answerKeySha256": "1338c8804ba36b5dbd0698eea6a79a7bdadf103b3cc9432f0ed1c131975a764d",
+        "answerKeyDefinitive": true,
+        "answerKeyPage": 1
+      }
+    },
+    {
+      "key": "Q37",
+      "kind": "OBJECTIVE",
+      "number": 37,
+      "block": "Fundamentos da Computação",
+      "pages": [
+        13
+      ],
+      "ligatureJoins": [],
+      "status": "rascunho",
+      "flags": [],
+      "answer": "C",
+      "prompt": "Sobre ordenação topológica em grafos, é correto afirmar que:",
+      "options": [
+        {
+          "letter": "A",
+          "text": "A busca em largura é utilizada para obter a ordenação topológica de um grafo direcionado acíclico."
+        },
+        {
+          "letter": "B",
+          "text": "A ordenação topológica de um grafo pode ser vista como uma ordenação de suas arestas ao longo de uma linha horizontal, de tal forma que todos os vértices estão classificados em ordem crescente."
+        },
+        {
+          "letter": "C",
+          "text": "A ordenação topológica de um grafo direcionado acíclico G=(V,A) é uma ordenação linear de todos os seus vértices tal que G contém uma aresta (u, v), então u aparece antes de v."
+        },
+        {
+          "letter": "D",
+          "text": "A busca binária é utilizada para obter a ordenação topológica de um grafo cíclico não direcionado."
+        },
+        {
+          "letter": "E",
+          "text": "O algoritmo para obter a ordenação topológica de um grafo direcionado usa o transposto do grafo que consiste de todas as arestas com as suas direções invertidas."
+        }
+      ],
+      "source": {
+        "examId": "poscomp-2018-exam",
+        "examSha256": "f32d14588519d7a9306c807ece6e6895cd1be448e6e15ff5b44df8c08822ced4",
+        "answerKeyId": "poscomp-2018-answer-key",
+        "answerKeySha256": "1338c8804ba36b5dbd0698eea6a79a7bdadf103b3cc9432f0ed1c131975a764d",
+        "answerKeyDefinitive": true,
+        "answerKeyPage": 1
+      }
+    },
+    {
+      "key": "Q38",
+      "kind": "OBJECTIVE",
+      "number": 38,
+      "block": "Fundamentos da Computação",
+      "pages": [
+        13
+      ],
+      "ligatureJoins": [],
+      "status": "rascunho",
+      "flags": [],
+      "answer": "D",
+      "prompt": "Sobre tipos de dados, é correto afirmar que:",
+      "options": [
+        {
+          "letter": "A",
+          "text": "Tipos booleanos são valores que são mantidos fixos pelo compilador."
+        },
+        {
+          "letter": "B",
+          "text": "O double é um tipo inteiro duplo com menor precisão do que o tipo inteiro."
+        },
+        {
+          "letter": "C",
+          "text": "A faixa de valores dos tipos inteiros tem somente dois elementos: um para verdadeiro e outro para falso."
+        },
+        {
+          "letter": "D",
+          "text": "Uma conversão de tipos implícita consiste em uma modificação do tipo de dados executado, automaticamente, pelo compilador."
+        },
+        {
+          "letter": "E",
+          "text": "Vetores, matrizes e ponteiros são exemplos de tipos de dados primitivos (básicos)."
+        }
+      ],
+      "source": {
+        "examId": "poscomp-2018-exam",
+        "examSha256": "f32d14588519d7a9306c807ece6e6895cd1be448e6e15ff5b44df8c08822ced4",
+        "answerKeyId": "poscomp-2018-answer-key",
+        "answerKeySha256": "1338c8804ba36b5dbd0698eea6a79a7bdadf103b3cc9432f0ed1c131975a764d",
+        "answerKeyDefinitive": true,
+        "answerKeyPage": 1
+      }
+    },
+    {
+      "key": "Q39",
+      "kind": "OBJECTIVE",
+      "number": 39,
+      "block": "Fundamentos da Computação",
+      "pages": [
+        13
+      ],
+      "ligatureJoins": [],
+      "status": "rascunho",
+      "flags": [],
+      "answer": "C",
+      "prompt": "Considere os seguintes formalismos:\nI. Autômatos finitos.\nII. Autômatos finitos com uma pilha.\nIII. Autômatos finitos com duas pilhas.\nQuais contêm SOMENTE os formalismos nos quais a variante não determinística reconhece o mesmo conjunto de linguagens que a respectiva versão determinística?",
+      "options": [
+        {
+          "letter": "A",
+          "text": "Apenas I."
+        },
+        {
+          "letter": "B",
+          "text": "Apenas II."
+        },
+        {
+          "letter": "C",
+          "text": "Apenas I e III."
+        },
+        {
+          "letter": "D",
+          "text": "Apenas II e III."
+        },
+        {
+          "letter": "E",
+          "text": "I, II e III."
+        }
+      ],
+      "source": {
+        "examId": "poscomp-2018-exam",
+        "examSha256": "f32d14588519d7a9306c807ece6e6895cd1be448e6e15ff5b44df8c08822ced4",
+        "answerKeyId": "poscomp-2018-answer-key",
+        "answerKeySha256": "1338c8804ba36b5dbd0698eea6a79a7bdadf103b3cc9432f0ed1c131975a764d",
+        "answerKeyDefinitive": true,
+        "answerKeyPage": 1
+      }
+    },
+    {
+      "key": "Q40",
+      "kind": "OBJECTIVE",
+      "number": 40,
+      "block": "Fundamentos da Computação",
+      "pages": [
+        14
+      ],
+      "ligatureJoins": [],
+      "status": "revisao-manual",
+      "flags": [
+        "figura",
+        "versalete",
+        "codigo"
+      ],
+      "answer": "D",
+      "prompt": "Considere a gramática G descrita a seguir: conjunto de terminais {a,c}, conjunto de não terminais {S,A}, símbolo inicial S e contendo as produções abaixo:\nS -> AcS S -> A A -> aAa A -> a\nConsidere também o autômato finito A sobre o alfabeto {a,c}, com conjunto de estados {q0,q1,q2} — dos quais q0 é inicial e q1 é final — e com função de transição de estados determinada pelo seguinte grafo:\nSeja L(G) a linguagem gerada pela gramática G e L(A) a linguagem reconhecida pelo autômato A, assinale a alternativa correta.",
+      "options": [
+        {
+          "letter": "A",
+          "text": "L(G) é regular e L(A) é subconjunto próprio de L(G)."
+        },
+        {
+          "letter": "B",
+          "text": "L(G) não é regular e L(A) é subconjunto próprio de L(G)."
+        },
+        {
+          "letter": "C",
+          "text": "L(A) = L(G)."
+        },
+        {
+          "letter": "D",
+          "text": "L(G) é regular e L(G) é subconjunto próprio de L(A)."
+        },
+        {
+          "letter": "E",
+          "text": "L(G) não é regular e L(G) é subconjunto próprio de L(A)."
+        }
+      ],
+      "source": {
+        "examId": "poscomp-2018-exam",
+        "examSha256": "f32d14588519d7a9306c807ece6e6895cd1be448e6e15ff5b44df8c08822ced4",
+        "answerKeyId": "poscomp-2018-answer-key",
+        "answerKeySha256": "1338c8804ba36b5dbd0698eea6a79a7bdadf103b3cc9432f0ed1c131975a764d",
+        "answerKeyDefinitive": true,
+        "answerKeyPage": 1
+      }
+    },
+    {
+      "key": "Q41",
+      "kind": "OBJECTIVE",
+      "number": 41,
+      "block": "Fundamentos da Computação",
+      "pages": [
+        14
+      ],
+      "ligatureJoins": [],
+      "status": "revisao-manual",
+      "flags": [
+        "codigo"
+      ],
+      "answer": "D",
+      "prompt": "Abaixo são apresentadas duas linguagens formais sobre o alfabeto {a,b,c}:\nL1 = { anbn | n>1 } L2 = { bnapcq | n≥0, p≥0, q≥0 }\nConsidere as seguintes afirmações:\nI. L1 é uma linguagem regular.\nII. L2 é uma linguagem regular.\nIII. L2 é uma linguagem livre de contexto.\nQuais estão corretas?",
+      "options": [
+        {
+          "letter": "A",
+          "text": "Apenas I."
+        },
+        {
+          "letter": "B",
+          "text": "Apenas II."
+        },
+        {
+          "letter": "C",
+          "text": "Apenas I e III."
+        },
+        {
+          "letter": "D",
+          "text": "Apenas II e III."
+        },
+        {
+          "letter": "E",
+          "text": "I, II e III."
+        }
+      ],
+      "source": {
+        "examId": "poscomp-2018-exam",
+        "examSha256": "f32d14588519d7a9306c807ece6e6895cd1be448e6e15ff5b44df8c08822ced4",
+        "answerKeyId": "poscomp-2018-answer-key",
+        "answerKeySha256": "1338c8804ba36b5dbd0698eea6a79a7bdadf103b3cc9432f0ed1c131975a764d",
+        "answerKeyDefinitive": true,
+        "answerKeyPage": 1
+      }
+    },
+    {
+      "key": "Q42",
+      "kind": "OBJECTIVE",
+      "number": 42,
+      "block": "Fundamentos da Computação",
+      "pages": [
+        15
+      ],
+      "ligatureJoins": [],
+      "status": "rascunho",
+      "flags": [],
+      "answer": "D",
+      "prompt": "Um bit de paridade par ou ímpar pode ser adicionado a uma palavra de N bits para indicar se o número de bits que valem 1 na palavra é par ou ímpar. Sobre paridade e bit de paridade, analise as assertivas abaixo:\nI. Usa-se normalmente as portas lógicas OR ou NOR para calcular e gerar o bit de paridade.\nII. O bit de paridade par da palavra de 8 bits 00011100 é 1.\nIII. A palavra de 8 bits 10100011 é enviada por um canal de comunicação de dados com bit de paridade par 0. Se um dos bits da palavra inverter durante a transmissão devido a ruído, a nova paridade calculada desta palavra na chegada da transmissão será 1, e, com isso, detecta-se um erro.\nIV. Um bit de paridade em uma palavra de N bits é capaz de detectar até dois bits errados.\nV. Para calcular a paridade de uma palavra de 4 bits, serão necessárias 3 portas XOR ou 3 portas XNOR.\nQuais estão corretas?",
+      "options": [
+        {
+          "letter": "A",
+          "text": "Apenas I e III."
+        },
+        {
+          "letter": "B",
+          "text": "Apenas II e IV."
+        },
+        {
+          "letter": "C",
+          "text": "Apenas II e V."
+        },
+        {
+          "letter": "D",
+          "text": "Apenas II, III e V."
+        },
+        {
+          "letter": "E",
+          "text": "I, II, III, IV e V."
+        }
+      ],
+      "source": {
+        "examId": "poscomp-2018-exam",
+        "examSha256": "f32d14588519d7a9306c807ece6e6895cd1be448e6e15ff5b44df8c08822ced4",
+        "answerKeyId": "poscomp-2018-answer-key",
+        "answerKeySha256": "1338c8804ba36b5dbd0698eea6a79a7bdadf103b3cc9432f0ed1c131975a764d",
+        "answerKeyDefinitive": true,
+        "answerKeyPage": 1
+      }
+    },
+    {
+      "key": "Q43",
+      "kind": "OBJECTIVE",
+      "number": 43,
+      "block": "Fundamentos da Computação",
+      "pages": [
+        15
+      ],
+      "ligatureJoins": [],
+      "status": "revisao-manual",
+      "flags": [
+        "figura",
+        "mencao-a-figura"
+      ],
+      "answer": "E",
+      "prompt": "Com base na figura abaixo, analise as assertivas que seguem:\nI. A saída da função F está no valor lógico 1 quando as entradas a, b, c estão, respectivamente, nos valores lógicos 0,1,0 ou 0,0,1.\nII. Basta a entrada estar no valor lógico 0 para que a saída da função F atinja o valor lógico 0 também.\nIII. A função booleana da função F pode ser representada por:\nIV. Se os transistores NMOS controlados pelas entradas b e c estão conduzindo, então a saída da função F está no valor lógico 0.\nV. Usando o teorema De Morgan, podemos afirmar que a função booleana F é equivalente a:\nQuais estão corretas?",
+      "options": [
+        {
+          "letter": "A",
+          "text": "Apenas II e III."
+        },
+        {
+          "letter": "B",
+          "text": "Apenas II e IV."
+        },
+        {
+          "letter": "C",
+          "text": "Apenas I, III e IV."
+        },
+        {
+          "letter": "D",
+          "text": "Apenas I, III e V."
+        },
+        {
+          "letter": "E",
+          "text": "Apenas I, III, IV e V."
+        }
+      ],
+      "source": {
+        "examId": "poscomp-2018-exam",
+        "examSha256": "f32d14588519d7a9306c807ece6e6895cd1be448e6e15ff5b44df8c08822ced4",
+        "answerKeyId": "poscomp-2018-answer-key",
+        "answerKeySha256": "1338c8804ba36b5dbd0698eea6a79a7bdadf103b3cc9432f0ed1c131975a764d",
+        "answerKeyDefinitive": true,
+        "answerKeyPage": 1
+      }
+    },
+    {
+      "key": "Q44",
+      "kind": "OBJECTIVE",
+      "number": 44,
+      "block": "Fundamentos da Computação",
+      "pages": [
+        16
+      ],
+      "ligatureJoins": [],
+      "status": "rascunho",
+      "flags": [],
+      "answer": "D",
+      "prompt": "Considere um computador no qual o interpretador do nível 0 (hardware interpretando o microcódigo) gasta 20 nanosegundos (20x10-9 segundos) por microinstrução, e o interpretador do nível 1 (microcódigo interpretando a linguagem de máquina convencional) necessita de 25 microinstruções para interpretar uma instrução de máquina convencional. Um programa teste, já em linguagem de máquina convencional, leva 50 segundos para executar.\na) Quanto tempo levará o programa teste para executar se o tempo para executar uma microinstrução for aumentado para 30 nanosegundos?\nb) Quanto tempo levará o programa teste para executar se uma instrução de máquina convencional necessitar de somente 15 microinstruções para ser interpretada?",
+      "options": [
+        {
+          "letter": "A",
+          "text": "a) T = 60 segundos e b) 15 segundos."
+        },
+        {
+          "letter": "B",
+          "text": "a) T = 65 segundos e b) 20 segundos."
+        },
+        {
+          "letter": "C",
+          "text": "a) T = 70 segundos e b) 25 segundos."
+        },
+        {
+          "letter": "D",
+          "text": "a) T = 75 segundos e b) 30 segundos."
+        },
+        {
+          "letter": "E",
+          "text": "a) T = 80 segundos e b) 35 segundos."
+        }
+      ],
+      "source": {
+        "examId": "poscomp-2018-exam",
+        "examSha256": "f32d14588519d7a9306c807ece6e6895cd1be448e6e15ff5b44df8c08822ced4",
+        "answerKeyId": "poscomp-2018-answer-key",
+        "answerKeySha256": "1338c8804ba36b5dbd0698eea6a79a7bdadf103b3cc9432f0ed1c131975a764d",
+        "answerKeyDefinitive": true,
+        "answerKeyPage": 1
+      }
+    },
+    {
+      "key": "Q45",
+      "kind": "OBJECTIVE",
+      "number": 45,
+      "block": "Fundamentos da Computação",
+      "pages": [
+        16
+      ],
+      "ligatureJoins": [],
+      "status": "rascunho",
+      "flags": [],
+      "answer": "B",
+      "prompt": "Um impasse (deadlock) pode ser definido como a condição em que todo processo, em um conjunto de processos, aguarda por um evento que somente outro processo desse conjunto poderá fazer acontecer. De acordo com Coffman et al. (1971), as condições para que ocorra um impasse (de recurso) são encadeamento circular de dois ou mais processos, exclusão mútua, posse e espera de recursos,",
+      "options": [
+        {
+          "letter": "A",
+          "text": "Não preempção de recursos; ao menos três destas condições presentes ao mesmo tempo."
+        },
+        {
+          "letter": "B",
+          "text": "Não preempção de recursos; todas estas condições presentes ao mesmo tempo."
+        },
+        {
+          "letter": "C",
+          "text": "Preempção de recursos; ao menos três destas condições presentes ao mesmo tempo."
+        },
+        {
+          "letter": "D",
+          "text": "Preempção de recursos; todas estas condições presentes ao mesmo tempo."
+        },
+        {
+          "letter": "E",
+          "text": "Combinação de preempção e não preempção de recursos; todas estas condições presentes ao mesmo tempo."
+        }
+      ],
+      "source": {
+        "examId": "poscomp-2018-exam",
+        "examSha256": "f32d14588519d7a9306c807ece6e6895cd1be448e6e15ff5b44df8c08822ced4",
+        "answerKeyId": "poscomp-2018-answer-key",
+        "answerKeySha256": "1338c8804ba36b5dbd0698eea6a79a7bdadf103b3cc9432f0ed1c131975a764d",
+        "answerKeyDefinitive": true,
+        "answerKeyPage": 1
+      }
+    },
+    {
+      "key": "Q46",
+      "kind": "OBJECTIVE",
+      "number": 46,
+      "block": "Fundamentos da Computação",
+      "pages": [
+        16
+      ],
+      "ligatureJoins": [],
+      "status": "rascunho",
+      "flags": [],
+      "answer": "B",
+      "prompt": "No sistema operacional, existem três métodos fundamentais de realizar entrada e saída (E/S). O método mais simples é chamado de E/S _________, em que se tem a CPU realizando todo o trabalho. Na E/S _________, a CPU não fica tão dedicada à rotina de E/S como no método anterior, podendo realizar outras atividades enquanto a operação de E/S está em andamento. Já a E/S _________ tem o menor consumo de CPU dentre os três métodos, porém, em geral, tem o menor desempenho.\nAssinale a alternativa que preenche, correta e respectivamente, as lacunas do trecho acima.",
+      "options": [
+        {
+          "letter": "A",
+          "text": "usando interrupção – programada – usando DMA"
+        },
+        {
+          "letter": "B",
+          "text": "programada – usando interrupção – usando DMA"
+        },
+        {
+          "letter": "C",
+          "text": "usando interrupção – usando DMA – programada"
+        },
+        {
+          "letter": "D",
+          "text": "usando DMA – programada – usando interrupção"
+        },
+        {
+          "letter": "E",
+          "text": "programada – usando DMA – usando interrupção"
+        }
+      ],
+      "source": {
+        "examId": "poscomp-2018-exam",
+        "examSha256": "f32d14588519d7a9306c807ece6e6895cd1be448e6e15ff5b44df8c08822ced4",
+        "answerKeyId": "poscomp-2018-answer-key",
+        "answerKeySha256": "1338c8804ba36b5dbd0698eea6a79a7bdadf103b3cc9432f0ed1c131975a764d",
+        "answerKeyDefinitive": true,
+        "answerKeyPage": 1
+      }
+    },
+    {
+      "key": "Q47",
+      "kind": "OBJECTIVE",
+      "number": 47,
+      "block": "Fundamentos da Computação",
+      "pages": [
+        17
+      ],
+      "ligatureJoins": [],
+      "status": "revisao-manual",
+      "flags": [
+        "figura"
+      ],
+      "answer": "C",
+      "prompt": "Sobre a Máquina de Estados Finita com 5 estados (P,C,F,W,M) síncrona ao pulso de subida do relógio, representada a seguir, analise as assertivas abaixo:\nI. A máquina representada nesta questão é do tipo Moore, pois os valores das saídas x e y só dependem do estado em que a máquina se encontra.\nII. Para a saída y atingir o valor 1 lógico após o reset da máquina, é necessário, pelo menos, 2 pulsos de subida do relógio.\nIII. Após o reset da máquina, se o valor de entrada ficar em 0 por 3 subidas do relógio consecutivas, a máquina atingirá o estado W.\nIV. Quando a máquina se encontra no estado F, o próximo estado da máquina, ao vir a subida do relógio, é C se a=1 ou M se a = 0.\nV. As saídas x e y só valem zero durante o reset da máquina.\nQuais estão corretas?",
+      "options": [
+        {
+          "letter": "A",
+          "text": "Apenas I e III."
+        },
+        {
+          "letter": "B",
+          "text": "Apenas I e V."
+        },
+        {
+          "letter": "C",
+          "text": "Apenas II e III."
+        },
+        {
+          "letter": "D",
+          "text": "Apenas II, III e IV."
+        },
+        {
+          "letter": "E",
+          "text": "Apenas II, III e V."
+        }
+      ],
+      "source": {
+        "examId": "poscomp-2018-exam",
+        "examSha256": "f32d14588519d7a9306c807ece6e6895cd1be448e6e15ff5b44df8c08822ced4",
+        "answerKeyId": "poscomp-2018-answer-key",
+        "answerKeySha256": "1338c8804ba36b5dbd0698eea6a79a7bdadf103b3cc9432f0ed1c131975a764d",
+        "answerKeyDefinitive": true,
+        "answerKeyPage": 1
+      }
+    },
+    {
+      "key": "Q48",
+      "kind": "OBJECTIVE",
+      "number": 48,
+      "block": "Fundamentos da Computação",
+      "pages": [
+        17
+      ],
+      "ligatureJoins": [],
+      "status": "rascunho",
+      "flags": [],
+      "answer": "B",
+      "prompt": "Um computador tem uma cache de dois níveis. Suponha que 80% das referências à informação sejam atendidas pela cache de primeiro nível, 15% pela cache de segundo nível e 5% pela memória principal. Os tempos de acesso são 5 ns, 15 ns e 60 ns, respectivamente. Qual é o tempo médio de acesso do sistema?",
+      "options": [
+        {
+          "letter": "A",
+          "text": "09 ns."
+        },
+        {
+          "letter": "B",
+          "text": "11 ns."
+        },
+        {
+          "letter": "C",
+          "text": "15 ns."
+        },
+        {
+          "letter": "D",
+          "text": "21 ns."
+        },
+        {
+          "letter": "E",
+          "text": "25 ns."
+        }
+      ],
+      "source": {
+        "examId": "poscomp-2018-exam",
+        "examSha256": "f32d14588519d7a9306c807ece6e6895cd1be448e6e15ff5b44df8c08822ced4",
+        "answerKeyId": "poscomp-2018-answer-key",
+        "answerKeySha256": "1338c8804ba36b5dbd0698eea6a79a7bdadf103b3cc9432f0ed1c131975a764d",
+        "answerKeyDefinitive": true,
+        "answerKeyPage": 1
+      }
+    },
+    {
+      "key": "Q49",
+      "kind": "OBJECTIVE",
+      "number": 49,
+      "block": "Fundamentos da Computação",
+      "pages": [
+        18
+      ],
+      "ligatureJoins": [],
+      "status": "rascunho",
+      "flags": [],
+      "answer": "C",
+      "prompt": "Dado um disco com rotação de 2.400 RPM, com 120 cilindros e 6 trilhas por cilindro, cada trilha possui 16 setores e cada setor tem 512 bytes. Considerando que o tempo médio de seek é de 60 ms, o tempo de seek entre cilindros adjacente s é de 10 ms e o tempo de transferência é de 15 ms, quanto tempo será necessário para ler 10 setores?",
+      "options": [
+        {
+          "letter": "A",
+          "text": "0,0485 segundos."
+        },
+        {
+          "letter": "B",
+          "text": "0,0685 segundos."
+        },
+        {
+          "letter": "C",
+          "text": "0,0885 segundos."
+        },
+        {
+          "letter": "D",
+          "text": "0,1285 segundos."
+        },
+        {
+          "letter": "E",
+          "text": "0,1485 segundos."
+        }
+      ],
+      "source": {
+        "examId": "poscomp-2018-exam",
+        "examSha256": "f32d14588519d7a9306c807ece6e6895cd1be448e6e15ff5b44df8c08822ced4",
+        "answerKeyId": "poscomp-2018-answer-key",
+        "answerKeySha256": "1338c8804ba36b5dbd0698eea6a79a7bdadf103b3cc9432f0ed1c131975a764d",
+        "answerKeyDefinitive": true,
+        "answerKeyPage": 1
+      }
+    },
+    {
+      "key": "Q50",
+      "kind": "OBJECTIVE",
+      "number": 50,
+      "block": "Fundamentos da Computação",
+      "pages": [
+        18
+      ],
+      "ligatureJoins": [],
+      "status": "revisao-manual",
+      "flags": [
+        "figura",
+        "codigo"
+      ],
+      "answer": "E",
+      "prompt": "Qual o número total de processos criados com a execução do programa a seguir? Considere que todas as operações executadas serão realizadas com sucesso.\nint main (void){ unsigned long int i; for(i=0; i<6;i++)\nif ( fork() >= 0 )\ncontinue; else break; }",
+      "options": [
+        {
+          "letter": "A",
+          "text": "Sete."
+        },
+        {
+          "letter": "B",
+          "text": "Oito."
+        },
+        {
+          "letter": "C",
+          "text": "Trinta e dois."
+        },
+        {
+          "letter": "D",
+          "text": "Trinta e três."
+        },
+        {
+          "letter": "E",
+          "text": "Sessenta e quatro."
+        }
+      ],
+      "source": {
+        "examId": "poscomp-2018-exam",
+        "examSha256": "f32d14588519d7a9306c807ece6e6895cd1be448e6e15ff5b44df8c08822ced4",
+        "answerKeyId": "poscomp-2018-answer-key",
+        "answerKeySha256": "1338c8804ba36b5dbd0698eea6a79a7bdadf103b3cc9432f0ed1c131975a764d",
+        "answerKeyDefinitive": true,
+        "answerKeyPage": 1
+      }
+    },
+    {
+      "key": "Q51",
+      "kind": "OBJECTIVE",
+      "number": 51,
+      "block": "Tecnologia da Computação",
+      "pages": [
+        18
+      ],
+      "ligatureJoins": [],
+      "status": "rascunho",
+      "flags": [],
+      "answer": "D",
+      "prompt": "Quando um predicado da cláusula WHERE de uma consulta SQL aninhada referencia algum atributo de uma relação presente na consulta externa, tais consultas são ditas correlacionadas (ou correlatas). Seja Q uma consulta definida por SELECT DISTINCT SALARIO FROM EMPRESA WHERE SALARIO > ALL (SELECT Salario FROM EMPRESA) OR SALARIO < ANY (SELECT Salario FROM EMPRESA).\nA expressão SQL que utiliza consultas correlacionadas e cujo resultado é o mesmo resultado de Q é:",
+      "options": [
+        {
+          "letter": "A",
+          "text": "SELECT DISTINCT Salario FROM EMPRESA AS E WHERE EXISTS (SELECT * FROM EMPRESA AS I WHERE I.Salario = E.Salario)"
+        },
+        {
+          "letter": "B",
+          "text": "SELECT DISTINCT Salario FROM EMPRESA AS E WHERE EXISTS (SELECT * FROM EMPRESA AS I WHERE I.Salario >= E.Salario)"
+        },
+        {
+          "letter": "C",
+          "text": "SELECT DISTINCT Salario FROM EMPRESA AS E WHERE EXISTS (SELECT * FROM EMPRESA AS I WHERE I.Salario <= E.Salario)"
+        },
+        {
+          "letter": "D",
+          "text": "SELECT DISTINCT Salario FROM EMPRESA AS E WHERE EXISTS (SELECT * FROM EMPRESA AS I WHERE I.Salario > E.Salario)"
+        },
+        {
+          "letter": "E",
+          "text": "SELECT DISTINCT Salario FROM EMPRESA AS E WHERE EXISTS (SELECT * FROM EMPRESA AS I WHERE I.Salario < E.Salario)"
+        }
+      ],
+      "source": {
+        "examId": "poscomp-2018-exam",
+        "examSha256": "f32d14588519d7a9306c807ece6e6895cd1be448e6e15ff5b44df8c08822ced4",
+        "answerKeyId": "poscomp-2018-answer-key",
+        "answerKeySha256": "1338c8804ba36b5dbd0698eea6a79a7bdadf103b3cc9432f0ed1c131975a764d",
+        "answerKeyDefinitive": true,
+        "answerKeyPage": 1
+      }
+    },
+    {
+      "key": "Q52",
+      "kind": "OBJECTIVE",
+      "number": 52,
+      "block": "Tecnologia da Computação",
+      "pages": [
+        19
+      ],
+      "ligatureJoins": [],
+      "status": "rascunho",
+      "flags": [],
+      "answer": "C",
+      "prompt": "Com respeito à abordagem de cópia distinguida para o controle de concorrência de banco de dados distribuídos, analise as afirmações abaixo e assinale V, se verdadeiras, ou F, se falsas.\n( ) Uma cópia particular de cada item de dados é eleita como cópia distinguida, para que quaisquer solicitações de bloqueio e desbloqueio sejam desviadas do site que contém tal cópia.\n( ) Na técnica de site primário, quando uma transação obtém um read_lock, todas as cópias do item de dados devem ser atualizadas antes de liberar o bloqueio.\n( ) A técnica de cópia primária tenta distribuir a carga de coordenação de bloqueio entre vários sites.\n( ) O uso de site de backup para a técnica de site primário ameniza o problema de sobrecarga do site primário, o que minimiza gargalos no sistema.\n( ) A técnica de cópia primária em geral possui menor confiabilidade e menor disponibilidade do que a técnica de site primário.\nA ordem correta de preenchimento dos parênteses, de cima para baixo, é:",
+      "options": [
+        {
+          "letter": "A",
+          "text": "V – F – F – V – V."
+        },
+        {
+          "letter": "B",
+          "text": "F – V – F – F – F."
+        },
+        {
+          "letter": "C",
+          "text": "F – F – V – F – F."
+        },
+        {
+          "letter": "D",
+          "text": "V – F – F – V – F."
+        },
+        {
+          "letter": "E",
+          "text": "F – V – V – F – V."
+        }
+      ],
+      "source": {
+        "examId": "poscomp-2018-exam",
+        "examSha256": "f32d14588519d7a9306c807ece6e6895cd1be448e6e15ff5b44df8c08822ced4",
+        "answerKeyId": "poscomp-2018-answer-key",
+        "answerKeySha256": "1338c8804ba36b5dbd0698eea6a79a7bdadf103b3cc9432f0ed1c131975a764d",
+        "answerKeyDefinitive": true,
+        "answerKeyPage": 1
+      }
+    },
+    {
+      "key": "Q53",
+      "kind": "OBJECTIVE",
+      "number": 53,
+      "block": "Tecnologia da Computação",
+      "pages": [
+        19
+      ],
+      "ligatureJoins": [],
+      "status": "rascunho",
+      "flags": [],
+      "answer": "A",
+      "prompt": "Em relação à gestão de riscos no gerenciamento de projetos de software, analise as afirmações abaixo, assinalando V, se verdadeiras, ou F, se falsas.\n( ) Para identificar os riscos mais significativos em um projeto, a análise de riscos deve associar a cada risco uma medida representando sua probabilidade de ocorrência, e uma avaliação de seu impacto.\n( ) Existem diferentes estratégias para gerenciar riscos identificados. Um plano de contingência visa reduzir a probabilidade de ocorrência de um risco, e minimizar o seu impacto.\n( ) A gerência de riscos é um processo contínuo, pois, à medida que o projeto avança, os riscos gerenciados e as respectivas estratégias de gerência associadas podem se alterar.\nA ordem correta de preenchimento dos parênteses, de cima para baixo, é:",
+      "options": [
+        {
+          "letter": "A",
+          "text": "V – F – V."
+        },
+        {
+          "letter": "B",
+          "text": "V – F – F."
+        },
+        {
+          "letter": "C",
+          "text": "F – V – F."
+        },
+        {
+          "letter": "D",
+          "text": "F – F – V."
+        },
+        {
+          "letter": "E",
+          "text": "V – V – V."
+        }
+      ],
+      "source": {
+        "examId": "poscomp-2018-exam",
+        "examSha256": "f32d14588519d7a9306c807ece6e6895cd1be448e6e15ff5b44df8c08822ced4",
+        "answerKeyId": "poscomp-2018-answer-key",
+        "answerKeySha256": "1338c8804ba36b5dbd0698eea6a79a7bdadf103b3cc9432f0ed1c131975a764d",
+        "answerKeyDefinitive": true,
+        "answerKeyPage": 1
+      }
+    },
+    {
+      "key": "Q54",
+      "kind": "OBJECTIVE",
+      "number": 54,
+      "block": "Tecnologia da Computação",
+      "pages": [
+        19
+      ],
+      "ligatureJoins": [],
+      "status": "rascunho",
+      "flags": [],
+      "answer": "A",
+      "prompt": "Em Rede de Computadores, qual o nome do processo que permite fazer tunelamento?",
+      "options": [
+        {
+          "letter": "A",
+          "text": "Encapsulamento."
+        },
+        {
+          "letter": "B",
+          "text": "Reescrita."
+        },
+        {
+          "letter": "C",
+          "text": "Processamento."
+        },
+        {
+          "letter": "D",
+          "text": "VPN."
+        },
+        {
+          "letter": "E",
+          "text": "IPv6."
+        }
+      ],
+      "source": {
+        "examId": "poscomp-2018-exam",
+        "examSha256": "f32d14588519d7a9306c807ece6e6895cd1be448e6e15ff5b44df8c08822ced4",
+        "answerKeyId": "poscomp-2018-answer-key",
+        "answerKeySha256": "1338c8804ba36b5dbd0698eea6a79a7bdadf103b3cc9432f0ed1c131975a764d",
+        "answerKeyDefinitive": true,
+        "answerKeyPage": 1
+      }
+    },
+    {
+      "key": "Q55",
+      "kind": "OBJECTIVE",
+      "number": 55,
+      "block": "Tecnologia da Computação",
+      "pages": [
+        20
+      ],
+      "ligatureJoins": [],
+      "status": "rascunho",
+      "flags": [],
+      "answer": "A",
+      "prompt": "A paginação de sobra (shadow paging) é uma técnica útil na recuperação após falhas em sistemas de bancos de dados. Sobre essa técnica, assinale a alternativa INCORRETA.",
+      "options": [
+        {
+          "letter": "A",
+          "text": "O uso de logs e checkpoints são dispensáveis no contexto multiusuário com transações concorrentes."
+        },
+        {
+          "letter": "B",
+          "text": "Quando uma página é atualizada, essa página muda de local no disco, se não ocorrer falha na execução da transação."
+        },
+        {
+          "letter": "C",
+          "text": "No início de uma transação, o diretório cujas entradas apontam para as páginas de dados mais recentes no disco (diretório atual) é copiado para um diretório de sombra."
+        },
+        {
+          "letter": "D",
+          "text": "Durante a execução da transação, o diretório de sombra não é modificado."
+        },
+        {
+          "letter": "E",
+          "text": "Na ocorrência de falha, o estado de banco de dados antes da execução da transação está disponível por meio do diretório de sombra."
+        }
+      ],
+      "source": {
+        "examId": "poscomp-2018-exam",
+        "examSha256": "f32d14588519d7a9306c807ece6e6895cd1be448e6e15ff5b44df8c08822ced4",
+        "answerKeyId": "poscomp-2018-answer-key",
+        "answerKeySha256": "1338c8804ba36b5dbd0698eea6a79a7bdadf103b3cc9432f0ed1c131975a764d",
+        "answerKeyDefinitive": true,
+        "answerKeyPage": 1
+      }
+    },
+    {
+      "key": "Q56",
+      "kind": "OBJECTIVE",
+      "number": 56,
+      "block": "Tecnologia da Computação",
+      "pages": [
+        20
+      ],
+      "ligatureJoins": [],
+      "status": "revisao-manual",
+      "flags": [
+        "mencao-a-figura"
+      ],
+      "answer": "D",
+      "prompt": "Analise as seguintes assertivas sobre a notação UML 2.0:\nI. Um diagrama de classes ressalta relações estruturais entre elementos classificadores, tipicamente classes e interfaces.\nII. Diagramas de comunicação permitem modelar a troca de mensagens entre objetos, enfatizando as relações estruturais entre objetos/classes.\nIII. Um diagrama de componentes tem por objetivo mostrar a estrutura de um sistema em termos dos componentes de software que devem estar instalados em unidades de processamento (e.g. servidores) para o correto funcionamento do software.\nQuais estão corretas?",
+      "options": [
+        {
+          "letter": "A",
+          "text": "Apenas I."
+        },
+        {
+          "letter": "B",
+          "text": "Apenas II."
+        },
+        {
+          "letter": "C",
+          "text": "Apenas III."
+        },
+        {
+          "letter": "D",
+          "text": "Apenas I e II."
+        },
+        {
+          "letter": "E",
+          "text": "Apenas II e III."
+        }
+      ],
+      "source": {
+        "examId": "poscomp-2018-exam",
+        "examSha256": "f32d14588519d7a9306c807ece6e6895cd1be448e6e15ff5b44df8c08822ced4",
+        "answerKeyId": "poscomp-2018-answer-key",
+        "answerKeySha256": "1338c8804ba36b5dbd0698eea6a79a7bdadf103b3cc9432f0ed1c131975a764d",
+        "answerKeyDefinitive": true,
+        "answerKeyPage": 1
+      }
+    },
+    {
+      "key": "Q57",
+      "kind": "OBJECTIVE",
+      "number": 57,
+      "block": "Tecnologia da Computação",
+      "pages": [
+        20
+      ],
+      "ligatureJoins": [],
+      "status": "rascunho",
+      "flags": [],
+      "answer": "A",
+      "prompt": "As etapas abaixo fazem parte do processo (pipeline) de visualização tridimensional:\n1. Transformação de normalização e recorte.\n2. Transformação de visualização (câmera).\n3. Transformação de modelagem.\n4. Transformação de janela de visão (viewport).\n5. Transformação de projeção.\nA ordem correta em que essas etapas são realizadas no processo é:",
+      "options": [
+        {
+          "letter": "A",
+          "text": "3 – 2 – 5 – 1 – 4."
+        },
+        {
+          "letter": "B",
+          "text": "3 – 5 – 2 – 1 – 4."
+        },
+        {
+          "letter": "C",
+          "text": "2 – 1 – 4 – 5 – 3."
+        },
+        {
+          "letter": "D",
+          "text": "2 – 3 – 4 – 1 – 5."
+        },
+        {
+          "letter": "E",
+          "text": "1 – 3 – 2 – 4 – 5."
+        }
+      ],
+      "source": {
+        "examId": "poscomp-2018-exam",
+        "examSha256": "f32d14588519d7a9306c807ece6e6895cd1be448e6e15ff5b44df8c08822ced4",
+        "answerKeyId": "poscomp-2018-answer-key",
+        "answerKeySha256": "1338c8804ba36b5dbd0698eea6a79a7bdadf103b3cc9432f0ed1c131975a764d",
+        "answerKeyDefinitive": true,
+        "answerKeyPage": 1
+      }
+    },
+    {
+      "key": "Q58",
+      "kind": "OBJECTIVE",
+      "number": 58,
+      "block": "Tecnologia da Computação",
+      "pages": [
+        20
+      ],
+      "ligatureJoins": [],
+      "status": "rascunho",
+      "flags": [],
+      "answer": "C",
+      "prompt": "A técnica de mapeamento de textura baseada na aplicação de uma função de perturbação no vetor normal da superfície, de forma que a iluminação desta seja afetada, é denominada:",
+      "options": [
+        {
+          "letter": "A",
+          "text": "Textura procedural."
+        },
+        {
+          "letter": "B",
+          "text": "Textura sólida."
+        },
+        {
+          "letter": "C",
+          "text": "Bump mapping."
+        },
+        {
+          "letter": "D",
+          "text": "Frame mapping."
+        },
+        {
+          "letter": "E",
+          "text": "Environment mapping."
+        }
+      ],
+      "source": {
+        "examId": "poscomp-2018-exam",
+        "examSha256": "f32d14588519d7a9306c807ece6e6895cd1be448e6e15ff5b44df8c08822ced4",
+        "answerKeyId": "poscomp-2018-answer-key",
+        "answerKeySha256": "1338c8804ba36b5dbd0698eea6a79a7bdadf103b3cc9432f0ed1c131975a764d",
+        "answerKeyDefinitive": true,
+        "answerKeyPage": 1
+      }
+    },
+    {
+      "key": "Q59",
+      "kind": "OBJECTIVE",
+      "number": 59,
+      "block": "Tecnologia da Computação",
+      "pages": [
+        21
+      ],
+      "ligatureJoins": [],
+      "status": "revisao-manual",
+      "flags": [
+        "mencao-a-figura"
+      ],
+      "answer": "B",
+      "prompt": "A equalização de histograma de cores em uma imagem digital tem como objetivo:",
+      "options": [
+        {
+          "letter": "A",
+          "text": "Destacar um determinado canal."
+        },
+        {
+          "letter": "B",
+          "text": "Realçar diferenças de tonalidade."
+        },
+        {
+          "letter": "C",
+          "text": "Delimitar bordas."
+        },
+        {
+          "letter": "D",
+          "text": "Eliminar informações estranhas."
+        },
+        {
+          "letter": "E",
+          "text": "Converter para um novo modelo de cores."
+        }
+      ],
+      "source": {
+        "examId": "poscomp-2018-exam",
+        "examSha256": "f32d14588519d7a9306c807ece6e6895cd1be448e6e15ff5b44df8c08822ced4",
+        "answerKeyId": "poscomp-2018-answer-key",
+        "answerKeySha256": "1338c8804ba36b5dbd0698eea6a79a7bdadf103b3cc9432f0ed1c131975a764d",
+        "answerKeyDefinitive": true,
+        "answerKeyPage": 1
+      }
+    },
+    {
+      "key": "Q60",
+      "kind": "OBJECTIVE",
+      "number": 60,
+      "block": "Tecnologia da Computação",
+      "pages": [
+        21
+      ],
+      "ligatureJoins": [],
+      "status": "rascunho",
+      "flags": [],
+      "answer": "B",
+      "prompt": "No modelo de referência ISO/OSI, qual camada torna possível a comunicação entre computadores com diferentes representações de dados?",
+      "options": [
+        {
+          "letter": "A",
+          "text": "Sessão."
+        },
+        {
+          "letter": "B",
+          "text": "Apresentação."
+        },
+        {
+          "letter": "C",
+          "text": "Aplicação."
+        },
+        {
+          "letter": "D",
+          "text": "Transporte."
+        },
+        {
+          "letter": "E",
+          "text": "Representação."
+        }
+      ],
+      "source": {
+        "examId": "poscomp-2018-exam",
+        "examSha256": "f32d14588519d7a9306c807ece6e6895cd1be448e6e15ff5b44df8c08822ced4",
+        "answerKeyId": "poscomp-2018-answer-key",
+        "answerKeySha256": "1338c8804ba36b5dbd0698eea6a79a7bdadf103b3cc9432f0ed1c131975a764d",
+        "answerKeyDefinitive": true,
+        "answerKeyPage": 1
+      }
+    },
+    {
+      "key": "Q61",
+      "kind": "OBJECTIVE",
+      "number": 61,
+      "block": "Tecnologia da Computação",
+      "pages": [
+        21
+      ],
+      "ligatureJoins": [],
+      "status": "revisao-manual",
+      "flags": [
+        "mencao-a-figura"
+      ],
+      "answer": "A",
+      "prompt": "A quantização de imagens pode ser entendida como um processo de:",
+      "options": [
+        {
+          "letter": "A",
+          "text": "Conversão de cada amostra em uma observação discreta."
+        },
+        {
+          "letter": "B",
+          "text": "Equalização da distribuição de cores."
+        },
+        {
+          "letter": "C",
+          "text": "Correção da iluminação."
+        },
+        {
+          "letter": "D",
+          "text": "Discretização dos valores de brilho."
+        },
+        {
+          "letter": "E",
+          "text": "Mapeamento dos canais da imagem."
+        }
+      ],
+      "source": {
+        "examId": "poscomp-2018-exam",
+        "examSha256": "f32d14588519d7a9306c807ece6e6895cd1be448e6e15ff5b44df8c08822ced4",
+        "answerKeyId": "poscomp-2018-answer-key",
+        "answerKeySha256": "1338c8804ba36b5dbd0698eea6a79a7bdadf103b3cc9432f0ed1c131975a764d",
+        "answerKeyDefinitive": true,
+        "answerKeyPage": 1
+      }
+    },
+    {
+      "key": "Q62",
+      "kind": "OBJECTIVE",
+      "number": 62,
+      "block": "Tecnologia da Computação",
+      "pages": [
+        21
+      ],
+      "ligatureJoins": [],
+      "status": "rascunho",
+      "flags": [],
+      "answer": "D",
+      "prompt": "Relacione a Coluna 1 à Coluna 2, associando os diferentes tipos de falha com as suas descrições.\nColuna 1\n1. Por queda.\n2. Por omissão.\n3. De transição de estado.\n4. Arbitrária.\nColuna 2 ( ) O servidor não consegue responder a requisições que chegam.\n( ) O servidor se desvia do fluxo de controle correto.\n( ) O servidor produz saídas que nunca deveriam ter produzido, mas não podem ser detectadas como incorretas.\n( ) O servidor para de funcionar, mas estava funcionando corretamente até parar.\nA ordem correta de preenchimento dos parênteses, de cima para baixo, é:",
+      "options": [
+        {
+          "letter": "A",
+          "text": "1 – 2 – 3 – 4."
+        },
+        {
+          "letter": "B",
+          "text": "4 – 1 – 2 – 3."
+        },
+        {
+          "letter": "C",
+          "text": "3 – 4 – 1 – 2."
+        },
+        {
+          "letter": "D",
+          "text": "2 – 3 – 4 – 1."
+        },
+        {
+          "letter": "E",
+          "text": "4 – 2 – 1 – 3."
+        }
+      ],
+      "source": {
+        "examId": "poscomp-2018-exam",
+        "examSha256": "f32d14588519d7a9306c807ece6e6895cd1be448e6e15ff5b44df8c08822ced4",
+        "answerKeyId": "poscomp-2018-answer-key",
+        "answerKeySha256": "1338c8804ba36b5dbd0698eea6a79a7bdadf103b3cc9432f0ed1c131975a764d",
+        "answerKeyDefinitive": true,
+        "answerKeyPage": 1
+      }
+    },
+    {
+      "key": "Q63",
+      "kind": "OBJECTIVE",
+      "number": 63,
+      "block": "Tecnologia da Computação",
+      "pages": [
+        22
+      ],
+      "ligatureJoins": [],
+      "status": "anulada",
+      "flags": [
+        "figura"
+      ],
+      "answer": "ANULADA",
+      "prompt": "O Autômato Finito Não Determinista (AFND) abaixo foi construído utilizando o algoritmo de Thompson tomando-se como base uma determinada Expressão Regular (ER). Esse AFND deve ser transformado para um Autômato Finito Determinístico (AFD), utilizando o algoritmo de subconjuntos. Em relação à ER e à conversão AFND para AFD, considere as assertivas abaixo, assinalando V, se verdadeiras, ou F, se falsas.\n( ) A ER de origem é “(ab|b+)+a”.\n( ) A ER de origem é “(ab|b*)+a”.\n( ) A ER de origem é “(ab|b*)*a”.\n( ) O AFD resultante tem 4 estados.\n( ) O AFD resultante tem 5 estados.\nA ordem correta de preenchimento dos parênteses, de cima para baixo, é:",
+      "options": [
+        {
+          "letter": "A",
+          "text": "V – F – F – F – V."
+        },
+        {
+          "letter": "B",
+          "text": "F – V – F – V – F."
+        },
+        {
+          "letter": "C",
+          "text": "F – V – F – F – V."
+        },
+        {
+          "letter": "D",
+          "text": "F – F – V – F – V."
+        },
+        {
+          "letter": "E",
+          "text": "V – F – V – V – F."
+        }
+      ],
+      "source": {
+        "examId": "poscomp-2018-exam",
+        "examSha256": "f32d14588519d7a9306c807ece6e6895cd1be448e6e15ff5b44df8c08822ced4",
+        "answerKeyId": "poscomp-2018-answer-key",
+        "answerKeySha256": "1338c8804ba36b5dbd0698eea6a79a7bdadf103b3cc9432f0ed1c131975a764d",
+        "answerKeyDefinitive": true,
+        "answerKeyPage": 1
+      }
+    },
+    {
+      "key": "Q64",
+      "kind": "OBJECTIVE",
+      "number": 64,
+      "block": "Tecnologia da Computação",
+      "pages": [
+        22
+      ],
+      "ligatureJoins": [],
+      "status": "rascunho",
+      "flags": [],
+      "answer": "A",
+      "prompt": "Quando um processo na máquina A chama um procedimento na máquina B, o processo chamador em A é suspenso, e a execução do procedimento chamado ocorre em B. Informações podem ser transportadas do chamador para quem foi chamado nos parâmetros e podem voltar no resultado do procedimento. Absolutamente nada da troca de mensagens é visível para o programador. Esse método é conhecido como:",
+      "options": [
+        {
+          "letter": "A",
+          "text": "Chamada de Procedimento Remoto (RPC)."
+        },
+        {
+          "letter": "B",
+          "text": "Protocolo Universal de Datagramas (UDP)."
+        },
+        {
+          "letter": "C",
+          "text": "Protocolo de Transporte em Tempo Real (RTP)."
+        },
+        {
+          "letter": "D",
+          "text": "Middleware Orientado a Mensagem (MOM)."
+        },
+        {
+          "letter": "E",
+          "text": "Linguagem de Programação de Interface (IDL)."
+        }
+      ],
+      "source": {
+        "examId": "poscomp-2018-exam",
+        "examSha256": "f32d14588519d7a9306c807ece6e6895cd1be448e6e15ff5b44df8c08822ced4",
+        "answerKeyId": "poscomp-2018-answer-key",
+        "answerKeySha256": "1338c8804ba36b5dbd0698eea6a79a7bdadf103b3cc9432f0ed1c131975a764d",
+        "answerKeyDefinitive": true,
+        "answerKeyPage": 1
+      }
+    },
+    {
+      "key": "Q65",
+      "kind": "OBJECTIVE",
+      "number": 65,
+      "block": "Tecnologia da Computação",
+      "pages": [
+        22
+      ],
+      "ligatureJoins": [],
+      "status": "rascunho",
+      "flags": [],
+      "answer": "B",
+      "prompt": "Qual protocolo que converte nome em string ASCII em endereço de rede?",
+      "options": [
+        {
+          "letter": "A",
+          "text": "Stringle."
+        },
+        {
+          "letter": "B",
+          "text": "DNS."
+        },
+        {
+          "letter": "C",
+          "text": "ARP."
+        },
+        {
+          "letter": "D",
+          "text": "IP."
+        },
+        {
+          "letter": "E",
+          "text": "TCP."
+        }
+      ],
+      "source": {
+        "examId": "poscomp-2018-exam",
+        "examSha256": "f32d14588519d7a9306c807ece6e6895cd1be448e6e15ff5b44df8c08822ced4",
+        "answerKeyId": "poscomp-2018-answer-key",
+        "answerKeySha256": "1338c8804ba36b5dbd0698eea6a79a7bdadf103b3cc9432f0ed1c131975a764d",
+        "answerKeyDefinitive": true,
+        "answerKeyPage": 1
+      }
+    },
+    {
+      "key": "Q66",
+      "kind": "OBJECTIVE",
+      "number": 66,
+      "block": "Tecnologia da Computação",
+      "pages": [
+        23
+      ],
+      "ligatureJoins": [],
+      "status": "rascunho",
+      "flags": [],
+      "answer": "E",
+      "prompt": "O aprendizado de máquina, é um campo de estudo que:",
+      "options": [
+        {
+          "letter": "A",
+          "text": "Oferece aos computadores a habilidade de aprender exatamente a função para a qual foram programados."
+        },
+        {
+          "letter": "B",
+          "text": "Dá aos computadores a habilidade de aprender qualquer problema."
+        },
+        {
+          "letter": "C",
+          "text": "Dá aos computadores a habilidade de aprender como um agente deve agir em um ambiente."
+        },
+        {
+          "letter": "D",
+          "text": "Dá aos computadores a habilidade de aprender como reduzir erros."
+        },
+        {
+          "letter": "E",
+          "text": "Dá aos computadores a habilidade de aprender sem serem explicitamente programados para a tarefa."
+        }
+      ],
+      "source": {
+        "examId": "poscomp-2018-exam",
+        "examSha256": "f32d14588519d7a9306c807ece6e6895cd1be448e6e15ff5b44df8c08822ced4",
+        "answerKeyId": "poscomp-2018-answer-key",
+        "answerKeySha256": "1338c8804ba36b5dbd0698eea6a79a7bdadf103b3cc9432f0ed1c131975a764d",
+        "answerKeyDefinitive": true,
+        "answerKeyPage": 1
+      }
+    },
+    {
+      "key": "Q67",
+      "kind": "OBJECTIVE",
+      "number": 67,
+      "block": "Tecnologia da Computação",
+      "pages": [
+        23
+      ],
+      "ligatureJoins": [],
+      "status": "rascunho",
+      "flags": [],
+      "answer": "C",
+      "prompt": "Qual é a classe de algoritmos de sincronização que assegura que, em um conjunto de processos distribuídos, pelo menos, um processo por vez tem acesso a um recurso compartilhado?",
+      "options": [
+        {
+          "letter": "A",
+          "text": "Relógios vetoriais."
+        },
+        {
+          "letter": "B",
+          "text": "Eleição."
+        },
+        {
+          "letter": "C",
+          "text": "Exclusão mútua distribuída."
+        },
+        {
+          "letter": "D",
+          "text": "Relógios lógicos."
+        },
+        {
+          "letter": "E",
+          "text": "Posicionamento global."
+        }
+      ],
+      "source": {
+        "examId": "poscomp-2018-exam",
+        "examSha256": "f32d14588519d7a9306c807ece6e6895cd1be448e6e15ff5b44df8c08822ced4",
+        "answerKeyId": "poscomp-2018-answer-key",
+        "answerKeySha256": "1338c8804ba36b5dbd0698eea6a79a7bdadf103b3cc9432f0ed1c131975a764d",
+        "answerKeyDefinitive": true,
+        "answerKeyPage": 1
+      }
+    },
+    {
+      "key": "Q68",
+      "kind": "OBJECTIVE",
+      "number": 68,
+      "block": "Tecnologia da Computação",
+      "pages": [
+        23
+      ],
+      "ligatureJoins": [],
+      "status": "revisao-manual",
+      "flags": [
+        "mencao-a-figura",
+        "codigo"
+      ],
+      "answer": "D",
+      "prompt": "A fase de análise sintática de um compilador pode ser implementada através de reconhecedores (parsers) de gramáticas livres de contexto, com estratégias ascendentes (bottom- up) ou descendentes (top-down). Considere a gramática com cinco produções abaixo, sendo que são não terminais os símbolos S e A, sendo o primeiro o símbolo não terminal inicial da gramática, e, os demais, símbolos terminais:\nAnalise as seguintes assertivas:\nI. A gramática é reconhecida por um analisador preditivo LL(1), pois as características da gramática não inibem a construção da tabela de reconhecimento.\nII. Esta gramática não é reconhecida por um analisador LR(0), pois existe um conflito do tipo empilha-reduz no estado que contém os seguintes itens LR(0) “S -> bd . a”, e “A → d”.\nIII. A gramática é reconhecida por uma analisador SLR(1), pois ele resolve o conflito do tipo empilha-reduz LR(0).\nIV. A gramática é LR(1).\nQuais estão corretas?",
+      "options": [
+        {
+          "letter": "A",
+          "text": "Apenas I."
+        },
+        {
+          "letter": "B",
+          "text": "Apenas II."
+        },
+        {
+          "letter": "C",
+          "text": "Apenas II e III."
+        },
+        {
+          "letter": "D",
+          "text": "Apenas II e IV."
+        },
+        {
+          "letter": "E",
+          "text": "I, II, III e IV."
+        }
+      ],
+      "source": {
+        "examId": "poscomp-2018-exam",
+        "examSha256": "f32d14588519d7a9306c807ece6e6895cd1be448e6e15ff5b44df8c08822ced4",
+        "answerKeyId": "poscomp-2018-answer-key",
+        "answerKeySha256": "1338c8804ba36b5dbd0698eea6a79a7bdadf103b3cc9432f0ed1c131975a764d",
+        "answerKeyDefinitive": true,
+        "answerKeyPage": 1
+      }
+    },
+    {
+      "key": "Q69",
+      "kind": "OBJECTIVE",
+      "number": 69,
+      "block": "Tecnologia da Computação",
+      "pages": [
+        24
+      ],
+      "ligatureJoins": [],
+      "status": "revisao-manual",
+      "flags": [
+        "fonte-de-simbolos"
+      ],
+      "answer": "C",
+      "prompt": "Árvores de decisão são algoritmos que utilizam:",
+      "options": [
+        {
+          "letter": "A",
+          "text": "Estruturas de IF-ELSE para realizar aprendizado."
+        },
+        {
+          "letter": "B",
+          "text": "Estruturas de repetição alinhadas para realizar aprendizado."
+        },
+        {
+          "letter": "C",
+          "text": "Aprendizado estatístico para construção de regras no aprendizado."
+        },
+        {
+          "letter": "D",
+          "text": "Exclusivamente funções matemáticas como estruturas de dados elementares para realizar aprendizado."
+        },
+        {
+          "letter": "E",
+          "text": "Paradigma de programação em lógica para realizar aprendizado."
+        }
+      ],
+      "source": {
+        "examId": "poscomp-2018-exam",
+        "examSha256": "f32d14588519d7a9306c807ece6e6895cd1be448e6e15ff5b44df8c08822ced4",
+        "answerKeyId": "poscomp-2018-answer-key",
+        "answerKeySha256": "1338c8804ba36b5dbd0698eea6a79a7bdadf103b3cc9432f0ed1c131975a764d",
+        "answerKeyDefinitive": true,
+        "answerKeyPage": 1
+      }
+    },
+    {
+      "key": "Q70",
+      "kind": "OBJECTIVE",
+      "number": 70,
+      "block": "Tecnologia da Computação",
+      "pages": [
+        24
+      ],
+      "ligatureJoins": [],
+      "status": "revisao-manual",
+      "flags": [
+        "fonte-de-simbolos",
+        "caracteres-suspeitos"
+      ],
+      "answer": "A",
+      "prompt": "Considere as assertivas abaixo sobre teste de sistema:\n O teste de ______________ tem por objetivo fazer o software falhar de diferentes maneiras, a fim de verificar a capacidade de recuperação do software a um estado normal de funcionamento.  O teste de ______________ exercita o sistema de forma a observar seu desempenho em situações de demanda anormal de recursos, quer em termos de quantidade, frequência ou volume.\n O teste ___________ exercita o software em cada ambiente ou plataforma no qual deve funcionar. Também pode incluir examinar os procedimentos de instalação, softwares para a instalação (e.g. instaladores), e a documentação usada para apresentar o software ao usuário.\nAssinale a alternativa que preenche, correta e respectivamente, as lacunas das assertivas acima.",
+      "options": [
+        {
+          "letter": "A",
+          "text": "recuperação – stress – de implantação"
+        },
+        {
+          "letter": "B",
+          "text": "segurança – stress – beta"
+        },
+        {
+          "letter": "C",
+          "text": "recuperação – carga – de implantação"
+        },
+        {
+          "letter": "D",
+          "text": "segurança – carga – de implantação"
+        },
+        {
+          "letter": "E",
+          "text": "recuperação – stress – beta"
+        }
+      ],
+      "source": {
+        "examId": "poscomp-2018-exam",
+        "examSha256": "f32d14588519d7a9306c807ece6e6895cd1be448e6e15ff5b44df8c08822ced4",
+        "answerKeyId": "poscomp-2018-answer-key",
+        "answerKeySha256": "1338c8804ba36b5dbd0698eea6a79a7bdadf103b3cc9432f0ed1c131975a764d",
+        "answerKeyDefinitive": true,
+        "answerKeyPage": 1
+      }
+    }
+  ]
+}
