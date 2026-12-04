@@ -61,10 +61,11 @@ Mesma composição atual (capa, para você estudar, lateral), mas **toda frase e
 
 ### 5.3 Questão e prova
 
-- **Durante a prova:** uma barra fixa de uma linha (sair, "POSCOMP 2024 · 12/68", tempo, pausar, folha). A folha de respostas é coluna lateral no computador e folha de baixo no celular, aberta pelo botão "Folha"; nunca vem antes da questão. A questão mostra só o recorte e uma linha de fonte ("SBC · POSCOMP 2024 · questão 12 · página 4 do PDF"); área, assunto e versão ficam para o resultado.
+- **Durante a prova:** uma barra fixa (sair, "POSCOMP 2024 · Pós-graduação" sobre "Questão 12 de 70", tempo, pausar, folha). A folha de respostas é coluna lateral acima de 1000 px e folha de baixo abaixo disso, aberta pelo botão "Folha"; nunca vem antes da questão. A questão mostra só o recorte e uma linha de fonte ("POSCOMP 2024 · questão 12 · página 4 da prova oficial"); área, assunto e versão ficam para o resultado.
+- **Modo foco:** enquanto o relógio corre, o menu lateral recolhe no botão "Menu" do cabeçalho, também no computador; ao pausar ou sair, ele volta.
 - **Fora da prova (banco, página pública):** título, uma linha de assunto, uma linha de fonte com o PDF; versão vai para "Sobre esta questão".
-- **Leitura no celular:** abaixo de 600 px, o recorte ganha "Ler em texto" ao lado de "Ampliar"; a transcrição continua identificada como automática e conferida por agente, e a imagem continua valendo em caso de diferença.
-- **Banco:** o assunto vira o título da linha; "POSCOMP 2026 · Q1" vira metadado.
+- **Ler em texto:** o recorte ganha "Ler em texto" ao lado de "Ampliar" em qualquer largura (na etapa B, o botão deixou de ser só do celular, porque quem usa leitor de tela ou amplia a fonte também precisa dele). A transcrição continua identificada como automática e conferida por agentes, sem revisão humana, e a imagem continua valendo em caso de diferença.
+- **Banco:** na questão oficial com assunto, o assunto vira o título da linha e "POSCOMP 2026 · Questão 1" vira metadado; o ano só aparece no metadado quando o título e a referência ainda não o mostram.
 
 ## 6. Regras de implementação
 
@@ -79,11 +80,11 @@ Mesma composição atual (capa, para você estudar, lateral), mas **toda frase e
 | Etapa | Entrega | Estado |
 | --- | --- | --- |
 | A | Marca Caderno, estante, cabeçalho, menu lateral por capacidade, rodapé e crédito por família; `@defer` no início para o pacote inicial voltar a ~470 kB | entregue em `claude/design-caderno` |
-| B | Questão e prova limpas (barra única, folha de baixo, linha de fonte, leitura em texto) e banco com assunto no título | a fazer |
+| B | Questão e prova limpas (barra única, folha de baixo, linha de fonte, leitura em texto) e banco com assunto no título | entregue em `claude/design-caderno` |
 | C | Página inicial deslogada (masthead, estante viva, questão do dia, princípios) com CSS próprio | a fazer |
 | D | Início logado por trilha (saudação, gabarito, formato da prova e Biblioteca vindos da trilha aberta) | entregue em `claude/design-caderno` |
 
-## 8. Onde está no código (etapas A e D)
+## 8. Onde está no código (etapas A, B e D)
 
 | Peça | Arquivos |
 | --- | --- |
@@ -94,5 +95,9 @@ Mesma composição atual (capa, para você estudar, lateral), mas **toda frase e
 | Crédito da banca | `authorCredit` no catálogo e no caderno de erros (API); `originLabel` em `origin-label.ts` |
 | Pacote inicial | início com `@defer (on immediate)`; cache do painel em `home-snapshot.ts` |
 | Início por trilha | `home.component.*` recebe a trilha aberta; formato vigente, fatos e mapa em `exam-tracks.ts` (`latestFormat`, `formatFactsLabel`, `formatMapLabel`) |
+| Questão | `question-content.component.{ts,html,css}` com `variant`: `page` (assunto, título e linha de fonte), `exam` (só recorte e fonte curta) e `review` (assunto e fonte curta); linhas de fonte em `creditLine`, `editionLine` e `examSourceLine`; "Ler em texto" no mesmo componente |
+| Prova | `exam.component.{ts,html,css}`: barra (`barKicker`, `positionLabel`, `exitLabel`), folha de respostas num único `ng-template` usado na coluna lateral ou no `<dialog class="sheet-drawer">` (`SIDE_SHEET_MIN_WIDTH`), rótulos das células em `sheetCellLabel` |
+| Modo foco | classe `exam-focus` do shell em `main.ts` e `app-shell.css`; `compact` em `study-navigation.component.ts` |
+| Banco | título e metadado da linha em `catalog-row.ts` (`catalogRowLabel`, `catalogRowMeta`) |
 
-Testes: `tests/exam-shelf.test.ts` e `tests/exam-tracks-routing.test.ts` (unitários); `tests/browser/tracks-ui.spec.ts` (estante, troca de prova e menu) e `tests/browser/home-tracks.spec.ts` (início por trilha) no navegador.
+Testes: `tests/exam-shelf.test.ts`, `tests/exam-tracks-routing.test.ts` e `tests/catalog-row.test.ts` (unitários); no navegador, `tests/browser/tracks-ui.spec.ts` (estante, troca de prova e menu), `tests/browser/home-tracks.spec.ts` (início por trilha), `tests/browser/exam.spec.ts` (folha de baixo pelo teclado), `tests/browser/edition-exam.spec.ts` (barra, modo foco e pausa) e `tests/browser/image-question.spec.ts` (Ler em texto).
