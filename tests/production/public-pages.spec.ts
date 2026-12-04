@@ -17,9 +17,9 @@ const TRACK = { path: "/enade/computacao", name: "ENADE Computação" };
 const EDITION = `${TRACK.path}/${YEAR}-bacharelado`;
 const LABEL = `ENADE Computação ${YEAR} · Bacharelado`;
 const TITLES = {
-  edition: `${LABEL}: prova oficial com gabarito · CadernoCC`,
-  question: (number: number) => `${LABEL} · Questão ${number} · CadernoCC`,
-  missing: "Página não encontrada · CadernoCC",
+  edition: `${LABEL}: prova oficial com gabarito · Caderno`,
+  question: (number: number) => `${LABEL} · Questão ${number} · Caderno`,
+  missing: "Página não encontrada · Caderno",
 };
 const TOPICS = ["Redes de computadores", "Algoritmos", "Banco de dados"];
 const batch = `TEST ONLY public-pages ${randomUUID()}`;

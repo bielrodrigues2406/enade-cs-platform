@@ -5,7 +5,6 @@ import { MascotComponent, type MascotPose } from "./mascot.component";
 import { MascotService } from "./mascot.service";
 import { Component, EventEmitter, Input, OnChanges, Output, SimpleChanges, inject, signal } from "@angular/core";
 import { withTrackParam } from "./exam-tracks";
-import type { ReviewItem } from "./review.component";
 import { AREA_SIMULATION_LIMIT, chooseAreaSimulation, type PracticeRequest } from "./practice-request";
 import { ChoiceService } from "./choice-dialog";
 import { EngagementService } from "./engagement.service";
@@ -13,40 +12,10 @@ import { NewsService } from "./news.service";
 import { ResumeService, type ResumePlace } from "./resume.service";
 import { originLabel } from "./origin-label";
 import { AnswerKeyPromoComponent } from "./answer-key-promo.component";
+import type { ReviewItem } from "./review.component";
+import { recallHomeSnapshot, rememberHomeSnapshot, type AreaProgress, type HomeCatalog, type Notebook, type Progress } from "./home-snapshot";
 
-type CatalogRow = {
-  id: string;
-  title: string;
-  topic: string;
-  origin: string;
-  answered: boolean;
-  demonstration: boolean;
-};
-type HomeCatalog = {
-  summary: { total: number; answered: number; official: number; author: number; demonstration: number };
-  suggestions: CatalogRow[];
-};
-type Notebook = {
-  summary: { answered: number; correct: number; incorrect: number };
-  items: ReviewItem[];
-  total: number;
-};
-/** Primeira resposta de cada questão da área (GET /api/me/progress). */
-type AreaProgress = { area: string; published: number; firstAttempts: number; firstCorrect: number };
-type Progress = {
-  areas: AreaProgress[];
-  errors: { total: number; ready: number };
-  active: { id: string; kind: "PARTIAL" | "EDITION" | "FORMAT"; formatYear?: number | null; size: number; area: string | null; pausedAt: string | null; answered: number } | null;
-};
 type Week = { label: string; now: boolean; exam: boolean };
-
-type HomeSnapshot = { trackId: string | null; catalog: HomeCatalog | null; notebook: Notebook | null; progress: Progress | null };
-/** Último painel carregado nesta aba: volta pronto e se atualiza por trás. */
-let lastHome: HomeSnapshot | null = null;
-/** Ao entrar, sair ou trocar de conta, o painel guardado não vale mais. */
-export function forgetHomeSnapshot() {
-  lastHome = null;
-}
 
 // Data de aplicação para bacharelados/CST segundo o Inep (MASTER-SPEC §2).
 // Revalidar a cada edição; a página informa a fonte.
@@ -151,10 +120,11 @@ export class HomeComponent implements OnChanges {
   private abort = new AbortController();
 
   ngOnInit() {
-    if (lastHome && lastHome.trackId === this.trackId) {
-      this.catalog.set(lastHome.catalog);
-      this.notebook.set(lastHome.notebook);
-      this.progress.set(lastHome.progress);
+    const snapshot = recallHomeSnapshot(this.trackId);
+    if (snapshot) {
+      this.catalog.set(snapshot.catalog);
+      this.notebook.set(snapshot.notebook);
+      this.progress.set(snapshot.progress);
     }
     void this.load();
     void this.loadStudyArea();
@@ -286,9 +256,7 @@ export class HomeComponent implements OnChanges {
   ratio(part: number, whole: number) {
     return whole ? Math.min(1, part / whole) : 0;
   }
-  originLabel(origin: string, demonstration: boolean) {
-    return originLabel(origin, demonstration);
-  }
+  readonly originLabel = originLabel;
   shortDate(iso: string) {
     const date = new Date(iso);
     return `${String(date.getDate()).padStart(2, "0")}/${String(date.getMonth() + 1).padStart(2, "0")}`;
@@ -351,7 +319,7 @@ export class HomeComponent implements OnChanges {
     if (catalog) this.catalog.set(catalog);
     // Escolhe a pose com os dados resolvidos, antes do primeiro gesto.
     this.introPose.set(this.active() ? "relogio" : this.readyErrors() ? "lupa" : this.justAfterExam() ? "prova-entregue" : "contente");
-    if (catalog && notebook && progress) lastHome = { trackId: this.trackId, catalog, notebook, progress };
+    if (catalog && notebook && progress) rememberHomeSnapshot({ trackId: this.trackId, catalog, notebook, progress });
   }
 
   /**

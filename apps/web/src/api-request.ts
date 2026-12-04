@@ -20,8 +20,8 @@ export function responseError(response: Response, data: unknown): ApiRequestErro
       "Muitas solicitações em pouco tempo. Aguarde um pouco e tente novamente.";
   } else if (response.status >= 500) {
     message = response.status === 503 && body.code === "SERVICE_MAINTENANCE" ?
-      "O CadernoCC está em manutenção. Tente novamente mais tarde." :
-      "O CadernoCC está temporariamente indisponível. Tente novamente em instantes.";
+      "O Caderno está em manutenção. Tente novamente mais tarde." :
+      "O Caderno está temporariamente indisponível. Tente novamente em instantes.";
   } else if (typeof body.message === "string" && body.message.trim() && body.message.length <= 600 &&
       !["Unauthorized", "Forbidden", "Not Found", "Bad Request", "Payload Too Large"].includes(body.message)) {
     message = body.message;
@@ -47,7 +47,7 @@ export async function requestJson<T>(url: string, init?: RequestInit): Promise<T
     const writing = init?.method && !["GET", "HEAD"].includes(init.method.toUpperCase());
     throw new ApiRequestError(writing ?
       "Não foi possível confirmar a operação. Mantenha esta página aberta, verifique a conexão e tente novamente." :
-      "Não foi possível conectar ao CadernoCC. Verifique a conexão e tente novamente.", 0);
+      "Não foi possível conectar ao Caderno. Verifique a conexão e tente novamente.", 0);
   }
   const data: unknown = await response.json().catch((error: unknown) => {
     if (error instanceof Error && error.name === "AbortError") throw error;

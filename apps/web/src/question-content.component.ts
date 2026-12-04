@@ -65,9 +65,7 @@ export class QuestionContentComponent {
   isImage() {
     return this.question.presentation === "IMAGE" && !!this.question.images?.length;
   }
-  originLabel(origin: string, demonstration = false) {
-    return originLabel(origin, demonstration, this.question?.authorCredit);
-  }
+  readonly originLabel = originLabel;
   modalityLabel(modality: string) {
     return modalityLabel(modality);
   }

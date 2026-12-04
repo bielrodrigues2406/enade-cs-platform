@@ -57,7 +57,7 @@ async function page(path: string) {
 
 test("a track address is served with its own title, description, canonical and Open Graph", async () => {
   const html = await page("/enade/computacao");
-  const title = "ENADE Computação: questões oficiais com gabarito · CadernoCC";
+  const title = "ENADE Computação: questões oficiais com gabarito · Caderno";
   assert.equal(html.match(/<title>/g)?.length, 1);
   assert.ok(html.includes(`<title>${title}</title>`));
   assert.ok(html.includes(`<meta property="og:title" content="${title}" />`));

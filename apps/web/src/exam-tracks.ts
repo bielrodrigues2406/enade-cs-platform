@@ -1,4 +1,4 @@
-import { SECTION_PATHS } from "./study-navigation";
+import { SECTION_PATHS, type StudyCapabilities } from "./study-navigation";
 
 /**
  * Contrato tipado e roteamento puro das trilhas multiexame (ADR-017/018, PR 2b).
@@ -152,6 +152,64 @@ export function formatMinutesLabel(minutes: number | null | undefined): string |
   const rest = minutes % 60;
   if (!hours) return `${rest} min`;
   return rest ? `${hours} h ${rest} min` : `${hours} h`;
+}
+
+/** Uma família na estante de provas, com as trilhas dela na ordem da API. */
+export type ShelfFamily = { family: ExamFamilySummary; tracks: ExamTrack[] };
+
+/**
+ * Agrupa as trilhas por família, na ordem em que a API as entrega. As
+ * disponíveis vêm antes das que ainda estão em preparação, dentro de cada
+ * família; a família sem nenhuma disponível vai para o fim da estante.
+ */
+export function shelfFamilies(tracks: readonly ExamTrack[]): ShelfFamily[] {
+  const byFamily = new Map<string, ShelfFamily>();
+  for (const track of tracks) {
+    const group = byFamily.get(track.family.id) ?? { family: track.family, tracks: [] };
+    group.tracks.push(track);
+    byFamily.set(track.family.id, group);
+  }
+  const groups = [...byFamily.values()].map((group) => ({
+    family: group.family,
+    tracks: [...group.tracks.filter((track) => track.available), ...group.tracks.filter((track) => !track.available)],
+  }));
+  const hasAvailable = (group: ShelfFamily) => group.tracks.some((track) => track.available);
+  return [...groups.filter(hasAvailable), ...groups.filter((group) => !hasAvailable(group))];
+}
+
+/** Busca na estante por família, nome completo, curso ou banca, sem acento e sem caixa. */
+export function matchesShelfQuery(track: ExamTrack, query: string): boolean {
+  const normalize = (text: string) => text.normalize("NFD").replace(/\p{Diacritic}/gu, "").toLowerCase();
+  const terms = normalize(query).split(/\s+/).filter(Boolean);
+  if (!terms.length) return true;
+  const haystack = normalize([track.name, track.family.name, track.family.fullName, track.family.authorCredit, track.course.name].join(" "));
+  return terms.every((term) => haystack.includes(term));
+}
+
+/** "246 questões oficiais", no singular quando é uma. */
+export function officialCountLabel(track: ExamTrack): string {
+  const official = track.counts.official;
+  return `${official.toLocaleString("pt-BR")} ${official === 1 ? "questão oficial" : "questões oficiais"}`;
+}
+
+/** "9 edições", no singular quando é uma. */
+export function editionsCountLabel(track: ExamTrack): string {
+  const editions = track.counts.editions;
+  return `${editions} ${editions === 1 ? "edição" : "edições"}`;
+}
+
+/**
+ * Capacidades da trilha aberta. Sem trilha (lista ainda não carregada ou
+ * instalação sem trilhas), tudo fica disponível, como antes do multiexame.
+ * Biblioteca e flashcards vêm do núcleo de Computação, que vale para as
+ * trilhas desse curso.
+ */
+export function trackCapabilities(track: ExamTrack | null | undefined): StudyCapabilities {
+  return {
+    discursive: !track || track.counts.discursive > 0,
+    answerKey2026: supportsEnade2026Format(track?.id),
+    library: !track || track.course.slug === "computacao",
+  };
 }
 
 /** Slug usado no atributo [data-exam] do shell para o token --color-exam-spine. */

@@ -111,8 +111,8 @@ test("server HTML, CSP, responsive layout and CLS stay healthy on /enade/computa
   });
 
   for (const [trackPath, expectedTitle, expectedHeading] of [
-    ["/enade/computacao", "ENADE Computação: questões oficiais com gabarito · CadernoCC", "ENADE Computação"],
-    ["/poscomp", "POSCOMP: questões oficiais com gabarito · CadernoCC", "POSCOMP"],
+    ["/enade/computacao", "ENADE Computação: questões oficiais com gabarito · Caderno", "ENADE Computação"],
+    ["/poscomp", "POSCOMP: questões oficiais com gabarito · Caderno", "POSCOMP"],
   ] as const) {
     // 1. HTML entregue diretamente pelo servidor (webShell + seo.ts) sem JS.
     const raw = await fetch(`${ORIGIN}${trackPath}`);

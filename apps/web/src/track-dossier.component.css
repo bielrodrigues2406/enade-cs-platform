@@ -10,16 +10,9 @@
   counter-reset: td-section;
 }
 
-.td[data-exam="enade"] {
-  --color-exam-spine: var(--color-accent);
-}
-
-.td[data-exam="poscomp"] {
-  --color-exam-spine: oklch(0.45 0.10 160);
-}
-
-.td[data-exam="pnd"] {
-  --color-exam-spine: oklch(0.45 0.10 38);
+/* A cor de cada família vem do token global --color-family ([data-exam] em styles.css). */
+.td[data-exam] {
+  --color-exam-spine: var(--color-family);
 }
 
 .td-status {

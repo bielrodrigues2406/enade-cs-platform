@@ -179,7 +179,7 @@ const POSCOMP_COMPLETED_ATTEMPT = {
   ],
 };
 
-test("track selector switches exam context, opens /poscomp dossier, and preserves layout across viewports", async ({ page }) => {
+test("exam shelf switches exam context, opens /poscomp dossier, and preserves layout across viewports", async ({ page }) => {
   const seenCatalogTracks: (string | null)[] = [];
   await page.route("**/api/tracks", (route) =>
     route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ tracks: MOCK_TRACKS }) }),
@@ -227,25 +227,38 @@ test("track selector switches exam context, opens /poscomp dossier, and preserve
   await page.goto("/questoes");
   await expect(page.getByRole("heading", { name: "Banco de questões", exact: true })).toBeVisible();
 
-  // Trigger opens via keyboard and closes on Escape
-  const trigger = page.getByRole("button", { name: /Trocar trilha de exame/i });
+  // O caderno aberto no topo abre a estante pelo teclado; Esc fecha e devolve o foco.
+  const trigger = page.locator("header").getByRole("button", { name: "Prova aberta: ENADE · Computação. Trocar de prova" });
   await expect(trigger).toBeVisible();
   await trigger.focus();
   await page.keyboard.press("Enter");
-  const dialog = page.getByRole("dialog", { name: "Escolha a trilha" });
+  const dialog = page.getByRole("dialog", { name: "Escolha a prova" });
   await expect(dialog).toBeVisible();
+  await expect(dialog.getByRole("heading", { name: /ENADE/, level: 3 })).toBeVisible();
+  await expect(dialog.getByRole("button", { name: /^Estudar ENADE · Computação, 246 questões oficiais/ })).toHaveAttribute("aria-current", "true");
   await page.keyboard.press("Escape");
   await expect(dialog).toBeHidden();
+  await expect(trigger).toBeFocused();
 
-  // Switch to POSCOMP updates data-exam spine and sends ?track=poscomp
-  await trigger.click();
-  await dialog.getByRole("button", { name: /POSCOMP/ }).click();
+  // Menu lateral: ficha da prova aberta e itens que só o ENADE oferece.
+  const sidebar = page.getByRole("navigation", { name: "Estudo" });
+  await expect(sidebar.getByRole("link", { name: "Discursivas" })).toBeVisible();
+  await expect(sidebar.getByRole("link", { name: "Gabarito ENADE 2026" })).toBeVisible();
+
+  // Trocar para o POSCOMP muda a cor da família, envia ?track=poscomp e tira do menu o que ele não tem.
+  await page.getByRole("button", { name: "Trocar de prova", exact: true }).click();
+  await expect(dialog).toBeVisible();
+  await dialog.getByRole("button", { name: /^Estudar POSCOMP, 68 questões oficiais, 1 edição/ }).click();
   await expect(page.locator("app-root")).toHaveAttribute("data-exam", "poscomp");
   await expect.poll(() => seenCatalogTracks.includes("poscomp")).toBe(true);
+  await expect(page.locator("header").getByRole("button", { name: /^Prova aberta: POSCOMP\./ })).toBeVisible();
+  await expect(sidebar.getByRole("link", { name: "Discursivas" })).toHaveCount(0);
+  await expect(sidebar.getByRole("link", { name: "Gabarito ENADE 2026" })).toHaveCount(0);
+  await expect(sidebar.getByRole("link", { name: "Biblioteca" })).toBeVisible();
 
-  // Open public track dossier /poscomp
-  await trigger.click();
-  await dialog.getByRole("link", { name: "Abrir página de POSCOMP" }).click();
+  // Página pública da prova pela estante
+  await page.locator("header").getByRole("button", { name: /^Prova aberta: POSCOMP\./ }).click();
+  await dialog.getByRole("link", { name: "Página da prova POSCOMP" }).click();
   await expect(page).toHaveURL(/\/poscomp$/);
   await expect(page.getByRole("heading", { name: "POSCOMP", level: 1 })).toBeVisible();
   await expect(page.getByText("Pós-graduação", { exact: true }).first()).toBeVisible();

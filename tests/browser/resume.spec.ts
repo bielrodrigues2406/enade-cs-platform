@@ -4,7 +4,7 @@ import { signUp } from "./session-helpers";
 // Continuar de onde parou (PR G): a última questão aberta e a última lição
 // lida aparecem no início e levam de volta ao mesmo lugar.
 
-const goHome = (page: Page) => page.getByRole("link", { name: "Preparação ENADE, início" }).click();
+const goHome = (page: Page) => page.getByRole("link", { name: "Caderno, início" }).click();
 
 test.beforeEach(async ({ context }) => {
   await signUp(context);

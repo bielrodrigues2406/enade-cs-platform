@@ -31,7 +31,7 @@ test("mobile menu returns focus on Escape and keyboard selection opens the conte
   const trigger = page.getByRole("button", { name: "Menu", exact: true });
   await trigger.focus();
   await page.keyboard.press("Enter");
-  const dialog = page.getByRole("dialog", { name: "Seu caderno", exact: true });
+  const dialog = page.getByRole("dialog", { name: "Menu", exact: true });
   await expect(dialog).toBeVisible();
   await expect(dialog.getByRole("link", { name: "Banco de questões", exact: true })).toHaveAttribute("aria-current", "page");
   await page.keyboard.press("Escape");

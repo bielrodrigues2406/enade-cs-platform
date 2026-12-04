@@ -120,15 +120,15 @@ test("the track page lists its public editions in the preview", async () => {
   const preview = previewOf(html);
   assert.ok(preview.includes(`<a href="${BACH}">ENADE Computação ${YEAR} · Bacharelado</a> <span class="pp-note">3 questões objetivas</span>`));
   assert.ok(preview.includes(`<a href="${LIC}">ENADE Computação ${YEAR} · Licenciatura</a> <span class="pp-note">3 questões objetivas</span>`));
-  assert.deepEqual(breadcrumbOf(html), [["CadernoCC", `${ORIGIN}/`], ["ENADE Computação", `${ORIGIN}/enade/computacao`]]);
+  assert.deepEqual(breadcrumbOf(html), [["Caderno", `${ORIGIN}/`], ["ENADE Computação", `${ORIGIN}/enade/computacao`]]);
   assert.match(html, /<app-root ngCspNonce="[^"]+" hidden><\/app-root>/, "a web carrega oculta, atrás da prévia");
 });
 
 test("an edition page lists only its published official questions", async () => {
   const html = await page(BACH);
-  assert.ok(html.includes(`<title>ENADE Computação ${YEAR} · Bacharelado: prova oficial com gabarito · CadernoCC</title>`));
+  assert.ok(html.includes(`<title>ENADE Computação ${YEAR} · Bacharelado: prova oficial com gabarito · Caderno</title>`));
   assert.equal(canonicalOf(html), ORIGIN + BACH);
-  assert.deepEqual(breadcrumbOf(html).map(([name]: string[]) => name), ["CadernoCC", "ENADE Computação", `ENADE Computação ${YEAR} · Bacharelado`]);
+  assert.deepEqual(breadcrumbOf(html).map(([name]: string[]) => name), ["Caderno", "ENADE Computação", `ENADE Computação ${YEAR} · Bacharelado`]);
   const preview = previewOf(html);
   const questions = [...preview.matchAll(/<a href="([^"]+)"><span class="pp-number">/g)].map((match) => match[1]);
   assert.deepEqual(questions, [`${BACH}/q1`, `${BACH}/q2`, `${BACH}/q3`], "o rascunho fica fora");
@@ -142,7 +142,7 @@ test("an edition page lists only its published official questions", async () => 
 test("a question page shows the statement and the official answer behind details, never the explanation", async () => {
   const html = await page(`${BACH}/q1`);
   assert.equal(canonicalOf(html), `${ORIGIN}${BACH}/q1`);
-  assert.ok(html.includes(`<title>ENADE Computação ${YEAR} · Bacharelado · Questão 1 · CadernoCC</title>`));
+  assert.ok(html.includes(`<title>ENADE Computação ${YEAR} · Bacharelado · Questão 1 · Caderno</title>`));
   assert.match(html, /<meta name="description" content="TEST ONLY PUBLIC enunciado com &lt;script&gt;alert\(1\)&lt;\/script&gt; &amp; código: int x = 1; Qual é o valor de x\?" \/>/);
   assert.ok(!html.includes("<script>alert(1)"), "o enunciado chega escapado");
   const preview = previewOf(html);
@@ -204,7 +204,7 @@ test("addresses under an available track that are not pages answer 404 outside t
 test("the public API reads editions and questions without a session and never returns the explanation", async () => {
   const edition = await json(`/api/tracks/enade-computacao/editions/${YEAR}-bacharelado`);
   assert.deepEqual([edition.label, edition.shortLabel], [`ENADE Computação ${YEAR} · Bacharelado`, `${YEAR} · Bacharelado`]);
-  assert.equal(edition.pageTitle, `ENADE Computação ${YEAR} · Bacharelado: prova oficial com gabarito · CadernoCC`);
+  assert.equal(edition.pageTitle, `ENADE Computação ${YEAR} · Bacharelado: prova oficial com gabarito · Caderno`);
   assert.deepEqual([edition.track.id, edition.family.id, edition.questionCount, edition.answerKey.finality],
     ["enade-computacao", "ENADE", 3, "ONLY_PUBLISHED"]);
   // Três objetivas não fazem prova completa; os minutos vêm do formato do ENADE até 2025.
@@ -216,7 +216,7 @@ test("the public API reads editions and questions without a session and never re
 
   const question = await json(`/api/tracks/enade-computacao/editions/${YEAR}-licenciatura/questions/2`);
   assert.deepEqual([question.path, question.canonicalPath, question.position, question.total], [`${LIC}/q2`, `${BACH}/q2`, 1, 3]);
-  assert.equal(question.pageTitle, `ENADE Computação ${YEAR} · Licenciatura · Questão 2 · CadernoCC`);
+  assert.equal(question.pageTitle, `ENADE Computação ${YEAR} · Licenciatura · Questão 2 · Caderno`);
   assert.deepEqual([question.officialAnswer.letter, question.officialAnswer.key.page, question.source.page], ["A", 1, 1]);
   assert.deepEqual(question.options.map((option: any) => option.letter), ["A", "B"]);
   assert.equal(question.reviewOrigin, "ASSISTED");
@@ -236,7 +236,7 @@ test("the public API reads editions and questions without a session and never re
 
 test("the track dossier links each edition to its public page; variants without an address get null", async () => {
   const enade = await json("/api/tracks/enade-computacao");
-  assert.equal(enade.pageTitle, "ENADE Computação: questões oficiais com gabarito · CadernoCC");
+  assert.equal(enade.pageTitle, "ENADE Computação: questões oficiais com gabarito · Caderno");
   const mine = enade.editions.filter((edition: any) => edition.year === YEAR);
   assert.deepEqual(mine.map((edition: any) => [edition.modality, edition.path]), [["BACHARELADO", BACH], ["LICENCIATURA", LIC]]);
   const pnd = (await json("/api/tracks/pnd-computacao")).editions.filter((edition: any) => edition.year === YEAR);

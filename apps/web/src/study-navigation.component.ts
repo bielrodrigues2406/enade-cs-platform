@@ -1,7 +1,12 @@
-import { Component, ElementRef, HostListener, ViewChild, input, output, signal } from "@angular/core";
+import { Component, ElementRef, HostListener, ViewChild, computed, input, output, signal } from "@angular/core";
 import { NgTemplateOutlet } from "@angular/common";
-import { Destination, SECTION_PATHS, STUDY_GROUPS } from "./study-navigation";
+import { Destination, SECTION_PATHS, studyGroups } from "./study-navigation";
+import { editionsCountLabel, officialCountLabel, trackCapabilities, type ExamTrack } from "./exam-tracks";
 
+/**
+ * Menu de estudo: coluna fixa no computador e gaveta no celular. No topo, a
+ * ficha da prova aberta; abaixo, só os destinos que essa prova oferece.
+ */
 @Component({
   selector: "app-study-navigation",
   imports: [NgTemplateOutlet],
@@ -10,14 +15,18 @@ import { Destination, SECTION_PATHS, STUDY_GROUPS } from "./study-navigation";
 })
 export class StudyNavigationComponent {
   readonly active = input<Destination>("inicio");
+  readonly track = input<ExamTrack | null>(null);
   readonly disabled = input(false);
   readonly curator = input(false);
   readonly admin = input(false);
   readonly navigate = output<Destination>();
+  /** Pede ao app para abrir a estante de provas. */
+  readonly changeTrack = output<void>();
   readonly mobile = signal(innerWidth <= 860);
-  readonly groups = STUDY_GROUPS;
+  readonly groups = computed(() => studyGroups(trackCapabilities(this.track())));
   readonly paths = SECTION_PATHS;
-  readonly supportOpen = signal(false);
+  readonly officialLabel = officialCountLabel;
+  readonly editionsLabel = editionsCountLabel;
   @ViewChild("drawer") private drawer?: ElementRef<HTMLDialogElement>;
 
   @HostListener("window:resize") onResize() {
@@ -29,7 +38,6 @@ export class StudyNavigationComponent {
   }
   open() { this.drawer?.nativeElement.showModal(); }
   close() { this.drawer?.nativeElement.close(); }
-  supportToggled(event: Event) { this.supportOpen.set((event.target as HTMLDetailsElement).open); }
   select(event: MouseEvent, destination: Destination) {
     if (this.disabled()) { event.preventDefault(); return; }
     if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey || event.button !== 0) return;
@@ -37,5 +45,9 @@ export class StudyNavigationComponent {
     this.close();
     this.navigate.emit(destination);
   }
-  supportActive() { return this.active() === "conquistas"; }
+  requestTrackChange() {
+    if (this.disabled()) return;
+    this.close();
+    this.changeTrack.emit();
+  }
 }

@@ -1,14 +1,15 @@
 import { StudyNavigationComponent } from "./study-navigation.component";
-import { destinationFromPath, libraryPath, sectionPathOf, SECTION_PATHS, type Destination } from "./study-navigation";
+import { destinationAvailable, destinationFromPath, libraryPath, sectionPathOf, SECTION_PATHS, type Destination } from "./study-navigation";
 import { MascotService } from "./mascot.service";
 import { AnswerReflectionComponent } from "./answer-reflection.component";
 import { MascotComponent } from "./mascot.component";
-import { ApplicationRef, Component, ElementRef, HostListener, Injector, ViewChild, afterNextRender, effect, inject, signal } from "@angular/core";
+import { ApplicationRef, Component, ElementRef, HostListener, Injector, ViewChild, afterNextRender, computed, effect, inject, signal } from "@angular/core";
 import { IMAGE_CONFIG, NgTemplateOutlet } from "@angular/common";
 import { bootstrapApplication } from "@angular/platform-browser";
 import { FormsModule } from "@angular/forms";
 import { CurationComponent } from "./curation.component";
-import { HomeComponent, forgetHomeSnapshot } from "./home.component";
+import { HomeComponent } from "./home.component";
+import { forgetHomeSnapshot } from "./home-snapshot";
 import { LandingComponent } from "./landing.component";
 import { AdminComponent } from "./admin.component";
 import { DiscursiveComponent } from "./discursive.component";
@@ -29,7 +30,7 @@ import { LibraryComponent } from "./library.component";
 import { QuestionConceptsComponent } from "./question-concepts.component";
 import { FlashcardsComponent } from "./flashcards.component";
 import { AnswerKey2026Component } from "./answer-key-2026.component";
-import { TrackSelectorComponent } from "./track-selector.component";
+import { ExamShelfComponent } from "./exam-shelf.component";
 import { TrackDossierComponent } from "./track-dossier.component";
 import { PublicEditionComponent } from "./public-edition.component";
 import { PublicMissingComponent } from "./public-missing.component";
@@ -40,7 +41,7 @@ import {
 } from "./public-pages";
 import { hasPagePreview, revealApp } from "./page-preview";
 import { TrackService } from "./track.service";
-import { modalityLabel, withTrackParam, type ExamTrack } from "./exam-tracks";
+import { modalityLabel, trackCapabilities, withTrackParam, type ExamTrack } from "./exam-tracks";
 import { ChoiceDialogComponent, ChoiceService } from "./choice-dialog";
 import { requestPractice, type PracticeRequest } from "./practice-request";
 import {
@@ -60,6 +61,7 @@ type Summary = {
   title: string;
   topic: string;
   origin: string;
+  authorCredit?: string | null;
   answered: boolean;
   demonstration: boolean;
   versionNumber: number;
@@ -161,7 +163,7 @@ type Question = Summary & {
     QuestionConceptsComponent,
     FlashcardsComponent,
     AnswerKey2026Component,
-    TrackSelectorComponent,
+    ExamShelfComponent,
     TrackDossierComponent,
     PublicEditionComponent,
     PublicMissingComponent,
@@ -177,10 +179,13 @@ class App {
   readonly destination = signal<Destination>(destinationFromPath(location.pathname));
   @ViewChild(StudyNavigationComponent) private navigation?: StudyNavigationComponent;
   @ViewChild("accountPopover") private accountPopover?: ElementRef<HTMLElement>;
+  @ViewChild("shelf") private shelf?: ExamShelfComponent;
   readonly extraFilters = signal(false);
-  upcomingExamFooter() { return Date.now() <= new Date(2026, 10, 29, 23, 59, 59, 999).getTime(); }
+  /** Destinos que a prova aberta oferece (menu, rodapé e troca de prova). */
+  readonly capabilities = computed(() => trackCapabilities(this.tracks.activeTrack()));
   navigationBusy() { return this.saving() || this.authBusy() || this.curationBusy() || this.practiceBusy(); }
   openNavigation() { this.navigation?.open(); }
+  openShelf() { this.shelf?.open(); }
   navigate(destination: Destination) {
     this.accountPopover?.nativeElement.hidePopover();
     switch (destination) {
@@ -1185,6 +1190,12 @@ class App {
     return DEFAULT_PAGE_TITLE;
   }
   /** Troca a trilha ativa pelo seletor do topo e recarrega a visão atual no novo contexto. */
+  /** Link de prova no rodapé: abre a página dentro do app; com modificador, deixa o navegador abrir. */
+  followTrackLink(event: MouseEvent, track: ExamTrack) {
+    if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey || event.button !== 0) return;
+    event.preventDefault();
+    this.openTrackDossier(track);
+  }
   onSelectTrack(track: ExamTrack) {
     if (this.saving() || this.authBusy() || this.curationBusy() || this.practiceBusy() || !this.leaveExam(() => this.onSelectTrack(track))) return;
     const changed = this.tracks.select(track.id);
@@ -1192,6 +1203,10 @@ class App {
     forgetHomeSnapshot();
     if (this.trackView() || this.publicPage()) {
       this.openTrackDossier(track);
+      return;
+    }
+    if (!destinationAvailable(this.destination(), this.capabilities())) {
+      this.back();
       return;
     }
     this.appliedFilters = { q: "", topic: "", area: "", year: "", origin: this.appliedFilters.origin };
@@ -1450,9 +1465,7 @@ class App {
       );
     }
   }
-  originLabel(origin: string, demonstration = false) {
-    return originLabel(origin, demonstration);
-  }
+  readonly originLabel = originLabel;
   modalityLabel(modality: string) {
     return modalityLabel(modality);
   }
