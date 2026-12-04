@@ -3,8 +3,8 @@ import { destinationFromPath, libraryPath, sectionPathOf, SECTION_PATHS, type De
 import { MascotService } from "./mascot.service";
 import { AnswerReflectionComponent } from "./answer-reflection.component";
 import { MascotComponent } from "./mascot.component";
-import { ApplicationRef, Component, ElementRef, HostListener, ViewChild, effect, inject, signal } from "@angular/core";
-import { IMAGE_CONFIG } from "@angular/common";
+import { ApplicationRef, Component, ElementRef, HostListener, Injector, ViewChild, afterNextRender, effect, inject, signal } from "@angular/core";
+import { IMAGE_CONFIG, NgTemplateOutlet } from "@angular/common";
 import { bootstrapApplication } from "@angular/platform-browser";
 import { FormsModule } from "@angular/forms";
 import { CurationComponent } from "./curation.component";
@@ -20,7 +20,7 @@ import { EngagementService } from "./engagement.service";
 import { NewsService, type NewsDestination } from "./news.service";
 import { ResumeService } from "./resume.service";
 import { NewsDialogComponent } from "./news-dialog.component";
-import { requestJson } from "./api-request";
+import { ApiRequestError, requestJson } from "./api-request";
 import { ServiceNoticeComponent } from "./service-notice.component";
 import { GoalRingComponent } from "./goal-ring.component";
 import { AchievementToastComponent } from "./achievement-toast.component";
@@ -31,6 +31,14 @@ import { FlashcardsComponent } from "./flashcards.component";
 import { AnswerKey2026Component } from "./answer-key-2026.component";
 import { TrackSelectorComponent } from "./track-selector.component";
 import { TrackDossierComponent } from "./track-dossier.component";
+import { PublicEditionComponent } from "./public-edition.component";
+import { PublicMissingComponent } from "./public-missing.component";
+import { PublicQuestionComponent } from "./public-question.component";
+import {
+  DEFAULT_PAGE_TITLE, MISSING_PAGE_TITLE, keyLabel, parsePublicAddress, questionEndpoint,
+  type KeyFinality, type PublicAddress, type PublicQuestion,
+} from "./public-pages";
+import { hasPagePreview, revealApp } from "./page-preview";
 import { TrackService } from "./track.service";
 import { modalityLabel, withTrackParam, type ExamTrack } from "./exam-tracks";
 import { ChoiceDialogComponent, ChoiceService } from "./choice-dialog";
@@ -100,8 +108,7 @@ type Answer = {
     officialUrl: string;
     sha256: string;
     page: number;
-    // D10: só o gabarito publicado, sem se declarar definitivo.
-    finality?: "DECLARED" | "ONLY_PUBLISHED" | null;
+    finality?: KeyFinality;
   };
 };
 type QuestionImage = { url: string; width: number; height: number; page: number };
@@ -156,6 +163,10 @@ type Question = Summary & {
     AnswerKey2026Component,
     TrackSelectorComponent,
     TrackDossierComponent,
+    PublicEditionComponent,
+    PublicMissingComponent,
+    PublicQuestionComponent,
+    NgTemplateOutlet,
   ],
   templateUrl: "./app.component.html",
   styleUrl: "./app-shell.css",
@@ -257,6 +268,18 @@ class App {
   answerKeyView = signal(false);
   /** Página pública de uma trilha (/enade/computacao, /poscomp, /pnd/computacao…). */
   trackView = signal<string | null>(null);
+  /** Página pública abaixo de uma trilha: edição, questão ou endereço inexistente (ADR-019). */
+  publicPage = signal<PublicAddress | null>(null);
+  /** Contexto da questão aberta por uma página pública: prova, posição, vizinhas e gabarito oficial. */
+  publicQuestion = signal<PublicQuestion | null>(null);
+  /** Falha de rede ao abrir a questão pública; a prévia do servidor, se houver, continua à vista. */
+  publicError = signal("");
+  /** Título informado pela página pública carregada (trilha ou edição). */
+  private settledTitle = signal<string | null>(null);
+  /** A prévia do servidor (page-preview.ts) fica à vista até a página equivalente estar pronta. */
+  private previewShown = hasPagePreview();
+  private readonly host: ElementRef<HTMLElement> = inject(ElementRef);
+  private readonly injector = inject(Injector);
   /** Seções de estudo complementar: conquistas, biblioteca e flashcards. */
   studyView = signal<StudyView | null>(null);
   /** Caminho dentro da Biblioteca (área, lição ou ficha); a Biblioteca só o lê (R9). */
@@ -298,6 +321,13 @@ class App {
       : new BroadcastChannel("enade-identity");
   private lastSection = "";
   constructor() {
+    // O título acompanha a página pública à vista. Até a aplicação abrir, vale
+    // o do servidor: um robô sem sessão fica com o título da prévia.
+    effect(() => {
+      if (this.booting() || this.bootError()) return;
+      const title = this.pageTitle();
+      if (title) document.title = title;
+    });
     // Trocou de seção, começa do topo. Voltar da questão para a lista mantém
     // a posição, para a pessoa continuar de onde estava.
     effect(() => {
@@ -346,12 +376,15 @@ class App {
       this.session.set(session);
       void this.mascot.sync(session.mode);
       void this.engagement.refresh();
-      // O aviso de novidades abre sozinho uma vez, para quem já estudou, fora de questão, treino ou prova.
-      void this.news.refresh().then(() => { if (transition === this.identityTransition && this.calmMoment()) this.news.offerOnce(); });
+      const newsLoaded = this.news.refresh();
       await Promise.all([this.loadCurationAccess(transition), this.tracks.load()]);
       if (transition !== this.identityTransition) return;
       if (fromOtherTab) this.setPath("/questoes", "replace");
       this.readSectionAddress();
+      if (!this.awaitingPublicPage()) this.pageSettled();
+      // O aviso de novidades abre sozinho uma vez, para quem já estudou, fora de questão, treino, prova e
+      // páginas de prova; por isso só depois de ler o endereço.
+      void newsLoaded.then(() => { if (transition === this.identityTransition && this.calmMoment()) this.news.offerOnce(); });
       await this.loadCatalog(true, this.catalogOffset(), "replace", this.appliedFilters);
       if (fromOtherTab && transition === this.identityTransition)
         this.accountNotice.set("Sua sessão foi atualizada em outra aba.");
@@ -399,7 +432,7 @@ class App {
     this.practiceView.set(false);
     this.adminView.set(false);
     this.discursiveView.set(false);    this.studyView.set(null);
-    this.trackView.set(null);
+    this.leavePublicPages();
     this.requestedEditionId.set(null);
     this.profileView.set(false);
     this.curationView.set(true);
@@ -438,6 +471,8 @@ class App {
   private calmMoment() {
     return !this.landingMode() && !this.accountView() && !this.adminView() && !this.curationView()
       && !this.question() && !this.practiceAttemptId() && !this.examRunning()
+      // Prova ou questão aberta por uma página pública: quem chega da busca está lendo a prova.
+      && !this.publicPage()
       // No boot, a questão do endereço pode ainda não ter carregado.
       && !/^\/questoes\/./.test(location.pathname);
   }
@@ -476,6 +511,7 @@ class App {
     if (this.adminView()) return "Administração";
     if (this.discursiveView()) return "Discursivas";
     if (this.trackView()) return "Trilha de exame";
+    if (this.publicPage()) return "Prova oficial";
     if (this.answerKeyView()) return "Gabarito ENADE 2026";
     if (this.studyView()) return STUDY_LABELS[this.studyView()!];
     if (this.curationView()) return "Curadoria";
@@ -544,7 +580,7 @@ class App {
     this.homeView.set(false);
     this.adminView.set(false);
     this.discursiveView.set(false);    this.studyView.set(null);
-    this.trackView.set(null);
+    this.leavePublicPages();
     this.requestedEditionId.set(null);
     this.profileView.set(false);
     this.error.set("");
@@ -681,6 +717,11 @@ class App {
     }
   }
   async openNext() {
+    const publicNext = this.publicQuestion()?.next;
+    if (publicNext) {
+      this.openPublicPath(publicNext.path);
+      return;
+    }
     if (!this.leavePersonalDraft(() => void this.openNext())) return;
     if (this.loading() || this.saving() || this.authBusy()) return;
     const next = this.nextQuestion();
@@ -816,24 +857,18 @@ class App {
   private readSectionAddress() {
     const matchedTrack = this.tracks.matchPath(location.pathname);
     if (matchedTrack) {
-      if (matchedTrack.available) this.tracks.select(matchedTrack.id);
-      this.accountView.set(null);
-      this.homeView.set(false);
-      this.practiceView.set(false);
-      this.reviewView.set(false);
-      this.adminView.set(false);
-      this.curationView.set(false);
-      this.profileView.set(false);
-      this.discursiveView.set(false);
-      this.answerKeyView.set(false);
-      this.studyView.set(null);
+      this.enterPublicArea(matchedTrack, matchedTrack.path);
       this.trackView.set(matchedTrack.id);
-      this.destination.set("questoes");
-      if (location.pathname !== matchedTrack.path) history.replaceState(null, "", matchedTrack.path);
-      this.currentAddress = location.pathname + location.search;
       return;
     }
-    this.trackView.set(null);
+    const address = parsePublicAddress(this.tracks.tracks(), location.pathname);
+    if (address) {
+      this.enterPublicArea(address.track, address.path);
+      this.publicPage.set(address);
+      if (address.kind === "question") void this.loadPublicQuestion(address);
+      return;
+    }
+    this.leavePublicPages();
     this.requestedEditionId.set(null);
     if (!Object.values(SECTION_PATHS).includes(sectionPathOf(location.pathname))) this.setPath("/questoes", "replace");
     this.libraryAddress.set(location.pathname);
@@ -919,7 +954,8 @@ class App {
     this.reviewReturn.set(false);
     this.reviewCurrentVersion.set(null);
     this.readSectionAddress();
-    if (this.destination() === "questoes") {
+    // As páginas públicas carregam os próprios dados; o banco só quando é ele o destino.
+    if (this.destination() === "questoes" && !this.trackView() && !this.publicPage()) {
       this.readCatalogAddress();
       await this.loadCatalog(false, this.catalogOffset(), "replace", this.appliedFilters);
     }
@@ -1048,13 +1084,113 @@ class App {
     this.currentAddress = track.path;
     this.focusMain();
   }
+  /** Trilha, edição ou questão pública no endereço: as outras seções saem de cena e o caminho fica sem barra final. */
+  private enterPublicArea(track: ExamTrack, path: string) {
+    if (track.available) this.tracks.select(track.id);
+    this.accountView.set(null);
+    this.homeView.set(false);
+    this.practiceView.set(false);
+    this.reviewView.set(false);
+    this.adminView.set(false);
+    this.curationView.set(false);
+    this.profileView.set(false);
+    this.discursiveView.set(false);
+    this.answerKeyView.set(false);
+    this.studyView.set(null);
+    this.leavePublicPages();
+    this.destination.set("questoes");
+    if (location.pathname !== path) history.replaceState(null, "", path + location.search);
+    this.currentAddress = location.pathname + location.search;
+  }
+  /** Sai das páginas públicas (trilha, edição, questão); toda troca de tela passa por aqui. */
+  private leavePublicPages() {
+    this.trackView.set(null);
+    this.publicPage.set(null);
+    this.publicQuestion.set(null);
+    this.publicError.set("");
+    this.settledTitle.set(null);
+  }
+  /** Link de página pública seguido dentro da aplicação: vira uma entrada no histórico. */
+  openPublicPath(path: string) {
+    if (this.navigationBusy() || !this.leaveExam(() => this.openPublicPath(path))) return;
+    history.pushState(null, "", path);
+    void this.restoreCatalogNavigation();
+  }
+  /**
+   * Questão de uma página pública: o endereço dá a versão e o contexto da
+   * prova; a questão vem da sessão, como no banco, para guardar a resposta.
+   * O carregamento do banco no início não a cancela: só outra página.
+   */
+  private async loadPublicQuestion(address: Extract<PublicAddress, { kind: "question" }>) {
+    this.publicError.set("");
+    try {
+      const context = await requestJson<PublicQuestion>(questionEndpoint(address.track.id, address.segment, address.number));
+      const question = await this.api<Question>("questions/" + encodeURIComponent(context.versionId));
+      if (this.publicPage() !== address) return;
+      this.question.set(question);
+      this.selected = question.answer?.optionId || "";
+      this.editing.set(false);
+      this.publicQuestion.set(context);
+      this.resume.record({ kind: "question", id: question.id, title: question.title });
+    } catch (err) {
+      if (this.publicPage() !== address) return;
+      if (err instanceof ApiRequestError && err.status === 404) {
+        this.publicPage.set({ kind: "missing", track: address.track, path: address.path });
+      } else {
+        this.publicError.set(this.message(err));
+      }
+    }
+  }
+  retryPublicQuestion() {
+    const page = this.publicPage();
+    if (page?.kind === "question") void this.loadPublicQuestion(page);
+  }
+  /** Reabrir depois de um conflito: a questão pública volta pelo endereço dela; a do banco, pelo id. */
+  reopenQuestion() {
+    const page = this.publicPage();
+    if (page?.kind === "question") {
+      this.error.set("");
+      void this.loadPublicQuestion(page);
+    } else {
+      void this.open(this.question()!.id);
+    }
+  }
+  /** A página da trilha ou da edição terminou de carregar, com o título dela. */
+  publicPageSettled(title: string) {
+    this.settledTitle.set(title);
+    this.pageSettled();
+  }
+  /** A moldura da questão ou a página não encontrada já desenhou o conteúdo (os títulos vêm do estado). */
+  publicPageShown() {
+    this.pageSettled();
+  }
+  /** Trilha, edição e questão pública esperam os próprios dados antes de trocar a prévia. */
+  /** As páginas públicas avisam quando o conteúdo está desenhado; até lá fica a prévia do servidor. */
+  private awaitingPublicPage() {
+    return !!this.trackView() || !!this.publicPage();
+  }
+  /** A página está pronta: depois de desenhada, a prévia do servidor dá lugar à aplicação. */
+  private pageSettled() {
+    if (!this.previewShown) return;
+    this.previewShown = false;
+    afterNextRender(() => revealApp(this.host.nativeElement), { injector: this.injector });
+  }
+  /** Título da tela atual; null enquanto a página pública ainda carrega (fica o anterior). */
+  private pageTitle(): string | null {
+    const context = this.publicQuestion();
+    if (context) return context.pageTitle;
+    const page = this.publicPage();
+    if (page?.kind === "missing") return MISSING_PAGE_TITLE;
+    if (page || this.trackView()) return this.settledTitle();
+    return DEFAULT_PAGE_TITLE;
+  }
   /** Troca a trilha ativa pelo seletor do topo e recarrega a visão atual no novo contexto. */
   onSelectTrack(track: ExamTrack) {
     if (this.saving() || this.authBusy() || this.curationBusy() || this.practiceBusy() || !this.leaveExam(() => this.onSelectTrack(track))) return;
     const changed = this.tracks.select(track.id);
     if (!changed) return;
     forgetHomeSnapshot();
-    if (this.trackView()) {
+    if (this.trackView() || this.publicPage()) {
       this.openTrackDossier(track);
       return;
     }
@@ -1151,7 +1287,7 @@ class App {
     this.adminView.set(false);
     this.profileView.set(false);
     this.discursiveView.set(false);    this.studyView.set(null);
-    this.trackView.set(null);
+    this.leavePublicPages();
     this.requestedEditionId.set(null);
     if (this.identityGeneration > 0 && this.practiceView()) {
       this.practiceAttemptId.set(null);
@@ -1320,6 +1456,8 @@ class App {
   modalityLabel(modality: string) {
     return modalityLabel(modality);
   }
+  /** Gabarito definitivo ou o único publicado, sem atribuir a banca (vale para Inep, SBC e Fundatec). */
+  readonly keyLabel = keyLabel;
   correctText() {
     const q = this.question();
     if (this.isImage()) return q?.answer?.correctOptionId ?? "";
@@ -1341,6 +1479,9 @@ class App {
   nextQuestion() {
     const q = this.question();
     if (!q || this.reviewReturn()) return null;
+    // Na página pública, a próxima é a seguinte da prova (openNext segue o endereço dela).
+    const context = this.publicQuestion();
+    if (context) return context.next ? { id: "", title: context.next.title } : null;
     const index = this.rows().findIndex((row) => row.id === q.id);
     if (index < 0) return null;
     return this.rows()[index + 1] ?? (this.catalogOffset() + index + 1 < this.catalogTotal() ? { id: "", title: "da próxima página" } : null);
@@ -1374,7 +1515,7 @@ class App {
       this.adminView.set(false);
       this.discursiveView.set(false);
       this.answerKeyView.set(false);
-      this.trackView.set(null);
+      this.leavePublicPages();
       this.requestedEditionId.set(null);
       this.studyView.set(null);
       this.profileView.set(false);

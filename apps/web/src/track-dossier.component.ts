@@ -1,5 +1,6 @@
 import { Component, OnChanges, SimpleChanges, computed, input, output, signal } from "@angular/core";
 import { requestJson } from "./api-request";
+import { isPlainClick } from "./public-pages";
 import {
   formatMinutesLabel,
   modalityLabel,
@@ -19,6 +20,10 @@ export class TrackDossierComponent implements OnChanges {
   readonly studyCatalog = output<{ trackId: string; area?: string }>();
   readonly studyEditions = output<{ trackId: string; editionId?: string }>();
   readonly studyPractice = output<string>();
+  /** Clique comum no link de uma edição: a aplicação abre a página dela sem recarregar. */
+  readonly navigate = output<string>();
+  /** Dossiê carregado, com o título da página; erro de rede não conta (a prévia do servidor continua). */
+  readonly settled = output<string>();
 
   readonly dossier = signal<TrackDossier | null>(null);
   readonly loading = signal(true);
@@ -57,6 +62,7 @@ export class TrackDossierComponent implements OnChanges {
       const data = await requestJson<TrackDossier>(`/api/tracks/${encodeURIComponent(id)}`);
       if (current !== this.request) return;
       this.dossier.set(data);
+      this.settled.emit(data.pageTitle);
     } catch (err) {
       if (current !== this.request) return;
       this.dossier.set(null);
@@ -113,5 +119,11 @@ export class TrackDossierComponent implements OnChanges {
 
   openEditions(editionId?: string) {
     this.studyEditions.emit({ trackId: this.trackId(), editionId });
+  }
+
+  follow(event: MouseEvent, path: string) {
+    if (!isPlainClick(event)) return;
+    event.preventDefault();
+    this.navigate.emit(path);
   }
 }

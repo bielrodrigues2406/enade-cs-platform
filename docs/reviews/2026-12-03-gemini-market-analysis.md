@@ -2,7 +2,7 @@
 
 Proveniência: texto gerado pelo Gemini e enviado por Gabriel em 03/12/2026 para registro no repositório. É uma análise externa, não uma decisão de produto, e não muda as decisões do [ADR-017](../ADR-017-multi-exam-architecture.md) nem do [panorama de expansão](../PRODUCT-EXPANSION-PANORAMA.md).
 
-**Preços, contagens, percentuais e recursos de concorrentes vêm sem fonte e não foram conferidos.** Não os cite como fato sem a verificação indicada abaixo.
+**O texto original veio sem fontes.** A [auditoria de 03/12](2026-12-03-gemini-seo-research.md) confirmou parte dos números, corrigiu outros e descartou dois. Antes de citar um número daqui, confira a situação dele na tabela abaixo.
 
 ## Leitura crítica (Claude, 03/12/2026)
 
@@ -15,7 +15,15 @@ Proveniência: texto gerado pelo Gemini e enviado por Gabriel em 03/12/2026 para
 | O ENADE 2023 teve 406.294 inscritos e 85,7% das IES avaliadas são privadas | **Confere integralmente nos dados oficiais do Inep (Antigravity, 03/12/2026).** A apresentação oficial do Inep (*Resultados do Enade e dos Indicadores de Qualidade da Educação Superior \| 2023*, DAES, abril/2025) registra: **1.347 IES participantes** (slide 5, Microdados Enade 2023), sendo **1.155 privadas (85,7%)** — 749 com fins lucrativos (**55,6%**), 319 sem fins lucrativos (23,7%) e 87 comunitárias/confessionais (6,4%) — e **192 públicas (14,3%)** (110 federais, 52 estaduais, 30 municipais/especiais); e **406.294 inscritos** em **9.812 cursos** de **28 áreas** (slide 6, Planilha Conceito Enade 2023), sendo 379.533 em bacharelados (93,3%; 22 áreas; 9.079 cursos) e 26.761 em tecnológicos (6,7%; 6 áreas; 733 cursos). | [Inep — Apresentação Resultados Enade 2023 (PDF)](https://download.inep.gov.br/educacao_superior/enade/2023/apresentacao_enade_indicadores.pdf) (`SHA-256: f7d712be…`), listada em [Inep — Apresentações](https://www.gov.br/inep/pt-br/centrais-de-conteudo/apresentacoes/avaliacoes-e-exames-educacionais) |
 | MP 1.370/2026 (Enamed) | **Confere (Antigravity, 03/12/2026).** Citada expressamente na republicação do Edital Inep nº 49/2026 (p. 1 e nota de rodapé): *Medida Provisória nº 1.370, de 19 de junho de 2026*, que altera as Leis nº 12.871/2013, 3.268/1957, 6.932/1981, 13.959/2019 e 10.861/2004 para dispor sobre o Enamed. | [Inep — Republicação do Edital nº 49/2026 (PDF)](https://download.inep.gov.br/enamed/republicacao_do_Edital_n_49_de_2026.pdf) |
 
-Sem verificação: todos os preços e planos, os recursos dos concorrentes, os "90% de aceitação" da MAIA, os 99 cursos de Medicina sancionados, a regra de vagas para IES com conceito 4 ou 5, os "15% a 30%" de questões clínicas obsoletas e a conversão de doações de 0,3% a 0,8%.
+**Auditoria de 03/12** ([registro](2026-12-03-gemini-seo-research.md)):
+- **Preços de concorrentes:** os que têm página oficial ficaram, com data de acesso. Medway e MedCof saíram por não ter página oficial de preço.
+- **MP 1.370/2026:** além de existir (linha acima), foi convertida na Lei nº 15.527/2026, segundo a página da MP no Planalto citada pela auditoria.
+- **Cursos de Medicina:** 107 tiveram conceito 1 ou 2. Os 99 sob supervisão do MEC receberam medidas cautelares.
+- **Regra de vagas:** confirmada.
+- **"90% de aceitação" da MAIA:** dado do próprio Gran.
+- **"15% a 30%" de questões clínicas obsoletas e conversão de doações de 0,3% a 0,8%:** **sem fonte, descartados.**
+
+Os preços e números atribuídos ao Gemini não foram recapturados pelo projeto. Para virar decisão, precisam de captura própria e datada.
 
 ### Onde a análise conflita com decisões já tomadas
 
@@ -44,9 +52,10 @@ Sem verificação: todos os preços e planos, os recursos dos concorrentes, os "
 
 ### Verificações pendentes
 
-- ~~ler o Edital 160/2026 no DOU ou no Inep e listar as 17 áreas~~ — **feito em 03/12/2026** (nota oficial do Inep; lista registrada na tabela acima);
-- ~~conferir os números do ENADE 2023 nos microdados do Inep~~ — **feito em 03/12/2026** (apresentação oficial do Inep com base nos Microdados e Planilha Conceito Enade 2023; números registrados na tabela acima);
-- registrar preços de concorrentes com captura datada, ou retirá-los (pendente).
+- ~~ler o Edital 160/2026 no DOU ou no Inep e listar as 17 áreas~~: **feito em 03/12/2026** (nota oficial do Inep, lista na tabela acima);
+- ~~conferir os números do ENADE 2023 nos microdados do Inep~~: **feito em 03/12/2026** (apresentação oficial do Inep, números na tabela acima);
+- quando o Inep publicar as áreas avaliadas do ENADE 2027, conferir a lista contra a do Edital 160/2026 e corrigir `docs/ENADE-2027-EXPANSION.md` §2. Hoje o documento diz que o edital de elaboradores "confirmou as 17 áreas de avaliação";
+- registrar preços de concorrentes com captura datada antes de usá-los numa decisão (pendente).
 
 ## Texto original (Gemini)
 

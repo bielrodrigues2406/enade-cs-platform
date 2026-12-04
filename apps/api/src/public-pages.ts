@@ -1,0 +1,190 @@
+import { Controller, Get, Param } from "@nestjs/common";
+import { db } from "./database.js";
+import { fail } from "./api-error.js";
+import { EXAM_FAMILIES, familyEnabledSql, type ExamFamilyId } from "./exam-families.js";
+import { pageTitles } from "./page-head.js";
+import { imageView, versionImages } from "./question-images.js";
+import {
+  publicCatalog, type PublicCatalog, type PublicEdition, type PublicQuestionRef, type PublicTrack,
+} from "./public-catalog.js";
+import { LIST_EXCERPT_LENGTH, summary } from "./public-page-html.js";
+import { trackEdition, type TrackEdition } from "./track-catalog.js";
+
+// Páginas públicas de edição e de questão oficial (ADR-019): o endereço vira
+// edição ou questão do catálogo, e a questão é lida do banco na versão atual.
+// O HTML do servidor (public-page-html.ts) e a API da web usam esta leitura.
+// Nada aqui traz a explicação: ela só aparece depois de responder (item 7).
+
+export type PublicPageMatch =
+  | { kind: "edition"; track: PublicTrack; edition: PublicEdition }
+  | { kind: "question"; track: PublicTrack; edition: PublicEdition; index: number };
+
+export type PublicQuestion = {
+  track: PublicTrack;
+  edition: PublicEdition;
+  ref: PublicQuestionRef;
+  /** Posição na edição, a partir de 1. */
+  position: number;
+  prompt: string;
+  presentation: "TEXT" | "IMAGE";
+  /** ASSISTED: transcrição conferida por agentes, sem revisão humana. */
+  reviewOrigin: "HUMAN" | "ASSISTED" | "IMPORT";
+  options: { id: string; letter: string; text: string }[];
+  images: { url: string; width: number; height: number; page: number }[];
+  answer: { optionId: string; letter: string };
+  sourcePage: number;
+  keyPage: number;
+  previous: PublicQuestionRef | null;
+  next: PublicQuestionRef | null;
+};
+
+const LETTERS = "ABCDE";
+
+export function normalizePath(path: string): string {
+  return path.length > 1 ? path.replace(/\/+$/, "") : path;
+}
+
+/** Edição ou questão pública no caminho, ou null. */
+export function matchPublicPath(catalog: PublicCatalog, path: string): PublicPageMatch | null {
+  const normalized = normalizePath(path);
+  const edition = catalog.editionsByPath.get(normalized);
+  if (edition) return { kind: "edition", track: trackOf(catalog, edition), edition };
+  const question = catalog.questionsByPath.get(normalized);
+  if (!question) return null;
+  return { kind: "question", track: trackOf(catalog, question.edition), edition: question.edition, index: question.index };
+}
+
+function trackOf(catalog: PublicCatalog, edition: PublicEdition): PublicTrack {
+  return catalog.tracks.find((track) => track.id === edition.trackId)!;
+}
+
+type VersionRow = Pick<PublicQuestion, "prompt" | "presentation" | "reviewOrigin" | "sourcePage" | "keyPage"> & { correctOptionId: string };
+
+/**
+ * Lê a questão da posição `index` na edição. Devolve null se a versão deixou
+ * de ser pública depois que o catálogo entrou em cache.
+ */
+export async function loadPublicQuestion(track: PublicTrack, edition: PublicEdition, index: number): Promise<PublicQuestion | null> {
+  const ref = edition.questions[index];
+  const version = (await db.query<VersionRow>(
+    `SELECT q.prompt,q.presentation,q.review_origin AS "reviewOrigin",q.correct_option_id AS "correctOptionId",
+       q.source_page AS "sourcePage",q.key_page AS "keyPage"
+     FROM question_version q JOIN editorial_question c ON c.current_version_id=q.id
+     WHERE q.id=$1 AND q.editorial_status='PUBLISHED' AND q.origin='OFFICIAL' AND ${familyEnabledSql("q")}`,
+    [ref.versionId],
+  )).rows[0];
+  if (!version) return null;
+  const options = (await db.query<{ id: string; text: string }>(
+    "SELECT id,text FROM question_option WHERE question_id=$1 ORDER BY position", [ref.versionId],
+  )).rows.map((option, position) => ({ ...option, letter: LETTERS[position] }));
+  const correct = options.find((option) => option.id === version.correctOptionId);
+  if (!correct) return null;
+  return {
+    track, edition, ref,
+    position: index + 1,
+    prompt: version.prompt,
+    presentation: version.presentation,
+    reviewOrigin: version.reviewOrigin,
+    options,
+    images: (await versionImages(ref.versionId)).map(imageView),
+    answer: { optionId: correct.id, letter: correct.letter },
+    sourcePage: version.sourcePage,
+    keyPage: version.keyPage,
+    previous: edition.questions[index - 1] ?? null,
+    next: edition.questions[index + 1] ?? null,
+  };
+}
+
+export function familyView(id: ExamFamilyId) {
+  const { name, fullName, authorCredit } = EXAM_FAMILIES[id];
+  return { id, name, fullName, authorCredit };
+}
+
+const trackView = ({ id, path, name }: PublicTrack) => ({ id, path, name });
+const questionLink = (question: PublicQuestionRef | null) =>
+  question ? { number: question.number, path: question.path, title: question.title } : null;
+
+function editionSummary(edition: PublicEdition) {
+  const { path, segment, label, shortLabel, year, modality, area, exam, answerKey } = edition;
+  return { path, segment, label, shortLabel, year, modality, area, exam, answerKey, questionCount: edition.questions.length };
+}
+
+/**
+ * Contrato de GET /api/tracks/:trackId/editions/:segment (docs/API.md).
+ * `practice` são os números do dossiê para a prova: com `fullExam`, a web
+ * oferece a prova completa da edição (editionId é o id usado em /provas).
+ */
+export function editionView(track: PublicTrack, edition: PublicEdition, practice: TrackEdition | null) {
+  return {
+    ...editionSummary(edition),
+    pageTitle: pageTitles.edition(edition.label),
+    track: trackView(track),
+    family: familyView(edition.familyId),
+    editionId: edition.sourceId,
+    fullExam: practice?.fullExam ?? false,
+    minutes: practice?.minutes ?? null,
+    questions: edition.questions.map(({ number, path, canonicalPath, title, topic, excerpt }) =>
+      ({ number, path, canonicalPath, title, topic, excerpt: summary(excerpt, LIST_EXCERPT_LENGTH) })),
+  };
+}
+
+/** Contrato de GET /api/tracks/:trackId/editions/:segment/questions/:number (docs/API.md). */
+export function questionView(question: PublicQuestion) {
+  const { ref, edition } = question;
+  return {
+    path: ref.path,
+    canonicalPath: ref.canonicalPath,
+    pageTitle: pageTitles.question(edition.label, ref.number),
+    number: ref.number,
+    versionId: ref.versionId,
+    title: ref.title,
+    topic: ref.topic,
+    track: trackView(question.track),
+    edition: editionSummary(edition),
+    family: familyView(edition.familyId),
+    prompt: question.prompt,
+    presentation: question.presentation,
+    reviewOrigin: question.reviewOrigin,
+    options: question.options,
+    images: question.images,
+    officialAnswer: { ...question.answer, key: { ...edition.answerKey, page: question.keyPage } },
+    source: { page: question.sourcePage },
+    position: question.position,
+    total: edition.questions.length,
+    previous: questionLink(question.previous),
+    next: questionLink(question.next),
+  };
+}
+
+const TRACK_ID = /^[a-z][a-z0-9-]{1,63}$/;
+const SEGMENT = /^\d{4}(?:-[a-z]{3,20})?$/;
+const NUMBER = /^[1-9]\d{0,2}$/;
+const notFound = (): never => fail("Página não encontrada.", 404);
+
+async function findEdition(trackId: string, segment: string) {
+  if (!TRACK_ID.test(trackId) || !SEGMENT.test(segment)) notFound();
+  const catalog = await publicCatalog();
+  const track = catalog.tracks.find((candidate) => candidate.id === trackId);
+  const edition = track?.editions.find((candidate) => candidate.segment === segment);
+  return track && edition ? { track, edition } : notFound();
+}
+
+/** Leitura pública, sem sessão, como GET /api/tracks (ADR-019). */
+@Controller("api/tracks/:trackId/editions/:segment")
+export class PublicPagesController {
+  @Get() async edition(@Param("trackId") trackId: string, @Param("segment") segment: string) {
+    const { track, edition } = await findEdition(trackId, segment);
+    return editionView(track, edition, await trackEdition(track.id, edition.sourceId));
+  }
+
+  @Get("questions/:number") async question(
+    @Param("trackId") trackId: string,
+    @Param("segment") segment: string,
+    @Param("number") number: string,
+  ) {
+    const { track, edition } = await findEdition(trackId, segment);
+    const index = NUMBER.test(number) ? edition.questions.findIndex((question) => question.number === Number(number)) : -1;
+    const question = index < 0 ? null : await loadPublicQuestion(track, edition, index);
+    return question ? questionView(question) : notFound();
+  }
+}

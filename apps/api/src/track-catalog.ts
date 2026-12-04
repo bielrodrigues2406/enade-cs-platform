@@ -2,7 +2,9 @@ import { db } from "./database.js";
 import { fail } from "./api-error.js";
 import { EXAM_FAMILIES, enabledFamilies, familyEnabledSql, type ExamFamilyId } from "./exam-families.js";
 import { BLUEPRINT_KEY, type BlueprintBlock } from "./exam-blueprint.js";
+import { pageTitles } from "./page-head.js";
 import { eligible } from "./practice-eligibility.js";
+import { publicCatalog } from "./public-catalog.js";
 import { trackAreas, type AreaScope } from "./question-areas.js";
 import { discursiveInTrackSql } from "./tracks.js";
 
@@ -53,11 +55,16 @@ export type TrackEdition = {
   questionCount: number | null;
 };
 
+/** Edição no dossiê: `path` é a página pública dela, ou null (variante sem endereço, só discursivas). */
+export type DossierEdition = TrackEdition & { path: string | null };
+
 export type TrackDossier = {
   track: Track;
+  /** Título da página da trilha, o mesmo do HTML do servidor. */
+  pageTitle: string;
   areas: TrackArea[];
   formats: TrackFormat[];
-  editions: TrackEdition[];
+  editions: DossierEdition[];
   years: { first: number; last: number } | null;
 };
 
@@ -162,17 +169,31 @@ async function editions(track: string): Promise<TrackEdition[]> {
   )).rows;
 }
 
+/** Uma edição da trilha (prova pelo id da fonte), com os mesmos números do dossiê; null se não estiver nela. */
+export async function trackEdition(track: string, sourceId: string): Promise<TrackEdition | null> {
+  return (await db.query<TrackEdition>(
+    `SELECT * FROM (${trackEditionsSql("$1")}) x WHERE x.id=$2`, [track, sourceId],
+  )).rows[0] ?? null;
+}
+
+/** Endereço público de cada prova da trilha (ADR-019), pelo id da fonte. */
+async function editionPaths(track: string): Promise<Map<string, string>> {
+  const publicTrack = (await publicCatalog()).tracks.find((candidate) => candidate.id === track);
+  return new Map(publicTrack?.editions.map((edition) => [edition.sourceId, edition.path]) ?? []);
+}
+
 /** Dossiê da página da trilha; 404 se não existir ou se a família estiver desligada. */
 export async function trackDossier(id: string): Promise<TrackDossier> {
   const [track] = await listTracks(id);
   if (!track) return fail("Trilha não encontrada.", 404);
-  const [areas, trackFormats, trackEditions] = await Promise.all([areaCounts(id), formats(id), editions(id)]);
+  const [areas, trackFormats, trackEditions, paths] = await Promise.all([areaCounts(id), formats(id), editions(id), editionPaths(id)]);
   const years = trackEditions.map((edition) => edition.year);
   return {
     track,
+    pageTitle: pageTitles.track(track.name),
     areas,
     formats: trackFormats,
-    editions: trackEditions,
+    editions: trackEditions.map((edition) => ({ ...edition, path: paths.get(edition.id) ?? null })),
     years: years.length ? { first: Math.min(...years), last: Math.max(...years) } : null,
   };
 }

@@ -28,7 +28,11 @@ type CatalogDocument = {
   kind: "EXAM" | "ANSWER_KEY" | "RESPONSE_STANDARD"; title: string; officialUrl: string; mirrorUrl?: string; sha256: string;
 };
 
-/** Conferências commitadas (a pasta pending/ fica de fora: ainda não conferidas). */
+/**
+ * Conferências commitadas, só do nível de cima. Subpastas ficam de fora:
+ * explanations/ e superseded/, e held/ (conferidas, mas sem publicação
+ * liberada, como o POSCOMP até o POS-IMP1 e as salvaguardas do ADR-017).
+ */
 async function reviewFiles() {
   return (await readdir(REVIEWS)).filter((name) => name.endsWith(".json")).sort().map((name) => path.join(REVIEWS, name));
 }

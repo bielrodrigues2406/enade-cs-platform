@@ -1,0 +1,12 @@
+<section class="missing" aria-labelledby="missing-title">
+  <p class="missing-code">Erro 404</p>
+  <h1 id="missing-title">Página não encontrada</h1>
+  <p class="missing-lede">
+    Este endereço não corresponde a uma prova ou questão publicada de {{ track().name }}.
+    Confira o endereço ou escolha a prova na página da trilha.
+  </p>
+  <p class="missing-actions">
+    <a class="missing-primary" [href]="track().path" (click)="follow($event)">Ver as provas de {{ track().name }}</a>
+    <button type="button" class="text-button" (click)="browse.emit()">Ir ao banco de questões</button>
+  </p>
+</section>
