@@ -17,23 +17,24 @@ const URLS: Record<Family, string> = {
 const sha = (value: string) => createHash("sha256").update(value).digest("hex");
 
 export async function insertSource(client: Queryable, family: Family, kind: "EXAM" | "ANSWER_KEY" | "RESPONSE_STANDARD",
-  year: number, course = "computacao"): Promise<string> {
+  year: number, course = "computacao", modality?: string): Promise<string> {
   const id = randomUUID();
+  const resolvedModality = modality ?? (family === "PND" ? "DOCENTE" : "BACHARELADO");
   await client.query(
     `INSERT INTO source_document(id,title,official_url,kind,year,area,modality,sha256,byte_size,page_count,exam_family_id,
        course_slug,status,is_final,key_finality,verification_origin,assisted_verifier,reviewed_at)
      VALUES($1,'TEST ONLY prova',$2,$3,$4,'TEST ONLY Computação',$5,$6,64,2,$7,$8,
        'VERIFIED',$9,$10,'ASSISTED','test-only-reviewer',clock_timestamp())`,
-    [id, `${URLS[family]}${id}.pdf`, kind, year, family === "PND" ? "DOCENTE" : "BACHARELADO", sha(id), family, course,
+    [id, `${URLS[family]}${id}.pdf`, kind, year, resolvedModality, sha(id), family, course,
       kind === "ANSWER_KEY", kind === "ANSWER_KEY" ? "ONLY_PUBLISHED" : null],
   );
   return id;
 }
 
 /** Prova e gabarito final da mesma família, ano e curso. */
-export async function insertExam(client: Queryable, family: Family, year: number, course = "computacao"): Promise<OfficialExam> {
-  const id = await insertSource(client, family, "EXAM", year, course);
-  const key = await insertSource(client, family, "ANSWER_KEY", year, course);
+export async function insertExam(client: Queryable, family: Family, year: number, course = "computacao", modality?: string): Promise<OfficialExam> {
+  const id = await insertSource(client, family, "EXAM", year, course, modality);
+  const key = await insertSource(client, family, "ANSWER_KEY", year, course, modality);
   return { id, key, credit: family === "POSCOMP" ? "SBC" : "Inep" };
 }
 

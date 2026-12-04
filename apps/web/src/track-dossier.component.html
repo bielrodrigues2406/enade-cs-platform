@@ -56,7 +56,7 @@
             <div class="td-actions">
               <button type="button" (click)="openCatalog()">Estudar nesta trilha</button>
               @if (data.track.counts.fullExams) {
-                <button type="button" class="outline" (click)="studyEditions.emit(data.track.id)">
+                <button type="button" class="outline" (click)="openEditions()">
                   Fazer prova completa
                 </button>
               }
@@ -76,7 +76,7 @@
     @if (data.editions.length) {
       <section class="td-section" aria-labelledby="td-editions-title">
         <div class="td-section-head">
-          <span class="td-index" aria-hidden="true">01</span>
+          <span class="td-index" aria-hidden="true"></span>
           <div>
             <h2 id="td-editions-title">Edições oficiais publicadas</h2>
             <p class="td-section-note">Modalidade preservada por caderno, com ligação direta ao PDF de origem.</p>
@@ -101,7 +101,7 @@
                   PDF oficial
                 </a>
                 @if (edition.fullExam) {
-                  <button type="button" class="outline" (click)="studyEditions.emit(data.track.id)">
+                  <button type="button" class="outline" (click)="openEditions(edition.id)">
                     Fazer prova
                   </button>
                 }
@@ -115,7 +115,7 @@
     @if (data.formats.length) {
       <section class="td-section" aria-labelledby="td-formats-title">
         <div class="td-section-head">
-          <span class="td-index" aria-hidden="true">{{ data.editions.length ? "02" : "01" }}</span>
+          <span class="td-index" aria-hidden="true"></span>
           <div>
             <h2 id="td-formats-title">Estrutura oficial do exame</h2>
             <p class="td-section-note">Tempo, número de alternativas e blocos por intervalo de questões.</p>
@@ -127,9 +127,10 @@
               <div class="td-format-head">
                 <strong>{{ yearSpan(format) }}</strong>
                 <span class="td-format-spec">
-                  {{ modality(format.modality) }} · {{ duration(format.minutes) }} ·
-                  @if (format.questionCount) { {{ format.questionCount }} objetivas · }
-                  {{ format.optionCount }} alternativas
+                  {{ modality(format.modality) }}
+                  @if (duration(format.minutes); as dur) { · {{ dur }} }
+                  @if (format.questionCount) { · {{ format.questionCount }} objetivas }
+                  · {{ format.optionCount }} alternativas
                 </span>
               </div>
               @if (format.blocks.length) {
@@ -148,22 +149,20 @@
       </section>
     }
 
-    @if (data.areas.length) {
+    @if (areaGroups().length) {
       <section class="td-section" aria-labelledby="td-areas-title">
         <div class="td-section-head">
-          <span class="td-index" aria-hidden="true">
-            {{ data.editions.length && data.formats.length ? "03" : data.editions.length || data.formats.length ? "02" : "01" }}
-          </span>
+          <span class="td-index" aria-hidden="true"></span>
           <div>
             <h2 id="td-areas-title">Áreas cobradas</h2>
             <p class="td-section-note">Selecione uma área para abrir o banco filtrado nesta trilha.</p>
           </div>
         </div>
 
-        @if (familyAreas().length) {
-          <h3 class="td-subhead">Base comum da família ({{ data.track.family.name }})</h3>
+        @for (group of areaGroups(); track group.id) {
+          <h3 class="td-subhead">{{ group.heading }}</h3>
           <ul class="td-areas">
-            @for (area of familyAreas(); track area.slug) {
+            @for (area of group.areas; track area.slug) {
               <li>
                 <button
                   type="button"
@@ -172,32 +171,7 @@
                   (click)="openCatalog(area.name)"
                 >
                   <span class="td-area-name">{{ area.name }}</span>
-                  <span class="td-area-count">
-                    {{ area.official }} {{ area.official === 1 ? "oficial" : "oficiais" }}
-                    @if (area.generated) { · {{ area.generated }} IA }
-                  </span>
-                </button>
-              </li>
-            }
-          </ul>
-        }
-
-        @if (courseAreas().length) {
-          <h3 class="td-subhead">Componente específico ({{ data.track.course.name }})</h3>
-          <ul class="td-areas">
-            @for (area of courseAreas(); track area.slug) {
-              <li>
-                <button
-                  type="button"
-                  class="td-area-row"
-                  [disabled]="!data.track.available || !areaTotal(area)"
-                  (click)="openCatalog(area.name)"
-                >
-                  <span class="td-area-name">{{ area.name }}</span>
-                  <span class="td-area-count">
-                    {{ area.official }} {{ area.official === 1 ? "oficial" : "oficiais" }}
-                    @if (area.generated) { · {{ area.generated }} IA }
-                  </span>
+                  <span class="td-area-count">{{ areaCountLabel(area) }}</span>
                 </button>
               </li>
             }

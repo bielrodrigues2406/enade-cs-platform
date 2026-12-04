@@ -4,8 +4,10 @@
 
 .td {
   max-width: 960px;
+  min-height: calc(100dvh - var(--header-height));
   margin: 0 auto;
   padding-bottom: var(--space-12);
+  counter-reset: td-section;
 }
 
 .td[data-exam="enade"] {
@@ -165,6 +167,7 @@
 
 .td-section {
   margin-top: var(--space-10);
+  counter-increment: td-section;
 }
 
 .td-section-head {
@@ -183,6 +186,10 @@
   letter-spacing: var(--tracking-label);
   color: var(--color-exam-spine, var(--color-accent));
   font-variant-numeric: tabular-nums;
+}
+
+.td-index::before {
+  content: counter(td-section, decimal-leading-zero);
 }
 
 .td-section-head h2 {
@@ -349,9 +356,10 @@
 
 .td-area-row {
   display: flex;
+  flex-wrap: wrap;
   align-items: baseline;
   justify-content: space-between;
-  gap: var(--space-3);
+  gap: 2px var(--space-3);
   width: 100%;
   min-height: 44px;
   padding: var(--space-2) var(--space-1);

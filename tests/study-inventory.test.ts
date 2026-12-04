@@ -70,6 +70,23 @@ test("relatório exige hash fixado e identidade de fonte; documento sem relatór
   assert.throws(() => buildStudyInventory({ ...fixture(), analyses: [{ data: { items: [{ examId: "ausente", key: "Q1" }] } }] }), /Hash da análise/);
   assert.throws(() => buildStudyInventory({ ...fixture(), annotations: [{ document: "ausente", key: "Q1", evidence: "x" }] }), /hash compatível/);
 });
+test("totais por família separam ENADE e POSCOMP sem misturar ocorrências", () => {
+  const posHash = "b".repeat(64);
+  const input = fixture();
+  input.catalog.documents.push({ id: "pos-exam", kind: "EXAM", family: "POSCOMP", year: 2024, modality: "POS_GRADUACAO", sha256: posHash });
+  input.reports.push({
+    data: {
+      document: "pos-exam",
+      items: [{ key: "Q1", number: 1, kind: "OBJECTIVE", block: "Matemática", status: "rascunho",
+        source: { examId: "pos-exam", examSha256: posHash }, prompt: "Enunciado POSCOMP", pages: [2] }],
+    },
+  });
+  const result = buildStudyInventory(input);
+  assert.equal(result.totals.occurrences, 2);
+  assert.equal(result.totalsByFamily.ENADE.occurrences, 1);
+  assert.equal(result.totalsByFamily.POSCOMP.occurrences, 1);
+  assert.equal(result.totalsByFamily.POSCOMP.withReports, 1);
+});
 test("artefato do repositório é reproduzível offline sem banco", () => {
   execFileSync(process.execPath, ["scripts/study-inventory.mjs", "--check"], { cwd: process.cwd() });
 });

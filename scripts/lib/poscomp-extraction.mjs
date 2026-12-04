@@ -80,7 +80,7 @@ function answersOf(section) {
     answers.set(key, answer);
   };
   for (const [, number, value] of section.matchAll(GRID_ENTRY)) add(number, value);
-  for (const line of section.split("\n")) {
+  for (const line of section.split(/\r?\n/)) {
     const row = TABLE_ROW.exec(line);
     if (row) add(row[1], row[2]);
   }

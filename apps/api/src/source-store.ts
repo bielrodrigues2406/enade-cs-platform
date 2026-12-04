@@ -8,10 +8,14 @@ import { canCurate, text } from "./editorial.js";
 import { sourceCatalog } from "./source-catalog.js";
 import { belongsToFamily, examFamily, type ExamFamilyId } from "./exam-families.js";
 import { courseOf, requireCourse } from "./exam-courses.js";
+
 export const MODALITIES = ["BACHARELADO", "LICENCIATURA", "CST", "COMUM", "POS_GRADUACAO", "DOCENTE"] as const;
 export type Modality = (typeof MODALITIES)[number];
 /** Primeira edição aceita: o POSCOMP começou em 2002; o ENADE, em 2004. */
 export const FIRST_EDITION_YEAR = 2002;
+const MAX_SOURCE_PDF_BYTES = 10_485_760;
+const UUID = /^[a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12}$/i;
+
 export type Source = {
   id: string;
   title: string;
@@ -35,7 +39,27 @@ export type Source = {
   note: string | null;
   isFinal: boolean;
 };
+
+export type ImportDocumentInput = {
+  title: string;
+  officialUrl: string;
+  kind: Source["kind"];
+  year: number;
+  area: string;
+  modality: Source["modality"];
+  pageCount: number;
+  bytes: Buffer;
+  actorId?: string;
+  acquisitionMethod?: Source["acquisitionMethod"];
+  retrievalUrl?: string;
+  /** Padrão ENADE: o acervo anterior à migration 035 é todo do Inep. */
+  family?: ExamFamilyId;
+  /** Padrão computacao; o curso precisa estar cadastrado (ADR-018). */
+  course?: string;
+};
+
 export const sourceFields = `id,title,official_url AS "officialUrl",kind,year,area,modality,sha256,byte_size AS "byteSize",page_count AS "pageCount",status,revision,imported_by AS "importedBy",last_editor_id AS "lastEditor",note,is_final AS "isFinal",acquisition_method AS "acquisitionMethod",retrieval_url AS "retrievalUrl",exam_family_id AS "examFamily",course_slug AS "course"`;
+
 /** URL HTTPS de PDF publicada pela organizadora da família (Inep, SBC). */
 export function validateOfficialUrl(input: string, familyId: ExamFamilyId = "ENADE") {
   const family = examFamily(familyId);
@@ -62,6 +86,7 @@ export function validateOfficialUrl(input: string, familyId: ExamFamilyId = "ENA
     );
   return url.toString();
 }
+
 export function validateMirrorUrl(input: string) {
   let url: URL;
   try {
@@ -78,9 +103,7 @@ export function validateMirrorUrl(input: string) {
     url.search ||
     url.hash ||
     input.length > 2000 ||
-    !/^\/[A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+\/[a-f0-9]{40}\/.+\.pdf$/.test(
-      url.pathname,
-    )
+    !/^\/[A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+\/[a-f0-9]{40}\/.+\.pdf$/.test(url.pathname)
   )
     fail(
       "Use uma cópia HTTPS do GitHub fixada no SHA completo do commit, sem credenciais ou parâmetros.",
@@ -88,14 +111,13 @@ export function validateMirrorUrl(input: string) {
     );
   return url.toString();
 }
+
 export function sourceMetadata(input: Record<string, unknown>) {
-  const kind = input.kind,
-    modality = input.modality,
-    year = input.year;
+  const kind = input.kind;
+  const modality = input.modality;
+  const year = input.year;
   if (
-    !["EXAM", "ANSWER_KEY", "RESPONSE_STANDARD", "EXAM_MAP"].includes(
-      kind as string,
-    ) ||
+    !["EXAM", "ANSWER_KEY", "RESPONSE_STANDARD", "EXAM_MAP"].includes(kind as string) ||
     !(MODALITIES as readonly unknown[]).includes(modality) ||
     !Number.isInteger(year) ||
     (year as number) < FIRST_EDITION_YEAR ||
@@ -110,118 +132,81 @@ export function sourceMetadata(input: Record<string, unknown>) {
     modality: modality as Source["modality"],
   };
 }
+
 export function sourcePath(sha256: string) {
   if (!/^[a-f0-9]{64}$/.test(sha256)) fail("Arquivo de fonte inválido.", 409);
-  return path.join(
-    process.env.SOURCE_ARCHIVE_DIR || path.resolve(".local/sources"),
-    sha256 + ".pdf",
-  );
+  return path.join(process.env.SOURCE_ARCHIVE_DIR || path.resolve(".local/sources"), sha256 + ".pdf");
 }
-export async function readArchive(
-  source: Pick<Source, "sha256" | "byteSize">,
-): Promise<Buffer> {
+
+export async function readArchive(source: Pick<Source, "sha256" | "byteSize">): Promise<Buffer> {
   try {
-    const file = sourcePath(source.sha256),
-      info = await stat(file);
-    if (!info.isFile() || info.size !== source.byteSize || info.size > 10485760)
-      fail(
-        "O arquivo arquivado não corresponde à fonte. Reimporte o documento antes de continuar.",
-        409,
-      );
+    const file = sourcePath(source.sha256);
+    const info = await stat(file);
+    if (!info.isFile() || info.size !== source.byteSize || info.size > MAX_SOURCE_PDF_BYTES)
+      fail("O arquivo arquivado não corresponde à fonte. Reimporte o documento antes de continuar.", 409);
     const bytes = await readFile(file);
     if (
       bytes.length !== source.byteSize ||
       bytes.subarray(0, 5).toString() !== "%PDF-" ||
       createHash("sha256").update(bytes).digest("hex") !== source.sha256
     )
-      fail(
-        "Não foi possível confirmar a integridade do arquivo arquivado.",
-        409,
-      );
+      fail("Não foi possível confirmar a integridade do arquivo arquivado.", 409);
     return bytes;
   } catch (error) {
     if ((error as { code?: string }).code === "ENOENT")
-      fail(
-        "Arquivo da fonte indisponível. Reimporte o documento antes de continuar.",
-        409,
-      );
+      fail("Arquivo da fonte indisponível. Reimporte o documento antes de continuar.", 409);
     throw error;
   }
 }
-export async function sourceById(
-  id: string,
-  client?: PoolClient,
-): Promise<Source> {
-  if (!/^[a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12}$/i.test(id))
-    fail("Fonte não encontrada.", 404);
+
+export async function sourceById(id: string, client?: PoolClient): Promise<Source> {
+  if (!UUID.test(id)) fail("Fonte não encontrada.", 404);
   const source = (
-    await (client ?? db).query<Source>(
-      `SELECT ${sourceFields} FROM source_document WHERE id=$1`,
-      [id],
-    )
+    await (client ?? db).query<Source>(`SELECT ${sourceFields} FROM source_document WHERE id=$1`, [id])
   ).rows[0];
   return source ?? fail("Fonte não encontrada.", 404);
 }
+
 export function sourceView(source: Source, actor: string) {
   const { importedBy, lastEditor, ...dto } = source;
   return {
     ...dto,
-    canReview:
-      source.status === "IMPORTED" &&
-      importedBy !== actor &&
-      lastEditor !== actor,
+    canReview: source.status === "IMPORTED" && importedBy !== actor && lastEditor !== actor,
   };
 }
-export async function importDocument(input: {
-  title: string;
-  officialUrl: string;
-  kind: Source["kind"];
-  year: number;
-  area: string;
-  modality: Source["modality"];
-  pageCount: number;
-  bytes: Buffer;
-  actorId?: string;
-  acquisitionMethod?: Source["acquisitionMethod"];
-  retrievalUrl?: string;
-  /** Padrão ENADE: o acervo anterior à migration 035 é todo do Inep. */
-  family?: ExamFamilyId;
-  /** Padrão computacao; o curso precisa estar cadastrado (ADR-018). */
-  course?: string;
-}) {
-  const family = examFamily(input.family ?? "ENADE").id,
-    course = courseOf(input.course),
-    meta = sourceMetadata(input),
-    url = validateOfficialUrl(input.officialUrl, family),
-    bytes = input.bytes;
+
+function validateImportInput(input: ImportDocumentInput) {
+  const family = examFamily(input.family ?? "ENADE").id;
+  const course = courseOf(input.course);
+  const meta = sourceMetadata(input);
+  const url = validateOfficialUrl(input.officialUrl, family);
   const method = input.acquisitionMethod ?? "DIRECT";
-  if (!["DIRECT", "MIRROR", "LOCAL"].includes(method))
-    fail("Forma de obtenção inválida.", 400);
-  const retrievalUrl =
-    method === "MIRROR" ? validateMirrorUrl(input.retrievalUrl ?? "") : null;
+  if (!["DIRECT", "MIRROR", "LOCAL"].includes(method)) fail("Forma de obtenção inválida.", 400);
+  const retrievalUrl = method === "MIRROR" ? validateMirrorUrl(input.retrievalUrl ?? "") : null;
   if (method !== "MIRROR" && input.retrievalUrl !== undefined)
     fail("Somente cópias remotas registram URL de obtenção.", 400);
   if (
-    !Buffer.isBuffer(bytes) ||
-    bytes.length < 5 ||
-    bytes.length > 10485760 ||
-    bytes.subarray(0, 5).toString() !== "%PDF-" ||
+    !Buffer.isBuffer(input.bytes) ||
+    input.bytes.length < 5 ||
+    input.bytes.length > MAX_SOURCE_PDF_BYTES ||
+    input.bytes.subarray(0, 5).toString() !== "%PDF-" ||
     !Number.isInteger(input.pageCount) ||
     input.pageCount < 1 ||
     input.pageCount > 1000
   )
     fail("PDF ou número de páginas inválido.", 400);
-  // Antes de arquivar: um curso desconhecido não deixa PDF no acervo.
-  await requireCourse(db, course);
-  const sha256 = createHash("sha256").update(bytes).digest("hex"),
-    file = sourcePath(sha256);
+  return { family, course, meta, url, method, retrievalUrl };
+}
+
+/** Grava os bytes do PDF de forma atômica caso ausentes ou corrompidos no arquivo local. */
+async function ensureArchivedPdf(bytes: Buffer): Promise<string> {
+  const sha256 = createHash("sha256").update(bytes).digest("hex");
+  const file = sourcePath(sha256);
   await mkdir(path.dirname(file), { recursive: true, mode: 0o700 });
   try {
     await readArchive({ sha256, byteSize: bytes.length });
   } catch (error) {
-    if ((error as { getStatus?: () => number }).getStatus?.() !== 409)
-      throw error;
-    // Restore missing/corrupt content atomically, without changing registry metadata.
+    if ((error as { getStatus?: () => number }).getStatus?.() !== 409) throw error;
     const temporary = file + "." + randomUUID() + ".tmp";
     try {
       await writeFile(temporary, bytes, { flag: "wx", mode: 0o600 });
@@ -231,12 +216,20 @@ export async function importDocument(input: {
     }
   }
   await readArchive({ sha256, byteSize: bytes.length });
+  return sha256;
+}
+
+export async function importDocument(input: ImportDocumentInput) {
+  const { family, course, meta, url, method, retrievalUrl } = validateImportInput(input);
+  // Antes de arquivar: um curso desconhecido não deixa PDF no acervo.
+  await requireCourse(db, course);
+  const sha256 = await ensureArchivedPdf(input.bytes);
+
   const client = await db.connect();
   try {
     await client.query("BEGIN");
     if (input.actorId) {
-      if (!/^[a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12}$/i.test(input.actorId))
-        fail("UUID de curadoria inválido.", 400);
+      if (!UUID.test(input.actorId)) fail("UUID de curadoria inválido.", 400);
       if (!(await canCurate(client, input.actorId, true)))
         fail("A conta informada não possui papel de curadoria.", 403);
     }
@@ -244,44 +237,20 @@ export async function importDocument(input: {
     const inserted = await client.query(
       "INSERT INTO source_document(id,title,official_url,kind,year,area,modality,sha256,byte_size,page_count,imported_by,last_editor_id,acquisition_method,retrieval_url,exam_family_id,course_slug) VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$11,$12,$13,$14,$15) ON CONFLICT(sha256) DO NOTHING RETURNING id",
       [
-        id,
-        meta.title,
-        url,
-        meta.kind,
-        meta.year,
-        meta.area,
-        meta.modality,
-        sha256,
-        bytes.length,
-        input.pageCount,
-        input.actorId ?? null,
-        method,
-        retrievalUrl,
-        family,
-        course,
+        id, meta.title, url, meta.kind, meta.year, meta.area, meta.modality, sha256,
+        input.bytes.length, input.pageCount, input.actorId ?? null, method, retrievalUrl, family, course,
       ],
     );
     if (!inserted.rowCount) {
       const old = (
-        await client.query<Source>(
-          `SELECT ${sourceFields} FROM source_document WHERE sha256=$1`,
-          [sha256],
-        )
+        await client.query<Source>(`SELECT ${sourceFields} FROM source_document WHERE sha256=$1`, [sha256])
       ).rows[0];
       if (
-        old.officialUrl !== url ||
-        old.kind !== meta.kind ||
-        old.year !== meta.year ||
-        old.area !== meta.area ||
-        old.modality !== meta.modality ||
-        old.examFamily !== family ||
-        old.course !== course ||
-        old.pageCount !== input.pageCount
+        old.officialUrl !== url || old.kind !== meta.kind || old.year !== meta.year ||
+        old.area !== meta.area || old.modality !== meta.modality ||
+        old.examFamily !== family || old.course !== course || old.pageCount !== input.pageCount
       )
-        fail(
-          "O arquivo já existe com metadados diferentes. Confira o registro da fonte.",
-          409,
-        );
+        fail("O arquivo já existe com metadados diferentes. Confira o registro da fonte.", 409);
       await client.query("COMMIT");
       return { id: old.id, duplicate: true, status: old.status };
     }
@@ -298,6 +267,7 @@ export async function importDocument(input: {
     client.release();
   }
 }
+
 export type Provenance = {
   examSourceId: string;
   keySourceId: string;
@@ -305,46 +275,32 @@ export type Provenance = {
   questionNumber: number;
   keyPage: number;
 };
-export async function verifyProvenance(
-  p: Provenance,
-  client?: PoolClient,
-  checkFiles = false,
-) {
-  const exam = await sourceById(p.examSourceId, client),
-    key = await sourceById(p.keySourceId, client);
+
+export async function verifyProvenance(p: Provenance, client?: PoolClient, checkFiles = false) {
+  const exam = await sourceById(p.examSourceId, client);
+  const key = await sourceById(p.keySourceId, client);
   if (
-    exam.kind !== "EXAM" ||
-    key.kind !== "ANSWER_KEY" ||
-    exam.status !== "VERIFIED" ||
-    key.status !== "VERIFIED" ||
-    !key.isFinal ||
-    exam.year !== key.year ||
-    exam.area !== key.area ||
-    exam.modality !== key.modality ||
-    exam.examFamily !== key.examFamily ||
-    exam.course !== key.course ||
-    !Number.isInteger(p.page) ||
-    p.page < 1 ||
-    p.page > exam.pageCount ||
-    !Number.isInteger(p.keyPage) ||
-    p.keyPage < 1 ||
-    p.keyPage > key.pageCount ||
-    !Number.isInteger(p.questionNumber) ||
-    p.questionNumber < 1 ||
-    p.questionNumber > 1000
+    exam.kind !== "EXAM" || key.kind !== "ANSWER_KEY" ||
+    exam.status !== "VERIFIED" || key.status !== "VERIFIED" || !key.isFinal ||
+    exam.year !== key.year || exam.area !== key.area || exam.modality !== key.modality ||
+    exam.examFamily !== key.examFamily || exam.course !== key.course ||
+    !Number.isInteger(p.page) || p.page < 1 || p.page > exam.pageCount ||
+    !Number.isInteger(p.keyPage) || p.keyPage < 1 || p.keyPage > key.pageCount ||
+    !Number.isInteger(p.questionNumber) || p.questionNumber < 1 || p.questionNumber > 1000
   )
-    fail(
-      "Confira prova, gabarito definitivo, família, edição, modalidade, área e páginas da questão.",
-      400,
-    );
+    fail("Confira prova, gabarito definitivo, família, edição, modalidade, área e páginas da questão.", 400);
   const catalog = await sourceCatalog(true);
-  if (catalog.some((document) => document.auxiliary === true &&
-      (document.sha256 === exam.sha256 || document.sha256 === key.sha256)))
+  if (
+    catalog.some(
+      (document) => document.auxiliary === true && (document.sha256 === exam.sha256 || document.sha256 === key.sha256),
+    )
+  )
     fail("Trechos derivados de compilações ficam na fila auxiliar. Obtenha e confira os documentos originais antes de criar ou publicar uma questão oficial.", 400);
   if (checkFiles) await Promise.all([readArchive(exam), readArchive(key)]);
   // O crédito da questão oficial é o da organizadora da prova (Inep, SBC).
   return { exam, key, authorCredit: examFamily(exam.examFamily).authorCredit };
 }
+
 export const publicExam = (exam: Source) => ({
   id: exam.id,
   title: exam.title,

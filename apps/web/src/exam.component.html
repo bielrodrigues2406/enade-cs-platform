@@ -13,7 +13,7 @@
             <p class="metadata">Simulado autoral no formato ENADE {{ data.formatYear }}</p>
             <h1 id="practice-result-title" tabindex="-1">Desempenho no simulado</h1>
           } @else if (data.edition; as edition) {
-            <p class="metadata">Prova completa · {{ examFamilyLabel(edition.examFamily) }} {{ edition.year }} · {{ modalityLabel(edition.modality) }}</p>
+            <p class="metadata">Prova completa · {{ edition.examFamily }} {{ edition.year }} · {{ modalityLabel(edition.modality) }}</p>
             <h1 id="practice-result-title" tabindex="-1">Resultado da prova</h1>
           } @else {
             <p class="metadata">Treino parcial · {{ attemptLabel(data) }}</p>
@@ -93,7 +93,7 @@
           @if (data.kind === 'FORMAT') {
             <p class="metadata">Simulado autoral no formato ENADE {{ data.formatYear }} · questões históricas</p>
           } @else if (data.edition; as edition) {
-            <p class="metadata">Prova completa · {{ examFamilyLabel(edition.examFamily) }} {{ edition.year }} · {{ modalityLabel(edition.modality) }}</p>
+            <p class="metadata">Prova completa · {{ edition.examFamily }} {{ edition.year }} · {{ modalityLabel(edition.modality) }}</p>
           } @else {
             <p class="metadata">{{ attemptLabel(data) }} · {{ data.deadlineAt ? 'com cronômetro' : 'sem cronômetro' }}</p>
           }
@@ -326,7 +326,15 @@
         }
         @if (editions()?.editions?.length) {
           <section class="practice-editions" aria-label="Edições disponíveis">
-            @if (data.active) { <p id="editions-active-note" class="practice-blocked-note">Para começar outra prova, retome ou cancele a tentativa em andamento acima.</p> }
+            @if (data.active) {
+              <p id="editions-active-note" class="practice-blocked-note">
+                @if (blockedEdition(); as requested) {
+                  Você pediu a prova de {{ requested.year }}. Retome ou cancele a tentativa em andamento para começar outra.
+                } @else {
+                  Para começar outra prova, retome ou cancele a tentativa em andamento acima.
+                }
+              </p>
+            }
             @if (editionModalities().length > 1) {
               <div class="edition-filter" role="radiogroup" aria-label="Filtrar por curso">
                 <label><input type="radio" name="edition-filter" value="" [checked]="!editionFilter()" (change)="editionFilter.set('')" /> Todas</label>
@@ -339,12 +347,12 @@
               @for (edition of visibleEditions(); track edition.id) {
                 <li class="edition-card" [class.is-chosen]="chosenEdition()?.id === edition.id" [class.is-done]="edition.lastResult">
                   <p class="edition-modality">{{ modalityLabel(edition.modality) }}</p>
-                  <strong class="edition-year"><span class="edition-kicker">{{ examFamilyLabel(edition.examFamily) }} </span>{{ edition.year }}</strong>
+                  <strong class="edition-year"><span class="edition-kicker">{{ edition.examFamily }} </span>{{ edition.year }}</strong>
                   <p class="edition-stats">
-                    {{ edition.objectives }} objetivas@if (edition.discursive) { · {{ edition.discursive }} {{ edition.discursive === 1 ? 'discursiva' : 'discursivas' }} }@if (edition.minutes) { · {{ durationLabel(edition.minutes) }} }
+                    {{ edition.objectives }} objetivas@if (edition.discursive) { · {{ edition.discursive }} {{ edition.discursive === 1 ? 'discursiva' : 'discursivas' }} }@if (durationLabel(edition.minutes); as dur) { · {{ dur }} }
                   </p>
                   @if (edition.missing.length) {
-                    <p class="edition-missing" [attr.title]="'Anuladas pelo Inep ou ainda não publicadas aqui'">{{ capitalize(missingLabel(edition)) }}</p>
+                    <p class="edition-missing" [attr.title]="'Anuladas na prova oficial ou ainda não publicadas aqui'">{{ capitalize(missingLabel(edition)) }}</p>
                   }
                   @if (edition.lastResult; as last) {
                     <p class="edition-last">
@@ -358,7 +366,7 @@
             </ol>
             <dialog #editionDialog class="sheet-dialog" aria-labelledby="practice-edition-confirm-title" (close)="chosenEdition.set(null)">
               @if (chosenEdition(); as edition) {
-                <div class="sheet-dialog-head"><div><p class="sheet-dialog-eyebrow">Prova completa · {{ modalityLabel(edition.modality) }}</p><h2 id="practice-edition-confirm-title">Começar a prova de {{ edition.year }}?</h2></div><button type="button" class="sheet-close" (click)="editionDialog.close()" aria-label="Fechar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" /></svg></button></div>
+                <div class="sheet-dialog-head"><div><p class="sheet-dialog-eyebrow">Prova completa · {{ edition.examFamily }} · {{ modalityLabel(edition.modality) }}</p><h2 id="practice-edition-confirm-title">Começar a prova de {{ edition.year }}?</h2></div><button type="button" class="sheet-close" (click)="editionDialog.close()" aria-label="Fechar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" /></svg></button></div>
                 <div class="sheet-dialog-body">
                   <div class="sheet-dialog-content">
                     <dl class="sheet-stats">
@@ -366,11 +374,13 @@
                       @if (edition.discursive) {
                         <div><dt>Discursivas</dt><dd>{{ edition.discursive }}</dd></div>
                       }
-                      <div><dt>Tempo</dt><dd>{{ durationLabel(edition.minutes ?? editions()!.minutes) }}</dd></div>
+                      @if (durationLabel(edition.minutes ?? editions()?.minutes); as dur) {
+                        <div><dt>Tempo</dt><dd>{{ dur }}</dd></div>
+                      }
                     </dl>
                     <p>Questões na ordem original. O cronômetro começa agora e você pode pausar quando precisar. Se o tempo acabar, a prova é finalizada com o que estiver salvo.</p>
                     @if (edition.missing.length) {
-                      <p class="muted">Desta edição, {{ missingLabel(edition) }}: anuladas pelo Inep ou ainda não publicadas aqui.</p>
+                      <p class="muted">Desta edição, {{ missingLabel(edition) }}: anuladas na prova oficial ou ainda não publicadas aqui.</p>
                     }
                   </div>
                   <div class="sheet-dialog-actions">

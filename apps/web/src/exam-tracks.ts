@@ -1,3 +1,5 @@
+import { SECTION_PATHS } from "./study-navigation";
+
 /**
  * Contrato tipado e roteamento puro das trilhas multiexame (ADR-017/018, PR 2b).
  * Não mantém lista fixa de exames nem de áreas: os dados vêm de GET /api/tracks.
@@ -81,18 +83,7 @@ export type TrackDossier = {
 };
 
 const RESERVED_ROOTS = new Set([
-  "questoes",
-  "gabarito-2026",
-  "caderno",
-  "treino",
-  "provas",
-  "discursivas",
-  "flashcards",
-  "biblioteca",
-  "conquistas",
-  "perfil",
-  "curadoria",
-  "administracao",
+  ...Object.values(SECTION_PATHS).map((path) => path.replace(/^\//, "")).filter(Boolean),
   "aulas",
   "api",
 ]);
@@ -150,23 +141,11 @@ export function modalityLabel(modality: string): string {
   return MODALITIES[modality] ?? modality;
 }
 
-const FAMILY_NAMES: Record<string, string> = {
-  ENADE: "ENADE",
-  POSCOMP: "POSCOMP",
-  PND: "PND",
-};
-
-/** Nome curto da família de exame para cabeçalhos e metadados de edição. */
-export function examFamilyLabel(family: string | null | undefined): string {
-  if (!family) return "ENADE";
-  return FAMILY_NAMES[family] ?? family;
-}
-
-/** Duração legível a partir dos minutos do exam_blueprint (ex.: 240 -> "4 h"). */
-export function formatMinutesLabel(minutes: number | null | undefined): string {
-  const total = minutes && minutes > 0 ? minutes : 240;
-  const hours = Math.floor(total / 60);
-  const rest = total % 60;
+/** Duração legível a partir dos minutos do exam_blueprint (ex.: 240 -> "4 h"), ou null quando ausente. */
+export function formatMinutesLabel(minutes: number | null | undefined): string | null {
+  if (!minutes || minutes <= 0) return null;
+  const hours = Math.floor(minutes / 60);
+  const rest = minutes % 60;
   if (!hours) return `${rest} min`;
   return rest ? `${hours} h ${rest} min` : `${hours} h`;
 }

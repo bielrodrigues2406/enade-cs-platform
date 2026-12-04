@@ -1,5 +1,5 @@
 import { Component, Input } from "@angular/core";
-import { examFamilyLabel, modalityLabel } from "./exam-tracks";
+import { modalityLabel } from "./exam-tracks";
 import { originLabel } from "./origin-label";
 
 export type QuestionContent = {
@@ -74,8 +74,9 @@ export class QuestionContentComponent {
   imageAlt(index: number) {
     const q = this.question;
     const parts = q.images!.length;
-    const family = examFamilyLabel(q.provenance?.exam.examFamily);
-    return `Questão ${q.provenance?.questionNumber ?? ""} da prova ${family} ${q.provenance?.exam.year ?? ""}` +
+    const family = q.provenance?.exam.examFamily;
+    const examRef = [family, q.provenance?.exam.year].filter(Boolean).join(" ");
+    return `Questão ${q.provenance?.questionNumber ?? ""}${examRef ? ` da prova ${examRef}` : ""}` +
       (parts > 1 ? `, parte ${index + 1} de ${parts}` : "") +
       ". O texto está na transcrição automática abaixo.";
   }

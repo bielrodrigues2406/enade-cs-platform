@@ -400,6 +400,7 @@ class App {
     this.adminView.set(false);
     this.discursiveView.set(false);    this.studyView.set(null);
     this.trackView.set(null);
+    this.requestedEditionId.set(null);
     this.profileView.set(false);
     this.curationView.set(true);
     this.setPath("/curadoria");
@@ -544,6 +545,7 @@ class App {
     this.adminView.set(false);
     this.discursiveView.set(false);    this.studyView.set(null);
     this.trackView.set(null);
+    this.requestedEditionId.set(null);
     this.profileView.set(false);
     this.error.set("");
     this.practiceAttemptId.set(null);
@@ -832,6 +834,7 @@ class App {
       return;
     }
     this.trackView.set(null);
+    this.requestedEditionId.set(null);
     if (!Object.values(SECTION_PATHS).includes(sectionPathOf(location.pathname))) this.setPath("/questoes", "replace");
     this.libraryAddress.set(location.pathname);
     let destination = destinationFromPath(location.pathname);
@@ -1075,10 +1078,14 @@ class App {
     this.catalogOffset.set(0);
     this.back();
   }
-  openEditionsForTrack(trackId: string) {
-    this.tracks.select(trackId);
+  /** Edição pedida no botão "Fazer prova" do dossiê; abre a confirmação dela direto. */
+  requestedEditionId = signal<string | null>(null);
+  openEditionsForTrack(target: { trackId: string; editionId?: string }) {
+    this.tracks.select(target.trackId);
     forgetHomeSnapshot();
     this.openPractice("provas");
+    // openPractice pode esperar confirmação (prova em andamento); só marca se a troca aconteceu.
+    if (this.practiceView()) this.requestedEditionId.set(target.editionId ?? null);
   }
   openPracticeForTrack(trackId: string) {
     this.tracks.select(trackId);
@@ -1145,6 +1152,7 @@ class App {
     this.profileView.set(false);
     this.discursiveView.set(false);    this.studyView.set(null);
     this.trackView.set(null);
+    this.requestedEditionId.set(null);
     if (this.identityGeneration > 0 && this.practiceView()) {
       this.practiceAttemptId.set(null);
       this.practiceItemPosition.set(1);
@@ -1367,6 +1375,7 @@ class App {
       this.discursiveView.set(false);
       this.answerKeyView.set(false);
       this.trackView.set(null);
+      this.requestedEditionId.set(null);
       this.studyView.set(null);
       this.profileView.set(false);
       update();

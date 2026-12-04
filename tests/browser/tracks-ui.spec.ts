@@ -39,7 +39,7 @@ const POSCOMP_DOSSIER = {
   track: MOCK_TRACKS[1],
   areas: [
     { slug: "matematica", name: "Matemática", scope: "COURSE", official: 18, authored: 0, generated: 0 },
-    { slug: "algoritmos", name: "Algoritmos", scope: "COURSE", official: 16, authored: 0, generated: 0 },
+    { slug: "algoritmos", name: "Algoritmos", scope: "COURSE", official: 16, authored: 2, generated: 0 },
     { slug: "redes", name: "Redes", scope: "COURSE", official: 10, authored: 0, generated: 0 },
   ],
   formats: [
@@ -73,8 +73,22 @@ const POSCOMP_DOSSIER = {
       minutes: 240,
       questionCount: 70,
     },
+    {
+      id: "33333333-3333-4333-8333-333333333333",
+      year: 2019,
+      modality: "POS_GRADUACAO",
+      area: "Computação",
+      title: "POSCOMP 2019 · Prova",
+      officialUrl: "https://www.sbc.org.br/wp-content/uploads/2025/02/0518.002_Exame_POSCOMP_2019.pdf",
+      objectives: 5,
+      general: 0,
+      discursive: 0,
+      fullExam: false,
+      minutes: null,
+      questionCount: null,
+    },
   ],
-  years: { first: 2024, last: 2024 },
+  years: { first: 2019, last: 2024 },
 };
 
 const POSCOMP_ATTEMPT_ID = "22222222-2222-4222-8222-222222222222";
@@ -234,9 +248,14 @@ test("track selector switches exam context, opens /poscomp dossier, and preserve
   await dialog.getByRole("link", { name: "Abrir página de POSCOMP" }).click();
   await expect(page).toHaveURL(/\/poscomp$/);
   await expect(page.getByRole("heading", { name: "POSCOMP", level: 1 })).toBeVisible();
-  await expect(page.getByText("Pós-graduação", { exact: true })).toBeVisible();
+  await expect(page.getByText("Pós-graduação", { exact: true }).first()).toBeVisible();
   await expect(page.getByText("Fundamentos da Computação")).toBeVisible();
   await expect(page.getByText("Tecnologia de Computação")).toBeVisible();
+  await expect(page.getByText("16 oficiais · 2 autorais")).toBeVisible();
+  // Edition without blueprint duration must NOT invent "4 h"
+  const row2019 = page.locator(".td-ledger-row").filter({ hasText: "2019" });
+  await expect(row2019).toContainText("5 objetivas");
+  await expect(row2019).not.toContainText("4 h");
   await expect(page.getByRole("link", { name: "direitos@cadernocc.com.br" }).first()).toBeVisible();
 
   // Verify zero horizontal overflow and healthy header brand across all 5 breakpoints
@@ -252,6 +271,140 @@ test("track selector switches exam context, opens /poscomp dossier, and preserve
     expect(overflow.doc, `horizontal overflow at ${width}px`).toBe(false);
     expect(overflow.brand, `brand overflow at ${width}px`).toBe(false);
   }
+
+  // Clicking "Fazer prova" on a specific edition opens its confirmation dialog directly
+  await page.route("**/api/practice*", (route) =>
+    route.fulfill({
+      status: 200,
+      contentType: "application/json",
+      body: JSON.stringify({
+        total: 68,
+        unseen: 68,
+        areas: [{ name: "Matemática", count: 18, unseen: 18 }],
+        sizes: [10, 20, 30],
+        areaSizes: [5, 10, 20, 30],
+        minutesPerQuestion: 4,
+        errors: { total: 0, ready: 0 },
+        active: null,
+        recent: [],
+      }),
+    }),
+  );
+  await page.route("**/api/editions*", (route) =>
+    route.fulfill({
+      status: 200,
+      contentType: "application/json",
+      body: JSON.stringify({
+        minutes: 240,
+        editions: [
+          {
+            id: "11111111-1111-4111-8111-111111111111",
+            year: 2024,
+            modality: "POS_GRADUACAO",
+            title: "POSCOMP 2024 · Prova",
+            examFamily: "POSCOMP",
+            objectives: 68,
+            general: 0,
+            specific: 68,
+            discursive: 0,
+            missing: ["Q2", "Q17"],
+            minutes: 240,
+            lastResult: null,
+          },
+        ],
+      }),
+    }),
+  );
+  await page.setViewportSize({ width: 1280, height: 900 });
+  const row2024 = page.locator(".td-ledger-row").filter({ hasText: "2024" });
+  await row2024.getByRole("button", { name: "Fazer prova" }).click();
+  await expect(page).toHaveURL(/\/provas$/);
+  const confirmDialog = page.getByRole("dialog", { name: "Começar a prova de 2024?" });
+  await expect(confirmDialog).toBeVisible();
+  await expect(confirmDialog).toContainText("Prova completa · POSCOMP · Pós-graduação");
+  await expect(confirmDialog).toContainText("4 h");
+  await confirmDialog.getByRole("button", { name: "Cancelar" }).click();
+  await expect(confirmDialog).toBeHidden();
+});
+
+test("clicking Fazer prova with an active attempt shows a targeted notice and never reopens after cancel", async ({ page }) => {
+  let activeAttempt: { id: string; kind: string; size: number; answered: number; area: null } | null = {
+    id: "active-attempt-99",
+    kind: "EDITION",
+    size: 68,
+    answered: 3,
+    area: null,
+  };
+  await page.route("**/api/tracks", (route) =>
+    route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ tracks: MOCK_TRACKS }) }),
+  );
+  await page.route("**/api/tracks/poscomp", (route) =>
+    route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify(POSCOMP_DOSSIER) }),
+  );
+  await page.route("**/api/practice/active-attempt-99/cancel", (route) => {
+    activeAttempt = null;
+    return route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ ok: true }) });
+  });
+  await page.route("**/api/practice*", (route) =>
+    route.fulfill({
+      status: 200,
+      contentType: "application/json",
+      body: JSON.stringify({
+        total: 68,
+        unseen: 68,
+        areas: [{ name: "Matemática", count: 18, unseen: 18 }],
+        sizes: [10, 20, 30],
+        areaSizes: [5, 10, 20, 30],
+        minutesPerQuestion: 4,
+        errors: { total: 0, ready: 0 },
+        active: activeAttempt,
+        recent: [],
+      }),
+    }),
+  );
+  await page.route("**/api/editions*", (route) =>
+    route.fulfill({
+      status: 200,
+      contentType: "application/json",
+      body: JSON.stringify({
+        minutes: 240,
+        editions: [
+          {
+            id: "11111111-1111-4111-8111-111111111111",
+            year: 2024,
+            modality: "POS_GRADUACAO",
+            title: "POSCOMP 2024 · Prova",
+            examFamily: "POSCOMP",
+            objectives: 68,
+            general: 0,
+            specific: 68,
+            discursive: 0,
+            missing: ["Q2", "Q17"],
+            minutes: 240,
+            lastResult: null,
+          },
+        ],
+      }),
+    }),
+  );
+
+  await page.setViewportSize({ width: 1280, height: 900 });
+  await page.goto("/poscomp");
+  const row2024 = page.locator(".td-ledger-row").filter({ hasText: "2024" });
+  await row2024.getByRole("button", { name: "Fazer prova" }).click();
+
+  await expect(page).toHaveURL(/\/provas$/);
+  await expect(page.getByRole("dialog", { name: "Começar a prova de 2024?" })).toBeHidden();
+  await expect(
+    page.getByText("Você pediu a prova de 2024. Retome ou cancele a tentativa em andamento para começar outra."),
+  ).toBeVisible();
+
+  await page.getByRole("button", { name: "Cancelar prova" }).click();
+  const choiceDialog = page.getByRole("dialog", { name: "Cancelar a prova?" });
+  await expect(choiceDialog).toBeVisible();
+  await choiceDialog.getByRole("button", { name: "Cancelar a prova" }).click();
+  await expect(page.getByText("Continue sua prova")).toBeHidden();
+  await expect(page.getByRole("dialog", { name: "Começar a prova de 2024?" })).toBeHidden();
 });
 
 test("POSCOMP attempt displays blueprint blocks and dignified withdrawal notice", async ({ page }) => {

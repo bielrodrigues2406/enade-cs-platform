@@ -27,9 +27,9 @@ export type AttemptSummary = {
 };
 export type Edition = {
   id: string; year: number; modality: string; title: string; officialUrl: string;
-  examFamily?: string;
+  examFamily: string;
   track?: string | null;
-  minutes?: number;
+  minutes?: number | null;
   questionCount?: number | null;
   objectives: number; general: number; discursive: number;
   /** Números sem objetiva publicada (anuladas ou ainda não conferidas). */
@@ -89,7 +89,7 @@ export type PracticeView = AttemptSummary & {
     /** Blocos definidos pelo exam_blueprint da edição (migration 035). */
     byBlueprintBlock?: BlueprintBlockResult[];
   }) | null;
-  edition?: { year: number; modality: string; title: string; officialUrl: string; examFamily?: string } | null;
+  edition?: { year: number; modality: string; title: string; officialUrl: string; examFamily: string } | null;
   discursive?: { id: string; number: number }[];
 };
 
