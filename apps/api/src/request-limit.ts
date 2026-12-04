@@ -1,5 +1,6 @@
 import { logActivity, requestIp } from "./activity.js";
 import { digest, normalizeIpForLimit } from "./session.js";
+import type { ApiRequest, ApiResponse } from "./http-request.js";
 
 // Limite geral de requisições à API por IP, contra um cliente que dispara em
 // excesso (robô, laço com defeito, ataque simples de negação de serviço). Um
@@ -24,11 +25,12 @@ export function requestLimitPerMinute(value = process.env.API_RATE_LIMIT, produc
 type Window = { count: number; end: number; logged: boolean };
 
 export function requestLimiter(limit = requestLimitPerMinute()) {
-  if (limit === null) return (_req: any, _res: any, next: () => void) => next();
+  if (limit === null) return (_req: ApiRequest, _res: ApiResponse, next: () => void) => next();
   const windows = new Map<string, Window>();
   let nextSweep = 0;
-  return (req: any, res: any, next: () => void) => {
-    if (!(req.path === "/api" || req.path.startsWith("/api/")) || req.path === "/api/health") return next();
+  return (req: ApiRequest, res: ApiResponse, next: () => void) => {
+    const reqPath = req.path ?? "";
+    if (!(reqPath === "/api" || reqPath.startsWith("/api/")) || reqPath === "/api/health") return next();
     const now = Date.now();
     if (now >= nextSweep || windows.size > MAX_TRACKED_IPS) {
       for (const [key, value] of windows) if (value.end <= now) windows.delete(key);

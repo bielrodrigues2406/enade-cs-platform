@@ -13,6 +13,7 @@ import { hashPassword, verifyPassword } from "./password.js";
 import { PASSWORD_MAX, PASSWORD_MIN, requireNewPassword } from "./password-policy.js";
 import { applyInvitations } from "./roles.js";
 import { logActivity, recordActivity, requestIp } from "./activity.js";
+import type { ApiRequest, ApiResponse } from "./http-request.js";
 import {
   createGuest,
   digest,
@@ -38,10 +39,10 @@ function evictIfNeeded(map: Map<string, unknown>, maxEntries: number) {
 // limite estrito de 10 falhas por e-mail e 150 tentativas não confirmadas por IP.
 export class AuthThrottle {
   private windows = new Map<string, { count: number; end: number; logged?: boolean }>();
-  private ipKey(req: any) {
+  private ipKey(req: ApiRequest) {
     return `ip:${digest(normalizeIpForLimit(req?.ip || req?.socket?.remoteAddress))}`;
   }
-  check(req: any, res: any, email: string) {
+  check(req: ApiRequest, res: ApiResponse, email: string) {
     const now = Date.now();
     for (const [key, value] of this.windows)
       if (value.end <= now) this.windows.delete(key);
@@ -76,7 +77,7 @@ export class AuthThrottle {
     }
   }
   /** Devolve o crédito do IP quando a senha conferida estava correta (evita bloqueio por NAT do câmpus). */
-  refund(req: any, email?: string) {
+  refund(req: ApiRequest, email?: string) {
     for (const key of [this.ipKey(req), ...(email ? [`email:${digest(email)}`] : [])]) {
       const current = this.windows.get(key);
       if (!current) continue;
@@ -92,7 +93,7 @@ const GUEST_SESSIONS_PER_IP = 600;
 const GUEST_WINDOW_MS = 15 * 60000;
 class GuestThrottle {
   private windows = new Map<string, { count: number; end: number; logged?: boolean }>();
-  check(req: any, res: any) {
+  check(req: ApiRequest, res: ApiResponse) {
     const now = Date.now();
     for (const [key, value] of this.windows) if (value.end <= now) this.windows.delete(key);
     const key = digest(normalizeIpForLimit(req?.ip || req?.socket?.remoteAddress));
@@ -156,8 +157,8 @@ export class AuthController {
   private guests = new GuestThrottle();
 
   @Post("session") async session(
-    @Req() req: any,
-    @Res({ passthrough: true }) res: any,
+    @Req() req: ApiRequest,
+    @Res({ passthrough: true }) res: ApiResponse,
   ) {
     const existing = await identity(req);
     if (existing) return sessionView(existing);
@@ -177,13 +178,13 @@ export class AuthController {
     }
   }
 
-  @Get("auth/me") async me(@Req() req: any) {
+  @Get("auth/me") async me(@Req() req: ApiRequest) {
     return sessionView(await requireIdentity(req));
   }
 
   @Post("auth/register") async register(
-    @Req() req: any,
-    @Res({ passthrough: true }) res: any,
+    @Req() req: ApiRequest,
+    @Res({ passthrough: true }) res: ApiResponse,
     @Body() body: unknown,
   ) {
     const { email, password } = credentials(body);
@@ -233,8 +234,8 @@ export class AuthController {
   }
 
   @Post("auth/login") @HttpCode(200) async login(
-    @Req() req: any,
-    @Res({ passthrough: true }) res: any,
+    @Req() req: ApiRequest,
+    @Res({ passthrough: true }) res: ApiResponse,
     @Body() body: unknown,
   ) {
     const { email, password } = credentials(body);
@@ -275,8 +276,8 @@ export class AuthController {
   }
 
   @Post("auth/logout") @HttpCode(200) async logout(
-    @Req() req: any,
-    @Res({ passthrough: true }) res: any,
+    @Req() req: ApiRequest,
+    @Res({ passthrough: true }) res: ApiResponse,
   ) {
     const tokenHash = sessionHash(req);
     if (!tokenHash) return { mode: "guest" };

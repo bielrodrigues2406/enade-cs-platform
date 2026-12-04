@@ -3,6 +3,7 @@ import type { PoolClient } from "pg";
 import { db } from "./database.js";
 import { fail } from "./api-error.js";
 import { requireRole } from "./roles.js";
+import type { ApiRequest } from "./http-request.js";
 
 // Registro de atividades (ACT-1): o que aconteceu, quem fez e, em acessos e
 // segurança, de qual IP. Serve à administração para acompanhar o uso e
@@ -44,7 +45,7 @@ export function logActivity(activity: Activity) {
   void recordActivity(db, activity).catch(() => undefined);
 }
 
-export function requestIp(req: any): string | null {
+export function requestIp(req: Pick<ApiRequest, "ip" | "socket"> | null | undefined): string | null {
   return req?.ip || req?.socket?.remoteAddress || null;
 }
 
@@ -59,7 +60,7 @@ function clip(value: string | null | undefined, max: number) {
 
 @Controller("api/admin/activity")
 export class ActivityController {
-  @Get() async list(@Req() req: any, @Query("category") category = "", @Query("q") q = "", @Query("page") page = "1") {
+  @Get() async list(@Req() req: ApiRequest, @Query("category") category = "", @Query("q") q = "", @Query("page") page = "1") {
     await requireRole(req, "ADMIN");
     if (category && !(ACTIVITY_CATEGORIES as readonly string[]).includes(category)) fail("Categoria inválida.", 400);
     if (typeof q !== "string" || q.length > 120) fail("Busca muito longa.", 400);
