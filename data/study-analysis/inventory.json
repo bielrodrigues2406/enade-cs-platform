@@ -3,8 +3,8 @@
   "scope": "REPOSITORY_FILES_ONLY; not a production inventory or proof of publication; no canonical deduplication or reviewed topic classification",
   "totals": {
     "documents": 58,
-    "withReports": 15,
-    "occurrences": 880,
+    "withReports": 17,
+    "occurrences": 1020,
     "objectiveApprovedInFiles": 246,
     "discursiveApprovedInFiles": 39
   },
@@ -32,8 +32,8 @@
     },
     "POSCOMP": {
       "documents": 28,
-      "withReports": 6,
-      "occurrences": 420,
+      "withReports": 8,
+      "occurrences": 560,
       "objectiveApprovedInFiles": 0,
       "discursiveApprovedInFiles": 0
     }
@@ -1166,10 +1166,47 @@
       "officialUrl": "https://www.sbc.org.br/wp-content/uploads/2024/07/PROVA_POSCOMP_tipo1.pdf",
       "sha256": "1be850359bfbe2887e1e4e4e94fc48ec1dabe5ebd6df9fe3ddd1f5193c83263c",
       "acquisitionStatusInCatalog": "DOWNLOADED_OFFICIAL",
-      "reportAvailable": false,
-      "extractionCompleteness": null,
+      "reportAvailable": true,
+      "extractionCompleteness": {
+        "missing": [],
+        "unexpected": []
+      },
       "officialMatrix": "NOT_ACQUIRED",
-      "components": null
+      "components": [
+        {
+          "kind": "OBJECTIVE",
+          "block": "Fundamentos da Computação",
+          "extracted": 30,
+          "outsideCC": 0,
+          "annulledInCC": 4,
+          "eligibleExtracted": 26,
+          "approvedInFiles": 0,
+          "analysisClassified": 0,
+          "topicIncidence": null
+        },
+        {
+          "kind": "OBJECTIVE",
+          "block": "Matemática",
+          "extracted": 20,
+          "outsideCC": 0,
+          "annulledInCC": 2,
+          "eligibleExtracted": 18,
+          "approvedInFiles": 0,
+          "analysisClassified": 0,
+          "topicIncidence": null
+        },
+        {
+          "kind": "OBJECTIVE",
+          "block": "Tecnologia da Computação",
+          "extracted": 20,
+          "outsideCC": 0,
+          "annulledInCC": 0,
+          "eligibleExtracted": 20,
+          "approvedInFiles": 0,
+          "analysisClassified": 0,
+          "topicIncidence": null
+        }
+      ]
     },
     {
       "document": "poscomp-2017-tipo2-exam",
@@ -1194,10 +1231,47 @@
       "officialUrl": "https://www.sbc.org.br/wp-content/uploads/2025/02/0471.001_Exame_POSCOMP_2018.pdf",
       "sha256": "f32d14588519d7a9306c807ece6e6895cd1be448e6e15ff5b44df8c08822ced4",
       "acquisitionStatusInCatalog": "DOWNLOADED_OFFICIAL",
-      "reportAvailable": false,
-      "extractionCompleteness": null,
+      "reportAvailable": true,
+      "extractionCompleteness": {
+        "missing": [],
+        "unexpected": []
+      },
       "officialMatrix": "NOT_ACQUIRED",
-      "components": null
+      "components": [
+        {
+          "kind": "OBJECTIVE",
+          "block": "Fundamentos da Computação",
+          "extracted": 30,
+          "outsideCC": 0,
+          "annulledInCC": 0,
+          "eligibleExtracted": 30,
+          "approvedInFiles": 0,
+          "analysisClassified": 0,
+          "topicIncidence": null
+        },
+        {
+          "kind": "OBJECTIVE",
+          "block": "Matemática",
+          "extracted": 20,
+          "outsideCC": 0,
+          "annulledInCC": 0,
+          "eligibleExtracted": 20,
+          "approvedInFiles": 0,
+          "analysisClassified": 0,
+          "topicIncidence": null
+        },
+        {
+          "kind": "OBJECTIVE",
+          "block": "Tecnologia da Computação",
+          "extracted": 20,
+          "outsideCC": 0,
+          "annulledInCC": 1,
+          "eligibleExtracted": 19,
+          "approvedInFiles": 0,
+          "analysisClassified": 0,
+          "topicIncidence": null
+        }
+      ]
     },
     {
       "document": "poscomp-2019-exam",
@@ -12709,6 +12783,3366 @@
       "textFingerprint": "9f9e99fba79dd74da46345d6c12fcba1572923a588b08b7d96aaa597641d9617"
     },
     {
+      "id": "poscomp-2017-tipo1-exam:Q1",
+      "document": "poscomp-2017-tipo1-exam",
+      "key": "Q1",
+      "kind": "OBJECTIVE",
+      "block": "Matemática",
+      "pages": [
+        3
+      ],
+      "scope": "CC_DOCUMENT_SCOPE",
+      "annulled": false,
+      "extractionStatus": "revisao-manual",
+      "reviewStatus": "NO_ACTIVE_REVIEW",
+      "reviewFile": null,
+      "catalogArea": null,
+      "catalogSubject": null,
+      "analysis": {
+        "status": "PENDING",
+        "topic": null,
+        "skill": null,
+        "canonicalId": null
+      },
+      "textFingerprint": "890ee2d4f1a84a8bd5ba16e829604f24b21ca99259bb96fbc520be9306173246"
+    },
+    {
+      "id": "poscomp-2017-tipo1-exam:Q10",
+      "document": "poscomp-2017-tipo1-exam",
+      "key": "Q10",
+      "kind": "OBJECTIVE",
+      "block": "Matemática",
+      "pages": [
+        4
+      ],
+      "scope": "CC_DOCUMENT_SCOPE",
+      "annulled": false,
+      "extractionStatus": "revisao-manual",
+      "reviewStatus": "NO_ACTIVE_REVIEW",
+      "reviewFile": null,
+      "catalogArea": null,
+      "catalogSubject": null,
+      "analysis": {
+        "status": "PENDING",
+        "topic": null,
+        "skill": null,
+        "canonicalId": null
+      },
+      "textFingerprint": "39abab750dc50aca9617061ebc7f36678e3201babef21f9122847155aa26b2f7"
+    },
+    {
+      "id": "poscomp-2017-tipo1-exam:Q11",
+      "document": "poscomp-2017-tipo1-exam",
+      "key": "Q11",
+      "kind": "OBJECTIVE",
+      "block": "Matemática",
+      "pages": [
+        5
+      ],
+      "scope": "CC_DOCUMENT_SCOPE",
+      "annulled": false,
+      "extractionStatus": "revisao-manual",
+      "reviewStatus": "NO_ACTIVE_REVIEW",
+      "reviewFile": null,
+      "catalogArea": null,
+      "catalogSubject": null,
+      "analysis": {
+        "status": "PENDING",
+        "topic": null,
+        "skill": null,
+        "canonicalId": null
+      },
+      "textFingerprint": "740ba9fb5c0f70897ee3e7606ae7f87500e7af031c66f90baef86ba1f646b74a"
+    },
+    {
+      "id": "poscomp-2017-tipo1-exam:Q12",
+      "document": "poscomp-2017-tipo1-exam",
+      "key": "Q12",
+      "kind": "OBJECTIVE",
+      "block": "Matemática",
+      "pages": [
+        5
+      ],
+      "scope": "CC_DOCUMENT_SCOPE",
+      "annulled": false,
+      "extractionStatus": "revisao-manual",
+      "reviewStatus": "NO_ACTIVE_REVIEW",
+      "reviewFile": null,
+      "catalogArea": null,
+      "catalogSubject": null,
+      "analysis": {
+        "status": "PENDING",
+        "topic": null,
+        "skill": null,
+        "canonicalId": null
+      },
+      "textFingerprint": "319fa8d4494839f67a9d68c6cc1d000cf29b8f5bfffdc3ef2a854bb73b403dcc"
+    },
+    {
+      "id": "poscomp-2017-tipo1-exam:Q13",
+      "document": "poscomp-2017-tipo1-exam",
+      "key": "Q13",
+      "kind": "OBJECTIVE",
+      "block": "Matemática",
+      "pages": [
+        5
+      ],
+      "scope": "CC_DOCUMENT_SCOPE",
+      "annulled": false,
+      "extractionStatus": "revisao-manual",
+      "reviewStatus": "NO_ACTIVE_REVIEW",
+      "reviewFile": null,
+      "catalogArea": null,
+      "catalogSubject": null,
+      "analysis": {
+        "status": "PENDING",
+        "topic": null,
+        "skill": null,
+        "canonicalId": null
+      },
+      "textFingerprint": "f90b5d473f1b79d1c4a45918f3ddda960b406e361577f7d65c19ec1f5216a9eb"
+    },
+    {
+      "id": "poscomp-2017-tipo1-exam:Q14",
+      "document": "poscomp-2017-tipo1-exam",
+      "key": "Q14",
+      "kind": "OBJECTIVE",
+      "block": "Matemática",
+      "pages": [
+        5
+      ],
+      "scope": "CC_DOCUMENT_SCOPE",
+      "annulled": false,
+      "extractionStatus": "revisao-manual",
+      "reviewStatus": "NO_ACTIVE_REVIEW",
+      "reviewFile": null,
+      "catalogArea": null,
+      "catalogSubject": null,
+      "analysis": {
+        "status": "PENDING",
+        "topic": null,
+        "skill": null,
+        "canonicalId": null
+      },
+      "textFingerprint": "5661cf03ce8467a45c0448a42c2f1223db370520379ea984a09a0b7072fb87a6"
+    },
+    {
+      "id": "poscomp-2017-tipo1-exam:Q15",
+      "document": "poscomp-2017-tipo1-exam",
+      "key": "Q15",
+      "kind": "OBJECTIVE",
+      "block": "Matemática",
+      "pages": [
+        5
+      ],
+      "scope": "CC_DOCUMENT_SCOPE",
+      "annulled": false,
+      "extractionStatus": "revisao-manual",
+      "reviewStatus": "NO_ACTIVE_REVIEW",
+      "reviewFile": null,
+      "catalogArea": null,
+      "catalogSubject": null,
+      "analysis": {
+        "status": "PENDING",
+        "topic": null,
+        "skill": null,
+        "canonicalId": null
+      },
+      "textFingerprint": "c27b329bc539b3e18a7ecf6cccf692e9e4ba1808b48957533ed27bc911d632ae"
+    },
+    {
+      "id": "poscomp-2017-tipo1-exam:Q16",
+      "document": "poscomp-2017-tipo1-exam",
+      "key": "Q16",
+      "kind": "OBJECTIVE",
+      "block": "Matemática",
+      "pages": [
+        6
+      ],
+      "scope": "CC_DOCUMENT_SCOPE",
+      "annulled": true,
+      "extractionStatus": "anulada",
+      "reviewStatus": "NO_ACTIVE_REVIEW",
+      "reviewFile": null,
+      "catalogArea": null,
+      "catalogSubject": null,
+      "analysis": {
+        "status": "PENDING",
+        "topic": null,
+        "skill": null,
+        "canonicalId": null
+      },
+      "textFingerprint": "4643b019366df882c95f60263336509032c5bc6a175632dc7d2ef8f468a9123c"
+    },
+    {
+      "id": "poscomp-2017-tipo1-exam:Q17",
+      "document": "poscomp-2017-tipo1-exam",
+      "key": "Q17",
+      "kind": "OBJECTIVE",
+      "block": "Matemática",
+      "pages": [
+        6
+      ],
+      "scope": "CC_DOCUMENT_SCOPE",
+      "annulled": false,
+      "extractionStatus": "revisao-manual",
+      "reviewStatus": "NO_ACTIVE_REVIEW",
+      "reviewFile": null,
+      "catalogArea": null,
+      "catalogSubject": null,
+      "analysis": {
+        "status": "PENDING",
+        "topic": null,
+        "skill": null,
+        "canonicalId": null
+      },
+      "textFingerprint": "4c205f76da4b1934e5b252fe4096d11c5e03196dad709bb17b31da6a48c7a06f"
+    },
+    {
+      "id": "poscomp-2017-tipo1-exam:Q18",
+      "document": "poscomp-2017-tipo1-exam",
+      "key": "Q18",
+      "kind": "OBJECTIVE",
+      "block": "Matemática",
+      "pages": [
+        6
+      ],
+      "scope": "CC_DOCUMENT_SCOPE",
+      "annulled": false,
+      "extractionStatus": "revisao-manual",
+      "reviewStatus": "NO_ACTIVE_REVIEW",
+      "reviewFile": null,
+      "catalogArea": null,
+      "catalogSubject": null,
+      "analysis": {
+        "status": "PENDING",
+        "topic": null,
+        "skill": null,
+        "canonicalId": null
+      },
+      "textFingerprint": "6afed960fe49ee1773bf21036d15a098d62d78ea605e4f7144aa57e4a00af235"
+    },
+    {
+      "id": "poscomp-2017-tipo1-exam:Q19",
+      "document": "poscomp-2017-tipo1-exam",
+      "key": "Q19",
+      "kind": "OBJECTIVE",
+      "block": "Matemática",
+      "pages": [
+        6
+      ],
+      "scope": "CC_DOCUMENT_SCOPE",
+      "annulled": false,
+      "extractionStatus": "revisao-manual",
+      "reviewStatus": "NO_ACTIVE_REVIEW",
+      "reviewFile": null,
+      "catalogArea": null,
+      "catalogSubject": null,
+      "analysis": {
+        "status": "PENDING",
+        "topic": null,
+        "skill": null,
+        "canonicalId": null
+      },
+      "textFingerprint": "d9b155337c972e2584de72a5cb481918cf2d5fd69ee78fc57824052bbc458a9c"
+    },
+    {
+      "id": "poscomp-2017-tipo1-exam:Q2",
+      "document": "poscomp-2017-tipo1-exam",
+      "key": "Q2",
+      "kind": "OBJECTIVE",
+      "block": "Matemática",
+      "pages": [
+        3
+      ],
+      "scope": "CC_DOCUMENT_SCOPE",
+      "annulled": false,
+      "extractionStatus": "revisao-manual",
+      "reviewStatus": "NO_ACTIVE_REVIEW",
+      "reviewFile": null,
+      "catalogArea": null,
+      "catalogSubject": null,
+      "analysis": {
+        "status": "PENDING",
+        "topic": null,
+        "skill": null,
+        "canonicalId": null
+      },
+      "textFingerprint": "a38910e8b7ec28f6ca9c23aaf2f940dec5ece6819b6b5ec91df286be7d7ad2e6"
+    },
+    {
+      "id": "poscomp-2017-tipo1-exam:Q20",
+      "document": "poscomp-2017-tipo1-exam",
+      "key": "Q20",
+      "kind": "OBJECTIVE",
+      "block": "Matemática",
+      "pages": [
+        6
+      ],
+      "scope": "CC_DOCUMENT_SCOPE",
+      "annulled": false,
+      "extractionStatus": "revisao-manual",
+      "reviewStatus": "NO_ACTIVE_REVIEW",
+      "reviewFile": null,
+      "catalogArea": null,
+      "catalogSubject": null,
+      "analysis": {
+        "status": "PENDING",
+        "topic": null,
+        "skill": null,
+        "canonicalId": null
+      },
+      "textFingerprint": "5de524d1fc47f2e4c1b83155af8b9e660f8a2ba83dab7c99d7f706a010cc6fdc"
+    },
+    {
+      "id": "poscomp-2017-tipo1-exam:Q21",
+      "document": "poscomp-2017-tipo1-exam",
+      "key": "Q21",
+      "kind": "OBJECTIVE",
+      "block": "Fundamentos da Computação",
+      "pages": [
+        7
+      ],
+      "scope": "CC_DOCUMENT_SCOPE",
+      "annulled": true,
+      "extractionStatus": "anulada",
+      "reviewStatus": "NO_ACTIVE_REVIEW",
+      "reviewFile": null,
+      "catalogArea": null,
+      "catalogSubject": null,
+      "analysis": {
+        "status": "PENDING",
+        "topic": null,
+        "skill": null,
+        "canonicalId": null
+      },
+      "textFingerprint": "421325c9fa654fc6e58b193306477f98b36ec1f7743a6f5e5e3330ce81d37a53"
+    },
+    {
+      "id": "poscomp-2017-tipo1-exam:Q22",
+      "document": "poscomp-2017-tipo1-exam",
+      "key": "Q22",
+      "kind": "OBJECTIVE",
+      "block": "Fundamentos da Computação",
+      "pages": [
+        7
+      ],
+      "scope": "CC_DOCUMENT_SCOPE",
+      "annulled": true,
+      "extractionStatus": "anulada",
+      "reviewStatus": "NO_ACTIVE_REVIEW",
+      "reviewFile": null,
+      "catalogArea": null,
+      "catalogSubject": null,
+      "analysis": {
+        "status": "PENDING",
+        "topic": null,
+        "skill": null,
+        "canonicalId": null
+      },
+      "textFingerprint": "82b3b72a902d5cd231dd2f08b5dca9b65521c490ae7a3cae7a9c85fb9f21c61b"
+    },
+    {
+      "id": "poscomp-2017-tipo1-exam:Q23",
+      "document": "poscomp-2017-tipo1-exam",
+      "key": "Q23",
+      "kind": "OBJECTIVE",
+      "block": "Fundamentos da Computação",
+      "pages": [
+        7
+      ],
+      "scope": "CC_DOCUMENT_SCOPE",
+      "annulled": false,
+      "extractionStatus": "rascunho",
+      "reviewStatus": "NO_ACTIVE_REVIEW",
+      "reviewFile": null,
+      "catalogArea": null,
+      "catalogSubject": null,
+      "analysis": {
+        "status": "PENDING",
+        "topic": null,
+        "skill": null,
+        "canonicalId": null
+      },
+      "textFingerprint": "57927263a9cc0b1566768316cb197c79610443cb7e593bc8dc3642e41aeafa15"
+    },
+    {
+      "id": "poscomp-2017-tipo1-exam:Q24",
+      "document": "poscomp-2017-tipo1-exam",
+      "key": "Q24",
+      "kind": "OBJECTIVE",
+      "block": "Fundamentos da Computação",
+      "pages": [
+        7
+      ],
+      "scope": "CC_DOCUMENT_SCOPE",
+      "annulled": true,
+      "extractionStatus": "anulada",
+      "reviewStatus": "NO_ACTIVE_REVIEW",
+      "reviewFile": null,
+      "catalogArea": null,
+      "catalogSubject": null,
+      "analysis": {
+        "status": "PENDING",
+        "topic": null,
+        "skill": null,
+        "canonicalId": null
+      },
+      "textFingerprint": "ae67f8f2e9defc77bf05bd36d31579f3b0cd3fde01642955aab40e480c9be415"
+    },
+    {
+      "id": "poscomp-2017-tipo1-exam:Q25",
+      "document": "poscomp-2017-tipo1-exam",
+      "key": "Q25",
+      "kind": "OBJECTIVE",
+      "block": "Fundamentos da Computação",
+      "pages": [
+        8
+      ],
+      "scope": "CC_DOCUMENT_SCOPE",
+      "annulled": false,
+      "extractionStatus": "rascunho",
+      "reviewStatus": "NO_ACTIVE_REVIEW",
+      "reviewFile": null,
+      "catalogArea": null,
+      "catalogSubject": null,
+      "analysis": {
+        "status": "PENDING",
+        "topic": null,
+        "skill": null,
+        "canonicalId": null
+      },
+      "textFingerprint": "1a3ca580041dc2e423fc627613a4991568e2659e273fe7d4b8081a86024185a2"
+    },
+    {
+      "id": "poscomp-2017-tipo1-exam:Q26",
+      "document": "poscomp-2017-tipo1-exam",
+      "key": "Q26",
+      "kind": "OBJECTIVE",
+      "block": "Fundamentos da Computação",
+      "pages": [
+        8
+      ],
+      "scope": "CC_DOCUMENT_SCOPE",
+      "annulled": false,
+      "extractionStatus": "rascunho",
+      "reviewStatus": "NO_ACTIVE_REVIEW",
+      "reviewFile": null,
+      "catalogArea": null,
+      "catalogSubject": null,
+      "analysis": {
+        "status": "PENDING",
+        "topic": null,
+        "skill": null,
+        "canonicalId": null
+      },
+      "textFingerprint": "e6079dc83c362c1212a191830c20b5dbae2a4eaa58a4bf84dbdcbf8a504da8ea"
+    },
+    {
+      "id": "poscomp-2017-tipo1-exam:Q27",
+      "document": "poscomp-2017-tipo1-exam",
+      "key": "Q27",
+      "kind": "OBJECTIVE",
+      "block": "Fundamentos da Computação",
+      "pages": [
+        8
+      ],
+      "scope": "CC_DOCUMENT_SCOPE",
+      "annulled": false,
+      "extractionStatus": "rascunho",
+      "reviewStatus": "NO_ACTIVE_REVIEW",
+      "reviewFile": null,
+      "catalogArea": null,
+      "catalogSubject": null,
+      "analysis": {
+        "status": "PENDING",
+        "topic": null,
+        "skill": null,
+        "canonicalId": null
+      },
+      "textFingerprint": "f3b2178d6725775ab799776e21fdc13998109dd7cb2eb56611976b0634b893c4"
+    },
+    {
+      "id": "poscomp-2017-tipo1-exam:Q28",
+      "document": "poscomp-2017-tipo1-exam",
+      "key": "Q28",
+      "kind": "OBJECTIVE",
+      "block": "Fundamentos da Computação",
+      "pages": [
+        9
+      ],
+      "scope": "CC_DOCUMENT_SCOPE",
+      "annulled": false,
+      "extractionStatus": "revisao-manual",
+      "reviewStatus": "NO_ACTIVE_REVIEW",
+      "reviewFile": null,
+      "catalogArea": null,
+      "catalogSubject": null,
+      "analysis": {
+        "status": "PENDING",
+        "topic": null,
+        "skill": null,
+        "canonicalId": null
+      },
+      "textFingerprint": "fc8c853cbe5dfee1982da676a936fa29ec8ebafe0101be285ac41c22f85bf033"
+    },
+    {
+      "id": "poscomp-2017-tipo1-exam:Q29",
+      "document": "poscomp-2017-tipo1-exam",
+      "key": "Q29",
+      "kind": "OBJECTIVE",
+      "block": "Fundamentos da Computação",
+      "pages": [
+        9
+      ],
+      "scope": "CC_DOCUMENT_SCOPE",
+      "annulled": false,
+      "extractionStatus": "rascunho",
+      "reviewStatus": "NO_ACTIVE_REVIEW",
+      "reviewFile": null,
+      "catalogArea": null,
+      "catalogSubject": null,
+      "analysis": {
+        "status": "PENDING",
+        "topic": null,
+        "skill": null,
+        "canonicalId": null
+      },
+      "textFingerprint": "d401c71ad46d46396e84e34427501bb7e17e7d49d84735eee152329dff69ce32"
+    },
+    {
+      "id": "poscomp-2017-tipo1-exam:Q3",
+      "document": "poscomp-2017-tipo1-exam",
+      "key": "Q3",
+      "kind": "OBJECTIVE",
+      "block": "Matemática",
+      "pages": [
+        3
+      ],
+      "scope": "CC_DOCUMENT_SCOPE",
+      "annulled": false,
+      "extractionStatus": "revisao-manual",
+      "reviewStatus": "NO_ACTIVE_REVIEW",
+      "reviewFile": null,
+      "catalogArea": null,
+      "catalogSubject": null,
+      "analysis": {
+        "status": "PENDING",
+        "topic": null,
+        "skill": null,
+        "canonicalId": null
+      },
+      "textFingerprint": "443ce150a2016ede42c4844a9d63cc8707bb66ff94540a1c0a8997cd7726b061"
+    },
+    {
+      "id": "poscomp-2017-tipo1-exam:Q30",
+      "document": "poscomp-2017-tipo1-exam",
+      "key": "Q30",
+      "kind": "OBJECTIVE",
+      "block": "Fundamentos da Computação",
+      "pages": [
+        9
+      ],
+      "scope": "CC_DOCUMENT_SCOPE",
+      "annulled": false,
+      "extractionStatus": "rascunho",
+      "reviewStatus": "NO_ACTIVE_REVIEW",
+      "reviewFile": null,
+      "catalogArea": null,
+      "catalogSubject": null,
+      "analysis": {
+        "status": "PENDING",
+        "topic": null,
+        "skill": null,
+        "canonicalId": null
+      },
+      "textFingerprint": "ffd0410c1a7841ab3f88abd44871252a4aaaba9d5862ae520791f355a090c70f"
+    },
+    {
+      "id": "poscomp-2017-tipo1-exam:Q31",
+      "document": "poscomp-2017-tipo1-exam",
+      "key": "Q31",
+      "kind": "OBJECTIVE",
+      "block": "Fundamentos da Computação",
+      "pages": [
+        10
+      ],
+      "scope": "CC_DOCUMENT_SCOPE",
+      "annulled": false,
+      "extractionStatus": "rascunho",
+      "reviewStatus": "NO_ACTIVE_REVIEW",
+      "reviewFile": null,
+      "catalogArea": null,
+      "catalogSubject": null,
+      "analysis": {
+        "status": "PENDING",
+        "topic": null,
+        "skill": null,
+        "canonicalId": null
+      },
+      "textFingerprint": "94ef11d5bc24dd0ee99933656a98948ffb1e4e75531cf70a19834899c6747bce"
+    },
+    {
+      "id": "poscomp-2017-tipo1-exam:Q32",
+      "document": "poscomp-2017-tipo1-exam",
+      "key": "Q32",
+      "kind": "OBJECTIVE",
+      "block": "Fundamentos da Computação",
+      "pages": [
+        10
+      ],
+      "scope": "CC_DOCUMENT_SCOPE",
+      "annulled": false,
+      "extractionStatus": "revisao-manual",
+      "reviewStatus": "NO_ACTIVE_REVIEW",
+      "reviewFile": null,
+      "catalogArea": null,
+      "catalogSubject": null,
+      "analysis": {
+        "status": "PENDING",
+        "topic": null,
+        "skill": null,
+        "canonicalId": null
+      },
+      "textFingerprint": "d1e68ff2d721abf2343806503ba085896a9e8da90daaef77558b6324aa8f24e5"
+    },
+    {
+      "id": "poscomp-2017-tipo1-exam:Q33",
+      "document": "poscomp-2017-tipo1-exam",
+      "key": "Q33",
+      "kind": "OBJECTIVE",
+      "block": "Fundamentos da Computação",
+      "pages": [
+        10
+      ],
+      "scope": "CC_DOCUMENT_SCOPE",
+      "annulled": false,
+      "extractionStatus": "rascunho",
+      "reviewStatus": "NO_ACTIVE_REVIEW",
+      "reviewFile": null,
+      "catalogArea": null,
+      "catalogSubject": null,
+      "analysis": {
+        "status": "PENDING",
+        "topic": null,
+        "skill": null,
+        "canonicalId": null
+      },
+      "textFingerprint": "e2ec8e787f41b1c0293f33c0905a013faed5c76e2026421dd323a07a20822887"
+    },
+    {
+      "id": "poscomp-2017-tipo1-exam:Q34",
+      "document": "poscomp-2017-tipo1-exam",
+      "key": "Q34",
+      "kind": "OBJECTIVE",
+      "block": "Fundamentos da Computação",
+      "pages": [
+        11
+      ],
+      "scope": "CC_DOCUMENT_SCOPE",
+      "annulled": false,
+      "extractionStatus": "rascunho",
+      "reviewStatus": "NO_ACTIVE_REVIEW",
+      "reviewFile": null,
+      "catalogArea": null,
+      "catalogSubject": null,
+      "analysis": {
+        "status": "PENDING",
+        "topic": null,
+        "skill": null,
+        "canonicalId": null
+      },
+      "textFingerprint": "1e77d4143307e3128afec46aaf0fa03aea1194919e35f7d35ded36422b4524f0"
+    },
+    {
+      "id": "poscomp-2017-tipo1-exam:Q35",
+      "document": "poscomp-2017-tipo1-exam",
+      "key": "Q35",
+      "kind": "OBJECTIVE",
+      "block": "Fundamentos da Computação",
+      "pages": [
+        11
+      ],
+      "scope": "CC_DOCUMENT_SCOPE",
+      "annulled": false,
+      "extractionStatus": "rascunho",
+      "reviewStatus": "NO_ACTIVE_REVIEW",
+      "reviewFile": null,
+      "catalogArea": null,
+      "catalogSubject": null,
+      "analysis": {
+        "status": "PENDING",
+        "topic": null,
+        "skill": null,
+        "canonicalId": null
+      },
+      "textFingerprint": "9646cc148f6ee6b7125a7b4415b046c04e101dda703dcf0f8725acca0a10adb4"
+    },
+    {
+      "id": "poscomp-2017-tipo1-exam:Q36",
+      "document": "poscomp-2017-tipo1-exam",
+      "key": "Q36",
+      "kind": "OBJECTIVE",
+      "block": "Fundamentos da Computação",
+      "pages": [
+        11
+      ],
+      "scope": "CC_DOCUMENT_SCOPE",
+      "annulled": false,
+      "extractionStatus": "rascunho",
+      "reviewStatus": "NO_ACTIVE_REVIEW",
+      "reviewFile": null,
+      "catalogArea": null,
+      "catalogSubject": null,
+      "analysis": {
+        "status": "PENDING",
+        "topic": null,
+        "skill": null,
+        "canonicalId": null
+      },
+      "textFingerprint": "783d0e4b0aec297d34237d7b6ee6bdc257cce058e63348667d2762cc8b2213e2"
+    },
+    {
+      "id": "poscomp-2017-tipo1-exam:Q37",
+      "document": "poscomp-2017-tipo1-exam",
+      "key": "Q37",
+      "kind": "OBJECTIVE",
+      "block": "Fundamentos da Computação",
+      "pages": [
+        12
+      ],
+      "scope": "CC_DOCUMENT_SCOPE",
+      "annulled": false,
+      "extractionStatus": "revisao-manual",
+      "reviewStatus": "NO_ACTIVE_REVIEW",
+      "reviewFile": null,
+      "catalogArea": null,
+      "catalogSubject": null,
+      "analysis": {
+        "status": "PENDING",
+        "topic": null,
+        "skill": null,
+        "canonicalId": null
+      },
+      "textFingerprint": "0e84d8a8058f7c7478c816dbbe89ef33cfe0297aea315e44060c2df65fa12c66"
+    },
+    {
+      "id": "poscomp-2017-tipo1-exam:Q38",
+      "document": "poscomp-2017-tipo1-exam",
+      "key": "Q38",
+      "kind": "OBJECTIVE",
+      "block": "Fundamentos da Computação",
+      "pages": [
+        12
+      ],
+      "scope": "CC_DOCUMENT_SCOPE",
+      "annulled": false,
+      "extractionStatus": "rascunho",
+      "reviewStatus": "NO_ACTIVE_REVIEW",
+      "reviewFile": null,
+      "catalogArea": null,
+      "catalogSubject": null,
+      "analysis": {
+        "status": "PENDING",
+        "topic": null,
+        "skill": null,
+        "canonicalId": null
+      },
+      "textFingerprint": "8e4cc3d699f9d04fc1a697a4b77b89783d55eb15e7d73fda1c4cfa69ea2d1aae"
+    },
+    {
+      "id": "poscomp-2017-tipo1-exam:Q39",
+      "document": "poscomp-2017-tipo1-exam",
+      "key": "Q39",
+      "kind": "OBJECTIVE",
+      "block": "Fundamentos da Computação",
+      "pages": [
+        12
+      ],
+      "scope": "CC_DOCUMENT_SCOPE",
+      "annulled": false,
+      "extractionStatus": "rascunho",
+      "reviewStatus": "NO_ACTIVE_REVIEW",
+      "reviewFile": null,
+      "catalogArea": null,
+      "catalogSubject": null,
+      "analysis": {
+        "status": "PENDING",
+        "topic": null,
+        "skill": null,
+        "canonicalId": null
+      },
+      "textFingerprint": "e17ad34547e63cf096ca0abbb60ff193dc3f78d9727e15940787d41d013b0885"
+    },
+    {
+      "id": "poscomp-2017-tipo1-exam:Q4",
+      "document": "poscomp-2017-tipo1-exam",
+      "key": "Q4",
+      "kind": "OBJECTIVE",
+      "block": "Matemática",
+      "pages": [
+        3
+      ],
+      "scope": "CC_DOCUMENT_SCOPE",
+      "annulled": false,
+      "extractionStatus": "revisao-manual",
+      "reviewStatus": "NO_ACTIVE_REVIEW",
+      "reviewFile": null,
+      "catalogArea": null,
+      "catalogSubject": null,
+      "analysis": {
+        "status": "PENDING",
+        "topic": null,
+        "skill": null,
+        "canonicalId": null
+      },
+      "textFingerprint": "948e5f0653a1ba48b43335d8fabb7c9d732b9c32b88eab7314c000e081a1b3fc"
+    },
+    {
+      "id": "poscomp-2017-tipo1-exam:Q40",
+      "document": "poscomp-2017-tipo1-exam",
+      "key": "Q40",
+      "kind": "OBJECTIVE",
+      "block": "Fundamentos da Computação",
+      "pages": [
+        13
+      ],
+      "scope": "CC_DOCUMENT_SCOPE",
+      "annulled": false,
+      "extractionStatus": "revisao-manual",
+      "reviewStatus": "NO_ACTIVE_REVIEW",
+      "reviewFile": null,
+      "catalogArea": null,
+      "catalogSubject": null,
+      "analysis": {
+        "status": "PENDING",
+        "topic": null,
+        "skill": null,
+        "canonicalId": null
+      },
+      "textFingerprint": "1042029f69e3a8572b301d3439fba2347d9732d5673e792116286a3fada5328f"
+    },
+    {
+      "id": "poscomp-2017-tipo1-exam:Q41",
+      "document": "poscomp-2017-tipo1-exam",
+      "key": "Q41",
+      "kind": "OBJECTIVE",
+      "block": "Fundamentos da Computação",
+      "pages": [
+        13
+      ],
+      "scope": "CC_DOCUMENT_SCOPE",
+      "annulled": false,
+      "extractionStatus": "revisao-manual",
+      "reviewStatus": "NO_ACTIVE_REVIEW",
+      "reviewFile": null,
+      "catalogArea": null,
+      "catalogSubject": null,
+      "analysis": {
+        "status": "PENDING",
+        "topic": null,
+        "skill": null,
+        "canonicalId": null
+      },
+      "textFingerprint": "fc958c509dba8dbd9dabbb56a65931272e5883455fe64002f82d55e0a5ca6f12"
+    },
+    {
+      "id": "poscomp-2017-tipo1-exam:Q42",
+      "document": "poscomp-2017-tipo1-exam",
+      "key": "Q42",
+      "kind": "OBJECTIVE",
+      "block": "Fundamentos da Computação",
+      "pages": [
+        13
+      ],
+      "scope": "CC_DOCUMENT_SCOPE",
+      "annulled": false,
+      "extractionStatus": "revisao-manual",
+      "reviewStatus": "NO_ACTIVE_REVIEW",
+      "reviewFile": null,
+      "catalogArea": null,
+      "catalogSubject": null,
+      "analysis": {
+        "status": "PENDING",
+        "topic": null,
+        "skill": null,
+        "canonicalId": null
+      },
+      "textFingerprint": "df6a1eab52d2b3c9f95ea8eb8d4d7344eb0ccf169aa32ee816b1cf5454ad65e9"
+    },
+    {
+      "id": "poscomp-2017-tipo1-exam:Q43",
+      "document": "poscomp-2017-tipo1-exam",
+      "key": "Q43",
+      "kind": "OBJECTIVE",
+      "block": "Fundamentos da Computação",
+      "pages": [
+        14
+      ],
+      "scope": "CC_DOCUMENT_SCOPE",
+      "annulled": false,
+      "extractionStatus": "revisao-manual",
+      "reviewStatus": "NO_ACTIVE_REVIEW",
+      "reviewFile": null,
+      "catalogArea": null,
+      "catalogSubject": null,
+      "analysis": {
+        "status": "PENDING",
+        "topic": null,
+        "skill": null,
+        "canonicalId": null
+      },
+      "textFingerprint": "c622c9ab1918ceebc1dedb353826e641619d68bb94261a4309e6f4d9b1032adb"
+    },
+    {
+      "id": "poscomp-2017-tipo1-exam:Q44",
+      "document": "poscomp-2017-tipo1-exam",
+      "key": "Q44",
+      "kind": "OBJECTIVE",
+      "block": "Fundamentos da Computação",
+      "pages": [
+        14
+      ],
+      "scope": "CC_DOCUMENT_SCOPE",
+      "annulled": false,
+      "extractionStatus": "revisao-manual",
+      "reviewStatus": "NO_ACTIVE_REVIEW",
+      "reviewFile": null,
+      "catalogArea": null,
+      "catalogSubject": null,
+      "analysis": {
+        "status": "PENDING",
+        "topic": null,
+        "skill": null,
+        "canonicalId": null
+      },
+      "textFingerprint": "dd2503fae87fd7aee1f8dd759438a069c9048ca09d0f3cb1c586be6ecbb861ba"
+    },
+    {
+      "id": "poscomp-2017-tipo1-exam:Q45",
+      "document": "poscomp-2017-tipo1-exam",
+      "key": "Q45",
+      "kind": "OBJECTIVE",
+      "block": "Fundamentos da Computação",
+      "pages": [
+        15
+      ],
+      "scope": "CC_DOCUMENT_SCOPE",
+      "annulled": true,
+      "extractionStatus": "anulada",
+      "reviewStatus": "NO_ACTIVE_REVIEW",
+      "reviewFile": null,
+      "catalogArea": null,
+      "catalogSubject": null,
+      "analysis": {
+        "status": "PENDING",
+        "topic": null,
+        "skill": null,
+        "canonicalId": null
+      },
+      "textFingerprint": "0aca96fad36373595c6a29e9e7c2944243c3ac7e758aa0274c0788bfc218c478"
+    },
+    {
+      "id": "poscomp-2017-tipo1-exam:Q46",
+      "document": "poscomp-2017-tipo1-exam",
+      "key": "Q46",
+      "kind": "OBJECTIVE",
+      "block": "Fundamentos da Computação",
+      "pages": [
+        15
+      ],
+      "scope": "CC_DOCUMENT_SCOPE",
+      "annulled": false,
+      "extractionStatus": "revisao-manual",
+      "reviewStatus": "NO_ACTIVE_REVIEW",
+      "reviewFile": null,
+      "catalogArea": null,
+      "catalogSubject": null,
+      "analysis": {
+        "status": "PENDING",
+        "topic": null,
+        "skill": null,
+        "canonicalId": null
+      },
+      "textFingerprint": "ac11849bd897a3c7dcda03b7395ea617d858c9170f1f5df762d7c424eb9a9cd8"
+    },
+    {
+      "id": "poscomp-2017-tipo1-exam:Q47",
+      "document": "poscomp-2017-tipo1-exam",
+      "key": "Q47",
+      "kind": "OBJECTIVE",
+      "block": "Fundamentos da Computação",
+      "pages": [
+        16
+      ],
+      "scope": "CC_DOCUMENT_SCOPE",
+      "annulled": false,
+      "extractionStatus": "revisao-manual",
+      "reviewStatus": "NO_ACTIVE_REVIEW",
+      "reviewFile": null,
+      "catalogArea": null,
+      "catalogSubject": null,
+      "analysis": {
+        "status": "PENDING",
+        "topic": null,
+        "skill": null,
+        "canonicalId": null
+      },
+      "textFingerprint": "9ab34ce2b30d8a4b7086de2a9f828ec4bccc291a1aa6dbbf95e2929a4f4db285"
+    },
+    {
+      "id": "poscomp-2017-tipo1-exam:Q48",
+      "document": "poscomp-2017-tipo1-exam",
+      "key": "Q48",
+      "kind": "OBJECTIVE",
+      "block": "Fundamentos da Computação",
+      "pages": [
+        16
+      ],
+      "scope": "CC_DOCUMENT_SCOPE",
+      "annulled": false,
+      "extractionStatus": "rascunho",
+      "reviewStatus": "NO_ACTIVE_REVIEW",
+      "reviewFile": null,
+      "catalogArea": null,
+      "catalogSubject": null,
+      "analysis": {
+        "status": "PENDING",
+        "topic": null,
+        "skill": null,
+        "canonicalId": null
+      },
+      "textFingerprint": "b88ac7450e34f9651a35d8039c4c6d7c616edc6e733776983dbaf61d653672b9"
+    },
+    {
+      "id": "poscomp-2017-tipo1-exam:Q49",
+      "document": "poscomp-2017-tipo1-exam",
+      "key": "Q49",
+      "kind": "OBJECTIVE",
+      "block": "Fundamentos da Computação",
+      "pages": [
+        17
+      ],
+      "scope": "CC_DOCUMENT_SCOPE",
+      "annulled": false,
+      "extractionStatus": "rascunho",
+      "reviewStatus": "NO_ACTIVE_REVIEW",
+      "reviewFile": null,
+      "catalogArea": null,
+      "catalogSubject": null,
+      "analysis": {
+        "status": "PENDING",
+        "topic": null,
+        "skill": null,
+        "canonicalId": null
+      },
+      "textFingerprint": "d66d030f2c7248cb7ec81d10119221b6b210ab8094024a84bc0356ec595b2214"
+    },
+    {
+      "id": "poscomp-2017-tipo1-exam:Q5",
+      "document": "poscomp-2017-tipo1-exam",
+      "key": "Q5",
+      "kind": "OBJECTIVE",
+      "block": "Matemática",
+      "pages": [
+        3
+      ],
+      "scope": "CC_DOCUMENT_SCOPE",
+      "annulled": true,
+      "extractionStatus": "anulada",
+      "reviewStatus": "NO_ACTIVE_REVIEW",
+      "reviewFile": null,
+      "catalogArea": null,
+      "catalogSubject": null,
+      "analysis": {
+        "status": "PENDING",
+        "topic": null,
+        "skill": null,
+        "canonicalId": null
+      },
+      "textFingerprint": "f21fd6218964cd2b2e603ca665699f0cb62ecb8f5f7a748f31a3e87b42938394"
+    },
+    {
+      "id": "poscomp-2017-tipo1-exam:Q50",
+      "document": "poscomp-2017-tipo1-exam",
+      "key": "Q50",
+      "kind": "OBJECTIVE",
+      "block": "Fundamentos da Computação",
+      "pages": [
+        17
+      ],
+      "scope": "CC_DOCUMENT_SCOPE",
+      "annulled": false,
+      "extractionStatus": "revisao-manual",
+      "reviewStatus": "NO_ACTIVE_REVIEW",
+      "reviewFile": null,
+      "catalogArea": null,
+      "catalogSubject": null,
+      "analysis": {
+        "status": "PENDING",
+        "topic": null,
+        "skill": null,
+        "canonicalId": null
+      },
+      "textFingerprint": "4a100bb4f0e9528734dadf5a080bcf04ad749e137db4b7525457fecd42ba0fc4"
+    },
+    {
+      "id": "poscomp-2017-tipo1-exam:Q51",
+      "document": "poscomp-2017-tipo1-exam",
+      "key": "Q51",
+      "kind": "OBJECTIVE",
+      "block": "Tecnologia da Computação",
+      "pages": [
+        18
+      ],
+      "scope": "CC_DOCUMENT_SCOPE",
+      "annulled": false,
+      "extractionStatus": "revisao-manual",
+      "reviewStatus": "NO_ACTIVE_REVIEW",
+      "reviewFile": null,
+      "catalogArea": null,
+      "catalogSubject": null,
+      "analysis": {
+        "status": "PENDING",
+        "topic": null,
+        "skill": null,
+        "canonicalId": null
+      },
+      "textFingerprint": "aa9ba60b5e290f7dc0e9dcbc4b0ffc64bf1feac1e786e6185fe96e37e5f9841a"
+    },
+    {
+      "id": "poscomp-2017-tipo1-exam:Q52",
+      "document": "poscomp-2017-tipo1-exam",
+      "key": "Q52",
+      "kind": "OBJECTIVE",
+      "block": "Tecnologia da Computação",
+      "pages": [
+        18
+      ],
+      "scope": "CC_DOCUMENT_SCOPE",
+      "annulled": false,
+      "extractionStatus": "revisao-manual",
+      "reviewStatus": "NO_ACTIVE_REVIEW",
+      "reviewFile": null,
+      "catalogArea": null,
+      "catalogSubject": null,
+      "analysis": {
+        "status": "PENDING",
+        "topic": null,
+        "skill": null,
+        "canonicalId": null
+      },
+      "textFingerprint": "cd84eb22376656071e6daa1a7b79e03427c9323325da80263425917287f1f514"
+    },
+    {
+      "id": "poscomp-2017-tipo1-exam:Q53",
+      "document": "poscomp-2017-tipo1-exam",
+      "key": "Q53",
+      "kind": "OBJECTIVE",
+      "block": "Tecnologia da Computação",
+      "pages": [
+        18
+      ],
+      "scope": "CC_DOCUMENT_SCOPE",
+      "annulled": false,
+      "extractionStatus": "revisao-manual",
+      "reviewStatus": "NO_ACTIVE_REVIEW",
+      "reviewFile": null,
+      "catalogArea": null,
+      "catalogSubject": null,
+      "analysis": {
+        "status": "PENDING",
+        "topic": null,
+        "skill": null,
+        "canonicalId": null
+      },
+      "textFingerprint": "9ec7e58d548cf9c9bc95377cd2206094f7f33f7a99cda150f24278ff8029dfd5"
+    },
+    {
+      "id": "poscomp-2017-tipo1-exam:Q54",
+      "document": "poscomp-2017-tipo1-exam",
+      "key": "Q54",
+      "kind": "OBJECTIVE",
+      "block": "Tecnologia da Computação",
+      "pages": [
+        19
+      ],
+      "scope": "CC_DOCUMENT_SCOPE",
+      "annulled": false,
+      "extractionStatus": "revisao-manual",
+      "reviewStatus": "NO_ACTIVE_REVIEW",
+      "reviewFile": null,
+      "catalogArea": null,
+      "catalogSubject": null,
+      "analysis": {
+        "status": "PENDING",
+        "topic": null,
+        "skill": null,
+        "canonicalId": null
+      },
+      "textFingerprint": "5ec80035d075aa0d1b4ebc8f897529b7c67335a70f360e0336a6da132238c9b2"
+    },
+    {
+      "id": "poscomp-2017-tipo1-exam:Q55",
+      "document": "poscomp-2017-tipo1-exam",
+      "key": "Q55",
+      "kind": "OBJECTIVE",
+      "block": "Tecnologia da Computação",
+      "pages": [
+        19
+      ],
+      "scope": "CC_DOCUMENT_SCOPE",
+      "annulled": false,
+      "extractionStatus": "revisao-manual",
+      "reviewStatus": "NO_ACTIVE_REVIEW",
+      "reviewFile": null,
+      "catalogArea": null,
+      "catalogSubject": null,
+      "analysis": {
+        "status": "PENDING",
+        "topic": null,
+        "skill": null,
+        "canonicalId": null
+      },
+      "textFingerprint": "8bbb8c819d41a93a519f48a8209911af25b5922de1d3af5b916d7c50512a355e"
+    },
+    {
+      "id": "poscomp-2017-tipo1-exam:Q56",
+      "document": "poscomp-2017-tipo1-exam",
+      "key": "Q56",
+      "kind": "OBJECTIVE",
+      "block": "Tecnologia da Computação",
+      "pages": [
+        19
+      ],
+      "scope": "CC_DOCUMENT_SCOPE",
+      "annulled": false,
+      "extractionStatus": "revisao-manual",
+      "reviewStatus": "NO_ACTIVE_REVIEW",
+      "reviewFile": null,
+      "catalogArea": null,
+      "catalogSubject": null,
+      "analysis": {
+        "status": "PENDING",
+        "topic": null,
+        "skill": null,
+        "canonicalId": null
+      },
+      "textFingerprint": "8a348aea99e7a10206c2926768a081c4d0104fad53c480f7dc9a4673d0744f9c"
+    },
+    {
+      "id": "poscomp-2017-tipo1-exam:Q57",
+      "document": "poscomp-2017-tipo1-exam",
+      "key": "Q57",
+      "kind": "OBJECTIVE",
+      "block": "Tecnologia da Computação",
+      "pages": [
+        20
+      ],
+      "scope": "CC_DOCUMENT_SCOPE",
+      "annulled": false,
+      "extractionStatus": "rascunho",
+      "reviewStatus": "NO_ACTIVE_REVIEW",
+      "reviewFile": null,
+      "catalogArea": null,
+      "catalogSubject": null,
+      "analysis": {
+        "status": "PENDING",
+        "topic": null,
+        "skill": null,
+        "canonicalId": null
+      },
+      "textFingerprint": "69a92c8d6ce6801db08ea45e6f8c6debdbc83d380cbc5fcfeef3773ae85a5f37"
+    },
+    {
+      "id": "poscomp-2017-tipo1-exam:Q58",
+      "document": "poscomp-2017-tipo1-exam",
+      "key": "Q58",
+      "kind": "OBJECTIVE",
+      "block": "Tecnologia da Computação",
+      "pages": [
+        20
+      ],
+      "scope": "CC_DOCUMENT_SCOPE",
+      "annulled": false,
+      "extractionStatus": "rascunho",
+      "reviewStatus": "NO_ACTIVE_REVIEW",
+      "reviewFile": null,
+      "catalogArea": null,
+      "catalogSubject": null,
+      "analysis": {
+        "status": "PENDING",
+        "topic": null,
+        "skill": null,
+        "canonicalId": null
+      },
+      "textFingerprint": "3ee23e4dddd5f5577761c84a3608a86384ec644e741d4211316fb6b87b8a3791"
+    },
+    {
+      "id": "poscomp-2017-tipo1-exam:Q59",
+      "document": "poscomp-2017-tipo1-exam",
+      "key": "Q59",
+      "kind": "OBJECTIVE",
+      "block": "Tecnologia da Computação",
+      "pages": [
+        20
+      ],
+      "scope": "CC_DOCUMENT_SCOPE",
+      "annulled": false,
+      "extractionStatus": "rascunho",
+      "reviewStatus": "NO_ACTIVE_REVIEW",
+      "reviewFile": null,
+      "catalogArea": null,
+      "catalogSubject": null,
+      "analysis": {
+        "status": "PENDING",
+        "topic": null,
+        "skill": null,
+        "canonicalId": null
+      },
+      "textFingerprint": "8ebe82698d915616454ef631d230d89f54100e103bc455206bafbcafbf5dbbb7"
+    },
+    {
+      "id": "poscomp-2017-tipo1-exam:Q6",
+      "document": "poscomp-2017-tipo1-exam",
+      "key": "Q6",
+      "kind": "OBJECTIVE",
+      "block": "Matemática",
+      "pages": [
+        4
+      ],
+      "scope": "CC_DOCUMENT_SCOPE",
+      "annulled": false,
+      "extractionStatus": "revisao-manual",
+      "reviewStatus": "NO_ACTIVE_REVIEW",
+      "reviewFile": null,
+      "catalogArea": null,
+      "catalogSubject": null,
+      "analysis": {
+        "status": "PENDING",
+        "topic": null,
+        "skill": null,
+        "canonicalId": null
+      },
+      "textFingerprint": "d21c2be995d0b31f362d8d559fc72d1d8cae4381c75214693b35000ac3378ec0"
+    },
+    {
+      "id": "poscomp-2017-tipo1-exam:Q60",
+      "document": "poscomp-2017-tipo1-exam",
+      "key": "Q60",
+      "kind": "OBJECTIVE",
+      "block": "Tecnologia da Computação",
+      "pages": [
+        20
+      ],
+      "scope": "CC_DOCUMENT_SCOPE",
+      "annulled": false,
+      "extractionStatus": "rascunho",
+      "reviewStatus": "NO_ACTIVE_REVIEW",
+      "reviewFile": null,
+      "catalogArea": null,
+      "catalogSubject": null,
+      "analysis": {
+        "status": "PENDING",
+        "topic": null,
+        "skill": null,
+        "canonicalId": null
+      },
+      "textFingerprint": "c09ff93b54fdab56ec1d9ae6e830ed59fceb687a444c7e3adc6dce550b40160a"
+    },
+    {
+      "id": "poscomp-2017-tipo1-exam:Q61",
+      "document": "poscomp-2017-tipo1-exam",
+      "key": "Q61",
+      "kind": "OBJECTIVE",
+      "block": "Tecnologia da Computação",
+      "pages": [
+        20
+      ],
+      "scope": "CC_DOCUMENT_SCOPE",
+      "annulled": false,
+      "extractionStatus": "revisao-manual",
+      "reviewStatus": "NO_ACTIVE_REVIEW",
+      "reviewFile": null,
+      "catalogArea": null,
+      "catalogSubject": null,
+      "analysis": {
+        "status": "PENDING",
+        "topic": null,
+        "skill": null,
+        "canonicalId": null
+      },
+      "textFingerprint": "447d33105368ca13b4deae6c2e1589a36c576800faa747b99baefec9419d044f"
+    },
+    {
+      "id": "poscomp-2017-tipo1-exam:Q62",
+      "document": "poscomp-2017-tipo1-exam",
+      "key": "Q62",
+      "kind": "OBJECTIVE",
+      "block": "Tecnologia da Computação",
+      "pages": [
+        21
+      ],
+      "scope": "CC_DOCUMENT_SCOPE",
+      "annulled": false,
+      "extractionStatus": "rascunho",
+      "reviewStatus": "NO_ACTIVE_REVIEW",
+      "reviewFile": null,
+      "catalogArea": null,
+      "catalogSubject": null,
+      "analysis": {
+        "status": "PENDING",
+        "topic": null,
+        "skill": null,
+        "canonicalId": null
+      },
+      "textFingerprint": "1673578c465a6f2b519001e7f0da4f129f5c5fe3ed44e120bd2317102baa4770"
+    },
+    {
+      "id": "poscomp-2017-tipo1-exam:Q63",
+      "document": "poscomp-2017-tipo1-exam",
+      "key": "Q63",
+      "kind": "OBJECTIVE",
+      "block": "Tecnologia da Computação",
+      "pages": [
+        21
+      ],
+      "scope": "CC_DOCUMENT_SCOPE",
+      "annulled": false,
+      "extractionStatus": "rascunho",
+      "reviewStatus": "NO_ACTIVE_REVIEW",
+      "reviewFile": null,
+      "catalogArea": null,
+      "catalogSubject": null,
+      "analysis": {
+        "status": "PENDING",
+        "topic": null,
+        "skill": null,
+        "canonicalId": null
+      },
+      "textFingerprint": "3a2a09373ea9f66838842c5f923ab9e61e95b9c3b1f6b9710dc92a1014c77f18"
+    },
+    {
+      "id": "poscomp-2017-tipo1-exam:Q64",
+      "document": "poscomp-2017-tipo1-exam",
+      "key": "Q64",
+      "kind": "OBJECTIVE",
+      "block": "Tecnologia da Computação",
+      "pages": [
+        21
+      ],
+      "scope": "CC_DOCUMENT_SCOPE",
+      "annulled": false,
+      "extractionStatus": "rascunho",
+      "reviewStatus": "NO_ACTIVE_REVIEW",
+      "reviewFile": null,
+      "catalogArea": null,
+      "catalogSubject": null,
+      "analysis": {
+        "status": "PENDING",
+        "topic": null,
+        "skill": null,
+        "canonicalId": null
+      },
+      "textFingerprint": "04800e50df0853d62ad880a73d64702695a17e6314c3fe072d97393a4e836172"
+    },
+    {
+      "id": "poscomp-2017-tipo1-exam:Q65",
+      "document": "poscomp-2017-tipo1-exam",
+      "key": "Q65",
+      "kind": "OBJECTIVE",
+      "block": "Tecnologia da Computação",
+      "pages": [
+        21
+      ],
+      "scope": "CC_DOCUMENT_SCOPE",
+      "annulled": false,
+      "extractionStatus": "rascunho",
+      "reviewStatus": "NO_ACTIVE_REVIEW",
+      "reviewFile": null,
+      "catalogArea": null,
+      "catalogSubject": null,
+      "analysis": {
+        "status": "PENDING",
+        "topic": null,
+        "skill": null,
+        "canonicalId": null
+      },
+      "textFingerprint": "0480280e8cd124c249004bba8cf288e4bf9dc6e4773f519838c5d495a04c328a"
+    },
+    {
+      "id": "poscomp-2017-tipo1-exam:Q66",
+      "document": "poscomp-2017-tipo1-exam",
+      "key": "Q66",
+      "kind": "OBJECTIVE",
+      "block": "Tecnologia da Computação",
+      "pages": [
+        21
+      ],
+      "scope": "CC_DOCUMENT_SCOPE",
+      "annulled": false,
+      "extractionStatus": "rascunho",
+      "reviewStatus": "NO_ACTIVE_REVIEW",
+      "reviewFile": null,
+      "catalogArea": null,
+      "catalogSubject": null,
+      "analysis": {
+        "status": "PENDING",
+        "topic": null,
+        "skill": null,
+        "canonicalId": null
+      },
+      "textFingerprint": "a0f946a3de34a5e715218ad1d3f5d79994d52bb3b5eb4e8fab4689b2a8d3db1b"
+    },
+    {
+      "id": "poscomp-2017-tipo1-exam:Q67",
+      "document": "poscomp-2017-tipo1-exam",
+      "key": "Q67",
+      "kind": "OBJECTIVE",
+      "block": "Tecnologia da Computação",
+      "pages": [
+        22
+      ],
+      "scope": "CC_DOCUMENT_SCOPE",
+      "annulled": false,
+      "extractionStatus": "rascunho",
+      "reviewStatus": "NO_ACTIVE_REVIEW",
+      "reviewFile": null,
+      "catalogArea": null,
+      "catalogSubject": null,
+      "analysis": {
+        "status": "PENDING",
+        "topic": null,
+        "skill": null,
+        "canonicalId": null
+      },
+      "textFingerprint": "59e58944627c6a832a410ec055d8dcfa2df6ee1f27a3b2887b50a627fab9574d"
+    },
+    {
+      "id": "poscomp-2017-tipo1-exam:Q68",
+      "document": "poscomp-2017-tipo1-exam",
+      "key": "Q68",
+      "kind": "OBJECTIVE",
+      "block": "Tecnologia da Computação",
+      "pages": [
+        22
+      ],
+      "scope": "CC_DOCUMENT_SCOPE",
+      "annulled": false,
+      "extractionStatus": "rascunho",
+      "reviewStatus": "NO_ACTIVE_REVIEW",
+      "reviewFile": null,
+      "catalogArea": null,
+      "catalogSubject": null,
+      "analysis": {
+        "status": "PENDING",
+        "topic": null,
+        "skill": null,
+        "canonicalId": null
+      },
+      "textFingerprint": "6674ed0184840537b342150909b9ea2229eafd34d8e0bd4701d9aebf6a06be71"
+    },
+    {
+      "id": "poscomp-2017-tipo1-exam:Q69",
+      "document": "poscomp-2017-tipo1-exam",
+      "key": "Q69",
+      "kind": "OBJECTIVE",
+      "block": "Tecnologia da Computação",
+      "pages": [
+        22
+      ],
+      "scope": "CC_DOCUMENT_SCOPE",
+      "annulled": false,
+      "extractionStatus": "rascunho",
+      "reviewStatus": "NO_ACTIVE_REVIEW",
+      "reviewFile": null,
+      "catalogArea": null,
+      "catalogSubject": null,
+      "analysis": {
+        "status": "PENDING",
+        "topic": null,
+        "skill": null,
+        "canonicalId": null
+      },
+      "textFingerprint": "42c9c3c0b262e31d59383def30e0b0f8463c6a87dc75952707ccd5cef2002f6a"
+    },
+    {
+      "id": "poscomp-2017-tipo1-exam:Q7",
+      "document": "poscomp-2017-tipo1-exam",
+      "key": "Q7",
+      "kind": "OBJECTIVE",
+      "block": "Matemática",
+      "pages": [
+        4
+      ],
+      "scope": "CC_DOCUMENT_SCOPE",
+      "annulled": false,
+      "extractionStatus": "revisao-manual",
+      "reviewStatus": "NO_ACTIVE_REVIEW",
+      "reviewFile": null,
+      "catalogArea": null,
+      "catalogSubject": null,
+      "analysis": {
+        "status": "PENDING",
+        "topic": null,
+        "skill": null,
+        "canonicalId": null
+      },
+      "textFingerprint": "8de30a3dc808e513919e6d63dab7bb3d5592f929bd28febff1fcdc31225ef350"
+    },
+    {
+      "id": "poscomp-2017-tipo1-exam:Q70",
+      "document": "poscomp-2017-tipo1-exam",
+      "key": "Q70",
+      "kind": "OBJECTIVE",
+      "block": "Tecnologia da Computação",
+      "pages": [
+        23
+      ],
+      "scope": "CC_DOCUMENT_SCOPE",
+      "annulled": false,
+      "extractionStatus": "revisao-manual",
+      "reviewStatus": "NO_ACTIVE_REVIEW",
+      "reviewFile": null,
+      "catalogArea": null,
+      "catalogSubject": null,
+      "analysis": {
+        "status": "PENDING",
+        "topic": null,
+        "skill": null,
+        "canonicalId": null
+      },
+      "textFingerprint": "daf31fcb9d1e9f4d5fcf1232b81b56ccd95d60b723acf2c7c2874a776ae32ef9"
+    },
+    {
+      "id": "poscomp-2017-tipo1-exam:Q8",
+      "document": "poscomp-2017-tipo1-exam",
+      "key": "Q8",
+      "kind": "OBJECTIVE",
+      "block": "Matemática",
+      "pages": [
+        4
+      ],
+      "scope": "CC_DOCUMENT_SCOPE",
+      "annulled": false,
+      "extractionStatus": "revisao-manual",
+      "reviewStatus": "NO_ACTIVE_REVIEW",
+      "reviewFile": null,
+      "catalogArea": null,
+      "catalogSubject": null,
+      "analysis": {
+        "status": "PENDING",
+        "topic": null,
+        "skill": null,
+        "canonicalId": null
+      },
+      "textFingerprint": "3c4b6038f881f91cc397ca82a44bac46cc6a4a10073acd2ed471063d99ed171d"
+    },
+    {
+      "id": "poscomp-2017-tipo1-exam:Q9",
+      "document": "poscomp-2017-tipo1-exam",
+      "key": "Q9",
+      "kind": "OBJECTIVE",
+      "block": "Matemática",
+      "pages": [
+        4
+      ],
+      "scope": "CC_DOCUMENT_SCOPE",
+      "annulled": false,
+      "extractionStatus": "revisao-manual",
+      "reviewStatus": "NO_ACTIVE_REVIEW",
+      "reviewFile": null,
+      "catalogArea": null,
+      "catalogSubject": null,
+      "analysis": {
+        "status": "PENDING",
+        "topic": null,
+        "skill": null,
+        "canonicalId": null
+      },
+      "textFingerprint": "fc421a3c83601500ae6e10faccd82d4fd5de6952c6c2e535cd3c8d0a3da5d4c3"
+    },
+    {
+      "id": "poscomp-2018-exam:Q1",
+      "document": "poscomp-2018-exam",
+      "key": "Q1",
+      "kind": "OBJECTIVE",
+      "block": "Matemática",
+      "pages": [
+        3
+      ],
+      "scope": "CC_DOCUMENT_SCOPE",
+      "annulled": false,
+      "extractionStatus": "revisao-manual",
+      "reviewStatus": "NO_ACTIVE_REVIEW",
+      "reviewFile": null,
+      "catalogArea": null,
+      "catalogSubject": null,
+      "analysis": {
+        "status": "PENDING",
+        "topic": null,
+        "skill": null,
+        "canonicalId": null
+      },
+      "textFingerprint": "d42cda68b706be1e98c22e3bd57119b7bc5e767634a8648e45738654c82fe8be"
+    },
+    {
+      "id": "poscomp-2018-exam:Q10",
+      "document": "poscomp-2018-exam",
+      "key": "Q10",
+      "kind": "OBJECTIVE",
+      "block": "Matemática",
+      "pages": [
+        5
+      ],
+      "scope": "CC_DOCUMENT_SCOPE",
+      "annulled": false,
+      "extractionStatus": "revisao-manual",
+      "reviewStatus": "NO_ACTIVE_REVIEW",
+      "reviewFile": null,
+      "catalogArea": null,
+      "catalogSubject": null,
+      "analysis": {
+        "status": "PENDING",
+        "topic": null,
+        "skill": null,
+        "canonicalId": null
+      },
+      "textFingerprint": "0c8b5a8629d9d20f4bbac61577bd96160d77881ae4d356ed30eefd86503548cb"
+    },
+    {
+      "id": "poscomp-2018-exam:Q11",
+      "document": "poscomp-2018-exam",
+      "key": "Q11",
+      "kind": "OBJECTIVE",
+      "block": "Matemática",
+      "pages": [
+        5
+      ],
+      "scope": "CC_DOCUMENT_SCOPE",
+      "annulled": false,
+      "extractionStatus": "revisao-manual",
+      "reviewStatus": "NO_ACTIVE_REVIEW",
+      "reviewFile": null,
+      "catalogArea": null,
+      "catalogSubject": null,
+      "analysis": {
+        "status": "PENDING",
+        "topic": null,
+        "skill": null,
+        "canonicalId": null
+      },
+      "textFingerprint": "e36527327c30c4045e0b5c681383a7c1a7e17b4c7985b9bfee9fa522d2ee05d3"
+    },
+    {
+      "id": "poscomp-2018-exam:Q12",
+      "document": "poscomp-2018-exam",
+      "key": "Q12",
+      "kind": "OBJECTIVE",
+      "block": "Matemática",
+      "pages": [
+        5
+      ],
+      "scope": "CC_DOCUMENT_SCOPE",
+      "annulled": false,
+      "extractionStatus": "revisao-manual",
+      "reviewStatus": "NO_ACTIVE_REVIEW",
+      "reviewFile": null,
+      "catalogArea": null,
+      "catalogSubject": null,
+      "analysis": {
+        "status": "PENDING",
+        "topic": null,
+        "skill": null,
+        "canonicalId": null
+      },
+      "textFingerprint": "f19546c16259f11e1798d2cd219c852fc1611d5168a6311593269e12a3b6eafa"
+    },
+    {
+      "id": "poscomp-2018-exam:Q13",
+      "document": "poscomp-2018-exam",
+      "key": "Q13",
+      "kind": "OBJECTIVE",
+      "block": "Matemática",
+      "pages": [
+        6
+      ],
+      "scope": "CC_DOCUMENT_SCOPE",
+      "annulled": false,
+      "extractionStatus": "revisao-manual",
+      "reviewStatus": "NO_ACTIVE_REVIEW",
+      "reviewFile": null,
+      "catalogArea": null,
+      "catalogSubject": null,
+      "analysis": {
+        "status": "PENDING",
+        "topic": null,
+        "skill": null,
+        "canonicalId": null
+      },
+      "textFingerprint": "3aeb44cc532f2ca74a99da91627dbc9ad1b2f211db49a465e8d83ff1958bca97"
+    },
+    {
+      "id": "poscomp-2018-exam:Q14",
+      "document": "poscomp-2018-exam",
+      "key": "Q14",
+      "kind": "OBJECTIVE",
+      "block": "Matemática",
+      "pages": [
+        6
+      ],
+      "scope": "CC_DOCUMENT_SCOPE",
+      "annulled": false,
+      "extractionStatus": "revisao-manual",
+      "reviewStatus": "NO_ACTIVE_REVIEW",
+      "reviewFile": null,
+      "catalogArea": null,
+      "catalogSubject": null,
+      "analysis": {
+        "status": "PENDING",
+        "topic": null,
+        "skill": null,
+        "canonicalId": null
+      },
+      "textFingerprint": "354b79faac320ae0f0371fa9e0d46b0c008db5980ac4a8714c55a56c3d6c092b"
+    },
+    {
+      "id": "poscomp-2018-exam:Q15",
+      "document": "poscomp-2018-exam",
+      "key": "Q15",
+      "kind": "OBJECTIVE",
+      "block": "Matemática",
+      "pages": [
+        6
+      ],
+      "scope": "CC_DOCUMENT_SCOPE",
+      "annulled": false,
+      "extractionStatus": "revisao-manual",
+      "reviewStatus": "NO_ACTIVE_REVIEW",
+      "reviewFile": null,
+      "catalogArea": null,
+      "catalogSubject": null,
+      "analysis": {
+        "status": "PENDING",
+        "topic": null,
+        "skill": null,
+        "canonicalId": null
+      },
+      "textFingerprint": "a0172650501935d23f0cf187aaf3fd20455f47e3c5f43275362a2bf400bf6773"
+    },
+    {
+      "id": "poscomp-2018-exam:Q16",
+      "document": "poscomp-2018-exam",
+      "key": "Q16",
+      "kind": "OBJECTIVE",
+      "block": "Matemática",
+      "pages": [
+        6
+      ],
+      "scope": "CC_DOCUMENT_SCOPE",
+      "annulled": false,
+      "extractionStatus": "revisao-manual",
+      "reviewStatus": "NO_ACTIVE_REVIEW",
+      "reviewFile": null,
+      "catalogArea": null,
+      "catalogSubject": null,
+      "analysis": {
+        "status": "PENDING",
+        "topic": null,
+        "skill": null,
+        "canonicalId": null
+      },
+      "textFingerprint": "218db9779c9c3e0e7f760f2354c87ae003b7fe1789520ddf8d08f9c78f6223d0"
+    },
+    {
+      "id": "poscomp-2018-exam:Q17",
+      "document": "poscomp-2018-exam",
+      "key": "Q17",
+      "kind": "OBJECTIVE",
+      "block": "Matemática",
+      "pages": [
+        7
+      ],
+      "scope": "CC_DOCUMENT_SCOPE",
+      "annulled": false,
+      "extractionStatus": "revisao-manual",
+      "reviewStatus": "NO_ACTIVE_REVIEW",
+      "reviewFile": null,
+      "catalogArea": null,
+      "catalogSubject": null,
+      "analysis": {
+        "status": "PENDING",
+        "topic": null,
+        "skill": null,
+        "canonicalId": null
+      },
+      "textFingerprint": "38a26a3124649764704554d3d7cf02ffdabae954cf89b3589a92ce0dedf62db0"
+    },
+    {
+      "id": "poscomp-2018-exam:Q18",
+      "document": "poscomp-2018-exam",
+      "key": "Q18",
+      "kind": "OBJECTIVE",
+      "block": "Matemática",
+      "pages": [
+        7
+      ],
+      "scope": "CC_DOCUMENT_SCOPE",
+      "annulled": false,
+      "extractionStatus": "revisao-manual",
+      "reviewStatus": "NO_ACTIVE_REVIEW",
+      "reviewFile": null,
+      "catalogArea": null,
+      "catalogSubject": null,
+      "analysis": {
+        "status": "PENDING",
+        "topic": null,
+        "skill": null,
+        "canonicalId": null
+      },
+      "textFingerprint": "851a28985e4711a61c05374182d5e1d9a4c9d3e5e77560a32d3e071f1e482235"
+    },
+    {
+      "id": "poscomp-2018-exam:Q19",
+      "document": "poscomp-2018-exam",
+      "key": "Q19",
+      "kind": "OBJECTIVE",
+      "block": "Matemática",
+      "pages": [
+        7
+      ],
+      "scope": "CC_DOCUMENT_SCOPE",
+      "annulled": false,
+      "extractionStatus": "revisao-manual",
+      "reviewStatus": "NO_ACTIVE_REVIEW",
+      "reviewFile": null,
+      "catalogArea": null,
+      "catalogSubject": null,
+      "analysis": {
+        "status": "PENDING",
+        "topic": null,
+        "skill": null,
+        "canonicalId": null
+      },
+      "textFingerprint": "8d5eaf6a45418ec2af6d6843402922c7c338588471b47424c02f5ad01b8c7868"
+    },
+    {
+      "id": "poscomp-2018-exam:Q2",
+      "document": "poscomp-2018-exam",
+      "key": "Q2",
+      "kind": "OBJECTIVE",
+      "block": "Matemática",
+      "pages": [
+        3
+      ],
+      "scope": "CC_DOCUMENT_SCOPE",
+      "annulled": false,
+      "extractionStatus": "revisao-manual",
+      "reviewStatus": "NO_ACTIVE_REVIEW",
+      "reviewFile": null,
+      "catalogArea": null,
+      "catalogSubject": null,
+      "analysis": {
+        "status": "PENDING",
+        "topic": null,
+        "skill": null,
+        "canonicalId": null
+      },
+      "textFingerprint": "4e95551b5b42411f0e52e09b04f62f875ed941ca3bb8c6938b917b9002e780f5"
+    },
+    {
+      "id": "poscomp-2018-exam:Q20",
+      "document": "poscomp-2018-exam",
+      "key": "Q20",
+      "kind": "OBJECTIVE",
+      "block": "Matemática",
+      "pages": [
+        7
+      ],
+      "scope": "CC_DOCUMENT_SCOPE",
+      "annulled": false,
+      "extractionStatus": "revisao-manual",
+      "reviewStatus": "NO_ACTIVE_REVIEW",
+      "reviewFile": null,
+      "catalogArea": null,
+      "catalogSubject": null,
+      "analysis": {
+        "status": "PENDING",
+        "topic": null,
+        "skill": null,
+        "canonicalId": null
+      },
+      "textFingerprint": "8e22242d1da730f5b30098450390ee6457a071d2e015b92597bd263dbd1a52f3"
+    },
+    {
+      "id": "poscomp-2018-exam:Q21",
+      "document": "poscomp-2018-exam",
+      "key": "Q21",
+      "kind": "OBJECTIVE",
+      "block": "Fundamentos da Computação",
+      "pages": [
+        8
+      ],
+      "scope": "CC_DOCUMENT_SCOPE",
+      "annulled": false,
+      "extractionStatus": "revisao-manual",
+      "reviewStatus": "NO_ACTIVE_REVIEW",
+      "reviewFile": null,
+      "catalogArea": null,
+      "catalogSubject": null,
+      "analysis": {
+        "status": "PENDING",
+        "topic": null,
+        "skill": null,
+        "canonicalId": null
+      },
+      "textFingerprint": "ebd984fa1a22724ca8962933daa7e41f82956192e6368056218a51f3c9a3f710"
+    },
+    {
+      "id": "poscomp-2018-exam:Q22",
+      "document": "poscomp-2018-exam",
+      "key": "Q22",
+      "kind": "OBJECTIVE",
+      "block": "Fundamentos da Computação",
+      "pages": [
+        8
+      ],
+      "scope": "CC_DOCUMENT_SCOPE",
+      "annulled": false,
+      "extractionStatus": "revisao-manual",
+      "reviewStatus": "NO_ACTIVE_REVIEW",
+      "reviewFile": null,
+      "catalogArea": null,
+      "catalogSubject": null,
+      "analysis": {
+        "status": "PENDING",
+        "topic": null,
+        "skill": null,
+        "canonicalId": null
+      },
+      "textFingerprint": "b6f8fe4a66d0831b532ad0f32dc11a9a95e327fa8369d75a7b15d1bfb69fdb3d"
+    },
+    {
+      "id": "poscomp-2018-exam:Q23",
+      "document": "poscomp-2018-exam",
+      "key": "Q23",
+      "kind": "OBJECTIVE",
+      "block": "Fundamentos da Computação",
+      "pages": [
+        8
+      ],
+      "scope": "CC_DOCUMENT_SCOPE",
+      "annulled": false,
+      "extractionStatus": "revisao-manual",
+      "reviewStatus": "NO_ACTIVE_REVIEW",
+      "reviewFile": null,
+      "catalogArea": null,
+      "catalogSubject": null,
+      "analysis": {
+        "status": "PENDING",
+        "topic": null,
+        "skill": null,
+        "canonicalId": null
+      },
+      "textFingerprint": "16e706507f5c6ef4eac4acd069316b7333c860078cc00bc876eb9425ac81e76b"
+    },
+    {
+      "id": "poscomp-2018-exam:Q24",
+      "document": "poscomp-2018-exam",
+      "key": "Q24",
+      "kind": "OBJECTIVE",
+      "block": "Fundamentos da Computação",
+      "pages": [
+        9
+      ],
+      "scope": "CC_DOCUMENT_SCOPE",
+      "annulled": false,
+      "extractionStatus": "rascunho",
+      "reviewStatus": "NO_ACTIVE_REVIEW",
+      "reviewFile": null,
+      "catalogArea": null,
+      "catalogSubject": null,
+      "analysis": {
+        "status": "PENDING",
+        "topic": null,
+        "skill": null,
+        "canonicalId": null
+      },
+      "textFingerprint": "52b18d2a84bd273b5e1401bf3040cb9914d1f9be1a1a20ddd9fac91083dbcf89"
+    },
+    {
+      "id": "poscomp-2018-exam:Q25",
+      "document": "poscomp-2018-exam",
+      "key": "Q25",
+      "kind": "OBJECTIVE",
+      "block": "Fundamentos da Computação",
+      "pages": [
+        9
+      ],
+      "scope": "CC_DOCUMENT_SCOPE",
+      "annulled": false,
+      "extractionStatus": "rascunho",
+      "reviewStatus": "NO_ACTIVE_REVIEW",
+      "reviewFile": null,
+      "catalogArea": null,
+      "catalogSubject": null,
+      "analysis": {
+        "status": "PENDING",
+        "topic": null,
+        "skill": null,
+        "canonicalId": null
+      },
+      "textFingerprint": "576011ef0af47628c459ed88d2ff8727d08a7a626dc2ee0ef189da8c1790f4ef"
+    },
+    {
+      "id": "poscomp-2018-exam:Q26",
+      "document": "poscomp-2018-exam",
+      "key": "Q26",
+      "kind": "OBJECTIVE",
+      "block": "Fundamentos da Computação",
+      "pages": [
+        9
+      ],
+      "scope": "CC_DOCUMENT_SCOPE",
+      "annulled": false,
+      "extractionStatus": "revisao-manual",
+      "reviewStatus": "NO_ACTIVE_REVIEW",
+      "reviewFile": null,
+      "catalogArea": null,
+      "catalogSubject": null,
+      "analysis": {
+        "status": "PENDING",
+        "topic": null,
+        "skill": null,
+        "canonicalId": null
+      },
+      "textFingerprint": "0cf7dc462367033cdb747c7ae2525dc002f4196d3b0fb5a1542e13e506f870d9"
+    },
+    {
+      "id": "poscomp-2018-exam:Q27",
+      "document": "poscomp-2018-exam",
+      "key": "Q27",
+      "kind": "OBJECTIVE",
+      "block": "Fundamentos da Computação",
+      "pages": [
+        10
+      ],
+      "scope": "CC_DOCUMENT_SCOPE",
+      "annulled": false,
+      "extractionStatus": "rascunho",
+      "reviewStatus": "NO_ACTIVE_REVIEW",
+      "reviewFile": null,
+      "catalogArea": null,
+      "catalogSubject": null,
+      "analysis": {
+        "status": "PENDING",
+        "topic": null,
+        "skill": null,
+        "canonicalId": null
+      },
+      "textFingerprint": "b5beff3eaad1e67558cb8ef28e8db2738cb461337e667ca30e6b8b29b2a09967"
+    },
+    {
+      "id": "poscomp-2018-exam:Q28",
+      "document": "poscomp-2018-exam",
+      "key": "Q28",
+      "kind": "OBJECTIVE",
+      "block": "Fundamentos da Computação",
+      "pages": [
+        10
+      ],
+      "scope": "CC_DOCUMENT_SCOPE",
+      "annulled": false,
+      "extractionStatus": "revisao-manual",
+      "reviewStatus": "NO_ACTIVE_REVIEW",
+      "reviewFile": null,
+      "catalogArea": null,
+      "catalogSubject": null,
+      "analysis": {
+        "status": "PENDING",
+        "topic": null,
+        "skill": null,
+        "canonicalId": null
+      },
+      "textFingerprint": "0939592d3929bb62ec3a038be7e9e93ae579fb90d6611523b20c0e91c0d6f017"
+    },
+    {
+      "id": "poscomp-2018-exam:Q29",
+      "document": "poscomp-2018-exam",
+      "key": "Q29",
+      "kind": "OBJECTIVE",
+      "block": "Fundamentos da Computação",
+      "pages": [
+        11
+      ],
+      "scope": "CC_DOCUMENT_SCOPE",
+      "annulled": false,
+      "extractionStatus": "rascunho",
+      "reviewStatus": "NO_ACTIVE_REVIEW",
+      "reviewFile": null,
+      "catalogArea": null,
+      "catalogSubject": null,
+      "analysis": {
+        "status": "PENDING",
+        "topic": null,
+        "skill": null,
+        "canonicalId": null
+      },
+      "textFingerprint": "d40171e8e5e24cb63116da298188cf0fa656ca2162e1949e7914a089b794e553"
+    },
+    {
+      "id": "poscomp-2018-exam:Q3",
+      "document": "poscomp-2018-exam",
+      "key": "Q3",
+      "kind": "OBJECTIVE",
+      "block": "Matemática",
+      "pages": [
+        3
+      ],
+      "scope": "CC_DOCUMENT_SCOPE",
+      "annulled": false,
+      "extractionStatus": "revisao-manual",
+      "reviewStatus": "NO_ACTIVE_REVIEW",
+      "reviewFile": null,
+      "catalogArea": null,
+      "catalogSubject": null,
+      "analysis": {
+        "status": "PENDING",
+        "topic": null,
+        "skill": null,
+        "canonicalId": null
+      },
+      "textFingerprint": "d8801830023a663419e72ab2d65c43562c0284105a1300075474b27d8e026d5f"
+    },
+    {
+      "id": "poscomp-2018-exam:Q30",
+      "document": "poscomp-2018-exam",
+      "key": "Q30",
+      "kind": "OBJECTIVE",
+      "block": "Fundamentos da Computação",
+      "pages": [
+        11
+      ],
+      "scope": "CC_DOCUMENT_SCOPE",
+      "annulled": false,
+      "extractionStatus": "rascunho",
+      "reviewStatus": "NO_ACTIVE_REVIEW",
+      "reviewFile": null,
+      "catalogArea": null,
+      "catalogSubject": null,
+      "analysis": {
+        "status": "PENDING",
+        "topic": null,
+        "skill": null,
+        "canonicalId": null
+      },
+      "textFingerprint": "5245e63ec6f88c9e759678f36ae7f40cf9c742e1ba70eab82bfacacdae372f42"
+    },
+    {
+      "id": "poscomp-2018-exam:Q31",
+      "document": "poscomp-2018-exam",
+      "key": "Q31",
+      "kind": "OBJECTIVE",
+      "block": "Fundamentos da Computação",
+      "pages": [
+        11
+      ],
+      "scope": "CC_DOCUMENT_SCOPE",
+      "annulled": false,
+      "extractionStatus": "rascunho",
+      "reviewStatus": "NO_ACTIVE_REVIEW",
+      "reviewFile": null,
+      "catalogArea": null,
+      "catalogSubject": null,
+      "analysis": {
+        "status": "PENDING",
+        "topic": null,
+        "skill": null,
+        "canonicalId": null
+      },
+      "textFingerprint": "7ee865c280357d0f8c8d35ce0afc006d14d10e5d8857d9ae3c9f77c9b7674c4f"
+    },
+    {
+      "id": "poscomp-2018-exam:Q32",
+      "document": "poscomp-2018-exam",
+      "key": "Q32",
+      "kind": "OBJECTIVE",
+      "block": "Fundamentos da Computação",
+      "pages": [
+        11
+      ],
+      "scope": "CC_DOCUMENT_SCOPE",
+      "annulled": false,
+      "extractionStatus": "rascunho",
+      "reviewStatus": "NO_ACTIVE_REVIEW",
+      "reviewFile": null,
+      "catalogArea": null,
+      "catalogSubject": null,
+      "analysis": {
+        "status": "PENDING",
+        "topic": null,
+        "skill": null,
+        "canonicalId": null
+      },
+      "textFingerprint": "e74d080196501f021252569de0ecf824558cc998644df3bcb83c6b203a9f5bb8"
+    },
+    {
+      "id": "poscomp-2018-exam:Q33",
+      "document": "poscomp-2018-exam",
+      "key": "Q33",
+      "kind": "OBJECTIVE",
+      "block": "Fundamentos da Computação",
+      "pages": [
+        12
+      ],
+      "scope": "CC_DOCUMENT_SCOPE",
+      "annulled": false,
+      "extractionStatus": "rascunho",
+      "reviewStatus": "NO_ACTIVE_REVIEW",
+      "reviewFile": null,
+      "catalogArea": null,
+      "catalogSubject": null,
+      "analysis": {
+        "status": "PENDING",
+        "topic": null,
+        "skill": null,
+        "canonicalId": null
+      },
+      "textFingerprint": "a9cca5a8a92d6df760449b7972c959bfa78d7cc6f39ed88c17579eead37364aa"
+    },
+    {
+      "id": "poscomp-2018-exam:Q34",
+      "document": "poscomp-2018-exam",
+      "key": "Q34",
+      "kind": "OBJECTIVE",
+      "block": "Fundamentos da Computação",
+      "pages": [
+        12
+      ],
+      "scope": "CC_DOCUMENT_SCOPE",
+      "annulled": false,
+      "extractionStatus": "rascunho",
+      "reviewStatus": "NO_ACTIVE_REVIEW",
+      "reviewFile": null,
+      "catalogArea": null,
+      "catalogSubject": null,
+      "analysis": {
+        "status": "PENDING",
+        "topic": null,
+        "skill": null,
+        "canonicalId": null
+      },
+      "textFingerprint": "58b9cd31d32926d89ea92afbdda317d964fd0b19e00eb3a3f86695cebb0b8203"
+    },
+    {
+      "id": "poscomp-2018-exam:Q35",
+      "document": "poscomp-2018-exam",
+      "key": "Q35",
+      "kind": "OBJECTIVE",
+      "block": "Fundamentos da Computação",
+      "pages": [
+        12
+      ],
+      "scope": "CC_DOCUMENT_SCOPE",
+      "annulled": false,
+      "extractionStatus": "rascunho",
+      "reviewStatus": "NO_ACTIVE_REVIEW",
+      "reviewFile": null,
+      "catalogArea": null,
+      "catalogSubject": null,
+      "analysis": {
+        "status": "PENDING",
+        "topic": null,
+        "skill": null,
+        "canonicalId": null
+      },
+      "textFingerprint": "8b075ece1537da2685ef0857c7499fa0e70d4be862ba4d858c1ad6b1e087b0df"
+    },
+    {
+      "id": "poscomp-2018-exam:Q36",
+      "document": "poscomp-2018-exam",
+      "key": "Q36",
+      "kind": "OBJECTIVE",
+      "block": "Fundamentos da Computação",
+      "pages": [
+        13
+      ],
+      "scope": "CC_DOCUMENT_SCOPE",
+      "annulled": false,
+      "extractionStatus": "rascunho",
+      "reviewStatus": "NO_ACTIVE_REVIEW",
+      "reviewFile": null,
+      "catalogArea": null,
+      "catalogSubject": null,
+      "analysis": {
+        "status": "PENDING",
+        "topic": null,
+        "skill": null,
+        "canonicalId": null
+      },
+      "textFingerprint": "b60893f8472e15b5435d405a400202dec5db2f390f9e566f162c695a331d9ad6"
+    },
+    {
+      "id": "poscomp-2018-exam:Q37",
+      "document": "poscomp-2018-exam",
+      "key": "Q37",
+      "kind": "OBJECTIVE",
+      "block": "Fundamentos da Computação",
+      "pages": [
+        13
+      ],
+      "scope": "CC_DOCUMENT_SCOPE",
+      "annulled": false,
+      "extractionStatus": "rascunho",
+      "reviewStatus": "NO_ACTIVE_REVIEW",
+      "reviewFile": null,
+      "catalogArea": null,
+      "catalogSubject": null,
+      "analysis": {
+        "status": "PENDING",
+        "topic": null,
+        "skill": null,
+        "canonicalId": null
+      },
+      "textFingerprint": "a0b32694b17a504dfdf5a00bd0975b6bc6fe904852875863df35b455acba8670"
+    },
+    {
+      "id": "poscomp-2018-exam:Q38",
+      "document": "poscomp-2018-exam",
+      "key": "Q38",
+      "kind": "OBJECTIVE",
+      "block": "Fundamentos da Computação",
+      "pages": [
+        13
+      ],
+      "scope": "CC_DOCUMENT_SCOPE",
+      "annulled": false,
+      "extractionStatus": "rascunho",
+      "reviewStatus": "NO_ACTIVE_REVIEW",
+      "reviewFile": null,
+      "catalogArea": null,
+      "catalogSubject": null,
+      "analysis": {
+        "status": "PENDING",
+        "topic": null,
+        "skill": null,
+        "canonicalId": null
+      },
+      "textFingerprint": "65bd0800b333c92de98f2a4fcf38defcd278997be294a026b2beba283aac1f21"
+    },
+    {
+      "id": "poscomp-2018-exam:Q39",
+      "document": "poscomp-2018-exam",
+      "key": "Q39",
+      "kind": "OBJECTIVE",
+      "block": "Fundamentos da Computação",
+      "pages": [
+        13
+      ],
+      "scope": "CC_DOCUMENT_SCOPE",
+      "annulled": false,
+      "extractionStatus": "rascunho",
+      "reviewStatus": "NO_ACTIVE_REVIEW",
+      "reviewFile": null,
+      "catalogArea": null,
+      "catalogSubject": null,
+      "analysis": {
+        "status": "PENDING",
+        "topic": null,
+        "skill": null,
+        "canonicalId": null
+      },
+      "textFingerprint": "708952c3b3992347767d05a8ee927b2cfc231eda54b3ce317d714c4ae7d5d5e0"
+    },
+    {
+      "id": "poscomp-2018-exam:Q4",
+      "document": "poscomp-2018-exam",
+      "key": "Q4",
+      "kind": "OBJECTIVE",
+      "block": "Matemática",
+      "pages": [
+        3
+      ],
+      "scope": "CC_DOCUMENT_SCOPE",
+      "annulled": false,
+      "extractionStatus": "revisao-manual",
+      "reviewStatus": "NO_ACTIVE_REVIEW",
+      "reviewFile": null,
+      "catalogArea": null,
+      "catalogSubject": null,
+      "analysis": {
+        "status": "PENDING",
+        "topic": null,
+        "skill": null,
+        "canonicalId": null
+      },
+      "textFingerprint": "7417d261e1187b9c5e4d95756ff4701a96579bf5b67cdd3d63e3ec2b93cae36f"
+    },
+    {
+      "id": "poscomp-2018-exam:Q40",
+      "document": "poscomp-2018-exam",
+      "key": "Q40",
+      "kind": "OBJECTIVE",
+      "block": "Fundamentos da Computação",
+      "pages": [
+        14
+      ],
+      "scope": "CC_DOCUMENT_SCOPE",
+      "annulled": false,
+      "extractionStatus": "revisao-manual",
+      "reviewStatus": "NO_ACTIVE_REVIEW",
+      "reviewFile": null,
+      "catalogArea": null,
+      "catalogSubject": null,
+      "analysis": {
+        "status": "PENDING",
+        "topic": null,
+        "skill": null,
+        "canonicalId": null
+      },
+      "textFingerprint": "095e112913df0bd14bc837ff35965fffe53cce794fb75fc7319ea837cd942ca4"
+    },
+    {
+      "id": "poscomp-2018-exam:Q41",
+      "document": "poscomp-2018-exam",
+      "key": "Q41",
+      "kind": "OBJECTIVE",
+      "block": "Fundamentos da Computação",
+      "pages": [
+        14
+      ],
+      "scope": "CC_DOCUMENT_SCOPE",
+      "annulled": false,
+      "extractionStatus": "revisao-manual",
+      "reviewStatus": "NO_ACTIVE_REVIEW",
+      "reviewFile": null,
+      "catalogArea": null,
+      "catalogSubject": null,
+      "analysis": {
+        "status": "PENDING",
+        "topic": null,
+        "skill": null,
+        "canonicalId": null
+      },
+      "textFingerprint": "6f82c14ef15366bd2946a6f4e48c03735c6a81930d949352d20d31a69e15238e"
+    },
+    {
+      "id": "poscomp-2018-exam:Q42",
+      "document": "poscomp-2018-exam",
+      "key": "Q42",
+      "kind": "OBJECTIVE",
+      "block": "Fundamentos da Computação",
+      "pages": [
+        15
+      ],
+      "scope": "CC_DOCUMENT_SCOPE",
+      "annulled": false,
+      "extractionStatus": "rascunho",
+      "reviewStatus": "NO_ACTIVE_REVIEW",
+      "reviewFile": null,
+      "catalogArea": null,
+      "catalogSubject": null,
+      "analysis": {
+        "status": "PENDING",
+        "topic": null,
+        "skill": null,
+        "canonicalId": null
+      },
+      "textFingerprint": "e92616018ee81aff998408fe2751d6df51675f9888a6a89f1d3e3a733c340598"
+    },
+    {
+      "id": "poscomp-2018-exam:Q43",
+      "document": "poscomp-2018-exam",
+      "key": "Q43",
+      "kind": "OBJECTIVE",
+      "block": "Fundamentos da Computação",
+      "pages": [
+        15
+      ],
+      "scope": "CC_DOCUMENT_SCOPE",
+      "annulled": false,
+      "extractionStatus": "revisao-manual",
+      "reviewStatus": "NO_ACTIVE_REVIEW",
+      "reviewFile": null,
+      "catalogArea": null,
+      "catalogSubject": null,
+      "analysis": {
+        "status": "PENDING",
+        "topic": null,
+        "skill": null,
+        "canonicalId": null
+      },
+      "textFingerprint": "b0c99f5902b01e0115b860d0634a78233895289f73596edd5bee9621059378bf"
+    },
+    {
+      "id": "poscomp-2018-exam:Q44",
+      "document": "poscomp-2018-exam",
+      "key": "Q44",
+      "kind": "OBJECTIVE",
+      "block": "Fundamentos da Computação",
+      "pages": [
+        16
+      ],
+      "scope": "CC_DOCUMENT_SCOPE",
+      "annulled": false,
+      "extractionStatus": "rascunho",
+      "reviewStatus": "NO_ACTIVE_REVIEW",
+      "reviewFile": null,
+      "catalogArea": null,
+      "catalogSubject": null,
+      "analysis": {
+        "status": "PENDING",
+        "topic": null,
+        "skill": null,
+        "canonicalId": null
+      },
+      "textFingerprint": "0a91e4ab41f5b79ef1d739a4d36e3f2bc6e8445ac5978b9e646830d276a25f2d"
+    },
+    {
+      "id": "poscomp-2018-exam:Q45",
+      "document": "poscomp-2018-exam",
+      "key": "Q45",
+      "kind": "OBJECTIVE",
+      "block": "Fundamentos da Computação",
+      "pages": [
+        16
+      ],
+      "scope": "CC_DOCUMENT_SCOPE",
+      "annulled": false,
+      "extractionStatus": "rascunho",
+      "reviewStatus": "NO_ACTIVE_REVIEW",
+      "reviewFile": null,
+      "catalogArea": null,
+      "catalogSubject": null,
+      "analysis": {
+        "status": "PENDING",
+        "topic": null,
+        "skill": null,
+        "canonicalId": null
+      },
+      "textFingerprint": "8e2a8feb88a62f7eb6276616fc48cc86125cd055caeca5efc88afd657ff71bee"
+    },
+    {
+      "id": "poscomp-2018-exam:Q46",
+      "document": "poscomp-2018-exam",
+      "key": "Q46",
+      "kind": "OBJECTIVE",
+      "block": "Fundamentos da Computação",
+      "pages": [
+        16
+      ],
+      "scope": "CC_DOCUMENT_SCOPE",
+      "annulled": false,
+      "extractionStatus": "rascunho",
+      "reviewStatus": "NO_ACTIVE_REVIEW",
+      "reviewFile": null,
+      "catalogArea": null,
+      "catalogSubject": null,
+      "analysis": {
+        "status": "PENDING",
+        "topic": null,
+        "skill": null,
+        "canonicalId": null
+      },
+      "textFingerprint": "b4727c55183d83ba4caf4695f310fece81d7a1dea8b7a5d0deb57246cb1a11ec"
+    },
+    {
+      "id": "poscomp-2018-exam:Q47",
+      "document": "poscomp-2018-exam",
+      "key": "Q47",
+      "kind": "OBJECTIVE",
+      "block": "Fundamentos da Computação",
+      "pages": [
+        17
+      ],
+      "scope": "CC_DOCUMENT_SCOPE",
+      "annulled": false,
+      "extractionStatus": "revisao-manual",
+      "reviewStatus": "NO_ACTIVE_REVIEW",
+      "reviewFile": null,
+      "catalogArea": null,
+      "catalogSubject": null,
+      "analysis": {
+        "status": "PENDING",
+        "topic": null,
+        "skill": null,
+        "canonicalId": null
+      },
+      "textFingerprint": "cdf5532891abcf9cb1a2551cdc141a0ac8d3160660345bce98a44853b23c4a95"
+    },
+    {
+      "id": "poscomp-2018-exam:Q48",
+      "document": "poscomp-2018-exam",
+      "key": "Q48",
+      "kind": "OBJECTIVE",
+      "block": "Fundamentos da Computação",
+      "pages": [
+        17
+      ],
+      "scope": "CC_DOCUMENT_SCOPE",
+      "annulled": false,
+      "extractionStatus": "rascunho",
+      "reviewStatus": "NO_ACTIVE_REVIEW",
+      "reviewFile": null,
+      "catalogArea": null,
+      "catalogSubject": null,
+      "analysis": {
+        "status": "PENDING",
+        "topic": null,
+        "skill": null,
+        "canonicalId": null
+      },
+      "textFingerprint": "b51d55d7ab857157bf79ef63ac0691677280224856246d4c398b79161bd4b560"
+    },
+    {
+      "id": "poscomp-2018-exam:Q49",
+      "document": "poscomp-2018-exam",
+      "key": "Q49",
+      "kind": "OBJECTIVE",
+      "block": "Fundamentos da Computação",
+      "pages": [
+        18
+      ],
+      "scope": "CC_DOCUMENT_SCOPE",
+      "annulled": false,
+      "extractionStatus": "rascunho",
+      "reviewStatus": "NO_ACTIVE_REVIEW",
+      "reviewFile": null,
+      "catalogArea": null,
+      "catalogSubject": null,
+      "analysis": {
+        "status": "PENDING",
+        "topic": null,
+        "skill": null,
+        "canonicalId": null
+      },
+      "textFingerprint": "92ba022fb68eab19682b28f05b378ae357ee7ac3dbf0fc20e977c37f0abdfc36"
+    },
+    {
+      "id": "poscomp-2018-exam:Q5",
+      "document": "poscomp-2018-exam",
+      "key": "Q5",
+      "kind": "OBJECTIVE",
+      "block": "Matemática",
+      "pages": [
+        3
+      ],
+      "scope": "CC_DOCUMENT_SCOPE",
+      "annulled": false,
+      "extractionStatus": "revisao-manual",
+      "reviewStatus": "NO_ACTIVE_REVIEW",
+      "reviewFile": null,
+      "catalogArea": null,
+      "catalogSubject": null,
+      "analysis": {
+        "status": "PENDING",
+        "topic": null,
+        "skill": null,
+        "canonicalId": null
+      },
+      "textFingerprint": "4b91fc5a9b29992f505c1a017b7cf47e32aad425d2702fb977309d4d52471d44"
+    },
+    {
+      "id": "poscomp-2018-exam:Q50",
+      "document": "poscomp-2018-exam",
+      "key": "Q50",
+      "kind": "OBJECTIVE",
+      "block": "Fundamentos da Computação",
+      "pages": [
+        18
+      ],
+      "scope": "CC_DOCUMENT_SCOPE",
+      "annulled": false,
+      "extractionStatus": "revisao-manual",
+      "reviewStatus": "NO_ACTIVE_REVIEW",
+      "reviewFile": null,
+      "catalogArea": null,
+      "catalogSubject": null,
+      "analysis": {
+        "status": "PENDING",
+        "topic": null,
+        "skill": null,
+        "canonicalId": null
+      },
+      "textFingerprint": "735315335ab641c5460147b7737cda95075173851484020e56b72b300b9ba642"
+    },
+    {
+      "id": "poscomp-2018-exam:Q51",
+      "document": "poscomp-2018-exam",
+      "key": "Q51",
+      "kind": "OBJECTIVE",
+      "block": "Tecnologia da Computação",
+      "pages": [
+        18
+      ],
+      "scope": "CC_DOCUMENT_SCOPE",
+      "annulled": false,
+      "extractionStatus": "rascunho",
+      "reviewStatus": "NO_ACTIVE_REVIEW",
+      "reviewFile": null,
+      "catalogArea": null,
+      "catalogSubject": null,
+      "analysis": {
+        "status": "PENDING",
+        "topic": null,
+        "skill": null,
+        "canonicalId": null
+      },
+      "textFingerprint": "594fc66cc5439275053d469d9628d2b937e5ad95a3a3aea3db47eb01aea9cc5b"
+    },
+    {
+      "id": "poscomp-2018-exam:Q52",
+      "document": "poscomp-2018-exam",
+      "key": "Q52",
+      "kind": "OBJECTIVE",
+      "block": "Tecnologia da Computação",
+      "pages": [
+        19
+      ],
+      "scope": "CC_DOCUMENT_SCOPE",
+      "annulled": false,
+      "extractionStatus": "rascunho",
+      "reviewStatus": "NO_ACTIVE_REVIEW",
+      "reviewFile": null,
+      "catalogArea": null,
+      "catalogSubject": null,
+      "analysis": {
+        "status": "PENDING",
+        "topic": null,
+        "skill": null,
+        "canonicalId": null
+      },
+      "textFingerprint": "791c423a23b6785fe47ceda6517dc0f170ac9777a056ca1d76335cacad455f44"
+    },
+    {
+      "id": "poscomp-2018-exam:Q53",
+      "document": "poscomp-2018-exam",
+      "key": "Q53",
+      "kind": "OBJECTIVE",
+      "block": "Tecnologia da Computação",
+      "pages": [
+        19
+      ],
+      "scope": "CC_DOCUMENT_SCOPE",
+      "annulled": false,
+      "extractionStatus": "rascunho",
+      "reviewStatus": "NO_ACTIVE_REVIEW",
+      "reviewFile": null,
+      "catalogArea": null,
+      "catalogSubject": null,
+      "analysis": {
+        "status": "PENDING",
+        "topic": null,
+        "skill": null,
+        "canonicalId": null
+      },
+      "textFingerprint": "420b327810790472216b4b02b456151bcdbd1ff5fcff573d8d81544096659d41"
+    },
+    {
+      "id": "poscomp-2018-exam:Q54",
+      "document": "poscomp-2018-exam",
+      "key": "Q54",
+      "kind": "OBJECTIVE",
+      "block": "Tecnologia da Computação",
+      "pages": [
+        19
+      ],
+      "scope": "CC_DOCUMENT_SCOPE",
+      "annulled": false,
+      "extractionStatus": "rascunho",
+      "reviewStatus": "NO_ACTIVE_REVIEW",
+      "reviewFile": null,
+      "catalogArea": null,
+      "catalogSubject": null,
+      "analysis": {
+        "status": "PENDING",
+        "topic": null,
+        "skill": null,
+        "canonicalId": null
+      },
+      "textFingerprint": "1d6d38e6a87325c45994581972c12fd1454e36a29cf850dfcd46900ad3d72ab7"
+    },
+    {
+      "id": "poscomp-2018-exam:Q55",
+      "document": "poscomp-2018-exam",
+      "key": "Q55",
+      "kind": "OBJECTIVE",
+      "block": "Tecnologia da Computação",
+      "pages": [
+        20
+      ],
+      "scope": "CC_DOCUMENT_SCOPE",
+      "annulled": false,
+      "extractionStatus": "rascunho",
+      "reviewStatus": "NO_ACTIVE_REVIEW",
+      "reviewFile": null,
+      "catalogArea": null,
+      "catalogSubject": null,
+      "analysis": {
+        "status": "PENDING",
+        "topic": null,
+        "skill": null,
+        "canonicalId": null
+      },
+      "textFingerprint": "b433173be258cb889f59614f6b949ea9ace6d73146b81c5af13598e274ccc08d"
+    },
+    {
+      "id": "poscomp-2018-exam:Q56",
+      "document": "poscomp-2018-exam",
+      "key": "Q56",
+      "kind": "OBJECTIVE",
+      "block": "Tecnologia da Computação",
+      "pages": [
+        20
+      ],
+      "scope": "CC_DOCUMENT_SCOPE",
+      "annulled": false,
+      "extractionStatus": "revisao-manual",
+      "reviewStatus": "NO_ACTIVE_REVIEW",
+      "reviewFile": null,
+      "catalogArea": null,
+      "catalogSubject": null,
+      "analysis": {
+        "status": "PENDING",
+        "topic": null,
+        "skill": null,
+        "canonicalId": null
+      },
+      "textFingerprint": "3edddc6ff2197c0854613594e1c8b767cde1077d4df0ec4de37b53b4468ebf08"
+    },
+    {
+      "id": "poscomp-2018-exam:Q57",
+      "document": "poscomp-2018-exam",
+      "key": "Q57",
+      "kind": "OBJECTIVE",
+      "block": "Tecnologia da Computação",
+      "pages": [
+        20
+      ],
+      "scope": "CC_DOCUMENT_SCOPE",
+      "annulled": false,
+      "extractionStatus": "rascunho",
+      "reviewStatus": "NO_ACTIVE_REVIEW",
+      "reviewFile": null,
+      "catalogArea": null,
+      "catalogSubject": null,
+      "analysis": {
+        "status": "PENDING",
+        "topic": null,
+        "skill": null,
+        "canonicalId": null
+      },
+      "textFingerprint": "f4e7fa835e916d71d195b0b532472c9c71d9bbb359c99e59fb94a12efd90c49f"
+    },
+    {
+      "id": "poscomp-2018-exam:Q58",
+      "document": "poscomp-2018-exam",
+      "key": "Q58",
+      "kind": "OBJECTIVE",
+      "block": "Tecnologia da Computação",
+      "pages": [
+        20
+      ],
+      "scope": "CC_DOCUMENT_SCOPE",
+      "annulled": false,
+      "extractionStatus": "rascunho",
+      "reviewStatus": "NO_ACTIVE_REVIEW",
+      "reviewFile": null,
+      "catalogArea": null,
+      "catalogSubject": null,
+      "analysis": {
+        "status": "PENDING",
+        "topic": null,
+        "skill": null,
+        "canonicalId": null
+      },
+      "textFingerprint": "447cfbbf119bcacbb92f1e6b62485d618bc8d07824791a6e9a929bfc7f1f96dd"
+    },
+    {
+      "id": "poscomp-2018-exam:Q59",
+      "document": "poscomp-2018-exam",
+      "key": "Q59",
+      "kind": "OBJECTIVE",
+      "block": "Tecnologia da Computação",
+      "pages": [
+        21
+      ],
+      "scope": "CC_DOCUMENT_SCOPE",
+      "annulled": false,
+      "extractionStatus": "revisao-manual",
+      "reviewStatus": "NO_ACTIVE_REVIEW",
+      "reviewFile": null,
+      "catalogArea": null,
+      "catalogSubject": null,
+      "analysis": {
+        "status": "PENDING",
+        "topic": null,
+        "skill": null,
+        "canonicalId": null
+      },
+      "textFingerprint": "ae852960432e1775c1604b91e0b179363b242c7f5b387dcc128652db90d9b630"
+    },
+    {
+      "id": "poscomp-2018-exam:Q6",
+      "document": "poscomp-2018-exam",
+      "key": "Q6",
+      "kind": "OBJECTIVE",
+      "block": "Matemática",
+      "pages": [
+        4
+      ],
+      "scope": "CC_DOCUMENT_SCOPE",
+      "annulled": false,
+      "extractionStatus": "revisao-manual",
+      "reviewStatus": "NO_ACTIVE_REVIEW",
+      "reviewFile": null,
+      "catalogArea": null,
+      "catalogSubject": null,
+      "analysis": {
+        "status": "PENDING",
+        "topic": null,
+        "skill": null,
+        "canonicalId": null
+      },
+      "textFingerprint": "ae1c84fc6fe05f6eb359e692dd19b85d666aeec5fedc6db092a5e35b7d5785f1"
+    },
+    {
+      "id": "poscomp-2018-exam:Q60",
+      "document": "poscomp-2018-exam",
+      "key": "Q60",
+      "kind": "OBJECTIVE",
+      "block": "Tecnologia da Computação",
+      "pages": [
+        21
+      ],
+      "scope": "CC_DOCUMENT_SCOPE",
+      "annulled": false,
+      "extractionStatus": "rascunho",
+      "reviewStatus": "NO_ACTIVE_REVIEW",
+      "reviewFile": null,
+      "catalogArea": null,
+      "catalogSubject": null,
+      "analysis": {
+        "status": "PENDING",
+        "topic": null,
+        "skill": null,
+        "canonicalId": null
+      },
+      "textFingerprint": "7a988a419a0694dd05dee9ba9750bd78fd37a4da890feb2c9496eaf05bfb75d3"
+    },
+    {
+      "id": "poscomp-2018-exam:Q61",
+      "document": "poscomp-2018-exam",
+      "key": "Q61",
+      "kind": "OBJECTIVE",
+      "block": "Tecnologia da Computação",
+      "pages": [
+        21
+      ],
+      "scope": "CC_DOCUMENT_SCOPE",
+      "annulled": false,
+      "extractionStatus": "revisao-manual",
+      "reviewStatus": "NO_ACTIVE_REVIEW",
+      "reviewFile": null,
+      "catalogArea": null,
+      "catalogSubject": null,
+      "analysis": {
+        "status": "PENDING",
+        "topic": null,
+        "skill": null,
+        "canonicalId": null
+      },
+      "textFingerprint": "0307b5cea8c5d4e6617c7ec78d360f1700e593a746ec448c1934e610e442beb9"
+    },
+    {
+      "id": "poscomp-2018-exam:Q62",
+      "document": "poscomp-2018-exam",
+      "key": "Q62",
+      "kind": "OBJECTIVE",
+      "block": "Tecnologia da Computação",
+      "pages": [
+        21
+      ],
+      "scope": "CC_DOCUMENT_SCOPE",
+      "annulled": false,
+      "extractionStatus": "rascunho",
+      "reviewStatus": "NO_ACTIVE_REVIEW",
+      "reviewFile": null,
+      "catalogArea": null,
+      "catalogSubject": null,
+      "analysis": {
+        "status": "PENDING",
+        "topic": null,
+        "skill": null,
+        "canonicalId": null
+      },
+      "textFingerprint": "4c15aa4e58cc1cf73361e03f19f80621a8de9e161a9b7b61402f903bb9b43931"
+    },
+    {
+      "id": "poscomp-2018-exam:Q63",
+      "document": "poscomp-2018-exam",
+      "key": "Q63",
+      "kind": "OBJECTIVE",
+      "block": "Tecnologia da Computação",
+      "pages": [
+        22
+      ],
+      "scope": "CC_DOCUMENT_SCOPE",
+      "annulled": true,
+      "extractionStatus": "anulada",
+      "reviewStatus": "NO_ACTIVE_REVIEW",
+      "reviewFile": null,
+      "catalogArea": null,
+      "catalogSubject": null,
+      "analysis": {
+        "status": "PENDING",
+        "topic": null,
+        "skill": null,
+        "canonicalId": null
+      },
+      "textFingerprint": "f5a6e0beb08eba6de948aba08c23d86f940cb12100f4c724b5305cb566ffab6f"
+    },
+    {
+      "id": "poscomp-2018-exam:Q64",
+      "document": "poscomp-2018-exam",
+      "key": "Q64",
+      "kind": "OBJECTIVE",
+      "block": "Tecnologia da Computação",
+      "pages": [
+        22
+      ],
+      "scope": "CC_DOCUMENT_SCOPE",
+      "annulled": false,
+      "extractionStatus": "rascunho",
+      "reviewStatus": "NO_ACTIVE_REVIEW",
+      "reviewFile": null,
+      "catalogArea": null,
+      "catalogSubject": null,
+      "analysis": {
+        "status": "PENDING",
+        "topic": null,
+        "skill": null,
+        "canonicalId": null
+      },
+      "textFingerprint": "ef09cdf36e75821b4dfa8c4cb5de83f83dc180141ea35ccf17ef32920896af5b"
+    },
+    {
+      "id": "poscomp-2018-exam:Q65",
+      "document": "poscomp-2018-exam",
+      "key": "Q65",
+      "kind": "OBJECTIVE",
+      "block": "Tecnologia da Computação",
+      "pages": [
+        22
+      ],
+      "scope": "CC_DOCUMENT_SCOPE",
+      "annulled": false,
+      "extractionStatus": "rascunho",
+      "reviewStatus": "NO_ACTIVE_REVIEW",
+      "reviewFile": null,
+      "catalogArea": null,
+      "catalogSubject": null,
+      "analysis": {
+        "status": "PENDING",
+        "topic": null,
+        "skill": null,
+        "canonicalId": null
+      },
+      "textFingerprint": "77b3eccb71808f0d842a81ee44755f89d18b5651f1f634447a630ec2449d2ecb"
+    },
+    {
+      "id": "poscomp-2018-exam:Q66",
+      "document": "poscomp-2018-exam",
+      "key": "Q66",
+      "kind": "OBJECTIVE",
+      "block": "Tecnologia da Computação",
+      "pages": [
+        23
+      ],
+      "scope": "CC_DOCUMENT_SCOPE",
+      "annulled": false,
+      "extractionStatus": "rascunho",
+      "reviewStatus": "NO_ACTIVE_REVIEW",
+      "reviewFile": null,
+      "catalogArea": null,
+      "catalogSubject": null,
+      "analysis": {
+        "status": "PENDING",
+        "topic": null,
+        "skill": null,
+        "canonicalId": null
+      },
+      "textFingerprint": "cd6975e9c464096c78dc001f4ae3c9783dbef29587d9fe8d67d103b68f274236"
+    },
+    {
+      "id": "poscomp-2018-exam:Q67",
+      "document": "poscomp-2018-exam",
+      "key": "Q67",
+      "kind": "OBJECTIVE",
+      "block": "Tecnologia da Computação",
+      "pages": [
+        23
+      ],
+      "scope": "CC_DOCUMENT_SCOPE",
+      "annulled": false,
+      "extractionStatus": "rascunho",
+      "reviewStatus": "NO_ACTIVE_REVIEW",
+      "reviewFile": null,
+      "catalogArea": null,
+      "catalogSubject": null,
+      "analysis": {
+        "status": "PENDING",
+        "topic": null,
+        "skill": null,
+        "canonicalId": null
+      },
+      "textFingerprint": "06b73a6e9ddbfefae871aa02a7f816da1e78554ab8fbca5a147d12c5078a6367"
+    },
+    {
+      "id": "poscomp-2018-exam:Q68",
+      "document": "poscomp-2018-exam",
+      "key": "Q68",
+      "kind": "OBJECTIVE",
+      "block": "Tecnologia da Computação",
+      "pages": [
+        23
+      ],
+      "scope": "CC_DOCUMENT_SCOPE",
+      "annulled": false,
+      "extractionStatus": "revisao-manual",
+      "reviewStatus": "NO_ACTIVE_REVIEW",
+      "reviewFile": null,
+      "catalogArea": null,
+      "catalogSubject": null,
+      "analysis": {
+        "status": "PENDING",
+        "topic": null,
+        "skill": null,
+        "canonicalId": null
+      },
+      "textFingerprint": "c76a80ed8d621798efe916f2d34040514fba83a779be3ee4292d05b6fb1d6a73"
+    },
+    {
+      "id": "poscomp-2018-exam:Q69",
+      "document": "poscomp-2018-exam",
+      "key": "Q69",
+      "kind": "OBJECTIVE",
+      "block": "Tecnologia da Computação",
+      "pages": [
+        24
+      ],
+      "scope": "CC_DOCUMENT_SCOPE",
+      "annulled": false,
+      "extractionStatus": "revisao-manual",
+      "reviewStatus": "NO_ACTIVE_REVIEW",
+      "reviewFile": null,
+      "catalogArea": null,
+      "catalogSubject": null,
+      "analysis": {
+        "status": "PENDING",
+        "topic": null,
+        "skill": null,
+        "canonicalId": null
+      },
+      "textFingerprint": "ddf4c76730d2d922f925e769d9adffa79db2402b1e8b097b20863331604404f1"
+    },
+    {
+      "id": "poscomp-2018-exam:Q7",
+      "document": "poscomp-2018-exam",
+      "key": "Q7",
+      "kind": "OBJECTIVE",
+      "block": "Matemática",
+      "pages": [
+        4
+      ],
+      "scope": "CC_DOCUMENT_SCOPE",
+      "annulled": false,
+      "extractionStatus": "revisao-manual",
+      "reviewStatus": "NO_ACTIVE_REVIEW",
+      "reviewFile": null,
+      "catalogArea": null,
+      "catalogSubject": null,
+      "analysis": {
+        "status": "PENDING",
+        "topic": null,
+        "skill": null,
+        "canonicalId": null
+      },
+      "textFingerprint": "b47022f53ffc9eb75a6b5cbecc2bb8d44f8b77bb5b65224d26818ab5eb4cac22"
+    },
+    {
+      "id": "poscomp-2018-exam:Q70",
+      "document": "poscomp-2018-exam",
+      "key": "Q70",
+      "kind": "OBJECTIVE",
+      "block": "Tecnologia da Computação",
+      "pages": [
+        24
+      ],
+      "scope": "CC_DOCUMENT_SCOPE",
+      "annulled": false,
+      "extractionStatus": "revisao-manual",
+      "reviewStatus": "NO_ACTIVE_REVIEW",
+      "reviewFile": null,
+      "catalogArea": null,
+      "catalogSubject": null,
+      "analysis": {
+        "status": "PENDING",
+        "topic": null,
+        "skill": null,
+        "canonicalId": null
+      },
+      "textFingerprint": "9739aed3dcd0794436d96786a818d8f84f92ad0a553b7a9b7aa600e3d7e7365c"
+    },
+    {
+      "id": "poscomp-2018-exam:Q8",
+      "document": "poscomp-2018-exam",
+      "key": "Q8",
+      "kind": "OBJECTIVE",
+      "block": "Matemática",
+      "pages": [
+        5
+      ],
+      "scope": "CC_DOCUMENT_SCOPE",
+      "annulled": false,
+      "extractionStatus": "revisao-manual",
+      "reviewStatus": "NO_ACTIVE_REVIEW",
+      "reviewFile": null,
+      "catalogArea": null,
+      "catalogSubject": null,
+      "analysis": {
+        "status": "PENDING",
+        "topic": null,
+        "skill": null,
+        "canonicalId": null
+      },
+      "textFingerprint": "b3625109b4f6eaf4db63a20d03bd20166be76c2894928bdad67fccd7e66ba706"
+    },
+    {
+      "id": "poscomp-2018-exam:Q9",
+      "document": "poscomp-2018-exam",
+      "key": "Q9",
+      "kind": "OBJECTIVE",
+      "block": "Matemática",
+      "pages": [
+        5
+      ],
+      "scope": "CC_DOCUMENT_SCOPE",
+      "annulled": false,
+      "extractionStatus": "revisao-manual",
+      "reviewStatus": "NO_ACTIVE_REVIEW",
+      "reviewFile": null,
+      "catalogArea": null,
+      "catalogSubject": null,
+      "analysis": {
+        "status": "PENDING",
+        "topic": null,
+        "skill": null,
+        "canonicalId": null
+      },
+      "textFingerprint": "c056e1bf892eeacf21a96ccaf7ebc7de31b6e7e4f45273db4b8160974e0561e1"
+    },
+    {
       "id": "poscomp-2019-exam:Q1",
       "document": "poscomp-2019-exam",
       "key": "Q1",
@@ -23515,6 +26949,14 @@
     {
       "file": "data/question-reports/enade-2021-licenciatura-exam.json",
       "sha256": "34da77dda61fc5a8d92cc0b89db0f1f04305456bbfbce4af050af5657c49c030"
+    },
+    {
+      "file": "data/question-reports/poscomp-2017-tipo1-exam.json",
+      "sha256": "bda94c3e5f11730bb7e6b935e859183924b8d91c0034e6c965625351886f4a3d"
+    },
+    {
+      "file": "data/question-reports/poscomp-2018-exam.json",
+      "sha256": "36c37716ac64e932c39d933328c3e92b94af2b8afa3e7a81f108cbbba1765e81"
     },
     {
       "file": "data/question-reports/poscomp-2019-exam.json",
