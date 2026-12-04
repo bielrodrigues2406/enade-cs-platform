@@ -2,6 +2,7 @@ import { createHash, randomBytes, randomUUID } from "node:crypto";
 import type { PoolClient } from "pg";
 import { db } from "./database.js";
 import { fail } from "./api-error.js";
+import type { ApiRequest, ApiResponse } from "./http-request.js";
 
 export type Identity = { id: string; email: string | null; name: string | null; tokenHash: string };
 export const digest = (value: string) =>
@@ -24,7 +25,7 @@ export function sessionCookieName(production = process.env.NODE_ENV === "product
   return production ? "__Host-enade_session" : "enade_session";
 }
 
-export function sessionHash(req: any): string | null {
+export function sessionHash(req: ApiRequest): string | null {
   const prefix = `${sessionCookieName()}=`;
   const matches = (req.headers.cookie ?? "")
     .split(";")
@@ -37,7 +38,7 @@ export function sessionHash(req: any): string | null {
   return token && /^[a-f0-9]{64}$/.test(token) ? digest(token) : null;
 }
 export async function identity(
-  req: any,
+  req: ApiRequest,
   client?: PoolClient,
   lock = false,
 ): Promise<Identity | null> {
@@ -52,7 +53,7 @@ export async function identity(
   return row ? { ...row, tokenHash } : null;
 }
 export async function requireIdentity(
-  req: any,
+  req: ApiRequest,
   client?: PoolClient,
   lock = false,
 ) {
@@ -65,7 +66,7 @@ export const sessionView = (user: { email: string | null; name?: string | null }
   user.email
     ? { mode: "account" as const, email: user.email, name: user.name ?? null }
     : { mode: "guest" as const };
-export function setSessionCookie(res: any, token: string) {
+export function setSessionCookie(res: ApiResponse, token: string) {
   const production = process.env.NODE_ENV === "production";
   res.cookie(sessionCookieName(production), token, {
     httpOnly: true,

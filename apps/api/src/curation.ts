@@ -17,6 +17,7 @@ import { requireIdentity } from "./session.js";
 import { object, text, revision, curator, canCurate, transaction } from "./editorial.js";
 import { verifyProvenance, type Provenance } from "./source-store.js";
 import { recordActivity } from "./activity.js";
+import type { ApiRequest } from "./http-request.js";
 
 type Option = { id: string; text: string };
 const QUEUE_ORDER = `CASE "editorialStatus" WHEN 'IN_REVIEW' THEN 0 WHEN 'DRAFT' THEN 1 ELSE 2 END,
@@ -264,12 +265,12 @@ export async function createEditorialDraft(
 
 @Controller("api/curation")
 export class CurationController {
-  @Get("access") async access(@Req() req: any) {
+  @Get("access") async access(@Req() req: ApiRequest) {
     const user = await requireIdentity(req);
     return { canCurate: !!user.email && (await canCurate(db, user.id)) };
   }
   @Get("questions") async queue(
-    @Req() req: any,
+    @Req() req: ApiRequest,
     @Query() query: Record<string, unknown>,
   ) {
     const user = await curator(req);
@@ -307,16 +308,16 @@ export class CurationController {
     );
     return result.rows[0].page;
   }
-  @Get("versions/:id") async get(@Req() req: any, @Param("id") id: string) {
+  @Get("versions/:id") async get(@Req() req: ApiRequest, @Param("id") id: string) {
     const user = await curator(req);
     return detail(id, user.id);
   }
-  @Post("questions") async create(@Req() req: any, @Body() body: unknown) {
+  @Post("questions") async create(@Req() req: ApiRequest, @Body() body: unknown) {
     const input = object(body);
     return transaction(req, (client, actor) => createEditorialDraft(client, actor, input));
   }
   @Put("versions/:id") async edit(
-    @Req() req: any,
+    @Req() req: ApiRequest,
     @Param("id") id: string,
     @Body() body: unknown,
   ) {
@@ -365,7 +366,7 @@ export class CurationController {
     });
   }
   @Post("versions/:id/submit") @HttpCode(200) async submit(
-    @Req() req: any,
+    @Req() req: ApiRequest,
     @Param("id") id: string,
     @Body() body: unknown,
   ) {
@@ -383,7 +384,7 @@ export class CurationController {
     });
   }
   @Post("versions/:id/review") @HttpCode(200) async review(
-    @Req() req: any,
+    @Req() req: ApiRequest,
     @Param("id") id: string,
     @Body() body: unknown,
   ) {
@@ -444,7 +445,7 @@ export class CurationController {
     });
   }
   @Post("questions/:id/versions") async clone(
-    @Req() req: any,
+    @Req() req: ApiRequest,
     @Param("id") questionId: string,
     @Body() body: unknown,
   ) {
