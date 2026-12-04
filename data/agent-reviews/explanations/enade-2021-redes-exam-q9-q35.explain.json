@@ -1,0 +1,196 @@
+{
+  "packet": "enade-2021-redes-exam-q9-q35",
+  "explainer": "antigravity-enade-2026-12-04",
+  "cropsManifestSha256": "5c8eef9521221fd835c275def7848d77cd4d1e694f3434b92439b106e4a90e7f",
+  "items": [
+    {
+      "key": "Q9",
+      "area": "Redes",
+      "subject": "Topologias de rede: barramento, anel, estrela e malha completa",
+      "explanation": "A questão compara características físicas e lógicas de quatro topologias clássicas representadas na figura.\n\nA alternativa C está correta (III e IV). Em III, a topologia em anel com passagem de ficha possui retardo de acesso determinístico, pois cada estação conhece o tempo máximo de espera para adquirir o direito de transmitir (verdadeira). Em IV, na topologia em estrela cada estação liga-se a um nó central concentrador ou comutador, pelo qual passa obrigatoriamente o tráfego distribuído entre os nós (verdadeira).\n\nEm I, uma rede totalmente conectada (malha completa) utiliza enlaces dedicados ponto a ponto entre cada par de nós, e não conexões ponto-multiponto (falsa). Em II, a topologia física/lógica em barramento clássico compartilha um único meio físico entre todas as estações, mantendo todas no mesmo domínio de colisão — e não segmentando domínios de colisão (falsa). Por isso A, B, D e E estão incorretas.",
+      "keyConcern": ""
+    },
+    {
+      "key": "Q10",
+      "area": "Redes",
+      "subject": "Comutação de pacotes versus comutação de circuitos",
+      "explanation": "Com base no texto-base sobre comutação de circuitos (reserva prévia de recursos por sessão) e comutação de pacotes (uso sob demanda nó a nó), avalia-se o encaminhamento de pacotes IP e circuitos telefônicos.\n\nA alternativa C está correta: nas redes comutadas por pacotes sem circuito virtual fixo pré-estabelecido, cada pacote carrega informações de endereçamento no cabeçalho para que cada roteador intermediário decida dinamicamente o próximo salto rumo ao destinatário.\n\nAs demais alternativas contêm erros conceituais: A é falsa porque pacotes IP de uma mesma sessão não são obrigados a seguir o mesmo caminho até o destino; B confunde circuitos dedicados da telefonia tradicional (comutação de circuitos) com comutação de pacotes; D é falsa porque mesmo em caminho fixo o atraso varia conforme o enfileiramento e congestionamento nos nós; e E mistura comutação de circuitos com a função do protocolo TCP sobre redes de pacotes.",
+      "keyConcern": ""
+    },
+    {
+      "key": "Q11",
+      "area": "Redes",
+      "subject": "Transceptores ópticos SFP, SFP+, XFP e GBIC",
+      "explanation": "Um administrador precisa interligar dois prédios a 300 metros a 1 Gbps dispondo de um *switch* com porta SFP+.\n\nA alternativa B está correta (I e III). Em I, transceptores ópticos convertem sinais elétricos e ópticos no meio físico de transmissão, atuando portanto na camada 1 (Física) do modelo OSI (verdadeira). Em III, portas SFP+ compartilham o mesmo fator de forma mecânico de 10 Gbps/1 Gbps e aceitam retrocompatibilidade com módulos ópticos SFP operando a 1 Gbps para viabilizar o enlace (verdadeira).\n\nEm II, o padrão SFP+ opera tipicamente até 10 Gbps (ou 16 Gbps em aplicações específicas), não a 40 Gbps (característico de QSFP+ — falsa). Em IV, módulos XFP possuem encapsulamento físico maior e distinto do SFP+, não encaixando fisicamente em portas SFP+ (falsa). Logo A, C, D e E ficam descartadas.",
+      "keyConcern": ""
+    },
+    {
+      "key": "Q12",
+      "area": "Redes",
+      "subject": "Encaminhamento nas camadas 2 e 3: switch, roteador e endereço MAC",
+      "explanation": "PC1 (`192.168.1.2`, MAC `AA-BB-CC-DD-EE-FF`) está na sub-rede `192.168.1.0/24` e deseja alcançar o Servidor Web (`192.168.2.10`) em outra sub-rede (`192.168.2.0/24`), atravessando o *switch* e o roteador (interface `f0/0`: `192.168.1.1`, MAC `11-22-33-44-55-66`).\n\nA alternativa B está correta (II e III). Em II, como o destino está em outra rede IP, PC1 envia o quadro Ethernet endereçado ao endereço MAC de seu *gateway* padrão (`11-22-33-44-55-66`, interface `f0/0` do roteador — verdadeira). Em III, ao receber o pacote desencapsulado, o roteador consulta sua tabela de roteamento usando o IP de destino (`192.168.2.10`) para escolher a interface de saída `f0/1` (verdadeira).\n\nEm I, *switches* consultam a tabela de endereços usando o MAC de **destino**, não o de origem (falsa). Em IV, o *broadcast* ARP fica restrito ao domínio local e não é encaminhado pelo roteador para outras sub-redes (falsa).",
+      "keyConcern": ""
+    },
+    {
+      "key": "Q13",
+      "area": "Redes",
+      "subject": "Características operacionais do protocolo TCP",
+      "explanation": "A questão avalia propriedades fundamentais do protocolo da camada de transporte TCP (*Transmission Control Protocol*), descrito no texto como um serviço confiável orientado a fluxo de bytes sobre uma rede de pacotes não confiável.\n\nA alternativa B está correta: o TCP implementa algoritmos de controle de congestionamento que limitam dinamicamente a taxa de envio do transmissor diante de sinais de perda ou congestionamento, evitando sobrecarga excessiva na rede.\n\nAs demais alternativas apresentam imprecisões conceituais: A erra porque, embora a abertura use *handshake* de três vias (SYN, SYN-ACK, ACK), o encerramento normal requer troca de quatro segmentos (FIN/ACK em ambas as direções); C erra porque TCP é orientado a conexão (não orientado a conexão é o UDP); D confunde controle de fluxo por janela deslizante com compartilhamento de uma mesma conexão entre aplicações; e E descreve adaptação dinâmica ao MTU de cada enlace do caminho, quando a fragmentação IP ocorre na camada de rede e a negociação inicial de MSS ocorre apenas entre os extremos.",
+      "keyConcern": ""
+    },
+    {
+      "key": "Q14",
+      "area": "Redes",
+      "subject": "Endereçamento IPv4, máscaras CIDR e dimensionamento de sub-redes",
+      "explanation": "Verificando cada sub-rede do bloco `10.1.0.0/22` diante das demandas do diagrama:\n- Principal Servidores (`10.1.0.0/24`): 254 IPs úteis (atende 100 servidores).\n- Principal Estações Móveis (`10.1.1.0/24`): apenas 254 IPs úteis para **400** estações.\n- Nuvem 1 (`10.1.2.0/24`): 254 IPs úteis (atende 150 servidores).\n- Nuvem 2 (`10.1.3.0/25`): 126 IPs úteis (atende 80 servidores).\n- Nuvem 3 (`10.1.3.128/26`): faixa `10.1.3.128` a `10.1.3.191`, sendo `.129–.190` os 62 IPs úteis (atende 40 servidores) e `10.1.3.191` o *broadcast*.\n- Nuvem 4 (`10.1.3.192/26`): 62 IPs úteis (atende 10 servidores).\n\nA alternativa D está correta (III, IV e V): III é verdadeira (Nuvens 1 e 4 atendem); IV é verdadeira porque `10.1.1.0/24` não comporta 400 estações móveis; e V é verdadeira porque unir o Site Principal em `10.1.0.0/23` disponibiliza 510 endereços úteis para os 500 equipamentos locais. I falha (`.191` é *broadcast*) e II falha (Nuvem 2 `/25` tem 126, não 254 endereços).",
+      "keyConcern": ""
+    },
+    {
+      "key": "Q15",
+      "area": "Redes",
+      "subject": "Roteamento OSPF (Link State) versus RIP (Distance Vector)",
+      "explanation": "A questão contrasta algoritmos de vetor de distância (como RIP) e de estado de enlace (*Link State*, como OSPF).\n\nA alternativa B está correta: ao calcular rotas mínimas sobre o grafo de custos de enlace, o OSPF suporta métricas administrativas flexíveis baseadas em características configuráveis dos enlaces, tais como atraso, largura de banda/custo do enlace ou contagem de saltos.\n\nAs outras opções contêm erros: A erra porque os roteadores OSPF descobrem e disseminam o mapa dinamicamente via mensagens de estado de enlace entre vizinhos, sem exigir pré-conhecimento manual global das redes remotas; C erra porque o RIP clássico usa exclusivamente a contagem de saltos como métrica, ignorando largura de banda; D erra porque o OSPF inunda apenas atualizações incrementais de estado de enlace quando há mudança (não tabelas completas periodicamente como protocolos de vetor de distância); e E atribui ao OSPF o limite de 15 saltos que é característica específica do RIP.",
+      "keyConcern": ""
+    },
+    {
+      "key": "Q16",
+      "area": "Redes",
+      "subject": "VLAN nativa, portas tronco IEEE 802.1Q e compatibilidade legada",
+      "explanation": "Na topologia, PC1 conecta-se a um *hub* legado ligado à porta tronco de `SW_Principal` e à porta tronco de `SW1`. Segundo o enunciado, todas as portas de ligação entre os ativos são troncos, a VLAN nativa não está configurada e o *hub* encaminha quadros Ethernet sem marcação (*untagged*) do PC1 para as portas tronco dos *switches*.\n\nConforme o texto-base, quando um quadro sem etiqueta 802.1Q chega a uma porta tronco cuja VLAN nativa não corresponde a uma VLAN válida habilitada (aqui a VLAN nativa não está configurada, e os dispositivos autorizados pertencem às VLANs 100 e 200), o quadro é descartado.\n\nA alternativa E está correta: configurar a VLAN nativa (por exemplo, valor 200, ou 100 conforme o escopo IP de PC1) nas portas tronco ligadas ao segmento do *hub* em `SW_Principal` e `SW1` faz os quadros não marcados de PC1 receberem essa tag ao entrar nos troncos, integrando PC1 à rede sem alterar a estrutura física. A, B, C e D ou criam rota insuficiente sem enlace L2, ou configuram recursos inexistentes em *hub* ou isolariam `SW1` do tronco.",
+      "keyConcern": ""
+    },
+    {
+      "key": "Q17",
+      "area": "Redes",
+      "subject": "Controle de acesso ao meio no padrão IEEE 802.11 (Wi-Fi)",
+      "explanation": "A questão examina mecanismos da subcamada MAC em redes locais sem fio IEEE 802.11 para lidar com perdas no canal e prevenção de colisões.\n\nA alternativa B está correta (II e III). Em II, como o rádio está sujeito a interferências e perda sem detecção direta de colisão no transmissor, o 802.11 emprega confirmações na camada de enlace (quadros ACK positivos) enviadas pelo receptor quando o quadro chega íntegro (verdadeira). Em III, em ambientes densos com redes sobrepostas, o mecanismo opcional RTS/CTS reserva o meio antes do quadro de dados separado pelo intervalo curto SIFS (verdadeira).\n\nEm I, diferentemente da Ethernet com fio (CSMA/CD), redes 802.11 utilizam CSMA/CA (prevenção de colisão), pois um transmissor não consegue ouvir colisões enquanto transmite no mesmo canal de rádio (falsa). Em IV, embora RTS solicite a reserva ao AP, é o quadro CTS devolvido pelo AP que alcança as estações ocultas ao redor do receptor para inibi-las via vetor de alocação (falsa).",
+      "keyConcern": ""
+    },
+    {
+      "key": "Q18",
+      "area": "Redes",
+      "subject": "Problema da estação escondida e mecanismo RTS/CTS no CSMA/CA",
+      "explanation": "No cenário ilustrado, A e C não se alcançam diretamente pelo rádio, mas ambos estão dentro da área de cobertura da Estação B (problema clássico da estação escondida). Como A não ouve a transmissão de C, a simples detecção de portadora em A falharia e provocaria colisões em B.\n\nA alternativa D está correta: no protocolo CSMA/CA do IEEE 802.11 com reserva de meio, antes de enviar o quadro de dados, a Estação A envia um quadro de controle RTS (*Request to Send*) para B; estando livre, B responde com um quadro CTS (*Clear to Send*), que é ouvido inclusive pela Estação C oculta, informando a duração reservada para silenciar terceiros durante a transmissão.\n\nAs outras opções misturam camadas ou protocolos incorretos: A usa conexão TCP (camada de transporte); B invoca prioridade CoS inexistente para suprimir colisões em rádio; C cita CSMA/CD (*backoff* pós-colisão de redes cabeadas); e E cita *signal jam* de detecção de colisão Ethernet.",
+      "keyConcern": ""
+    },
+    {
+      "key": "Q19",
+      "area": "Redes",
+      "subject": "Categorias de cabeamento estruturado segundo EIA/TIA 568",
+      "explanation": "A questão avalia especificações de largura de banda, mitigação de interferência e conectores das categorias de cabeamento de pares trançados sob a norma EIA/TIA 568.\n\nA alternativa D está correta (I, II e IV). A afirmação I é verdadeira: a categoria 5e aprimorou os parâmetros da categoria 5 (incluindo diafonia e atenuação para 1000BASE-T) mantendo especificação até 100 MHz. A afirmação II é verdadeira: a categoria 6 (Cat6) é especificada até 250 MHz e possui desempenho superior contra interferências e diafonia em relação à Cat5e. A afirmação IV é verdadeira: as categorias 7 e 7A (ISO/IEC) utilizam conectores blindados específicos (como GG45 ou TERA) diferentes do conector padrão 8P8C (RJ-45) tradicional das categorias anteriores.\n\nA afirmação III está incorreta porque Cat6 e Cat6A não operam na mesma largura de banda: o Cat6 vai até 250 MHz, ao passo que o Cat6A dobra a faixa especificada para 500 MHz (com separador interno também presente em cabos Cat6).",
+      "keyConcern": ""
+    },
+    {
+      "key": "Q20",
+      "area": "Redes",
+      "subject": "Diagnóstico de perda de pacotes UDP em servidor DNS no Linux",
+      "explanation": "O administrador suspeita de correlação entre esgotamento/pressão de memória no servidor DNS Linux e falhas intermitentes de resolução de nomes.\n\nA alternativa B está correta: como consultas DNS trafegam tipicamente por datagramas UDP na porta 53, quando falta memória para alocar *buffers* de soquete no núcleo Linux, o sistema passa a descartar pacotes UDP recebidos por estouro de *buffer*; inspecionar as estatísticas operacionais com `netstat -s` exibe contadores de erros e pacotes UDP descartados (como *packet receive errors* e *receive buffer errors*), corroborando diretamente a hipótese.\n\nAs demais alternativas testam parâmetros não relacionados ao descarte por escassez de memória no servidor: A apenas testa se a porta responde com `-sT` (varredura TCP, contradizendo UDP citado na própria opção); C envia carga em lote (`dig -f`) sem diagnosticar descartes internos do núcleo; D mede apenas taxa de bytes (`rxbyt/s`, `txbyt/s`); e E apenas confere o valor de MTU configurado na interface.",
+      "keyConcern": ""
+    },
+    {
+      "key": "Q21",
+      "area": "Sistemas operacionais",
+      "subject": "Contêineres versus máquinas virtuais: isolamento e kernel",
+      "explanation": "O texto compara a virtualização tradicional baseada em máquinas virtuais (VMs, que incluem sistema operacional convidado completo) com a conteinerização (que empacota processos isolados no espaço de usuário sobre o mesmo *kernel* hospedeiro).\n\nA alternativa A está correta (I, apenas). Em I, contêineres encapsulam o código da aplicação e suas dependências em imagens leves sem replicar o núcleo do sistema operacional, conferindo inicialização ágil, portabilidade entre ambientes e maior densidade/granularidade de escala horizontal em comparação às VMs (verdadeira).\n\nEm II, embora compartilhem o *kernel*, contêineres **podem** ser limitados quanto a CPU, memória RAM e taxa de E/S usando grupos de controle (*cgroups*) e cotas do sistema operacional (falsa). Em III, justamente por compartilharem o mesmo *kernel* hospedeiro sem hipervisor separando sistemas convidados completos, contêineres oferecem superfície de isolamento e segurança menor (não maior) que máquinas virtuais dedicadas (falsa).",
+      "keyConcern": ""
+    },
+    {
+      "key": "Q22",
+      "area": "Redes",
+      "subject": "Soquetes (sockets), endereço IP, porta e entrega de fluxo",
+      "explanation": "A questão examina o papel do conceito de *socket* (soquete) na programação de aplicações de rede em arquitetura cliente-servidor.\n\nA alternativa A está correta (asserções I e II verdadeiras, e II justifica I). Na asserção I, uma aplicação servidora ou cliente utiliza a abstração de *socket* para associar um endereço IP da interface de rede a um número de porta da camada de transporte, formando a extremidade lógica da comunicação (verdadeira). Na asserção II, o *socket* vinculado permite que o sistema operacional demultiplexe os pacotes recebidos e identifique a qual processo e porta deve entregar cada fluxo de dados (verdadeira).\n\nA relação causal entre I e II se confirma porque a necessidade de vincular IP e porta via *socket* decorre exatamente do fato de o núcleo do sistema operacional utilizar essa associação para rotear e entregar os fluxos de entrada e saída corretamente à aplicação.",
+      "keyConcern": ""
+    },
+    {
+      "key": "Q23",
+      "area": "Banco de dados",
+      "subject": "SGBDs relacionais e comandos básicos em SQL",
+      "explanation": "A questão avalia conhecimentos introdutórios sobre sistemas gerenciadores de banco de dados (SGBDs) relacionais e comandos SQL.\n\nA alternativa E está correta (II, III, IV e V). As quatro afirmações corretas descrevem elementos padrão de bancos relacionais: comandos de consulta e manipulação estruturam-se em *Structured Query Language* (SQL — II); o comando `UPDATE` modifica registros existentes (III); o comando `SELECT` com cláusulas como `WHERE` busca registros específicos (IV); e os campos das tabelas vinculam atributos a tipos de dados definidos no esquema (V).\n\nA afirmação I está incorreta por incluir o `bind` (BIND — *Berkeley Internet Name Domain*, servidor de resolução de nomes DNS, e não um SGBD) em meio aos bancos de dados Oracle, PostgreSQL, MySQL e SQL Server. Com isso, todas as alternativas que contêm I (B, C e D) e a alternativa incompleta A ficam descartadas.",
+      "keyConcern": ""
+    },
+    {
+      "key": "Q24",
+      "area": "Segurança",
+      "subject": "Segurança em redes sem fio 802.11: 802.11i, RADIUS, EAP e WPA2",
+      "explanation": "A política da empresa estabelece três requisitos para acesso à rede sem fio: (1) autenticação centralizada de usuários; (2) criptografia com chave mínima de 256 bits; e (3) autenticação mútua entre estação e rede.\n\nA alternativa C está correta (III e IV). Em III, combinar um servidor RADIUS centralizado ao padrão IEEE 802.11i com métodos como EAP-TLS ou PEAP (baseados em certificados digitais do servidor e/ou cliente) viabiliza autenticação centralizada dos usuários e validação mútua entre cliente e infraestrutura de rede, cumprindo os requisitos 1 e 3 (verdadeira). Em IV, habilitar WPA2-Enterprise com AES atende à exigência de cifragem robusta associada à autenticação empresarial no escopo das opções apresentadas (verdadeira frente às alternativas).\n\nEm I, um sistema de prevenção de intrusão sem fio (WIPS) monitora e bloqueia acessos anômalos, mas não realiza autenticação mútua de conexões (falsa). Em II, criar um segundo SSID com *firewall* separa tráfego, sem prover autenticação centralizada de usuários (falsa).",
+      "keyConcern": "Por padrão, o protocolo CCMP com AES no WPA2-Enterprise opera tipicamente com chave temporal de 128 bits (embora o algoritmo AES suporte chaves de 256 bits), ponto tratado pela alternativa C como suficiente diante dos distratores."
+    },
+    {
+      "key": "Q25",
+      "area": "Segurança",
+      "subject": "Segmentação de rede por perímetros de firewall, proxy e AD",
+      "explanation": "O diagrama separa a infraestrutura em três perímetros isolados via *firewall*: REDE A (Servidor Web interno/DMZ), REDE B (Servidor Proxy ligado à Internet) e REDE C (rede interna com um Controlador de Domínio, estações e impressora).\n\nA alternativa E está correta (I, III e IV). Em I, como a Internet acessa a REDE B e o Servidor Proxy intermedia consultas externas em direção ao Servidor Web da REDE A protegida atrás do *firewall*, ele atua como *proxy* reverso (verdadeira). Em III, manter apenas um Controlador de Domínio cria ponto único de falha na autenticação *Active Directory*, sendo boa prática operar ao menos dois controladores para alta disponibilidade (verdadeira). Em IV, um *firewall* multi-interface define políticas de filtragem distintas por zona entre as redes A, B e C (verdadeira).\n\nEm II, expor diretamente o Servidor Web na borda externa (REDE B) enfraquece o isolamento de perímetro proporcionado pelo *proxy* reverso e pelo *firewall* (falsa).",
+      "keyConcern": ""
+    },
+    {
+      "key": "Q26",
+      "area": "Redes",
+      "subject": "Estados e papéis de portas no Rapid Spanning Tree Protocol (RSTP)",
+      "explanation": "Na topologia Ethernet em triângulo com RSTP, o diagrama marca explicitamente **S1** como o *switch* raiz (*root bridge*).\n\nDeterminando os papéis das portas A, B, C e D segundo o RSTP (IEEE 802.1w / 802.1D):\n- **Porta B** (no *switch* raiz S1, enlace S1–S3): todas as portas ativas pertencentes ao *switch* raiz assumem função de porta **designada** (*designated port*).\n- **Porta C** (no *switch* S2, voltada diretamente para S1) e **Porta D** (no *switch* S3, voltada diretamente para S1): cada *switch* não raiz elege uma única porta raiz (*root port*) com caminho de menor custo até o *switch* raiz, logo C e D são portas **raiz**.\n- **Porta A** (no *switch* S2, enlace S2–S3): para romper o laço físico entre S2 e S3, uma das extremidades desse enlace fica bloqueada como porta **alternativa** (*alternate port*) caso C já forneça o menor caminho para S1.\n\nPortanto, na ordem A, B, C, D, obtém-se `Alternativa, designada, raiz, raiz`, exatamente a alternativa A.",
+      "keyConcern": ""
+    },
+    {
+      "key": "Q27",
+      "area": "Segurança",
+      "subject": "Práticas de segurança em DNS, DHCP e controle de acesso por grupos",
+      "explanation": "A questão avalia práticas seguras de administração de serviços de rede e controle de acesso a recursos compartilhados.\n\nA alternativa D está correta (II e III, apenas). Em II, empregar servidor DHCP com reservas estáticas e controle/filtragem por endereço MAC restringe a atribuição de endereços apenas a estações autorizadas conhecidas na rede local (verdadeira). Em III, atribuir permissões de acesso a pastas e recursos com base em grupos de usuários (em vez de usuário por usuário) reduz trabalho administrativo e garante consistência nas políticas de segurança (verdadeira).\n\nJá a afirmação I está incorreta: manter transferências de zona DNS (*zone transfers*) abertas a qualquer *host* expõe todo o mapeamento interno de nomes, servidores e endereços IP da organização para reconhecimento por atacantes; a boa prática restringe transferências de zona apenas aos servidores DNS secundários autorizados. Por isso A, C e E são descartadas e B é incompleta.",
+      "keyConcern": ""
+    },
+    {
+      "key": "Q28",
+      "area": "Redes",
+      "subject": "Protocolo RTP em tempo real e garantias de QoS na Internet",
+      "explanation": "O enunciado explica que aplicações multimídia em tempo real usando RTP (*Real Time Protocol*) descartam pacotes íntegros que chegam fora do prazo de reprodução por sensibilidade ao atraso.\n\nA alternativa E está correta: ambas as asserções I e II são proposições falsas. A asserção I é falsa porque o RTP encapsula mídia com números de sequência e *timestamps* para detecção de perdas e reconstrução de sincronismo no receptor, mas roda tipicamente sobre UDP/IP de melhor esforço e **não fornece** mecanismo para garantir entrega pontual dos pacotes pela rede. A asserção II também é falsa porque os roteadores comuns na Internet encaminham datagramas IP sem inspecionar cabeçalhos RTP na camada de aplicação e, sem implantação prévia de arquitetura explícita de qualidade de serviço (QoS) na rede, não distinguem nem priorizam fluxos RTP.",
+      "keyConcern": ""
+    },
+    {
+      "key": "Q29",
+      "area": "Redes",
+      "subject": "Separação de planos em Redes Definidas por Software (SDN)",
+      "explanation": "O enunciado descreve a arquitetura de Redes Definidas por Software (SDN), na qual a lógica programável é separada da infraestrutura física de encaminhamento por meio de um controlador centralizado que abstrai os dispositivos de baixo nível.\n\nA alternativa A está correta: o princípio arquitetural fundamental da SDN divide a rede em dois planos distintos — o **plano de dados** (ou encaminhamento, residente nos comutadores que processam e encaminham pacotes/fluxos segundo tabelas de fluxo instaladas) e o **plano de controle** (desacoplado logicamente para um controlador de *software* que calcula rotas, aplica políticas e programa o encaminhamento).\n\nAs combinações nas opções B, C, D e E trocam os termos clássicos da divisão arquitetural da SDN por expressões como \"fluxo\" ou reduzem a separação apenas ao plano de gerenciamento.",
+      "keyConcern": ""
+    },
+    {
+      "key": "Q30",
+      "area": "Redes",
+      "subject": "Redes de sensores sem fio para IoT e padrão IEEE 802.15.4",
+      "explanation": "A questão trata de Redes de Sensores Sem Fio (WSN / RSSF) aplicadas à Internet das Coisas (IoT) e dos padrões sem fio adequados às restrições energéticas desses dispositivos.\n\nA alternativa C está correta (I e II, apenas). A afirmação I é verdadeira: o padrão IEEE 802.15.4 especifica as camadas física e MAC para redes pessoais sem fio de baixa taxa de dados (LR-WPAN), projetado exatamente para sensores alimentados por bateria e baixo consumo de energia. A afirmação II é verdadeira: define corretamente uma WSN como conjunto distribuído de nós sensores autônomos cooperando no monitoramento de grandezas físicas e ambientais.\n\nA afirmação III é falsa porque atribui ao padrão IEEE 802.11 (Wi-Fi, voltado a redes locais sem fio de maior largura de banda e maior consumo energético) as características de baixa taxa e eficiência energética típicas do IEEE 802.15.4 em redes de sensores.",
+      "keyConcern": ""
+    },
+    {
+      "key": "Q31",
+      "area": "Arquitetura de computadores",
+      "subject": "Eficiência energética em datacenters e métrica PUE",
+      "explanation": "A métrica PUE (*Power Usage Effectiveness*) é definida por PUE = E_dc / E_ti, relacionando a energia total consumida pelo *datacenter* (incluindo refrigeração, perdas elétricas e iluminação) com a energia entregue efetivamente aos equipamentos de TI.\n\nA alternativa A está correta: quando equipamentos modernos de TI suportam operar em temperaturas ambientes mais elevadas dentro dos limites especificados pelo fabricante, reduz-se significativamente a demanda energética com chillers e climatização do ambiente; diminuindo o consumo de infraestrutura auxiliar em E_dc sem reduzir E_ti, a razão PUE cai e aproxima-se de 1,0.\n\nAs demais opções contrariam a definição apresentada: B erra porque a virtualização consolida servidores reduzindo sobrecarga energética global; C inverte a relação (temperaturas admissíveis mais altas demandam menos refrigeração); D é fisicamente impossível porque E_dc >= E_ti implica PUE >= 1,0 mesmo com energia renovável; e E erra porque toda energia consumida entra em E_dc.",
+      "keyConcern": ""
+    },
+    {
+      "key": "Q32",
+      "area": "Engenharia de software",
+      "subject": "Auditoria de TI e classificação dos controles gerais de TI",
+      "explanation": "O texto-base divide os controles gerais de auditoria de TI em três grupos: Controles Gerais de Governança, Controles Gerais de Gerenciamento e Controles Gerais de Ambiente Técnico.\n\nA alternativa C está correta (I e II, apenas). Em I, controles de Governança abrangem o estabelecimento e a garantia de princípios estratégicos, políticas institucionais e processos eficazes de direção e segurança (verdadeira). Em II, controles de Gerenciamento abrangem processos táticos e operacionais de ciclo de vida, incluindo desenvolvimento de sistemas, aquisição de *software*, documentação e procedimentos de controle de mudanças e operações (verdadeira).\n\nJá a afirmação III está incorreta ao atribuir ao grupo de **Ambiente Técnico** controles organizacionais amplos sobre compreensão da organização e definição geral de deveres e responsabilidades administrativas (que pertencem à governança/gestão administrativa, enquanto o ambiente técnico trata de infraestrutura, sistemas operacionais, redes e bancos de dados). Assim A, B, D e E são eliminadas.",
+      "keyConcern": ""
+    },
+    {
+      "key": "Q33",
+      "area": "Redes",
+      "subject": "Autenticação em redes sem fio públicas via Captive Portal",
+      "explanation": "O enunciado aponta a dificuldade de cadastrar e autenticar grandes volumes de usuários em redes Wi-Fi públicas mantendo controle de acesso e rastreabilidade para auditoria.\n\nA alternativa A está correta (asserções I e II verdadeiras, e II justifica I). A implantação de um *Captive Portal* intercepta conexões iniciais HTTP/HTTPS na rede sem fio pública e redireciona o usuário para uma página web antes de liberar o tráfego externo (I verdadeira). Isso resolve o problema descrito justamente porque, por meio desse serviço web, o próprio usuário efetua cadastro/aceite fornecendo identificação para autenticação, possibilitando vincular sessão, endereço MAC/IP e registros de logs para futuras auditorias (II verdadeira e justificativa direta de I).",
+      "keyConcern": ""
+    },
+    {
+      "key": "Q34",
+      "area": "Redes",
+      "subject": "Redes Privadas Virtuais (VPN): túneis IPSec e SSL/TLS",
+      "explanation": "A questão avalia conceitos arquiteturais de VPNs (*Virtual Private Networks*) no acesso remoto corporativo seguro sobre redes públicas.\n\nA alternativa D está correta (I, II e III, apenas). Em I, VPNs constroem túneis cifrados e autenticados sobre infraestrutura pública para interligar unidades ou trabalhadores remotos a recursos corporativos conforme políticas de segurança (verdadeira). Em II, soluções VPN operam em camadas distintas: IPSec atua encapsulando e cifrando pacotes na camada de rede (camada 3), enquanto SSL/TLS atua acima da camada de transporte atendendo à camada de aplicação (verdadeira). Em III, VPN IPSec conecta em nível de rede e integra o suporte nativo especificado para IPv6 (verdadeira).\n\nA afirmação IV está incorreta porque VPNs baseadas em SSL/TLS com suporte nativo de navegadores normalmente expõem apenas serviços/aplicações específicas via portal web sem prover acesso transparente a todos os serviços arbitrários da rede privada como faz o tunelamento completo L3 do IPSec.",
+      "keyConcern": ""
+    },
+    {
+      "key": "Q35",
+      "area": "Engenharia de software",
+      "subject": "Gerenciamento de projetos segundo PMBOK: escopo, entregas e marcos",
+      "explanation": "A questão relaciona conceitos do Guia PMBOK sobre iterações, entregas e marcos ao contexto de implantação de infraestrutura de redes.\n\nA alternativa C está correta (I, III e V) de acordo com o gabarito oficial. A afirmação I está correta: no PMBOK, o processo \"Validar o Escopo\" formaliza a aceitação das entregas concluídas do projeto junto ao cliente ou patrocinador. A afirmação V está correta: manter o documento técnico *As Built* atualizado de forma contínua ao longo das entregas sucessivas reflete uma prática iterativa e incremental de documentação do ciclo de vida.\n\nNa afirmação II, a definição formal das entregas e decomposição em pacotes de trabalho ocorre na criação da EAP (*Criar a EAP*), e não apenas em \"Definir o Escopo\"; e em IV, especificações técnicas iniciais de equipamentos costumam ser definidas na fase de planejamento/projeto, antes da fase de execução/implementação.",
+      "keyConcern": "O texto-base distingue entrega de marco do projeto (exemplificando marco como a conclusão de uma entrega), porém o gabarito C valida a afirmação III que descreve o Documento Diagrama Unifilar de Rede como entrega que representa um marco."
+    }
+  ]
+}
