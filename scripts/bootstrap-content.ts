@@ -1,6 +1,7 @@
 // Carrega num banco novo (produção) o conteúdo publicado que está no
 // repositório (DEP-2): baixa a prova e o gabarito de cada conferência em
-// data/agent-reviews, confere o SHA-256 do catálogo, importa as fontes e
+// data/agent-reviews, confere o SHA-256 dos catálogos (Inep, auxiliar e SBC,
+// pelo mesmo leitor da API), importa as fontes e
 // publica as conferências; depois, as discursivas de data/discursive-reviews
 // (com o padrão de resposta) e as questões geradas por IA de
 // data/generated-questions. Pode rodar de novo: o que já existe é mantido.
@@ -13,8 +14,9 @@ import { tmpdir } from "node:os";
 import path from "node:path";
 import { promisify } from "node:util";
 import { db } from "../apps/api/src/database.js";
-import { importDocument, validateMirrorUrl, validateOfficialUrl, type Modality } from "../apps/api/src/source-store.js";
+import { importDocument, validateMirrorUrl, validateOfficialUrl, type Modality, type Source } from "../apps/api/src/source-store.js";
 import { familyOfCatalog } from "../apps/api/src/exam-families.js";
+import { sourceCatalog, type CatalogDocument } from "../apps/api/src/source-catalog.js";
 import { courseOf } from "../apps/api/src/exam-courses.js";
 import { downloadPdf } from "./lib/source-download.mjs";
 import { describe, publishReview, reviewDocument } from "./lib/publish-review.js";
@@ -23,10 +25,6 @@ import { describeGenerated, generatedFiles, publishGeneratedFile } from "../apps
 
 const run = promisify(execFile);
 const REVIEWS = "data/agent-reviews";
-type CatalogDocument = {
-  id: string; year: number; area: string; modality: Modality; family?: string; course?: string;
-  kind: "EXAM" | "ANSWER_KEY" | "RESPONSE_STANDARD"; title: string; officialUrl: string; mirrorUrl?: string; sha256: string;
-};
 
 /**
  * Conferências commitadas, só do nível de cima. Subpastas ficam de fora:
@@ -39,7 +37,7 @@ async function reviewFiles() {
 
 /** Prova e gabarito de cada conferência, e o padrão de resposta das discursivas, como estão no catálogo. */
 async function neededDocuments(files: string[], discursiveFiles: string[]) {
-  const catalog: CatalogDocument[] = JSON.parse(await readFile("data/official-sources.json", "utf8")).documents;
+  const catalog = await sourceCatalog(true);
   const byId = new Map(catalog.map((doc) => [doc.id, doc]));
   const ids = new Set<string>();
   for (const file of files) {
@@ -57,12 +55,17 @@ async function alreadyImported(sha256: string) {
   return Boolean((await db.query("SELECT 1 FROM source_document WHERE sha256=$1", [sha256])).rowCount);
 }
 
-/** Baixa do Inep; se falhar, da cópia catalogada. Só aceita os bytes do SHA-256 do catálogo. */
+/**
+ * Baixa da organizadora; se falhar, da cópia catalogada. Documento que a
+ * organizadora não publicou (URL oficial = página do exame) vem só da cópia.
+ * Só aceita os bytes do SHA-256 do catálogo.
+ */
 async function fetchVerified(doc: CatalogDocument, work: string) {
   const file = path.join(work, `${doc.id}.pdf`);
-  const family = familyOfCatalog(doc.family).id;
-  const official = (url: string) => validateOfficialUrl(url, family);
-  const attempts: [string, (url: string) => string, "DIRECT" | "MIRROR"][] = [[doc.officialUrl, official, "DIRECT"]];
+  const family = familyOfCatalog(doc.family);
+  const official = (url: string) => validateOfficialUrl(url, family.id);
+  const attempts: [string, (url: string) => string, "DIRECT" | "MIRROR"][] = [];
+  if (doc.officialUrl !== family.officialPageUrl) attempts.push([doc.officialUrl, official, "DIRECT"]);
   if (doc.mirrorUrl) attempts.push([doc.mirrorUrl, validateMirrorUrl, "MIRROR"]);
   const errors: string[] = [];
   for (const [url, validate, method] of attempts) {
@@ -79,13 +82,14 @@ async function fetchVerified(doc: CatalogDocument, work: string) {
 }
 
 async function importSource(doc: CatalogDocument, work: string) {
+  if (!doc.sha256) throw new Error(`${doc.id}: o catálogo não registra o SHA-256.`);
   if (await alreadyImported(doc.sha256)) return `${doc.id}: já importado.`;
   const { bytes, file, method, retrievalUrl } = await fetchVerified(doc, work);
   const { stdout } = await run("pdfinfo", [file], { timeout: 10000 });
   const pageCount = Number(/^Pages:\s+(\d+)/m.exec(stdout)?.[1] ?? 0);
   await importDocument({
-    title: doc.title, officialUrl: doc.officialUrl, kind: doc.kind, year: doc.year, area: doc.area,
-    modality: doc.modality, family: familyOfCatalog(doc.family).id, course: courseOf(doc.course), pageCount, bytes, acquisitionMethod: method,
+    title: doc.title ?? doc.id, officialUrl: doc.officialUrl, kind: doc.kind as Source["kind"], year: doc.year, area: doc.area,
+    modality: doc.modality as Modality, family: familyOfCatalog(doc.family).id, course: courseOf(doc.course), pageCount, bytes, acquisitionMethod: method,
     ...(method === "MIRROR" ? { retrievalUrl } : {}),
   });
   return `${doc.id}: importado (${method === "DIRECT" ? "endereço oficial" : "cópia catalogada"}).`;
