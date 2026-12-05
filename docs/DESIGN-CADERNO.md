@@ -24,14 +24,14 @@ Referência de qualidade dentro do próprio produto: `/gabarito-2026` (masthead 
 
 ## 2. Leitura de design
 
-Plataforma pública e gratuita de estudo para provas oficiais brasileiras, começando por Computação; público de graduação e pós, sessões longas no celular e no computador. Linguagem de **caderno impresso e jornal**: papel claro, tinta, uma caneta azul, fios finos, serifa para títulos e enunciados, mono para índices e metadados. Movimento contido. O produto é o conteúdo: a prova original, a página do PDF e o gabarito da banca.
+Plataforma pública e gratuita de estudo para provas oficiais brasileiras, começando por Computação; público de graduação e pós, sessões longas no celular e no computador. Linguagem de **caderno impresso e jornal**: papel claro, tinta, fios finos, serifa para enunciados, mono para índices e metadados. Movimento contido. Desde 12/2026 a paleta e a tipografia são as do laboratório de design (`design/lab`, PR #105): mesa de alabastro, ação e seleção em tinta escura (botões em pílula), terracota como único acento e Archivo na interface (valores em DESIGN-QUALITY §4). O produto é o conteúdo: a prova original, a página do PDF e o gabarito da banca.
 
 ## 3. Marca
 
 - **Nome:** Caderno. Curto, editorial e independente de prova ou curso. O domínio continua `cadernocc.com.br`; o título da aba e o SEO usam "Caderno" (ADR-019 continua valendo para a estrutura dos títulos).
-- **Símbolo:** uma página de caderno vista de frente: capa azul (`--color-cover`), a **linha de margem** em marca-texto e três pautas. É o único elemento de marca e aparece no cabeçalho, no favicon e no rodapé.
-- **Assinatura:** "Caderno" em Source Serif 4 (tamanho óptico de título), sem subtítulo fixo. O curso e a prova não fazem parte da marca; eles são o **caderno aberto** (seção 4).
-- **Linha de margem:** fio vertical fino na cor de marca-texto atenuada, usado só em três lugares (símbolo, masthead da página inicial e folha da questão). É assinatura, não estado.
+- **Símbolo:** a capa de um caderno vista de frente, em tinta (`--color-cover`), com a fita marcadora em terracota (`--color-accent-bright`). É o único elemento de marca e aparece no cabeçalho, no favicon, nos ícones do aplicativo e no rodapé. (Até 12/2026 era a página com linha de margem e pautas sobre capa azul.)
+- **Assinatura:** "Caderno" em Archivo 760, sem subtítulo fixo. O curso e a prova não fazem parte da marca; eles são o **caderno aberto** (seção 4).
+- **Linha de margem:** fio vertical fino na cor de marca-texto atenuada, usado só na folha da questão. É assinatura, não estado.
 
 ## 4. Navegação multiexame: a estante
 
@@ -81,8 +81,22 @@ Mesma composição atual (capa, para você estudar, lateral), mas **toda frase e
 | --- | --- | --- |
 | A | Marca Caderno, estante, cabeçalho, menu lateral por capacidade, rodapé e crédito por família; `@defer` no início para o pacote inicial voltar a ~470 kB | entregue em `claude/design-caderno` |
 | B | Questão e prova limpas (barra única, folha de baixo, linha de fonte, leitura em texto) e banco com assunto no título | entregue em `claude/design-caderno` |
-| C | Página inicial deslogada (masthead, estante viva, questão do dia, princípios) com CSS próprio | a fazer |
+| C | Página inicial deslogada (masthead, estante viva, questão do dia, princípios) com CSS próprio | substituída pela PORT-1d (apresentação do laboratório) |
 | D | Início logado por trilha (saudação, gabarito, formato da prova e Biblioteca vindos da trilha aberta) | entregue em `claude/design-caderno` |
+
+### Porte do laboratório (12/2026)
+
+O laboratório de design (`design/lab`, PR #105) virou a referência das telas. O porte para o Angular vai por etapas revisáveis, cada uma com a API e os testes de que precisa:
+
+| Etapa | Entrega | Estado |
+| --- | --- | --- |
+| PORT-1a | Busca pública `GET /api/search` ("Isso já caiu?"), com as regras de palavra do laboratório | entregue em `claude/design-caderno` |
+| PORT-1b | Capas oficiais (página 1 do PDF) versionadas em `data/exam-covers` e servidas por edição pública | entregue em `claude/design-caderno` |
+| PORT-1c | Base visual: tokens do laboratório, Archivo, botões em pílula de tinta, seleção em tinta, símbolo e ícones novos | entregue em `claude/design-caderno` |
+| PORT-1d | Página inicial deslogada (apresentação com o leque de capas, "Isso já caiu?", estantes por trilha, todas as provas) com cabeçalho e rodapé públicos do laboratório | em andamento |
+| PORT-2 | Páginas por curso e do ENEM | a fazer |
+| PORT-3 | Prova e questão | a fazer |
+| PORT-4 | Início logado, shell, seletor de prova e paleta de comandos | a fazer |
 
 ## 8. Onde está no código (etapas A, B e D)
 

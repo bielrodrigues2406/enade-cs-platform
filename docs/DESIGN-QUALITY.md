@@ -62,11 +62,11 @@ Pedido de Gabriel em 26/10/2026. Lista de revisão para todo PR de interface; a 
 | Cartão arredondado com borda colorida de um lado (menu ativo, alerta, feedback) | Proibido. Estado ativo por peso, cor e marcador tipográfico; separação por espaço, mudança de fundo ou fio completo |
 | Rótulo em caixa alta acima de todo título ("eyebrow" + H1 + subtítulo) | Só quando informa algo (ex.: "QUESTÃO OFICIAL · VERSÃO 2", "RESPOSTA SALVA"); nunca como slogan |
 | Frases motivacionais no lugar de orientação | Proibido (UX-DESIGN-SPEC §3) |
-| Gradiente roxo/azul, índigo padrão, glassmorphism, blobs | Proibido; acento único azul de caneta (OKLCH h 262, cobalto, não índigo), sempre chapado |
+| Gradiente roxo/azul, índigo padrão, glassmorphism, blobs | Proibido; ação em tinta escura e acento único de terracota (OKLCH h 38), sempre chapado e raro |
 | Grade de cartões iguais, cartão dentro de cartão | Listas e linhas editoriais para conteúdo repetido |
 | Emoji como ícone | Ícones SVG de traço único com `currentColor`, só quando têm função |
 | Métricas e números inventados | Proibido; contagens sempre com numerador, denominador e período |
-| Inter/Arial como fonte única | Figtree (interface) + Source Serif 4 (leitura) + JetBrains Mono (código e índices) |
+| Inter/Arial como fonte única | Archivo (interface e títulos de tela) + Source Serif 4 (enunciado e leitura) + JetBrains Mono (código e índices) |
 | Acento usado em tudo | No máximo uma ação primária por região |
 | Sombra em toda superfície | Sombra só para camada sobreposta (`--shadow-raised`) |
 
@@ -175,27 +175,29 @@ Pedido de Gabriel em 28/10/2026: melhoria geral do design e das cores e uma pág
 - Início orientado a tarefa: capa em cor profunda com data em mono, saudação, situação real e ação principal; faixa de tempo com os dias (lá) ou as semanas até a prova (aqui); "Para você resolver" em grupos por prioridade; coluna lateral com andamento em barras e a próxima data em bloco "29 NOV".
 - Metadados em mono acima do título de cada cartão; listas em painel branco com fios entre as linhas.
 
-Ficou de fora: Public Sans/IBM Plex Mono (o produto mantém Figtree, Source Serif 4 e JetBrains Mono, já auto-hospedadas) e o verde institucional do IFSP, que é marca do portal e não deste caderno.
+Ficou de fora: Public Sans/IBM Plex Mono (o produto mantém as próprias fontes, auto-hospedadas) e o verde institucional do IFSP, que é marca do portal e não deste caderno.
 
 ### Paleta
 
-A marca é um caderno. A paleta usa os objetos dele, cada um com uma única função:
+A marca é um caderno sobre a mesa. Desde 12/2026 a paleta é a do laboratório de design (DESIGN-CADERNO §2, porte PORT-1c); a anterior, de caneta azul, está no histórico do git. Cada cor tem uma única função:
 
 | Papel | Token semântico | Valor | Uso |
 | --- | --- | --- | --- |
-| Papel | `--color-bg`, `--color-surface`, `--color-surface-sunken` | `#f4f3ef`, `#ffffff`, `#ecebe6` | Fundo, painéis, notas |
-| Tinta | `--color-text`, `--color-text-muted` | `#151e2f` (15,0:1), `#505868` (6,4:1) | Texto |
-| Caneta azul | `--color-accent` e variações | `#1649ae` (7,3:1; texto sobre ela 8,1:1) | Ação primária, seleção, links |
-| Capa | `--color-cover`, `--color-on-cover`, `--color-on-cover-muted` | `#0f285a` / `#ffffff` (14,3:1), `#bccfef` (9,1:1) | Capa da página inicial; única superfície escura |
-| Caneta de correção | `--color-success-*`, `--color-danger-*` | verde `#106c3e`, vermelho `#aa2a27` sobre fundos claros (≥ 5,8:1) | Só certo/errado e "para retomar", sempre com texto |
-| Marca-texto | `--color-highlight` | `#f9e77b` | Destaque raro: sublinhado da contagem, seleção de texto, hover da ação na capa; nunca estado |
-| Foco | `--color-focus` | `#c44c00` (4,3:1); marca-texto sobre a capa | Anel de foco distinto da seleção azul |
+| Mesa e folha | `--color-bg`, `--color-surface`, `--color-surface-sunken`, `--color-paper` | `#faf9f6`, `#fffefd`, `#f4f2ef`, `#ffffff` | Fundo, painéis, notas; `--color-paper` só para a folha da questão e a capa da prova |
+| Tinta | `--color-text`, `--color-text-muted`, `--color-text-subtle` | `#16181e` (16,8:1), `#4d5057` (7,7:1), `#6c6f75` (4,8:1) | Texto; o terciário só para metadado, nunca para frase |
+| Ação | `--color-action`, `--color-on-action` | tinta `#16181e`, texto sobre ela 17,6:1 | Botão principal (pílula), seleção (alternativa marcada, filtro escolhido) |
+| Terracota | `--color-accent` e variações | `#a73b15` (6,1:1; texto sobre ela 6,3:1); `--color-accent-bright` `#d55b2d` só em marca e ilustração | Links, marca "Novo", destaque de dado; nunca seleção |
+| Capa | `--color-cover`, `--color-on-cover`, `--color-on-cover-muted` | tinta `#16181e` / `#fffefd`, `#c1c4cb` (10,2:1) | Capa do início logado; única superfície escura |
+| Caneta de correção | `--color-success-*`, `--color-danger-*` | verde `#0b7643`, vermelho `#b02b27` sobre fundos claros (≥ 5,0:1) | Só certo/errado e "para retomar", sempre com texto |
+| Marca-texto | `--color-highlight` | `#fae78b` | Destaque raro: item do menu aberto, seleção de texto; nunca estado sozinho |
+| Família | `[data-exam]` → `--color-family` | ENADE azul, POSCOMP verde-azulado, PND violeta (≥ 7,4:1) | Nome da família no seletor, na estante e nas páginas públicas |
+| Foco | `--color-focus` | terracota `#a73b15` (6,1:1) | Anel de foco, distinto da seleção em tinta |
 
-Valores calculados em OKLCH e convertidos para sRGB; contraste pela fórmula WCAG. Componentes usam apenas tokens semânticos; a troca de paleta não exigiu mudar componentes.
+Valores definidos em OKLCH em `styles.css` (primitivos → semânticos) e convertidos para sRGB acima; contraste pela fórmula WCAG sobre a mesa. Componentes usam apenas tokens semânticos.
 
 ### Tipografia
 
-Títulos de página (`h1`) na serifa de leitura (Source Serif 4 com eixo de tamanho óptico, `opsz.css`); interface em Figtree; índices, datas e metadados em JetBrains Mono. Contadores grandes (banco, caderno de erros) usam numerais da serifa.
+Interface e títulos de tela em Archivo (variável, com eixo de largura, `wdth.css`); a marca "Caderno" em Archivo 760. Enunciado, explicação e textos de leitura em Source Serif 4 (eixo de tamanho óptico, `opsz.css`); índices, datas e metadados em JetBrains Mono. Durante o porte, as telas ainda não portadas mantêm o `h1` em serifa; cada etapa do porte (DESIGN-CADERNO §7) passa os títulos da tela para Archivo.
 
 ### Página inicial
 

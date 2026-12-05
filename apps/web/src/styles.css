@@ -1,60 +1,76 @@
 /*
- * Fundação visual (DS-1, paleta "caderno" de DS-4). Ver docs/DESIGN-QUALITY.md.
- * Primitivos → semânticos. Telas usam apenas tokens semânticos.
- * Metáfora: papel, capa azul, tinta de caneta azul (ação), caneta de correção
- * (erro/acerto) e marca-texto (destaque raro). Valores calculados em OKLCH.
- * Contraste conferido sobre o papel: texto 15,0:1; secundário 6,4:1; ação
- * 7,3:1 (texto sobre ação 8,1:1); borda de controle 3,3:1 (3,0:1 no fundo
- * rebaixado); foco 4,3:1. Sobre a capa: texto 14,3:1; secundário 9,1:1.
+ * Fundação visual (DS-1; paleta do laboratório Caderno desde 12/2026, ver
+ * docs/DESIGN-CADERNO.md). Primitivos → semânticos; telas usam só os semânticos.
+ * Metáfora: mesa de alabastro, folha de papel, tinta escura (ação), um acento
+ * de terracota (links e destaques), caneta de correção (certo e errado) e
+ * marca-texto (destaque raro). Valores em OKLCH. Contraste conferido sobre a
+ * mesa: texto 16,8:1; secundário 7,7:1; terciário 4,8:1 (4,5:1 no rebaixo);
+ * acento 6,1:1; borda de controle 3,8:1 (3,5:1 no rebaixo); foco 6,1:1. Sobre
+ * a tinta: texto 17,2:1; secundário 10,2:1; sobre o acento, 6,3:1.
  */
 :root {
-  /* Primitivos */
+  /* Primitivos: papel, tinta, terracota, canetas e as cores das famílias */
   --paper-0: #ffffff;
-  --paper-50: #f4f3ef;
-  --paper-100: #ecebe6;
-  --paper-150: #e5e2da;
-  --paper-200: #e3e0d8;
-  --ink-400: #7f8794;
-  --ink-600: #505868;
-  --ink-900: #151e2f;
-  --blue-50: #edf4ff;
-  --blue-100: #d8e7ff;
-  --blue-200: #bccfef;
-  --blue-600: #1649ae;
-  --blue-700: #0f3a90;
-  --blue-800: #0a2f77;
-  --blue-900: #0f285a;
-  --green-50: #e4f9ea;
-  --green-500: #3f9b65;
-  --green-700: #106c3e;
-  --red-50: #ffedeb;
-  --red-500: #d24d45;
-  --red-700: #aa2a27;
+  --paper-25: oklch(0.997 0.002 85);
+  --paper-50: oklch(0.982 0.004 85);
+  --paper-100: oklch(0.962 0.005 85);
+  --paper-150: oklch(0.935 0.007 80);
+  --paper-200: oklch(0.905 0.006 80);
+  --paper-300: oklch(0.83 0.008 80);
+  --ink-400: oklch(0.6 0.01 265);
+  --ink-500: oklch(0.54 0.01 265);
+  --ink-600: oklch(0.43 0.012 265);
+  --ink-800: oklch(0.3 0.012 265);
+  --ink-900: oklch(0.21 0.012 265);
+  --terracotta-50: oklch(0.955 0.022 45);
+  --terracotta-100: oklch(0.915 0.05 45);
+  --terracotta-500: oklch(0.62 0.165 40);
+  --terracotta-600: oklch(0.5 0.15 38);
+  --terracotta-700: oklch(0.44 0.14 38);
+  --terracotta-800: oklch(0.4 0.13 38);
+  --green-50: oklch(0.955 0.035 155);
+  --green-500: oklch(0.62 0.12 155);
+  --green-700: oklch(0.5 0.12 155);
+  --red-50: oklch(0.955 0.025 27);
+  --red-500: oklch(0.62 0.17 27);
+  --red-700: oklch(0.5 0.17 27);
   --amber-50: #fef2d9;
   --amber-500: #b77b29;
   --amber-800: #7f4e15;
-  --orange-600: #c44c00;
-  --marker-300: #f9e77b;
+  --marker-300: oklch(0.925 0.115 98);
+  --blue-700: oklch(0.42 0.09 255);
+  --teal-700: oklch(0.43 0.08 165);
+  --violet-700: oklch(0.43 0.09 305);
 
   /* Semânticos: cor */
   --color-bg: var(--paper-50);
-  --color-surface: var(--paper-0);
+  --color-surface: var(--paper-25);
   --color-surface-sunken: var(--paper-100);
   --color-surface-selected: var(--paper-150);
-  --color-cover: var(--blue-900);
+  /* Fundo do recorte da prova: branco puro, igual à página do PDF. */
+  --color-paper: var(--paper-0);
+  --color-cover: var(--ink-900);
   --color-text: var(--ink-900);
   --color-text-muted: var(--ink-600);
-  --color-on-cover: var(--paper-0);
-  --color-on-cover-muted: var(--blue-200);
+  --color-text-subtle: var(--ink-500);
+  --color-on-cover: var(--paper-25);
+  --color-on-cover-muted: oklch(0.82 0.01 265);
   --color-border: var(--paper-200);
+  --color-border-decorative: var(--paper-300);
   --color-border-control: var(--ink-400);
   --color-border-strong: var(--ink-900);
-  --color-accent: var(--blue-600);
-  --color-accent-hover: var(--blue-700);
-  --color-accent-pressed: var(--blue-800);
-  --color-accent-soft: var(--blue-50);
-  --color-accent-tint: var(--blue-100);
-  --color-on-accent: var(--paper-0);
+  /* Ação principal: botão de tinta. */
+  --color-action: var(--ink-900);
+  --color-action-hover: var(--ink-800);
+  --color-on-action: var(--paper-25);
+  /* Acento: links, item atual, números em destaque. */
+  --color-accent: var(--terracotta-600);
+  --color-accent-hover: var(--terracotta-700);
+  --color-accent-pressed: var(--terracotta-800);
+  --color-accent-bright: var(--terracotta-500);
+  --color-accent-soft: var(--terracotta-50);
+  --color-accent-tint: var(--terracotta-100);
+  --color-on-accent: var(--paper-25);
   --color-highlight: var(--marker-300);
   --color-success-bg: var(--green-50);
   --color-success-border: var(--green-500);
@@ -65,11 +81,18 @@
   --color-warning-bg: var(--amber-50);
   --color-warning-border: var(--amber-500);
   --color-warning-text: var(--amber-800);
-  --color-focus: var(--orange-600);
+  --color-focus: var(--terracotta-600);
+  --color-scrim: oklch(0.2 0.01 265 / 0.28);
+  --shadow-cover:
+    0 0 0 1px oklch(0.2 0.01 265 / 0.08), 0 1px 2px oklch(0.2 0.01 265 / 0.08),
+    0 14px 24px -18px oklch(0.2 0.02 265 / 0.4);
+  --shadow-cover-lift:
+    0 0 0 1px oklch(0.2 0.01 265 / 0.08), 0 2px 4px oklch(0.2 0.01 265 / 0.06),
+    0 26px 36px -22px oklch(0.2 0.02 265 / 0.45);
 
   /* Tipografia: interface, leitura e código */
   --font-ui:
-    "Figtree Variable", "Segoe UI", system-ui, -apple-system, sans-serif;
+    "Archivo Variable", "Segoe UI", system-ui, -apple-system, sans-serif;
   --font-reading: "Source Serif 4 Variable", Georgia, "Times New Roman", serif;
   --font-mono:
     "JetBrains Mono Variable", ui-monospace, "SFMono-Regular", Menlo, monospace;
@@ -103,9 +126,11 @@
   --space-16: 64px;
   --radius-sm: 6px;
   --radius-md: 10px;
+  --radius-lg: 18px;
+  --radius-pill: 999px;
   --border-thin: 1px;
   --shadow-raised:
-    0 1px 2px rgb(21 30 47 / 0.05), 0 12px 32px rgb(21 30 47 / 0.08);
+    0 1px 0 oklch(0.2 0.01 265 / 0.03), 0 18px 40px -18px oklch(0.2 0.02 265 / 0.22);
   --header-height: 64px;
   --measure-reading: 68ch;
 
@@ -250,14 +275,14 @@ textarea {
   color: var(--ink-900);
 }
 
-/* Ações */
+/* Ações: pílula de tinta (principal), pílula clara (.outline) e texto sublinhado. */
 button {
   cursor: pointer;
-  border: var(--border-thin) solid var(--color-accent);
-  background: var(--color-accent);
-  color: var(--color-on-accent);
+  border: var(--border-thin) solid var(--color-action);
+  background: var(--color-action);
+  color: var(--color-on-action);
   padding: 10px 18px;
-  border-radius: var(--radius-sm);
+  border-radius: var(--radius-pill);
   min-height: 44px;
   font-weight: var(--weight-semibold);
   font-size: var(--text-md);
@@ -270,11 +295,10 @@ button {
     transform var(--spring-snappy-duration) var(--spring-snappy);
 }
 button:hover:not(:disabled) {
-  background: var(--color-accent-hover);
-  border-color: var(--color-accent-hover);
+  background: var(--color-action-hover);
+  border-color: var(--color-action-hover);
 }
 button:active:not(:disabled) {
-  background: var(--color-accent-pressed);
   transform: scale(0.97);
   transition-duration: 80ms;
 }
@@ -284,16 +308,16 @@ button:disabled {
 }
 .outline {
   background: var(--color-surface);
-  color: var(--color-accent);
-  border-color: var(--color-border-control);
+  color: var(--color-text);
+  border-color: var(--color-border-decorative);
   white-space: nowrap;
 }
 .outline:hover:not(:disabled) {
-  background: var(--color-accent-soft);
-  border-color: var(--color-accent);
+  background: var(--color-surface);
+  border-color: var(--color-border-control);
 }
 .outline:active:not(:disabled) {
-  background: var(--color-accent-tint);
+  background: var(--color-surface-sunken);
 }
 .outline span {
   display: inline-block;
@@ -357,16 +381,15 @@ header {
   text-decoration: none;
   color: var(--color-text);
 }
-/* Assinatura: "Caderno" na serifa de leitura, no tamanho óptico de título. */
+/* Assinatura: "Caderno" na fonte de interface, encorpado. */
 .brand-name {
-  font-family: var(--font-reading);
-  font-size: 1.375rem;
-  font-weight: 600;
+  font-family: var(--font-ui);
+  font-size: 1.25rem;
+  font-weight: 760;
   line-height: 1;
-  letter-spacing: -0.02em;
-  font-variation-settings: "opsz" 36;
+  letter-spacing: -0.015em;
 }
-/* Símbolo: página de caderno com a linha de margem em marca-texto e três pautas. */
+/* Símbolo: um caderno em tinta com a fita de marcar página em terracota. */
 .brand-mark {
   flex: none;
   width: 32px;
@@ -375,17 +398,12 @@ header {
 .brand-cover {
   fill: var(--color-cover);
 }
-.brand-rules {
-  fill: none;
-  stroke: var(--color-on-cover-muted);
-  stroke-width: 1.7;
-  stroke-linecap: round;
+.brand-ribbon {
+  fill: var(--color-accent-bright);
 }
-.brand-margin {
-  fill: none;
-  stroke: var(--color-highlight);
-  stroke-width: 1.7;
-  stroke-linecap: round;
+/* Sobre a capa escura, o caderno fica claro. */
+.account-cover-mark .brand-cover {
+  fill: var(--color-on-cover);
 }
 .brand-mark.is-large {
   width: 56px;
@@ -393,13 +411,13 @@ header {
 }
 /* Cor de cada família de prova: estante, menu, dossiê e páginas públicas. */
 [data-exam] {
-  --color-family: var(--color-accent);
+  --color-family: var(--blue-700);
 }
 [data-exam="poscomp"] {
-  --color-family: oklch(0.45 0.1 160);
+  --color-family: var(--teal-700);
 }
 [data-exam="pnd"] {
-  --color-family: oklch(0.45 0.1 38);
+  --color-family: var(--violet-700);
 }
 .environment {
   font-family: var(--font-mono);
@@ -834,9 +852,8 @@ fieldset:disabled .option:active {
   transform: none;
 }
 .option.selected {
-  border-color: var(--color-accent);
-  background: var(--color-accent-soft);
-  box-shadow: inset 0 0 0 1px var(--color-accent);
+  border-color: var(--color-border-strong);
+  box-shadow: inset 0 0 0 0.5px var(--color-border-strong);
 }
 /*
  * O radio nativo continua sendo o controle (teclado, leitor de tela,
@@ -873,9 +890,9 @@ fieldset:disabled .option:active {
     transform var(--spring-snappy-duration) var(--spring-snappy);
 }
 .option input:checked + .letter {
-  background: var(--color-accent);
-  border-color: var(--color-accent);
-  color: var(--color-on-accent);
+  background: var(--color-action);
+  border-color: var(--color-action);
+  color: var(--color-on-action);
   transform: scale(1.06);
 }
 .option:has(input:focus-visible) {
@@ -1164,12 +1181,12 @@ fieldset:disabled .option:active {
   font-weight: 500;
 }
 .header-actions .account-chip:hover:not(:disabled) {
-  border-color: var(--color-accent);
+  border-color: var(--color-border-control);
   background: var(--color-surface);
 }
 .account-chip[aria-current="page"] {
-  border-color: var(--color-accent);
-  box-shadow: inset 0 0 0 1px var(--color-accent);
+  border-color: var(--color-border-strong);
+  box-shadow: inset 0 0 0 0.5px var(--color-border-strong);
 }
 .account-avatar {
   display: grid;
@@ -1178,11 +1195,11 @@ fieldset:disabled .option:active {
   width: 32px;
   height: 32px;
   border-radius: 50%;
-  background: var(--color-accent);
-  color: var(--color-on-accent);
-  font-family: var(--font-mono);
-  font-size: 0.72rem;
-  letter-spacing: 0.04em;
+  background: var(--color-accent-soft);
+  color: var(--color-accent);
+  font-family: var(--font-ui);
+  font-size: 0.78rem;
+  font-weight: 650;
 }
 .account-chip-name {
   min-width: 0;
@@ -1277,7 +1294,6 @@ fieldset:disabled .option:active {
   padding: clamp(40px, 6vw, 88px);
   border: 0;
   background:
-    radial-gradient(70% 60% at 80% 20%, color-mix(in srgb, var(--blue-600) 55%, transparent), transparent 70%),
     var(--color-cover);
   color: var(--color-on-cover);
   overflow: hidden;
@@ -2290,6 +2306,13 @@ main {
     width: auto;
   }
 }
+/* A 320 px, as quatro colunas cabem com o respiro entre elas mais curto. */
+@media (max-width: 380px) {
+  .review-topics th,
+  .review-topics td {
+    padding-right: var(--space-2);
+  }
+}
 /* question imports */
 .intake-counts {
   display: flex;
@@ -3145,6 +3168,10 @@ app-landing [data-reveal] {
 .landing-mode header .text-button {
   color: var(--color-on-cover);
 }
+/* A capa do símbolo é tinta: sobre o herói escuro, ela passa a papel. */
+.landing-mode header .brand-cover {
+  fill: var(--color-on-cover);
+}
 .landing-mode header .outline {
   border-color: color-mix(in srgb, var(--color-on-cover) 55%, transparent);
   background: transparent;
@@ -3158,10 +3185,7 @@ app-landing [data-reveal] {
   overflow: hidden;
   isolation: isolate;
   padding: calc(var(--header-height) + clamp(48px, 8vw, 104px)) clamp(20px, 6vw, 96px) 0;
-  background:
-    radial-gradient(60% 70% at 78% 30%, color-mix(in srgb, var(--blue-600) 55%, transparent), transparent 70%),
-    radial-gradient(40% 50% at 0% 100%, color-mix(in srgb, var(--blue-700) 70%, transparent), transparent 70%),
-    var(--color-cover);
+  background: var(--color-cover);
   color: var(--color-on-cover);
 }
 .lp-hero-grid {
@@ -3913,7 +3937,7 @@ dialog.sheet-dialog[open] {
   }
 }
 dialog.sheet-dialog::backdrop {
-  background: color-mix(in srgb, var(--blue-900, #0f1f3d) 38%, transparent);
+  background: var(--color-scrim);
   backdrop-filter: blur(6px) saturate(1.1);
   opacity: 0;
   transition:
