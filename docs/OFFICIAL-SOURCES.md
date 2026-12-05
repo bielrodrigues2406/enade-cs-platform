@@ -111,6 +111,19 @@ npm run extract:questions -- --id poscomp-2024-exam --directory poscomp-pdfs --c
 - O extrator usa o formato da migration 037 (5 alternativas até 2025, A–D a partir de 2026; blocos Matemática, Fundamentos da Computação e Tecnologia de Computação) e os três formatos de gabarito da Fundatec. Gabarito só em imagem (2025) não gera respostas: as questões saem sem gabarito definitivo. Resultado por edição em [POSCOMP-INVENTORY §5.1](POSCOMP-INVENTORY.md#51-validação-nos-cadernos-reais-pos-src1-0312).
 - O POSCOMP segue desligado em produção (`EXAM_FAMILIES=ENADE,PND`) até as salvaguardas do [ADR-017](ADR-017-multi-exam-architecture.md).
 
+### Capas das provas
+
+A estante da página inicial mostra a página 1 de cada caderno oficial. `npm run render:covers` gera essas capas para as provas com questões extraídas (`reportAvailable` em `data/study-analysis/inventory.json`):
+
+```sh
+npm run render:covers -- --sources .local/sources
+```
+
+- O PDF é procurado pelo SHA-256 do inventário (`<sha256>.pdf`, como a importação guarda as fontes) e conferido antes de ser lido. Sem o PDF, a prova fica sem capa e o comando diz quais faltaram.
+- Cada capa sai em WebP de 300 e 600 px de largura (150 dpi, qualidade 80) em `data/exam-covers/`, com `manifest.json` (prova, SHA-256 do PDF e de cada imagem, ferramentas usadas). As imagens vão para o Git, como os recortes das questões.
+- Quando a página 1 já é a questão 1 (POSCOMP 2026), a lista `PAGE_ONE_IS_QUESTION` do script marca `titlePage: false`. Confira cada capa nova antes de commitar.
+- A API só serve a capa de edição com página pública ([API.md](API.md), `GET /exam-covers`).
+
 ## Análise do conteúdo obtido (26/10/2026)
 
 Os 27 PDFs históricos foram baixados de novo com `download-sources.mjs --source mirror` e todos conferiram com o SHA-256 do catálogo. Análise automática com `pdftotext`/`pdfimages`; serve para planejar a transcrição, não substitui a conferência humana.

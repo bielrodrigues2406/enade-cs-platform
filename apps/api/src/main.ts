@@ -25,6 +25,7 @@ import { appOrigin, availableTracks, seoRoutes } from "./seo.js";
 import { publicCatalog } from "./public-catalog.js";
 import { CollectionController, PublicPagesController } from "./public-pages.js";
 import { SearchController } from "./public-search.js";
+import { ExamCoversController } from "./exam-covers.js";
 import { sitePages } from "./site-pages.js";
 import { requireIdentity } from "./session.js";
 import { AuthController } from "./auth.js";
@@ -282,6 +283,7 @@ class StudyController {
     PublicPagesController,
     CollectionController,
     SearchController,
+    ExamCoversController,
   ],
 })
 class AppModule {}

@@ -1,6 +1,7 @@
 import { Controller, Get, Param } from "@nestjs/common";
 import { db } from "./database.js";
 import { fail } from "./api-error.js";
+import { examCovers, type CoverStore } from "./exam-covers.js";
 import { EXAM_FAMILIES, familyEnabledSql, type ExamFamilyId } from "./exam-families.js";
 import { pageTitles } from "./page-head.js";
 import { imageView, versionImages } from "./question-images.js";
@@ -191,17 +192,19 @@ export class PublicPagesController {
 
 /**
  * Contrato de GET /api/collection (docs/API.md): todas as questões oficiais
- * publicadas, por trilha e edição, só com número, área e endereço. É o mapa
- * do acervo da página inicial; o texto da questão fica na página dela.
+ * publicadas, por trilha e edição, só com número, área e endereço, e a capa
+ * de cada prova. É o mapa do acervo da página inicial; o texto da questão
+ * fica na página dela.
  */
-export function collectionView(catalog: PublicCatalog) {
+export function collectionView(catalog: PublicCatalog, covers: CoverStore) {
   return {
     tracks: catalog.tracks.map((track) => ({
       id: track.id,
-      editions: track.editions.map(({ path, shortLabel, year, questions }) => ({
+      editions: track.editions.map(({ path, shortLabel, year, examSha256, questions }) => ({
         path,
         shortLabel,
         year,
+        cover: covers.byExam.get(examSha256) ?? null,
         questions: questions.map(({ number, topic, path: questionPath }) => ({ number, topic, path: questionPath })),
       })),
     })),
@@ -212,6 +215,6 @@ export function collectionView(catalog: PublicCatalog) {
 @Controller("api/collection")
 export class CollectionController {
   @Get() async collection() {
-    return collectionView(await publicCatalog());
+    return collectionView(await publicCatalog(), await examCovers());
   }
 }
