@@ -24,6 +24,7 @@ import { webContentPolicy, webShell } from "./web-shell.js";
 import { appOrigin, availableTracks, seoRoutes } from "./seo.js";
 import { publicCatalog } from "./public-catalog.js";
 import { CollectionController, PublicPagesController } from "./public-pages.js";
+import { SearchController } from "./public-search.js";
 import { sitePages } from "./site-pages.js";
 import { requireIdentity } from "./session.js";
 import { AuthController } from "./auth.js";
@@ -280,6 +281,7 @@ class StudyController {
     TracksController,
     PublicPagesController,
     CollectionController,
+    SearchController,
   ],
 })
 class AppModule {}

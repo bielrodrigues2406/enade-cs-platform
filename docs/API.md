@@ -332,6 +332,7 @@ Leitura pública, sem sessão, como `GET /tracks`. Nenhuma das rotas cria sessã
 | GET /tracks/:trackId/editions/:segment | id da trilha; segmento `2021-bacharelado`, `2024`… | 200 `PublicEdition`; 404 "Página não encontrada." se o formato for inválido, a trilha estiver indisponível ou a edição não tiver página pública |
 | GET /tracks/:trackId/editions/:segment/questions/:number | número oficial, 1–999 | 200 `PublicQuestion`; 404 se a questão não for pública ou tiver saído do ar |
 | GET /collection | — | 200 `{tracks:[{id, editions:[{path, shortLabel, year, questions:[{number, topic, path}]}]}]}`: todas as questões públicas, por trilha e edição, na ordem do catálogo |
+| GET /search | `q` (até 80 caracteres e 8 termos), `track` opcional | 200 `SearchResult`; 400 com a mensagem se a busca passar dos limites ou vier repetida; 404 "Trilha não encontrada." se `track` não for uma trilha do catálogo |
 
 - **Segmento:** o ano, mais `-bacharelado` ou `-licenciatura` nessas modalidades. Caderno comum, docente, tecnologia e pós-graduação ficam só com o ano.
 - **`PublicEdition`:** `{path, segment, label, shortLabel, year, modality, area, exam:{title,url}, answerKey:{title,url,finality}, questionCount, pageTitle, track:{id,path,name}, family:{id,name,fullName,authorCredit}, editionId, fullExam, minutes, questions:[{number,path,canonicalPath,title,topic,excerpt}]}`, com as questões em ordem de número.
@@ -346,7 +347,15 @@ Leitura pública, sem sessão, como `GET /tracks`. Nenhuma das rotas cria sessã
   - Mesma questão: enunciado e alternativas normalizados iguais, na mesma família e no mesmo ano. Enunciado com menos de 40 caracteres não é comparado.
   - A primeira é decidida pela trilha, depois pela modalidade e, por fim, pelo número.
 - **`/collection`:** o mapa do acervo da página inicial. Traz só número, área (`topic`) e endereço de cada questão, sem enunciado; as trilhas e edições são as mesmas das páginas públicas. Os nomes e contagens das trilhas vêm de `GET /tracks`.
-- **Cache:** o catálogo (edições, números e canonicais) fica 60 s em memória. A questão é lida do banco a cada pedido. Uma retirada vale na hora para a questão e em até um minuto para a lista.
+- **`/search` ("Isso já caiu?"):** onde um assunto caiu nas questões das páginas públicas.
+  - `SearchResult`: `{query, track, partial, total, editions:[{path, numbers}], tracks:[{id, total}], suggestions:[{term, total}]}`. `query` é o texto sem espaços nas pontas, para a web descartar respostas de buscas antigas.
+  - O texto da questão (enunciado sem as linhas de marcador, área e alternativas) e o buscado passam sem acento e em minúsculas. Saem as palavras de uma letra, as de ligação ("de", "para", "com"…) e a pontuação nas pontas da palavra; `+` e `#` ficam (C++, C#).
+  - Cada termo vale no começo de uma palavra, e a questão precisa ter todos. Até duas letras, só a palavra exata (IP não acha "IPv6"). Terminado em "ão" ou "ões", com seis letras ou mais, acha também "-ivo" ("recursão" acha "recursiva", não "recursos"). Plural com cinco letras ou mais acha o singular.
+  - `partial`: a última palavra tem até duas letras (uma sigla ou uma palavra ainda sendo digitada); a web mantém o resultado anterior em vez de mostrar "nada".
+  - `total` e `editions` ficam no escopo de `track`; as edições seguem a ordem do catálogo, com os números em ordem. `tracks` conta o acervo inteiro, da trilha com mais questões para a com menos, para a web dizer onde mais o assunto caiu.
+  - `suggestions`: assuntos para testar, de Computação, só os que acham questão no escopo. A resposta sem `q` traz só elas.
+  - Não há ordenação por relevância nem trecho do enunciado: a página inicial mostra onde caiu, e a questão abre na página dela.
+- **Cache:** o catálogo (edições, números e canonicais) fica 60 s em memória. O índice da busca é refeito junto com ele. A questão é lida do banco a cada pedido. Uma retirada vale na hora para a questão e em até um minuto para a lista.
 
 ## Discursivas (DISC-1, ADR-013)
 

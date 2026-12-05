@@ -60,6 +60,8 @@ export type OfficialOptions = {
   draft?: boolean;
   /** Apresentação em imagem com este recorte (já gravado em question_asset). */
   imageSha?: string;
+  /** Texto das alternativas A e B; publicadas, elas não mudam mais. */
+  optionTexts?: [string, string];
 };
 
 /**
@@ -81,7 +83,7 @@ export async function insertOfficial(client: Queryable, exam: OfficialExam, numb
       options.imageSha ? "IMAGE" : "TEXT"]);
   for (const [position, letter] of ["A", "B"].entries())
     await client.query("INSERT INTO question_option(question_id,id,text,position) VALUES($1,$2,$3,$4)",
-      [id, `${id}-${letter}`, `TEST ONLY ${letter}`, position]);
+      [id, `${id}-${letter}`, options.optionTexts?.[position] ?? `TEST ONLY ${letter}`, position]);
   if (options.imageSha)
     await client.query(
       "INSERT INTO question_version_image(version_id,position,asset_sha256,source_page,box,dpi) VALUES($1,1,$2,1,ARRAY[0,0,100,100]::numeric[],200)",
