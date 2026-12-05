@@ -1,0 +1,174 @@
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import type { ExamTrack } from "../apps/web/src/exam-tracks.js";
+import {
+  buildShelves,
+  collectionFacts,
+  countLine,
+  degreeOf,
+  fanPaths,
+  hitsByEdition,
+  leadText,
+  searchUrl,
+  shelfNote,
+  splitText,
+  type Collection,
+  type CollectionEdition,
+  type SearchResult,
+} from "../apps/web/src/landing-collection.js";
+
+// Regras da página inicial (PORT-1d): estantes, leque, textos e a linha de
+// contagem de "Isso já caiu?". Os dados imitam GET /api/tracks,
+// GET /api/collection e GET /api/search.
+
+function track(id: string, family: string, overrides: Partial<ExamTrack> = {}): ExamTrack {
+  return {
+    id,
+    path: `/${id}`,
+    name: `${family} Computação`,
+    description: "",
+    family: { id: family, slug: family.toLowerCase(), name: family, fullName: family, authorCredit: family === "POSCOMP" ? "SBC" : "Inep" },
+    course: { slug: "computacao", name: "Computação" },
+    counts: { official: 1, authored: 0, generated: 0, discursive: 0, editions: 1, fullExams: 1 },
+    years: { first: 2005, last: 2021 },
+    available: true,
+    ...overrides,
+  };
+}
+
+const enade = track("enade-computacao", "ENADE");
+const poscomp = { ...track("poscomp", "POSCOMP"), name: "POSCOMP" };
+const pnd = track("pnd-computacao", "PND", { available: false });
+
+function edition(path: string, shortLabel: string, year: number, questions: number, titlePage = true): CollectionEdition {
+  return {
+    path,
+    shortLabel,
+    year,
+    cover: {
+      titlePage,
+      images: [
+        { url: `${path}/capa-600.webp`, width: 600, height: 848 },
+        { url: `${path}/capa-300.webp`, width: 300, height: 424 },
+      ],
+    },
+    questions: Array.from({ length: questions }, (_, index) => ({ number: index + 1, topic: "", path: `${path}/q${index + 1}` })),
+  };
+}
+
+const collection: Collection = {
+  tracks: [
+    {
+      id: "enade-computacao",
+      editions: [
+        edition("/enade/computacao/2021-bacharelado", "2021 · Bacharelado", 2021, 3),
+        edition("/enade/computacao/2017-bacharelado", "2017 · Bacharelado", 2017, 2),
+        edition("/enade/computacao/2014-bacharelado", "2014 · Bacharelado", 2014, 2),
+        edition("/enade/computacao/2005", "2005", 2005, 1),
+      ],
+    },
+    {
+      id: "poscomp",
+      editions: [
+        // Sem página de rosto: a capa é a página da questão 1 e não entra no leque.
+        edition("/poscomp/2026", "2026", 2026, 4, false),
+        edition("/poscomp/2025", "2025", 2025, 5),
+        { ...edition("/poscomp/2024", "2024", 2024, 0), cover: null },
+      ],
+    },
+    { id: "pnd-computacao", editions: [edition("/pnd/computacao/2024", "2024", 2024, 3)] },
+  ],
+};
+
+test("shelves follow the track order and skip unavailable tracks and empty editions", () => {
+  const shelves = buildShelves([enade, poscomp, pnd], collection);
+  assert.deepEqual(shelves.map((shelf) => shelf.track.id), ["enade-computacao", "poscomp"]);
+  const [enadeShelf, poscompShelf] = shelves;
+  assert.equal(enadeShelf.questions, 8);
+  assert.deepEqual([enadeShelf.first, enadeShelf.last], [2005, 2021]);
+  assert.deepEqual(poscompShelf.books.map((book) => book.path), ["/poscomp/2026", "/poscomp/2025"]);
+  // A estante usa a imagem menor; o leque, a maior.
+  assert.deepEqual(enadeShelf.books[0].cover, {
+    small: "/enade/computacao/2021-bacharelado/capa-300.webp",
+    large: "/enade/computacao/2021-bacharelado/capa-600.webp",
+    titlePage: true,
+  });
+  assert.equal(enadeShelf.books[0].firstPath, "/enade/computacao/2021-bacharelado/q1");
+  assert.deepEqual(collectionFacts(shelves), { editions: 6, questions: 17, first: 2005, last: 2026 });
+  assert.equal(collectionFacts([]), null);
+});
+
+test("the fan keeps the hand-picked covers first, only title pages and an odd count", () => {
+  const shelves = buildShelves([enade, poscomp], collection);
+  assert.deepEqual(fanPaths(shelves), [
+    "/enade/computacao/2021-bacharelado",
+    "/enade/computacao/2017-bacharelado",
+    "/poscomp/2025",
+    "/enade/computacao/2014-bacharelado",
+    "/enade/computacao/2005",
+  ]);
+  // Só o POSCOMP: uma capa de rosto, o 2026 fica de fora.
+  assert.deepEqual(fanPaths(buildShelves([poscomp], collection)), ["/poscomp/2025"]);
+  // Quatro capas viram três, para haver uma no centro.
+  const four = buildShelves([enade], collection);
+  assert.equal(fanPaths(four, []).length, 3);
+});
+
+test("texts name the exams with the right article and keep numbers in pt-BR", () => {
+  assert.equal(
+    leadText([enade, poscomp, pnd]),
+    "As provas oficiais do ENADE Computação e do POSCOMP, questão por questão, com o gabarito da banca. Resolva no navegador, confira cada resposta e volte ao que errou.",
+  );
+  assert.match(leadText([{ ...pnd, available: true }]), /^As provas oficiais da PND Computação,/);
+  const [enadeShelf, poscompShelf] = buildShelves([enade, poscomp], collection);
+  assert.equal(shelfNote(enadeShelf), "4 provas, 2005–2021, gabarito do Inep");
+  assert.equal(shelfNote(poscompShelf), "2 provas, 2025–2026, gabarito da SBC");
+  assert.equal(degreeOf("2021 · Licenciatura"), "Licenciatura");
+  assert.equal(degreeOf("2026"), null);
+  assert.equal(splitText([{ label: "do ENADE", total: 1234 }, { label: "do POSCOMP", total: 2 }]), "1.234 do ENADE, 2 do POSCOMP");
+});
+
+function result(overrides: Partial<SearchResult>): SearchResult {
+  return { query: "", track: null, partial: false, total: 0, editions: [], tracks: [], suggestions: [], ...overrides };
+}
+
+test("the count line reads idle, found per exam or where else the subject fell", () => {
+  const shelves = buildShelves([enade, poscomp], collection);
+  assert.deepEqual(countLine(shelves, null, "", null), { kind: "idle", questions: 17, editions: 6 });
+  assert.deepEqual(countLine(shelves, "poscomp", "", null), { kind: "idle", questions: 9, editions: 2 });
+
+  const found = result({
+    query: "árvore",
+    total: 3,
+    editions: [{ path: "/enade/computacao/2021-bacharelado", numbers: [1, 3] }, { path: "/poscomp/2025", numbers: [2] }],
+    tracks: [{ id: "enade-computacao", total: 2 }, { id: "poscomp", total: 1 }],
+  });
+  assert.deepEqual(countLine(shelves, null, "árvore", found), {
+    kind: "found",
+    query: "árvore",
+    total: 3,
+    editions: 2,
+    ofEditions: 6,
+    split: [{ label: "do ENADE", total: 2 }, { label: "do POSCOMP", total: 1 }],
+  });
+  // Com um escopo escolhido, não há divisão por exame.
+  assert.deepEqual((countLine(shelves, "poscomp", "árvore", found) as { split: unknown[] }).split, []);
+
+  const elsewhere = result({ query: "pilha", tracks: [{ id: "enade-computacao", total: 4 }, { id: "poscomp", total: 0 }] });
+  assert.deepEqual(countLine(shelves, "poscomp", "pilha", elsewhere), {
+    kind: "none",
+    query: "pilha",
+    where: "no POSCOMP",
+    elsewhere: [{ trackId: "enade-computacao", label: "4 questões do ENADE Computação", total: 4 }],
+    more: 0,
+  });
+  assert.deepEqual(countLine(shelves, null, "xyz", result({ query: "xyz" })), { kind: "none", query: "xyz", where: "no acervo", elsewhere: [], more: 0 });
+});
+
+test("hits are indexed by edition path and the search address carries the scope", () => {
+  const hits = hitsByEdition(result({ editions: [{ path: "/poscomp/2025", numbers: [7, 9] }] }));
+  assert.deepEqual(hits.get("/poscomp/2025"), [7, 9]);
+  assert.equal(hitsByEdition(null).size, 0);
+  assert.equal(searchUrl("árvore b", null), "/api/search?q=%C3%A1rvore+b");
+  assert.equal(searchUrl("", "poscomp"), "/api/search?q=&track=poscomp");
+});

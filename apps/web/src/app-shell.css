@@ -6,7 +6,6 @@
 .header-brand-group { display: flex; align-items: center; gap: var(--space-3); min-width: 0; }
 /* Fio vertical entre a marca e o caderno aberto: a prova é o título da sessão, não parte da marca. */
 .header-brand-group > app-exam-shelf { padding-left: var(--space-2); border-left: var(--border-thin) solid var(--color-border); }
-:host(.landing-mode) .header-brand-group > app-exam-shelf { border-left-color: color-mix(in srgb, var(--color-on-cover) 22%, transparent); }
 .header-actions { gap: var(--space-2); flex: none; }
 .study-menu-trigger { display: none; }
 .header-actions .account-menu-trigger { gap: var(--space-2); padding: 0 var(--space-3) 0 0; min-height: 44px; }
@@ -54,11 +53,16 @@
   .catalog-progress { margin-top: var(--space-3); }
 }
 @media (max-width: 600px) {
-  /* Sem conta, no celular, o topo leva só a "Entrar"; criar conta fica na própria tela de entrada. */
-  .header-actions .header-register { display: none; }
+  /* Sem conta, no celular, o topo leva só a "Entrar"; criar conta fica na própria tela de entrada.
+     Na página inicial, que existe para quem ainda não tem conta, "Criar conta" fica (laboratório). */
+  :host:not(.landing-mode) .header-actions .header-register { display: none; }
   .catalog-filters, .catalog-extra-fields { grid-template-columns: minmax(0, 1fr); }
   .catalog-intro h1 { margin-bottom: var(--space-2); }
   .catalog-intro > div p { font-size: var(--text-md); }
+}
+@media (max-width: 360px) {
+  /* Telas estreitas: na página inicial fica só "Criar conta"; "Entrar" continua na tela da conta. */
+  :host(.landing-mode) .header-actions .text-button { display: none; }
 }
 @media (max-width: 480px) {
   :host:not(.landing-mode) .header-brand-group:has(app-exam-shelf) {

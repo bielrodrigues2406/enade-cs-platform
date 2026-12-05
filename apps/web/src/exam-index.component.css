@@ -1,0 +1,132 @@
+/* "Todas as provas": um exame por linha, o nome à esquerda e os cursos à direita. */
+:host { display: block; }
+
+.ix {
+  width: min(1320px, 100% - 48px);
+  margin-inline: auto;
+  padding: 48px 0 32px;
+  border-top: 1px solid var(--color-border);
+  scroll-margin-top: var(--header-height);
+}
+/* Alvo do link "Provas" do topo: recebe o foco, sem contorno em volta da seção inteira. */
+.ix:focus { outline: none; }
+.ix-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  justify-content: space-between;
+  gap: 16px 40px;
+  padding-bottom: 30px;
+}
+.ix-head h2 {
+  margin: 0;
+  font: 820 3.5rem/0.9 var(--font-ui);
+  font-stretch: 62%;
+  letter-spacing: -0.02em;
+}
+.ix-head p {
+  max-width: 54ch;
+  margin: 12px 0 0;
+  font-size: var(--text-base);
+  line-height: 1.5;
+  color: var(--color-text-muted);
+  text-wrap: pretty;
+}
+.ix-filter {
+  display: block;
+  width: min(380px, 100%);
+}
+.ix-filter input {
+  width: 100%;
+  height: 46px;
+  padding: 0 14px;
+  border: 1px solid var(--color-border-control);
+  border-radius: 12px;
+  background: var(--color-surface);
+  font: 500 0.9375rem var(--font-ui);
+  color: var(--color-text);
+}
+
+.ix-exam {
+  display: grid;
+  grid-template-columns: minmax(0, 280px) minmax(0, 1fr);
+  gap: 14px 48px;
+  padding: 26px 0 20px;
+  border-top: 1px solid var(--color-border-decorative);
+}
+.ix-id h3 {
+  margin: 0;
+  font: 820 2.5rem/0.9 var(--font-ui);
+  font-stretch: 62%;
+  letter-spacing: -0.01em;
+}
+.ix-id p {
+  max-width: 28ch;
+  margin: 10px 0 0;
+  font-size: var(--text-md);
+  line-height: 1.4;
+  color: var(--color-text-muted);
+  text-wrap: pretty;
+}
+.ix-id p span {
+  display: block;
+  margin-top: 6px;
+  font: 650 0.6875rem/1 var(--font-mono);
+  letter-spacing: var(--tracking-label);
+  text-transform: uppercase;
+  color: var(--color-text-subtle);
+}
+
+.ix-items {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  align-content: start;
+  column-gap: 40px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.ix-item > a {
+  display: block;
+  margin-inline: -8px;
+  padding: 10px 8px;
+  border-radius: 8px;
+  color: inherit;
+  text-decoration: none;
+}
+.ix-item > a:hover { background: var(--color-surface-sunken); }
+.ix-item:not(.is-live) { padding: 10px 0; }
+.ix-name {
+  display: block;
+  font: 600 0.96875rem/1.3 var(--font-ui);
+  color: var(--color-text-subtle);
+}
+.ix-meta {
+  display: block;
+  margin-top: 3px;
+  font-size: var(--text-sm);
+  line-height: 1.35;
+  font-variant-numeric: tabular-nums;
+  color: var(--color-text-subtle);
+}
+.is-live .ix-name { color: var(--color-text); }
+.is-live .ix-name::after {
+  content: " →";
+  color: var(--color-accent);
+}
+.is-live .ix-meta { color: var(--color-accent); }
+.ix-empty {
+  margin: 8px 0 0;
+  font-size: var(--text-base);
+  color: var(--color-text-muted);
+}
+
+@media (max-width: 900px) {
+  .ix { width: calc(100% - 32px); padding-top: 32px; }
+  .ix-head { padding-bottom: 22px; }
+  .ix-head h2 { font-size: 2.75rem; }
+  .ix-filter { width: 100%; }
+  .ix-exam { grid-template-columns: minmax(0, 1fr); gap: 12px; padding: 22px 0 14px; }
+  .ix-id h3 { font-size: 2.125rem; }
+  .ix-id p { max-width: none; margin-top: 8px; }
+}

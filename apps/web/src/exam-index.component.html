@@ -1,0 +1,39 @@
+<section class="ix" id="todas-as-provas" tabindex="-1" aria-labelledby="ix-title">
+  <div class="ix-head">
+    <div>
+      <h2 id="ix-title">Todas as provas</h2>
+      <p>{{ summary() }}</p>
+    </div>
+    @if (filterable()) {
+      <label class="ix-filter">
+        <span class="visually-hidden">Filtrar exames e cursos</span>
+        <input type="search" placeholder="Filtrar por exame, curso ou banca" autocomplete="off" spellcheck="false" [value]="filter()" (input)="filter.set($any($event.target).value)" />
+      </label>
+    }
+  </div>
+  @for (group of shown(); track group.family.id) {
+    <section class="ix-exam" [attr.aria-labelledby]="'ix-' + group.family.slug">
+      <div class="ix-id">
+        <h3 [id]="'ix-' + group.family.slug">{{ group.family.name }}</h3>
+        <p>{{ group.family.fullName }}<span>{{ group.family.authorCredit }}</span></p>
+      </div>
+      <ul class="ix-items">
+        @for (track of group.tracks; track track.id) {
+          <li class="ix-item" [class.is-live]="track.available">
+            @if (track.available) {
+              <a [href]="track.path" (click)="follow($event, track.path)">
+                <span class="ix-name">{{ track.course.name }}</span>
+                <span class="ix-meta">{{ meta(track) }}</span>
+              </a>
+            } @else {
+              <span class="ix-name">{{ track.course.name }}</span>
+              <span class="ix-meta">{{ meta(track) }}</span>
+            }
+          </li>
+        }
+      </ul>
+    </section>
+  } @empty {
+    <p class="ix-empty">Nada com “{{ filter().trim() }}”.</p>
+  }
+</section>

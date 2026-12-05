@@ -1,63 +1,58 @@
 import { test, expect, type Page } from "@playwright/test";
 
+// Página inicial de quem não entrou (PORT-1d): o que vale com qualquer acervo,
+// inclusive vazio (o banco do CI só tem as questões de demonstração). O leque,
+// a estante e a busca com provas de verdade estão em
+// tests/production/landing.spec.ts, sobre o build otimizado.
+
 const noHorizontalScroll = (page: Page) =>
   page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth);
 
-test("visitors see the public page with real numbers and reach the bank", async ({ page }) => {
-  await page.clock.setFixedTime(new Date(2026, 9, 28, 20, 0));
+const search = (page: Page) => page.getByRole("searchbox", { name: "Assunto" });
+
+test("the public page is the presentation, without the study sidebar or the exam switcher", async ({ page }) => {
   await page.goto("/");
-  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Preparação ENADE");
-  await expect(page.getByText("ENADE 2026 · 29 de novembro · faltam 32 dias")).toBeVisible();
-  const stats = page.getByRole("definition");
-  await expect(stats.last()).toHaveText("32");
-  for (const name of [
-    "Provas anteriores, questão por questão.",
-    "Uma questão de cada vez, como no papel.",
-    "Tudo o que a preparação pede, num lugar só.",
-  ])
-    await expect(page.getByRole("heading", { name })).toBeVisible();
-  // A página pública não mostra o índice lateral nem o painel de estudo.
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Estude pelas provas que já caíram.");
+  await expect(page.getByRole("heading", { name: "Isso já caiu?", level: 2 })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Todas as provas", level: 2 })).toBeAttached();
+  await expect(page.getByRole("heading", { name: "Seu caderno lembra o que você errou.", level: 2 })).toBeAttached();
   await expect(page.getByRole("complementary", { name: "Sobre este caderno" })).toBeHidden();
-  await page.getByRole("button", { name: "Começar a estudar" }).first().click();
-  await expect(page.getByRole("heading", { name: "Banco de questões" })).toBeVisible();
-  await expect(page).toHaveURL(/\/questoes/);
+  await expect(page.locator("header app-exam-shelf")).toHaveCount(0);
+  // Com o acervo vazio, a página diz isso em vez de mostrar uma busca sem provas.
+  const collection = (await (await page.request.get("/api/collection")).json()) as { tracks: { editions: unknown[] }[] };
+  if (!collection.tracks.some((track) => track.editions.length)) {
+    await expect(page.getByText("Ainda não há provas publicadas.")).toBeVisible();
+    await expect(search(page)).toBeHidden();
+  }
 });
 
-test("the public page opens the account forms and shows everything with reduced motion", async ({ browser }) => {
-  const context = await browser.newContext({ reducedMotion: "reduce" });
-  const page = await context.newPage();
+test("the header and the closing lead to the exams, the bank and the account", async ({ page }) => {
   await page.goto("/");
-  await expect(page.getByText("Resposta correta.")).toBeVisible();
-  for (const item of await page.locator("app-landing [data-reveal]").all())
-    await expect(item).toHaveCSS("opacity", "1");
-  await page.getByRole("button", { name: "Criar conta" }).first().click();
+  const nav = page.getByRole("navigation", { name: "Principal" });
+  await nav.getByRole("link", { name: "Provas", exact: true }).click();
+  await expect(page.locator("#todas-as-provas")).toBeFocused();
+  await expect(page.getByRole("heading", { name: "Todas as provas", level: 2 })).toBeInViewport();
+
+  await nav.getByRole("link", { name: "Banco de questões" }).click();
+  await expect(page).toHaveURL(/\/questoes$/);
+  await expect(page.getByRole("heading", { name: "Banco de questões", exact: true })).toBeVisible();
+
+  await page.goto("/");
+  await page.getByRole("button", { name: "Abrir o banco de questões" }).click();
+  await expect(page).toHaveURL(/\/questoes$/);
+
+  await page.goto("/");
+  await page.getByRole("button", { name: "Criar conta grátis" }).click();
   await expect(page.getByRole("heading", { level: 1 })).toContainText(/conta/i);
-  await context.close();
 });
 
-test("the public page reflows without horizontal scrolling", async ({ page }) => {
+test("the public page reflows without horizontal scrolling and keeps Criar conta in reach", async ({ page }) => {
   for (const width of [320, 390, 768, 1440]) {
     await page.setViewportSize({ width, height: 900 });
     await page.goto("/");
     await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
     expect(await noHorizontalScroll(page), `largura ${width}`).toBe(true);
+    await expect(page.locator("header").getByRole("button", { name: "Criar conta", exact: true })).toBeVisible();
+    await expect(page.getByRole("navigation", { name: "Principal" })).toBeVisible({ visible: width > 900 });
   }
-});
-
-test("the hero never animates empty sheets while the exam pages are still loading", async ({ page }) => {
-  let release: () => void = () => {};
-  const held = new Promise<void>((resolve) => { release = resolve; });
-  // Segura a busca do acervo como numa primeira visita lenta.
-  await page.route("**/api/catalog?limit=12", async (route) => { await held; await route.continue(); });
-  await page.goto("/");
-  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Preparação ENADE");
-  await page.waitForTimeout(600);
-  await expect(page.locator(".lp-sheet")).toHaveCount(0);
-  release();
-  await expect(page.locator(".lp-sheet").first()).toBeVisible();
-  // Folhas reais chegam com a imagem decodificada; em branco só se não houver página, e sem animação.
-  for (const image of await page.locator("figure.lp-sheet img").all())
-    expect(await image.evaluate((el: HTMLImageElement) => el.complete && el.naturalWidth > 0)).toBe(true);
-  for (const blank of await page.locator(".lp-sheet-blank").all())
-    expect(await blank.evaluate((el) => getComputedStyle(el).animationName)).toBe("none");
 });

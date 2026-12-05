@@ -5,7 +5,7 @@
         <a href="/" class="brand" aria-label="Caderno, início" (click)="openHome($event)">
           <ng-container *ngTemplateOutlet="brandMark" /><span class="brand-name">Caderno</span>
         </a>
-        @if (!booting() && !bootError() && !accountView() && tracks.availableTracks().length) {
+        @if (!booting() && !bootError() && !accountView() && !landingMode() && tracks.availableTracks().length) {
           <app-exam-shelf
             #shelf
             [tracks]="tracks.tracks()"
@@ -16,6 +16,15 @@
           />
         }
       </div>
+      @if (landingMode()) {
+        <nav class="public-nav" aria-label="Principal">
+          <a href="/#todas-as-provas" (click)="scrollToSection($event, 'todas-as-provas')">Provas</a>
+          <a href="/questoes" (click)="followSection($event, 'questoes')">Banco de questões</a>
+          @if (publicAnswerKey()) {
+            <a href="/gabarito-2026" (click)="followSection($event, 'gabarito')">Gabarito ENADE 2026</a>
+          }
+        </nav>
+      }
       <div class="header-actions">
         @if (!booting() && !bootError()) {
           @if (!landingMode() && !accountView()) {
@@ -220,12 +229,10 @@
             <!-- Só quem não entrou vê: carregada sob demanda, fora do pacote inicial. -->
             @defer (on immediate) {
               <app-landing
-                [trackId]="tracks.landingTrackId()"
+                [tracks]="tracks.tracks()"
+                (navigate)="openPublicPath($event)"
                 (start)="back()"
-                (login)="openAccount('login')"
                 (register)="openAccount('register')"
-                (browseYear)="browseYear($event)"
-                (answerKey)="openAnswerKey()"
               />
             } @placeholder (minimum 0ms) {
               <div class="deferred-placeholder" aria-hidden="true"></div>

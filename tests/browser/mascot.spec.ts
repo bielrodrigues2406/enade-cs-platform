@@ -7,11 +7,12 @@ test("a visitor can hide Dudu and the preference survives a reload", async ({ pa
   const toggle = page.getByRole("button", { name: "Ocultar Dudu", exact: true });
   await toggle.focus();
   await page.keyboard.press("Enter");
-  await expect(page.locator(".lp-duck")).toHaveCount(0);
+  await expect(page.locator(".in-dudu")).toHaveCount(0);
   await page.reload();
   await expect(page.getByRole("button", { name: "Mostrar Dudu", exact: true })).toHaveAttribute("aria-pressed", "false");
   await page.getByRole("button", { name: "Mostrar Dudu", exact: true }).click();
-  await expect(page.locator(".lp-duck")).toBeVisible();
+  await page.locator(".in-close").scrollIntoViewIfNeeded();
+  await expect(page.locator(".in-dudu")).toBeVisible();
 });
 
 test("the account preference is acknowledged by the server and restored", async ({ page, context }) => {

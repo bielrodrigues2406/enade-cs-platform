@@ -36,12 +36,12 @@ import { PublicEditionComponent } from "./public-edition.component";
 import { PublicMissingComponent } from "./public-missing.component";
 import { PublicQuestionComponent } from "./public-question.component";
 import {
-  DEFAULT_PAGE_TITLE, MISSING_PAGE_TITLE, keyLabel, parsePublicAddress, questionEndpoint,
+  DEFAULT_PAGE_TITLE, MISSING_PAGE_TITLE, isPlainClick, keyLabel, parsePublicAddress, questionEndpoint,
   type KeyFinality, type PublicAddress, type PublicQuestion,
 } from "./public-pages";
 import { hasPagePreview, revealApp } from "./page-preview";
 import { TrackService } from "./track.service";
-import { trackCapabilities, withTrackParam, type ExamTrack } from "./exam-tracks";
+import { supportsEnade2026Format, trackCapabilities, withTrackParam, type ExamTrack } from "./exam-tracks";
 import { ChoiceDialogComponent, ChoiceService } from "./choice-dialog";
 import { requestPractice, type PracticeRequest } from "./practice-request";
 import {
@@ -471,9 +471,24 @@ class App {
   landingMode() {
     return this.homeView() && !this.accountView() && this.session().mode !== "account" && !this.booting();
   }
-  browseYear(year: number) {
-    history.pushState(null, "", `/questoes?year=${year}`);
-    void this.restoreCatalogNavigation();
+  /**
+   * O gabarito extraoficial de 2026 aparece no topo público quando o exame dele
+   * é servido, mesmo antes de haver questões no banco: a página não depende delas.
+   */
+  readonly publicAnswerKey = computed(() => this.tracks.tracks().some((track) => supportsEnade2026Format(track.id)));
+  /** Link do topo público: clique comum navega na aplicação; Ctrl/⌘ e botão do meio abrem outra aba. */
+  followSection(event: MouseEvent, destination: Destination) {
+    if (!isPlainClick(event)) return;
+    event.preventDefault();
+    this.navigate(destination);
+  }
+  /** "Provas" no topo da página inicial: desce até o sumário e leva o foco para lá. */
+  scrollToSection(event: MouseEvent, id: string) {
+    const target = document.getElementById(id);
+    if (!isPlainClick(event) || !target) return;
+    event.preventDefault();
+    target.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+    target.focus({ preventScroll: true });
   }
   /** Momento em que um aviso não atrapalha: nem apresentação, nem questão, treino, prova ou áreas de gestão. */
   private calmMoment() {

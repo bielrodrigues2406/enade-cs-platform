@@ -1,0 +1,180 @@
+import "dotenv/config";
+import { createHash } from "node:crypto";
+import { readFileSync } from "node:fs";
+import { Pool } from "pg";
+import { test, expect, type Page } from "@playwright/test";
+import { insertExam, insertOfficial, removeTestExams } from "../fixtures/official-questions";
+import { startApiServer, type ApiServer } from "./api-server";
+
+// Página inicial (PORT-1d) sobre o build otimizado e a CSP real: o leque de
+// capas oficiais pousa na estante, "Isso já caiu?" acende as provas e cada capa
+// abre a sua. Três provas ENADE TEST ONLY (2093–2095); cada uma nasce com o hash
+// de uma capa do manifesto (data/exam-covers) para ganhar capa de verdade. O
+// servidor sobe depois do seed porque o catálogo público fica em cache por 60 s.
+const PORT = 4313;
+const ORIGIN = `http://localhost:${PORT}`;
+const YEARS = [2095, 2094, 2093];
+/** Assunto que só cai nas provas de 2095 e 2093. */
+const TERM = "árvore";
+const pool = new Pool({ connectionString: process.env.DATABASE_URL });
+const sessionOwners = new Set<string>();
+let api: ApiServer | null = null;
+
+/** Capas de rosto do manifesto cujo PDF ainda não está no banco (o hash da prova é único). */
+async function freeCoverHashes(count: number): Promise<string[]> {
+  const manifest = JSON.parse(readFileSync("data/exam-covers/manifest.json", "utf8")) as { covers: { pdfSha256: string; titlePage: boolean }[] };
+  const candidates = manifest.covers.filter((cover) => cover.titlePage).map((cover) => cover.pdfSha256);
+  const used = new Set((await pool.query<{ sha256: string }>("SELECT sha256 FROM source_document WHERE sha256=ANY($1::text[])", [candidates]))
+    .rows.map((row) => row.sha256));
+  return candidates.filter((hash) => !used.has(hash)).slice(0, count);
+}
+
+test.beforeAll(async () => {
+  const covers = await freeCoverHashes(YEARS.length);
+  const client = await pool.connect();
+  try {
+    await client.query("BEGIN");
+    for (const year of YEARS) await removeTestExams(client, "ENADE", year);
+    for (const [index, year] of YEARS.entries()) {
+      const exam = await insertExam(client, "ENADE", year, "computacao", "BACHARELADO", covers[index]);
+      for (const number of [1, 2, 3]) {
+        const subject = number === 2 && year !== 2094 ? `uma ${TERM} binária de busca` : "um grafo dirigido";
+        await insertOfficial(client, exam, number, "Algoritmos", `TEST ONLY ${year}: questão ${number} sobre ${subject}, longa o bastante para a lista.`);
+      }
+    }
+    await client.query("COMMIT");
+  } catch (error) {
+    await client.query("ROLLBACK");
+    throw error;
+  } finally {
+    client.release();
+  }
+  api = await startApiServer(PORT, { EXAM_FAMILIES: "ENADE,PND" });
+});
+
+test.afterEach(async ({ context }) => {
+  const cookie = (await context.cookies()).find((row) => row.name === "enade_session");
+  if (!cookie) return;
+  const hash = createHash("sha256").update(cookie.value).digest("hex");
+  const row = (await pool.query("SELECT identity_id FROM browser_session WHERE token_hash=$1", [hash])).rows[0];
+  if (row) sessionOwners.add(row.identity_id);
+});
+
+test.afterAll(async () => {
+  await api?.stop();
+  const client = await pool.connect();
+  try {
+    await client.query("BEGIN");
+    for (const year of YEARS) await removeTestExams(client, "ENADE", year);
+    const owners = [...sessionOwners];
+    if (owners.length) {
+      await client.query("DELETE FROM browser_session WHERE identity_id=ANY($1::uuid[])", [owners]);
+      await client.query(
+        "DELETE FROM study_identity WHERE id=ANY($1::uuid[]) AND NOT EXISTS(SELECT 1 FROM account a WHERE a.identity_id=study_identity.id)",
+        [owners],
+      );
+    }
+    await client.query("COMMIT");
+  } catch (error) {
+    await client.query("ROLLBACK");
+    throw error;
+  } finally {
+    client.release();
+    await pool.end();
+  }
+});
+
+/** Erros de CSP e exceções da página: os dois têm de ficar vazios. */
+function watchErrors(page: Page): string[] {
+  const errors: string[] = [];
+  page.on("console", (message) => {
+    if (message.type() === "error" && /Content Security Policy/.test(message.text())) errors.push(message.text());
+  });
+  page.on("pageerror", (error) => errors.push(error.message));
+  return errors;
+}
+
+const book = (page: Page, year: number) => page.locator(`.vt-book[data-path="/enade/computacao/${year}-bacharelado"]`);
+const search = (page: Page) => page.getByRole("searchbox", { name: "Assunto" });
+
+test("the covers fan out on the fold, land on the shelf and open their exam", async ({ page }) => {
+  const errors = watchErrors(page);
+  await page.goto(ORIGIN + "/");
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Estude pelas provas que já caíram.");
+  for (const year of YEARS) await expect(book(page, year).locator("img")).toHaveAttribute("src", /^\/api\/exam-covers\/[a-f0-9]{64}\.webp$/);
+  // O leque abre com as capas que têm página de rosto; as cópias são decorativas.
+  await expect(page.locator(".in-flight")).toHaveAttribute("aria-hidden", "true");
+  await expect(page.locator(".in-card")).toHaveCount(await page.locator(".vt-book").count());
+  await expect(page.locator(".vt-book.is-aloft").first()).toBeAttached();
+
+  // Ao chegar na busca, todas as cópias pousaram e as capas de verdade aparecem.
+  await page.getByRole("button", { name: "Escolher uma prova" }).click();
+  await expect(page.locator(".vt-book.is-aloft")).toHaveCount(0);
+  await expect(book(page, 2095).locator("img")).toBeVisible();
+
+  await book(page, 2095).click();
+  await expect(page).toHaveURL(`${ORIGIN}/enade/computacao/2095-bacharelado`);
+  await expect(page.locator("app-landing")).toHaveCount(0);
+  expect(errors).toEqual([]);
+});
+
+test("Isso já caiu? lights the exams where the subject fell and the lit cover opens its first question", async ({ page }) => {
+  const errors = watchErrors(page);
+  await page.goto(ORIGIN + "/");
+  await expect(page.locator(".vt-book").first()).toBeAttached();
+  // "/" e Ctrl+K levam à busca de qualquer ponto da página; o botão da dobra também.
+  await page.locator("body").press("/");
+  await expect(search(page)).toBeFocused();
+  await search(page).blur();
+  await page.keyboard.press("Control+k");
+  await expect(search(page)).toBeFocused();
+  await search(page).blur();
+  await page.getByRole("button", { name: "Buscar um assunto" }).click();
+  await expect(search(page)).toBeFocused();
+  await page.keyboard.type(TERM);
+  await expect(page.locator("#in-count")).toContainText(`sobre “${TERM}”`);
+  await expect(page.locator(".vt-book.is-hit")).toHaveCount(2);
+  await expect(book(page, 2094)).toHaveClass(/is-miss/);
+  await expect(book(page, 2095)).toHaveAttribute("href", "/enade/computacao/2095-bacharelado/q2");
+  await expect(page.getByRole("button", { name: new RegExp(`^${TERM}, `) })).toHaveAttribute("aria-pressed", "true");
+
+  await search(page).press("ArrowDown");
+  await expect(page.locator(".vt-book.is-hit").first()).toBeFocused();
+  await page.keyboard.press("Enter");
+  await expect(page).toHaveURL(/\/enade\/computacao\/209[35]-bacharelado\/q2$/);
+  expect(errors).toEqual([]);
+});
+
+test("with reduced motion nothing flies and the shelf survives a failed load", async ({ browser }) => {
+  const context = await browser.newContext({ reducedMotion: "reduce" });
+  const page = await context.newPage();
+  const errors = watchErrors(page);
+  let fail = true;
+  await page.route("**/api/collection", async (route) => {
+    if (fail) await route.fulfill({ status: 503, contentType: "application/json", body: JSON.stringify({ message: "fora do ar" }) });
+    else await route.continue();
+  });
+  await page.goto(ORIGIN + "/");
+  await expect(page.getByText("Não foi possível carregar as provas agora.")).toBeVisible();
+  await expect(page.locator(".in-card")).toHaveCount(0);
+  fail = false;
+  await page.getByRole("button", { name: "Tentar de novo" }).click();
+  await expect(book(page, 2095)).toBeVisible();
+  // Movimento reduzido: as capas de verdade estão na estante desde o início, sem transição nas cópias.
+  await expect(page.locator(".vt-book.is-aloft")).toHaveCount(0);
+  for (const card of await page.locator(".in-card").all())
+    expect(await card.evaluate((el) => getComputedStyle(el).transitionDuration)).toBe("0s");
+  expect(errors.filter((error) => !/503/.test(error))).toEqual([]);
+  await context.close();
+});
+
+test("the page reflows from 320 to 1440 px without horizontal scrolling", async ({ page }) => {
+  await page.goto(ORIGIN + "/");
+  await expect(book(page, 2093)).toBeAttached();
+  for (const width of [320, 390, 768, 1440]) {
+    await page.setViewportSize({ width, height: 900 });
+    await page.evaluate(() => scrollTo(0, document.body.scrollHeight / 2));
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), `largura ${width}`).toBe(true);
+    await page.screenshot({ path: `test-results/production-landing-${width}.png`, fullPage: true });
+  }
+});
