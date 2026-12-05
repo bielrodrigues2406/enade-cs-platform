@@ -4,11 +4,11 @@
 //
 // A mesma página serve ao acervo inteiro (`track` nulo, a página inicial) e a cada
 // curso (`#/curso/<trilha>`): no curso, o leque, a estante e a busca são só dele.
-// A página inicial termina no sumário de todos os cursos.
+// A página inicial termina no sumário de todas as provas.
 import { EDITIONS, FAMILIES, TOTALS, plural } from "./archive.js";
 import { itemByTrack } from "./catalog.js";
-import { connectCourseIndex, courseIndexHtml } from "./course-index.js";
 import { CoverFlight } from "./cover-flight.js";
+import { connectExamIndex, examIndexHtml } from "./exam-index.js";
 import { closingSection, siteFooter, siteHeader } from "./landing.js";
 import { askFields, connectAsk } from "./landing-vitrine.js";
 import { openProvaFromCover } from "./open-prova.js";
@@ -59,7 +59,7 @@ export function mountIntroLanding(root, { track = null, query = "" } = {}) {
     pickScope: track ? (id, typed) => { location.hash = scopeHash(id, typed); } : null,
     onLayout: flight.invalidate,
   });
-  connectCourseIndex(root);
+  connectExamIndex(root);
 
   const behavior = () => (matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth");
   for (const button of root.querySelectorAll('[data-go="provas"]')) {
@@ -92,7 +92,7 @@ function homePage() {
     lead: "As provas oficiais do ENADE Computação e do POSCOMP, questão por questão, com o gabarito da banca. Resolva no navegador, confira cada resposta e volte ao que errou.",
     facts: { editions: TOTALS.editions, questions: TOTALS.questions, first: Math.min(...years), last: Math.max(...years) },
     askLead: "Busque um assunto. As provas onde ele caiu se acendem, com o número de questões.",
-    index: courseIndexHtml(),
+    index: examIndexHtml(),
   };
 }
 

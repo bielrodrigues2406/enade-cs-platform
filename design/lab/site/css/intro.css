@@ -43,33 +43,6 @@
 .vt-shelf.is-empty .vt-row { display: none; }
 .vt-shelf.is-empty .vt-head { margin-bottom: 0; }
 
-/* Sumário de todos os cursos, por grande área. */
-.ci { width: min(1320px, 100% - 48px); margin-inline: auto; padding: 48px 0 32px; border-top: 1px solid var(--line); scroll-margin-top: var(--header-h); }
-.ci-head { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 16px 40px; }
-.ci-head h2 { margin: 0; font: 820 56px/0.9 var(--ui); font-stretch: 62%; letter-spacing: -0.02em; }
-.ci-head p { max-width: 54ch; margin: 12px 0 0; font-size: 16px; line-height: 1.5; color: var(--ink-2); text-wrap: pretty; }
-.ci-filter input { width: min(380px, 100%); height: 46px; padding: 0 14px; border: 1px solid var(--line-strong); border-radius: 12px; background: var(--surface); font: 500 15px var(--ui); color: var(--ink); }
-.ci-filter input::placeholder { color: var(--ink-3); }
-.ci-filter input:focus { outline: none; border-color: var(--ink); box-shadow: 0 0 0 4px var(--focus-halo); }
-.ci-lab { margin: 18px 0 0; padding: 8px 12px; border: 1px dashed var(--line-strong); border-radius: 8px; font-size: 13px; color: var(--ink-2); }
-.ci-cols { columns: 3 300px; column-gap: 48px; margin-top: 28px; }
-.ci-group { break-inside: avoid; margin-bottom: 30px; }
-.ci-group h3 { margin: 0; padding-bottom: 10px; border-bottom: 1px solid var(--line-strong); font: 650 12px/1 var(--mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink-3); }
-.ci-group ul { margin: 0; padding: 0; list-style: none; }
-.ci-item { border-bottom: 1px solid var(--line); }
-.ci-item > a, .ci-item > .ci-name { display: block; }
-.ci-item > a { margin-inline: -8px; padding: 11px 8px; border-radius: 8px; color: inherit; text-decoration: none; }
-.ci-item > a:hover { background: var(--sunken); }
-.ci-item:not(.is-live) { padding: 11px 0; }
-.ci-name { display: block; font: 600 15.5px/1.3 var(--ui); color: var(--ink-3); }
-.ci-name small { margin-right: 8px; font: 650 10.5px/1 var(--mono); letter-spacing: 0.06em; color: var(--ink-3); }
-.ci-name em { margin-left: 6px; font: 450 13.5px var(--ui); color: var(--ink-3); }
-.ci-meta { display: block; margin-top: 3px; font-size: 13px; line-height: 1.35; color: var(--ink-3); font-variant-numeric: tabular-nums; }
-.is-live .ci-name { color: var(--ink); }
-.is-live .ci-name::after { content: " →"; color: var(--accent-ink); }
-.is-live .ci-meta { color: var(--accent-ink); }
-.ci-empty { margin: 8px 0 0; font-size: 15px; color: var(--ink-2); }
-
 /* A capa cresce até virar a folha da questão. */
 .vt-cover.is-opening { view-transition-name: caderno; }
 .exam-body .qv-page { view-transition-name: caderno; }
@@ -97,7 +70,4 @@
   .in-pile { aspect-ratio: 1.35; }
   .in-ask-head { padding: 28px 0 4px; }
   .in-ask-head h2 { font-size: 52px; }
-  .ci { width: calc(100% - 32px); padding-top: 32px; }
-  .ci-head h2 { font-size: 44px; }
-  .ci-filter, .ci-filter input { width: 100%; }
 }

@@ -48,6 +48,12 @@ async function mount(hash) {
     document.title = `Caderno: provas ${course[1] === "poscomp" ? "do POSCOMP" : "do ENADE Computação"}`;
     return mountIntroLanding(root, { track: course[1], query: decodeURIComponent(course[2] ?? "") });
   }
+  // Página do ENEM: o mesmo modelo, com os cadernos oficiais; as questões ainda não entraram.
+  if (hash === "/enem") {
+    const { mountEnemPage } = await import("./enem-page.js");
+    document.title = "Caderno: provas do ENEM";
+    return mountEnemPage(root);
+  }
   // Variações da página inicial com vitrine: "#/variacao/oficial" ou "#/variacao/caderno", com "?q=" opcional.
   const variation = hash.match(/^\/variacao\/(oficial|caderno)(?:\?q=(.*))?$/);
   if (variation) {

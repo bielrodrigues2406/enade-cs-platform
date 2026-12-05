@@ -461,25 +461,40 @@ const scenarios = {
 
     const hub = await open(browser, "#/variacao/apresentacao", 1440);
     await hub.waitForTimeout(1000);
-    const live = await hub.$$eval(".ci-item.is-live a", (l) => l.map((a) => a.getAttribute("href")));
-    const items = (await hub.$$(".ci-item")).length;
-    check("sumário: todos os cursos, com link só nos que têm questões", items === 25 && live.join() === "#/curso/enade-computacao,#/curso/poscomp", `${items} cursos · ${live.join(" ")}`);
-    check("sumário: a simulação da expansão vem rotulada", (await hub.textContent(".ci-lab")).includes("simulação"));
+    const exams = await hub.$$eval(".ix-exam h3", (l) => l.map((h) => h.textContent));
+    const pages = await hub.$$eval(".ix-item.has-page a", (l) => l.map((a) => a.getAttribute("href")));
+    const live = await hub.$$eval(".ix-item.is-live a", (l) => l.map((a) => a.getAttribute("href")));
+    const items = (await hub.$$(".ix-item")).length;
+    check("sumário: todas as provas, uma linha por exame, com o ENEM primeiro", exams.join() === "ENEM,ENADE,POSCOMP,PND", exams.join());
+    check("sumário: link nos que têm página; questões só no ENADE Computação e no POSCOMP", items === 31 && pages.join() === "#/enem,#/curso/enade-computacao,#/curso/poscomp" && live.join() === "#/curso/enade-computacao,#/curso/poscomp", `${items} itens · ${pages.join(" ")}`);
+    check("sumário: a simulação da expansão vem rotulada", (await hub.textContent(".ix-lab")).includes("simulação"));
     const visible = async (text) => {
-      await hub.fill(".ci-filter input", text);
+      await hub.fill(".ix-filter input", text);
       await hub.waitForTimeout(150);
       return {
-        groups: await hub.$$eval(".ci-group", (l) => l.filter((g) => !g.hidden).map((g) => g.dataset.area).join()),
-        names: await hub.$$eval(".ci-item", (l) => l.filter((i) => !i.hidden).map((i) => i.querySelector(".ci-name").childNodes[1].textContent)),
+        exams: await hub.$$eval(".ix-exam", (l) => l.filter((e) => !e.hidden).map((e) => e.querySelector("h3").textContent).join()),
+        groups: await hub.$$eval(".ix-group", (l) => l.filter((g) => !g.hidden && g.getAttribute("aria-label")).map((g) => g.getAttribute("aria-label")).join()),
+        names: await hub.$$eval(".ix-item", (l) => l.filter((i) => !i.hidden).map((i) => i.querySelector(".ix-name").childNodes[0].textContent)),
       };
     };
     const saude = await visible("saude");
-    check("sumário: filtro pela área", saude.groups === "Saúde" && saude.names.length === 10, `${saude.groups} · ${saude.names.length}`);
+    check("sumário: filtro pela área", saude.exams === "ENADE" && saude.groups === "Saúde" && saude.names.length === 10, `${saude.exams} · ${saude.groups} · ${saude.names.length}`);
     const enf = await visible("enf");
     check("sumário: filtro pelo começo do nome", enf.names.join() === "Enfermagem", enf.names.join());
+    const enem = await visible("enem");
+    check("sumário: filtro pelo exame", enem.exams === "ENEM" && enem.names.length === 5, `${enem.exams} · ${enem.names.join()}`);
+    const math = await visible("matematica");
+    check("sumário: área do ENEM sem acento", math.exams === "ENEM" && math.names.join() === "Matemática", math.names.join());
+    const lic = await visible("licenciatura");
+    check("sumário: licenciaturas do ENADE e da PND", lic.exams === "ENADE,PND" && lic.names.length === 3, `${lic.exams} · ${lic.names.join()}`);
     await visible("astronomia");
-    check("sumário: palavra no meio de outra não conta, e a lista vazia diz o que procurou", !(await hub.$eval(".ci-empty", (el) => el.hidden)) && (await hub.textContent(".ci-empty")).includes("astronomia"));
+    check("sumário: palavra no meio de outra não conta, e a lista vazia diz o que procurou", !(await hub.$eval(".ix-empty", (el) => el.hidden)) && (await hub.textContent(".ix-empty")).includes("astronomia"));
     await visible("");
+    await hub.click('.ix-item.has-page a[href="#/enem"]');
+    await hub.waitForTimeout(900);
+    check("sumário: \"Cadernos oficiais\" abre a página do ENEM no topo", hub.url().endsWith("#/enem") && (await hub.evaluate(() => scrollY)) === 0, hub.url().split("#")[1]);
+    await hub.goBack();
+    await hub.waitForTimeout(1200);
     check("estante da inicial: título da prateleira leva à página do curso", (await hub.$eval(".vt-head h2 a", (a) => a.getAttribute("href"))) === "#/curso/enade-computacao");
     await hub.click(".in-hero .btn-ink");
     await hub.waitForTimeout(1500);
@@ -498,6 +513,64 @@ const scenarios = {
     const phone = await open(browser, "#/curso/poscomp", 390);
     await phone.waitForTimeout(1200);
     check("curso POSCOMP 390: sem rolagem lateral", (await phone.evaluate(() => document.documentElement.scrollWidth)) === 390);
+    await phone.context().close();
+  },
+
+  async enem(browser) {
+    const fanCount = (page) => page.$$eval(".in-card", (cards) => cards.filter((c) => getComputedStyle(c).opacity !== "0" && !c.classList.contains("is-landed")).length);
+    const top = (page, selector) => page.$eval(selector, (el) => Math.round(el.getBoundingClientRect().top));
+    const page = await open(browser, "#/enem", 1440);
+    await page.waitForTimeout(1200);
+    check("ENEM: título, edições e leque de cinco cadernos", (await page.textContent("h1")).includes("provas que já caíram") && (await page.textContent(".in-facts")).includes("29 edições") && (await fanCount(page)) === 5, await page.textContent(".in-facts"));
+    const shelves = await page.$$eval(".vt-shelf", (l) => l.map((s) => `${s.querySelector("h2").textContent}:${s.querySelectorAll(".vt-book").length}`));
+    check("ENEM: estantes do 1º dia, do 2º dia e da prova única", shelves.join() === "1º dia:18,2º dia:18,Prova única:11", shelves.join());
+    const links = await page.$$eval(".vt-book, .en-swatches a", (l) => l.map((a) => ({ href: a.getAttribute("href"), target: a.target, rel: a.rel, label: a.getAttribute("aria-label") })));
+    const official = /^https:\/\/download\.inep\.gov\.br\/[\w./%-]+\.pdf$/;
+    check("ENEM: cada capa abre o PDF do Inep em nova aba, e diz isso", links.length === 51 && links.every((a) => official.test(a.href) && a.target === "_blank" && a.rel === "noopener" && a.label.endsWith("abre em nova aba")), `${links.length} links`);
+    const spans = await page.$$eval(".vt-shelf:first-child .en-areas li", (l) => l.map((li) => li.textContent));
+    check("ENEM: áreas do 1º dia por período, como nas capas (2020 lida pelo miolo)", spans.length === 3 && spans[0].startsWith("2017–2026") && spans[1].startsWith("2010–2016") && spans[2].startsWith("2009"), spans.join(" | "));
+    const clips = await page.$$eval(".en-clips img", (l) => l.map((img) => ({ alt: img.alt, ok: img.complete && img.naturalWidth > 0 })));
+    check("ENEM: as cores mostram a mesma questão nos dois cadernos, com texto alternativo", clips.length === 2 && clips.every((c) => c.ok && c.alt.includes("Nos Estados Unidos")) && clips[0].alt.startsWith("Questão 70") && clips[1].alt.startsWith("Questão 85"), clips.map((c) => c.alt.slice(0, 32)).join(" | "));
+    check("ENEM: a legenda traz a contagem conferida", (await page.textContent(".en-example figcaption")).includes("as 85 questões fora da língua estrangeira mudam de número"));
+    await page.click('.in-actions [data-go="cores"]');
+    await page.waitForTimeout(1200);
+    // É a última seção: se a página acaba antes, ela para mais abaixo, mas inteira na tela.
+    const colors = await page.evaluate(() => {
+      const box = document.querySelector("#en-cores").getBoundingClientRect();
+      return { top: Math.round(box.top), bottom: Math.round(box.bottom), end: Math.round(scrollY + innerHeight) === document.documentElement.scrollHeight };
+    });
+    check("ENEM: \"Entender as cores\" leva à seção das cores", (Math.abs(colors.top - 72) <= 4 || (colors.end && colors.top > 64 && colors.bottom <= 900)), JSON.stringify(colors));
+    await page.goto(`${BASE}#/enem`, { waitUntil: "networkidle" });
+    await page.reload({ waitUntil: "networkidle" });
+    await page.waitForTimeout(800);
+    let focused = "";
+    for (let i = 0; i < 14 && focused !== "Ver os cadernos"; i++) {
+      await page.keyboard.press("Tab");
+      focused = await page.evaluate(() => document.activeElement.textContent.trim());
+    }
+    await page.keyboard.press("Enter");
+    await page.waitForTimeout(1500);
+    const aloft = await page.$$eval(".vt-book.is-aloft", (l) => l.length);
+    check("ENEM: pelo teclado, \"Ver os cadernos\" leva à estante e as capas pousam", focused === "Ver os cadernos" && Math.abs((await top(page, "#en-cadernos")) - 72) <= 4 && aloft === 0, `foco em "${focused}" · ${aloft} no ar`);
+    check("ENEM: sem erros no console", page.errors.length === 0, page.errors.join(" | "));
+    await page.context().close();
+
+    const still = await open(browser, "#/enem", 1440, { reducedMotion: "reduce" });
+    await still.waitForTimeout(800);
+    await still.click('.in-actions [data-go="cadernos"]');
+    await still.waitForTimeout(120);
+    const covers = await still.$$eval(".vt-book.is-aloft", (l) => l.length);
+    check("ENEM com movimento reduzido: rola sem animação e as capas já estão na estante", Math.abs((await top(still, "#en-cadernos")) - 72) <= 4 && covers === 0, `${await top(still, "#en-cadernos")} px · ${covers} no ar`);
+    await still.context().close();
+
+    const phone = await open(browser, "#/enem", 390);
+    await phone.waitForTimeout(1000);
+    const row = await phone.$eval(".en-row", (el) => ({ scroll: el.scrollWidth > el.clientWidth, overflow: getComputedStyle(el).overflowX }));
+    check("ENEM 390: sem rolagem lateral da página; a estante rola de lado", (await phone.evaluate(() => document.documentElement.scrollWidth)) === 390 && row.scroll && row.overflow === "auto", JSON.stringify(row));
+    await phone.$eval("#en-cores", (el) => el.scrollIntoView());
+    await phone.waitForTimeout(500);
+    await shot(phone, "enem-390-cores");
+    check("ENEM 390: sem erros no console", phone.errors.length === 0, phone.errors.join(" | "));
     await phone.context().close();
   },
 

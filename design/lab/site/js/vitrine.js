@@ -52,14 +52,18 @@ export class Vitrine {
     this.el.className = "vt";
     this.el.innerHTML = SHELVES.filter((shelf) => tracks.includes(shelf.track)).map((shelf) => this.renderShelf(shelf)).join("");
     this.shelves = [...this.el.querySelectorAll(".vt-shelf")];
-    this.books = [...this.el.querySelectorAll(".vt-book")].map((el) => ({
-      el,
-      edition: EDITIONS.find((e) => e.path === el.dataset.path),
-      cover: el.querySelector(".vt-cover"),
-      ticks: [...el.querySelectorAll(".vt-tick")],
-      meta: el.querySelector(".vt-meta"),
-      badge: el.querySelector(".vt-badge"),
-    }));
+    this.books = [...this.el.querySelectorAll(".vt-book")].map((el) => {
+      const edition = EDITIONS.find((e) => e.path === el.dataset.path);
+      return {
+        el,
+        edition,
+        src: coverSrc(edition),
+        cover: el.querySelector(".vt-cover"),
+        ticks: [...el.querySelectorAll(".vt-tick")],
+        meta: el.querySelector(".vt-meta"),
+        badge: el.querySelector(".vt-badge"),
+      };
+    });
   }
 
   renderShelf({ track, title }) {

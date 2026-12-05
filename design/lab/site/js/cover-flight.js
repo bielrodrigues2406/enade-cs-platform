@@ -3,7 +3,6 @@
 // ficam na estante. Enquanto a cópia voa, a vaga dela na estante aparece vazia;
 // quando a cópia pousa, a capa de verdade toma o lugar. Com movimento reduzido,
 // ou quando a estante já cabe na primeira tela, o leque fica parado.
-import { coverSrc } from "./vitrine.js";
 
 /** Ângulo de cada carta aberta no leque, da frente para trás. As demais ficam sob a da frente.
     Um leque de três usa os três primeiros; o chamador passa um número ímpar de cartas. */
@@ -33,7 +32,7 @@ export class CoverFlight {
    *   layer: HTMLElement,  // camada das cópias, cobrindo `page`
    *   shelf: HTMLElement,  // estante com as capas de verdade
    *   target: HTMLElement, // seção que, no topo da tela, encerra o pouso
-   *   books: { el: HTMLElement, cover: HTMLElement, edition: { path: string } }[],
+   *   books: { el: HTMLElement, cover: HTMLElement, src: string, edition: { path: string } }[],
    *   fan: string[],       // caminhos das provas no leque, da frente para trás (1, 3 ou 5)
    * }} parts
    */
@@ -61,7 +60,7 @@ export class CoverFlight {
     card.style.zIndex = String(this.angles.length + 1 - depth);
     card.style.setProperty("--d", `${depth * DEAL_MS}ms`);
     const img = document.createElement("img");
-    img.src = coverSrc(book.edition);
+    img.src = book.src;
     img.alt = "";
     img.decoding = "async";
     card.append(img);
