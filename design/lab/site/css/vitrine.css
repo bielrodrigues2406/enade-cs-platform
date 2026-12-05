@@ -1,0 +1,74 @@
+/* Variação da página inicial: "Isso já caiu?" sobre a vitrine de cadernos. */
+.vl-hero, .vl-vitrine { width: min(1320px, 100% - 48px); margin-inline: auto; }
+.vl-hero { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 580px); gap: 24px 56px; align-items: end; padding: 40px 0 28px; }
+.vl-title h1 { margin: 0; font: 820 92px/0.88 var(--ui); font-stretch: 62%; letter-spacing: -0.02em; }
+.vl-title .lp-lead { margin: 16px 0 0; }
+.vl-ask .lp-count { margin-top: 12px; }
+.vl-vitrine { padding: 0 0 72px; border-top: 1px solid var(--line); }
+.vl-soon { margin: 22px 0 0; font-size: 13.5px; line-height: 1.5; color: var(--ink-3); }
+.vl-soon span { margin-right: 8px; font-weight: 600; color: var(--ink-2); }
+
+/* Prateleiras: a mesma largura de capa em todas, nove por linha no desktop. */
+.vt { display: grid; grid-template-columns: minmax(0, 1fr); gap: 28px; padding-top: 24px; }
+.vt-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px; margin-bottom: 14px; }
+.vt-head h2 { margin: 0; font: 700 17px/1.2 var(--ui); }
+.vt-head p { margin: 0; font-size: 13.5px; color: var(--ink-3); }
+.vt-row { --gap: 20px; display: grid; grid-auto-flow: column; grid-auto-columns: calc((100% - 8 * var(--gap)) / 9); gap: var(--gap); margin: 0; padding: 10px 0 4px; list-style: none; }
+.vt-row li { min-width: 0; }
+
+.vt-book { display: grid; gap: 3px; color: inherit; text-decoration: none; border-radius: 4px; }
+.vt-book:focus-visible { outline-offset: 6px; }
+.vt-cover { position: relative; display: block; aspect-ratio: 3 / 4; margin-bottom: 8px; border-radius: 3px; background: var(--paper); box-shadow: var(--cover-shadow); transition: transform 560ms var(--spring), box-shadow 320ms var(--ease-out), opacity 320ms var(--ease-out), filter 320ms var(--ease-out); }
+.vt-cover img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: top; border-radius: inherit; }
+.vt-book:hover .vt-cover, .vt-book:focus-visible .vt-cover { transform: translateY(-5px); box-shadow: var(--cover-shadow-lift); }
+.vt-book:active .vt-cover { transform: translateY(-2px) scale(0.985); }
+
+.vt-title { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 6px; font: 650 15px/1.25 var(--ui); font-variant-numeric: tabular-nums; }
+.vt-title span { font-size: 13px; font-weight: 450; color: var(--ink-2); }
+.vt-meta { font: 400 12.5px/1.3 var(--ui); font-variant-numeric: tabular-nums; color: var(--ink-3); }
+.vt-meta b { font-weight: 700; color: var(--accent-ink); }
+
+/* Digital da prova: um traço por questão, aceso onde o assunto aparece. */
+.vt-print { display: grid; grid-template-columns: repeat(var(--cols), minmax(0, 1fr)); gap: 1px; height: 10px; margin-top: 6px; align-items: end; }
+.vt-tick { display: block; height: 100%; border-radius: 1px; background: var(--cell-dim); transform: scaleY(0.5); transform-origin: 50% 100%; transition: background-color 180ms var(--ease-out) var(--d), transform 560ms var(--spring) var(--d); }
+.vt-tick.on { background: var(--accent); transform: scaleY(1); }
+
+/* Durante a busca, as capas com resultado sobem e ganham a contagem; as outras recuam. */
+.vt-badge { position: absolute; top: -9px; right: -9px; display: grid; place-items: center; min-width: 26px; height: 26px; padding: 0 7px; border-radius: 999px; background: var(--accent-ink); color: var(--on-ink); font: 700 13px/1 var(--ui); font-variant-numeric: tabular-nums; box-shadow: 0 0 0 3px var(--bg); transform: scale(0); transition: transform 460ms var(--spring); }
+.vt-book.is-hit .vt-badge { transform: scale(1); }
+.vt.is-searching .vt-book.is-hit .vt-cover { transform: translateY(-5px); box-shadow: var(--cover-shadow-lift); }
+.vt.is-searching .vt-book.is-miss .vt-cover { opacity: 0.4; filter: grayscale(1); }
+.vt.is-searching .vt-book.is-miss .vt-title { color: var(--ink-3); }
+
+/* Capa desenhada: cor do exame, o ano e o mapa da prova. Na busca, o mapa acende
+   as questões encontradas; cada capa tem o desenho da sua própria prova. */
+.vt-made { position: absolute; inset: 0; container-type: inline-size; display: grid; grid-template-rows: auto auto 1fr; padding: 11% 10% 10%; border-radius: inherit; background: var(--cover-enade); color: var(--on-ink); overflow: hidden; }
+.vt-made[data-track="poscomp"] { background: var(--cover-poscomp); }
+.vt-made-family { font: 650 10cqi/1 var(--ui); }
+.vt-made-year { display: grid; gap: 3cqi; margin-top: 7cqi; font: 820 36cqi/0.85 var(--ui); font-stretch: 62%; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
+.vt-made-year small { font: 450 10cqi/1 var(--ui); font-stretch: 100%; letter-spacing: 0; color: var(--on-ink-soft); }
+.vt-made-map { align-self: end; display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 1.4cqi; }
+.vt-made .vt-tick { aspect-ratio: 1; height: auto; border-radius: 0.8cqi; background: var(--on-ink-veil); transform: none; }
+.vt-made .vt-tick.on { background: var(--accent-on-dark); transform: scale(1.18); }
+
+@media (prefers-reduced-motion: reduce) {
+  .vt-cover, .vt-tick, .vt-badge { transition: none; }
+}
+
+@media (max-width: 1100px) {
+  .vl-hero { grid-template-columns: minmax(0, 1fr); align-items: start; }
+  .vt-row { --gap: 16px; grid-auto-columns: 124px; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; margin-inline: -24px; padding-inline: 24px; scroll-padding-inline: 24px; }
+  .vt-row li { scroll-snap-align: start; }
+}
+@media (max-width: 900px) {
+  .vl-hero, .vl-vitrine { width: calc(100% - 32px); }
+  .vl-hero { gap: 18px; padding: 22px 0 22px; }
+  .vl-title h1 { font-size: 62px; }
+  .vl-title .lp-lead { margin-top: 10px; font-size: 15.5px; }
+  .vt { gap: 22px; padding-top: 18px; }
+  /* Três capas e a ponta da quarta: a prateleira mostra que continua de lado. */
+  .vt-row { --gap: 14px; grid-auto-columns: clamp(96px, calc((100% - 3 * var(--gap)) / 3.15), 124px); margin-inline: -16px; padding-inline: 16px; scroll-padding-inline: 16px; }
+}
+@media (max-width: 380px) {
+  .vl-title h1 { font-size: 56px; }
+}
