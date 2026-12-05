@@ -188,3 +188,30 @@ export class PublicPagesController {
     return question ? questionView(question) : notFound();
   }
 }
+
+/**
+ * Contrato de GET /api/collection (docs/API.md): todas as questões oficiais
+ * publicadas, por trilha e edição, só com número, área e endereço. É o mapa
+ * do acervo da página inicial; o texto da questão fica na página dela.
+ */
+export function collectionView(catalog: PublicCatalog) {
+  return {
+    tracks: catalog.tracks.map((track) => ({
+      id: track.id,
+      editions: track.editions.map(({ path, shortLabel, year, questions }) => ({
+        path,
+        shortLabel,
+        year,
+        questions: questions.map(({ number, topic, path: questionPath }) => ({ number, topic, path: questionPath })),
+      })),
+    })),
+  };
+}
+
+/** Leitura pública, sem sessão, do mesmo catálogo das páginas públicas. */
+@Controller("api/collection")
+export class CollectionController {
+  @Get() async collection() {
+    return collectionView(await publicCatalog());
+  }
+}

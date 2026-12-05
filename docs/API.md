@@ -267,19 +267,20 @@ Uma **trilha** é o que o estudante escolhe estudar: uma família de provas ofer
 | GET /tracks | — | `{tracks: Track[]}` em ordem de `position` |
 | GET /tracks/:id | id da trilha | `TrackDossier`; 404 "Trilha não encontrada." se o id não tiver o formato de trilha, se não existir ou se a família estiver desligada |
 
-`Track` = `{id, path, name, description, family:{id,slug,name,fullName,authorCredit}, course:{slug,name}, counts, available}`.
+`Track` = `{id, path, name, description, family:{id,slug,name,fullName,authorCredit}, course:{slug,name}, counts, years, available}`.
 - `counts` = `{official, authored, generated, discursive, editions, fullExams}`:
   - `official`, `authored` e `generated` contam as objetivas que entram em treino (versão atual publicada e elegível);
   - `discursive` conta as discursivas publicadas;
   - `editions` conta as provas conferidas da família e do curso com ao menos uma questão publicada, objetiva ou discursiva (as mesmas de `TrackDossier.editions`);
   - `fullExams` conta as que viram prova completa (formato cadastrado e ao menos 10 objetivas).
+- `years` = `{first, last}`: anos da primeira e da última dessas edições, ou `null` sem edição. A estante e a página inicial mostram o intervalo sem buscar o dossiê.
 - `available` é verdadeiro quando a trilha tem ao menos uma questão **oficial** publicada, objetiva ou discursiva (`official + discursive > 0`). Autorais e geradas sozinhas não abrem uma trilha: o acervo autoral de Computação vale para todas as trilhas do curso, e o POSCOMP ficaria disponível sem nenhuma prova. O seletor e o `sitemap.xml` mostram só trilhas disponíveis.
 
 `TrackDossier` = `{track: Track, pageTitle, areas, formats, editions, years}`, para a página da trilha. `pageTitle` é o mesmo `<title>` do HTML do servidor.
 - `areas`: `[{slug, name, scope: "FAMILY"|"COURSE", official, authored, generated}]`. As áreas da família (FG do ENADE) vêm primeiro, depois as do curso, por posição; áreas sem questão entram com zero.
 - `formats`: `[{id, yearFrom, yearTo, modality, minutes, questionCount, optionCount, blocks:[{label, first, last}]}]`, do mais recente ao mais antigo (`exam_blueprint` da família e do curso).
 - `editions`: `[{id, year, modality, area, title, officialUrl, objectives, general, discursive, fullExam, minutes, questionCount, path}]`. São as provas conferidas da família e do curso com ao menos uma questão publicada, objetiva ou discursiva, do ano mais recente ao mais antigo. `objectives` conta as objetivas elegíveis; `general`, quantas delas são de área da família (FG no ENADE; zero nas demais). `fullExam` indica se a prova completa está disponível; `minutes` e `questionCount` vêm do formato (nulos sem formato). `path` é a página pública da edição (ADR-019), ou `null` quando ela não tem página: variante que dividiria o endereço, ou edição sem objetiva pública (só discursivas).
-- `years`: `{first, last}` das edições, ou `null` sem edição.
+- `years`: o mesmo de `track.years`.
 
 **Parâmetro `track`** (id da trilha, opcional) nas rotas do aluno:
 
@@ -330,6 +331,7 @@ Leitura pública, sem sessão, como `GET /tracks`. Nenhuma das rotas cria sessã
 |---|---|---|
 | GET /tracks/:trackId/editions/:segment | id da trilha; segmento `2021-bacharelado`, `2024`… | 200 `PublicEdition`; 404 "Página não encontrada." se o formato for inválido, a trilha estiver indisponível ou a edição não tiver página pública |
 | GET /tracks/:trackId/editions/:segment/questions/:number | número oficial, 1–999 | 200 `PublicQuestion`; 404 se a questão não for pública ou tiver saído do ar |
+| GET /collection | — | 200 `{tracks:[{id, editions:[{path, shortLabel, year, questions:[{number, topic, path}]}]}]}`: todas as questões públicas, por trilha e edição, na ordem do catálogo |
 
 - **Segmento:** o ano, mais `-bacharelado` ou `-licenciatura` nessas modalidades. Caderno comum, docente, tecnologia e pós-graduação ficam só com o ano.
 - **`PublicEdition`:** `{path, segment, label, shortLabel, year, modality, area, exam:{title,url}, answerKey:{title,url,finality}, questionCount, pageTitle, track:{id,path,name}, family:{id,name,fullName,authorCredit}, editionId, fullExam, minutes, questions:[{number,path,canonicalPath,title,topic,excerpt}]}`, com as questões em ordem de número.
@@ -343,6 +345,7 @@ Leitura pública, sem sessão, como `GET /tracks`. Nenhuma das rotas cria sessã
 - **`canonicalPath`:** igual a `path`, salvo quando a mesma questão aparece antes em outra edição.
   - Mesma questão: enunciado e alternativas normalizados iguais, na mesma família e no mesmo ano. Enunciado com menos de 40 caracteres não é comparado.
   - A primeira é decidida pela trilha, depois pela modalidade e, por fim, pelo número.
+- **`/collection`:** o mapa do acervo da página inicial. Traz só número, área (`topic`) e endereço de cada questão, sem enunciado; as trilhas e edições são as mesmas das páginas públicas. Os nomes e contagens das trilhas vêm de `GET /tracks`.
 - **Cache:** o catálogo (edições, números e canonicais) fica 60 s em memória. A questão é lida do banco a cada pedido. Uma retirada vale na hora para a questão e em até um minuto para a lista.
 
 ## Discursivas (DISC-1, ADR-013)

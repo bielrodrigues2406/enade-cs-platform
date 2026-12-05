@@ -242,7 +242,7 @@ test("public tracks list only enabled families, with counts and the page dossier
   const { tracks } = await anonymous.json();
   assert.deepEqual(tracks.map((track: { id: string }) => track.id), ["enade-computacao", "pnd-computacao"]);
   const pnd = tracks[1];
-  assert.deepEqual(Object.keys(pnd).sort(), ["available", "counts", "course", "description", "family", "id", "name", "path"]);
+  assert.deepEqual(Object.keys(pnd).sort(), ["available", "counts", "course", "description", "family", "id", "name", "path", "years"]);
   assert.deepEqual(pnd.family, { id: "PND", slug: "pnd", name: "PND", fullName: "Prova Nacional Docente", authorCredit: "Inep" });
   assert.deepEqual(pnd.course, { slug: "computacao", name: "Computação" });
   assert.equal(pnd.available, true);
@@ -260,6 +260,7 @@ test("public tracks list only enabled families, with counts and the page dossier
     [2097, "DOCENTE", 10, 0, 0, true, 240]);
   assert.deepEqual(dossier.formats.map((format: { id: string }) => format.id), ["pnd-computacao-2025"]);
   assert.ok(dossier.years.first <= 2097 && dossier.years.last >= 2097);
+  assert.deepEqual(pnd.years, dossier.years);
 
   // Edição do ENADE com duas objetivas: aparece no dossiê, sem prova completa.
   const enade = await (await fetch(`${base}/api/tracks/enade-computacao`)).json();

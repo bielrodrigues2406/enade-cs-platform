@@ -234,6 +234,19 @@ test("the public API reads editions and questions without a session and never re
   for (const path of missing) assert.equal((await fetch(`${base}/api/tracks/${path}`)).status, 404, path);
 });
 
+test("the collection lists each published official question by track and edition, without its text", async () => {
+  const { tracks } = await json("/api/collection");
+  assert.equal(tracks.some((track: any) => track.id === "poscomp"), false, "família desligada fica de fora");
+  const enade = tracks.find((track: any) => track.id === "enade-computacao");
+  const bachelor = enade.editions.find((edition: any) => edition.path === BACH);
+  assert.deepEqual(Object.keys(bachelor).sort(), ["path", "questions", "shortLabel", "year"]);
+  assert.deepEqual([bachelor.shortLabel, bachelor.year], [`${YEAR} · Bacharelado`, YEAR]);
+  assert.deepEqual(bachelor.questions.map((question: any) => [question.number, question.path]),
+    [1, 2, 3].map((n) => [n, `${BACH}/q${n}`]));
+  assert.deepEqual(Object.keys(bachelor.questions[0]).sort(), ["number", "path", "topic"]);
+  noSecrets(JSON.stringify(tracks), "coleção");
+});
+
 test("the track dossier links each edition to its public page; variants without an address get null", async () => {
   const enade = await json("/api/tracks/enade-computacao");
   assert.equal(enade.pageTitle, "ENADE Computação: questões oficiais com gabarito · Caderno");

@@ -29,6 +29,8 @@ export type Track = {
   family: { id: ExamFamilyId; slug: string; name: string; fullName: string; authorCredit: string };
   course: { slug: string; name: string };
   counts: TrackCounts;
+  /** Anos da primeira e da última edição, ou null sem edição. */
+  years: { first: number; last: number } | null;
   /** Tem ao menos uma questão oficial publicada, objetiva ou discursiva. */
   available: boolean;
 };
@@ -68,8 +70,8 @@ export type TrackDossier = {
   years: { first: number; last: number } | null;
 };
 
-type TrackRow = Omit<Track, "family" | "course" | "counts" | "available"> & TrackCounts & {
-  familyId: ExamFamilyId; courseSlug: string; courseName: string;
+type TrackRow = Omit<Track, "family" | "course" | "counts" | "years" | "available"> & TrackCounts & {
+  familyId: ExamFamilyId; courseSlug: string; courseName: string; firstYear: number | null; lastYear: number | null;
 };
 
 /**
@@ -94,13 +96,14 @@ const trackEditionsSql = (track: string) => `
   HAVING count(e.id) > 0 OR EXISTS(SELECT 1 FROM discursive_question d WHERE d.exam_source_id=s.id)`;
 
 function toTrack(row: TrackRow): Track {
-  const { familyId, courseSlug, courseName, official, authored, generated, discursive, editions, fullExams, ...base } = row;
+  const { familyId, courseSlug, courseName, official, authored, generated, discursive, editions, fullExams, firstYear, lastYear, ...base } = row;
   const { slug, name, fullName, authorCredit } = EXAM_FAMILIES[familyId];
   return {
     ...base,
     family: { id: familyId, slug, name, fullName, authorCredit },
     course: { slug: courseSlug, name: courseName },
     counts: { official, authored, generated, discursive, editions, fullExams },
+    years: firstYear === null || lastYear === null ? null : { first: firstYear, last: lastYear },
     available: official + discursive > 0,
   };
 }
@@ -115,7 +118,8 @@ export async function listTracks(id: string | null = null): Promise<Track[]> {
        WHERE t.exam_family_id=ANY($1::text[]) AND ($2::text IS NULL OR t.id=$2))
      SELECT t.id,t.path,t.name,t.description,t."familyId",t."courseSlug",t."courseName",
        objective_counts.official,objective_counts.authored,objective_counts.generated,
-       discursive_counts.discursive,edition_counts.editions,edition_counts."fullExams"
+       discursive_counts.discursive,edition_counts.editions,edition_counts."fullExams",
+       edition_counts."firstYear",edition_counts."lastYear"
      FROM tracks t
      CROSS JOIN LATERAL (
        SELECT count(*) FILTER (WHERE e.origin='OFFICIAL')::int AS official,
@@ -128,7 +132,8 @@ export async function listTracks(id: string | null = null): Promise<Track[]> {
        WHERE ${familyEnabledSql("d")} AND ${discursiveInTrackSql("t.id", "d")}
      ) discursive_counts
      CROSS JOIN LATERAL (
-       SELECT count(*)::int AS editions,count(*) FILTER (WHERE x."fullExam")::int AS "fullExams"
+       SELECT count(*)::int AS editions,count(*) FILTER (WHERE x."fullExam")::int AS "fullExams",
+         min(x.year)::int AS "firstYear",max(x.year)::int AS "lastYear"
        FROM (${trackEditionsSql("t.id")}) x
      ) edition_counts
      ORDER BY t.position`, [enabledFamilies(), id],
@@ -187,13 +192,12 @@ export async function trackDossier(id: string): Promise<TrackDossier> {
   const [track] = await listTracks(id);
   if (!track) return fail("Trilha não encontrada.", 404);
   const [areas, trackFormats, trackEditions, paths] = await Promise.all([areaCounts(id), formats(id), editions(id), editionPaths(id)]);
-  const years = trackEditions.map((edition) => edition.year);
   return {
     track,
     pageTitle: pageTitles.track(track.name),
     areas,
     formats: trackFormats,
     editions: trackEditions.map((edition) => ({ ...edition, path: paths.get(edition.id) ?? null })),
-    years: years.length ? { first: Math.min(...years), last: Math.max(...years) } : null,
+    years: track.years,
   };
 }
