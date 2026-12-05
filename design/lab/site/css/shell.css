@@ -1,0 +1,58 @@
+/* Shell do app: barra lateral no desktop; barra superior e abas no celular. */
+.app { display: grid; grid-template-columns: 264px minmax(0, 1fr); min-height: 100dvh; }
+.side { position: sticky; top: 0; display: flex; flex-direction: column; gap: 6px; height: 100dvh; padding: 18px 14px 14px; border-right: 1px solid var(--line); background: var(--bg); }
+.side .brand { height: 36px; padding: 0 8px; margin-bottom: 10px; }
+
+.ctx { display: grid; grid-template-columns: 36px minmax(0, 1fr) 18px; align-items: center; gap: 10px; width: 100%; padding: 8px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); text-align: left; cursor: pointer; box-shadow: var(--shadow-1); transition: border-color 160ms; }
+.ctx:hover, .ctx[aria-expanded="true"] { border-color: var(--line-strong); }
+.ctx-badge { display: grid; place-items: center; width: 36px; height: 36px; border-radius: 9px; background: var(--ink); color: var(--surface); font: 750 11.5px var(--ui); }
+.ctx-text strong { display: block; font: 700 14px/1.25 var(--ui); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ctx-text small { display: block; margin-top: 1px; font: 500 13px var(--ui); color: var(--ink-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ctx-chevron { color: var(--ink-3); }
+
+.side-search { display: flex; align-items: center; gap: 10px; height: 40px; margin: 6px 0 8px; padding: 0 10px; border: 1px solid var(--line); border-radius: 10px; background: var(--sunken); color: var(--ink-2); font: 500 14px var(--ui); cursor: pointer; }
+.side-search:hover { color: var(--ink); border-color: var(--line-strong); }
+.side-search kbd { margin-left: auto; }
+.side-nav { display: grid; gap: 2px; }
+.side-nav a { position: relative; display: flex; align-items: center; gap: 12px; height: 40px; padding: 0 10px; border-radius: 10px; font: 500 14.5px var(--ui); color: var(--ink-2); text-decoration: none; }
+.side-nav a:hover { background: var(--sunken); color: var(--ink); }
+.side-nav a[aria-current="page"] { background: var(--surface); color: var(--ink); font-weight: 650; box-shadow: var(--shadow-1); outline: 1px solid var(--line); }
+.side-badge { margin-left: auto; min-width: 22px; height: 20px; padding: 0 6px; border-radius: 999px; background: var(--accent-soft); color: var(--accent-ink); font: 650 12px/20px var(--ui); font-variant-numeric: tabular-nums; text-align: center; }
+.side-foot { margin-top: auto; padding-top: 10px; border-top: 1px solid var(--line); }
+.account { display: flex; align-items: center; gap: 10px; width: 100%; padding: 6px; border: 0; border-radius: 10px; background: none; text-align: left; cursor: pointer; }
+.account:hover { background: var(--sunken); }
+.account strong { display: block; font: 600 14px var(--ui); }
+.account small { display: block; font: 500 12px var(--ui); color: var(--ink-3); }
+.avatar { display: grid; place-items: center; flex: none; width: 32px; height: 32px; border-radius: 999px; background: var(--accent-soft); color: var(--accent-ink); font: 650 12.5px var(--ui); }
+
+.app-main { min-width: 0; display: flex; flex-direction: column; }
+.view { flex: 1; min-width: 0; }
+.topbar, .tabbar { display: none; }
+
+/* Modo foco da prova: a barra lateral vira trilho de ícones. */
+.app.is-focus { grid-template-columns: 72px minmax(0, 1fr); }
+.app.is-focus .side { padding-inline: 12px; align-items: center; }
+.app.is-focus .side-text { display: none; }
+.app.is-focus .side .brand { padding: 0; justify-content: center; }
+.app.is-focus .ctx { grid-template-columns: 36px; width: auto; padding: 4px; border-color: transparent; box-shadow: none; background: none; }
+.app.is-focus .side-search { width: 44px; justify-content: center; padding: 0; }
+.app.is-focus .side-nav a { width: 44px; justify-content: center; padding: 0; }
+.app.is-focus .side-badge { position: absolute; top: 2px; right: 0; min-width: 16px; height: 16px; padding: 0 4px; font-size: 10px; line-height: 16px; }
+.app.is-focus .account { justify-content: center; }
+
+@media (max-width: 900px) {
+  .app, .app.is-focus { grid-template-columns: minmax(0, 1fr); }
+  .side { display: none; }
+  .topbar { position: sticky; top: 0; z-index: 20; display: flex; align-items: center; gap: 8px; height: 56px; padding: 0 12px; background: color-mix(in oklch, var(--bg) 90%, transparent); backdrop-filter: saturate(1.4) blur(14px); border-bottom: 1px solid var(--line); }
+  .topbar .brand { padding: 4px; }
+  .ctx-compact { display: inline-flex; grid-template-columns: none; align-items: center; gap: 6px; width: auto; min-width: 0; height: 40px; margin-right: auto; padding: 0 10px 0 12px; box-shadow: none; }
+  .ctx-compact strong { font: 700 14px var(--ui); }
+  .ctx-compact span { font: 500 14px var(--ui); color: var(--ink-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .ctx-compact .icon { width: 16px; height: 16px; color: var(--ink-3); }
+  .tabbar { position: sticky; bottom: 0; z-index: 20; display: grid; grid-template-columns: repeat(4, 1fr); height: calc(60px + env(safe-area-inset-bottom)); padding-bottom: env(safe-area-inset-bottom); background: color-mix(in oklch, var(--bg) 92%, transparent); backdrop-filter: saturate(1.4) blur(14px); border-top: 1px solid var(--line); }
+  .tabbar a, .tabbar button { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; border: 0; background: none; font: 500 11.5px var(--ui); color: var(--ink-3); text-decoration: none; cursor: pointer; }
+  .tabbar a[aria-current="page"] { color: var(--ink); font-weight: 650; }
+  .tab-badge { position: absolute; top: 6px; left: calc(50% + 6px); min-width: 16px; height: 16px; padding: 0 4px; border-radius: 999px; background: var(--accent-ink); color: var(--on-ink); font: 650 10.5px/16px var(--ui); font-variant-numeric: tabular-nums; }
+  /* Na prova, o cabeçalho da própria prova substitui as barras do app. */
+  .app.is-focus .topbar, .app.is-focus .tabbar { display: none; }
+}

@@ -50,7 +50,7 @@ A imagem do `Dockerfile` serve API e aplicação web juntos de forma independent
 ## Documentação
 
 - [Arquitetura](docs/ARCHITECTURE.md) · [Contrato da API](docs/API.md) · [Deploy e segurança](docs/DEPLOY.md)
-- [Arquitetura multiexame (ADR-017)](docs/ADR-017-multi-exam-architecture.md) · [Trilhas e cursos (ADR-018)](docs/ADR-018-tracks-courses-areas.md) · [Páginas públicas (ADR-019)](docs/ADR-019-public-question-pages.md)
+- [Arquitetura multiexame (ADR-017)](docs/ADR-017-multi-exam-architecture.md) · [Trilhas e cursos (ADR-018)](docs/ADR-018-tracks-courses-areas.md) · [Páginas públicas (ADR-019)](docs/ADR-019-public-question-pages.md) · [ENEM e PND das licenciaturas (ADR-020)](docs/ADR-020-enem-and-pnd-licenciaturas.md)
 - [Fontes oficiais](docs/OFFICIAL-SOURCES.md) · [Inventário POSCOMP](docs/POSCOMP-INVENTORY.md) · [Expansão ENADE 2027](docs/ENADE-2027-EXPANSION.md)
 - [Conferência das questões](data/agent-reviews/PROCESS.md) · [Importação](docs/QUESTION-IMAGES-AND-IMPORT.md) · [Engenharia](docs/ENGINEERING-AND-DELIVERY.md)
 - [Quadro de trabalho](docs/WORKBOARD.md) · demais decisões em `docs/ADR-*.md`
