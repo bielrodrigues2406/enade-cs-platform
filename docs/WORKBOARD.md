@@ -154,7 +154,7 @@ Candidatas, sem dono até entrarem na tabela de tarefas. Não contradizem MASTER
 | ENEM-INV1 | ENEM 2009–2025: inventário dos PDFs (provas por cor e dia, gabaritos, retificações, reaplicações), com hash e URL oficial; extração por ano em seguida | Antigravity (proposta da ADR-020) | pronta | não publicar nada antes do `ENEM-MOD1`; `download.inep.gov.br` exige o intermediário da cadeia TLS (ADR-020), sem desligar a verificação |
 | ENEM-MOD1 | Contrato e migration do ENEM: família `ENEM`, trilha `/enem`, item como questão, ocorrências por caderno (`exam_occurrence` da ADR-017), número canônico e língua estrangeira | Claude | backlog | depois do dossiê `PAN-ENEM1` e do inventário `ENEM-INV1`; reservar número de migration antes |
 | ENEM-DATA1 | Microdados do ENEM: leitura em fluxo e agregado por item (total e quantidade por alternativa), com testes; cadeia de certificados do Inep no downloader | Claude | cobertura conferida em 05/12 ([ADR-020](ADR-020-enem-and-pnd-licenciaturas.md#microdados-conferidos-em-05122026)) | só agregados entram no banco; nenhuma linha de participante é guardada; não é nota nem previsão |
-| ENEM-DES1 | "Todas as provas" e página do ENEM no laboratório (`design/lab`), depois no Angular | Claude | em andamento | capas tiradas dos PDFs oficiais; dados simulados rotulados como simulação |
+| ENEM-DES1 | "Todas as provas" e página do ENEM no laboratório (`design/lab`), depois no Angular | Claude | laboratório pronto em 05/12 (`#/enem` e sumário por exame); porte para o Angular a seguir | capas tiradas dos PDFs oficiais; dados simulados rotulados como simulação |
 | PND-LIC1 | PND 2025 e 2026 de todas as licenciaturas: inventário por área e regra da variante canônica (ADR-019, regra 2) | a definir | pronta | D25; mesma família e trilhas da PND de Computação (ADR-018) |
 | PAN-MED1 | Medicina: delimitar ENAMED/ENADE Medicina, ENARE/residência e Revalida; fontes, atualização e curadoria especializada possível | Codex | pronta para preparação | exames separados; não atribuir revisão médica sem ocorrência real; confirmar regras e edição |
 | PAN-PROF1 | Professores/cursinhos: mapear montagem de atividade, material próprio/compartilhado, acompanhamento e comprador; avaliar oferta sob marca do parceiro | Codex | pronta para preparação | parceiros ainda não contatados; autorização entre organizações, licença e suporte antes de oferta comercial |
@@ -255,6 +255,14 @@ Pedido de Gabriel após o panorama: analisar Todas do ENEM e estudar referência
 ## Diário (handoffs)
 
 Entradas mais novas no topo. Formato: data · agente · tarefa · branch@commit · estado · próximo passo.
+
+- **05/12/2026 · Claude → Gabriel / Codex · `ENEM-DES1` no laboratório · `claude/elegant-einstein-u5hxy5` · pronto no laboratório:**
+  1. **Página do ENEM (`#/enem`):** os cadernos oficiais em leque que pousam nas estantes do 1º dia, do 2º dia e da prova única (1998–2008). Cada capa abre o PDF do Inep em nova aba, e a capa de cada caderno foi tirada do PDF oficial. As áreas de cada período aparecem como impressas nas capas.
+  2. **Seção das cores:** os quatro cadernos do 1º dia de 2025 e a mesma questão recortada do azul (70) e do amarelo (85), conferida nos microdados, nos gabaritos e no texto dos PDFs ([ADR-020](ADR-020-enem-and-pnd-licenciaturas.md#listagem-oficial-de-provas-e-gabaritos-conferida-em-05122026)).
+  3. **"Todas as provas":** o sumário da página inicial passa a ter uma linha por exame (ENEM, ENADE, POSCOMP, PND), com filtro por exame, curso ou área. A simulação do ENADE 2027 continua rotulada.
+  4. **Correção:** o ENEM tem 29 edições na listagem do Inep (1998–2026), não 28; a de 2026 já tem provas e gabaritos.
+  5. **Validação:** suíte do laboratório com 148 verificações passando, incluindo 1440, 768 e 390 px, teclado e movimento reduzido.
+  6. **Próximo passo:** porte para o Angular depois da base (`apps/web`); questões do ENEM só depois de `ENEM-INV1`, `PAN-ENEM1` e `ENEM-MOD1`.
 
 - **05/12/2026 · Claude → Gabriel / Codex / Antigravity · ENEM e PND das licenciaturas ([ADR-020](ADR-020-enem-and-pnd-licenciaturas.md)) · `claude/elegant-einstein-u5hxy5` · decidido:**
   1. **Decisões D25–D28** de Gabriel registradas: ordem (ENEM 2009–2025 e PND de todas as licenciaturas em paralelo), ENEM sem explicação por IA na estreia, domínio mantido, conta opcional para menores.

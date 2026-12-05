@@ -75,6 +75,23 @@ As porcentagens contam linhas do arquivo de itens (item × prova). Uma aplicaç�
 - **Compressão.** `RESULTADOS_2025.csv` usa Deflate64, que o `zipfile` do Python não lê. A leitura usou o pacote `inflate64`.
 - **Certificado.** `download.inep.gov.br` envia só o certificado final, sem o intermediário "RNP ICPEdu GR46 OV TLS CA 2025". Esse intermediário é público, emitido pela raiz GlobalSign R46, e está em `secure.globalsign.com/cacert/rnpicpedugr46ovtlsca2025.crt`. Clientes que verificam a cadeia, como Python e curl, falham sem ele. O downloader deve acrescentá-lo ao conjunto de autoridades, **sem desligar a verificação**.
 
+### Listagem oficial de provas e gabaritos, conferida em 05/12/2026
+
+A página "Provas e gabaritos" do ENEM no portal do Inep tem uma página por ano, de 1998 a 2026.
+
+- **29 edições.** A de 2026 já tem cadernos e gabaritos publicados. Os microdados de 2026 não foram conferidos, e o primeiro lote continua de 2009 a 2025 (D25).
+- **1998 a 2008:** cada ano traz só a prova (`<ano>_amarela.pdf`), sem link de gabarito na listagem.
+- **Cores estáveis de 2009 a 2026:** no 1º dia, o caderno 1 é o azul; no 2º, o 7 é o azul e o 5, o amarelo.
+- **A divisão das áreas por dia mudou em 2017.**
+  - De 2009 a 2016, o 1º dia tinha Ciências Humanas e Ciências da Natureza; o 2º, Redação, Linguagens e Matemática. Em 2009, a capa do 1º dia põe Ciências da Natureza antes de Ciências Humanas.
+  - Desde 2017, o 1º dia tem Linguagens, Redação e Ciências Humanas; o 2º, Ciências da Natureza e Matemática.
+  - A capa do 1º dia de 2020 não tem as áreas como texto, e elas foram lidas nos títulos de seção do miolo.
+- **Exemplo das cores (ENEM 2025, 1º dia).** As provas da aplicação regular foram reconhecidas por baterem item a item com o gabarito oficial de cada caderno: azul, Linguagens 1459 e Ciências Humanas 1447; amarelo, 1460 e 1448.
+  - Das 85 questões fora da língua estrangeira (6 a 90), nenhuma tem o mesmo número nos dois cadernos.
+  - A questão 70 do azul é a 85 do amarelo, com o mesmo texto no PDF e gabarito B nos dois.
+
+O laboratório usa essa listagem em `design/lab/tools/build_enem.py` (`ENEM-DES1`). A ferramenta tira a capa da página 1 de cada caderno, lê as áreas na capa e recorta o par do exemplo das cores. Antes de recortar, confere que a questão começa pela frase esperada.
+
 ## Decisão
 
 1. **D25 — Ordem.**
