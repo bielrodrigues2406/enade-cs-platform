@@ -53,9 +53,7 @@
                     <span class="shelf-count">{{ officialLabel(track) }}</span>
                   </span>
                   <span class="shelf-meta">
-                    {{ editionsLabel(track) }}
-                    @if (track.counts.fullExams) { · {{ track.counts.fullExams }} {{ track.counts.fullExams === 1 ? "prova completa" : "provas completas" }} }
-                    @if (track.counts.discursive) { · {{ track.counts.discursive }} discursivas }
+                    {{ metaLabel(track) }}
                     @if (track.id === current()?.id) { <span class="shelf-open-tag">Aberta agora</span> }
                   </span>
                 </button>

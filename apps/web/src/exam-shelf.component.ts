@@ -1,5 +1,5 @@
 import { Component, ElementRef, ViewChild, computed, input, output, signal } from "@angular/core";
-import { editionsCountLabel, matchesShelfQuery, officialCountLabel, shelfFamilies, type ExamTrack } from "./exam-tracks";
+import { editionsCountLabel, matchesShelfQuery, officialCountLabel, shelfFamilies, shelfMetaLabel, type ExamTrack } from "./exam-tracks";
 
 /** A partir daqui a estante ganha busca: com poucas provas, a lista basta. */
 const SEARCH_FROM = 9;
@@ -65,4 +65,5 @@ export class ExamShelfComponent {
 
   readonly officialLabel = officialCountLabel;
   readonly editionsLabel = editionsCountLabel;
+  readonly metaLabel = shelfMetaLabel;
 }

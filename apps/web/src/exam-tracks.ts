@@ -30,6 +30,8 @@ export type ExamTrack = {
   family: ExamFamilySummary;
   course: { slug: string; name: string };
   counts: TrackCounts;
+  /** Anos da primeira e da última edição, ou null sem edição. */
+  years: { first: number; last: number } | null;
   available: boolean;
 };
 
@@ -222,6 +224,30 @@ export function officialCountLabel(track: ExamTrack): string {
 export function editionsCountLabel(track: ExamTrack): string {
   const editions = track.counts.editions;
   return `${editions} ${editions === 1 ? "edição" : "edições"}`;
+}
+
+/** "2005–2021", "2024" com um ano só, ou null sem edição. */
+export function yearsLabel(track: Pick<ExamTrack, "years">): string | null {
+  const years = track.years;
+  if (!years) return null;
+  return years.first === years.last ? String(years.first) : `${years.first}–${years.last}`;
+}
+
+/** Linha da estante abaixo do curso: "9 edições · 2005–2021 · 8 provas completas · 39 discursivas". */
+export function shelfMetaLabel(track: ExamTrack): string {
+  const { fullExams, discursive } = track.counts;
+  return [
+    editionsCountLabel(track),
+    yearsLabel(track),
+    fullExams ? `${fullExams} ${fullExams === 1 ? "prova completa" : "provas completas"}` : null,
+    discursive ? `${discursive} ${discursive === 1 ? "discursiva" : "discursivas"}` : null,
+  ].filter(Boolean).join(" · ");
+}
+
+/** "520 questões oficiais com gabarito", somando as provas disponíveis da estante. */
+export function officialTotalLabel(tracks: readonly ExamTrack[]): string {
+  const total = tracks.filter((track) => track.available).reduce((sum, track) => sum + track.counts.official, 0);
+  return `${total.toLocaleString("pt-BR")} ${total === 1 ? "questão oficial" : "questões oficiais"} com gabarito`;
 }
 
 /**
