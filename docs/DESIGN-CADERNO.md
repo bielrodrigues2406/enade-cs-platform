@@ -93,10 +93,22 @@ O laboratório de design (`design/lab`, PR #105) virou a referência das telas. 
 | PORT-1a | Busca pública `GET /api/search` ("Isso já caiu?"), com as regras de palavra do laboratório | entregue em `claude/design-caderno` |
 | PORT-1b | Capas oficiais (página 1 do PDF) versionadas em `data/exam-covers` e servidas por edição pública | entregue em `claude/design-caderno` |
 | PORT-1c | Base visual: tokens do laboratório, Archivo, botões em pílula de tinta, seleção em tinta, símbolo e ícones novos | entregue em `claude/design-caderno` |
-| PORT-1d | Página inicial deslogada (apresentação com o leque de capas, "Isso já caiu?", estantes por trilha, todas as provas) com cabeçalho e rodapé públicos do laboratório | em andamento |
+| PORT-1d | Página inicial deslogada (apresentação com o leque de capas, "Isso já caiu?", estantes por trilha, todas as provas) com cabeçalho e rodapé públicos do laboratório; substitui a antiga "Preparação ENADE" | entregue em `claude/design-caderno` |
 | PORT-2 | Páginas por curso e do ENEM | a fazer |
 | PORT-3 | Prova e questão | a fazer |
 | PORT-4 | Início logado, shell, seletor de prova e paleta de comandos | a fazer |
+
+### Onde está a página inicial (PORT-1d)
+
+| Peça | Arquivos |
+| --- | --- |
+| Página | `landing.component.{ts,html,css}`: dobra (título, ações, leque e fatos do acervo), "Isso já caiu?" (busca, escopo, linha de contagem, assuntos para testar), estantes, todas as provas e fechamento com o Dudu |
+| Regras puras | `landing-collection.ts`: estantes por trilha (`buildShelves`), leque (`fanPaths`), fatos (`collectionFacts`), linha de contagem (`countLine`), acertos por edição (`hitsByEdition`), textos com artigo (`leadText`, `shelfNote`, `splitText`) |
+| Voo das capas | `cover-flight.ts`: cópias `.in-card` criadas fora do modelo (por isso estilizadas em `styles.css`), presas à rolagem até pousar na estante; com movimento reduzido nada voa |
+| Estante e índice | `cover-shelf.component.*` (capas reais de `/api/exam-covers`, acesas ou apagadas pela busca) e `exam-index.component.*` (todas as provas por trilha, alvo de "Provas" no cabeçalho) |
+| Cabeçalho e rodapé públicos | `.landing-mode` em `styles.css` e `app-shell.css`; navegação "Principal" em `app.component.html`, com `scrollToSection` e `followSection` em `main.ts` |
+
+Armadilha: a regra global `header { … }` de `styles.css` (fixa, com desfoque) pega qualquer `<header>`; dentro de componentes use `div`. Testes: `tests/landing-collection.test.ts` (unitário), `tests/browser/landing.spec.ts` (vale com o acervo vazio do CI) e `tests/production/landing.spec.ts` (leque, busca, teclado, movimento reduzido e falha de carga sobre o build otimizado e a CSP real, com três provas de teste e capas do manifesto).
 
 ## 8. Onde está no código (etapas A, B e D)
 
