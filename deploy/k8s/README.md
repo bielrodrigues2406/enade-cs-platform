@@ -11,11 +11,9 @@ oficial (apenas as questões demonstrativas do seed). Para produção, veja
 
 ## O que é criado
 
-![Arquitetura do CadernoCC no Kubernetes](figuras/figura-6-arquitetura-kubernetes.png)
-
-A pasta [figuras](figuras/) guarda os diagramas do trabalho de Tópicos em
-Infraestrutura (funcionamento interno de containers e esta arquitetura),
-desenhados no FigJam.
+A pasta [figuras](figuras/) guarda as imagens do trabalho de Tópicos em
+Infraestrutura. Os diagramas dos autores (namespaces, Netfilter e esta
+arquitetura) estão sendo refeitos no Astah e entram nela quando prontos.
 
 | Arquivo | Objetos | Papel |
 | --- | --- | --- |
