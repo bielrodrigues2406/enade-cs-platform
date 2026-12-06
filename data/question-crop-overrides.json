@@ -329,6 +329,118 @@
     ]
    }
   },
+  "poscomp-2017-tipo1-exam": {
+   "Q1": {
+    "note": "Delimita a base da Q1 em y1=174 para excluir a matriz 5x5 e o cabeçalho da Q2 (página 3).",
+    "boxes": [
+     {
+      "page": 3,
+      "x0": 36.54,
+      "y0": 63.43,
+      "x1": 558.71,
+      "y1": 174.0
+     }
+    ]
+   },
+   "Q2": {
+    "note": "Sobe o topo da Q2 para y0=185 para incluir integralmente a primeira linha da matriz 5x5 (yMin=195,15) e seus parênteses.",
+    "boxes": [
+     {
+      "page": 3,
+      "x0": 36.54,
+      "y0": 185.0,
+      "x1": 496.24,
+      "y1": 339.77
+     }
+    ]
+   },
+   "Q6": {
+    "note": "Delimita a base da Q6 em y1=150 para excluir o sistema de equações e o cabeçalho da Q7 (página 4).",
+    "boxes": [
+     {
+      "page": 4,
+      "x0": 36.54,
+      "y0": 45.62,
+      "x1": 507.99,
+      "y1": 150.0
+     }
+    ]
+   },
+   "Q7": {
+    "note": "Sobe o topo da Q7 para y0=160 para incluir integralmente a primeira equação 3x1 + 2x2 + 5x3 = 1 (yMin=168,27) e a chave do sistema.",
+    "boxes": [
+     {
+      "page": 4,
+      "x0": 36.54,
+      "y0": 160.0,
+      "x1": 517.0,
+      "y1": 301.91
+     }
+    ]
+   },
+   "Q27": {
+    "note": "Estende a margem direita da Q27 até x1=558,8 para evitar corte na imagem rasterizada do código C (página 8).",
+    "boxes": [
+     {
+      "page": 8,
+      "x0": 36.54,
+      "y0": 309.51,
+      "x1": 558.8,
+      "y1": 550.27
+     }
+    ]
+   }
+  },
+  "poscomp-2018-exam": {
+   "Q1": {
+    "note": "Sobe o topo da Q1 para y0=64 para incluir integralmente a primeira linha da matriz J (yMin=70,41) e seus parênteses sem pegar a faixa MATEMÁTICA (página 3).",
+    "boxes": [
+     {
+      "page": 3,
+      "x0": 36.54,
+      "y0": 64.0,
+      "x1": 545.11,
+      "y1": 197.69
+     }
+    ]
+   },
+   "Q6": {
+    "note": "Delimita a base da Q6 em y1=344 para excluir a matriz A e o cabeçalho da Q7 (página 4).",
+    "boxes": [
+     {
+      "page": 4,
+      "x0": 36.54,
+      "y0": 45.13,
+      "x1": 558.72,
+      "y1": 344.0
+     }
+    ]
+   },
+   "Q7": {
+    "note": "Sobe o topo da Q7 para y0=358 para incluir integralmente a primeira linha da matriz A (yMin=366,69) e seus parênteses.",
+    "boxes": [
+     {
+      "page": 4,
+      "x0": 36.54,
+      "y0": 358.0,
+      "x1": 397.83,
+      "y1": 655.98
+     }
+    ]
+   },
+   "Q27": {
+    "note": "Estende a margem direita da Q27 até x1=558,8 para preservar integralmente as chamadas printf na imagem do código C (página 10).",
+    "boxes": [
+     {
+      "page": 10,
+      "x0": 36.54,
+      "y0": 45.13,
+      "x1": 558.8,
+      "y1": 421.27
+     }
+    ]
+   }
+  },
   "poscomp-2019-exam": {
    "Q6": {
     "note": "Delimita a base da Q6 em y1=170 para excluir a primeira linha da matriz A da Q7 (yMin=188,70) e o cabeçalho da Q7.",
