@@ -17,9 +17,9 @@ const TRACK = { path: "/enade/computacao", name: "ENADE Computação" };
 const EDITION = `${TRACK.path}/${YEAR}-bacharelado`;
 const LABEL = `ENADE Computação ${YEAR} · Bacharelado`;
 const TITLES = {
-  edition: `${LABEL}: prova oficial com gabarito · CadernoCC`,
-  question: (number: number) => `${LABEL} · Questão ${number} · CadernoCC`,
-  missing: "Página não encontrada · CadernoCC",
+  edition: `${LABEL}: prova oficial com gabarito · Caderno`,
+  question: (number: number) => `${LABEL} · Questão ${number} · Caderno`,
+  missing: "Página não encontrada · Caderno",
 };
 const TOPICS = ["Redes de computadores", "Algoritmos", "Banco de dados"];
 const batch = `TEST ONLY public-pages ${randomUUID()}`;
@@ -177,7 +177,7 @@ test("question: the official key waits behind a summary, the answer replaces it,
   await expect(page).toHaveURL(`${ORIGIN}${EDITION}/q1`);
   await expect(page.getByRole("heading", { level: 1, name: "TEST ONLY questão 1" })).toBeVisible();
   await expect(page).toHaveTitle(TITLES.question(1));
-  await expect(page.getByText(`Questão 1 · 1 de ${TOPICS.length} nesta prova`)).toBeVisible();
+  await expect(page.getByText(`1 de ${TOPICS.length} nesta prova`)).toBeVisible();
 
   // O gabarito oficial fica fechado; abre pelo teclado.
   const key = page.locator("details.pq-key");
@@ -270,7 +270,7 @@ test("an address under the track that is not a page answers 404 and leads back t
   await markWindow(page);
   await page.getByRole("link", { name: `Ver as provas de ${TRACK.name}` }).click();
   await expect(page).toHaveURL(ORIGIN + TRACK.path);
-  await expect(page.getByRole("heading", { level: 1, name: TRACK.name })).toBeVisible();
+  await expect(page.locator(".in-kicker")).toHaveText(new RegExp(`^${TRACK.name} · `));
   expect(await windowKept(page)).toBe(true);
   expect(errors).toEqual([]);
 });

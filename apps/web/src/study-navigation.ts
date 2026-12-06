@@ -36,12 +36,49 @@ export function libraryPath(address: LibraryAddress): string {
 export function sectionPathOf(path: string): string {
   return path !== "/biblioteca" && parseLibraryPath(path) ? "/biblioteca" : path;
 }
-// A Biblioteca (núcleo, lições e fichas por área) abre o menu: é por onde o
-// estudo começa; antes ficava escondida em "Apoio", que abre fechado.
-export const STUDY_GROUPS: { name: string; items: { id: Destination; label: string }[] }[] = [
-  { name: "Estudar", items: [{ id: "biblioteca", label: "Biblioteca" }] },
-  { name: "Questões", items: [{ id: "questoes", label: "Banco de questões" }, { id: "discursivas", label: "Discursivas" }, { id: "gabarito", label: "Gabarito ENADE 2026" }] },
-  { name: "Treinar", items: [{ id: "treino", label: "Treino parcial" }, { id: "provas", label: "Provas completas" }] },
-  { name: "Revisar", items: [{ id: "caderno", label: "Caderno de erros" }, { id: "flashcards", label: "Flashcards" }] },
-  { name: "Apoio", items: [{ id: "conquistas", label: "Conquistas" }] },
+/**
+ * O que a prova aberta oferece. O menu, o rodapé e a troca de prova usam isto
+ * para não mostrar destinos que a trilha não tem (docs/DESIGN-CADERNO.md §4).
+ */
+export type StudyCapabilities = { discursive: boolean; answerKey2026: boolean; library: boolean };
+
+export type StudyItem = { id: Destination; label: string };
+export type StudyGroup = { name: string; items: StudyItem[] };
+
+const REQUIRED_CAPABILITY: Partial<Record<Destination, keyof StudyCapabilities>> = {
+  discursivas: "discursive",
+  gabarito: "answerKey2026",
+  biblioteca: "library",
+  flashcards: "library",
+};
+
+/** Destino que a prova aberta oferece; os que não dependem de capacidade valem sempre. */
+export function destinationAvailable(destination: Destination, capabilities: StudyCapabilities): boolean {
+  const capability = REQUIRED_CAPABILITY[destination];
+  return !capability || capabilities[capability];
+}
+
+// A Biblioteca (núcleo, lições e fichas) abre o menu quando existe: é por onde
+// o estudo começa (revisão do Codex, R9). Cada grupo tem ao menos dois itens em
+// qualquer combinação de capacidades, então nenhum vira grupo de um item só.
+const STUDY_GROUPS: StudyGroup[] = [
+  { name: "Estudar", items: [{ id: "biblioteca", label: "Biblioteca" }, { id: "flashcards", label: "Flashcards" }] },
+  {
+    name: "Praticar",
+    items: [
+      { id: "questoes", label: "Banco de questões" },
+      { id: "treino", label: "Treino parcial" },
+      { id: "provas", label: "Provas completas" },
+      { id: "discursivas", label: "Discursivas" },
+      { id: "gabarito", label: "Gabarito ENADE 2026" },
+    ],
+  },
+  { name: "Revisar", items: [{ id: "caderno", label: "Caderno de erros" }, { id: "conquistas", label: "Conquistas" }] },
 ];
+
+/** Grupos do menu de estudo com apenas os destinos que a prova aberta oferece. */
+export function studyGroups(capabilities: StudyCapabilities): StudyGroup[] {
+  return STUDY_GROUPS
+    .map((group) => ({ name: group.name, items: group.items.filter((item) => destinationAvailable(item.id, capabilities)) }))
+    .filter((group) => group.items.length > 0);
+}

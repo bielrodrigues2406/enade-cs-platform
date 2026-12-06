@@ -2,25 +2,29 @@
     <a class="skip" href="#content" (click)="skipToContent($event)">Ir para o conteúdo</a>
     <header>
       <div class="header-brand-group">
-        <a
-          href="/"
-          class="brand"
-          aria-label="Preparação ENADE, início"
-          (click)="openHome($event)"
-          ><svg class="brand-mark" viewBox="0 0 34 34" aria-hidden="true" focusable="false"><rect width="34" height="34" rx="8" /><circle cx="9.5" cy="17" r="3.6" class="brand-bubble" /><circle cx="17" cy="17" r="3.6" class="brand-bubble is-marked" /><circle cx="24.5" cy="17" r="3.6" class="brand-bubble" /></svg><span
-            >Preparação ENADE<span class="brand-sub">CIÊNCIA DA COMPUTAÇÃO</span></span
-          ></a
-        >
-        @if (!booting() && !bootError() && !accountView() && tracks.availableTracks().length) {
-          <app-track-selector
-            [tracks]="tracks.availableTracks()"
+        <a href="/" class="brand" aria-label="Caderno, início" (click)="openHome($event)">
+          <ng-container *ngTemplateOutlet="brandMark" /><span class="brand-name">Caderno</span>
+        </a>
+        @if (!booting() && !bootError() && !accountView() && !landingMode() && tracks.availableTracks().length) {
+          <app-exam-shelf
+            #shelf
+            [tracks]="tracks.tracks()"
             [active]="tracks.activeTrack()"
             [disabled]="navigationBusy()"
             (selectTrack)="onSelectTrack($event)"
-            (openDossier)="openTrackDossier($event)"
+            (openCourse)="openCoursePage($event)"
           />
         }
       </div>
+      @if (landingMode()) {
+        <nav class="public-nav" aria-label="Principal">
+          <a href="/#todas-as-provas" (click)="scrollToSection($event, 'todas-as-provas')">Provas</a>
+          <a href="/questoes" (click)="followSection($event, 'questoes')">Banco de questões</a>
+          @if (publicAnswerKey()) {
+            <a href="/gabarito-2026" (click)="followSection($event, 'gabarito')">Gabarito ENADE 2026</a>
+          }
+        </nav>
+      }
       <div class="header-actions">
         @if (!booting() && !bootError()) {
           @if (!landingMode() && !accountView()) {
@@ -49,7 +53,7 @@
     </header>
     <div class="layout">
       @if (!booting() && !bootError() && !landingMode() && !accountView()) {
-        <app-study-navigation [active]="destination()" [disabled]="navigationBusy()" [curator]="canCurate()" [admin]="roles().includes('ADMIN')" (navigate)="navigate($event)" />
+        <app-study-navigation [active]="destination()" [track]="tracks.activeTrack()" [compact]="examRunning()" (changeTrack)="openShelf()" [disabled]="navigationBusy()" [curator]="canCurate()" [admin]="roles().includes('ADMIN')" (navigate)="navigate($event)" />
       }
       <main id="content" tabindex="-1">
         <app-service-notice />
@@ -94,17 +98,20 @@
               <p role="status">Carregando as discursivas…</p>
             }
           } @else if (trackView(); as activeTrackViewId) {
+            <!-- Página do curso (PORT-2): a mesma apresentação da inicial, com o acervo da trilha. -->
             @defer (on immediate) {
-              <app-track-dossier
-                [trackId]="activeTrackViewId"
+              <app-landing
+                [tracks]="tracks.tracks()"
+                [course]="activeTrackViewId"
+                [signedIn]="session().mode === 'account'"
                 (navigate)="openPublicPath($event)"
                 (settled)="publicPageSettled($event)"
-                (studyCatalog)="studyFromTrack($event)"
-                (studyEditions)="openEditionsForTrack($event)"
-                (studyPractice)="openPracticeForTrack($event)"
+                (start)="studyFromTrack({ trackId: activeTrackViewId })"
+                (area)="studyFromTrack({ trackId: activeTrackViewId, area: $event })"
+                (register)="openAccount('register')"
               />
-            } @placeholder {
-              <p class="public-placeholder" role="status">Carregando a trilha…</p>
+            } @placeholder (minimum 0ms) {
+              <div class="deferred-placeholder" aria-hidden="true"></div>
             }
           } @else if (publicPage(); as page) {
             <!-- Páginas públicas abaixo da trilha (ADR-019): edição, questão ou endereço inexistente. -->
@@ -225,33 +232,37 @@
             <!-- Só quem não entrou vê: carregada sob demanda, fora do pacote inicial. -->
             @defer (on immediate) {
               <app-landing
+                [tracks]="tracks.tracks()"
+                (navigate)="openPublicPath($event)"
                 (start)="back()"
-                (login)="openAccount('login')"
                 (register)="openAccount('register')"
-                (browseYear)="browseYear($event)"
-                (answerKey)="openAnswerKey()"
               />
             } @placeholder (minimum 0ms) {
-              <div class="landing-placeholder" aria-hidden="true"></div>
+              <div class="deferred-placeholder" aria-hidden="true"></div>
             }
           } @else if (homeView()) {
-            <app-home
-              [sessionMode]="session().mode"
-              [trackId]="tracks.activeTrackId()"
-              (browse)="back()"
-              (answerKey)="openAnswerKey()"
-              (review)="openReview()"
-              (register)="openAccount('register')"
-              (openQuestion)="open($event)"
-              (retry)="openReviewQuestion($event)"
-              (practice)="startPractice($event)"
-              (resume)="openPracticeAttempt($event)"
-              (practiceHub)="openPractice()"
-              (editionsHub)="openPractice('provas')"
-              (progressHub)="openStudy('conquistas')"
-              (lesson)="continueLesson($event)"
-              (library)="openLibraryPath($event)"
-            />
+            <!-- O início carrega logo depois do primeiro desenho, fora do pacote inicial. -->
+            @defer (on immediate) {
+              <app-home
+                [sessionMode]="session().mode"
+                [track]="tracks.activeTrack()"
+                (browse)="back()"
+                (answerKey)="openAnswerKey()"
+                (review)="openReview()"
+                (register)="openAccount('register')"
+                (openQuestion)="open($event)"
+                (retry)="openReviewQuestion($event)"
+                (practice)="startPractice($event)"
+                (resume)="openPracticeAttempt($event)"
+                (practiceHub)="openPractice()"
+                (editionsHub)="openPractice('provas')"
+                (progressHub)="openStudy('conquistas')"
+                (lesson)="continueLesson($event)"
+                (library)="openLibraryPath($event)"
+              />
+            } @placeholder (minimum 0ms) {
+              <div class="deferred-placeholder" aria-hidden="true"></div>
+            }
             @if (error()) {
               <p class="notice" role="alert">{{ error() }}</p>
             }
@@ -391,16 +402,14 @@
                     <span class="question-number" aria-hidden="true">{{
                       (catalogOffset() + i + 1).toString().padStart(2, "0")
                     }}</span>
+                    @let label = rowLabel(row);
                     <div class="question-summary">
                       <p class="metadata">
-                        {{ row.topic }} <span>·</span>
-                        {{ originLabel(row.origin, row.demonstration) }}
-                        @if (row.year) {
-                          <span>·</span> {{ row.year }} · {{ modalityLabel(row.modality || '') }}
-                          @if (row.questionNumber) { · Q{{ row.questionNumber }} }
+                        @for (part of rowMeta(row); track $index) {
+                          @if (!$first) { <span>·</span> }{{ part }}
                         }
                       </p>
-                      <h3>{{ row.title }}</h3>
+                      <h3>{{ label.heading }}</h3>
                       <p class="state">
                         @if (row.answered) {
                           <svg
@@ -451,7 +460,7 @@
                       (click)="open(row.id)"
                       [disabled]="loading()"
                       [attr.aria-label]="
-                        (row.answered ? 'Revisar: ' : 'Resolver: ') + row.title
+                        (row.answered ? 'Revisar: ' : 'Resolver: ') + label.heading + (label.reference ? ', ' + label.reference : '')
                       "
                     >
                       {{ row.answered ? "Revisar" : "Resolver" }}
@@ -506,20 +515,30 @@
         @if (!accountView() && !booting()) {
           <footer class="site-footer">
             <div class="site-footer-brand">
-              <svg class="brand-mark" viewBox="0 0 34 34" aria-hidden="true" focusable="false"><rect width="34" height="34" rx="8" /><circle cx="9.5" cy="17" r="3.6" class="brand-bubble" /><circle cx="17" cy="17" r="3.6" class="brand-bubble is-marked" /><circle cx="24.5" cy="17" r="3.6" class="brand-bubble" /></svg>
+              <ng-container *ngTemplateOutlet="brandMark" />
               <div>
-                <strong>Preparação ENADE</strong>
-                <p>Ciência da Computação</p>
+                <strong class="brand-name">Caderno</strong>
+                <p>Provas oficiais, questão por questão, com a página da prova de origem.</p>
               </div>
             </div>
-            <nav class="site-footer-nav" aria-label="Rodapé">
-              <p class="site-footer-title">Estudar</p>
+            <nav class="site-footer-nav" aria-labelledby="footer-study-title">
+              <p class="site-footer-title" id="footer-study-title">Estudar</p>
               <button type="button" class="text-button" (click)="back()">Todas as questões</button>
               <button type="button" class="text-button" (click)="openPractice('treino')">Treinos e simulados</button>
               <button type="button" class="text-button" (click)="openPractice('provas')">Provas completas</button>
               <button type="button" class="text-button" (click)="openReview()">Revisar o que errei</button>
-              <button type="button" class="text-button" (click)="openDiscursive()">Questões discursivas</button>
+              @if (capabilities().discursive) {
+                <button type="button" class="text-button" (click)="openDiscursive()">Questões discursivas</button>
+              }
             </nav>
+            @if (tracks.availableTracks().length) {
+              <nav class="site-footer-nav" aria-labelledby="footer-shelf-title">
+                <p class="site-footer-title" id="footer-shelf-title">Provas</p>
+                @for (track of tracks.availableTracks(); track track.id) {
+                  <a [href]="track.path" (click)="followTrackLink($event, track)">{{ track.name }}</a>
+                }
+              </nav>
+            }
             <div class="site-footer-note">
               <p class="site-footer-title">Sobre o conteúdo</p>
               <p>Questões e gabaritos oficiais sempre gratuitos, com a página da prova de origem. Explicações, classificação e questões extras são feitas por IA e sinalizadas, sem revisão humana; na dúvida, vale a prova original. Projeto independente, sem vínculo com o Inep, o MEC ou a SBC. Direitos e retirada: <a href="mailto:direitos@cadernocc.com.br">direitos&#64;cadernocc.com.br</a>.</p>
@@ -527,7 +546,7 @@
                 <button type="button" class="text-button" [attr.aria-pressed]="mascot.enabled()" (click)="mascot.set(!mascot.enabled())">{{ mascot.enabled() ? 'Ocultar Dudu' : 'Mostrar Dudu' }}</button>
               }
             </div>
-            <p class="site-footer-base">{{ upcomingExamFooter() ? 'ENADE 2026 · domingo, 29 de novembro' : 'Preparação ENADE · Ciência da Computação' }} · <a href="https://www.gov.br/inep/pt-br/areas-de-atuacao/avaliacao-e-exames-educacionais/enade" target="_blank" rel="noopener noreferrer">cronograma no Inep</a></p>
+            <p class="site-footer-base">Caderno · projeto independente, gratuito e sem anúncios</p>
           </footer>
         }
         <app-choice-dialog />
@@ -787,3 +806,5 @@
         }
       </article>
     </ng-template>
+    <!-- Símbolo do Caderno: capa em tinta com a fita marcadora em terracota (docs/DESIGN-CADERNO.md §3). -->
+    <ng-template #brandMark><svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true" focusable="false"><path class="brand-cover" d="M8.5 3h15a3 3 0 0 1 3 3v20a3 3 0 0 1-3 3h-15a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z" /><path class="brand-ribbon" d="M18 3h5v11l-2.5-2.4L18 14z" /></svg></ng-template>

@@ -1,0 +1,178 @@
+{
+  "document": "enade-2021-gti-exam",
+  "examSha256": "07821239b6a987923d85bc7923b13db556eff546e99ea139f32a1ef8476e0653",
+  "standardDocument": "enade-2021-gti-response-standard",
+  "standardSha256": "d0c53f366dfd8e4bafb61e5f941fcc7aa1a5f6c54314da3f2440cce0c5ea9222",
+  "status": "PENDING_INDEPENDENT_REVIEW",
+  "extractor": "antigravity-enade-2026-12-04",
+  "preparedAt": "2026-12-04T19:52:00Z",
+  "renderer": {
+    "dpi": 200,
+    "format": "image/webp",
+    "lossless": true
+  },
+  "items": [
+    {
+      "number": 3,
+      "area": "Segurança",
+      "subject": "Tríade CID (confidencialidade, integridade e disponibilidade) e política de e-mail",
+      "criteria": [
+        {
+          "label": "a",
+          "points": 6
+        },
+        {
+          "label": "b",
+          "points": 4
+        }
+      ],
+      "note": null,
+      "reviewConcerns": [
+        "No padrão oficial da alínea a, a referência bibliográfica citada para os conceitos é ISO/IEC 13335-1:2004; na alínea b, o padrão lista P12 como exemplo tanto para integridade quanto para disponibilidade."
+      ],
+      "decision": "PENDING",
+      "prompt": [
+        {
+          "file": "D3-prompt-1.webp",
+          "page": 14,
+          "box": {
+            "x0": 23.76,
+            "y0": 70.72,
+            "x1": 543.17,
+            "y1": 643.84
+          },
+          "width": 1443,
+          "height": 1592,
+          "byteSize": 104524,
+          "sha256": "36c0387e55d8ed9a741a81c0287e2aa4f6911b1974a3f98e95122f40e064bc5b"
+        }
+      ],
+      "standard": [
+        {
+          "file": "D3-standard-1.webp",
+          "page": 4,
+          "box": {
+            "x0": 50,
+            "y0": 51,
+            "x1": 544.62,
+            "y1": 501
+          },
+          "width": 1374,
+          "height": 1250,
+          "byteSize": 66364,
+          "sha256": "e7c36225fc47a1e36e29f746e2fabf104d8286689e32bee7bed898652417af02"
+        }
+      ]
+    },
+    {
+      "number": 4,
+      "area": "Sistemas de informação",
+      "subject": "Modelagem BPMN: tarefas, gateways, raias e tratamento de fluxo de exceção",
+      "criteria": [
+        {
+          "label": "a",
+          "points": 6
+        },
+        {
+          "label": "b",
+          "points": 4
+        }
+      ],
+      "note": null,
+      "reviewConcerns": [],
+      "decision": "PENDING",
+      "prompt": [
+        {
+          "file": "D4-prompt-1.webp",
+          "page": 16,
+          "box": {
+            "x0": 23.76,
+            "y0": 70.72,
+            "x1": 543.16,
+            "y1": 742.25
+          },
+          "width": 1443,
+          "height": 1866,
+          "byteSize": 90674,
+          "sha256": "597a37e835b52b8e4ddd2f4e06b6c6cea1289a52459d008a5f33220a1f5598e8"
+        },
+        {
+          "file": "D4-prompt-2.webp",
+          "page": 17,
+          "box": {
+            "x0": 23.76,
+            "y0": 70.95,
+            "x1": 543.14,
+            "y1": 154.07
+          },
+          "width": 1443,
+          "height": 231,
+          "byteSize": 17334,
+          "sha256": "262e43ea0c1a8c28c7c05a52c731de43932609d94050c74741a64fe062dc0c62"
+        }
+      ],
+      "standard": [
+        {
+          "file": "D4-standard-1.webp",
+          "page": 6,
+          "box": {
+            "x0": 50.68,
+            "y0": 51,
+            "x1": 544.63,
+            "y1": 314
+          },
+          "width": 1372,
+          "height": 730,
+          "byteSize": 51828,
+          "sha256": "72d022f3e109c7e8f84270689cf3ca387688ccf759c890519651a66fc07e4c61"
+        }
+      ]
+    },
+    {
+      "number": 5,
+      "area": "Sistemas de informação",
+      "subject": "Objetivos estratégicos e organizacionais de projetos de Business Intelligence (BI)",
+      "criteria": [
+        {
+          "label": null,
+          "points": 10
+        }
+      ],
+      "note": null,
+      "reviewConcerns": [],
+      "decision": "PENDING",
+      "prompt": [
+        {
+          "file": "D5-prompt-1.webp",
+          "page": 18,
+          "box": {
+            "x0": 23.76,
+            "y0": 70.72,
+            "x1": 543.18,
+            "y1": 328.94
+          },
+          "width": 1443,
+          "height": 718,
+          "byteSize": 69128,
+          "sha256": "01537f49d0e9cf9962d63e12ae8aebb38e5c56e35c9aa5952ce3e66f6d1f5456"
+        }
+      ],
+      "standard": [
+        {
+          "file": "D5-standard-1.webp",
+          "page": 6,
+          "box": {
+            "x0": 50.68,
+            "y0": 573,
+            "x1": 544.63,
+            "y1": 777
+          },
+          "width": 1372,
+          "height": 566,
+          "byteSize": 29140,
+          "sha256": "d1c6d32d898c177bcdd18fc4cf166535b70ddcc11230e8cf248d09565a3d90ed"
+        }
+      ]
+    }
+  ]
+}

@@ -21,9 +21,14 @@ const DESCRIPTION_LENGTH = 155;
 /** Trecho do enunciado na lista da edição, aqui e na web (campo excerpt da API). */
 export const LIST_EXCERPT_LENGTH = 110;
 
+/** Enunciado sem as linhas de marcador de bloco de código (```c) e de figura ([figura]). */
+export function withoutMarkers(text: string): string {
+  return text.replace(/^```[a-z]*$|^\[figura\]$/gm, "");
+}
+
 /** Texto em uma linha, sem marcadores de código e de figura, com até `max` caracteres e sem cortar palavra. */
 export function summary(text: string, max = DESCRIPTION_LENGTH): string {
-  const line = text.replace(/^```[a-z]*$|^\[figura\]$/gm, "").replace(/\s+/g, " ").trim();
+  const line = withoutMarkers(text).replace(/\s+/g, " ").trim();
   if (line.length <= max) return line;
   // O último espaço dentro do limite fecha a última palavra inteira; uma palavra enorme é cortada.
   const room = line.slice(0, max);

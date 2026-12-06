@@ -1,4 +1,4 @@
-import { SECTION_PATHS } from "./study-navigation";
+import { SECTION_PATHS, type StudyCapabilities } from "./study-navigation";
 
 /**
  * Contrato tipado e roteamento puro das trilhas multiexame (ADR-017/018, PR 2b).
@@ -30,6 +30,8 @@ export type ExamTrack = {
   family: ExamFamilySummary;
   course: { slug: string; name: string };
   counts: TrackCounts;
+  /** Anos da primeira e da última edição, ou null sem edição. */
+  years: { first: number; last: number } | null;
   available: boolean;
 };
 
@@ -152,6 +154,114 @@ export function formatMinutesLabel(minutes: number | null | undefined): string |
   const rest = minutes % 60;
   if (!hours) return `${rest} min`;
   return rest ? `${hours} h ${rest} min` : `${hours} h`;
+}
+
+/** Formato vigente da trilha: o de início mais recente que tem blocos de questões. */
+export function latestFormat(formats: readonly TrackFormat[]): TrackFormat | null {
+  return formats.filter((format) => format.blocks.length > 0).reduce<TrackFormat | null>(
+    (latest, format) => (!latest || format.yearFrom > latest.yearFrom ? format : latest),
+    null,
+  );
+}
+
+const blockSize = (block: TrackFormatBlock) => block.last - block.first + 1;
+const questionsLabel = (count: number) => `${count} ${count === 1 ? "questão" : "questões"}`;
+
+/** "70 questões · 4 h · 4 alternativas", só com o que o formato informa. */
+export function formatFactsLabel(format: TrackFormat): string {
+  const questions = format.questionCount ?? format.blocks.reduce((total, block) => total + blockSize(block), 0);
+  return [questionsLabel(questions), formatMinutesLabel(format.minutes), `${format.optionCount} alternativas`]
+    .filter(Boolean)
+    .join(" · ");
+}
+
+/** Descrição do mapa de blocos para leitores de tela. */
+export function formatMapLabel(format: TrackFormat): string {
+  const parts = format.blocks.map((block) => `${questionsLabel(blockSize(block))} de ${block.label}`);
+  const list = parts.length > 1 ? `${parts.slice(0, -1).join(", ")} e ${parts.at(-1)}` : parts[0] ?? "";
+  return `Mapa da prova: ${list}.`;
+}
+
+/** Uma família na estante de provas, com as trilhas dela na ordem da API. */
+export type ShelfFamily = { family: ExamFamilySummary; tracks: ExamTrack[] };
+
+/**
+ * Agrupa as trilhas por família, na ordem em que a API as entrega. As
+ * disponíveis vêm antes das que ainda estão em preparação, dentro de cada
+ * família; a família sem nenhuma disponível vai para o fim da estante.
+ */
+export function shelfFamilies(tracks: readonly ExamTrack[]): ShelfFamily[] {
+  const byFamily = new Map<string, ShelfFamily>();
+  for (const track of tracks) {
+    const group = byFamily.get(track.family.id) ?? { family: track.family, tracks: [] };
+    group.tracks.push(track);
+    byFamily.set(track.family.id, group);
+  }
+  const groups = [...byFamily.values()].map((group) => ({
+    family: group.family,
+    tracks: [...group.tracks.filter((track) => track.available), ...group.tracks.filter((track) => !track.available)],
+  }));
+  const hasAvailable = (group: ShelfFamily) => group.tracks.some((track) => track.available);
+  return [...groups.filter(hasAvailable), ...groups.filter((group) => !hasAvailable(group))];
+}
+
+/** Busca na estante por família, nome completo, curso ou banca, sem acento e sem caixa. */
+export function matchesShelfQuery(track: ExamTrack, query: string): boolean {
+  const normalize = (text: string) => text.normalize("NFD").replace(/\p{Diacritic}/gu, "").toLowerCase();
+  const terms = normalize(query).split(/\s+/).filter(Boolean);
+  if (!terms.length) return true;
+  const haystack = normalize([track.name, track.family.name, track.family.fullName, track.family.authorCredit, track.course.name].join(" "));
+  return terms.every((term) => haystack.includes(term));
+}
+
+/** "246 questões oficiais", no singular quando é uma. */
+export function officialCountLabel(track: ExamTrack): string {
+  const official = track.counts.official;
+  return `${official.toLocaleString("pt-BR")} ${official === 1 ? "questão oficial" : "questões oficiais"}`;
+}
+
+/** "9 edições", no singular quando é uma. */
+export function editionsCountLabel(track: ExamTrack): string {
+  const editions = track.counts.editions;
+  return `${editions} ${editions === 1 ? "edição" : "edições"}`;
+}
+
+/** "2005–2021", "2024" com um ano só, ou null sem edição. */
+export function yearsLabel(track: Pick<ExamTrack, "years">): string | null {
+  const years = track.years;
+  if (!years) return null;
+  return years.first === years.last ? String(years.first) : `${years.first}–${years.last}`;
+}
+
+/** Linha da estante abaixo do curso: "9 edições · 2005–2021 · 8 provas completas · 39 discursivas". */
+export function shelfMetaLabel(track: ExamTrack): string {
+  const { fullExams, discursive } = track.counts;
+  return [
+    editionsCountLabel(track),
+    yearsLabel(track),
+    fullExams ? `${fullExams} ${fullExams === 1 ? "prova completa" : "provas completas"}` : null,
+    discursive ? `${discursive} ${discursive === 1 ? "discursiva" : "discursivas"}` : null,
+  ].filter(Boolean).join(" · ");
+}
+
+/** "520 questões oficiais com gabarito", somando as provas disponíveis da estante. */
+export function officialTotalLabel(tracks: readonly ExamTrack[]): string {
+  const total = tracks.filter((track) => track.available).reduce((sum, track) => sum + track.counts.official, 0);
+  return `${total.toLocaleString("pt-BR")} ${total === 1 ? "questão oficial" : "questões oficiais"} com gabarito`;
+}
+
+/**
+ * Capacidades da trilha aberta. Sem trilha (lista ainda não carregada ou
+ * instalação sem trilhas), tudo fica disponível, como antes do multiexame.
+ * Biblioteca e flashcards vêm do núcleo de Computação, que vale para as
+ * trilhas desse curso.
+ */
+export function trackCapabilities(track: ExamTrack | null | undefined): StudyCapabilities {
+  return {
+    discursive: !track || track.counts.discursive > 0,
+    answerKey2026: supportsEnade2026Format(track?.id),
+    library: !track || track.course.slug === "computacao",
+  };
 }
 
 /** Slug usado no atributo [data-exam] do shell para o token --color-exam-spine. */

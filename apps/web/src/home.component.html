@@ -9,7 +9,7 @@
               {{ days.before }}<span class="cover-mark">{{ days.count }}</span
               >{{ days.after }}
             } @else {
-              Bons estudos para o próximo ENADE.
+              Bons estudos para o próximo {{ examName() }}.
             }
           </h1>
           <p class="cover-summary">{{ coverSummary() }}</p>
@@ -41,9 +41,9 @@
           }
         </div>
       </div>
-      @if (weeks.length) {
+      @if (weeks().length) {
         <ol class="cover-weeks" aria-label="Semanas até a prova">
-          @for (week of weeks; track week.label; let i = $index) {
+          @for (week of weeks(); track week.label; let i = $index) {
             <li
               [class.is-now]="week.now"
               [class.is-exam]="week.exam"
@@ -68,7 +68,7 @@
       }
     </section>
 
-    @if (!daysLeft()) {
+    @if (isEnadeComputing() && !daysLeft()) {
       <app-answer-key-promo class="home-answer-key" (open)="answerKey.emit()" />
     }
 
@@ -137,7 +137,7 @@
               </article>
             </section>
           }
-          @if (studyArea(); as a) {
+          @if (isEnadeComputing() && studyArea(); as a) {
             <section class="todo-group" aria-labelledby="home-library">
               <h3 id="home-library" class="group-title">Estudar na Biblioteca</h3>
               <article class="todo-card">
@@ -163,7 +163,7 @@
                   <div class="todo-text">
                     <span class="todo-meta"
                       >{{ item.topic }} ·
-                      {{ originLabel(item.origin, item.demonstration) }}</span
+                      {{ originLabel(item) }}</span
                     >
                     <strong>{{ item.title }}</strong>
                     <span class="todo-status is-danger"
@@ -201,7 +201,7 @@
                   <div class="todo-text">
                     <span class="todo-meta"
                       >{{ row.topic }} ·
-                      {{ originLabel(row.origin, row.demonstration) }}</span
+                      {{ originLabel(row) }}</span
                     >
                     <strong>{{ row.title }}</strong>
                     <span class="todo-status">Disponível para praticar</span>
@@ -296,47 +296,32 @@
         </section>
 
         }
-        <section class="panel" aria-labelledby="home-exam-title">
-          <div class="exam-head">
-            <span class="date-block" aria-hidden="true"
-              ><strong>29</strong><span>NOV</span></span
-            >
-            <div>
-              <span class="panel-meta">Domingo · 4 horas de prova</span>
-              <h2 id="home-exam-title">A prova de 2026</h2>
-            </div>
-          </div>
-          <div
-            class="map-parts"
-            role="img"
-            aria-label="Mapa da prova: 15 questões de Formação Geral, 30 objetivas e 1 discursiva de Computação. A plataforma treina as objetivas de Formação Geral e de Computação."
-          >
-            @for (part of examParts; track part.count) {
-              <div class="map-part" [attr.data-kind]="part.kind">
-                <p class="map-label">
-                  <span>{{ part.label }}</span>
-                  <span>{{ part.count }}</span>
-                </p>
-                <div class="map-cells">
-                  @for (cell of part.cells; track cell) {
-                    <span
-                      class="map-cell"
-                      [style.--cell-index]="cell"
-                    ></span>
-                  }
+        @if (format(); as current) {
+          <section class="panel" aria-labelledby="home-exam-title">
+            <span class="panel-meta">{{ examName() }} · desde {{ current.yearFrom }}</span>
+            <h2 id="home-exam-title">Formato da prova</h2>
+            <p class="format-facts">{{ formatFacts(current) }}</p>
+            <div class="map-parts" role="img" [attr.aria-label]="formatMapLabel(current)">
+              @for (part of formatParts(); track part.label) {
+                <div class="map-part">
+                  <p class="map-label">
+                    <span>{{ part.label }}</span>
+                    <span>{{ part.count }}</span>
+                  </p>
+                  <div class="map-cells">
+                    @for (cell of part.cells; track cell) {
+                      <span class="map-cell" [style.--cell-index]="cell"></span>
+                    }
+                  </div>
                 </div>
-              </div>
-            }
-          </div>
-          <p class="panel-note">
-            Formato do
-            <a [href]="examSource" target="_blank" rel="noopener noreferrer">Inep</a>;
-            pode mudar.
-          </p>
-          <button class="outline" (click)="editionsHub.emit()">
-            Fazer uma prova completa <span aria-hidden="true">→</span>
-          </button>
-        </section>
+              }
+            </div>
+            <p class="panel-note">Formato publicado pela banca para as provas desde {{ current.yearFrom }}; pode mudar.</p>
+            <button class="outline" (click)="editionsHub.emit()">
+              Fazer uma prova completa <span aria-hidden="true">→</span>
+            </button>
+          </section>
+        }
 
         @if (news.state()?.items?.length) {
           <section class="panel home-news" aria-labelledby="home-news-title">

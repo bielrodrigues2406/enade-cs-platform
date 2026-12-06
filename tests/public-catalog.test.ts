@@ -15,7 +15,7 @@ const PND = { trackId: "pnd-computacao", trackPath: "/pnd/computacao", trackName
 function row(overrides: Partial<CatalogRow>): CatalogRow {
   return {
     ...ENADE, familyId: "ENADE", sourceId: "s", year: 2021, modality: "BACHARELADO", area: "Computação",
-    examTitle: "Prova", examUrl: "https://download.inep.gov.br/enade/prova.pdf",
+    examTitle: "Prova", examUrl: "https://download.inep.gov.br/enade/prova.pdf", examSha256: "0".repeat(64),
     keyTitle: "Gabarito", keyUrl: "https://download.inep.gov.br/enade/gabarito.pdf", keyFinality: "DECLARED",
     versionId: `v-${overrides.sourceId ?? "s"}-${overrides.number ?? 1}`, number: 1, title: "Questão", topic: "Redes",
     excerpt: "Enunciado", fingerprint: `f-${overrides.sourceId ?? "s"}-${overrides.number ?? 1}`, promptLength: 120,

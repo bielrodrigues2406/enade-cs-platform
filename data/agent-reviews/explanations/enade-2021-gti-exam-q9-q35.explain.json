@@ -1,0 +1,196 @@
+{
+  "packet": "enade-2021-gti-exam-q9-q35",
+  "explainer": "antigravity-enade-2026-12-04",
+  "cropsManifestSha256": "6d1954d9c5a57b2ea77253f8a49a94503f80a5c8008db52b52f61a98e5444c38",
+  "items": [
+    {
+      "key": "Q9",
+      "area": "Engenharia de software",
+      "subject": "Definição de escopo e renegociação conjunta diante de corte de custos",
+      "explanation": "O texto-base destaca que definir objetivos, escopo, soluções alternativas e restrições em conjunto com as partes interessadas precede o cálculo preciso de custos, riscos e cronograma de um projeto de software.\n\nA alternativa C está correta: diante da redução orçamentária de 25% comunicada pela direção enquanto módulos são desenvolvidos simultaneamente por várias equipes, cabe aos gerentes de cada módulo reunir-se com a direção e demais gerentes para revisar globalmente os requisitos e negociar o que pode ser cortado ou adiado preservando a coerência do sistema integrado.\n\nAs demais opções falham por ignorar essa coordenação: A mantém o escopo inalterado esperando cortes posteriores; B repassa arbitrariamente cortes de 25% de tarefas para cada desenvolvedor sem visão integrada; D altera equipes por redução salarial sem revisar escopo/restrições; e E tenta transferir o corte a outros setores sem negociar requisitos.",
+      "keyConcern": ""
+    },
+    {
+      "key": "Q10",
+      "area": "Sociedade e ética",
+      "subject": "Privacidade da informação e códigos de ética corporativos em TI",
+      "explanation": "A questão trata de códigos de ética corporativos voltados à categoria **privacidade da informação** (coleta, armazenamento e disseminação de dados pessoais).\n\nA alternativa D está correta (II, IV e V). Em II, definir limites à vigilância exercida pelo empregador sobre funcionários relaciona-se diretamente à privacidade no ambiente corporativo (verdadeira). Em IV, regular quais informações podem ser divulgadas a usuários trata diretamente da disseminação autorizada de dados (verdadeira). Em V, estabelecer quais dados ficam armazenados em bancos de dados e sob qual nível de proteção compõe as diretrizes de guarda e privacidade informacional (verdadeira).\n\nJá I trata da categoria **precisão** (exatidão, fidelidade e autenticidade da informação — falsa), e III trata da categoria **acesso** (alocação e permissão aos canais de informação — falsa). Por isso A, B, C e E ficam descartadas.",
+      "keyConcern": ""
+    },
+    {
+      "key": "Q11",
+      "area": "Engenharia de software",
+      "subject": "Estratégia de testes: integração, regressão e esforço",
+      "explanation": "O sistema descrito apresenta três exigências específicas: grande número de interfaces entre componentes, inclusão/modificação frequente de módulos ao longo do projeto e elevado volume simultâneo de usuários e concorrência com outros sistemas.\n\nA alternativa C está correta: os testes de **integração** verificam a comunicação entre o grande número de interfaces e novos módulos acoplados; os testes de **regressão** garantem que modificações e acréscimos de módulos não quebrem funcionalidades já validadas; e os testes de **esforço** (*stress* / carga extrema) avaliam comportamento e limites do sistema sob grande volume de usuários e concorrência simultânea.\n\nAs alternativas A, B, D e E falham ao omitir testes de regressão (cruciais diante de evoluções/modificações frequentes) ou testes de esforço/desempenho adequados à concorrência, priorizando testes unitários/caixa-branca ou recuperação sem cobrir o conjunto completo das restrições apontadas.",
+      "keyConcern": ""
+    },
+    {
+      "key": "Q12",
+      "area": "Redes",
+      "subject": "Protocolos das camadas de aplicação e transporte na arquitetura TCP/IP",
+      "explanation": "No acesso de um cliente via navegador web a um site de comércio eletrônico na arquitetura TCP/IP, trafegam protocolos voltados à transferência segura de páginas web (camada de aplicação com segurança de sessão) sobre transporte confiável orientado a conexão.\n\nA alternativa B está correta (`HTTP, SSL/TLS e TCP`): o navegador comunica-se com o servidor via protocolo de aplicação HTTP, protegido criptograficamente por SSL/TLS (HTTPS — essencial para transações de comércio eletrônico), utilizando o protocolo TCP na camada de transporte para entrega ordenada e confiável dos dados.\n\nAs outras opções contêm erros de função ou camada: A e C substituem TCP por UDP (transporte não confiável inadequado ao HTTP tradicional / comércio eletrônico, além de A citar SSH de acesso remoto via terminal); D e E confundem o sistema de hipermídia WWW com nome de protocolo e citam IP (camada de rede) ou SSH (terminal remoto).",
+      "keyConcern": ""
+    },
+    {
+      "key": "Q13",
+      "area": "Engenharia de software",
+      "subject": "Modelos de processo de software: cascata versus incremental",
+      "explanation": "A questão compara o modelo em cascata (fases sequenciais distintas de especificação, desenvolvimento, validação e evolução) com o modelo incremental (versão inicial rápida refinada por ciclos de *feedback* com o cliente).\n\nA alternativa B está correta (asserções I e II verdadeiras, mas II não justifica I). A asserção I é verdadeira: o modelo em cascata concentra a validação de entrega após a construção completa em estágios finais, não prevendo validação contínua pelo cliente em todas as fases intermediárias. A asserção II também é verdadeira: no desenvolvimento incremental, entregas rápidas e incrementos sucessivos permitem validar cedo e alinhar o produto às necessidades do cliente.\n\nContudo, II não explica a causa de I — elas contrastam características distintas de dois modelos diferentes (a ausência de validação contínua na cascata não decorre de o modelo incremental fazê-lo), tornando A incorreta.",
+      "keyConcern": ""
+    },
+    {
+      "key": "Q14",
+      "area": "Banco de dados",
+      "subject": "Modelagem ER, conectividade e normalização de pedidos",
+      "explanation": "A planilha desnormalizada mistura atributos do cliente (`Cliente, CPF, Endereço, Telefone`), do pedido (`Nro Pedido, Data, Valor Total`) e de cada produto vendido dentro do pedido (`Nro Item Pedido, Produto, Qtd, Valor unitário`). Como um mesmo `Pedido` pode conter vários produtos e um mesmo `Produto` pode aparecer em muitos pedidos, a normalização exige decompor o relacionamento N:M usando a entidade associativa `Item Pedido`.\n\nA alternativa E está correta: um `Cliente` faz `1:N` `Pedido` (`1` cliente faz `N` pedidos); um `Pedido` possui `1:N` `Item Pedido` (`1` pedido agrupa `N` itens); e um `Produto` associa-se em `1:N` com `Item Pedido` (`N` itens apontam para `1` produto cadastrado — logo `Item Pedido` `(N)` liga-se a `Produto` `(1)`).\n\nA e B omitem a entidade `Item Pedido` necessária para `Nro Item Pedido` e `Qtd`; C inverte para `Item Pedido 1:N Produto`; e D mantém `N:N` sem decompor o lado de `Produto`.",
+      "keyConcern": ""
+    },
+    {
+      "key": "Q15",
+      "area": "Sistemas distribuídos",
+      "subject": "Arquitetura de Software como Serviço (SaaS) em computação em nuvem",
+      "explanation": "A questão analisa a estrutura técnica e operacional do modelo de computação em nuvem SaaS (*Software as a Service*), exemplificado por ferramentas corporativas acessadas pela internet.\n\nA alternativa A está correta (asserções I e II verdadeiras, e II justifica I). A asserção I é verdadeira porque aplicações SaaS são hospedadas centralmente na nuvem para atender simultaneamente a múltiplos clientes corporativos ou individuais sem exigir instalação e processamento locais pesados. A asserção II também é verdadeira porque os clientes acessam o aplicativo diretamente por navegadores web (clientes leves), enquanto toda a administração de rede, sistemas operacionais, servidores físicos/virtuais e armazenamento fica a cargo do provedor de serviços.\n\nAlém disso, II justifica exatamente por que o modelo SaaS descrito em I funciona como alternativa viável ao processamento local: ao delegar toda a infraestrutura ao provedor via acesso em navegador, o cliente consome apenas o serviço hospedado na nuvem.",
+      "keyConcern": ""
+    },
+    {
+      "key": "Q16",
+      "area": "Sistemas de informação",
+      "subject": "Ciência de dados, cognição humana, visualização e vieses heurísticos",
+      "explanation": "Os textos contrastam o suporte de dados e Big Data na decisão estratégica (Texto I) com as limitações racionais e cognitivas humanas descritas no processo decisório (Texto II).\n\nA alternativa B está correta (II e IV). Em II, como a qualidade bruta dos dados não basta e a mente humana interpreta a informação para decidir, recursos e abordagens visuais facilitam a compreensão e qualificam a tomada de decisão (verdadeira). Em IV, heurísticas cognitivas que simplificam escolhas rápidas ignorando parte das evidências podem gerar vieses sistemáticos e prejudicar decisões não totalmente racionais (verdadeira).\n\nEm I, maior volume bruto de informações não assegura melhores decisões sem filtragem e interpretação qualificada (falsa). Em III, contradiz diretamente os processos cognitivos ao afirmar que o formato de apresentação não influencia o decisor (falsa). Por isso A, C, D e E são incorretas.",
+      "keyConcern": ""
+    },
+    {
+      "key": "Q17",
+      "area": "Sistemas de informação",
+      "subject": "Conceito e papel do Business Intelligence (BI) no suporte à decisão",
+      "explanation": "O enunciado apresenta *Business Intelligence* (BI) e análise de dados como meios de entregar a informação correta aos gestores no momento oportuno para apoiar a decisão organizacional.\n\nA alternativa D está correta: BI engloba uma arquitetura e infraestrutura integrada voltada ao armazenamento consolidado (como *data warehouses*), integração, geração de relatórios, painéis e análise de dados oriundos do ambiente empresarial com informações relevantes para apoiar decisões estratégicas e táticas.\n\nAs demais alternativas definem outros conceitos ou subconjuntos restritos: A descreve sistemas de processamento de transações (SPT/OLTP) operacionais; B descreve sistemas integrados de gestão empresarial (ERP) unificando áreas funcionais; C reduz o BI a uma ferramenta sobre dados apenas transacionais brutos; e E descreve gerenciamento da cadeia de suprimentos (SCM) com fornecedores.",
+      "keyConcern": ""
+    },
+    {
+      "key": "Q18",
+      "area": "Sistemas de informação",
+      "subject": "Seleção, implantação e motivação estratégica de sistemas ERP",
+      "explanation": "A questão aborda critérios de contratação, implantação e objetivos estratégicos de sistemas integrados ERP (*Enterprise Resource Planning*) baseados em dados centralizados.\n\nA alternativa E está correta (I, II e IV). Em I, escolher fornecedores sem rigor e sem observar critérios pré-estabelecidos compromete a implantação e gera conflitos entre contratante e fornecedor (verdadeira). Em II, postura ética, qualidade dos serviços e capacidade evolutiva do fornecedor devem nortear a seleção alinhada aos requisitos de negócio (verdadeira). Em IV, organizações implantam ERPs tanto para substituir sistemas legados obsoletos quanto para integrar dados transacionais dispersos em uma base única (verdadeira).\n\nA afirmação III está incorreta porque a análise e o redesenho dos processos organizacionais devem ocorrer **antes** da aquisição e implantação definitiva do ERP (e não somente após a compra), para assegurar aderência entre sistema e negócio — descartando B, C e D.",
+      "keyConcern": ""
+    },
+    {
+      "key": "Q19",
+      "area": "Engenharia de software",
+      "subject": "Papéis e cerimônias da metodologia ágil Scrum",
+      "explanation": "A questão avalia papéis (*Product Owner*, *ScrumMaster*, time) e eventos (*Sprint*, *Daily Scrum*, planejamento) do método ágil Scrum.\n\nA alternativa C está correta (III e IV). A afirmação III define corretamente a reunião diária (*Daily Scrum*) como evento curto de até 15 minutos voltado ao alinhamento diário sobre o que foi concluído, o plano até a reunião seguinte e eventuais impedimentos (verdadeira). A afirmação IV descreve corretamente o *Product Owner* como responsável por gerir, esclarecer, disponibilizar e priorizar o *Product Backlog* para orientar as entregas de valor do projeto (verdadeira).\n\nJá I é falsa porque alterar composição do time ou metas de qualidade no meio da *Sprint* compromete o foco do ciclo (e o *ScrumMaster* é facilitador, não gerente controlador); e II é falsa porque revisar práticas de processo para melhoria contínua ocorre na **Retrospectiva da Sprint**, não na reunião de planejamento.",
+      "keyConcern": ""
+    },
+    {
+      "key": "Q20",
+      "area": "Programação",
+      "subject": "Expressão booleana composta em estrutura condicional de pseudocódigo",
+      "explanation": "No pseudocódigo `\"bonus_salarial_1\"`, a linha 03 declara as variáveis `salario, bonus : real`, e a linha 05 lê a entrada via `leia(salario)`. O critério para conceder o bônus de 10% exige que o salário esteja na faixa **entre 1.045,00 e 1.544,00 reais, inclusive** (ou seja, simultaneamente `>= 1045.00` e `<= 1544.00`).\n\nA alternativa A está correta: `se((salario >= 1045.00) e (salario <= 1544.00)) entao` utiliza exatamente a variável declarada (`salario`), os operadores relacionais inclusivos pedidos (`>=`, `<=`) e o conectivo lógico de conjunção `e` listado no enunciado.\n\nNas demais alternativas: B emprega disjunção `ou` (aceitaria qualquer valor real); C e E referenciam variável inexistente `valor`; e D erra os limites (`>= 1046.00` e `< 1545.00`, excluindo 1045,00 e centavos acima de 1544,00) além de empregar `ou`.",
+      "keyConcern": ""
+    },
+    {
+      "key": "Q21",
+      "area": "Sistemas de informação",
+      "subject": "Objetivos, benefícios e natureza não prescritiva do ITIL",
+      "explanation": "O texto apresenta o ITIL (*Information Technology Infrastructure Library*) como biblioteca de boas práticas para alinhar o gerenciamento de serviços de TI às demandas do negócio.\n\nA alternativa E está correta (II, III e IV). Em II, o ITIL promove transparência e vocabulário compartilhado sobre níveis de serviço entre TI e áreas de negócio (verdadeira). Em III, seus processos estruturados facilitam identificar pontos falhos e implantar ciclos de melhoria contínua (verdadeira). Em IV, a padronização orientada a serviços eleva a qualidade operacional e a entrega de valor ao cliente (verdadeira).\n\nA afirmação I é falsa porque o ITIL consiste em um conjunto de **boas práticas flexíveis e adaptáveis** (não em uma metodologia rígida ou prescritiva que imponha detalhadamente passo a passo fixo para qualquer empresa), invalidando A, B e D.",
+      "keyConcern": ""
+    },
+    {
+      "key": "Q22",
+      "area": "Sistemas de informação",
+      "subject": "Etapa de Melhoria Continuada de Serviço no ciclo de vida ITIL",
+      "explanation": "A questão solicita caracterizar a etapa de Melhoria Continuada de Serviço (*Continual Service Improvement* — CSI) dentro do ciclo de vida dos serviços do ITIL.\n\nA alternativa B está correta: a Melhoria Continuada de Serviço orienta, por meio de princípios, práticas e métodos de gerenciamento da qualidade, como medir, analisar e aprimorar continuamente a qualidade dos serviços, a eficiência operacional e o alinhamento contínuo com o negócio.\n\nAs outras alternativas descrevem as demais etapas do ciclo de vida do ITIL: A corresponde à **Operação de Serviço** (atividades cotidianas de entrega e suporte); C corresponde à **Estratégia de Serviço** (ativos estratégicos, políticas e diretrizes); D corresponde à **Transição de Serviço** (implantação de serviços novos/alterados, mudanças, configuração e liberação); e E enfatiza concepção/desenho e mudanças amplas de gerenciamento mais associadas ao desenho/transição.",
+      "keyConcern": ""
+    },
+    {
+      "key": "Q23",
+      "area": "Sistemas de informação",
+      "subject": "Fases do ciclo de vida de serviços segundo o ITIL",
+      "explanation": "A questão avalia as atribuições das fases do ciclo de vida de gerenciamento de serviços em TI segundo a biblioteca ITIL.\n\nA alternativa E está correta (I, III e IV). Em I, a **Estratégia de Serviço** define direcionamento estratégico, clientes-alvo e portfólio de serviços (verdadeira). Em III, a **Transição de Serviço** estrutura recursos, testes e implantações para colocar serviços novos ou modificados em produção garantindo fidelidade aos requisitos definidos na Estratégia e no Desenho (verdadeira). Em IV, a **Operação de Serviço** executa a entrega diária em que clientes e usuários consomem o serviço e percebem seu valor efetivo (verdadeira).\n\nA afirmação II está incorreta por atribuir ao **Desenho de Serviço** atividades de planejamento e execução de mudanças e implantações de liberações em produção — responsabilidades que pertencem à fase de **Transição de Serviço**, descartando A, B e D.",
+      "keyConcern": ""
+    },
+    {
+      "key": "Q24",
+      "area": "Sociedade e ética",
+      "subject": "Impactos sociais, éticos e comportamentais das tecnologias digitais",
+      "explanation": "A partir do texto sobre ética na tecnologia, analisa-se como o avanço tecnológico acelera impactos sociais positivos e dilemas morais pré-existentes na sociedade.\n\nA alternativa B está correta (I e IV, apenas). A afirmação I é verdadeira porque a internet e as tecnologias da informação ampliam conexões sociais e fluxos colaborativos em rede. A afirmação IV também é verdadeira: o uso excessivo de telas e aparelhos móveis conectados associa-se a prejuízos documentados à saúde física (sedentarismo, distúrbios do sono) e emocional.\n\nA afirmação II falha diante do texto ao colocar os crimes cibernéticos simplesmente como consequência causada pelo avanço tecnológico (o texto ressalta que dilemas éticos preexistem e não são exclusividade da tecnologia, que apenas amplia proporção e velocidade). A afirmação III falha grosseiramente ao dissociar a disseminação de informações falsas de impactos sociais graves.",
+      "keyConcern": ""
+    },
+    {
+      "key": "Q25",
+      "area": "Engenharia de software",
+      "subject": "Atividades fundamentais do processo de software",
+      "explanation": "A questão examina três atividades fundamentais da Engenharia de Software: especificação, validação e evolução.\n\nA alternativa D está correta (II e III, apenas). Na afirmação II, a **Validação de Software** verifica e assegura junto ao cliente que o sistema construído atende aos requisitos e expectativas especificados (verdadeira). Na afirmação III, a **Evolução do Software** engloba a manutenção e modificação contínua do produto para adaptá-lo a mudanças nas necessidades dos clientes e nas condições de mercado (verdadeira).\n\nJá a afirmação I está incorreta ao misturar papéis das atividades fundamentais: **Especificação de Software** define o que o sistema deve fazer e suas restrições operacionais (requisitos); o ato de **projetar e programar** o software constitui a fase subsequente de **Projeto e Implementação** (desenvolvimento).",
+      "keyConcern": ""
+    },
+    {
+      "key": "Q26",
+      "area": "Segurança",
+      "subject": "Política de Segurança da Informação e Política de Uso Aceitável",
+      "explanation": "A questão analisa a hierarquia documental da segurança da informação baseada em padrões como a ISO 27001, relacionando a Política de Segurança da Informação (PSI) corporativa às políticas específicas derivadas, como a Política de Uso Aceitável (AUP).\n\nA alternativa A está correta (asserções I e II verdadeiras, e II justifica I). Na asserção I, a Política de Segurança define a postura global e desdobra-se em normas e políticas derivadas que disciplinam permissões de acesso e condutas permitidas sobre ativos de informação (verdadeira). Na asserção II, a Política de Uso Aceitável materializa exatamente esse detalhamento ao especificar regras aceitáveis de uso para computadores, dispositivos sem fio, telefonia e acesso à internet (verdadeira).\n\nPor definir diretamente como os usuários utilizam os recursos sob o guarda-chuva da PSI, II exemplifica e justifica por que a Política de Segurança origina essas políticas específicas (I).",
+      "keyConcern": ""
+    },
+    {
+      "key": "Q27",
+      "area": "Sistemas de informação",
+      "subject": "Plano de Continuidade de Negócios e impacto estratégico",
+      "explanation": "A questão relaciona governança de TI e gerenciamento de continuidade de negócios ao exemplo de operações globais tolerantes a eventos catastróficos.\n\nA alternativa D está correta (asserção I falsa, asserção II verdadeira). A asserção I é falsa porque, embora o Plano de Continuidade de Negócios (PCN) organize respostas operacionais contra falhas de instalações, pessoas ou sistemas, manter operações críticas funcionando em crises protege receitas, reputação, confiança de clientes e conformidade regulatória — impactando **diretamente** a competitividade e o valor de mercado da organização.\n\nA asserção II é verdadeira: descreve fielmente o propósito central de um PCN de mapear processos críticos de negócio e definir procedimentos e recursos de contingência caso os sistemas ou instalações tornem-se inoperantes. Por isso A, B, C e E são incorretas.",
+      "keyConcern": ""
+    },
+    {
+      "key": "Q28",
+      "area": "Engenharia de software",
+      "subject": "Gerenciamento por Processos (BPM) e notação BPMN",
+      "explanation": "Os textos definem BPM (*Business Process Management*) como abordagem de gestão e melhoria contínua de processos e BPMN (*Business Process Model and Notation*) como linguagem gráfica padronizada inteligível a analistas de negócio e equipes técnicas.\n\nA alternativa C está correta (I e II, apenas). Em I, a abordagem de BPM permite mapear e modelar processos atuais (*as-is*) e simular cenários futuros (*to-be*) com propostas de melhoria (verdadeira). Em II, além de desenhar e implantar fluxos, o BPM envolve governança, monitoramento contínuo, controle administrativo e supervisão para manter os processos alinhados aos objetivos estratégicos de negócio (verdadeira).\n\nJá a afirmação III é falsa: embora forneça notação gráfica padrão, a BPMN permite múltiplos níveis de abstração (visões de alto nível descritivas até detalhamento executável), **não exigindo** que todo diagrama represente todas as atividades no nível máximo de detalhe.",
+      "keyConcern": ""
+    },
+    {
+      "key": "Q29",
+      "area": "Engenharia de software",
+      "subject": "Grupos de processos de gerenciamento de projetos no Guia PMBOK",
+      "explanation": "O Guia PMBOK (6ª edição) organiza 49 processos em cinco grupos (Iniciação, Planejamento, Execução, Monitoramento e Controle, Encerramento) distribuídos por dez áreas de conhecimento.\n\nA alternativa A está correta: o grupo de processos de **Monitoramento e Controle** acompanha, analisa e regula o progresso e o desempenho do projeto para identificar variações e áreas onde mudanças no plano sejam necessárias.\n\nAs outras opções trocam os grupos correspondentes segundo o guia: B está errada porque Iniciação abrange apenas *Desenvolver o Termo de Abertura* (Integração) e *Identificar as Partes Interessadas* (EAP e cronograma ficam no Planejamento); C troca para Planejamento os dois processos da Iniciação; D atribui ao único processo de Integração na Execução avaliações/aceites ligados ao Encerramento/Controle; e E descreve gerenciamento de trabalho/qualidade/conhecimento/equipe típicos da Execução como se fossem do Encerramento.",
+      "keyConcern": ""
+    },
+    {
+      "key": "Q30",
+      "area": "Sistemas de informação",
+      "subject": "Colaboração interfuncional na gestão de processos de negócio",
+      "explanation": "O texto-base enfatiza que nenhum analista de processos resolve problemas isoladamente: mapear e aprimorar processos exige trabalho conjunto e envolvimento precoce dos colaboradores de toda a organização.\n\nA alternativa A está correta (I e III, apenas). Em I, ouvir atentamente cada ator envolvido sobre suas responsabilidades no processo novo ou aprimorado reflete diretamente a postura colaborativa preconizada (verdadeira). Em III, adotar dinâmicas e métodos voltados à criação coletiva e colaboração alinha-se integralmente à necessidade de envolvimento compartilhado descrita no texto (verdadeira).\n\nEm II, orientar reformas de processo segundo interesses particulares individuais prejudica a visão sistêmica organizacional (falsa). Em IV, restringir as discussões às fronteiras departamentais isoladas (visão em silos) contraria a natureza interfuncional de processos ponta a ponta (falsa). Logo B, C, D e E são incorretas.",
+      "keyConcern": ""
+    },
+    {
+      "key": "Q31",
+      "area": "Sistemas de informação",
+      "subject": "Adoção, adaptação (tropicalização) e integração do modelo COBIT",
+      "explanation": "O texto-base afirma que o sucesso do COBIT depende de considerar maturidade e cultura da empresa, podendo requerer adaptação (*tropicalização*) à realidade organizacional.\n\nA alternativa E está correta (ambas as asserções I e II são falsas). A asserção I falha ao afirmar que o uso do COBIT é **necessário** (condição indispensável) para garantir êxito no planejamento estratégico de TI — muitas empresas atingem êxito estratégico com outras práticas ou arcabouços sem adotar obrigatoriamente o COBIT. A asserção II também falha ao condicionar a tropicalização do COBIT à obrigatoriedade de combiná-lo com outros modelos apenas em nível operacional, e ao descrever como obrigatória essa dependência quando o texto trata da adequação cultural e de nível de controle dentro da própria realidade da empresa.",
+      "keyConcern": ""
+    },
+    {
+      "key": "Q32",
+      "area": "Sistemas operacionais",
+      "subject": "Separação entre núcleo (kernel) e camada de aplicação em sistemas móveis",
+      "explanation": "A notícia descreve atualizações na interface do usuário e em aplicativos de usuário (tela inicial, tela de bloqueio, app de fotos, mensagens e API aberta de assistente de voz) no sistema operacional móvel ABC.\n\nA alternativa C está correta: alterações em página inicial, tela de bloqueio e aplicativos situam-se na camada de apresentação/espaço de usuário (implementadas por um ou mais processos), enquanto o núcleo (*kernel*) preserva seu papel essencial de gerenciar recursos e escalonar a execução dos processos dos aplicativos.\n\nAs outras opções distorcem o conceito de *kernel*: A e D afirmam erroneamente que recursos de aplicativos mudam funções básicas do *kernel* tornando execução independente do *hardware* ou removendo o *kernel* da memória principal; B erra ao dizer que um aplicativo mais complexo reduz a quantidade de processos no *kernel*; e E nega funções centrais do *kernel* na gerência de memória e escalonamento.",
+      "keyConcern": ""
+    },
+    {
+      "key": "Q33",
+      "area": "Sistemas de informação",
+      "subject": "Alinhamento estratégico entre Tecnologia da Informação e negócio",
+      "explanation": "A questão examina o alinhamento estratégico entre TI e organização por meio de governança, papéis claros e atendimento a requisitos de negócio e conformidade.\n\nA alternativa E está correta (I, III e IV). A afirmação I é verdadeira: o alinhamento estratégico concretiza-se quando investimentos e projetos de TI apoiam diretamente missão, objetivos e metas organizacionais. A afirmação III é verdadeira: patrocínio e apoio da alta administração são fatores críticos para priorizar recursos e legitimar a integração entre TI e negócio. A afirmação IV é verdadeira: conforme citado no texto-base, a governança alinhada também assegura atendimento a demandas regulamentares, legais, sociais e ambientais.\n\nJá a afirmação II está incorreta justamente por pregar um planejamento estratégico de TI desenvolvido de forma **independente** do negócio — contrariando o princípio central do alinhamento conjunto entre planejamento corporativo e de TI.",
+      "keyConcern": ""
+    },
+    {
+      "key": "Q34",
+      "area": "Sistemas de informação",
+      "subject": "Perfil gerencial, liderança executiva e alinhamento em TI",
+      "explanation": "A questão aborda o papel crescente da liderança executiva de TI nas decisões corporativas e a integração entre competências gerenciais e objetivos estratégicos de negócio.\n\nA alternativa D está correta (I, II e III). Em I, políticas de governança e alinhamento aproximam continuamente o perfil do gestor de TI ao dos demais executivos da empresa (verdadeira). Em II, a dependência estratégica da TI ampliou o espaço de executivos ligados à tecnologia nos conselhos diretivos (verdadeira). Em III, construir relações de confiança e engajamento com a equipe é essencial para comprometimento e melhoria contínua (verdadeira).\n\nJá a afirmação IV é incorreta ao hierarquizar de forma absoluta o relacionamento interpessoal como mais relevante que o domínio e a experiência técnica na área (ambos são competências complementares exigidas na gestão de TI), invalidando B, C e E.",
+      "keyConcern": "O título da referência bibliográfica citada na questão menciona Chief Information Officers (CIO), enquanto o enunciado e os itens II, III e IV grafam Chief Executive Officer (CEO); manteve-se a análise coerente com o texto apresentado."
+    },
+    {
+      "key": "Q35",
+      "area": "Engenharia de software",
+      "subject": "Auditoria de TI e classificação dos controles gerais de TI",
+      "explanation": "O enunciado organiza os controles gerais de auditoria de TI em três grupos: Controles Gerais de Governança, Controles Gerais de Gerenciamento e Controles Gerais de Ambiente Técnico.\n\nA alternativa C está correta (I e II, apenas). A afirmação I é verdadeira porque o grupo de **Governança de TI** engloba controles voltados a assegurar princípios diretores, políticas institucionais e processos estruturados de gerenciamento e segurança. A afirmação II é verdadeira porque o grupo de **Gerenciamento de TI** cobre controles sobre ciclo de vida de sistemas, aquisição de *software*, documentação técnica e procedimentos operacionais de controle.\n\nJá a afirmação III é falsa por atribuir ao grupo de **Ambiente Técnico** controles organizacionais amplos relacionados à estrutura da organização e definição geral de deveres e responsabilidades administrativas (que pertencem à esfera de governança/gerenciamento administrativo, não ao ambiente técnico de infraestrutura, redes e bancos).",
+      "keyConcern": ""
+    }
+  ]
+}

@@ -21,7 +21,7 @@ const CATALOG_TTL_MS = 60_000;
 export type CatalogRow = {
   trackId: string; trackPath: string; trackName: string; trackPosition: number;
   familyId: ExamFamilyId; sourceId: string; year: number; modality: string; area: string;
-  examTitle: string; examUrl: string;
+  examTitle: string; examUrl: string; examSha256: string;
   keyTitle: string; keyUrl: string; keyFinality: string | null;
   versionId: string; number: number; title: string; topic: string;
   /** Início do enunciado como está no banco; summary() tira os marcadores e faz a linha da lista. */
@@ -51,6 +51,8 @@ export type PublicEdition = {
   shortLabel: string;
   year: number; modality: string; area: string;
   exam: { title: string; url: string };
+  /** SHA-256 do PDF da prova: identifica a capa (exam-covers.ts). */
+  examSha256: string;
   answerKey: { title: string; url: string; finality: string | null };
   /** Em ordem de número oficial. */
   questions: PublicQuestionRef[];
@@ -116,6 +118,7 @@ function addEdition(row: CatalogRow, tracks: Map<string, PublicTrack>, editions:
     shortLabel: editionShortLabel(row.year, row.modality),
     year: row.year, modality: row.modality, area: row.area,
     exam: { title: row.examTitle, url: row.examUrl },
+    examSha256: row.examSha256,
     answerKey: { title: row.keyTitle, url: row.keyUrl, finality: row.keyFinality },
     questions: [],
   };
@@ -172,7 +175,7 @@ function modalityRank(modality: string): number {
 const CATALOG_SQL = `
   SELECT t.id AS "trackId",t.path AS "trackPath",t.name AS "trackName",t.position AS "trackPosition",
     s.exam_family_id AS "familyId",s.id AS "sourceId",s.year,s.modality,s.area,
-    s.title AS "examTitle",s.official_url AS "examUrl",
+    s.title AS "examTitle",s.official_url AS "examUrl",s.sha256 AS "examSha256",
     k.title AS "keyTitle",k.official_url AS "keyUrl",k.key_finality AS "keyFinality",
     q.id AS "versionId",q.source_question_number AS number,q.title,q.topic,
     -- Sem juntar as linhas: os marcadores de código e de figura ocupam linhas próprias.

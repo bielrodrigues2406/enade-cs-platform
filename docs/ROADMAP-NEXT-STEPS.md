@@ -5,6 +5,9 @@ Mapa operacional e estratégico consolidando **o que está pronto**, **o que fal
 > [!NOTE]
 > Todas as contagens, URLs, prazos de editais e pendências abaixo vêm de medição direta no repositório, no portal do Inep, no portal da SBC e na pilha de PRs abertos em `03/12/2026` (`#80–#89` + `claude/elegant-einstein-u5hxy5`@`c838788`). Nenhum volume futuro é tratado como já publicado.
 
+> [!IMPORTANT]
+> **Atualização de `04/12/2026`:** os passos 1, 2, 3 e 5 do trilho crítico (seção 2) estão concluídos. A `main` (`d912d0b`, CI verde) tem os cinco POSCOMP `2022–2026` conferidos em `held/` (`343/343` aprovadas, nenhuma explicação recusada), a migration `038` (página da SBC como URL oficial de cópias `MIRROR`, decisão 3a resolvida) e o `CQ2-API3b`. Gabriel escolheu o escopo completo `2022–2026` (decisão 3b). Falta só confirmar o e-mail de teste do `direitos@` (passo 4) e então o `POS-PUB1`. A ordem de execução por agente está em [PARALLEL-WORK-PLAN](PARALLEL-WORK-PLAN.md).
+
 ---
 
 ## 1. Fotografia real do projeto hoje (`03/12/2026`)
@@ -97,12 +100,11 @@ Por que vem **antes** de cursos fora de Computação: (a) **57/57 PDFs oficiais 
 
 ---
 
-## 6. Decisões que dependem apenas de Gabriel (em ordem de urgência)
+## 6. Decisões que dependem apenas de Gabriel (em ordem de urgência, atualizado em `04/12/2026`)
 
-1. **Merge da pilha atual (`#80 → #89` + `claude/elegant-einstein-u5hxy5`):** autorizar integração assim que Claude fechar `2026` e `2022`.
-2. **Salvaguarda 4 do ADR-017:** criar o encaminhamento `direitos@cadernocc.com.br` e confirmar recebimento de e-mail de teste.
-3. **Escopo do 1º lançamento público do POSCOMP (`POS-IMP1`):**
-   - *(a)* Publicar primeiro apenas `2024` + `2022` (`137` válidas com URLs oficiais na SBC) ou autorizar `migration 038` para `MIRROR` com URL oficial da página da SBC em `2023/2025/2026`?
-   - *(b)* Incluir `2026` (`+68`) mesmo sem folha de capa no PDF do espelho, ou publicar `2022–2025` (`275` válidas, 100% com editais + capas conferidos) até a SBC subir `caderno_2026.pdf` completo?
-4. **Ordem após o piloto POSCOMP:** confirmar a sequência recomendada **`POSCOMP 2017–2019` (`+202`) + `ENADE 2021 SI/ADS` (`+53` técnicas)** (com adendo ao ADR-018 sobre modelagem de curso/FG) antes de abrir a frente **ENADE 2027 Saúde (Camada 1)**.
-5. **Prioridade de `A11Y-FIG1`:** antes ou depois de ligar o POSCOMP em produção.
+Resolvidas: merge da pilha (`#80–#96`), política de URL (migration `038`), escopo `2022–2026` com `343` válidas, ordem `POSCOMP 2017–2019` → demais cursos do ENADE, e `A11Y-FIG1` depois do POSCOMP no ar.
+
+1. **Salvaguarda 4 do ADR-017:** confirmar que um e-mail de teste enviado a `direitos@cadernocc.com.br` chegou à caixa de destino (DNS e encaminhamento já configurados).
+2. **Ligar o POSCOMP em produção:** `EXAM_FAMILIES=ENADE,PND,POSCOMP` na EC2, depois do merge do `POS-PUB1`.
+3. **Primeira frente nova:** escolher com base no `FRONT-MAP1` ([PARALLEL-WORK-PLAN §7](PARALLEL-WORK-PLAN.md#7-front-map1--como-mapear-novas-frentes)).
+4. **ENADE 2027 Saúde:** autorizar a Camada 1 (enunciado e gabarito oficial, sem comentário clínico).

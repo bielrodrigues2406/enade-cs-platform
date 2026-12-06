@@ -1,5 +1,582 @@
-/* Prova completa da edição (SIM-1): escolha, cronômetro e resultado por bloco.
-   O restante do treino usa os estilos .practice-* globais. */
+/*
+ * Treino, simulado e prova completa (docs/DESIGN-CADERNO.md §5.3).
+ * Em andamento: uma barra fixa de uma linha (sair, o que está aberto e a
+ * posição, tempo, pausa e folha), a questão e a folha de respostas, que fica
+ * ao lado no computador e vira folha de baixo no celular.
+ */
+:host {
+  --exam-bar-height: 4.25rem;
+}
+
+/* Barra da prova: fixa sob o cabeçalho, com o fio duplo das folhas do Caderno. */
+.exam-bar {
+  position: sticky;
+  top: var(--header-height);
+  z-index: 3;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--space-4);
+  min-height: var(--exam-bar-height);
+  margin-bottom: var(--space-6);
+  padding-block: var(--space-2);
+  border-bottom: 3px double var(--color-border-strong);
+  background: var(--color-bg);
+}
+.exam-bar-exit {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  min-height: 44px;
+  padding: 0 var(--space-2) 0 var(--space-1);
+  border: 0;
+  background: transparent;
+  color: var(--color-accent);
+  font-weight: var(--weight-medium);
+}
+.exam-bar-exit:hover:not(:disabled) {
+  background: var(--color-surface-sunken);
+}
+.exam-bar-exit svg,
+.exam-bar-tool svg {
+  flex: none;
+  width: 16px;
+  height: 16px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.exam-bar-title {
+  min-width: 0;
+}
+.exam-bar-kicker {
+  margin: 0;
+  overflow: hidden;
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  letter-spacing: var(--tracking-label);
+  text-transform: uppercase;
+  color: var(--color-family, var(--color-text-muted));
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.exam-bar-title h1 {
+  margin: 0;
+  font-family: var(--font-reading);
+  font-size: var(--text-xl);
+  font-weight: 600;
+  line-height: 1.25;
+  letter-spacing: -0.01em;
+}
+.exam-bar-title h1:focus {
+  outline: none;
+}
+.exam-bar-title h1:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 2px;
+}
+.exam-bar-tools {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+.exam-bar-tool {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: 44px;
+  padding: 0 var(--space-3);
+  border: var(--border-thin) solid var(--color-border-control);
+  border-radius: var(--radius-sm);
+  background: var(--color-surface);
+  color: var(--color-text);
+  font-weight: var(--weight-medium);
+}
+.exam-bar-tool:hover:not(:disabled) {
+  background: var(--color-surface-sunken);
+}
+.exam-bar-sheet-count {
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  font-variant-numeric: tabular-nums;
+  color: var(--color-text-muted);
+}
+.exam-time-up {
+  margin: calc(-1 * var(--space-4)) 0 var(--space-6);
+  color: var(--color-danger-text);
+  font-size: var(--text-sm);
+}
+
+/* Questão e folha lado a lado no computador. */
+.practice-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 17.5rem;
+  gap: var(--space-10);
+  align-items: start;
+}
+.practice-sheet {
+  min-width: 0;
+}
+/* A folha rola por dentro do cartão; "Revisar e finalizar" fica sempre ao alcance. */
+.practice-aside {
+  position: sticky;
+  top: calc(var(--header-height) + var(--exam-bar-height) + var(--space-4));
+  /* Cabe na tela já na posição inicial, abaixo da barra e do respiro do topo. */
+  max-height: calc(100dvh - var(--header-height) - var(--exam-bar-height) - 5rem);
+  overflow: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  border: var(--border-thin) solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+}
+.practice-options {
+  margin-top: var(--space-6);
+}
+.practice-answer-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-1) var(--space-4);
+  margin-top: var(--space-3);
+}
+.practice-mark {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: 44px;
+}
+.practice-save-status {
+  flex: 1 1 100%;
+  min-height: var(--space-6);
+  margin: 0;
+  font-size: var(--text-sm);
+  color: var(--color-text-muted);
+}
+.practice-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+  margin-block: var(--space-6);
+}
+.practice-item-actions {
+  justify-content: space-between;
+  padding-top: var(--space-5);
+  border-top: var(--border-thin) solid var(--color-border);
+}
+
+/* Folha de respostas: grade de cinco colunas, a letra marcada em cada célula. */
+.practice-map {
+  min-width: 0;
+  padding: var(--space-4) var(--space-4) 0;
+}
+.sheet-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+.sheet-title {
+  margin: 0;
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  font-weight: 650;
+  letter-spacing: var(--tracking-label);
+  text-transform: uppercase;
+}
+.sheet-count {
+  margin: var(--space-1) 0 var(--space-2);
+  font-size: var(--text-sm);
+  color: var(--color-text-muted);
+}
+.sheet-progress {
+  display: block;
+  height: 3px;
+  overflow: hidden;
+  border-radius: 2px;
+  background: var(--color-border);
+}
+.sheet-progress > span {
+  display: block;
+  width: calc(var(--value, 0) * 100%);
+  height: 100%;
+  background: var(--color-accent);
+  transition: width var(--duration-base) var(--ease-out);
+}
+.sheet-grid {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 4px;
+  margin: var(--space-4) 0 var(--space-3);
+  padding: 0;
+  list-style: none;
+}
+.sheet-cell {
+  position: relative;
+  display: grid;
+  place-items: center;
+  align-content: center;
+  width: 100%;
+  min-height: 44px;
+  padding: 2px 0;
+  border: var(--border-thin) solid var(--color-border);
+  border-radius: var(--radius-sm);
+  background: var(--color-bg);
+  color: var(--color-text);
+  font-family: var(--font-mono);
+  font-weight: var(--weight-regular);
+  letter-spacing: 0;
+  transition:
+    background-color 320ms var(--ease-out),
+    border-color 200ms var(--ease-out),
+    box-shadow 200ms var(--ease-out);
+}
+.sheet-cell:hover:not(:disabled) {
+  border-color: var(--color-border-control);
+  background: var(--color-surface-sunken);
+}
+.sheet-cell-number {
+  font-size: var(--text-xs);
+  line-height: 1.1;
+  color: var(--color-text-muted);
+}
+.sheet-cell-letter {
+  min-height: 1.15em;
+  font-size: var(--text-sm);
+  font-weight: 650;
+  line-height: 1.15;
+}
+.sheet-cell.is-answered {
+  border-color: color-mix(in srgb, var(--color-accent) 35%, var(--color-border));
+  background: var(--color-accent-soft);
+}
+.sheet-cell.is-answered .sheet-cell-number,
+.sheet-cell.is-answered .sheet-cell-letter {
+  color: var(--color-accent);
+}
+/* Marcada para revisar: canto dobrado, como orelha de página. */
+.sheet-cell.is-marked::after {
+  content: "";
+  position: absolute;
+  top: -1px;
+  right: -1px;
+  border-style: solid;
+  border-width: 0 11px 11px 0;
+  border-color: transparent var(--color-warning-text) transparent transparent;
+  border-top-right-radius: var(--radius-sm);
+}
+.sheet-cell.is-right {
+  border-color: var(--color-success-border);
+  background: var(--color-success-bg);
+}
+.sheet-cell.is-wrong {
+  border-color: var(--color-danger-border);
+  background: var(--color-danger-bg);
+}
+.sheet-cell[aria-current="step"] {
+  border-color: var(--color-accent);
+  box-shadow: inset 0 0 0 1px var(--color-accent);
+}
+.sheet-legend {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-1) var(--space-2);
+  margin: 0;
+  font-size: var(--text-xs);
+  color: var(--color-text-muted);
+}
+.sheet-legend-answered,
+.sheet-legend-marked {
+  position: relative;
+  display: inline-block;
+  width: 12px;
+  height: 12px;
+  border: var(--border-thin) solid var(--color-border);
+  border-radius: 3px;
+}
+.sheet-legend-answered {
+  border-color: color-mix(in srgb, var(--color-accent) 35%, var(--color-border));
+  background: var(--color-accent-soft);
+}
+.sheet-legend-marked {
+  margin-left: var(--space-2);
+  background: linear-gradient(225deg, var(--color-warning-text) 35%, var(--color-bg) 35%);
+}
+.sheet-foot {
+  position: sticky;
+  bottom: 0;
+  margin: var(--space-4) calc(-1 * var(--space-4)) 0;
+  padding: var(--space-3) var(--space-4) var(--space-4);
+  border-top: var(--border-thin) solid var(--color-border);
+  background: var(--color-surface);
+}
+.sheet-finish {
+  width: 100%;
+}
+.sheet-note {
+  margin: var(--space-2) 0 0;
+  font-size: var(--text-xs);
+  color: var(--color-text-muted);
+}
+.sheet-close {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  min-height: 44px;
+  margin: calc(-1 * var(--space-2)) calc(-1 * var(--space-2)) 0 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--color-text-muted);
+}
+.sheet-close svg {
+  width: 18px;
+  height: 18px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+}
+
+/* Celular e tablet: a folha sobe da base da tela, sobre a questão. */
+.sheet-drawer {
+  inset: auto 0 0 0;
+  width: 100%;
+  max-width: none;
+  max-height: 82dvh;
+  margin: 0;
+  padding: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+  border: 0;
+  border-radius: 16px 16px 0 0;
+  background: var(--color-surface);
+  color: var(--color-text);
+  box-shadow: var(--shadow-raised);
+  opacity: 0;
+  transform: translateY(24px);
+  transition:
+    opacity var(--duration-fast) var(--ease-out),
+    transform var(--spring-snappy-duration) var(--spring-snappy),
+    overlay var(--duration-base) allow-discrete,
+    display var(--duration-base) allow-discrete;
+}
+.sheet-drawer[open] {
+  opacity: 1;
+  transform: none;
+}
+@starting-style {
+  .sheet-drawer[open] {
+    opacity: 0;
+    transform: translateY(24px);
+  }
+}
+.sheet-drawer::backdrop {
+  background: color-mix(in srgb, var(--color-text) 30%, transparent);
+}
+.sheet-drawer .practice-map {
+  padding: var(--space-5) var(--space-4) 0;
+}
+.sheet-drawer .practice-map > :last-child {
+  padding-bottom: calc(var(--space-4) + env(safe-area-inset-bottom));
+}
+.sheet-drawer .sheet-grid {
+  grid-template-columns: repeat(auto-fill, minmax(48px, 1fr));
+}
+
+.practice-map-label {
+  margin: var(--space-2) 0 0;
+  font-size: var(--text-sm);
+  font-weight: var(--weight-semibold);
+}
+
+/* Configuração, retomada, resultado e histórico. */
+.practice-setup,
+.practice-active,
+.practice-history {
+  max-width: var(--measure-reading);
+  margin-block: var(--space-6) var(--space-8);
+}
+.practice-setup > div,
+.practice-setup fieldset {
+  margin-bottom: var(--space-4);
+}
+.practice-setup > div > label {
+  display: block;
+  margin-bottom: var(--space-2);
+  font-size: var(--text-sm);
+  font-weight: var(--weight-semibold);
+}
+.practice-sizes {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+}
+.practice-sizes label {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: 44px;
+  padding: var(--space-2) var(--space-3);
+  border: var(--border-thin) solid var(--color-border-control);
+  border-radius: var(--radius-sm);
+  background: var(--color-surface);
+}
+.practice-sizes label:has(input:disabled) {
+  border-color: var(--color-border);
+  color: var(--color-text-muted);
+}
+.practice-sizes label:has(input:checked) {
+  border-color: var(--color-accent);
+  background: var(--color-accent-soft);
+}
+.practice-active {
+  padding-block: var(--space-4);
+  border-block: var(--border-thin) solid var(--color-border);
+}
+.practice-score {
+  margin-block: var(--space-6);
+}
+.practice-score strong {
+  font-family: var(--font-reading);
+  font-size: var(--text-3xl);
+  font-weight: var(--weight-semibold);
+}
+.practice-table-wrap {
+  max-width: 100%;
+  overflow-x: auto;
+}
+.practice-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--text-md);
+  text-align: left;
+}
+.practice-table caption {
+  margin-block: var(--space-4);
+  font-size: var(--text-lg);
+  font-weight: var(--weight-semibold);
+  text-align: left;
+}
+.practice-table th,
+.practice-table td {
+  padding: var(--space-3);
+  border-bottom: var(--border-thin) solid var(--color-border);
+  overflow-wrap: anywhere;
+}
+.practice-history ol {
+  padding: 0;
+  list-style: none;
+}
+.practice-history li {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--space-4);
+  padding-block: var(--space-4);
+  border-bottom: var(--border-thin) solid var(--color-border);
+}
+.practice-history p {
+  margin: var(--space-2) 0 0;
+  font-size: var(--text-sm);
+  color: var(--color-text-muted);
+}
+.practice-confirm {
+  max-width: min(40rem, calc(100% - var(--space-8)));
+  padding: var(--space-6);
+  border: var(--border-thin) solid var(--color-border-control);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  color: var(--color-text);
+  box-shadow: var(--shadow-raised);
+}
+.practice-confirm::backdrop {
+  background: color-mix(in srgb, var(--color-text) 45%, transparent);
+}
+.practice-error {
+  margin-top: var(--space-6);
+}
+.practice-error button {
+  margin: var(--space-2) var(--space-3) var(--space-2) 0;
+}
+
+@media (max-width: 1000px) {
+  .practice-layout {
+    display: block;
+  }
+}
+/*
+ * Celular: a posição vem primeiro e o que está aberto desce para baixo dela,
+ * com o tempo à direita; pausa e folha viram botões de ícone.
+ */
+@media (max-width: 600px) {
+  :host {
+    --exam-bar-height: 4.5rem;
+  }
+  .exam-bar {
+    grid-template-columns: 44px minmax(0, 1fr) auto auto;
+    grid-template-areas:
+      "exit title pause sheet"
+      "exit kicker clock clock";
+    gap: 0 var(--space-2);
+    margin-bottom: var(--space-4);
+  }
+  .exam-bar-title,
+  .exam-bar-tools {
+    display: contents;
+  }
+  .exam-bar-exit {
+    grid-area: exit;
+    justify-content: center;
+    width: 44px;
+    padding: 0;
+  }
+  .exam-bar-exit span,
+  .exam-bar-tool-label,
+  .exam-bar-kicker-detail {
+    display: none;
+  }
+  .exam-bar-title h1 {
+    grid-area: title;
+    align-self: center;
+    font-size: var(--text-lg);
+    white-space: nowrap;
+  }
+  .exam-bar-kicker {
+    grid-area: kicker;
+    align-self: center;
+  }
+  .exam-bar .practice-clock {
+    grid-area: clock;
+    justify-self: end;
+    font-size: var(--text-sm);
+  }
+  .exam-bar-tool {
+    grid-area: pause;
+    justify-content: center;
+    min-width: 44px;
+    padding: 0 var(--space-2);
+  }
+  .exam-bar-sheet {
+    grid-area: sheet;
+  }
+}
+@media (max-width: 360px) {
+  .exam-bar-sheet-count {
+    display: none;
+  }
+  .exam-bar-title h1 {
+    font-size: var(--text-base);
+  }
+}
+
+/* Prova completa da edição (SIM-1): escolha, cronômetro e resultado por bloco. */
 .practice-withdrawn {
   margin-bottom: var(--space-5);
   padding: var(--space-5);
@@ -67,22 +644,28 @@
   border: 1px solid var(--color-border-control);
   border-radius: 999px;
   background: var(--color-surface);
+  color: var(--color-text-muted);
   font-size: var(--text-sm);
   cursor: pointer;
-  transition: background-color 200ms var(--ease-out), border-color 200ms var(--ease-out), color 200ms var(--ease-out);
+  transition: border-color 200ms var(--ease-out), color 200ms var(--ease-out);
 }
 .edition-filter input {
   position: absolute;
   opacity: 0;
   pointer-events: none;
 }
+.edition-filter label:hover {
+  border-color: var(--color-border-strong);
+  color: var(--color-text);
+}
 .edition-filter label:has(input:checked) {
-  border-color: var(--color-accent);
-  background: var(--color-accent);
-  color: var(--color-on-accent);
+  border-color: var(--color-border-strong);
+  color: var(--color-text);
+  box-shadow: inset 0 0 0 0.5px var(--color-border-strong);
+  font-weight: 600;
 }
 .edition-filter label:has(input:focus-visible) {
-  outline: 2px solid var(--color-accent);
+  outline: 2px solid var(--color-focus);
   outline-offset: 2px;
 }
 .edition-last {
@@ -229,10 +812,6 @@
   font-weight: 500;
   color: var(--color-text);
 }
-.practice-map-label {
-  margin: var(--space-4) 0 var(--space-2);
-  font-weight: 600;
-}
 @media (max-width: 640px) {
   .practice-blocks {
     grid-template-columns: 1fr;
@@ -242,12 +821,6 @@
     border-left: 0;
     border-top: 1px solid var(--color-border);
   }
-}
-.practice-clock-row {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--space-3);
 }
 .practice-paused {
   padding: var(--space-8) var(--space-6);
@@ -345,13 +918,7 @@
     transform: translateX(calc(var(--step-dir, 1) * 28px));
   }
 }
-.practice-map ol button {
-  transition:
-    background-color 320ms var(--ease-out),
-    border-color 200ms var(--ease-out),
-    box-shadow 200ms var(--ease-out);
-}
-.practice-map ol button.is-answered span {
+.sheet-cell.is-answered .sheet-cell-letter {
   animation: tick-in var(--spring-snappy-duration) var(--spring-snappy) both;
 }
 @keyframes tick-in {
@@ -461,8 +1028,14 @@ dialog.practice-confirm[open] {
   .practice-step {
     animation-name: practice-fade;
   }
-  .practice-clock.is-warning::before {
+  .practice-clock.is-warning::before,
+  .sheet-cell.is-answered .sheet-cell-letter {
     animation: none;
+  }
+  .sheet-drawer,
+  .sheet-cell,
+  .sheet-progress > span {
+    transition: none;
   }
 }
 @keyframes rise-in {
@@ -514,7 +1087,7 @@ dialog.practice-confirm[open] {
 .format-structure dd { margin: var(--space-2) 0 0; font-weight: var(--weight-semibold); }
 .format-missing { border-left: var(--border-thin) solid var(--color-border); padding-left: var(--space-4); }
 /* MAS-2: o aviso de ritmo fica fora do enunciado e não se repete por questão. */
-.pace-note { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-3); padding: var(--space-4); border: var(--border-thin) solid var(--color-border); background: var(--color-surface); }
+.pace-note { display: flex; margin-bottom: var(--space-5); flex-wrap: wrap; align-items: center; gap: var(--space-3); padding: var(--space-4); border: var(--border-thin) solid var(--color-border); background: var(--color-surface); }
 .pace-note p { flex: 1 1 16rem; margin: 0; }
 
 /* Origem das questões do treino (07/11): oficiais, geradas por IA ou misturadas. */
@@ -522,7 +1095,7 @@ dialog.practice-confirm[open] {
 .practice-source legend { margin-bottom: var(--space-2); font-weight: 600; }
 .practice-source-options { display: grid; gap: var(--space-2); }
 .practice-source-options label { display: flex; gap: var(--space-3); align-items: flex-start; padding: var(--space-3) var(--space-4); border: 1px solid var(--color-border); border-radius: 10px; background: var(--color-surface); cursor: pointer; }
-.practice-source-options label.is-chosen { border-color: var(--color-accent); box-shadow: inset 0 0 0 1px var(--color-accent); }
+.practice-source-options label.is-chosen { border-color: var(--color-border-strong); box-shadow: inset 0 0 0 0.5px var(--color-border-strong); }
 .practice-source-options input { margin-top: 0.25em; }
 .practice-source-options small { margin-left: var(--space-1); color: var(--color-text-muted); }
 .practice-source-hint { display: block; margin-top: 2px; font-size: var(--text-sm); color: var(--color-text-muted); }

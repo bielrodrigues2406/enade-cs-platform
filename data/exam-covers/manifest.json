@@ -1,0 +1,307 @@
+{
+  "schemaVersion": 1,
+  "renderer": {
+    "page": 1,
+    "dpi": 150,
+    "format": "image/webp",
+    "quality": 80,
+    "pdftoppm": "pdftoppm version 24.02.0",
+    "imagemagick": "Version: ImageMagick 6.9.12-98 Q16 x86_64 18038 https://legacy.imagemagick.org"
+  },
+  "covers": [
+    {
+      "document": "enade-2005-comum-exam",
+      "pdfSha256": "ba95b66e95b6a4071a970f794e0b0c71aeebf18740b95b6ca02dfcb72d0be76c",
+      "titlePage": true,
+      "images": [
+        {
+          "file": "enade-2005-comum-exam-300.webp",
+          "width": 300,
+          "height": 424,
+          "sha256": "79eb3825246e6e4b2450345b6b9948d3b46b866e7e4f180e8332142d0241eeb3",
+          "bytes": 20008
+        },
+        {
+          "file": "enade-2005-comum-exam-600.webp",
+          "width": 600,
+          "height": 848,
+          "sha256": "f60cd15f1b5d3f3f4d84b05e9d6ce0825398b28f78fd897248883374605932fb",
+          "bytes": 60898
+        }
+      ]
+    },
+    {
+      "document": "enade-2008-comum-exam",
+      "pdfSha256": "5c8a08f7fdaccaa3b5661f40705e214bffdab634b845bce6288f8eeaa25db264",
+      "titlePage": true,
+      "images": [
+        {
+          "file": "enade-2008-comum-exam-300.webp",
+          "width": 300,
+          "height": 425,
+          "sha256": "8a993bb83c0b8818d137b992a6d57e457ad2e703df8ab55c8482cfcaa5383e42",
+          "bytes": 19522
+        },
+        {
+          "file": "enade-2008-comum-exam-600.webp",
+          "width": 600,
+          "height": 849,
+          "sha256": "5bc58961314492d92b77bc3bfb37258ffe310c6156d785ce5fde86988aba30d5",
+          "bytes": 58406
+        }
+      ]
+    },
+    {
+      "document": "enade-2011-comum-exam",
+      "pdfSha256": "eb3b497f0d0967b1b6d063784c3012e719d1758ba182e4f6d6e6e47151934548",
+      "titlePage": true,
+      "images": [
+        {
+          "file": "enade-2011-comum-exam-300.webp",
+          "width": 300,
+          "height": 395,
+          "sha256": "2250151f98d023425208b5d5ec6743c05255df6c725be54082fdaea548b1bdf7",
+          "bytes": 13696
+        },
+        {
+          "file": "enade-2011-comum-exam-600.webp",
+          "width": 600,
+          "height": 789,
+          "sha256": "66aba9f389974a63c8d27e7f75c40fbe6f0d31cdb7bd5c431eaa42e6e1a4bffa",
+          "bytes": 44176
+        }
+      ]
+    },
+    {
+      "document": "enade-2014-bacharelado-exam",
+      "pdfSha256": "bd3e8436b4d2da2211eaedc4fd6a28a3a2583c0c0b3280aa210cd3d305bcce42",
+      "titlePage": true,
+      "images": [
+        {
+          "file": "enade-2014-bacharelado-exam-300.webp",
+          "width": 300,
+          "height": 395,
+          "sha256": "1fd906749eb7500d2f37d7e4071fa15a2ef21b5606fc45b1c1ccb13b10f35c71",
+          "bytes": 16536
+        },
+        {
+          "file": "enade-2014-bacharelado-exam-600.webp",
+          "width": 600,
+          "height": 789,
+          "sha256": "6a2dd78b299f4cd3c2ddb6fb6b4c48e96753a26dadf421dfe30608e2a18641d9",
+          "bytes": 53164
+        }
+      ]
+    },
+    {
+      "document": "enade-2014-licenciatura-exam",
+      "pdfSha256": "6244002c601c8173c151642bea4df1af04f989b38b34ffb3a62bf5cde3a23c85",
+      "titlePage": true,
+      "images": [
+        {
+          "file": "enade-2014-licenciatura-exam-300.webp",
+          "width": 300,
+          "height": 395,
+          "sha256": "af4e53cf60e6d5eda220c0d8eee35b905e089c5520c8bd42ca4e208df1a3163c",
+          "bytes": 16466
+        },
+        {
+          "file": "enade-2014-licenciatura-exam-600.webp",
+          "width": 600,
+          "height": 789,
+          "sha256": "a68ed03199c065d7610c8d74fee835e5c5107176d116d7bc198b0ecc537843b3",
+          "bytes": 52776
+        }
+      ]
+    },
+    {
+      "document": "enade-2017-bacharelado-exam",
+      "pdfSha256": "c9ffd7b52f24f382f2546a2ee72d1331ad830fbee903e597888c512c32552518",
+      "titlePage": true,
+      "images": [
+        {
+          "file": "enade-2017-bacharelado-exam-300.webp",
+          "width": 300,
+          "height": 395,
+          "sha256": "311ea8baec64aea4ec4fa00fdef5196df38685a5eba8a1cf0e7f967556989150",
+          "bytes": 18308
+        },
+        {
+          "file": "enade-2017-bacharelado-exam-600.webp",
+          "width": 600,
+          "height": 789,
+          "sha256": "f7e2abdf4850bec8452cfeb0bf5d7c86c0137c1bb5fd99eba2a20f56e6c8f36d",
+          "bytes": 57116
+        }
+      ]
+    },
+    {
+      "document": "enade-2017-licenciatura-exam",
+      "pdfSha256": "7ae440c22df812f9b28bcd3f746ea4ec1f836ad15dbe81ff468a883007f90348",
+      "titlePage": true,
+      "images": [
+        {
+          "file": "enade-2017-licenciatura-exam-300.webp",
+          "width": 300,
+          "height": 395,
+          "sha256": "a4594471aa16f0498e2b1ac9deac286f0f2858de14ef1eecbf5e19092a2b6cb7",
+          "bytes": 18966
+        },
+        {
+          "file": "enade-2017-licenciatura-exam-600.webp",
+          "width": 600,
+          "height": 789,
+          "sha256": "4ab8e233d7c75c7d519295e214a8eab97e4f767448a631f815cbdb2f6b02a019",
+          "bytes": 58512
+        }
+      ]
+    },
+    {
+      "document": "enade-2021-bacharelado-exam",
+      "pdfSha256": "0254b274cc4adddbb503cf18553ee70c26014cbb0848fe3c5b787c80137b11e8",
+      "titlePage": true,
+      "images": [
+        {
+          "file": "enade-2021-bacharelado-exam-300.webp",
+          "width": 300,
+          "height": 412,
+          "sha256": "976b2cfc52fbd1c09c53e6f946086cdc03788cda07d142abfdb6ef6af41a4988",
+          "bytes": 25062
+        },
+        {
+          "file": "enade-2021-bacharelado-exam-600.webp",
+          "width": 600,
+          "height": 825,
+          "sha256": "1e563f8d73bead966a400a347a22e4fba6cea538f475afb571489b84ad6104d6",
+          "bytes": 73580
+        }
+      ]
+    },
+    {
+      "document": "enade-2021-licenciatura-exam",
+      "pdfSha256": "9537deb2d2d7f7e00eacd526a06b887e932fedf4b5e7abf9be6501138d561b72",
+      "titlePage": true,
+      "images": [
+        {
+          "file": "enade-2021-licenciatura-exam-300.webp",
+          "width": 300,
+          "height": 412,
+          "sha256": "2de8183c2764dc27401ae4decbb3c4379329bfa5fc2823bcffc0cd979d9ab7df",
+          "bytes": 25028
+        },
+        {
+          "file": "enade-2021-licenciatura-exam-600.webp",
+          "width": 600,
+          "height": 825,
+          "sha256": "86fd8e3f6a29123bfd59e0de07d60fd8864ec706ed7c68fe4f206bc18df1e5f9",
+          "bytes": 73434
+        }
+      ]
+    },
+    {
+      "document": "poscomp-2022-exam",
+      "pdfSha256": "e445ac0ba9ef1160985bf398caa712acd4c453d4220f100c54b872db109ec1da",
+      "titlePage": true,
+      "images": [
+        {
+          "file": "poscomp-2022-exam-300.webp",
+          "width": 300,
+          "height": 424,
+          "sha256": "3f867d3a2999b6ab8d406bb24d15cf102f81b68214f31ad8c5b1b716852e9821",
+          "bytes": 17920
+        },
+        {
+          "file": "poscomp-2022-exam-600.webp",
+          "width": 600,
+          "height": 848,
+          "sha256": "f4f785f86775eef7b25c6b9406ccdbb333d956a66d6615176cbd08bb69070bc1",
+          "bytes": 54134
+        }
+      ]
+    },
+    {
+      "document": "poscomp-2023-exam",
+      "pdfSha256": "f276fae4c6ccb7b5e8bd1b3971836789ad5812fc07638e356c67fb8efdcdec4b",
+      "titlePage": true,
+      "images": [
+        {
+          "file": "poscomp-2023-exam-300.webp",
+          "width": 300,
+          "height": 424,
+          "sha256": "07dcfc03bb485d80940ba77cda1eae5413a8677ec6895f0df68558ef2b44f69c",
+          "bytes": 13248
+        },
+        {
+          "file": "poscomp-2023-exam-600.webp",
+          "width": 600,
+          "height": 849,
+          "sha256": "aa642dfbd961a7f454d2ff1def332d02ec5c2df339e995cfb0d0b8522e36a0f3",
+          "bytes": 37352
+        }
+      ]
+    },
+    {
+      "document": "poscomp-2024-exam",
+      "pdfSha256": "d0f8a4b23348c4a5b78e8c9d4f6660291be206e1c5d95c3ca5152dad0cd5f0a7",
+      "titlePage": true,
+      "images": [
+        {
+          "file": "poscomp-2024-exam-300.webp",
+          "width": 300,
+          "height": 424,
+          "sha256": "22f6b3bb141e3f026d28598fdebabc17385943c189319829fde32ecd49a8f75d",
+          "bytes": 12654
+        },
+        {
+          "file": "poscomp-2024-exam-600.webp",
+          "width": 600,
+          "height": 849,
+          "sha256": "9da9c51a94465a20d5002d48d80bf187775edb061969584a1c2a37cefc240fd6",
+          "bytes": 35890
+        }
+      ]
+    },
+    {
+      "document": "poscomp-2025-exam",
+      "pdfSha256": "82da1e56cfc86e8df664933c4bfd49ca1c74edc014812f34ef3a3017c03e0de9",
+      "titlePage": true,
+      "images": [
+        {
+          "file": "poscomp-2025-exam-300.webp",
+          "width": 300,
+          "height": 424,
+          "sha256": "d2ab62d445ee7767c616267bb569de95491bf52dc76f55223812a158e0c43a90",
+          "bytes": 14640
+        },
+        {
+          "file": "poscomp-2025-exam-600.webp",
+          "width": 600,
+          "height": 848,
+          "sha256": "4f424b15b2a04012f18faceb08d5da54acd0770d37562753041c95576d2c5bee",
+          "bytes": 39490
+        }
+      ]
+    },
+    {
+      "document": "poscomp-2026-exam",
+      "pdfSha256": "2ad9659e498eee23e35a60c31b0f168f667c4c2376132443fbb7a0f0561ad529",
+      "titlePage": false,
+      "images": [
+        {
+          "file": "poscomp-2026-exam-300.webp",
+          "width": 300,
+          "height": 424,
+          "sha256": "79fa4660cede09a57130203652310291354965f55d568702f32d22c16e15ca10",
+          "bytes": 11688
+        },
+        {
+          "file": "poscomp-2026-exam-600.webp",
+          "width": 600,
+          "height": 848,
+          "sha256": "00c08ab37ad4a48cab443eace20db3a91401286aa99b04d716e10d3c7b587c54",
+          "bytes": 38696
+        }
+      ]
+    }
+  ]
+}

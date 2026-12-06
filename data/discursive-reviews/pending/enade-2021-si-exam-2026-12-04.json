@@ -1,0 +1,182 @@
+{
+  "document": "enade-2021-si-exam",
+  "examSha256": "13d81a46488d93fb66836e7c704f9de1ba722c3b130ccb4f0aa9d3522c855ba7",
+  "standardDocument": "enade-2021-si-response-standard",
+  "standardSha256": "4c9ea3b838717c88fec4512c60b10b894c92e982c8aefce630d97075c0f0473f",
+  "status": "PENDING_INDEPENDENT_REVIEW",
+  "extractor": "antigravity-enade-2026-12-04",
+  "preparedAt": "2026-12-04T16:53:00Z",
+  "renderer": {
+    "dpi": 200,
+    "format": "image/webp",
+    "lossless": true
+  },
+  "items": [
+    {
+      "number": 3,
+      "area": "Sistemas de informação",
+      "subject": "Dados, informação e conhecimento: definições e exemplos",
+      "criteria": [
+        {
+          "label": "a",
+          "points": 2.5
+        },
+        {
+          "label": "b",
+          "points": 3
+        },
+        {
+          "label": "c",
+          "points": 4.5
+        }
+      ],
+      "note": null,
+      "reviewConcerns": [
+        "No padrão oficial impresso de D3, o enunciado textual das alíneas b e c repete 'exemplos de dados', embora os exemplos listados em seguida correspondam respectivamente a informação e conhecimento."
+      ],
+      "decision": "PENDING",
+      "prompt": [
+        {
+          "file": "D3-prompt-1.webp",
+          "page": 14,
+          "box": {
+            "x0": 23.76,
+            "y0": 70.72,
+            "x1": 543.16,
+            "y1": 302.73
+          },
+          "width": 1443,
+          "height": 645,
+          "byteSize": 47054,
+          "sha256": "2007dd46698f5cd02ae881d56c9a355a89afe0acb25083bad147f94257966f60"
+        }
+      ],
+      "standard": [
+        {
+          "file": "D3-standard-1.webp",
+          "page": 3,
+          "box": {
+            "x0": 50.69,
+            "y0": 387,
+            "x1": 544.65,
+            "y1": 584
+          },
+          "width": 1372,
+          "height": 547,
+          "byteSize": 32814,
+          "sha256": "279e4b1bd3d1a300b698ec8fa91aab9f12ed063e16dff8bee2bdd98c4f97333e"
+        }
+      ]
+    },
+    {
+      "number": 4,
+      "area": "Sistemas de informação",
+      "subject": "Teoria Geral de Sistemas: subsistema, relação e propósito",
+      "criteria": [
+        {
+          "label": null,
+          "points": 10
+        }
+      ],
+      "note": null,
+      "reviewConcerns": [],
+      "decision": "PENDING",
+      "prompt": [
+        {
+          "file": "D4-prompt-1.webp",
+          "page": 15,
+          "box": {
+            "x0": 23.76,
+            "y0": 70.72,
+            "x1": 543.18,
+            "y1": 455.47
+          },
+          "width": 1443,
+          "height": 1069,
+          "byteSize": 58210,
+          "sha256": "af02c3eef7043e5b306f1dd27fc78e9ce9cbb8e3949a78e566a3b803dd5df7a4"
+        }
+      ],
+      "standard": [
+        {
+          "file": "D4-standard-1.webp",
+          "page": 4,
+          "box": {
+            "x0": 50.69,
+            "y0": 311,
+            "x1": 544.64,
+            "y1": 625
+          },
+          "width": 1372,
+          "height": 872,
+          "byteSize": 57576,
+          "sha256": "1fe6a89efe0ccef85143168d0a6002c9851907d550a134f9312bc7dacbe8e809"
+        }
+      ]
+    },
+    {
+      "number": 5,
+      "area": "Engenharia de software",
+      "subject": "Diagrama de casos de uso e generalização na UML",
+      "criteria": [
+        {
+          "label": "a",
+          "points": 3
+        },
+        {
+          "label": "b",
+          "points": 7
+        }
+      ],
+      "note": null,
+      "reviewConcerns": [],
+      "decision": "PENDING",
+      "prompt": [
+        {
+          "file": "D5-prompt-1.webp",
+          "page": 16,
+          "box": {
+            "x0": 23.76,
+            "y0": 70.72,
+            "x1": 543.15,
+            "y1": 430.27
+          },
+          "width": 1443,
+          "height": 999,
+          "byteSize": 80226,
+          "sha256": "ad483ab01eb65a54720ead43b869d9ba33869abd3254dbc7f6dddfe4be69eb07"
+        }
+      ],
+      "standard": [
+        {
+          "file": "D5-standard-1.webp",
+          "page": 5,
+          "box": {
+            "x0": 50.69,
+            "y0": 278,
+            "x1": 544.64,
+            "y1": 726
+          },
+          "width": 1372,
+          "height": 1245,
+          "byteSize": 225186,
+          "sha256": "a0bdcb5f732f55f84ffd00198bbd3f6709b122a57de02bee028d3cf848970e15"
+        },
+        {
+          "file": "D5-standard-2.webp",
+          "page": 6,
+          "box": {
+            "x0": 50.69,
+            "y0": 57,
+            "x1": 545,
+            "y1": 685
+          },
+          "width": 1373,
+          "height": 1745,
+          "byteSize": 505628,
+          "sha256": "0cd0a6b2624511058348cd9916178c4773e67ef21b42b9eb867a1f880e304c10"
+        }
+      ]
+    }
+  ]
+}

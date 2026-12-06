@@ -1,0 +1,776 @@
+{
+  "schemaVersion": 1,
+  "origin": "AI_GENERATED",
+  "humanReviewed": false,
+  "status": "PENDING_INDEPENDENT_REVIEW",
+  "packet": "poscomp-2019-exam",
+  "document": "poscomp-2019-exam",
+  "cropsManifestSha256": "37723db0b15332c015ad6bfc888245b75696d2e1afdaadf656886f7d3cf2914f",
+  "extractor": "antigravity",
+  "explainer": "antigravity-explain-01",
+  "harness": {
+    "extractor": "antigravity",
+    "explainer": "antigravity"
+  },
+  "items": [
+    {
+      "key": "Q1",
+      "answer": "A",
+      "area": "Matemática",
+      "subject": "Determinante de matriz quadrada de ordem 3",
+      "fragments": [
+        "a652fc073d7a9765bd4736fab3c594915e4979a162e934bb1eb17aa89e418ea9"
+      ],
+      "explanation": "A questão pede o determinante da matriz quadrada A de ordem 3 com linhas [2, 3, 5], [7, 11, 13] e [17, 19, 23].\n\nA alternativa A está correta. Aplicando a expansão por cofatores na primeira linha (ou a regra de Sarrus), temos det(A) = 2(11·23 − 13·19) − 3(7·23 − 13·17) + 5(7·19 − 11·17). Calculando cada parcela: 2(253 − 247) = 2·6 = 12; −3(161 − 221) = −3(−60) = +180; e 5(133 − 187) = 5(−54) = −270. Somando os termos: 12 + 180 − 270 = −78.\n\nAs demais alternativas erram no valor numérico ou no sinal: B (−84) e C (84) não correspondem ao resultado da combinação dos produtos das diagonais; D (78) apresenta o módulo correto com sinal invertido, típico de troca de sinal ao aplicar Sarrus ou no cofator da segunda coluna; e E (−87) traz erro aritmético na soma final.",
+      "keyConcern": ""
+    },
+    {
+      "key": "Q2",
+      "answer": "B",
+      "area": "Matemática",
+      "subject": "Independência linear de vetores em R3",
+      "fragments": [
+        "45c9ae5aa209ff56cb76fe04be2c135dd176ad83a2dbeb4aa8f4b2a9a75531b2"
+      ],
+      "explanation": "A questão avalia se o conjunto de três vetores {(1, 2, 3), (2, 5, 8), (1, 3, 7)} é linearmente independente em R³.\n\nA alternativa B está correta. Três vetores em R³ são linearmente independentes se, e somente se, o determinante da matriz formada por eles for diferente de zero (ou se a única solução de a(1,2,3) + b(2,5,8) + c(1,3,7) = (0,0,0) for a = b = c = 0). Calculando o determinante da matriz [[1, 2, 3], [2, 5, 8], [1, 3, 7]]: 1(35 − 24) − 2(14 − 8) + 3(6 − 5) = 11 − 12 + 3 = 2 ≠ 0, confirmando que são independentes.\n\nAs demais estão incorretas: A afirma falsamente que são dependentes; C erra ao dizer que não pode ser calculado, pois há três vetores em dimensão 3; D é contraditória porque quatro ou mais vetores seriam dependentes e três vetores de três coordenadas nem sequer pertencem a R²; e E supõe dependência sem fundamento na matriz original.",
+      "keyConcern": ""
+    },
+    {
+      "key": "Q3",
+      "answer": "D",
+      "area": "Matemática",
+      "subject": "Equação geral da reta perpendicular por um ponto",
+      "fragments": [
+        "ade65e07f52e58c08ca1856e520afcdbc0ed747dcca559309fb9208cc5f7fc7e"
+      ],
+      "explanation": "A questão pede a equação da reta s que passa pelo ponto A(3, 4) e é perpendicular à reta r: x + y − 5 = 0.\n\nA alternativa D está correta. Escrevendo r na forma reduzida, obtém-se y = −x + 5, logo seu coeficiente angular é m_r = −1. Duas retas perpendiculares no plano têm coeficientes angulares satisfazendo m_s · m_r = −1, portanto m_s = 1. Usando a equação ponto-inclinação com A(3, 4): y − 4 = 1(x − 3), o que resulta em x − y + 1 = 0 (apesar de a alternativa repetir o rótulo r: no enunciado impresso, trata-se da equação de s).\n\nAs demais alternativas falham no ponto ou na ortogonalidade: A (5x − 2y + 2 = 0) tem inclinação 5/2 e não passa em (3,4) (15 − 8 + 2 ≠ 0); B (x + y + 4 = 0) é paralela a r e dá 11 ≠ 0 em (3,4); C (2x + y = 0) dá 10 ≠ 0; e E (x − 3y + 2 = 0) dá −7 ≠ 0.",
+      "keyConcern": ""
+    },
+    {
+      "key": "Q4",
+      "answer": "E",
+      "area": "Matemática",
+      "subject": "Centro da circunferência a partir da equação geral",
+      "fragments": [
+        "617075f9efeb006591b1af3110de8248147d0449f6b256eb7f13c49ebabb572e"
+      ],
+      "explanation": "A questão solicita as coordenadas do centro C(x_0, y_0) da circunferência t: x² + y² − 3x + 5y − 14 = 0.\n\nA alternativa E está correta. Comparando com a forma geral x² + y² + Dx + Ey + F = 0, onde o centro é dado por C = (−D/2, −E/2), identificamos D = −3 e E = 5. Alternativamente, completando quadrados: (x − 3/2)² + (y + 5/2)² = 14 + 9/4 + 25/4 = 45/2. Assim, o centro é C(3/2, −5/2).\n\nAs demais alternativas erram os coeficientes: A(1/2, 1/2) e B(−1/2, 3/2) não correspondem nem em módulo às metades trocadas de sinal de −3 e +5; C(3/2, 1/2) acerta apenas a abscissa e erra a ordenada; e D(5/2, 5/2) troca e inverte os coeficientes lineares.",
+      "keyConcern": ""
+    },
+    {
+      "key": "Q5",
+      "answer": "E",
+      "area": "Matemática",
+      "subject": "Cálculo de limite indeterminado por fatoração",
+      "fragments": [
+        "4612668b18efff238671a9df7a474e420d510d883a56ec14998847ec829d9d5f"
+      ],
+      "explanation": "A questão pede o limite lim_{x→2} (x³ − 8) / (6x² − 3x³).\n\nA alternativa E está correta. Substituindo x = 2 diretamente obtém-se a indeterminação 0/0. Fatorando numerador e denominador para cancelar o fator (x − 2): o numerador é diferença de cubos, x³ − 8 = (x − 2)(x² + 2x + 4); no denominador, colocando −3x² em evidência, temos 6x² − 3x³ = 3x²(2 − x) = −3x²(x − 2). Para x ≠ 2, a expressão simplifica para (x² + 2x + 4) / (−3x²). Avaliando em x = 2: (4 + 4 + 4) / (−3·4) = 12 / (−12) = −1 (também confirmado pela regra de L'Hôpital: 3x² / (12x − 9x²) em x = 2 dá 12 / (24 − 36) = −1).\n\nAs demais alternativas falham no cálculo algébrico: A (−2) erra a divisão final; B (∞) ignora o cancelamento de (x − 2); C (0) e D (1) erram o sinal ou o fator −3x² no denominador.",
+      "keyConcern": ""
+    },
+    {
+      "key": "Q6",
+      "answer": "B",
+      "area": "Matemática",
+      "subject": "Continuidade de função definida por partes",
+      "fragments": [
+        "4fcc3de288e3c3dff7b01fd0e155c574c67747402aa19e475b6bbe97d5d7fdc6"
+      ],
+      "explanation": "A questão pede os valores de a e b que tornam a função por partes f(x) contínua em x = 1 e em x = 4.\n\nA alternativa B está correta. Para continuidade em x = 1, os limites laterais devem igualar f(1): lim_{x→1⁻} f(x) = 1 = f(1) e lim_{x→1⁺} (ax + b) = a + b, gerando a equação a + b = 1. Para continuidade em x = 4: lim_{x→4⁻} (ax + b) = 4a + b deve igualar lim_{x→4⁺} (−2x) = f(4) = −8, gerando 4a + b = −8. Subtraindo a primeira equação da segunda: 3a = −9, donde a = −3. Substituindo em a + b = 1, resulta b = 4.\n\nAs demais alternativas violam o sistema linear: A (a = −9, b = −3) dá a + b = −12 ≠ 1; C (1, 1) dá 4a + b = 5 ≠ −8; D (−1, 2) dá 4(−1) + 2 = −2 ≠ −8; e E (2, 3) dá a + b = 5 ≠ 1.",
+      "keyConcern": ""
+    },
+    {
+      "key": "Q7",
+      "answer": "D",
+      "area": "Matemática",
+      "subject": "Matriz inversa de matriz 3x3 simétrica",
+      "fragments": [
+        "669e530facbf03b5eebb7c99a4294d0cdef388b2a5b9570fed27f0649c439863"
+      ],
+      "explanation": "A questão pede a matriz inversa A⁻¹ da matriz simétrica 3×3 com diagonal igual a 1 e demais entradas iguais a 2.\n\nA alternativa D está correta. Multiplicando A por (1/5)·[[-3, 2, 2], [2, -3, 2], [2, 2, -3]], verificamos na primeira linha do produto: 1(−3) + 2(2) + 2(2) = 5, 1(2) + 2(−3) + 2(2) = 0 e 1(2) + 2(2) + 2(−3) = 0. Dividindo por 5, obtém-se (1, 0, 0), e por simetria das linhas e colunas o resultado completo é a matriz identidade I₃. Nota-se também que det(A) = 1(1−4) − 2(2−4) + 2(4−2) = 5.\n\nAs demais alternativas não produzem I₃ ao multiplicar por A: A tem entrada (1,1) do produto 1·1+2·7+2·1 = 17 ≠ 5; B dá 1·1+2·5+2·0 = 11 ≠ 5 e não é simétrica; C multiplica por 5/1 em vez de 1/5 e erra cofatores; e E usa fator 1/3 com primeira soma 1+10+2 = 13 ≠ 3.",
+      "keyConcern": ""
+    },
+    {
+      "key": "Q8",
+      "answer": "A",
+      "area": "Matemática",
+      "subject": "Coordenadas polares 3D com cossenos diretores",
+      "fragments": [
+        "86f72e376217c839a57eddb8e35bc01d3b9b813f851230b33fb02ce79e3432ab"
+      ],
+      "explanation": "A questão pede as coordenadas retangulares (x, y, z) de P dado pelo raio r = 3 e pelos ângulos diretores α = 120°, β = 120° e γ = 135°, usando as fórmulas fornecidas no enunciado.\n\nA alternativa A está correta. Substituindo os valores trigonométricos: cos(120°) = −1/2, logo x = 3·(−1/2) = −3/2 e y = 3·(−1/2) = −3/2. Para z, cos(135°) = −√2/2, logo z = 3·(−√2/2) = −3√2/2. Portanto, P(−3/2, −3/2, −3√2/2).\n\nAs demais alternativas erram o fator r = 3 ou os sinais nos segundos quadrantes: B usa sinais positivos e omite o fator 3; C omite o fator 3 em x e y, erra o módulo de z (√2) e troca seu sinal; D adota valores positivos incorretos para cos(120°) e cos(135°); e E mistura −1/2 em x com +√2/2 em z sem o fator 3.",
+      "keyConcern": ""
+    },
+    {
+      "key": "Q9",
+      "answer": "A",
+      "area": "Matemática",
+      "subject": "Simplificação booleana por mapa de Karnaugh",
+      "fragments": [
+        "916000648e637cdde1ad09f7236022f5957c941b9adc2aa68ebe0ac96b411551"
+      ],
+      "explanation": "A questão pede a forma simplificada da função booleana f(x, y, z) = ∑m(2, 3, 4, 5, 6, 7).\n\nA alternativa A está correta. Em 3 variáveis, há 8 mintermos de 0 a 7. Os únicos ausentes são m(0) = 000₂ e m(1) = 001₂, que correspondem exatamente aos casos em que X = 0 e Y = 0 simultaneamente. Todos os demais mintermos (m(2)=010, m(3)=011, m(4)=100, m(5)=101, m(6)=110, m(7)=111) possuem X = 1 ou Y = 1. Agrupando os quatro 1s de X = 1 e os quatro 1s de Y = 1 no mapa de Karnaugh, obtém-se f(X, Y, Z) = X + Y.\n\nAs demais alternativas contradizem a tabela verdade: B (X + Y + Z) inclui m(1)=001, que vale 0; C (X̄ + Y) vale 1 em m(0)=000 e 0 em m(4)=100; D (XY + Y = Y) vale 0 em m(4) e m(5); e E (X + Y + Z̄) inclui m(0)=000.",
+      "keyConcern": ""
+    },
+    {
+      "key": "Q10",
+      "answer": "C",
+      "area": "Matemática",
+      "subject": "Máximo local de polinômio cúbico via derivadas",
+      "fragments": [
+        "560404750095a9037ede7b009526f5975476d9cb4746698ddf1886ccda8c5653"
+      ],
+      "explanation": "A questão pede o ponto de máximo local estrito da função g(x) = x³ − 6x² + 9x − 2.\n\nA alternativa C está correta. Calculando a primeira derivada: g'(x) = 3x² − 12x + 9 = 3(x² − 4x + 3) = 3(x − 1)(x − 3). Os pontos críticos são x = 1 e x = 3. Pela segunda derivada, g''(x) = 6x − 12. Em x = 1, g''(1) = −6 < 0, caracterizando um máximo local estrito, com ordenada g(1) = 1 − 6 + 9 − 2 = 2, ou seja, o ponto A(1, 2).\n\nAs demais alternativas não são máximos locais: B(3, −2) é ponto crítico onde g''(3) = +6 > 0, tratando-se de mínimo local estrito; A(0, −2) satisfaz g(0) = −2, mas g'(0) = 9 ≠ 0; D(2, 0) satisfaz g(2) = 0, mas g'(2) = −3 ≠ 0; e E(4, 2) tem g'(4) = 9 ≠ 0.",
+      "keyConcern": ""
+    },
+    {
+      "key": "Q11",
+      "answer": "C",
+      "area": "Matemática",
+      "subject": "Inferência em lógica proposicional clássica",
+      "fragments": [
+        "80b79216e66bed3e2ab696cd818a00aa0e1231e5861b1f05aeade044cb760ae5"
+      ],
+      "explanation": "A questão fornece quatro premissas verdadeiras envolvendo Daenerys (D), João (J), Cersei (C), domingo (Dom) e Jaime (Jai) e pede a conclusão logicamente válida.\n\nA alternativa C está correta. Da premissa 2 (~C) aplicada por modus tollens à premissa 1 ((D ∨ J) → C), conclui-se ~(D ∨ J), logo ~D e ~J (Daenerys não comeu churrasco e João não andou a cavalo). Como ~D é verdadeira, a conjunção (D ∧ Jai) é falsa; aplicando modus tollens à premissa 3 (Dom → (D ∧ Jai)), conclui-se ~Dom (hoje não é domingo). Logo, hoje não é domingo e João não andou a cavalo.\n\nAs demais alternativas contrariam as deduções: A e E afirmam que hoje é domingo (~Dom foi provado falso); A, B e D afirmam que Daenerys comeu churrasco (ou João andou a cavalo), o que contradiz ~(D ∨ J).",
+      "keyConcern": ""
+    },
+    {
+      "key": "Q12",
+      "answer": "B",
+      "area": "Matemática",
+      "subject": "Negação de proposição com quantificadores",
+      "fragments": [
+        "66c47d424311b70d9dbebcbe633a5a6b58e344043d49acda3fd1e9945c4f5dc0"
+      ],
+      "explanation": "A questão pede a negação da proposição: 'Em todos os cursos de Computação, existe, pelo menos, uma disciplina de Lógica'.\n\nA alternativa B está correta. Formalmente, a sentença tem a estrutura ∀x (C(x) → ∃y L(x, y)), isto é, para todo curso x de Computação existe ao menos uma disciplina de Lógica y. A negação de 'para todo ... existe' transforma o quantificador universal em existencial e nega o predicado interno: ∃x (C(x) ∧ ∀y ~L(x, y)), ou seja, existe pelo menos um curso de Computação no qual não há nenhuma disciplina de Lógica.\n\nAs demais alternativas cometem erros clássicos de negação quantificada: A, C e D negam o quantificador universal de forma muito forte ('em nenhum' / 'em cada um não há'), convertendo ∀ em ∀~; e E afirma que há no máximo uma disciplina, permitindo a existência de exatamente uma disciplina (o que não nega a frase original).",
+      "keyConcern": ""
+    },
+    {
+      "key": "Q13",
+      "answer": "C",
+      "area": "Matemática",
+      "subject": "Particionamento de conjunto em pares não ordenados",
+      "fragments": [
+        "dc5f82e9eb4187a5f2a62127d8d7eb1297780bfb8a6bac98219b88c481b68681"
+      ],
+      "explanation": "A questão pergunta de quantas maneiras distintas 10 pessoas podem ser emparelhadas em 5 partidas na primeira rodada de um campeonato de xadrez, sem ordem entre partidas nem dentro de cada partida.\n\nA alternativa C está correta. Podemos calcular de duas formas equivalentes: multiplicando as escolhas sucessivas do adversário da pessoa restante de menor índice, temos 9 × 7 × 5 × 3 × 1 = 945; ou tomando as 10! permutações e dividindo por 2⁵ (ordem interna dos 5 pares) e por 5! (ordem entre as 5 partidas), obtendo 10! / (2⁵ · 5!) = 3.628.800 / (32 · 120) = 945.\n\nAs demais alternativas resultam de erros de contagem: A (45 = C(10,2)) conta apenas o número de pares possíveis de 2 pessoas; B (252 = C(10,5)) escolhe um grupo de 5 pessoas; D (3.840) não fecha a fórmula nem divide pelos fatores simétricos; e E (113.400) divide apenas por 2⁵ = 32 (3.628.800 / 32 = 113.400), esquecendo de dividir por 5! referente à ordem das partidas.",
+      "keyConcern": ""
+    },
+    {
+      "key": "Q14",
+      "answer": "E",
+      "area": "Matemática",
+      "subject": "Identidade booleana com leis de De Morgan",
+      "fragments": [
+        "13c5aceba4fee1e2523ee907f57a9e8c08de662c84794973654710b132f460e3"
+      ],
+      "explanation": "A questão pede a expressão equivalente a ¬(C̄ · (D̄ + Ē)) aplicando as leis da álgebra de Boole.\n\nA alternativa E está correta. Aplicando a lei de De Morgan à negação mais externa: ¬(C̄ · (D̄ + Ē)) = ¬(C̄) + ¬(D̄ + Ē) = C + ¬(D̄ + Ē). Aplicando novamente De Morgan no segundo termo: ¬(D̄ + Ē) = ¬(D̄) · ¬(Ē) = D · E, chegando a C + D · E. Pela propriedade distributiva da disjunção (+) sobre a conjunção (·), C + (D · E) = (C + D) · (C + E).\n\nAs demais alternativas erram a aplicação de De Morgan: A mantém C̄ em vez de C na negação externa; B e C não seguem a negação de (D̄ + Ē); e D preserva C̄ e mantém o produto em vez de aplicar a soma após De Morgan.",
+      "keyConcern": ""
+    },
+    {
+      "key": "Q15",
+      "answer": "B",
+      "area": "Matemática",
+      "subject": "Equivalência lógica com contrapositiva",
+      "fragments": [
+        "9c137ea943b1b4afd4f32d9650e2ccc087744936d9a6615fe9a7215c2aab7037"
+      ],
+      "explanation": "A questão solicita uma expressão logicamente equivalente à condicional ~q → ~p.\n\nA alternativa B está correta. A condicional A → B é equivalente à disjunção ~A ∨ B. Aplicando essa equivalência a ~q → ~p, temos ~(~q) ∨ ~p = q ∨ ~p, que por comutatividade equivale a ~p ∨ q (também equivalente à contrapositiva p → q).\n\nAs demais alternativas não preservam a tabela verdade: A (~p ∧ ~q) é falsa quando p é falso e q é verdadeiro, ao passo que ~q → ~p é verdadeira nesse caso; C (~p → q ≡ p ∨ q) vale falso quando p e q são ambos falsos, enquanto ~q → ~p é verdadeira; D (p → ~q ≡ ~p ∨ ~q) falha quando p e q são verdadeiros; e E (q → p) representa a recíproca (inversa da original), não equivalente.",
+      "keyConcern": ""
+    },
+    {
+      "key": "Q16",
+      "answer": "B",
+      "area": "Matemática",
+      "subject": "Conversão direta hexadecimal para binário",
+      "fragments": [
+        "dc65d3db876e35b5f6c7b8c028c792cb4872179ba06aeb904aee583d3c64e643"
+      ],
+      "explanation": "A questão pede a representação binária do número hexadecimal BEEF.\n\nA alternativa B está correta. Na conversão hexadecimal para binário, cada dígito hexadecimal corresponde diretamente a um bloco de 4 bits (nibble): B = 11₁₀ = 1011₂; E = 14₁₀ = 1110₂; E = 14₁₀ = 1110₂; e F = 15₁₀ = 1111₂. Concatenando os quatro grupos, obtém-se 1011 1110 1110 1111.\n\nAs demais alternativas convertem dígitos incorretos: A inicia com 1010 (A = 10 em vez de B = 11) e termina em 1110 (E = 14); C representa 2334₁₆ (0010 0011 0011 0100); D representa 8554₁₆; e E representa 9CCD₁₆.",
+      "keyConcern": ""
+    },
+    {
+      "key": "Q17",
+      "answer": "C",
+      "area": "Matemática",
+      "subject": "Contagem com princípio da inclusão-exclusão",
+      "fragments": [
+        "bac6b38fc046e123df06ed2ee8312cdaf27b09ebe6975611c258ec9f2dda8437"
+      ],
+      "explanation": "A questão pede o total de senhas de 9 caracteres formadas apenas pelos símbolos $, @ e #, exigindo ao menos uma ocorrência de cada.\n\nA alternativa C está correta. Pelo princípio da inclusão-exclusão, o total irrestrito de sequências de comprimento 9 sobre um alfabeto de 3 símbolos é 3⁹ = 19.683. Desse total, subtraem-se as sequências que omitem ao menos um símbolo: são C(3, 1) = 3 escolhas do símbolo ausente, cada qual gerando 2⁹ = 512 sequências (3 × 512 = 1.536). Somam-se de volta as sequências que omitem dois símbolos simultaneamente, que possuem 3 × 1⁹ = 3 possibilidades. Logo, 19.683 − 1.536 + 3 = 18.150.\n\nAs demais alternativas cometem erros de cálculo ou fórmula: A (729 = 3⁶) e B (4.374) não correspondem ao espaço de tamanho 9; D (61.236) excede o total irrestrito 3⁹ = 19.683; e E (367.416) também supera em muito 3⁹.",
+      "keyConcern": ""
+    },
+    {
+      "key": "Q18",
+      "answer": "A",
+      "area": "Matemática",
+      "subject": "Média e desvio padrão de variável aleatória discreta",
+      "fragments": [
+        "89e15c519cd10ae40dac9de2445ca82be36946f2e8874afebf4c8934a8df7ffd"
+      ],
+      "explanation": "A questão pede a média μ e o desvio padrão σ da variável aleatória discreta X com valores {1, 3, 5, 7} e probabilidades {0,3; 0,1; 0,4; 0,2}.\n\nA alternativa A está correta. A média é μ = E(X) = 1(0,3) + 3(0,1) + 5(0,4) + 7(0,2) = 0,3 + 0,3 + 2,0 + 1,4 = 4,0. O segundo momento é E(X²) = 1²(0,3) + 3²(0,1) + 5²(0,4) + 7²(0,2) = 0,3 + 0,9 + 10,0 + 9,8 = 21,0. Logo, a variância vale σ² = E(X²) − μ² = 21,0 − 16,0 = 5,0, e o desvio padrão é σ = √5 ≈ 2,24.\n\nAs demais alternativas erram pelo menos um dos parâmetros: B troca o desvio padrão pela variância (σ = 5,00); C adota μ = 5,0 e σ = 25,0, incompatíveis com os dados; D informa μ = 3,0 e σ = 4,0; e E coloca E(X²) = 21,0 no lugar de σ.",
+      "keyConcern": ""
+    },
+    {
+      "key": "Q19",
+      "answer": "D",
+      "area": "Matemática",
+      "subject": "Combinação simples e princípio multiplicativo",
+      "fragments": [
+        "3872f211f0bc2587cd3bacf140ffab121521e5eb192ad1d6a6ff781da82c49c4"
+      ],
+      "explanation": "A questão pede de quantas maneiras formar uma equipe com 3 ginastas mulheres escolhidas dentre 7 e 4 homens escolhidos dentre 8.\n\nA alternativa D está correta. Como a ordem dos integrantes dentro da equipe não altera o grupo formado, usam-se combinações simples multiplicadas pelo princípio fundamental da contagem: C(7, 3) × C(8, 4). Temos C(7, 3) = (7 × 6 × 5) / (3 × 2 × 1) = 35 e C(8, 4) = (8 × 7 × 6 × 5) / (4 × 3 × 2 × 1) = 70. Multiplicando as duas escolhas independentes, obtém-se 35 × 70 = 2.450.\n\nAs demais alternativas são incompatíveis com esse produto: B (105 = 35 + 70) soma as combinações em vez de multiplicar; C (1.960 = 56 × 35) inverte as quantidades em C(8, 3) × C(7, 4); e A (91) e E (5.460) produzem totais distantes do valor correto.",
+      "keyConcern": ""
+    },
+    {
+      "key": "Q20",
+      "answer": "E",
+      "area": "Matemática",
+      "subject": "Tempo médio até falha em sistemas redundantes em espera",
+      "fragments": [
+        "43c9191a29864657ef43d74f41edc44ed60a6158ae4700378d60be9bb88b32af"
+      ],
+      "explanation": "A questão envolve três computadores idênticos em espera passiva (um ativo por vez, e dois reservas que só entram em operação quando o anterior falha), com probabilidade horária de falha p = 0,0005 em ensaios independentes, pedindo o tempo médio até a falha dos três.\n\nA alternativa E está correta. Como cada computador só inicia sua operação após a falha do anterior, os tempos de vida T₁, T₂ e T₃ seguem distribuições geométricas independentes de parâmetro p = 0,0005. O valor esperado de cada tempo de vida é E(T_i) = 1/p = 1 / 0,0005 = 2.000 horas. Pela linearidade da esperança para o tempo total T = T₁ + T₂ + T₃: E(T) = 2.000 + 2.000 + 2.000 = 6.000 horas.\n\nAs demais alternativas ignoram a sequência dos três sistemas: A (200) erra a divisão por 0,0005; B (1.000) e D (3.000) não batem com E(T_i) = 2.000; e C (2.000) calcula o tempo médio de apenas um computador, não dos três.",
+      "keyConcern": ""
+    },
+    {
+      "key": "Q21",
+      "answer": "A",
+      "area": "Algoritmos",
+      "subject": "Análise de recorrências pelo Teorema Mestre",
+      "fragments": [
+        "8101a72e79a2e1a5201dc96d9d950a09e564ae0a89bdd93b8675356f8db3c576"
+      ],
+      "explanation": "A questão pede a complexidade assintótica Θ de três algoritmos recursivos definidos por suas relações de recorrência.\n\nA alternativa A está correta. Aplicando o Teorema Mestre a T(n) = aT(n/b) + f(n): no Algoritmo 1, T(n) = 3T(n/4) + O(1), tem-se n^{log_4 3} ≈ n^{0,79}, que domina polinomialmente f(n) = O(1), resultando em Θ(n^{log_4 3}) (Caso 1). No Algoritmo 2, T(n) = 3T(n/2) + O(n²), tem-se n^{log_2 3} ≈ n^{1,58}, e f(n) = O(n²) domina polinomialmente satisfazendo a condição de regularidade, resultando em Θ(n²) (Caso 3). No Algoritmo 3, T(n) = 3T(n/3) + O(n), n^{log_3 3} = n iguala f(n) = O(n), dando Θ(n log n) (Caso 2).\n\nAs demais alternativas violam o Teorema Mestre: B lista o tamanho do subproblema; C repete apenas o custo f(n) de uma chamada; D inventa expoentes b em n^b; e E aplica n^{log_b a} aos três algoritmos ignorando f(n) nos Casos 2 e 3.",
+      "keyConcern": ""
+    },
+    {
+      "key": "Q22",
+      "answer": "D",
+      "area": "Algoritmos",
+      "subject": "Hierarquia assintótica: 2^n, n! e n^(log n)",
+      "fragments": [
+        "7af1b9da774e8d06c0fe0dca437c496659f0755d10772ac0deedf6b1ea16015c"
+      ],
+      "explanation": "A questão compara o crescimento assintótico de f(n) = 2ⁿ, g(n) = n! e h(n) = n^{log n}.\n\nA alternativa D está correta. Reescrevendo em expoente de base 2: f(n) = 2ⁿ e h(n) = 2^{(log n)²}. Como (log n)² cresce mais devagar que n para n suficientemente grande (o polinômio em log n é o(n)), temos h(n) = O(2ⁿ) = O(f(n)). Já g(n) = n! cresce mais rápido que 2ⁿ, pois n! = 1·2·3···n tem n − 2 fatores maiores ou iguais a 3, implicando n! ≥ 2ⁿ para n ≥ 4, logo g(n) = Ω(f(n)).\n\nAs demais alternativas invertem essa ordem: A afirma g(n) = O(h(n)), falso pois n! domina n^{log n}; B afirma f(n) = Ω(n!) e n! = O(n^{log n}); C afirma n! = O(2ⁿ); e E descarta D incorretamente.",
+      "keyConcern": ""
+    },
+    {
+      "key": "Q23",
+      "answer": "B",
+      "area": "Algoritmos",
+      "subject": "Terminologia de árvores e relações entre nós",
+      "fragments": [
+        "38eb1bd70723dc3ef9989f403f9d83e2f3718e07295dbf106038017c08929ddd"
+      ],
+      "explanation": "A questão avalia definições básicas da estrutura de dados árvore.\n\nA alternativa B está correta. Por definição recursiva, um nó u é ancestral de um nó v se u for o próprio v (ou, na convenção estrita, pai de v) ou um ancestral do pai de v, isto é, encontra-se no caminho da raiz até v.\n\nAs demais alternativas invertem definições consolidadas: A inverte os conceitos de nó interno (que possui um ou mais filhos) e nó externo/folha (que não possui filhos); C descreve uma árvore ordenada (em que há ordem linear entre os filhos de cada nó), e não uma árvore balanceada (critério ligado a alturas das subárvores); D define incorretamente árvore binária própria (cheia/estrita), na qual todo nó interno tem exatamente dois filhos (e não zero ou um); e E inverte a relação pai-filho (se v é pai de u, então u é filho de v).",
+      "keyConcern": ""
+    },
+    {
+      "key": "Q24",
+      "answer": "C",
+      "area": "Programação",
+      "subject": "Definição de procedimento recursivo",
+      "fragments": [
+        "178049d7706aa7fa2441ebd41057b2676cd98430b0c9c90eb665afd4f4bb066d"
+      ],
+      "explanation": "A questão solicita a definição essencial de um procedimento recursivo em programação.\n\nA alternativa C está correta. Um procedimento (ou subprograma) é recursivo quando sua própria definição contém uma ou mais chamadas a si mesmo (recursão direta) ou a uma cadeia de subprogramas que retorna a ele (recursão indireta), combinadas a um caso base que garante o término.\n\nAs demais alternativas confundem conceitos: A cita prova por indução matemática, que é uma técnica formal frequentemente usada para provar correção de algoritmos recursivos, mas não compõe o código do procedimento; B, D e E restringem-se a chamadas a outros procedimentos (externos ou internos), o que caracteriza simples modularização ou composição sem autorreferência.",
+      "keyConcern": ""
+    },
+    {
+      "key": "Q25",
+      "answer": "B",
+      "area": "Algoritmos",
+      "subject": "Complexidade de laços aninhados com limite logarítmico",
+      "fragments": [
+        "f8c31a8a2cd45f0d131b62e9ac181b6620aded3e232076cb84c5cb84a90be122"
+      ],
+      "explanation": "A questão pede a complexidade de tempo em notação Θ da função em C com um laço externo de i = 1 até n e um laço interno de j = 1 enquanto j < log(i).\n\nA alternativa B está correta. Para cada iteração i do laço externo, o laço interno executa Θ(log i) iterações de custo O(1). O custo total é dado pelo somatório ∑_{i=1}^{n} Θ(log i) = Θ(log(1·2···n)) = Θ(log(n!)). Pela aproximação de Stirling, log(n!) = Θ(n log n), concluindo que a complexidade da função é Θ(n log n).\n\nAs demais alternativas subestimam ou superestimam o somatório: A (Θ(n)) ignora o crescimento logarítmico do laço interno; C (Θ(log n)) conta apenas o custo de uma única execução do laço interno; D (Θ(n²)) e E (Θ(n² log n)) superestimam o limite superior de j como se fosse linear em i ou n.",
+      "keyConcern": ""
+    },
+    {
+      "key": "Q26",
+      "answer": "D",
+      "area": "Algoritmos",
+      "subject": "Propriedades de pilhas (LIFO) e filas (FIFO)",
+      "fragments": [
+        "3667fadc45ecf2956e4f27af59c40474504d9ef0dc54d05f84cbe0545d8e6331"
+      ],
+      "explanation": "A questão avalia três assertivas sobre as políticas de acesso de pilhas e filas.\n\nA alternativa D está correta, pois apenas I e II são verdadeiras. A assertiva I descreve corretamente a pilha (LIFO — Last In, First Out): inserções ocorrem no topo e somente o elemento inserido mais recentemente é removido a cada instante. A assertiva II descreve corretamente a fila (FIFO — First In, First Out): inserções ocorrem no fim e apenas o elemento mais antigo (na frente) pode ser removido. A assertiva III é falsa justamente por atribuir à fila o princípio LIFO ('último que entra é o primeiro que sai'), que pertence à pilha.\n\nAs demais alternativas incluem III (C e E) ou omitem uma das duas assertivas corretas (A omite II e B omite I).",
+      "keyConcern": ""
+    },
+    {
+      "key": "Q27",
+      "answer": "A",
+      "area": "Programação",
+      "subject": "Rastreamento de laços aninhados em linguagem C",
+      "fragments": [
+        "448f1f873e802282ebcc74220b20e348d12e521e24e1a716d6f8f8b6a9ce75cb"
+      ],
+      "explanation": "A questão pede a saída impressa de um programa em C envolvendo for, while e do-while sobre x, y, z, w e i.\n\nA alternativa A está correta. Inicialmente x = 3, y = 1, z = −5, w = −2 e i = 1. Na primeira iteração do for (1 < 3), while (z < 0) executa 5 vezes (z vai de −5 a 0): cada passo faz ++i e z++, e o laço do { x += 3; w++; } while (w < 0) executa até w ≥ 0. No 1º passo (w = −2), o do-while roda 2 vezes (w passa por −1 e 0; x soma 6, indo a 9). Nos outros 4 passos (já com w ≥ 0), o do-while roda 1 vez cada (x soma 4×3 = 12, chegando a 21; w vai a 4). Ao sair do while, i = 6 e z = 0; os incrementos seguintes de i++ levam i até 21 encerrando o for. Imprime-se 21 1 0 4.\n\nAs demais opções (B: 3 1 −5 −2; C: 2 0 −4 −1; D: 9 0 −3 −2; E: 1 0 9 2) alteram y (nunca modificado) ou erram as iterações.",
+      "keyConcern": ""
+    },
+    {
+      "key": "Q29",
+      "answer": "E",
+      "area": "Sistemas operacionais",
+      "subject": "Gerência de espaço livre em sistemas de arquivos",
+      "fragments": [
+        "f6a5e4769f369cc5939e2098276a70a24f65fa7bb04d5bf8a0c09e62129dbead"
+      ],
+      "explanation": "A questão analisa três técnicas clássicas de gerência de blocos livres em disco em sistemas de arquivos.\n\nA alternativa E está correta (I, II e III). Na técnica de vetor de bits ou bitmap (I), cada bloco do disco é representado por 1 bit (por exemplo, 1 livre e 0 alocado). Na lista encadeada de blocos livres (II), mantém-se o ponteiro para o primeiro bloco livre e cada bloco livre guarda o endereço do próximo (ou blocos de índices). Na lista/agrupamento por contadores (III), cada entrada armazena o endereço do primeiro bloco de uma sequência contígua livre e o contador de quantos blocos adjacentes a ele estão livres.\n\nAs demais alternativas (A, B, C e D) descartam indevidamente ao menos uma técnica amplamente utilizada pelos sistemas de arquivos.",
+      "keyConcern": ""
+    },
+    {
+      "key": "Q30",
+      "answer": "D",
+      "area": "Programação",
+      "subject": "Declaração de variáveis e tipos de expressões",
+      "fragments": [
+        "89e717c10d60b108cf73d1410e69ceb832d2a7d405de415dc48b45372087b88d"
+      ],
+      "explanation": "A questão analisa três afirmações sobre conceitos fundamentais de linguagens de programação.\n\nA alternativa D está correta (apenas II e III). A afirmação I é falsa porque uma variável associa um nome a um endereço/valor que pode ser alterado durante a execução do programa; o identificador associado a um valor imutável define uma constante. A afirmação II é verdadeira: expressões aritméticas avaliam valores numéricos (inteiros ou reais/fracionários). A afirmação III também é verdadeira: expressões lógicas (booleanas) produzem como resultado um valor de verdade (verdadeiro ou falso).\n\nAs demais alternativas erram ao incluir I como verdadeira (A e E) ou ao excluir uma das duas afirmações corretas (B exclui III e C exclui II).",
+      "keyConcern": ""
+    },
+    {
+      "key": "Q31",
+      "answer": "C",
+      "area": "Programação",
+      "subject": "Classificação de funções em teoria de tipos",
+      "fragments": [
+        "d7797375b48dddd0be6619f2e7a8fb36458329bc19c8ad772bebea48ce543009"
+      ],
+      "explanation": "A questão pede a classificação, segundo a teoria de sistemas de tipos, da função em C: int soma(int x, int y) { return x + y; }.\n\nA alternativa C está correta. Uma função é monomórfica quando seus parâmetros e seu retorno possuem tipos concretos únicos e fixos — aqui estritamente (int, int) → int — aceitando valores de apenas um tipo específico por parâmetro, sem parametrização de tipos nem múltiplas assinaturas.\n\nAs demais alternativas nomeiam outros conceitos: A ('Função Somadora') descreve a semântica informal do nome, não uma categoria de teoria de tipos; B ('Polimórfica') aplica-se a funções parametrizadas ou que operam uniformemente sobre múltiplos tipos; D ('Sobrecarregada') exige múltiplas implementações com mesmo nome e assinaturas distintas; e E ('Abstrata') refere-se a assinatura sem corpo ou vinculada a tipo abstrato.",
+      "keyConcern": ""
+    },
+    {
+      "key": "Q32",
+      "answer": "D",
+      "area": "Algoritmos",
+      "subject": "Conceitos básicos e terminologia de teoria dos grafos",
+      "fragments": [
+        "90d44e8b2d41f25258cc6b5ffe40f7f6a0d7998d04b8df35f4b4e04f910f3460"
+      ],
+      "explanation": "A questão pede a afirmativa correta sobre definições básicas de teoria dos grafos.\n\nA alternativa D está correta. Em um grafo não direcionado, o grau de um vértice é precisamente o número de arestas que incidem sobre ele (contando laços duas vezes na convenção usual).\n\nAs demais alternativas misturam ou invertem definições: A define grafo completo chamando-o incorretamente de 'grafo ponderado' (ponderado significa que há pesos associados às arestas); B afirma erroneamente que todo grafo completo possui pesos; C chama de 'caminho complexo' o que na verdade é um caminho simples (vértices distintos); e E inverte a ordem da alcançabilidade (se existe caminho de x a y, então y é alcançável a partir de x, não o contrário, e não 'a partir de c via y').",
+      "keyConcern": ""
+    },
+    {
+      "key": "Q33",
+      "answer": "A",
+      "area": "Programação",
+      "subject": "Estruturas de controle de seleção simples",
+      "fragments": [
+        "df5aa97ffe08c9017a986328ab4db83f29d554a9b00c8d47f844a8c138588280"
+      ],
+      "explanation": "A questão pede o nome da estrutura de controle que vincula a execução de um trecho de código ao fato de uma condição lógica ser verdadeira (sem bloco alternativo obrigatório).\n\nA alternativa A está correta. A seleção simples (comando if sem cláusula else) avalia uma expressão booleana e executa o bloco associado apenas quando o resultado é verdadeiro.\n\nAs demais alternativas correspondem a outras construções: B ('Seleção dupla') prevê dois caminhos alternativos (if-else: um para verdadeiro e outro para falso); C ('Comando composto') apenas agrupa sequência de comandos em um bloco ({...} ou begin-end) sem avaliação condicional; D ('Múltipla escolha') seleciona entre vários ramos (switch/case); e E ('Seleção aninhada') encadeia estruturas condicionais umas dentro das outras.",
+      "keyConcern": ""
+    },
+    {
+      "key": "Q34",
+      "answer": "B",
+      "area": "Algoritmos",
+      "subject": "Eficiência de tabelas hash, árvores digitais e ABB",
+      "fragments": [
+        "9b2c02c283733ecdf00e534320d67ec55f052fc06b96ec3725f829d5cdc318c0"
+      ],
+      "explanation": "A questão avalia três assertivas (V/F) sobre eficiência de busca em hash, árvores digitais (tries) e árvores binárias de pesquisa (ABB).\n\nA alternativa B está correta (F – V – F). A primeira assertiva é falsa porque, embora uma tabela hash ofereça busca O(1) esperada, não há garantia absoluta de 'no máximo um acesso' devido a colisões (listas de encadeamento ou sondagens). A segunda é verdadeira: árvores digitais (tries) decompõem a chave em dígitos ou caracteres ao longo dos arcos, permitindo buscas eficientes por prefixo. A terceira é falsa porque uma ABB degenerada (desbalanceada) pode atingir altura Θ(n), tornando a busca O(n), enquanto uma lista ordenada permite busca binária em O(log n).\n\nAs demais alternativas erram o valor lógico de ao menos uma assertiva: A e E marcam a primeira como V; C marca a segunda como F; e D marca a terceira como V ignorando o pior caso da ABB.",
+      "keyConcern": ""
+    },
+    {
+      "key": "Q35",
+      "answer": "D",
+      "area": "Algoritmos",
+      "subject": "Compressão LZW e uso de árvore trie na tabela de símbolos",
+      "fragments": [
+        "44719d12553435438ded26988820f67dbf9180c6f0e06f8f4e9087c21c505082"
+      ],
+      "explanation": "A questão avalia três assertivas (V/F) sobre o algoritmo de compressão LZW (Lempel-Ziv-Welch).\n\nA alternativa D está correta (F – F – V). A primeira assertiva é falsa porque atribui códigos de tamanho variável baseados na frequência de caracteres individuais (característica da codificação de Huffman), ao passo que o LZW associa subcadeias crescentes a índices geralmente de largura fixa (ou incremental) de dicionário. A segunda é falsa porque o dicionário do LZW é construído dinamicamente de forma idêntica na compressão e na descompressão, dispensando armazenar a tabela no início da mensagem comprimida. A terceira é verdadeira: uma árvore trie representa prefixos de forma compacta e permite testar rapidamente na compressão se o prefixo estendido já está no dicionário.\n\nAs demais alternativas (A, B, C e E) erram a avaliação de ao menos uma dessas propriedades.",
+      "keyConcern": ""
+    },
+    {
+      "key": "Q36",
+      "answer": "C",
+      "area": "Algoritmos",
+      "subject": "Classificação do problema de caminho mais curto",
+      "fragments": [
+        "89b9b7135dee9a417a97870f31479f48867ecf495b123c130ae1967be625265a"
+      ],
+      "explanation": "A questão modela um mapa rodoviário como grafo ponderado e pergunta qual formulação encontra o caminho mais curto entre duas cidades.\n\nA alternativa C está correta de acordo com o gabarito definitivo: a busca de menor trajeto entre um ponto de partida e um destino enquadra-se no problema do caminho mais curto com origem única, resolvido por algoritmos que calculam distâncias mínimas a partir do vértice inicial até alcançar o destino.\n\nNote-se, contudo, que a alternativa A (caminho mais curto com destino único) é simétrica em grafos com arestas reversíveis ou transpostas e também resolve o trajeto entre duas cidades; apesar disso, o gabarito definitivo manteve exclusivamente C. B e E misturam os conceitos de árvore geradora mínima e caminho mínimo em expressões inválidas (\"caminho gerador mínimo\"), e D resolve o problema para todos os pares de vértices, computando muito mais distâncias do que o pedido.",
+      "keyConcern": "A alternativa A (destino único) também resolve o trajeto mínimo entre duas cidades (de forma simétrica à origem única); o gabarito definitivo manteve C."
+    },
+    {
+      "key": "Q37",
+      "answer": "B",
+      "area": "Algoritmos",
+      "subject": "Busca em largura (BFS) por níveis de distância",
+      "fragments": [
+        "b9ab4bdf863d2ebee7cb399463ae248d674f47515e01d80161ccaa40083f2fb4"
+      ],
+      "explanation": "A questão pergunta qual algoritmo de busca em grafos descobre todos os vértices à distância K da origem antes de descobrir qualquer vértice à distância K + 1.\n\nA alternativa B está correta. A busca em largura (BFS — Breadth-First Search) utiliza uma fila FIFO e expande a fronteira camada por camada a partir da origem: primeiro todos os vizinhos à distância 1, depois os novos alcançáveis à distância 2, e assim sucessivamente, garantindo a descoberta por menor número de arestas.\n\nAs demais alternativas descrevem outros percursos: A (Pré-ordem), C (Pós-ordem) e E (Simétrica/In-ordem) são percursos específicos de árvores enraizadas e não garantem ordem crescente de distância a partir de um vértice qualquer em grafos; e D (Busca em profundidade — DFS) avança pelo ramo mais fundo antes de retroceder, visitando nós distantes antes de explorar outros vizinhos próximos à origem.",
+      "keyConcern": ""
+    },
+    {
+      "key": "Q38",
+      "answer": "E",
+      "area": "Programação",
+      "subject": "Programação modular e decomposição descendente",
+      "fragments": [
+        "493f228e9ef8a9d747b24f41932dd950a47a9005098997608193fc52a7181937"
+      ],
+      "explanation": "A questão pergunta como se denomina a técnica de desenvolvimento descendente (top-down) que decompõe o problema inicial em módulos, dividindo ações complexas em sequências de ações mais simples.\n\nA alternativa E está correta. A programação modular estrutura o software por meio da decomposição funcional ou por abstração em módulos coesos e bem delimitados, facilitando legibilidade, reuso e manutenção ao refinar o problema de cima para baixo.\n\nAs demais alternativas não nomeiam essa técnica: A ('Abstrata') e B ('Interna') não designam paradigmas ou técnicas de decomposição descendente de módulos; C ('Declarativa') caracteriza paradigmas baseados no 'o quê' em vez do 'como' (como programação lógica e funcional pura); e D ('Sequencial') refere-se apenas ao fluxo linear de execução de instruções sem enfatizar a divisão estrutural em módulos.",
+      "keyConcern": ""
+    },
+    {
+      "key": "Q39",
+      "answer": "C",
+      "area": "Teoria da computação",
+      "subject": "Fechamento das linguagens Turing-reconhecíveis",
+      "fragments": [
+        "2e66a184acb2ed4c47d8974c4fc47b0441d87b8cb892a54a5e4cd3a0ac4514da"
+      ],
+      "explanation": "A questão analisa propriedades de fechamento da classe de linguagens Turing-reconhecíveis (recursivamente enumeráveis) sob união (I), complemento (II) e interseção (III).\n\nA alternativa C está correta (apenas I e III). Se L₁ e L₂ são reconhecidas por M₁ e M₂, é possível reconhecer L₁ ∪ L₂ (I) simulando M₁ e M₂ em paralelo (passo a passo alternado/dovetailing) e aceitando quando ao menos uma aceitar. Também é possível reconhecer L₁ ∩ L₂ (III) simulando M₁ e M₂ sobre a entrada e aceitando somente se ambas aceitarem. Já a afirmação II é falsa: as linguagens Turing-reconhecíveis não são fechadas sob complemento — se tanto L₁ quanto seu complemento fossem Turing-reconhecíveis, L₁ seria decidível (o que falha, por exemplo, para a linguagem da parada).\n\nAs demais alternativas incluem o complemento II (B, D e E) ou omitem uma das duas operações fechadas (A omite III).",
+      "keyConcern": ""
+    },
+    {
+      "key": "Q40",
+      "answer": "E",
+      "area": "Teoria da computação",
+      "subject": "Classes de complexidade P, NP e NP-completo",
+      "fragments": [
+        "ee397127e1372b6cbfb08b5f899cfa53375e3c2351c83358891e4a9d03febfd2"
+      ],
+      "explanation": "A questão analisa três afirmações sobre classes de complexidade: pertinência do problema CAM (alcance em grafo) a P (I), definição de NP-completude (II) e pertinência do complemento de um problema de P à classe NP (III).\n\nA alternativa E está correta (I, II e III). Em I, verificar se existe caminho de a até b em G resolve-se por busca em largura ou profundidade em tempo polinomial O(|V| + |E|), logo CAM ∈ P. Em II, um problema X é NP-completo se X ∈ NP e todo Y ∈ NP reduz-se em tempo polinomial (Karp) a X (NP-difícil). Em III, se X ∈ P, então seu complemento co-X também pertence a P (basta inverter a resposta sim/não da máquina determinística polinomial), e como P ⊆ NP, segue imediatamente que o complemento pertence a NP.\n\nAs demais alternativas (A, B, C e D) deixam de incluir alguma das três afirmações corretas.",
+      "keyConcern": ""
+    },
+    {
+      "key": "Q41",
+      "answer": "B",
+      "area": "Teoria da computação",
+      "subject": "Linguagens regulares, livres de contexto e autômato finito",
+      "fragments": [
+        "42b7c4cff36bd2103ac087b4d90600472f2d91d9048f8f82ba7e1c1364a399e4"
+      ],
+      "explanation": "A questão analisa L₁ = { ww | w ∈ {0,1}* }, L₂ = { 0ᵃ1ᵇ | a>0, b>0, b ímpar } e o autômato finito A₁ no diagrama.\n\nA alternativa B está correta (apenas II). L₁ = { ww } não é regular (nem sequer livre de contexto, pelo lema do bombeamento), tornando I falsa. Em II, L₂ é descrita pela expressão regular 00*1(11)*, logo L₂ é regular; como toda linguagem regular é também livre de contexto, II é verdadeira. Em III, o diagrama de A₁ não possui transição saindo do estado inicial q0 pelo símbolo '1' (apenas uma transição por '0' para o estado de aceitação q1); portanto palavras com número ímpar de zeros que iniciam com '1' (como '10') são rejeitadas, tornando III falsa.\n\nAs demais alternativas aceitam I (A, C, E) ou aceitam III (C, D, E), contrariando a estrutura do autômato A₁.",
+      "keyConcern": ""
+    },
+    {
+      "key": "Q42",
+      "answer": "A",
+      "area": "Arquitetura de computadores",
+      "subject": "Simplificação de circuito com portas NOT, NAND, AND e NOR",
+      "fragments": [
+        "3370493108fc42e26807d0e437ba376dda9619fe0812c53b7de80476fe6d486f"
+      ],
+      "explanation": "A questão pede a expressão booleana simplificada da saída S do circuito lógico composto por portas NOT, NAND, AND e NOR.\n\nA alternativa A está correta (S = Ā B C). Acompanhando os ramos do circuito: o ramo superior aplica NOT em A (Ā) e combina com B em uma porta NAND, gerando ¬(Ā · B). O ramo inferior aplica NOT em C (C̄) e combina com B em uma porta AND, gerando B · C̄. Ambas as saídas entram em uma porta NOR: S = ¬( ¬(Ā · B) + (B · C̄) ). Pelas leis de De Morgan e dupla negação, S = (Ā · B) · ¬(B · C̄) = (Ā · B) · (B̄ + C) = Ā · B · B̄ + Ā · B · C = 0 + Ā · B · C = Ā B C.\n\nAs demais alternativas falham na tabela verdade para A=0, B=1, C=1 (única entrada que zera ambas as entradas do NOR e faz S=1): B (A B̄ C), C (A B C̄), D (Ā B C̄) e E (Ā B̄ C̄) resultam todas em 0 nesse ponto.",
+      "keyConcern": ""
+    },
+    {
+      "key": "Q43",
+      "answer": "D",
+      "area": "Arquitetura de computadores",
+      "subject": "Contagem de endereços em intervalo hexadecimal de E/S",
+      "fragments": [
+        "cb771de329594288d96872f49f5eff199bfb025bf2143cccff13cc215d4be728"
+      ],
+      "explanation": "A questão pede a quantidade total de endereços no intervalo hexadecimal de 0020₁₆ (inclusive) até 00FF₁₆ (inclusive).\n\nA alternativa D está correta. Como ambos os extremos são inclusivos, a quantidade total é dada por (00FF₁₆ − 0020₁₆) + 1. Em decimal, 00FF₁₆ = 15×16 + 15 = 255 e 0020₁₆ = 2×16 = 32. Assim, (255 − 32) + 1 = 223 + 1 = 224 endereços (ou em hexadecimal, FF − 20 + 1 = E0₁₆ = 14×16 = 224).\n\nAs demais alternativas cometem erros de conversão ou contagem: A (80), B (128 = 80₁₆), C (160 = A0₁₆) e E (236) não correspondem ao tamanho do intervalo [32, 255].",
+      "keyConcern": ""
+    },
+    {
+      "key": "Q44",
+      "answer": "C",
+      "area": "Arquitetura de computadores",
+      "subject": "Características clássicas da arquitetura RISC",
+      "fragments": [
+        "cfec7b46e100dc81204448fa8bb940d1f1cf128c63b92f95c6451bd4b61113cd"
+      ],
+      "explanation": "A questão utiliza somatório binário (01 a 64) para avaliar sete características clássicas da arquitetura RISC.\n\nA alternativa C (106 = 2 + 8 + 32 + 64) corresponde ao gabarito definitivo. São verdadeiras: 02 (ausência de endereçamento indireto por memória em instruções comuns), 08 (conjunto reduzido de modos de endereçamento, normalmente inferior a cinco), 32 (no máximo um operando endereçado em memória por instrução) e 64 (tamanho fixo de instrução normalmente de 4 bytes). São falsas: 01 (RISC exige alinhamento estrito em memória, não arbitrário) e 16 (operações aritméticas diretas memória-memória pertencem ao modelo CISC). Quanto ao item 04 ('quatro ou mais bits especificadores, permitindo ao menos 16 registradores'), a caracterização clássica de RISC prevê ao menos 5 bits (mínimo de 32 registradores inteiros), embora 'quatro ou mais' inclua numericamente 5 bits (o que somaria 110 na B); o gabarito definitivo manteve C (106).\n\nAs demais alternativas (A=117, B=110, D=102, E=95) não coincidem com essa soma.",
+      "keyConcern": "A caracterização clássica de RISC prevê ao menos 5 bits para especificadores de registradores inteiros (mínimo de 32 registradores), ao passo que o item 04 cita 4 bits (16 registradores); como 'quatro ou mais' inclui numericamente 5 bits (soma 110 na B), registra-se com neutralidade que o gabarito definitivo manteve C (106 = 2+8+32+64)."
+    },
+    {
+      "key": "Q45",
+      "answer": "E",
+      "area": "Sistemas operacionais",
+      "subject": "Criação de processos em laço com chamada fork()",
+      "fragments": [
+        "0179fc4dcac9e733e08c99e44a315c6182eaa5fa3c49ba9452f681380506388e"
+      ],
+      "explanation": "A questão pergunta quantos processos e quantas threads existirão na execução da linha 5 (while(1);) após um laço for(i=0; i<3; i++) chamando fork().\n\nA alternativa E está correta (8 e 8). Inicialmente existe 1 processo. Na iteração i = 0, fork() duplica-o para 2 processos; na iteração i = 1, ambos executam fork(), passando a 4 processos; e na iteração i = 2, todos os 4 executam fork(), totalizando 2³ = 8 processos distintos que alcançam o while(1);. Como cada processo criado via fork() possui ao menos sua thread principal de execução (sem criação de threads adicionais no código), há 8 processos e 8 threads ativas.\n\nAs demais alternativas erram a contagem exponencial ou de threads: A (1 e 0), B (3 e 0) e C (4 e 1) subestimam as duplicações sucessivas ou zeram threads ativas; D (7 e 7) conta apenas os processos filhos (2³ − 1 = 7), esquecendo o processo pai original.",
+      "keyConcern": ""
+    },
+    {
+      "key": "Q46",
+      "answer": "D",
+      "area": "Sistemas operacionais",
+      "subject": "Código reentrante em drivers e tratamento de interrupções",
+      "fragments": [
+        "0cab0ed88698b633a24770839e7d3deaef665d2e22a0cc07f3aa70e4730dd8d6"
+      ],
+      "explanation": "A questão descreve um controlador de dispositivo (device driver) que pode ser interrompido no meio do processamento de um pacote para atender a uma nova invocação do mesmo código sem corromper o estado da execução anterior.\n\nA alternativa D está correta. Código reentrante é aquele que pode ter múltiplas execuções concorrentes ou intercaladas (via interrupção ou múltiplas threads) sobre o mesmo código em memória de forma segura, pois evita modificar dados globais/estáticos não protegidos e mantém estado isolado em variáveis locais na pilha de cada chamada.\n\nAs demais alternativas tratam de conceitos distintos: A ('Assíncrono') descreve eventos independentes no tempo, mas código assíncrono não garante segurança sob reentrada; B ('Assimétrico') refere-se a arquiteturas de multiprocessamento ou criptografia; C ('Elástico') não define propriedade de concorrência em drivers; e E ('Recursivo') indica função que chama a si mesma diretamente, não sendo sinônimo de segurança ante interrupções assíncronas.",
+      "keyConcern": ""
+    },
+    {
+      "key": "Q47",
+      "answer": "B",
+      "area": "Arquitetura de computadores",
+      "subject": "Síntese de função lógica com portas XOR (OU-exclusivo)",
+      "fragments": [
+        "2366b8a13348442269762816d8b159127992bc3bf24087d2c515a9dfb8a5b384"
+      ],
+      "explanation": "A questão define S(A, B, C) tal que S = A quando B e C têm o mesmo nível lógico, e S = Ā quando B e C têm níveis lógicos opostos.\n\nA alternativa B está correta (S = A ⊕ B ⊕ C). Pela associatividade do OU-exclusivo, B ⊕ C vale 0 quando B = C e vale 1 quando B ≠ C. Aplicando XOR com A: quando B = C, S = A ⊕ 0 = A; quando B ≠ C, S = A ⊕ 1 = Ā, satisfazendo exatamente todas as oito linhas da tabela verdade.\n\nAs demais alternativas erram a função booleana: A (S = A · (B ⊕ C)) zera S sempre que A = 0 (falha em A=0, B=0, C=1, onde S deveria ser 1); C (S = Ā ⊕ B ⊕ C) fornece Ā quando B = C; D (S = A ⊕ ¬(B ⊕ C)) também inverte A quando B = C, pois ¬(B ⊕ C) = 1 nesse caso; e E (S = ¬(A ⊕ B ⊕ C)) produz exatamente o complemento da saída pedida.",
+      "keyConcern": ""
+    },
+    {
+      "key": "Q48",
+      "answer": "B",
+      "area": "Arquitetura de computadores",
+      "subject": "Tempo total de leitura sequencial de disco magnético",
+      "fragments": [
+        "418bf4e78af66cd5d40f8c40266313e462b42318142ba56ba2722aab876e3661"
+      ],
+      "explanation": "A questão pede o tempo total em segundos para ler um disco com 2.400 cilindros, 6 trilhas por cilindro, 32 setores por trilha, tempo de rotação de 30 ms, seek adjacente de 20 ms, seek de pior caso de 80 ms e comutação instantânea entre trilhas.\n\nA alternativa B está correta (480,06 s). Primeiro calcula-se o tempo de leitura rotacional de todas as trilhas: há 2.400 × 6 = 14.400 trilhas e, como cada trilha inteira exige uma rotação de 30 ms (desprezando perda adicional entre trilhas adjacentes no mesmo cilindro com comutação instantânea), o tempo de rotação soma 14.400 × 30 ms = 432.000 ms. Entre os 2.400 cilindros há 2.399 deslocamentos adjacentes de 20 ms (2.399 × 20 = 47.980 ms), além do seek inicial de pior caso (80 ms) para posicionar a cabeça no cilindro 0. Somando: 432.000 + 47.980 + 80 = 480.060 ms = 480,06 segundos.\n\nAs demais opções (A=628,12; C=320,12; D=268,06; E=124,12) não correspondem à soma em segundos das rotações e dos seeks.",
+      "keyConcern": "A obtenção exata de 480,06 s soma 14.400 rotações completas (30 ms cada), 2.399 seeks adjacentes (20 ms) e 1 seek inicial de pior caso (80 ms) no cilindro 0, sem adicionar latência rotacional extra após cada seek adjacente."
+    },
+    {
+      "key": "Q49",
+      "answer": "B",
+      "area": "Sistemas operacionais",
+      "subject": "Dimensionamento de tabela de páginas multinível (3 níveis)",
+      "fragments": [
+        "85175de454fb62b2b0423724ad32e9d801fbcc4139e90ed31589016e98b9d49c"
+      ],
+      "explanation": "A questão apresenta um endereço virtual de 32 bits dividido em 10 bits (nível 1), 8 bits (nível 2), 6 bits (nível 3) e 8 bits (deslocamento), para um processo de 256 KB a partir do endereço 0, pedindo o tamanho ocupado pela tabela de páginas.\n\nA alternativa B está correta (4608 bytes). Com 8 bits de deslocamento, cada página tem 2⁸ = 256 bytes. Um processo de 256 KB (2¹⁸ bytes) usa 2¹⁸ / 2⁸ = 2¹⁰ = 1024 páginas contíguas. A tabela de nível 1 ocupa 1 tabela com 2¹⁰ = 1024 entradas (cobrindo apenas a 1ª região no endereço 0, logo demanda 1 tabela de nível 2). A tabela de nível 2 tem 2⁸ = 256 entradas; como cada entrada de nível 2 aponta para uma tabela de nível 3 de 2⁶ = 64 páginas, são necessárias 1024 / 64 = 16 tabelas de nível 3, somando 16 × 64 = 1024 entradas. O total de entradas alocadas é 1024 + 256 + 1024 = 2304 entradas. Adotando 2 bytes por entrada, obtém-se 2304 × 2 = 4608 bytes.\n\nAs demais opções (6480, 3240, 2408 e 1020 bytes) não correspondem a múltiplos inteiros consistentes de 2304 entradas.",
+      "keyConcern": "O enunciado não informa explicitamente a largura em bytes de cada entrada da tabela de páginas; com 2304 entradas (1024 + 256 + 16×64), o resultado de 4608 bytes decorre de entradas de 2 bytes (16 bits)."
+    },
+    {
+      "key": "Q50",
+      "answer": "C",
+      "area": "Sistemas operacionais",
+      "subject": "Tamanho lógico de arquivo versus espaço alocado em cluster",
+      "fragments": [
+        "e4bac3e733dbf26fab409bd048783662e4e6c04f8591b18e06ade706589e971b"
+      ],
+      "explanation": "A questão analisa um laço for(i=0; i<1024; i++) que grava 1 byte por iteração (write(fd, &dado, 1)) em um sistema de arquivos com alocação encadeada e tamanho de bloco (cluster) de 4096 bytes.\n\nA alternativa C está correta (1024 – 4096). Como o laço executa para i de 0 até 1023 (1024 iterações) escrevendo 1 byte por vez, o tamanho lógico do arquivo gravado é exatamente 1024 bytes. Contudo, na área de dados do sistema de arquivos, a alocação ocorre na granularidade de blocos inteiros (clusters): mesmo utilizando apenas 1024 bytes, é preciso alocar ao menos 1 cluster completo de 4096 bytes (gerando fragmentação interna de 3072 bytes).\n\nAs demais alternativas erram ao confundir as quantidades: A (1024 – 1024) ignora o arredondamento para 1 bloco de 4096 bytes; B (1025 – 1025) e D (1025 – 4096) contam erroneamente i < 1024 como 1025 iterações; e E (4096 – 4096) supõe que o tamanho lógico do arquivo também seja 4096 bytes.",
+      "keyConcern": ""
+    },
+    {
+      "key": "Q51",
+      "answer": "E",
+      "area": "Banco de dados",
+      "subject": "Protocolo básico de ordenação por timestamp em escrita",
+      "fragments": [
+        "aaa2ab3ade0477edb9814f2d61143157da1cbdc43c665de4859faf0c84631492"
+      ],
+      "explanation": "A questão pede o predicado booleano exigido pelo algoritmo básico de ordenação por timestamp (timestamp ordering) para que a operação write(x) de uma transação T seja aceita sem aborto nem reinício.\n\nA alternativa E está correta ((not (r_ts(x) > ts(T))) and not ((w_ts(x) > ts(T)))). Na regra básica de escrita: se alguma transação mais jovem já leu x (r_ts(x) > ts(T)), ou se alguma transação mais jovem já gravou x (w_ts(x) > ts(T)), escrever em x com timestamp anterior violaria a ordem serial equivalente aos timestamps, exigindo abortar e reiniciar T. Portanto, para não abortar, nenhuma dessas duas condições pode ocorrer — isto é, r_ts(x) ≤ ts(T) E w_ts(x) ≤ ts(T), escrito logicamente como a conjunção das negações.\n\nAs demais alternativas invertem a lógica: A expressa exatamente a condição de aborto; B exige ambas as violações ao mesmo tempo; C permite w_ts(x) > ts(T) e usa OU; e D usa OU em vez de E, permitindo que uma das condições de conflito seja violada.",
+      "keyConcern": ""
+    },
+    {
+      "key": "Q52",
+      "answer": "B",
+      "area": "Inteligência artificial",
+      "subject": "Agrupamento não supervisionado k-means",
+      "fragments": [
+        "6484648413ae313387d915ef6f7d8915a2696466b84fb5f4e8e9af0e58af47e7"
+      ],
+      "explanation": "A questão pede o nome do algoritmo de mineração de dados voltado ao particionamento por aprendizado não supervisionado (sem rótulos prévios de treinamento).\n\nA alternativa B está correta. O agrupamento k-means (k-médias) é um algoritmo clássico de clusterização (aprendizado não supervisionado) que particiona um conjunto de observações em k grupos com base na proximidade aos centroides (médias) de cada partição, sem depender de amostra pré-classificada.\n\nAs demais alternativas referem-se a outros conceitos: A ('Crescimento padrão frequente', FP-Growth) e E ('Árvore padrão frequente', FP-Tree) pertencem à mineração de itens frequentes e regras de associação, assim como D ('Associação negativa'); e C ('Amostragem') é uma técnica de seleção e pré-processamento estatístico de dados, não um algoritmo de particionamento.",
+      "keyConcern": ""
+    },
+    {
+      "key": "Q53",
+      "answer": "E",
+      "area": "Engenharia de software",
+      "subject": "Planejamento, execução e escopo de testes de regressão",
+      "fragments": [
+        "7699120af212c356dfde1800eefc6ac7efe399d3d0a3625e0dab2c71d7ea3403"
+      ],
+      "explanation": "A questão avalia três assertivas (V/F) sobre planejamento e execução de testes de regressão.\n\nA alternativa E (F – F – V) corresponde ao gabarito definitivo. Sob uma leitura estrita que exige uma terceira categoria na suíte (amostra representativa das funções gerais não alteradas), o gabarito tratou a primeira assertiva como falsa ao restringir a suíte apenas a dois tipos de casos — embora, numa leitura ampla, essa assertiva possa ser defendida. A segunda assertiva é falsa porque a execução manual de testes de regressão é possível em conjuntos menores ou alterações pontuais, não sendo inviável por definição (ainda que a automação seja preferível em sistemas extensos). A terceira assertiva é verdadeira: testes de regressão verificam tanto requisitos funcionais quanto não funcionais após mudanças.\n\nAs alternativas A, B, C e D incorrem em erro ao atribuir outros valores lógicos às assertivas, em especial marcando II como verdadeira ou I e III em combinações incompatíveis.",
+      "keyConcern": "A primeira assertiva é defensável numa leitura ampla sobre escopo de suíte de regressão; o gabarito definitivo a tratou como falsa."
+    },
+    {
+      "key": "Q54",
+      "answer": "B",
+      "area": "Redes",
+      "subject": "Subcamadas da camada de enlace no modelo ISO/OSI",
+      "fragments": [
+        "1a9e2cb201e64384f850d8fab3c14cd3469a1d65cd2dc04160e52a82e0df9aec"
+      ],
+      "explanation": "A questão pergunta quais são as duas subcamadas da camada de enlace de dados no modelo de referência ISO/OSI.\n\nA alternativa B está correta. No padrão de referência para redes locais derivado da camada de enlace do modelo ISO/OSI, ela se subdivide em Controle de Enlace Lógico (LLC — Logical Link Control, superior, responsável por interfacear com a camada de rede, multiplexação de protocolos e controle de erros/fluxo) e Controle de Acesso ao Meio (MAC — Media Access Control, inferior, encarregado do endereçamento físico e arbitragem do meio compartilhado).\n\nAs demais alternativas misturam funções ou outras camadas do modelo: A cita mecanismos da camada de transporte/enlace (controle de fluxo e de congestionamento); C combina técnica genérica de compartilhamento com o próprio nome da camada; D (Física e Rede) lista as camadas adjacentes (1 e 3); e E (Transporte e Apresentação) nomeia as camadas 4 e 6.",
+      "keyConcern": ""
+    },
+    {
+      "key": "Q55",
+      "answer": "A",
+      "area": "Banco de dados",
+      "subject": "Recuperação após falhas com algoritmo ARIES",
+      "fragments": [
+        "bdb5bc40cf70ad0574bc9f8a1b3bb25dd5f2cb499e5b11f44dda48a790c4645d"
+      ],
+      "explanation": "A questão avalia quatro assertivas (V/F) sobre o algoritmo de recuperação ARIES em bancos de dados.\n\nA alternativa A está correta (F – V – V – F). A primeira assertiva é falsa porque o ARIES aplica a política 'repeating history' na fase de REDO: ela refaz ações tanto de transações confirmadas quanto de não confirmadas presentes no log a partir do ponto de controle para reconstruir o estado exato pré-falha antes do UNDO. A segunda é verdadeira: o gerenciador de buffer adota steal/no-force (páginas sujas podem ir a disco antes do commit e páginas modificadas não precisam ser gravadas imediatamente no commit). A terceira é verdadeira: operações de UNDO registram CLRs (Compensation Log Records) no log para evitar refazer um desfazimento em caso de queda durante a recuperação. A quarta é falsa porque a descrição refere-se à Tabela de Páginas Sujas (Dirty Page Table), e não à Tabela de Transações.\n\nAs demais alternativas (B, C, D e E) erram a classificação de ao menos uma dessas quatro etapas do ARIES.",
+      "keyConcern": ""
+    },
+    {
+      "key": "Q56",
+      "answer": "D",
+      "area": "Engenharia de software",
+      "subject": "Escolha de padrões arquiteturais, MVC e Broker",
+      "fragments": [
+        "2a679b3b1d78bb0c836f27050e23f61f827078909531016203bd93534de806cf"
+      ],
+      "explanation": "A questão avalia três assertivas (V/F) sobre padrões arquiteturais de software (avaliação contextual, MVC e Broker).\n\nA alternativa D está correta (V – F – V). A primeira assertiva é verdadeira: escolher um padrão arquitetural exige analisar não só o problema funcional, mas o contexto e o sistema de forças (requisitos de qualidade, restrições e trade-offs). A segunda assertiva é falsa porque o MVC (Model-View-Controller) não é uma mera adaptação do padrão Camadas com regras de negócio no Controle: no MVC, as regras e dados do domínio ficam encapsulados no Modelo (Model), enquanto o Controle (Controller) coordena entradas e o fluxo entre Visão e Modelo. A terceira assertiva é verdadeira: o padrão Broker atua como mediador em sistemas distribuídos, desacoplando clientes e servidores quanto à localização e comunicação.\n\nAs demais alternativas erram ao validar a segunda assertiva (A, C e E) ou ao rejeitar a primeira (B e E).",
+      "keyConcern": ""
+    },
+    {
+      "key": "Q57",
+      "answer": "B",
+      "area": "Computação gráfica",
+      "subject": "Produto vetorial para construção de base ortogonal em 3D",
+      "fragments": [
+        "e1fa6a8a443b16275d3cff0b10ad7d4554c1e0f33c43fcde2f81518fcecd9748"
+      ],
+      "explanation": "A questão pergunta qual operação gera o vetor do eixo Z, ortogonal aos vetores conhecidos dos eixos X e Y no espaço tridimensional.\n\nA alternativa B está correta. O produto vetorial (u × v) entre dois vetores não colineares no R³ produz um terceiro vetor perpendicular ao plano formado pelos dois vetores originais, seguindo a regra da mão direita (ou esquerda conforme a orientação adotada), permitindo construir diretamente o terceiro eixo ortogonal de uma base espacial.\n\nAs demais alternativas executam outras operações: A (Produto escalar) produz um escalar proporcional ao cosseno do ângulo entre os vetores, e não um vetor perpendicular; C (Normalização) apenas ajusta o módulo de um vetor existente para 1; D (Translação) desloca pontos no espaço; e E (Projeção) mapeia vetores ou cenas sobre um subespaço ou plano.",
+      "keyConcern": ""
+    },
+    {
+      "key": "Q58",
+      "answer": "C",
+      "area": "Computação gráfica",
+      "subject": "Tipos de fontes de luz em renderização 3D",
+      "fragments": [
+        "e1f96b3e8cd95b0468690e144cf7d9101a9169d432da5ea5d6a7d60892558eb5"
+      ],
+      "explanation": "A questão pede o nome da fonte de luz posicionada a uma distância infinita da cena, produzindo raios paralelos semelhantes à luz solar.\n\nA alternativa C está correta. Uma fonte de luz direcional (directional light ou luz infinita) é modelada como estando no infinito, de modo que todos os raios luminosos incidem na cena com a mesma direção paralela e sem atenuação por distância — modelo clássico para simular a iluminação solar em ambientes abertos.\n\nAs demais alternativas descrevem outros modelos de iluminação: A (Pontual) emite raios radialmente em todas as direções a partir de uma posição finita; B (Ambiente) aproxima iluminação indireta constante sem direção preferencial; D (Spot) projeta um cone luminoso direcionado a partir de uma posição finita; e E (Difusa) refere-se a um componente de reflexão da superfície (modelo de Lambert), não ao tipo de fonte no infinito.",
+      "keyConcern": ""
+    },
+    {
+      "key": "Q59",
+      "answer": "E",
+      "area": "Computação gráfica",
+      "subject": "Efeito da equalização de histograma em imagens",
+      "fragments": [
+        "3d4d6d451f6ad562e5f79bfb1c79980a5ede965dce3a672df059ab3532f48097"
+      ],
+      "explanation": "A questão pergunta qual resultado é obtido pela equalização do histograma de uma imagem digital.\n\nA alternativa E está correta de acordo com o gabarito definitivo e é a única compatível entre as opções apresentadas. Tecnicamente, a equalização redistribui as intensidades pela função de distribuição acumulada para aproximar um histograma uniforme ao longo da faixa dinâmica, o que eleva a entropia e amplia o contraste global — embora a variância matemática máxima exija concentração nos extremos, e não distribuição uniforme. Entre as alternativas dadas, E é a única que reflete o aumento de dispersão dos níveis de cinza.\n\nAs demais alternativas contrariam o efeito da técnica: A afirma haver realce mínimo de detalhes; B confunde o processo com transformação de domínio de cores; C prevê maior compressibilidade quando o espalhamento reduz redundâncias simples; e D prevê menor discriminabilidade dos objetos.",
+      "keyConcern": "A formulação \"máxima variância\" da alternativa E é tecnicamente imprecisa (a equalização aproxima distribuição uniforme, maximizando entropia); entre A–E, E é a única compatível."
+    },
+    {
+      "key": "Q60",
+      "answer": "C",
+      "area": "Redes",
+      "subject": "Cálculo de hosts utilizáveis com máscara de sub-rede /24",
+      "fragments": [
+        "8cb04e121c6a4269c74ba111b72d231d7bd590947effc81d612f516dc55e2899"
+      ],
+      "explanation": "A questão pede o número máximo de computadores (endereços de host utilizáveis) em uma sub-rede IPv4 com máscara 255.255.255.0.\n\nA alternativa C está correta (254). A máscara 255.255.255.0 reserva os primeiros 24 bits para o prefixo de rede (/24) e deixa 8 bits para identificação de host no último octeto. Com 8 bits, há 2⁸ = 256 endereços totais no bloco. Subtraindo 2 endereços reservados (o endereço da rede, com todos os bits de host em 0, e o endereço de broadcast, com todos os bits de host em 1), restam 256 − 2 = 254 endereços atribuíveis a computadores.\n\nAs demais alternativas cometem erros de potência de 2 ou esquecem os reservados: A (126 = 2⁷ − 2) e B (128 = 2⁷) correspondem a uma máscara /25 (7 bits de host); D (256) inclui rede e broadcast; e E (65.534 = 2¹⁶ − 2) corresponde a uma máscara /16.",
+      "keyConcern": ""
+    },
+    {
+      "key": "Q61",
+      "answer": "B",
+      "area": "Computação gráfica",
+      "subject": "Visão computacional estéreo e mapa de disparidade",
+      "fragments": [
+        "48a2bc5adf09d3abebbb5cb9a6efecdc2b252f76b0f0dc8545b5a256490ca250"
+      ],
+      "explanation": "A questão solicita a definição correta sobre visão computacional estéreo (estereoscopia computacional).\n\nA alternativa B está correta. A visão estéreo utiliza duas (ou mais) câmeras posicionadas em referenciais distintos para capturar a mesma cena; a diferença horizontal de projeção de um ponto correspondente entre as duas imagens (disparidade) gera um mapa de disparidade, a partir do qual se estima a profundidade tridimensional por triangulação.\n\nAs demais alternativas descrevem outros problemas: A refere-se a recuperação ou casamento de imagens similares; C distorce 'disparidade' chamando-a de cálculo de 'dispersão'; D descreve segmentação de imagens ('subdividir as imagens'); e E descreve fusão/costura panorâmica ('desconstruir as imagens em apenas uma'), e não reconstrução estereoscópica.",
+      "keyConcern": ""
+    },
+    {
+      "key": "Q62",
+      "answer": "C",
+      "area": "Sistemas distribuídos",
+      "subject": "Tipos de transparência em sistemas distribuídos",
+      "fragments": [
+        "48f08f5d2424a8b555f203237ac932f1d4ee8f716bbc7cdf5cdc13b59bc33db2"
+      ],
+      "explanation": "A questão avalia definições clássicas das formas de transparência em sistemas distribuídos.\n\nA alternativa C está correta. A transparência de replicação oculta do usuário e da aplicação o fato de existirem múltiplas cópias (réplicas) de um recurso distribuído, fazendo-o parecer uma instância única.\n\nAs demais alternativas trocam os nomes entre os tipos de transparência: A descreve a transparência de acesso (ocultar diferenças de representação de dados e modo de acesso), chamando-a incorretamente de transparência de concorrência; B confunde as definições entre migração e relocação (na classificação padrão, transparência de relocação refere-se ao recurso ser movido enquanto está em uso, e migração a mover sem afetar o acesso, embora A/E também troquem os nomes); D atribui à relocação o texto da transparência de migração; e E descreve transparência de localização (ocultar onde o recurso está fisicamente), rotulando-a de acesso.",
+      "keyConcern": ""
+    },
+    {
+      "key": "Q63",
+      "answer": "A",
+      "area": "Compiladores",
+      "subject": "Atributos sintetizados em tradução dirigida pela sintaxe",
+      "fragments": [
+        "08e15265b3c81583e1147a5353ef09476ddffdc86cb7130e7905faa844c4cf81"
+      ],
+      "explanation": "A questão apresenta uma definição dirigida pela sintaxe para expressões aritméticas (produções 1 a 7) e pede a classificação correta dos atributos usados nas ações semânticas.\n\nA alternativa A está correta. Um atributo de um símbolo na cabeça da produção é sintetizado quando seu valor é calculado a partir dos atributos dos símbolos filhos (no corpo da produção) ou de seus próprios léxicos (como digit.lexval). Na produção 4 (T → T₁ * F { T.val = T₁.val * F.val }), o esquema inteiro é estritamente S-atribuído (todas as ações calculam X.val do nó pai apenas com .val dos filhos), logo tanto T.val quanto F.val (e T₁.val) são atributos sintetizados.\n\nAs demais alternativas afirmam incorretamente que atributos .val são herdados: B classifica T₁.val como herdado; C classifica T.val e F.val na produção 5 (T → F) como herdados; e D e E classificam T.val na produção 2 (E → E₁ + T) como herdado.",
+      "keyConcern": ""
+    },
+    {
+      "key": "Q64",
+      "answer": "A",
+      "area": "Sistemas distribuídos",
+      "subject": "Transações aninhadas (nested transactions)",
+      "fragments": [
+        "dec90455e713ca9e222502fb7fd146662b689d88f219156e4e48cae6439fbcd3"
+      ],
+      "explanation": "A questão descreve uma transação distribuída hierárquica na qual uma transação de nível superior gera subtransações 'filhas' que podem executar em paralelo em máquinas diferentes.\n\nA alternativa A está correta. Uma transação aninhada (nested transaction) estrutura-se como árvore de subtransações subordinadas a uma transação raiz: as subtransações podem rodar concorrentemente ou falhar e abortar de modo localizado sem necessariamente abortar toda a transação pai, oferecendo modularidade e ganho de desempenho.\n\nAs demais alternativas nomeiam conceitos distintos: B (Isolamento) e E (Durabilidade) são propriedades ACID individuais, e não estruturas hierárquicas de subtransações; C ('Transação isolada') não designa arquitetura com ramificações filhas; e D ('Transação atômica') expressa a propriedade tudo-ou-nada de uma transação plana.",
+      "keyConcern": ""
+    },
+    {
+      "key": "Q65",
+      "answer": "A",
+      "area": "Redes",
+      "subject": "Características operacionais do protocolo TCP",
+      "fragments": [
+        "29ef73d2dc730529125ae828c3f1f9e6383147416a45c615e5d864b6e7a4ba9c"
+      ],
+      "explanation": "A questão analisa quatro assertivas sobre o protocolo de transporte TCP (Transmission Control Protocol).\n\nA alternativa A está correta (apenas I e III). O TCP garante entrega confiável usando números de sequência e reconhecimentos (ACKs) que confirmam os bytes/mensagens recebidos (I verdadeira) e reordena segmentos fora de sequência antes de entregá-los em ordem à aplicação (III verdadeira). A assertiva II é falsa porque o controle de congestionamento é parte integrante e obrigatória do protocolo TCP padrão (não opcional) para evitar colapso da rede. A assertiva IV é falsa porque uma conexão TCP é full-duplex, permitindo tráfego simultâneo nos dois sentidos.\n\nAs demais alternativas erram ao incluir II ou IV (B, C, D e E).",
+      "keyConcern": ""
+    },
+    {
+      "key": "Q66",
+      "answer": "C",
+      "area": "Inteligência artificial",
+      "subject": "Tarefas típicas de processamento de linguagem natural (PLN)",
+      "fragments": [
+        "058dbd247312bfae427b9f11cf300ff124a8fa840d4c5b2bcf0cb647fb8ea857"
+      ],
+      "explanation": "A questão pergunta qual par de tarefas pertence especificamente a problemas de Processamento de Linguagem Natural (PLN).\n\nA alternativa C está correta (Extração de entidades e tokenização). A tokenização segmenta o texto bruto em unidades mínimas (palavras, subpalavras ou sinais de pontuação), etapa preparatória essencial, enquanto a extração de entidades nomeadas (NER) identifica nomes próprios, organizações, locais e expressões no texto — ambas tarefas centrais de PLN.\n\nAs demais alternativas misturam tarefas de outras áreas: A combina stopwords com 'segmentação semântica' (tarefa clássica de visão computacional para rotular pixels em imagens); B combina Part-of-Speech (PLN) com 'quantização' (processamento de sinais/áudio ou compressão numérica); D cita arquitetura genérica ('memórias recorrentes') junto de bigramas; e E cita 'espectrogramas e realce', próprios de processamento de sinais de áudio e imagens.",
+      "keyConcern": ""
+    },
+    {
+      "key": "Q67",
+      "answer": "E",
+      "area": "Sistemas distribuídos",
+      "subject": "Arquitetura centralizada cliente-servidor",
+      "fragments": [
+        "99c12de82f7c4dc59d1a702040e2e1bbdf5acf7f28d9403460298dfb0ca012bb"
+      ],
+      "explanation": "A questão descreve um modelo distribuído em que processos se dividem entre servidores (que implementam serviços específicos) e clientes (que enviam requisições e aguardam respostas).\n\nA alternativa E está correta. O modelo clássico cliente-servidor (com requisição e resposta voltadas a servidores dedicados) enquadra-se na taxonomia arquitetural de sistemas distribuídos como uma arquitetura centralizada (em contraste com arquiteturas descentralizadas baseadas em pares simétricos).\n\nAs demais alternativas descrevem outros arranjos ou termos inexistentes: A ('Multidividida') não é classe padrão dessa taxonomia; B ('Peer-to-peer estruturada') e D ('Peer-to-peer não estruturada') referem-se a redes P2P nas quais cada nó atua simultaneamente como cliente e servidor (servents) em arquiteturas descentralizadas; e C ('Descentralizada') opõe-se diretamente ao modelo hierárquico cliente-servidor.",
+      "keyConcern": ""
+    },
+    {
+      "key": "Q68",
+      "answer": "E",
+      "area": "Compiladores",
+      "subject": "Alocação mínima de registradores em código de três endereços",
+      "fragments": [
+        "4cfe989908a1d925b8a403fdc134c3fabe4e36a1709111ce3d9d2d322da3be4e"
+      ],
+      "explanation": "A questão pede a quantidade mínima de registradores necessária para executar a sequência de quatro instruções de três endereços: t1 := a − mem[...]; t2 := d / mem[...]; t3 := t2 + mem[...]; t4 := t1 + t3.\n\nA alternativa E está correta (2 registradores). Analisando o tempo de vida das variáveis temporárias: na linha 1, t1 é computado e alocado em R1 (1 registrador vivo: {t1}). Na linha 2, t1 ainda é necessário na linha 4, logo t2 vai para R2 (2 registradores vivos: {t1, t2}). Na linha 3, t2 é lido para calcular t3 e não é mais usado depois (t2 morre), permitindo reutilizar R2 para armazenar t3 (2 registradores vivos: {t1, t3}). Na linha 4, somam-se R1 e R2 em R1 (ou R2) obtendo t4. Logo, o pico simultâneo é de apenas 2 registradores.\n\nAs demais alternativas (A=6, B=5, C=4, D=3) superestimam a demanda por não reaproveitar o registrador de t2 após seu último uso.",
+      "keyConcern": ""
+    },
+    {
+      "key": "Q69",
+      "answer": "C",
+      "area": "Inteligência artificial",
+      "subject": "Teorema/regra de Bayes e probabilidade a priori",
+      "fragments": [
+        "35fb8dc47de9732bbaf9bbc73b4fae56eda42b4c47f3ce9355a626d417816b34"
+      ],
+      "explanation": "A questão avalia o conceito fundamental da regra de Bayes no raciocínio probabilístico.\n\nA alternativa C está correta. A regra de Bayes expressa a probabilidade condicional posterior P(H | E) = P(E | H)·P(H) / P(E), atualizando a crença em uma hipótese ou evento a partir de sua probabilidade a priori P(H) combinada à verossimilhança da evidência observada P(E | H).\n\nAs demais alternativas distorcem o conceito: A inventa o termo 'ampliação do conceito de busca probabilística' (Bayes vem da teoria das probabilidades, não de busca em grafos); B confunde inferência bayesiana com 'regra lógico-indutiva'; D nega erroneamente a relação condicional entre evidência e evento; e E reduz a regra de Bayes à métrica de precisão (precision) de classificação.",
+      "keyConcern": ""
+    },
+    {
+      "key": "Q70",
+      "answer": "D",
+      "area": "Engenharia de software",
+      "subject": "Aspectos da gerência, análise de risco e PERT/CPM",
+      "fragments": [
+        "0e54e2fe24166354309f2a72beac0f38be33ceb5732ee4fba9afeb297d31c6ff"
+      ],
+      "explanation": "A questão avalia três assertivas (V/F) sobre gerência de projetos de software.\n\nA alternativa D está correta (F – F – V). A primeira assertiva é falsa porque a gerência efetiva de projetos abrange os quatro P's — Pessoas, Produto, Processo e Projeto —, e o enunciado omite justamente Pessoas ao afirmar 'três aspectos'. A segunda assertiva é falsa porque analisar a viabilidade de construir o sistema dentro do orçamento e esforço estimados corresponde ao estudo de viabilidade e à atividade de estimativa de projeto, enquanto a análise de risco foca em identificar, avaliar a probabilidade e o impacto de problemas potenciais e planejar sua mitigação. A terceira assertiva é verdadeira: modelos de rede como PERT e CPM são amplamente adotados para modelar dependências, caminho crítico e cronogramas de projetos.\n\nAs demais alternativas (A, B, C e E) classificam incorretamente ao menos uma das três assertivas.",
+      "keyConcern": ""
+    }
+  ]
+}

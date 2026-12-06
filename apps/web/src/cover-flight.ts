@@ -1,0 +1,214 @@
+// Leque de cadernos na dobra da página inicial, que pousa na estante conforme a
+// página rola (porte do laboratório, design/lab/site/js/cover-flight.js).
+// As capas do leque são cópias decorativas (a camada é aria-hidden); as capas
+// com link ficam na estante. Enquanto a cópia voa, a vaga dela na estante
+// aparece vazia; quando a cópia pousa, a capa de verdade toma o lugar. Com
+// movimento reduzido, ou quando a estante já cabe na primeira tela, o leque
+// fica parado.
+
+/** Uma prova da estante: o link, a capa dentro dele e as imagens da cópia que voa. */
+export type FlightBook = { el: HTMLElement; cover: HTMLElement; path: string; small: string; large: string };
+
+export type FlightParts = {
+  /** Contêiner posicionado que serve de origem das coordenadas. */
+  page: HTMLElement;
+  /** Área do leque na dobra. */
+  pile: HTMLElement;
+  /** Camada das cópias, cobrindo `page`. */
+  layer: HTMLElement;
+  /** Estante com as capas de verdade. */
+  shelf: HTMLElement;
+  /** Seção que, no topo da tela, encerra o pouso. */
+  target: HTMLElement;
+  books: FlightBook[];
+  /** Caminhos das provas no leque, da frente para trás (1, 3 ou 5). */
+  fan: string[];
+};
+
+type Card = {
+  book: FlightBook;
+  order: number;
+  slot: number;
+  el: HTMLElement;
+  onShelf: boolean;
+  to: { x: number; y: number; scale: number };
+};
+type FanGeometry = { width: number; height: number; radius: number; x: number; y: number };
+
+/** Ângulo de cada carta aberta no leque, da frente para trás; as demais ficam sob a da frente. */
+const FAN_ANGLES = [0, -8, 8, -16, 16];
+/** Parte do percurso usada para escalonar o pouso, na ordem de leitura da estante. */
+const STAGGER = 0.3;
+/** Abertura do leque com o ponteiro ou o foco em cima. */
+const HOVER_SPREAD = 1.2;
+/** Atraso entre cartas quando o leque abre. */
+const DEAL_MS = 45;
+/** Carta do leque em relação à área: largura máxima por largura e por altura. */
+const CARD_PER_WIDTH = 1 / 2.5;
+const CARD_PER_HEIGHT = 1 / 1.5;
+/** Raio do arco do leque, em larguras de carta. */
+const RADIUS_IN_CARDS = 2;
+/** Proporção da página A4 do caderno (altura por largura). */
+const PAGE_RATIO = 297 / 210;
+/** A estante já aparece na primeira tela: o leque fica parado. */
+const SHELF_IN_FOLD = 0.85;
+
+const RAD = Math.PI / 180;
+const clamp01 = (x: number) => Math.min(1, Math.max(0, x));
+const lerp = (from: number, to: number, t: number) => from + (to - from) * t;
+const easeInOut = (t: number) => (t < 0.5 ? 4 * t ** 3 : 1 - (-2 * t + 2) ** 3 / 2);
+
+export class CoverFlight {
+  private readonly angles: number[];
+  private readonly reduced = matchMedia("(prefers-reduced-motion: reduce)");
+  private readonly cards: Card[];
+  private readonly observer: ResizeObserver;
+  private readonly rows: HTMLElement[];
+  private fan: FanGeometry = { width: 0, height: 0, radius: 0, x: 0, y: 0 };
+  private end = 1;
+  private still = true;
+  private spread = 0;
+  private ready = false;
+  private pending = 0;
+  private stale = true;
+
+  constructor(private readonly parts: FlightParts) {
+    this.angles = FAN_ANGLES.slice(0, parts.fan.length);
+    this.cards = parts.books.map((book, order) => {
+      const index = parts.fan.indexOf(book.path);
+      const slot = index >= 0 ? index : this.angles.length;
+      return { book, order, slot, el: this.addCard(book, slot), onShelf: false, to: { x: 0, y: 0, scale: 1 } };
+    });
+    this.rows = [...parts.shelf.querySelectorAll<HTMLElement>("[data-shelf-row]")];
+    this.observer = new ResizeObserver(this.invalidate);
+  }
+
+  /** Mostra o leque fechado e o abre no quadro seguinte. */
+  start() {
+    addEventListener("scroll", this.schedule, { passive: true });
+    for (const row of this.rows) row.addEventListener("scroll", this.invalidate, { passive: true });
+    this.reduced.addEventListener("change", this.invalidate);
+    this.observer.observe(this.parts.page);
+    void document.fonts?.ready.then(this.invalidate);
+    const { pile } = this.parts;
+    pile.addEventListener("pointerenter", this.open);
+    pile.addEventListener("pointerleave", this.close);
+    pile.addEventListener("focus", this.open);
+    pile.addEventListener("blur", this.close);
+    const deal = () => { this.ready = true; this.spread = 1; this.schedule(); };
+    if (this.reduced.matches) { deal(); return; }
+    this.frame();
+    requestAnimationFrame(() => requestAnimationFrame(deal));
+  }
+
+  destroy() {
+    removeEventListener("scroll", this.schedule);
+    for (const row of this.rows) row.removeEventListener("scroll", this.invalidate);
+    this.reduced.removeEventListener("change", this.invalidate);
+    const { pile } = this.parts;
+    pile.removeEventListener("pointerenter", this.open);
+    pile.removeEventListener("pointerleave", this.close);
+    pile.removeEventListener("focus", this.open);
+    pile.removeEventListener("blur", this.close);
+    this.observer.disconnect();
+    cancelAnimationFrame(this.pending);
+    for (const card of this.cards) {
+      card.el.remove();
+      card.book.el.classList.remove("is-aloft");
+    }
+  }
+
+  /** As vagas mudaram de lugar (escopo da busca, prateleira rolada, tela redimensionada). */
+  readonly invalidate = () => { this.stale = true; this.schedule(); };
+
+  private readonly schedule = () => { this.pending ||= requestAnimationFrame(() => this.frame()); };
+  private readonly open = () => this.fanOut(true);
+  private readonly close = () => this.fanOut(false);
+
+  private addCard(book: FlightBook, slot: number): HTMLElement {
+    const card = document.createElement("span");
+    card.className = "in-card";
+    const depth = Math.min(slot, this.angles.length);
+    card.style.zIndex = String(this.angles.length + 1 - depth);
+    card.style.setProperty("--d", `${depth * DEAL_MS}ms`);
+    const img = document.createElement("img");
+    // Só as cartas abertas no leque aparecem grandes; as de baixo voam já no tamanho da estante.
+    img.src = slot < this.angles.length ? book.large : book.small;
+    img.alt = "";
+    img.decoding = "async";
+    card.append(img);
+    this.parts.layer.append(card);
+    return card;
+  }
+
+  private fanOut(open: boolean) {
+    if (!this.ready) return;
+    this.spread = open && !this.reduced.matches ? HOVER_SPREAD : 1;
+    this.schedule();
+  }
+
+  /** Lê posições: leque, vaga de cada capa na estante e o trecho de rolagem do pouso. */
+  private measure() {
+    this.stale = false;
+    const { page, pile, shelf, target } = this.parts;
+    const pageBox = page.getBoundingClientRect();
+    const pileBox = pile.getBoundingClientRect();
+    const width = Math.min(pileBox.width * CARD_PER_WIDTH, pileBox.height * CARD_PER_HEIGHT);
+    const radius = width * RADIUS_IN_CARDS;
+    // O arco baixa as cartas das pontas; o centro sobe metade disso para o leque ficar centrado.
+    const drop = radius * (1 - Math.cos(Math.max(0, ...this.angles) * RAD));
+    this.fan = {
+      width,
+      height: width * PAGE_RATIO,
+      radius,
+      x: pileBox.left - pageBox.left + pileBox.width / 2,
+      y: pileBox.top - pageBox.top + pileBox.height / 2 - drop / 2,
+    };
+    for (const card of this.cards) {
+      const slot = card.book.el.getBoundingClientRect();
+      card.onShelf = slot.width > 0;
+      card.to = {
+        x: slot.left - pageBox.left + slot.width / 2,
+        y: slot.top - pageBox.top + card.book.cover.offsetHeight / 2,
+        scale: width ? slot.width / width : 1,
+      };
+      card.el.style.width = `${width}px`;
+      card.el.style.height = `${this.fan.height}px`;
+    }
+    const targetTop = target.getBoundingClientRect().top + scrollY;
+    const shelfTop = shelf.getBoundingClientRect().top + scrollY;
+    // O pouso termina quando a seção da busca chega ao topo (menos a margem de
+    // rolagem, que desconta o cabeçalho fixo).
+    this.end = Math.max(1, targetTop - parseFloat(getComputedStyle(target).scrollMarginTop || "0") - 1);
+    this.still = this.reduced.matches || shelfTop < innerHeight * SHELF_IN_FOLD;
+  }
+
+  private frame() {
+    this.pending = 0;
+    if (this.stale) this.measure();
+    const progress = this.still ? 0 : clamp01(scrollY / this.end);
+    this.parts.layer.classList.toggle("is-resting", this.ready && progress === 0);
+    const last = Math.max(1, this.cards.length - 1);
+    for (const card of this.cards) {
+      const fanned = card.slot < this.angles.length;
+      const landing = easeInOut(clamp01((progress - (STAGGER * card.order) / last) / (1 - STAGGER)));
+      const flying = !this.still && card.onShelf ? landing : 0;
+      this.place(card, fanned ? this.angles[card.slot] * this.spread : 0, flying);
+      // As cartas de baixo do leque aparecem só depois de sair dele.
+      card.el.style.opacity = fanned ? "" : String(clamp01(flying * 4));
+      card.el.classList.toggle("is-landed", flying >= 1 || (!card.onShelf && progress > 0));
+      card.book.el.classList.toggle("is-aloft", !this.still && flying < 1);
+    }
+  }
+
+  /** Posiciona a carta entre o leque (0) e a vaga na estante (1). */
+  private place(card: Card, angle: number, t: number) {
+    const { width, height, radius, x, y } = this.fan;
+    const fromX = x + radius * Math.sin(angle * RAD);
+    const fromY = y + radius * (1 - Math.cos(angle * RAD));
+    const cx = lerp(fromX, card.to.x, t);
+    const cy = lerp(fromY, card.to.y, t);
+    card.el.style.transform =
+      `translate(${cx - width / 2}px, ${cy - height / 2}px) rotate(${angle * (1 - t)}deg) scale(${lerp(1, card.to.scale, t)})`;
+  }
+}

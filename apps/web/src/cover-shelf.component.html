@@ -1,0 +1,58 @@
+<div class="vt" [class.is-searching]="searching()">
+  @for (shelf of shelves(); track shelf.track.id) {
+    <section class="vt-shelf" [class.is-empty]="empty(shelf)" [hidden]="!visible(shelf)" [attr.aria-labelledby]="'vt-' + shelf.track.id">
+      <div class="vt-head">
+        <h3 [id]="'vt-' + shelf.track.id">
+          @if (linkShelves()) {
+            <a [href]="shelf.track.path" (click)="follow($event, shelf.track.path)">{{ shelf.track.name }}</a>
+          } @else {
+            {{ shelf.track.name }}
+          }
+        </h3>
+        <p>{{ note(shelf) }}</p>
+        @if (empty(shelf)) {
+          <p class="vt-none">Nenhuma questão sobre <strong>“{{ query() }}”</strong> aqui.</p>
+        }
+      </div>
+      <ol class="vt-row" data-shelf-row>
+        @for (book of shelf.books; track book.path; let bookIndex = $index) {
+          <li>
+            <a
+              class="vt-book"
+              [class.is-hit]="searching() && found(book).length > 0"
+              [class.is-miss]="searching() && !found(book).length"
+              [href]="href(book)"
+              [attr.data-path]="book.path"
+              [attr.aria-label]="label(book)"
+              (click)="follow($event, href(book))"
+            >
+              <span class="vt-cover">
+                @if (book.cover) {
+                  <img [src]="book.cover.small" alt="" width="300" height="424" loading="lazy" decoding="async" />
+                } @else {
+                  <span class="vt-plain" aria-hidden="true"><b>{{ shelf.track.family.name }}</b>{{ book.year }}</span>
+                }
+                <span class="vt-badge" aria-hidden="true">{{ found(book).length || "" }}</span>
+              </span>
+              <span class="vt-title"><strong>{{ book.year }}</strong>@if (book.degree) {<span>{{ book.degree }}</span>}</span>
+              <span class="vt-meta">
+                @if (!searching()) {
+                  {{ questions(book) }}
+                } @else if (found(book).length) {
+                  <b>{{ found(book).length }}</b> de {{ book.numbers.length }}
+                } @else {
+                  nenhuma de {{ book.numbers.length }}
+                }
+              </span>
+              <span class="vt-print" [style.--cols]="book.numbers.length" aria-hidden="true">
+                @for (number of book.numbers; track number; let tickIndex = $index) {
+                  <i class="vt-tick" [class.on]="lit(book, number)" [style.--d.ms]="waveDelay(bookIndex, tickIndex)"></i>
+                }
+              </span>
+            </a>
+          </li>
+        }
+      </ol>
+    </section>
+  }
+</div>

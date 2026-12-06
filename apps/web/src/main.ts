@@ -1,14 +1,15 @@
 import { StudyNavigationComponent } from "./study-navigation.component";
-import { destinationFromPath, libraryPath, sectionPathOf, SECTION_PATHS, type Destination } from "./study-navigation";
+import { destinationAvailable, destinationFromPath, libraryPath, sectionPathOf, SECTION_PATHS, type Destination } from "./study-navigation";
 import { MascotService } from "./mascot.service";
 import { AnswerReflectionComponent } from "./answer-reflection.component";
 import { MascotComponent } from "./mascot.component";
-import { ApplicationRef, Component, ElementRef, HostListener, Injector, ViewChild, afterNextRender, effect, inject, signal } from "@angular/core";
+import { ApplicationRef, Component, ElementRef, HostListener, Injector, ViewChild, afterNextRender, computed, effect, inject, signal } from "@angular/core";
 import { IMAGE_CONFIG, NgTemplateOutlet } from "@angular/common";
 import { bootstrapApplication } from "@angular/platform-browser";
 import { FormsModule } from "@angular/forms";
 import { CurationComponent } from "./curation.component";
-import { HomeComponent, forgetHomeSnapshot } from "./home.component";
+import { HomeComponent } from "./home.component";
+import { forgetHomeSnapshot } from "./home-snapshot";
 import { LandingComponent } from "./landing.component";
 import { AdminComponent } from "./admin.component";
 import { DiscursiveComponent } from "./discursive.component";
@@ -29,18 +30,17 @@ import { LibraryComponent } from "./library.component";
 import { QuestionConceptsComponent } from "./question-concepts.component";
 import { FlashcardsComponent } from "./flashcards.component";
 import { AnswerKey2026Component } from "./answer-key-2026.component";
-import { TrackSelectorComponent } from "./track-selector.component";
-import { TrackDossierComponent } from "./track-dossier.component";
+import { ExamShelfComponent } from "./exam-shelf.component";
 import { PublicEditionComponent } from "./public-edition.component";
 import { PublicMissingComponent } from "./public-missing.component";
 import { PublicQuestionComponent } from "./public-question.component";
 import {
-  DEFAULT_PAGE_TITLE, MISSING_PAGE_TITLE, keyLabel, parsePublicAddress, questionEndpoint,
+  DEFAULT_PAGE_TITLE, MISSING_PAGE_TITLE, isPlainClick, keyLabel, parsePublicAddress, questionEndpoint,
   type KeyFinality, type PublicAddress, type PublicQuestion,
 } from "./public-pages";
 import { hasPagePreview, revealApp } from "./page-preview";
 import { TrackService } from "./track.service";
-import { modalityLabel, withTrackParam, type ExamTrack } from "./exam-tracks";
+import { supportsEnade2026Format, trackCapabilities, withTrackParam, type ExamTrack } from "./exam-tracks";
 import { ChoiceDialogComponent, ChoiceService } from "./choice-dialog";
 import { requestPractice, type PracticeRequest } from "./practice-request";
 import {
@@ -54,12 +54,14 @@ import {
   type Credentials,
   type SessionStatus,
 } from "./account.component";
-import { originLabel } from "./origin-label";
+import { catalogRowLabel, catalogRowMeta } from "./catalog-row";
 type Summary = {
   id: string;
   title: string;
   topic: string;
+  subject?: string | null;
   origin: string;
+  authorCredit?: string | null;
   answered: boolean;
   demonstration: boolean;
   versionNumber: number;
@@ -130,9 +132,11 @@ type Question = Summary & {
 
 @Component({
   selector: "app-root",
-  // A página pública ocupa a largura toda, sem o índice lateral.
+  // A página pública ocupa a largura toda, sem o índice lateral; com o
+  // cronômetro de uma prova correndo, o índice recolhe para o botão Menu.
   host: {
     "[class.landing-mode]": "landingMode()",
+    "[class.exam-focus]": "examRunning()",
     "[class.account-mode]": "!!accountView()",
     "[attr.data-exam]": "tracks.examSlug()",
   },
@@ -161,8 +165,7 @@ type Question = Summary & {
     QuestionConceptsComponent,
     FlashcardsComponent,
     AnswerKey2026Component,
-    TrackSelectorComponent,
-    TrackDossierComponent,
+    ExamShelfComponent,
     PublicEditionComponent,
     PublicMissingComponent,
     PublicQuestionComponent,
@@ -177,10 +180,13 @@ class App {
   readonly destination = signal<Destination>(destinationFromPath(location.pathname));
   @ViewChild(StudyNavigationComponent) private navigation?: StudyNavigationComponent;
   @ViewChild("accountPopover") private accountPopover?: ElementRef<HTMLElement>;
+  @ViewChild("shelf") private shelf?: ExamShelfComponent;
   readonly extraFilters = signal(false);
-  upcomingExamFooter() { return Date.now() <= new Date(2026, 10, 29, 23, 59, 59, 999).getTime(); }
+  /** Destinos que a prova aberta oferece (menu, rodapé e troca de prova). */
+  readonly capabilities = computed(() => trackCapabilities(this.tracks.activeTrack()));
   navigationBusy() { return this.saving() || this.authBusy() || this.curationBusy() || this.practiceBusy(); }
   openNavigation() { this.navigation?.open(); }
+  openShelf() { this.shelf?.open(); }
   navigate(destination: Destination) {
     this.accountPopover?.nativeElement.hidePopover();
     switch (destination) {
@@ -459,13 +465,40 @@ class App {
     this.setPath("/");
     this.focusMain();
   }
-  // Quem ainda não entrou vê a apresentação; quem tem conta, o painel.
+  /**
+   * Apresentação para quem ainda não entrou: a página inicial e as de curso,
+   * com o topo público e sem o menu de estudo. Quem tem conta vê o painel.
+   */
   landingMode() {
-    return this.homeView() && !this.accountView() && this.session().mode !== "account" && !this.booting();
+    return (this.homeView() || this.trackView() !== null) && !this.accountView() && this.session().mode !== "account" && !this.booting();
   }
-  browseYear(year: number) {
-    history.pushState(null, "", `/questoes?year=${year}`);
-    void this.restoreCatalogNavigation();
+  /**
+   * O gabarito extraoficial de 2026 aparece no topo público quando o exame dele
+   * é servido, mesmo antes de haver questões no banco: a página não depende delas.
+   */
+  readonly publicAnswerKey = computed(() => this.tracks.tracks().some((track) => supportsEnade2026Format(track.id)));
+  /** Link do topo público: clique comum navega na aplicação; Ctrl/⌘ e botão do meio abrem outra aba. */
+  followSection(event: MouseEvent, destination: Destination) {
+    if (!isPlainClick(event)) return;
+    event.preventDefault();
+    this.navigate(destination);
+  }
+  /**
+   * "Provas" no topo público: na página inicial, desce até o sumário e leva o
+   * foco para lá; numa página de curso, abre a inicial no sumário (a página
+   * lê o "#" do endereço quando desenha).
+   */
+  scrollToSection(event: MouseEvent, id: string) {
+    if (!isPlainClick(event)) return;
+    event.preventDefault();
+    const target = document.getElementById(id);
+    if (!target) {
+      this.openHome();
+      if (location.pathname === "/") history.replaceState(null, "", `/#${id}`);
+      return;
+    }
+    target.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+    target.focus({ preventScroll: true });
   }
   /** Momento em que um aviso não atrapalha: nem apresentação, nem questão, treino, prova ou áreas de gestão. */
   private calmMoment() {
@@ -1061,9 +1094,9 @@ class App {
     this.setPath(SECTION_PATHS.gabarito);
     this.focusMain();
   }
-  /** Abre o dossiê público de uma trilha (/enade/computacao, /poscomp, /pnd/computacao…). */
-  openTrackDossier(track: ExamTrack) {
-    if (this.saving() || this.authBusy() || this.curationBusy() || this.practiceBusy() || !this.leaveExam(() => this.openTrackDossier(track))) return;
+  /** Abre a página pública de um curso (/enade/computacao, /poscomp, /pnd/computacao…). */
+  openCoursePage(track: ExamTrack) {
+    if (this.saving() || this.authBusy() || this.curationBusy() || this.practiceBusy() || !this.leaveExam(() => this.openCoursePage(track))) return;
     if (track.available) {
       this.tracks.select(track.id);
       forgetHomeSnapshot();
@@ -1164,8 +1197,10 @@ class App {
   publicPageShown() {
     this.pageSettled();
   }
-  /** Trilha, edição e questão pública esperam os próprios dados antes de trocar a prévia. */
-  /** As páginas públicas avisam quando o conteúdo está desenhado; até lá fica a prévia do servidor. */
+  /**
+   * Curso, edição e questão pública esperam os próprios dados antes de trocar
+   * a prévia: avisam quando o conteúdo está desenhado; até lá fica a do servidor.
+   */
   private awaitingPublicPage() {
     return !!this.trackView() || !!this.publicPage();
   }
@@ -1184,6 +1219,12 @@ class App {
     if (page || this.trackView()) return this.settledTitle();
     return DEFAULT_PAGE_TITLE;
   }
+  /** Link de prova no rodapé: abre a página dentro do app; com modificador, deixa o navegador abrir. */
+  followTrackLink(event: MouseEvent, track: ExamTrack) {
+    if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey || event.button !== 0) return;
+    event.preventDefault();
+    this.openCoursePage(track);
+  }
   /** Troca a trilha ativa pelo seletor do topo e recarrega a visão atual no novo contexto. */
   onSelectTrack(track: ExamTrack) {
     if (this.saving() || this.authBusy() || this.curationBusy() || this.practiceBusy() || !this.leaveExam(() => this.onSelectTrack(track))) return;
@@ -1191,7 +1232,11 @@ class App {
     if (!changed) return;
     forgetHomeSnapshot();
     if (this.trackView() || this.publicPage()) {
-      this.openTrackDossier(track);
+      this.openCoursePage(track);
+      return;
+    }
+    if (!destinationAvailable(this.destination(), this.capabilities())) {
+      this.back();
       return;
     }
     this.appliedFilters = { q: "", topic: "", area: "", year: "", origin: this.appliedFilters.origin };
@@ -1205,7 +1250,7 @@ class App {
       void this.loadCatalog(false, 0, "replace", this.appliedFilters);
     }
   }
-  /** Ação "Estudar nesta trilha" ou clique em uma área do dossiê: entra no banco filtrado. */
+  /** "Abrir o banco de questões" ou uma área na página do curso: entra no banco filtrado pela trilha. */
   studyFromTrack(target: { trackId: string; area?: string }) {
     this.tracks.select(target.trackId);
     forgetHomeSnapshot();
@@ -1214,7 +1259,7 @@ class App {
     this.catalogOffset.set(0);
     this.back();
   }
-  /** Edição pedida no botão "Fazer prova" do dossiê; abre a confirmação dela direto. */
+  /** Edição pedida em "Fazer a prova" da página da edição; abre a confirmação dela direto. */
   requestedEditionId = signal<string | null>(null);
   openEditionsForTrack(target: { trackId: string; editionId?: string }) {
     this.tracks.select(target.trackId);
@@ -1222,11 +1267,6 @@ class App {
     this.openPractice("provas");
     // openPractice pode esperar confirmação (prova em andamento); só marca se a troca aconteceu.
     if (this.practiceView()) this.requestedEditionId.set(target.editionId ?? null);
-  }
-  openPracticeForTrack(trackId: string) {
-    this.tracks.select(trackId);
-    forgetHomeSnapshot();
-    this.openPractice("treino");
   }
   /** Área cujo baralho os flashcards abrem direto; só vale para a abertura vinda da Biblioteca. */
   flashcardsArea = signal<string | null>(null);
@@ -1450,12 +1490,8 @@ class App {
       );
     }
   }
-  originLabel(origin: string, demonstration = false) {
-    return originLabel(origin, demonstration);
-  }
-  modalityLabel(modality: string) {
-    return modalityLabel(modality);
-  }
+  readonly rowLabel = catalogRowLabel;
+  readonly rowMeta = catalogRowMeta;
   /** Gabarito definitivo ou o único publicado, sem atribuir a banca (vale para Inep, SBC e Fundatec). */
   readonly keyLabel = keyLabel;
   correctText() {

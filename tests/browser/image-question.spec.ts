@@ -130,16 +130,24 @@ for (const width of [390, 1440]) {
       .click();
 
     const image = page.getByRole("img", {
-      name: "Questão 7 da prova ENADE 2026. O texto está na transcrição automática abaixo.",
+      name: "Questão 7 da prova ENADE 2026. O texto está em “Ler em texto”.",
     });
     await expect(image).toBeVisible();
     expect(
       await image.evaluate((img: HTMLImageElement) => img.naturalWidth),
     ).toBe(760);
-    await expect(page.getByText(/conferida por agentes; sem revisão humana/)).toBeVisible();
-
-    // A transcrição fica recolhida; as alternativas são só letras.
+    // A transcrição fica recolhida em "Ler em texto", com o aviso de conferência por agentes.
+    const reading = page.getByRole("button", { name: "Ler em texto" });
+    await expect(reading).toHaveAttribute("aria-expanded", "false");
     await expect(page.getByText("TEST ONLY: transcrição sintética.")).toBeHidden();
+    await reading.click();
+    await expect(reading).toHaveAttribute("aria-expanded", "true");
+    await expect(page.getByText(/conferida por agentes, sem revisão humana/)).toBeVisible();
+    await expect(page.getByText("TEST ONLY: transcrição sintética.")).toBeVisible();
+    await reading.click();
+    await expect(page.getByText("TEST ONLY: transcrição sintética.")).toBeHidden();
+
+    // As alternativas são só letras.
     await expect(
       page.getByRole("group", { name: "Marque a alternativa da imagem" }),
     ).toBeVisible();

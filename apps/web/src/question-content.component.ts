@@ -1,4 +1,5 @@
-import { Component, Input } from "@angular/core";
+import { Component, Input, OnChanges, signal, type SimpleChanges } from "@angular/core";
+import { NgTemplateOutlet } from "@angular/common";
 import { modalityLabel } from "./exam-tracks";
 import { originLabel } from "./origin-label";
 
@@ -44,13 +45,52 @@ export function promptBlocks(prompt: string, hasFigure = false): PromptBlock[] {
   return blocks;
 }
 
+/**
+ * Onde a questão aparece:
+ * - "page": banco, caderno de erros e página pública; assunto, título e a linha de fonte;
+ * - "exam": prova em andamento; só o enunciado e a fonte, porque o assunto é pista;
+ * - "review": correção de uma tentativa; volta o assunto, sem repetir o título da barra.
+ */
+export type QuestionVariant = "page" | "exam" | "review";
+
+/** "Oficial · SBC", ou a origem seguida da autoria quando ela não é a banca. */
+export function creditLine(question: Pick<QuestionContent, "origin" | "demonstration" | "authorCredit">): string {
+  const origin = originLabel(question);
+  if (question.origin === "OFFICIAL" || !question.authorCredit) return origin;
+  return `${origin} · ${question.authorCredit}`;
+}
+
+/** "Edição 2024 · Computação · Pós-graduação": de que prova a questão saiu. */
+export function editionLine(provenance: NonNullable<QuestionContent["provenance"]>): string {
+  const { exam } = provenance;
+  return [`Edição ${exam.year}`, exam.area, modalityLabel(exam.modality)].filter(Boolean).join(" · ");
+}
+
+/** "POSCOMP 2024 · questão 12": a fonte curta usada durante a prova. */
+export function examSourceLine(provenance: NonNullable<QuestionContent["provenance"]>): string {
+  const exam = [provenance.exam.examFamily, provenance.exam.year].filter(Boolean).join(" ");
+  return `${exam} · questão ${provenance.questionNumber}`;
+}
+
 // Shared public content only: no selected answer, key or explanation belongs here.
 @Component({
   selector: "app-question-content",
+  imports: [NgTemplateOutlet],
   templateUrl: "./question-content.component.html",
+  styleUrl: "./question-content.component.css",
 })
-export class QuestionContentComponent {
+export class QuestionContentComponent implements OnChanges {
   @Input({ required: true }) question!: QuestionContent;
+  @Input() variant: QuestionVariant = "page";
+  /** Transcrição aberta ao lado do recorte ("Ler em texto"). */
+  readonly reading = signal(false);
+  readonly creditLine = creditLine;
+  readonly editionLine = editionLine;
+  readonly examSourceLine = examSourceLine;
+
+  ngOnChanges(changes: SimpleChanges) {
+    if (changes["question"]) this.reading.set(false);
+  }
 
   /** Enunciado em texto: trechos entre ``` são código e mantêm a fonte e a indentação. */
   promptBlocks() {
@@ -65,12 +105,21 @@ export class QuestionContentComponent {
   isImage() {
     return this.question.presentation === "IMAGE" && !!this.question.images?.length;
   }
-  originLabel(origin: string, demonstration = false) {
-    return originLabel(origin, demonstration, this.question?.authorCredit);
+
+  /** Assunto e tópico: visíveis fora da prova, escondidos enquanto ela corre. */
+  showsSubject() {
+    return this.variant !== "exam";
   }
-  modalityLabel(modality: string) {
-    return modalityLabel(modality);
+
+  subjectDetail() {
+    const { subject, topic } = this.question;
+    return subject && subject !== topic ? subject : null;
   }
+
+  toggleReading() {
+    this.reading.update((open) => !open);
+  }
+
   imageAlt(index: number) {
     const q = this.question;
     const parts = q.images!.length;
@@ -78,6 +127,6 @@ export class QuestionContentComponent {
     const examRef = [family, q.provenance?.exam.year].filter(Boolean).join(" ");
     return `Questão ${q.provenance?.questionNumber ?? ""}${examRef ? ` da prova ${examRef}` : ""}` +
       (parts > 1 ? `, parte ${index + 1} de ${parts}` : "") +
-      ". O texto está na transcrição automática abaixo.";
+      ". O texto está em “Ler em texto”.";
   }
 }

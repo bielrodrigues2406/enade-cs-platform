@@ -15,6 +15,7 @@ const MOCK_TRACKS = [
     },
     course: { slug: "computacao", name: "Computação" },
     counts: { official: 246, authored: 0, generated: 120, discursive: 39, editions: 6, fullExams: 6 },
+    years: { first: 2005, last: 2021 },
     available: true,
   },
   {
@@ -31,6 +32,7 @@ const MOCK_TRACKS = [
     },
     course: { slug: "computacao", name: "Computação" },
     counts: { official: 68, authored: 0, generated: 0, discursive: 0, editions: 1, fullExams: 1 },
+    years: { first: 2024, last: 2024 },
     available: true,
   },
 ];
@@ -89,6 +91,29 @@ const POSCOMP_DOSSIER = {
     },
   ],
   years: { first: 2019, last: 2024 },
+};
+
+/** GET /api/tracks/poscomp/editions/2024: a página da prova, de onde sai "Fazer a prova completa". */
+const POSCOMP_2024_EDITION = {
+  path: "/poscomp/2024",
+  segment: "2024",
+  label: "POSCOMP 2024",
+  shortLabel: "2024",
+  year: 2024,
+  modality: "POS_GRADUACAO",
+  area: "Computação",
+  exam: { title: "POSCOMP 2024 · Prova", url: "https://www.sbc.org.br/wp-content/uploads/2025/02/0905.001_Exame_POSCOMP_2024.pdf" },
+  answerKey: { title: "POSCOMP 2024 · Gabarito", url: "https://www.sbc.org.br/gabarito-2024.pdf", finality: null },
+  questionCount: 68,
+  pageTitle: "POSCOMP 2024: prova oficial com gabarito · Caderno",
+  track: { id: "poscomp", path: "/poscomp", name: "POSCOMP" },
+  family: { id: "POSCOMP", name: "POSCOMP", fullName: "Exame Nacional para Ingresso na Pós-Graduação em Computação", authorCredit: "SBC" },
+  editionId: "11111111-1111-4111-8111-111111111111",
+  fullExam: true,
+  minutes: 240,
+  questions: [
+    { number: 1, path: "/poscomp/2024/q1", canonicalPath: "/poscomp/2024/q1", title: "POSCOMP 2024 · Questão 1", topic: "Matemática", excerpt: "TEST ONLY" },
+  ],
 };
 
 const POSCOMP_ATTEMPT_ID = "22222222-2222-4222-8222-222222222222";
@@ -179,7 +204,7 @@ const POSCOMP_COMPLETED_ATTEMPT = {
   ],
 };
 
-test("track selector switches exam context, opens /poscomp dossier, and preserves layout across viewports", async ({ page }) => {
+test("exam shelf switches exam context, opens the /poscomp course page, and preserves layout across viewports", async ({ page }) => {
   const seenCatalogTracks: (string | null)[] = [];
   await page.route("**/api/tracks", (route) =>
     route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ tracks: MOCK_TRACKS }) }),
@@ -227,36 +252,48 @@ test("track selector switches exam context, opens /poscomp dossier, and preserve
   await page.goto("/questoes");
   await expect(page.getByRole("heading", { name: "Banco de questões", exact: true })).toBeVisible();
 
-  // Trigger opens via keyboard and closes on Escape
-  const trigger = page.getByRole("button", { name: /Trocar trilha de exame/i });
+  // O caderno aberto no topo abre a estante pelo teclado; Esc fecha e devolve o foco.
+  const trigger = page.locator("header").getByRole("button", { name: "Prova aberta: ENADE · Computação. Trocar de prova" });
   await expect(trigger).toBeVisible();
   await trigger.focus();
   await page.keyboard.press("Enter");
-  const dialog = page.getByRole("dialog", { name: "Escolha a trilha" });
+  const dialog = page.getByRole("dialog", { name: "Escolha a prova" });
   await expect(dialog).toBeVisible();
+  await expect(dialog.getByRole("heading", { name: /ENADE/, level: 3 })).toBeVisible();
+  await expect(dialog.getByRole("button", { name: /^Estudar ENADE · Computação, 246 questões oficiais/ })).toHaveAttribute("aria-current", "true");
   await page.keyboard.press("Escape");
   await expect(dialog).toBeHidden();
+  await expect(trigger).toBeFocused();
 
-  // Switch to POSCOMP updates data-exam spine and sends ?track=poscomp
-  await trigger.click();
-  await dialog.getByRole("button", { name: /POSCOMP/ }).click();
+  // Menu lateral: ficha da prova aberta e itens que só o ENADE oferece.
+  const sidebar = page.getByRole("navigation", { name: "Estudo" });
+  await expect(sidebar.getByRole("link", { name: "Discursivas" })).toBeVisible();
+  await expect(sidebar.getByRole("link", { name: "Gabarito ENADE 2026" })).toBeVisible();
+
+  // Trocar para o POSCOMP muda a cor da família, envia ?track=poscomp e tira do menu o que ele não tem.
+  await page.getByRole("button", { name: "Trocar de prova", exact: true }).click();
+  await expect(dialog).toBeVisible();
+  await dialog.getByRole("button", { name: /^Estudar POSCOMP, 68 questões oficiais, 1 edição/ }).click();
   await expect(page.locator("app-root")).toHaveAttribute("data-exam", "poscomp");
   await expect.poll(() => seenCatalogTracks.includes("poscomp")).toBe(true);
+  await expect(page.locator("header").getByRole("button", { name: /^Prova aberta: POSCOMP\./ })).toBeVisible();
+  await expect(sidebar.getByRole("link", { name: "Discursivas" })).toHaveCount(0);
+  await expect(sidebar.getByRole("link", { name: "Gabarito ENADE 2026" })).toHaveCount(0);
+  await expect(sidebar.getByRole("link", { name: "Biblioteca" })).toBeVisible();
 
-  // Open public track dossier /poscomp
-  await trigger.click();
-  await dialog.getByRole("link", { name: "Abrir página de POSCOMP" }).click();
+  // Página do curso pela estante: apresentação do POSCOMP e "Como é a prova." com o formato e as áreas do dossiê.
+  await page.locator("header").getByRole("button", { name: /^Prova aberta: POSCOMP\./ }).click();
+  await dialog.getByRole("link", { name: "Página da prova POSCOMP" }).click();
   await expect(page).toHaveURL(/\/poscomp$/);
-  await expect(page.getByRole("heading", { name: "POSCOMP", level: 1 })).toBeVisible();
-  await expect(page.getByText("Pós-graduação", { exact: true }).first()).toBeVisible();
-  await expect(page.getByText("Fundamentos da Computação")).toBeVisible();
-  await expect(page.getByText("Tecnologia de Computação")).toBeVisible();
-  await expect(page.getByText("16 oficiais · 2 autorais")).toBeVisible();
-  // Edition without blueprint duration must NOT invent "4 h"
-  const row2019 = page.locator(".td-ledger-row").filter({ hasText: "2019" });
-  await expect(row2019).toContainText("5 objetivas");
-  await expect(row2019).not.toContainText("4 h");
-  await expect(page.getByRole("link", { name: "direitos@cadernocc.com.br" }).first()).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Estude pelas provas que já caíram.", level: 1 })).toBeVisible();
+  await expect(page.locator(".in-kicker")).toHaveText(/^POSCOMP Exame Nacional para Ingresso na Pós-Graduação em Computação/);
+  await expect(page.getByText("A prova oficial do POSCOMP, de 2024,")).toBeVisible();
+  const exam = page.getByRole("region", { name: "Como é a prova." });
+  await expect(exam.getByRole("img", { name: /^Mapa da prova: 20 questões de Matemática, 30 questões de Fundamentos da Computação e 20 questões de Tecnologia de Computação\.$/ })).toBeVisible();
+  await expect(exam).toContainText("2022–2025");
+  await expect(exam).toContainText("70 questões · 4 h · 5 alternativas");
+  await expect(exam.getByRole("button", { name: "Algoritmos 16 oficiais · 2 autorais" })).toBeVisible();
+  await expect(page.getByRole("link", { name: "direitos@cadernocc.com.br" }).first()).toBeAttached();
 
   // Verify zero horizontal overflow and healthy header brand across all 5 breakpoints
   for (const width of [320, 390, 768, 1280, 1440]) {
@@ -272,7 +309,7 @@ test("track selector switches exam context, opens /poscomp dossier, and preserve
     expect(overflow.brand, `brand overflow at ${width}px`).toBe(false);
   }
 
-  // Clicking "Fazer prova" on a specific edition opens its confirmation dialog directly
+  // "Fazer a prova completa" na página da edição abre direto a confirmação daquela prova.
   await page.route("**/api/practice*", (route) =>
     route.fulfill({
       status: 200,
@@ -315,9 +352,12 @@ test("track selector switches exam context, opens /poscomp dossier, and preserve
       }),
     }),
   );
+  await page.route("**/api/tracks/poscomp/editions/2024", (route) =>
+    route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify(POSCOMP_2024_EDITION) }),
+  );
   await page.setViewportSize({ width: 1280, height: 900 });
-  const row2024 = page.locator(".td-ledger-row").filter({ hasText: "2024" });
-  await row2024.getByRole("button", { name: "Fazer prova" }).click();
+  await page.goto("/poscomp/2024");
+  await page.getByRole("button", { name: "Fazer a prova completa" }).click();
   await expect(page).toHaveURL(/\/provas$/);
   const confirmDialog = page.getByRole("dialog", { name: "Começar a prova de 2024?" });
   await expect(confirmDialog).toBeVisible();
@@ -327,7 +367,7 @@ test("track selector switches exam context, opens /poscomp dossier, and preserve
   await expect(confirmDialog).toBeHidden();
 });
 
-test("clicking Fazer prova with an active attempt shows a targeted notice and never reopens after cancel", async ({ page }) => {
+test("Fazer a prova completa with an active attempt shows a targeted notice and never reopens after cancel", async ({ page }) => {
   let activeAttempt: { id: string; kind: string; size: number; answered: number; area: null } | null = {
     id: "active-attempt-99",
     kind: "EDITION",
@@ -388,10 +428,12 @@ test("clicking Fazer prova with an active attempt shows a targeted notice and ne
     }),
   );
 
+  await page.route("**/api/tracks/poscomp/editions/2024", (route) =>
+    route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify(POSCOMP_2024_EDITION) }),
+  );
   await page.setViewportSize({ width: 1280, height: 900 });
-  await page.goto("/poscomp");
-  const row2024 = page.locator(".td-ledger-row").filter({ hasText: "2024" });
-  await row2024.getByRole("button", { name: "Fazer prova" }).click();
+  await page.goto("/poscomp/2024");
+  await page.getByRole("button", { name: "Fazer a prova completa" }).click();
 
   await expect(page).toHaveURL(/\/provas$/);
   await expect(page.getByRole("dialog", { name: "Começar a prova de 2024?" })).toBeHidden();

@@ -120,6 +120,6 @@ export function isPlainClick(event: MouseEvent): boolean {
 }
 
 /** Título da página não encontrada: o mesmo do servidor (pageTitles.missing em page-head.ts). */
-export const MISSING_PAGE_TITLE = "Página não encontrada · CadernoCC";
+export const MISSING_PAGE_TITLE = "Página não encontrada · Caderno";
 /** Título do index.html, das telas sem página pública. */
-export const DEFAULT_PAGE_TITLE = "Preparação ENADE · Ciência da Computação";
+export const DEFAULT_PAGE_TITLE = "Caderno · provas oficiais com gabarito, questão por questão";

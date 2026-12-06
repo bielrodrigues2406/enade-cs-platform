@@ -1,7 +1,7 @@
 import { after, before, test } from "node:test";
 import assert from "node:assert/strict";
-import { randomBytes } from "node:crypto";
-import { copyFileSync, mkdtempSync, rmSync } from "node:fs";
+import { createHash, randomBytes } from "node:crypto";
+import { copyFileSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { readFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -20,6 +20,8 @@ copyFileSync("tests/fixtures/test-only-shell.html", join(web, "index.html"));
 process.env.WEB_DIST = web;
 const assetDir = mkdtempSync(join(tmpdir(), "public-pages-assets-"));
 process.env.QUESTION_ASSET_DIR = assetDir;
+const coverDir = mkdtempSync(join(tmpdir(), "public-pages-covers-"));
+process.env.EXAM_COVER_DIR = coverDir;
 const { createApp, db } = await import("../apps/api/src/main.js");
 const { storeAsset } = await import("../apps/api/src/question-images.js");
 
@@ -35,8 +37,27 @@ const SECRET_TEXTS = ["TEST ONLY explicação", "TEST ONLY comentário"];
 
 const sources: string[] = [];
 const images = { published: "", draft: "", disabled: "" };
+const covers = { published: "", disabled: "" };
 let withdrawnParent = "";
 let app: Awaited<ReturnType<typeof createApp>>, base: string;
+
+const sha256 = (bytes: Buffer | string) => createHash("sha256").update(bytes).digest("hex");
+
+/**
+ * Capa de teste para cada prova: o manifesto liga a imagem ao PDF pelo hash
+ * (o da fixture é o SHA-256 do id da fonte), como scripts/render-exam-covers.mjs.
+ */
+async function writeCovers(exams: Record<keyof typeof covers, string>) {
+  const entries = [];
+  for (const [name, examId] of Object.entries(exams)) {
+    const bytes = await uniqueWebp();
+    writeFileSync(join(coverDir, `${name}-300.webp`), bytes);
+    covers[name as keyof typeof covers] = sha256(bytes);
+    entries.push({ document: `test-only-${name}`, pdfSha256: sha256(examId), titlePage: true,
+      images: [{ file: `${name}-300.webp`, width: 300, height: 424, sha256: sha256(bytes) }] });
+  }
+  writeFileSync(join(coverDir, "manifest.json"), JSON.stringify({ covers: entries }));
+}
 
 /** Recorte com bytes únicos: o mesmo arquivo publicado por outra suíte não deixa este público. */
 async function uniqueWebp(): Promise<Buffer> {
@@ -71,7 +92,9 @@ before(async () => {
     // Dois tipos da PND no mesmo ano cairiam no mesmo endereço: nenhum fica público.
     for (const variant of [1, 2]) await insertOfficial(client, await exam("PND"), 1, AREA, `TEST ONLY PUBLIC PND tipo ${variant}`);
     // POSCOMP desligado: fica no banco, fora das páginas e das imagens públicas.
-    await insertOfficial(client, await exam("POSCOMP"), 1, AREA, "TEST ONLY PUBLIC POSCOMP", { imageSha: images.disabled });
+    const poscomp = await exam("POSCOMP");
+    await insertOfficial(client, poscomp, 1, AREA, "TEST ONLY PUBLIC POSCOMP", { imageSha: images.disabled });
+    await writeCovers({ published: bach.id, disabled: poscomp.id });
     await client.query("COMMIT");
   } catch (error) { await client.query("ROLLBACK"); throw error; }
   finally { client.release(); }
@@ -86,6 +109,7 @@ after(async () => {
   } finally {
     await app?.close(); await db.end();
     rmSync(web, { recursive: true, force: true }); rmSync(assetDir, { recursive: true, force: true });
+    rmSync(coverDir, { recursive: true, force: true });
   }
 });
 
@@ -120,15 +144,15 @@ test("the track page lists its public editions in the preview", async () => {
   const preview = previewOf(html);
   assert.ok(preview.includes(`<a href="${BACH}">ENADE Computação ${YEAR} · Bacharelado</a> <span class="pp-note">3 questões objetivas</span>`));
   assert.ok(preview.includes(`<a href="${LIC}">ENADE Computação ${YEAR} · Licenciatura</a> <span class="pp-note">3 questões objetivas</span>`));
-  assert.deepEqual(breadcrumbOf(html), [["CadernoCC", `${ORIGIN}/`], ["ENADE Computação", `${ORIGIN}/enade/computacao`]]);
+  assert.deepEqual(breadcrumbOf(html), [["Caderno", `${ORIGIN}/`], ["ENADE Computação", `${ORIGIN}/enade/computacao`]]);
   assert.match(html, /<app-root ngCspNonce="[^"]+" hidden><\/app-root>/, "a web carrega oculta, atrás da prévia");
 });
 
 test("an edition page lists only its published official questions", async () => {
   const html = await page(BACH);
-  assert.ok(html.includes(`<title>ENADE Computação ${YEAR} · Bacharelado: prova oficial com gabarito · CadernoCC</title>`));
+  assert.ok(html.includes(`<title>ENADE Computação ${YEAR} · Bacharelado: prova oficial com gabarito · Caderno</title>`));
   assert.equal(canonicalOf(html), ORIGIN + BACH);
-  assert.deepEqual(breadcrumbOf(html).map(([name]: string[]) => name), ["CadernoCC", "ENADE Computação", `ENADE Computação ${YEAR} · Bacharelado`]);
+  assert.deepEqual(breadcrumbOf(html).map(([name]: string[]) => name), ["Caderno", "ENADE Computação", `ENADE Computação ${YEAR} · Bacharelado`]);
   const preview = previewOf(html);
   const questions = [...preview.matchAll(/<a href="([^"]+)"><span class="pp-number">/g)].map((match) => match[1]);
   assert.deepEqual(questions, [`${BACH}/q1`, `${BACH}/q2`, `${BACH}/q3`], "o rascunho fica fora");
@@ -142,7 +166,7 @@ test("an edition page lists only its published official questions", async () => 
 test("a question page shows the statement and the official answer behind details, never the explanation", async () => {
   const html = await page(`${BACH}/q1`);
   assert.equal(canonicalOf(html), `${ORIGIN}${BACH}/q1`);
-  assert.ok(html.includes(`<title>ENADE Computação ${YEAR} · Bacharelado · Questão 1 · CadernoCC</title>`));
+  assert.ok(html.includes(`<title>ENADE Computação ${YEAR} · Bacharelado · Questão 1 · Caderno</title>`));
   assert.match(html, /<meta name="description" content="TEST ONLY PUBLIC enunciado com &lt;script&gt;alert\(1\)&lt;\/script&gt; &amp; código: int x = 1; Qual é o valor de x\?" \/>/);
   assert.ok(!html.includes("<script>alert(1)"), "o enunciado chega escapado");
   const preview = previewOf(html);
@@ -204,7 +228,7 @@ test("addresses under an available track that are not pages answer 404 outside t
 test("the public API reads editions and questions without a session and never returns the explanation", async () => {
   const edition = await json(`/api/tracks/enade-computacao/editions/${YEAR}-bacharelado`);
   assert.deepEqual([edition.label, edition.shortLabel], [`ENADE Computação ${YEAR} · Bacharelado`, `${YEAR} · Bacharelado`]);
-  assert.equal(edition.pageTitle, `ENADE Computação ${YEAR} · Bacharelado: prova oficial com gabarito · CadernoCC`);
+  assert.equal(edition.pageTitle, `ENADE Computação ${YEAR} · Bacharelado: prova oficial com gabarito · Caderno`);
   assert.deepEqual([edition.track.id, edition.family.id, edition.questionCount, edition.answerKey.finality],
     ["enade-computacao", "ENADE", 3, "ONLY_PUBLISHED"]);
   // Três objetivas não fazem prova completa; os minutos vêm do formato do ENADE até 2025.
@@ -216,7 +240,7 @@ test("the public API reads editions and questions without a session and never re
 
   const question = await json(`/api/tracks/enade-computacao/editions/${YEAR}-licenciatura/questions/2`);
   assert.deepEqual([question.path, question.canonicalPath, question.position, question.total], [`${LIC}/q2`, `${BACH}/q2`, 1, 3]);
-  assert.equal(question.pageTitle, `ENADE Computação ${YEAR} · Licenciatura · Questão 2 · CadernoCC`);
+  assert.equal(question.pageTitle, `ENADE Computação ${YEAR} · Licenciatura · Questão 2 · Caderno`);
   assert.deepEqual([question.officialAnswer.letter, question.officialAnswer.key.page, question.source.page], ["A", 1, 1]);
   assert.deepEqual(question.options.map((option: any) => option.letter), ["A", "B"]);
   assert.equal(question.reviewOrigin, "ASSISTED");
@@ -234,9 +258,41 @@ test("the public API reads editions and questions without a session and never re
   for (const path of missing) assert.equal((await fetch(`${base}/api/tracks/${path}`)).status, 404, path);
 });
 
+test("the collection lists each published official question by track and edition, without its text", async () => {
+  const { tracks } = await json("/api/collection");
+  assert.equal(tracks.some((track: any) => track.id === "poscomp"), false, "família desligada fica de fora");
+  const enade = tracks.find((track: any) => track.id === "enade-computacao");
+  const bachelor = enade.editions.find((edition: any) => edition.path === BACH);
+  assert.deepEqual(Object.keys(bachelor).sort(), ["cover", "path", "questions", "shortLabel", "year"]);
+  assert.deepEqual([bachelor.shortLabel, bachelor.year], [`${YEAR} · Bacharelado`, YEAR]);
+  assert.deepEqual(bachelor.questions.map((question: any) => [question.number, question.path]),
+    [1, 2, 3].map((n) => [n, `${BACH}/q${n}`]));
+  assert.deepEqual(Object.keys(bachelor.questions[0]).sort(), ["number", "path", "topic"]);
+  noSecrets(JSON.stringify(tracks), "coleção");
+});
+
+test("the collection gives each edition the cover of its exam, served only while the edition is public", async () => {
+  const { tracks } = await json("/api/collection");
+  const editions = tracks.find((track: any) => track.id === "enade-computacao").editions;
+  const url = `/api/exam-covers/${covers.published}.webp`;
+  assert.deepEqual(editions.find((edition: any) => edition.path === BACH).cover,
+    { titlePage: true, images: [{ url, width: 300, height: 424 }] });
+  assert.equal(editions.find((edition: any) => edition.path === LIC).cover, null, "prova sem capa no manifesto");
+
+  const response = await fetch(base + url);
+  assert.equal(response.status, 200);
+  assert.equal(response.headers.get("content-type"), "image/webp");
+  assert.equal(response.headers.get("cache-control"), "public, max-age=86400");
+  assert.equal(response.headers.get("set-cookie"), null);
+  assert.equal(sha256(Buffer.from(await response.arrayBuffer())), covers.published);
+  // A capa do POSCOMP desligado está no manifesto, mas a edição não é pública.
+  for (const file of [`${covers.disabled}.webp`, `${"0".repeat(64)}.webp`, `${covers.published}.png`, "capa.webp"])
+    assert.equal((await fetch(`${base}/api/exam-covers/${file}`)).status, 404, file);
+});
+
 test("the track dossier links each edition to its public page; variants without an address get null", async () => {
   const enade = await json("/api/tracks/enade-computacao");
-  assert.equal(enade.pageTitle, "ENADE Computação: questões oficiais com gabarito · CadernoCC");
+  assert.equal(enade.pageTitle, "ENADE Computação: questões oficiais com gabarito · Caderno");
   const mine = enade.editions.filter((edition: any) => edition.year === YEAR);
   assert.deepEqual(mine.map((edition: any) => [edition.modality, edition.path]), [["BACHARELADO", BACH], ["LICENCIATURA", LIC]]);
   const pnd = (await json("/api/tracks/pnd-computacao")).editions.filter((edition: any) => edition.year === YEAR);

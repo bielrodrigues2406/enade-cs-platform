@@ -1,233 +1,361 @@
 import {
   Component,
   ElementRef,
-  EventEmitter,
-  Output,
+  Injector,
+  OnChanges,
+  OnDestroy,
+  OnInit,
+  SimpleChanges,
+  afterNextRender,
+  computed,
   inject,
+  input,
+  output,
   signal,
+  viewChild,
 } from "@angular/core";
+import { requestJson } from "./api-request";
+import { CourseExamComponent } from "./course-exam.component";
+import { courseAskLead, courseFan, courseKicker, courseLead, scopePath } from "./course-page";
+import { CoverFlight, type FlightBook } from "./cover-flight";
+import { CoverShelfComponent } from "./cover-shelf.component";
+import { ExamIndexComponent } from "./exam-index.component";
+import type { ExamTrack } from "./exam-tracks";
+import {
+  buildShelves,
+  collectionFacts,
+  countLine,
+  fanPaths,
+  hitsByEdition,
+  leadText,
+  searchUrl,
+  splitText,
+  type Collection,
+  type SearchResult,
+} from "./landing-collection";
 import { MascotService } from "./mascot.service";
-import { AnswerKeyPromoComponent } from "./answer-key-promo.component";
 
-// Página pública (HOME-2): apresenta a preparação a quem ainda não entrou.
-// Usa só dados reais do catálogo; nada de métricas, depoimentos ou contagens
-// inventadas. O painel de quem já tem conta continua em home.component.
+/** Espera entre a última tecla e a busca no servidor. */
+const SEARCH_DEBOUNCE_MS = 140;
+/** Id do campo de busca: o atalho "/" e o botão "Buscar um assunto" levam a ele. */
+export const LANDING_SEARCH_ID = "isso-ja-caiu-assunto";
+const HOME_ASK_LEAD = "Busque um assunto. As provas onde ele caiu se acendem, com o número de questões.";
+const HEADING = "Estude pelas provas que já caíram.";
+/** Curso sem provas publicadas: o título não promete o que ainda não está aqui. */
+const PENDING_HEADING = "As provas estão a caminho.";
 
-type Catalog = {
-  total: number;
-  summary: { total: number; official: number };
-  facets: { areas: { name: string; count: number }[]; years: number[] };
-  items: { id: string; title: string; origin: string; year: number | null }[];
-};
-type Edition = { year: number; total: number };
-type Sheet = { url: string; title: string };
+type LoadState = "loading" | "ready" | "error";
 
-type Snapshot = { catalog: Catalog; editions: Edition[]; sheets: Sheet[] };
+/** Acervo da última visita, enquanto a aba estiver aberta: voltar à página não pisca vazia. */
+let cachedCollection: Collection | null = null;
+
 /**
- * Último conteúdo carregado, guardado enquanto a aba estiver aberta. Ao voltar
- * à página, ela aparece pronta na hora e só se atualiza em segundo plano,
- * sem piscar vazia.
+ * Apresentação do Caderno (porte do laboratório): a dobra diz o que é, com os
+ * cadernos oficiais em leque; ao rolar, as capas pousam na estante da busca
+ * "Isso já caiu?". Serve à página inicial (PORT-1d), com o acervo inteiro e
+ * "Todas as provas", e à página de cada curso (PORT-2, `course`), com o
+ * acervo da trilha e "Como é a prova.". Só dados reais: estantes de
+ * GET /api/collection, nomes e contagens de GET /api/tracks e a busca de
+ * GET /api/search.
  */
-let lastSnapshot: Snapshot | null = null;
-
-// Data de aplicação para bacharelados segundo o Inep (MASTER-SPEC §2).
-const EXAM_DATE = new Date(2026, 10, 29);
-
 @Component({
   selector: "app-landing",
-  imports: [AnswerKeyPromoComponent],
+  imports: [CourseExamComponent, CoverShelfComponent, ExamIndexComponent],
   templateUrl: "./landing.component.html",
   styleUrl: "./landing.component.css",
 })
-export class LandingComponent {
+export class LandingComponent implements OnInit, OnChanges, OnDestroy {
+  readonly tracks = input.required<readonly ExamTrack[]>();
+  /** Trilha da página de curso; null na página inicial. */
+  readonly course = input<string | null>(null);
+  /** Quem já tem conta não vê o convite para criar uma (página de curso). */
+  readonly signedIn = input(false);
+  /** Clique comum numa capa, numa prateleira ou num curso: a aplicação navega sem recarregar. */
+  readonly navigate = output<string>();
+  /** "Abrir o banco de questões". */
+  readonly start = output<void>();
+  readonly register = output<void>();
+  /** Área escolhida em "Como é a prova." (só na página de curso). */
+  readonly area = output<string>();
+  /** Página de curso desenhada, com o título dela: a aplicação troca a prévia do servidor. */
+  readonly settled = output<string>();
+
   readonly mascot = inject(MascotService);
-  @Output() start = new EventEmitter<void>();
-  @Output() login = new EventEmitter<void>();
-  @Output() register = new EventEmitter<void>();
-  @Output() browseYear = new EventEmitter<number>();
-  @Output() answerKey = new EventEmitter<void>();
+  readonly searchId = LANDING_SEARCH_ID;
+  readonly splitText = splitText;
 
-  readonly demoOptions = [
-    { letter: "A", text: "UDP" },
-    { letter: "B", text: "IP" },
-    { letter: "C", text: "ICMP" },
-    { letter: "D", text: "TCP" },
-    { letter: "E", text: "ARP" },
-  ];
-  readonly steps = [
-    { title: "Escolha a área", text: "Filtre por área, edição ou trecho do enunciado. Cada questão mostra a prova de onde veio." },
-    { title: "Responda sem pistas", text: "A questão aparece como na prova. O gabarito só aparece depois que você confirma." },
-    { title: "Entenda o raciocínio", text: "Veja por que a alternativa certa está certa e por que as outras não estão." },
-    { title: "Volte ao que errou", text: "O caderno de erros guarda as questões para você refazer com calma." },
-  ];
-  readonly pillars = [
-    {
-      title: "Banco por área",
-      text: "Algoritmos, Redes, Teoria da computação, Banco de dados e as outras áreas da prova, com o assunto de cada questão.",
-      icon: "M4 5h16M4 12h16M4 19h10",
-      soon: false,
-    },
-    {
-      title: "Treino com resultado",
-      text: "Blocos de 10, 20 ou 30 questões ou a prova completa de uma edição, com tempo, pausa e resultado por área no final.",
-      icon: "M5 4v16l14-8z",
-      soon: false,
-    },
-    {
-      title: "Caderno de erros",
-      text: "As questões que você errou, por área, para voltar depois de estudar o conceito.",
-      icon: "M6 3h9l3 3v15H6zM9 12l2 2 4-4",
-      soon: false,
-    },
-    {
-      title: "Biblioteca e flashcards",
-      text: "Núcleo por área, lições comentadas e cartões de revisão espaçada para fixar os fundamentos.",
-      icon: "M4 5.5C4 4.7 4.7 4 5.5 4H11a2 2 0 0 1 1 .3 2 2 0 0 1 1-.3h5.5c.8 0 1.5.7 1.5 1.5v12c0 .8-.7 1.5-1.5 1.5H13a2 2 0 0 0-1 .3 2 2 0 0 0-1-.3H5.5C4.7 19 4 18.3 4 17.5v-12ZM12 4.3V19",
-      soon: false,
-    },
-  ];
+  readonly state = signal<LoadState>(cachedCollection ? "ready" : "loading");
+  private readonly collection = signal<Collection | null>(cachedCollection);
+  /** Uma estante por trilha do acervo; a busca e o escopo usam todas. */
+  readonly allShelves = computed(() => {
+    const collection = this.collection();
+    return collection ? buildShelves(this.tracks(), collection) : [];
+  });
+  readonly courseTrack = computed(() => this.tracks().find((track) => track.id === this.course()) ?? null);
+  /** Estantes desta página: todas, ou só a do curso. */
+  readonly shelves = computed(() => {
+    const course = this.course();
+    return course ? this.allShelves().filter((shelf) => shelf.track.id === course) : this.allShelves();
+  });
+  readonly facts = computed(() => collectionFacts(this.shelves()));
+  readonly fan = computed(() => (this.course() ? courseFan(this.shelves()[0] ?? null) : fanPaths(this.shelves())));
+  readonly kicker = computed(() => {
+    const track = this.courseTrack();
+    return track ? courseKicker(track, this.shelves()[0] ?? null) : null;
+  });
+  readonly lead = computed(() => {
+    const track = this.courseTrack();
+    return track ? courseLead(track) : leadText(this.tracks());
+  });
+  readonly askLead = computed(() => {
+    const track = this.courseTrack();
+    return track ? courseAskLead(track) : HOME_ASK_LEAD;
+  });
+  /** Há provas para escolher: a página inicial e os cursos já publicados. */
+  readonly browsable = computed(() => this.courseTrack()?.available ?? true);
+  readonly heading = computed(() => (this.browsable() ? HEADING : PENDING_HEADING));
 
-  catalog = signal<Catalog | null>(null);
-  editions = signal<Edition[]>([]);
-  sheets = signal<Sheet[]>([]);
-  /** Só mostra folhas em branco se a busca falhar: nunca anima um cartão vazio. */
-  sheetsFailed = signal(false);
-  demoStep = signal(0);
-  private host = inject(ElementRef<HTMLElement>);
-  private observer: IntersectionObserver | null = null;
-  private timers: ReturnType<typeof setTimeout>[] = [];
-  private abort = new AbortController();
-  private demoStarted = false;
+  /** Texto digitado, escopo escolhido e o último resultado mostrado. */
+  readonly query = signal("");
+  readonly scope = signal<string | null>(null);
+  private readonly result = signal<SearchResult | null>(null);
+  /** Assunto da contagem: vazio enquanto a palavra mal começou e ainda não achou nada. */
+  readonly shown = signal("");
+  readonly suggestions = signal<SearchResult["suggestions"]>([]);
+  readonly searchError = signal("");
+  readonly count = computed(() => countLine(this.allShelves(), this.scope(), this.shown(), this.result()));
+  readonly hits = computed(() => (this.shown() ? hitsByEdition(this.result()) : null));
+
+  private readonly page = viewChild.required<ElementRef<HTMLElement>>("page");
+  private readonly pile = viewChild<ElementRef<HTMLElement>>("pile");
+  private readonly layer = viewChild.required<ElementRef<HTMLElement>>("layer");
+  private readonly ask = viewChild<ElementRef<HTMLElement>>("ask");
+  private readonly shelf = viewChild(CoverShelfComponent, { read: ElementRef });
+
+  private readonly injector = inject(Injector);
+  private flight: CoverFlight | null = null;
+  private searchTimer: ReturnType<typeof setTimeout> | undefined;
+  private searchRequest = 0;
+  private searchAbort: AbortController | null = null;
+  private readonly loadAbort = new AbortController();
+  /** Título da página de curso, guardado até o acervo chegar. */
+  private courseTitle: string | null = null;
+  /** O assunto ou a âncora do endereço ainda não foram mostrados nesta entrada de página. */
+  private revealPending = false;
 
   ngOnInit() {
-    if (lastSnapshot) this.apply(lastSnapshot);
+    document.addEventListener("keydown", this.onKey);
     void this.load();
+    this.enterPage();
   }
-  ngAfterViewInit() {
-    const root = this.host.nativeElement as HTMLElement;
-    if (this.reducedMotion() || typeof IntersectionObserver === "undefined") {
-      this.demoStep.set(5);
-      return;
-    }
-    // Só esconde o que vai aparecer quando a animação está garantida.
-    root.classList.add("motion-ready");
-    this.observer = new IntersectionObserver(
-      (entries) => {
-        for (const entry of entries) {
-          if (!entry.isIntersecting) continue;
-          const el = entry.target as HTMLElement;
-          if (el.classList.contains("lp-demo")) this.startDemo();
-          else el.classList.add("is-visible");
-          this.observer?.unobserve(el);
-        }
-      },
-      { rootMargin: "0px 0px -8% 0px", threshold: 0.12 },
-    );
-    this.observeReveals();
+
+  ngOnChanges(changes: SimpleChanges) {
+    // De um curso para outro, o componente fica: a página recomeça com o novo acervo.
+    const course = changes["course"];
+    if (course && !course.firstChange) this.enterPage();
   }
+
   ngOnDestroy() {
-    this.observer?.disconnect();
-    this.timers.forEach(clearTimeout);
-    this.abort.abort();
+    document.removeEventListener("keydown", this.onKey);
+    clearTimeout(this.searchTimer);
+    this.searchAbort?.abort();
+    this.loadAbort.abort();
+    this.flight?.destroy();
   }
 
-  daysCount() {
-    const today = new Date();
-    today.setHours(0, 0, 0, 0);
-    const days = Math.round((EXAM_DATE.getTime() - today.getTime()) / 86400000);
-    return days >= 0 ? days : null;
-  }
-  daysLeft() {
-    const days = this.daysCount();
-    if (days === null) return null;
-    return days === 0 ? "é hoje" : days === 1 ? "falta 1 dia" : `faltam ${days} dias`;
-  }
-  areasCovered() {
-    return this.catalog()?.facets.areas.filter((a) => a.count > 0 && a.name !== "Formação Geral").length ?? 0;
-  }
-  editionText(year: number) {
-    if (year <= 2011) return "Caderno de Computação · Formação Geral e Ciência da Computação";
-    return "Bacharelado em Ciência da Computação · Formação Geral e componente específico";
-  }
-  replay() {
-    this.timers.forEach(clearTimeout);
-    this.timers = [];
-    if (this.reducedMotion()) {
-      this.demoStep.set(5);
-      return;
-    }
-    this.demoStep.set(0);
-    this.run();
-  }
-
-  private startDemo() {
-    if (this.demoStarted) return;
-    this.demoStarted = true;
-    this.run();
-  }
-  // Hesita em B, escolhe D, confirma e mostra a correção com a caneta.
-  private run() {
-    const steps: [number, number][] = [[1, 500], [2, 1250], [3, 2050], [4, 2600], [5, 3400]];
-    for (const [step, at] of steps)
-      this.timers.push(setTimeout(() => this.demoStep.set(step), at));
-  }
-  private observeReveals() {
-    const root = this.host.nativeElement as HTMLElement;
-    root
-      .querySelectorAll("[data-reveal]:not(.is-visible), .lp-demo")
-      .forEach((el) => this.observer?.observe(el));
-  }
-  private reducedMotion() {
-    return matchMedia("(prefers-reduced-motion: reduce)").matches;
-  }
-  private async get<T>(path: string): Promise<T | null> {
+  async load() {
+    this.state.set(this.collection() ? "ready" : "loading");
     try {
-      const res = await fetch("/api/" + path, { signal: this.abort.signal });
-      return res.ok ? ((await res.json()) as T) : null;
-    } catch {
-      return null;
+      const collection = await requestJson<Collection>("/api/collection", { signal: this.loadAbort.signal });
+      const first = !this.collection();
+      cachedCollection = collection;
+      this.collection.set(collection);
+      this.state.set("ready");
+      if (first) this.afterRender(() => this.startFlight());
+    } catch (error) {
+      if (error instanceof Error && error.name === "AbortError") return;
+      if (!this.collection()) this.state.set("error");
     }
+    this.settleCourse();
   }
-  private apply(snapshot: Snapshot) {
-    this.catalog.set(snapshot.catalog);
-    this.editions.set(snapshot.editions);
-    this.sheets.set(snapshot.sheets);
+
+  onType(value: string) {
+    this.query.set(value);
+    clearTimeout(this.searchTimer);
+    this.searchTimer = setTimeout(() => void this.search(true), SEARCH_DEBOUNCE_MS);
   }
-  private async load() {
-    const catalog = await this.get<Catalog>("catalog?limit=12");
-    if (!catalog) {
-      this.sheetsFailed.set(!this.sheets().length);
+
+  pickSuggestion(term: string) {
+    this.query.set(term);
+    void this.search(false);
+  }
+
+  retrySearch() {
+    void this.search(false);
+  }
+
+  /** Outro escopo: na página inicial, filtra a estante; na de um curso, leva à página do escopo, com o assunto. */
+  pickScope(scope: string | null) {
+    if (this.course()) {
+      if (scope === this.course()) return;
+      const path = this.tracks().find((track) => track.id === scope)?.path ?? "/";
+      this.navigate.emit(scopePath(path, this.query()));
       return;
     }
-    const years = [...catalog.facets.years].sort((a, b) => b - a);
-    const byYear = await Promise.all(
-      years.map((year) => this.get<{ total: number; items: Catalog["items"] }>(`catalog?year=${year}&limit=1`)),
-    );
-    const editions = years.map((year, i) => ({ year, total: byYear[i]?.total ?? 0 })).filter((e) => e.total);
-    // Catálogo e edições entram juntos: sem o intervalo em que a lista parecia vazia.
-    this.catalog.set(catalog);
-    this.editions.set(editions);
-    // Três páginas reais da prova empilhadas no herói, de edições diferentes.
-    const picks = byYear.flatMap((page) => page?.items.slice(0, 1) ?? [])
-      .filter((item) => item.origin === "OFFICIAL").slice(0, 3).reverse();
-    const details = await Promise.all(
-      picks.map((item) => this.get<{ title: string; images?: { url: string }[] }>(`questions/${encodeURIComponent(item.id)}`)),
-    );
-    const sheets = details.flatMap((d) => (d?.images?.[0] ? [{ url: d.images[0].url, title: d.title }] : []));
-    // As folhas entram já com a imagem pronta; a animação de entrada mostra o conteúdo, não um cartão vazio.
-    await Promise.all(sheets.map((sheet) => decodeImage(sheet.url)));
-    // Mantém as folhas já mostradas se a nova busca falhar.
-    if (sheets.length || !this.sheets().length) this.sheets.set(sheets);
-    this.sheetsFailed.set(!this.sheets().length);
-    lastSnapshot = { catalog, editions, sheets: this.sheets() };
-    // Linhas que chegaram depois do primeiro desenho também se revelam.
-    queueMicrotask(() => setTimeout(() => this.observeReveals(), 0));
+    this.scope.set(scope);
+    void this.search(false);
+    // As prateleiras escondidas mudam as vagas das capas.
+    this.afterRender(() => this.flight?.invalidate());
+  }
+
+  /** "Escolher uma prova": desce até a estante. */
+  goToShelf() {
+    this.ask()?.nativeElement.scrollIntoView({ behavior: scrollBehavior() });
+  }
+
+  /** "Buscar um assunto": desce até a busca e põe o cursor nela. */
+  goToSearch() {
+    this.goToShelf();
+    this.searchInput()?.focus({ preventScroll: true });
+  }
+
+  /** O dossiê do curso (GET /api/tracks/:id) chegou com o título da página. */
+  courseSettled(title: string) {
+    this.courseTitle = title;
+    this.settleCourse();
+  }
+
+  /** "árvore, 32 questões": o número da sugestão não cola na palavra para o leitor de tela. */
+  chipLabel(suggestion: SearchResult["suggestions"][number]): string {
+    return `${suggestion.term}, ${suggestion.total === 1 ? "1 questão" : `${this.number(suggestion.total)} questões`}`;
+  }
+
+  /** Números no formato brasileiro: 1.239 questões. */
+  number(value: number): string {
+    return value.toLocaleString("pt-BR");
+  }
+
+  /**
+   * Começo de página: o escopo é o curso (ou o acervo), o assunto vem do
+   * endereço (?q=, de quem trocou de curso pela busca) e o leque recomeça.
+   */
+  private enterPage() {
+    clearTimeout(this.searchTimer);
+    this.courseTitle = null;
+    this.scope.set(this.course());
+    this.query.set(new URLSearchParams(location.search).get("q") ?? "");
+    this.result.set(null);
+    this.shown.set("");
+    if (this.browsable()) void this.search(false);
+    this.revealPending = true;
+    this.afterRender(() => {
+      if (this.collection()) this.startFlight();
+      // A página de curso só aparece quando sai da prévia (settleCourse).
+      if (!this.course()) this.revealWhenShown();
+    });
+  }
+
+  /**
+   * Leva ao que o endereço pede depois de a aplicação aparecer e do foco da
+   * troca de tela (focusMain, num setTimeout), que volta ao topo; antes disso,
+   * a busca escondida atrás da prévia não recebe foco.
+   */
+  private revealWhenShown() {
+    if (!this.revealPending) return;
+    this.revealPending = false;
+    this.afterRender(() => setTimeout(() => this.revealAddressTarget()));
+  }
+
+  /** Assunto no endereço leva à busca; "#todas-as-provas" (o "Provas" do topo, de outra página), ao sumário. */
+  private revealAddressTarget() {
+    if (this.query()) {
+      this.ask()?.nativeElement.scrollIntoView();
+      this.searchInput()?.focus({ preventScroll: true });
+      return;
+    }
+    const anchor = location.hash.slice(1);
+    const target = anchor ? this.page().nativeElement.querySelector<HTMLElement>(`#${CSS.escape(anchor)}`) : null;
+    if (!target) return;
+    target.scrollIntoView();
+    target.focus({ preventScroll: true });
+  }
+
+  /** A página de curso só sai da prévia com o acervo e o título; antes, o texto mudaria na frente de quem lê. */
+  private settleCourse() {
+    if (!this.course() || !this.courseTitle || this.state() === "loading") return;
+    this.settled.emit(this.courseTitle);
+    this.courseTitle = null;
+    this.revealWhenShown();
+  }
+
+  private async search(typing: boolean) {
+    const typed = this.query().trim();
+    const request = ++this.searchRequest;
+    this.searchAbort?.abort();
+    this.searchAbort = new AbortController();
+    try {
+      const result = await requestJson<SearchResult>(searchUrl(typed, this.scope()), { signal: this.searchAbort.signal });
+      if (request !== this.searchRequest) return;
+      this.searchError.set("");
+      this.suggestions.set(result.suggestions);
+      // Enquanto a palavra começa ("ár" de "árvore"), fica o último resultado.
+      const partial = typing && !result.total && result.partial;
+      if (partial && this.result()?.total) return;
+      this.result.set(result);
+      this.shown.set(partial ? "" : typed);
+    } catch (error) {
+      if (error instanceof Error && error.name === "AbortError") return;
+      if (request !== this.searchRequest) return;
+      this.searchError.set(error instanceof Error ? error.message : "Não foi possível buscar agora.");
+    }
+  }
+
+  private startFlight() {
+    this.flight?.destroy();
+    this.flight = null;
+    const pile = this.pile()?.nativeElement;
+    const shelf = this.shelf()?.nativeElement as HTMLElement | undefined;
+    const target = this.ask()?.nativeElement;
+    const fan = this.fan();
+    if (!pile || !shelf || !target || !fan.length) return;
+    const covers = new Map(this.shelves().flatMap((item) => item.books).map((book) => [book.path, book.cover]));
+    const books: FlightBook[] = [...shelf.querySelectorAll<HTMLElement>(".vt-book")].flatMap((el) => {
+      const path = el.dataset["path"] ?? "";
+      const cover = covers.get(path);
+      const slot = el.querySelector<HTMLElement>(".vt-cover");
+      return cover && slot ? [{ el, cover: slot, path, small: cover.small, large: cover.large }] : [];
+    });
+    this.flight = new CoverFlight({ page: this.page().nativeElement, pile, layer: this.layer().nativeElement, shelf, target, books, fan });
+    this.flight.start();
+  }
+
+  /** "/" ou Ctrl/⌘+K levam à busca; seta para baixo leva da busca à primeira capa acesa. */
+  private readonly onKey = (event: KeyboardEvent) => {
+    if (document.querySelector("dialog[open], :popover-open") || !this.searchInput()) return;
+    const target = event.target as HTMLElement | null;
+    const typing = !!target?.closest("input, textarea, select, [contenteditable='true']");
+    const shortcut = (event.key === "/" && !typing) || ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === "k");
+    if (shortcut) {
+      event.preventDefault();
+      this.goToSearch();
+      this.searchInput()?.select();
+      return;
+    }
+    if (event.key === "ArrowDown" && target?.id === LANDING_SEARCH_ID) {
+      event.preventDefault();
+      const shelf = this.shelf()?.nativeElement as HTMLElement | undefined;
+      shelf?.querySelector<HTMLElement>(".vt-book.is-hit, .vt-shelf:not([hidden]) .vt-book")?.focus();
+    }
+  };
+
+  private searchInput(): HTMLInputElement | null {
+    return this.page().nativeElement.querySelector<HTMLInputElement>(`#${LANDING_SEARCH_ID}`);
+  }
+
+  private afterRender(callback: () => void) {
+    afterNextRender(callback, { injector: this.injector });
   }
 }
 
-/** Baixa e decodifica a imagem antes de exibi-la; falha não impede as outras folhas. */
-async function decodeImage(url: string) {
-  const image = new Image();
-  image.src = url;
-  try { await image.decode(); } catch { /* a folha aparece mesmo assim, com o carregamento normal */ }
-}
+const scrollBehavior = (): ScrollBehavior =>
+  matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth";

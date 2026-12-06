@@ -181,15 +181,36 @@ export function parseOcrTsv(tsv, width, height, dpi) {
 // sempre os compõem: código de barras "*R03201412*", título do curso no rodapé,
 // marcas "enade" e texto com caracteres de controle (logotipos em fonte própria).
 const BAND = 0.16;
-const BARCODE = /^\*[A-Z]?\d+\*$/;
+const BARCODE = /^\*[A-Z]?\d+\*$/i;
 const isHeaderNoise = (w) =>
-  BARCODE.test(w.text) || /^enade\d{4}$/i.test(w.text);
+  BARCODE.test(w.text) || /^enade\d{4}$/i.test(w.text) || /^VALIDINEP\d{4}/i.test(w.text);
 const isFooterNoise = (w, words) =>
   BARCODE.test(w.text) ||
+  /^VALIDINEP\d{4}/i.test(w.text) ||
   (w.text === "COMPUTAÇÃO" && words.some((o) => /^Área:$/i.test(o.text) && Math.abs(o.yMin - w.yMin) < 2)) ||
   (w.text === "CIÊNCIA" &&
     words.some(
       (o) => o.text === "COMPUTAÇÃO" && Math.abs(o.yMin - w.yMin) < 2,
+    )) ||
+  (w.text === "Engenharia" &&
+    words.some(
+      (o) => o.text === "Computação" && Math.abs(o.yMin - w.yMin) < 2,
+    )) ||
+  (w.text === "SISTEMAS" &&
+    words.some(
+      (o) => o.text === "INFORMAÇÃO" && Math.abs(o.yMin - w.yMin) < 2,
+    )) ||
+  (w.text === "ANÁLISE" &&
+    words.some(
+      (o) => o.text === "DESENVOLVIMENTO" && Math.abs(o.yMin - w.yMin) < 2,
+    )) ||
+  (w.text === "REDES" &&
+    words.some(
+      (o) => o.text === "COMPUTADORES" && Math.abs(o.yMin - w.yMin) < 2,
+    )) ||
+  (w.text === "GESTÃO" &&
+    words.some(
+      (o) => o.text === "INFORMAÇÃO" && Math.abs(o.yMin - w.yMin) < 2,
     ));
 
 export function pageBands(page) {
@@ -320,7 +341,7 @@ export function lineHeader(line) {
 export function splitColumns(page, words) {
   let middle = page.width / 2;
   const anchors = words.filter((word) => {
-    if (!/^(?:quest[ãa]o|q)$/i.test(word.text) || word.xMin < page.width * 0.43)
+    if (!/^(?:QUEST[ÃA]O|Q)$/.test(word.text) || word.xMin < page.width * 0.43)
       return false;
     const line = { words: words.filter((w) => w.xMin >= word.xMin &&
       Math.abs((w.yMin + w.yMax - word.yMin - word.yMax) / 2) < (word.yMax - word.yMin) * 0.45)
@@ -336,7 +357,7 @@ export function splitColumns(page, words) {
   const initialColumns = !!columns;
   const initialMiddle = middle;
   if (words.some((word) => word.pdfOptionFontChecked)) {
-    const headerTops = words.filter((w) => /^(?:quest[ãa]o|q)$/i.test(w.text)).filter((w) =>
+    const headerTops = words.filter((w) => /^(?:QUEST[ÃA]O|Q)$/.test(w.text)).filter((w) =>
       lineHeader({ words: words.filter((o) => o.xMin >= w.xMin &&
         Math.abs((o.yMin + o.yMax - w.yMin - w.yMax) / 2) < (w.yMax - w.yMin) * 0.45)
         .sort((a, b) => a.xMin - b.xMin) }),

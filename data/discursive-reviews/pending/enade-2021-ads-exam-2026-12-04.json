@@ -1,0 +1,170 @@
+{
+  "document": "enade-2021-ads-exam",
+  "examSha256": "2f00d0e43c2e76fbdc70483514fedb6b8e6b3504e9dabae44a02e7b9cdb901a7",
+  "standardDocument": "enade-2021-ads-response-standard",
+  "standardSha256": "dae18b3e00607a63d9225ebb4f6c64829a5cf738886abebadf9445ef2115b8da",
+  "status": "PENDING_INDEPENDENT_REVIEW",
+  "extractor": "antigravity-enade-2026-12-04",
+  "preparedAt": "2026-12-04T16:53:00Z",
+  "renderer": {
+    "dpi": 200,
+    "format": "image/webp",
+    "lossless": true
+  },
+  "items": [
+    {
+      "number": 3,
+      "area": "Programação",
+      "subject": "Algoritmo para maior, menor, média e contagem em vetor",
+      "criteria": [
+        {
+          "label": null,
+          "points": 10
+        }
+      ],
+      "note": null,
+      "reviewConcerns": [],
+      "decision": "PENDING",
+      "prompt": [
+        {
+          "file": "D3-prompt-1.webp",
+          "page": 14,
+          "box": {
+            "x0": 23.76,
+            "y0": 70.95,
+            "x1": 543.15,
+            "y1": 217.33
+          },
+          "width": 1443,
+          "height": 407,
+          "byteSize": 29648,
+          "sha256": "67ef962af4e43a3ba78e1db24e214a3f52d4786e12180842829b46e1c9aff764"
+        }
+      ],
+      "standard": [
+        {
+          "file": "D3-standard-1.webp",
+          "page": 3,
+          "box": {
+            "x0": 50.69,
+            "y0": 302,
+            "x1": 544.65,
+            "y1": 767
+          },
+          "width": 1372,
+          "height": 1292,
+          "byteSize": 39366,
+          "sha256": "eee4dc3c4bfc5a0d5bca1db65969e66928f1753b08d16394c6fc4837b38bf322"
+        }
+      ]
+    },
+    {
+      "number": 4,
+      "area": "Engenharia de software",
+      "subject": "Diagrama de classes UML para reserva de passagens aéreas",
+      "criteria": [
+        {
+          "label": null,
+          "points": 10
+        }
+      ],
+      "note": null,
+      "reviewConcerns": [],
+      "decision": "PENDING",
+      "prompt": [
+        {
+          "file": "D4-prompt-1.webp",
+          "page": 15,
+          "box": {
+            "x0": 23.76,
+            "y0": 70.95,
+            "x1": 543.17,
+            "y1": 363.93
+          },
+          "width": 1443,
+          "height": 814,
+          "byteSize": 67060,
+          "sha256": "5501f7a293ee23eeda5b9134a521f1d9b4d05d108ec99b49db0d701b45e99a49"
+        }
+      ],
+      "standard": [
+        {
+          "file": "D4-standard-1.webp",
+          "page": 4,
+          "box": {
+            "x0": 50.69,
+            "y0": 374,
+            "x1": 544.64,
+            "y1": 781
+          },
+          "width": 1372,
+          "height": 1130,
+          "byteSize": 194918,
+          "sha256": "a12cd4f83775a719773a9a8b1e0f0ae0d1d703bf2d57137db93c471bda11cd98"
+        }
+      ]
+    },
+    {
+      "number": 5,
+      "area": "Algoritmos",
+      "subject": "Inserção com prioridade em lista simplesmente encadeada em C",
+      "criteria": [
+        {
+          "label": null,
+          "points": 10
+        }
+      ],
+      "note": null,
+      "reviewConcerns": [
+        "No código do padrão de resposta oficial impresso para D5, a linha 2 e a linha 8 referenciam l->cartao e \u0007ux->cartao, enquanto a struct lista definida no enunciado declara o campo char cor;."
+      ],
+      "decision": "PENDING",
+      "prompt": [
+        {
+          "file": "D5-prompt-1.webp",
+          "page": 16,
+          "box": {
+            "x0": 23.76,
+            "y0": 70.95,
+            "x1": 543.16,
+            "y1": 726.96
+          },
+          "width": 1443,
+          "height": 1822,
+          "byteSize": 51270,
+          "sha256": "345161fd5c90101d49827d69e46e1dabc41cebff5cc15529e8e413d844183120"
+        },
+        {
+          "file": "D5-prompt-2.webp",
+          "page": 17,
+          "box": {
+            "x0": 23.76,
+            "y0": 70.95,
+            "x1": 543.12,
+            "y1": 323.87
+          },
+          "width": 1443,
+          "height": 703,
+          "byteSize": 42928,
+          "sha256": "89d496a2549d306b379c863903018939781828f226028c0605eda41ef3a864c6"
+        }
+      ],
+      "standard": [
+        {
+          "file": "D5-standard-1.webp",
+          "page": 6,
+          "box": {
+            "x0": 50.69,
+            "y0": 261,
+            "x1": 544.64,
+            "y1": 722
+          },
+          "width": 1372,
+          "height": 1281,
+          "byteSize": 187284,
+          "sha256": "b95726d400ff6249d8c464d93462ecf1ad69191f0be8385714ccb8322e7a2585"
+        }
+      ]
+    }
+  ]
+}

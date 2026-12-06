@@ -23,7 +23,9 @@ import { readServiceNotice, serviceNoticeRoute } from "./service-notice.js";
 import { webContentPolicy, webShell } from "./web-shell.js";
 import { appOrigin, availableTracks, seoRoutes } from "./seo.js";
 import { publicCatalog } from "./public-catalog.js";
-import { PublicPagesController } from "./public-pages.js";
+import { CollectionController, PublicPagesController } from "./public-pages.js";
+import { SearchController } from "./public-search.js";
+import { ExamCoversController } from "./exam-covers.js";
 import { sitePages } from "./site-pages.js";
 import { requireIdentity } from "./session.js";
 import { AuthController } from "./auth.js";
@@ -279,6 +281,9 @@ class StudyController {
     ExamFamiliesController,
     TracksController,
     PublicPagesController,
+    CollectionController,
+    SearchController,
+    ExamCoversController,
   ],
 })
 class AppModule {}

@@ -3,7 +3,7 @@
 // descrição, canonical, Open Graph e, nas páginas de trilha, edição e questão,
 // uma prévia do conteúdo para quem não executa JavaScript.
 
-export const SITE_NAME = "CadernoCC";
+export const SITE_NAME = "Caderno";
 
 /**
  * Títulos das páginas públicas. O HTML do servidor e a API (campo pageTitle)

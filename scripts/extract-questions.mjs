@@ -113,6 +113,10 @@ function historicalFormat(doc) {
   if (doc.year >= 2014 && doc.year <= 2021) return {
     expectedDiscursive: [1, 2, 3, 4, 5].map((n) => `D${n}`),
   };
+  if (doc.year === 2023 && doc.family === "ENADE") return {
+    generalObjectiveThrough: 9, generalDiscursiveThrough: 1,
+    lastObjective: 38, expectedDiscursive: ["D1", "D2"],
+  };
   if (doc.id === "pnd-2025-computacao-pv-4" && doc.family === "PND") return {
     generalObjectiveThrough: 30, generalDiscursiveThrough: 1,
     expectedDiscursive: ["D1"], expectedOptionLetters: "ABCD",

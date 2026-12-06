@@ -1,35 +1,39 @@
 <ng-template #links>
+  @if (track(); as open) {
+    <section class="open-notebook" [attr.data-exam]="open.family.slug" aria-labelledby="open-notebook-name">
+      <p class="open-notebook-label">Prova aberta</p>
+      <p class="open-notebook-name" id="open-notebook-name">{{ open.family.name }} <span>{{ open.course.name }}</span></p>
+      <p class="open-notebook-facts">{{ officialLabel(open) }} · {{ editionsLabel(open) }} · {{ open.family.authorCredit }}</p>
+      <button type="button" class="open-notebook-change" (click)="requestTrackChange()" [disabled]="disabled()" aria-haspopup="dialog">Trocar de prova</button>
+    </section>
+  }
   <nav aria-label="Estudo">
-    <a href="/" (click)="select($event, 'inicio')" [attr.aria-current]="active() === 'inicio' ? 'page' : null" [attr.aria-disabled]="disabled()">Início</a>
-    @for (group of groups; track group.name) {
-      @if (group.name === 'Apoio') {
-        <details [open]="supportOpen() || supportActive()" (toggle)="supportToggled($event)">
-          <summary>{{ group.name }}</summary>
-          @for (item of group.items; track item.id) {
-            <a [href]="paths[item.id]" (click)="select($event, item.id)" [attr.aria-current]="active() === item.id ? 'page' : null" [attr.aria-disabled]="disabled()">{{ item.label }}</a>
-          }
-        </details>
-      } @else {
-        <section [attr.aria-label]="group.name">
-          <h2>{{ group.name }}</h2>
-          @for (item of group.items; track item.id) {
-            <a [href]="paths[item.id]" (click)="select($event, item.id)" [attr.aria-current]="active() === item.id ? 'page' : null" [attr.aria-disabled]="disabled()">{{ item.label }}</a>
-          }
-        </section>
-      }
+    <a href="/" (click)="select($event, 'inicio')" [attr.aria-current]="active() === 'inicio' ? 'page' : null" [attr.aria-disabled]="disabled()"><span>Início</span></a>
+    @for (group of groups(); track group.name) {
+      <section [attr.aria-labelledby]="'study-group-' + $index">
+        <h2 [id]="'study-group-' + $index">{{ group.name }}</h2>
+        @for (item of group.items; track item.id) {
+          <a [href]="paths[item.id]" (click)="select($event, item.id)" [attr.aria-current]="active() === item.id ? 'page' : null" [attr.aria-disabled]="disabled()"><span>{{ item.label }}</span></a>
+        }
+      </section>
     }
     @if (curator() || admin()) {
-      <section aria-label="Gestão">
-        <h2>Gestão</h2>
-        @if (curator()) { <a href="/curadoria" (click)="select($event, 'curadoria')" [attr.aria-current]="active() === 'curadoria' ? 'page' : null" [attr.aria-disabled]="disabled()">Curadoria</a> }
-        @if (admin()) { <a href="/administracao" (click)="select($event, 'administracao')" [attr.aria-current]="active() === 'administracao' ? 'page' : null" [attr.aria-disabled]="disabled()">Administração</a> }
+      <section aria-labelledby="study-group-admin">
+        <h2 id="study-group-admin">Gestão</h2>
+        @if (curator()) { <a href="/curadoria" (click)="select($event, 'curadoria')" [attr.aria-current]="active() === 'curadoria' ? 'page' : null" [attr.aria-disabled]="disabled()"><span>Curadoria</span></a> }
+        @if (admin()) { <a href="/administracao" (click)="select($event, 'administracao')" [attr.aria-current]="active() === 'administracao' ? 'page' : null" [attr.aria-disabled]="disabled()"><span>Administração</span></a> }
       </section>
     }
   </nav>
 </ng-template>
-@if (mobile()) {
+@if (drawerMode()) {
   <dialog #drawer aria-labelledby="navigation-title" class="navigation-drawer">
-    <div class="drawer-head"><h2 id="navigation-title">Seu caderno</h2><button type="button" class="outline" (click)="close()" aria-label="Fechar menu">Fechar</button></div>
+    <div class="drawer-head">
+      <h2 id="navigation-title">Menu</h2>
+      <button type="button" class="drawer-close" (click)="close()" aria-label="Fechar menu">
+        <svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M4 4l8 8M12 4l-8 8" /></svg>
+      </button>
+    </div>
     <ng-container [ngTemplateOutlet]="links" />
   </dialog>
 } @else {

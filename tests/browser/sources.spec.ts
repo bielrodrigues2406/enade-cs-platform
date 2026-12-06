@@ -349,7 +349,7 @@ test("source verification enables official provenance while the definitive key r
       .getByRole("button", { name: "Verificar fonte", exact: true })
       .click();
     await expect(reviewer.getByRole("alert")).toContainText(
-      "O CadernoCC está temporariamente indisponível.",
+      "O Caderno está temporariamente indisponível.",
     );
     await expect(
       reviewer.getByLabel("Parecer sobre a fonte", { exact: true }),
@@ -530,12 +530,12 @@ test("source verification enables official provenance while the definitive key r
       .getByRole("button", { name: `Resolver: ${title}`, exact: true })
       .click();
     await expect(
-      student.locator(".resolution .metadata").first(),
+      student.locator(".resolution .question-source"),
     ).toContainText("Oficial · Inep");
-    await expect(student.locator(".question-provenance")).toContainText(
+    await expect(student.locator(".question-source")).toContainText(
       "Edição 2021",
     );
-    await expect(student.locator(".question-provenance")).toContainText(
+    await expect(student.locator(".question-source")).toContainText(
       "Caderno compartilhado",
     );
     await expect(

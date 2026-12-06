@@ -1,77 +1,469 @@
 /*
- * Seção do mascote na página pública (MAS-1, ver docs/MASCOT.md).
- * As demais seções da página ainda estão no styles.css global; o que for
- * novo entra aqui.
- * No computador, a cena tem espaço vazio da cor do papel à esquerda e o
- * texto ocupa esse espaço, sem caixa por cima da imagem.
+ * Página inicial de quem não entrou (PORT-1d), porte da "apresentação" do
+ * laboratório (design/lab/site/css/intro.css e landing.css). A dobra diz o que
+ * é o Caderno; o leque de cadernos oficiais pousa na estante ao rolar, logo
+ * abaixo da busca "Isso já caiu?". As cópias que voam (.in-card) nascem fora
+ * do modelo e por isso ficam em styles.css.
  */
-.lp-duck {
+:host { display: block; }
+
+.in {
   position: relative;
-  max-width: 1320px;
-  margin: clamp(72px, 10vw, 140px) auto 0;
-  padding: 0 clamp(20px, 6vw, 96px);
+  /* O voo das capas fica abaixo do cabeçalho fixo. */
+  isolation: isolate;
+  overflow-x: clip;
 }
-.lp-duck-art { position: relative; display: block; }
-/* Véu de papel à esquerda: garante contraste do texto sobre a cena. */
-.lp-duck-art::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  border-radius: 24px;
-  background: linear-gradient(90deg, color-mix(in srgb, var(--color-bg) 94%, transparent) 0%, color-mix(in srgb, var(--color-bg) 82%, transparent) 30%, transparent 52%);
-  pointer-events: none;
+.in-hero,
+.in-ask,
+.in-close {
+  width: min(1320px, 100% - 48px);
+  margin-inline: auto;
 }
-.lp-duck-art img {
-  display: block;
-  width: 100%;
-  height: auto;
-  border-radius: 24px;
-  box-shadow: 0 30px 60px -40px rgb(15 31 61 / 0.45);
+
+/* Dobra: a intenção à esquerda, o leque à direita. */
+.in-hero {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  align-items: center;
+  gap: 32px 64px;
+  min-height: min(720px, calc(100svh - var(--header-height)));
+  padding: 32px 0 48px;
 }
-.lp-duck-text {
-  position: absolute;
-  top: 50%;
-  left: calc(clamp(20px, 6vw, 96px) + clamp(24px, 4vw, 64px));
-  width: min(34%, 28rem);
-  transform: translateY(-50%);
+/* Sem capas para o leque (acervo vazio ou falha), a dobra fica numa coluna só. */
+.in-hero.is-bare {
+  grid-template-columns: minmax(0, 1fr);
+  min-height: 0;
+  padding-bottom: 64px;
 }
-.lp-duck-kicker {
-  margin: 0 0 var(--space-3);
-  font-family: var(--font-mono);
-  font-size: var(--text-xs);
-  letter-spacing: 0.12em;
+/* Página de curso: a sigla do exame em mono e o que ele cobre. */
+.in-kicker {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  margin: 0 0 18px;
+  font: 600 0.9375rem/1.3 var(--font-ui);
+  color: var(--color-text-muted);
+}
+.in-kicker span {
+  flex: none;
+  font: 650 0.75rem/1 var(--font-mono);
+  letter-spacing: 0.08em;
   text-transform: uppercase;
   color: var(--color-accent);
 }
-.lp-duck h2 {
+.in-intro h1 {
+  max-width: 8.4em;
   margin: 0;
-  font-family: var(--font-ui);
-  font-size: clamp(2rem, 1.2rem + 2.4vw, 3.4rem);
+  font: 820 5.5rem/0.9 var(--font-ui);
+  font-stretch: 62%;
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+}
+/* Página de curso aberta por quem tem conta: a coluna do painel é mais estreita. */
+@media (min-width: 901px) {
+  :host-context(app-root:not(.landing-mode)) .in-intro h1 { font-size: 4.5rem; }
+}
+.in-lead {
+  max-width: 40ch;
+  margin: 24px 0 0;
+  font-size: 1.15625rem;
+  line-height: 1.55;
+  color: var(--color-text-muted);
+  text-wrap: pretty;
+}
+.in-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 30px;
+}
+.in-actions button {
+  min-height: 48px;
+  padding: 0 22px;
+  font-size: 0.96875rem;
+}
+.in-terms {
+  margin: 18px 0 0;
+  font-size: var(--text-sm);
+  color: var(--color-text-subtle);
+}
+
+.in-stage {
+  display: grid;
+  justify-items: center;
+  gap: 14px;
+}
+.in-stage[hidden] { display: none; }
+/* Área do leque: as cartas são desenhadas por cima, na camada .in-flight. */
+.in-pile {
+  width: 100%;
+  min-height: 0;
+  aspect-ratio: 1.22;
+  padding: 0;
+  border: 0;
+  border-radius: 18px;
+  background: none;
+}
+button.in-pile:hover:not(:disabled) { background: none; }
+button.in-pile:active:not(:disabled) { transform: none; }
+.in-pile:focus-visible {
+  outline: 2px solid var(--color-text);
+  outline-offset: 6px;
+}
+.in-facts {
+  min-height: 1.5em;
+  margin: 0;
+  font-size: var(--text-sm);
+  color: var(--color-text-muted);
+  font-variant-numeric: tabular-nums;
+}
+.in-facts b {
   font-weight: 700;
-  line-height: 1.02;
-  letter-spacing: -0.035em;
-  color: var(--color-text);
-}
-.lp-duck-text p:last-child {
-  margin: var(--space-4) 0 0;
-  max-width: 38ch;
-  font-size: var(--text-lg);
-  line-height: 1.6;
   color: var(--color-text);
 }
 
-/* Abaixo de 1100 px o texto não cabe ao lado do pato: vai acima da imagem. */
-@media (max-width: 1099px) {
-  .lp-duck { display: flex; flex-direction: column; gap: var(--space-5); }
-  .lp-duck-text { position: static; order: -1; width: auto; transform: none; }
-  .lp-duck-art::after { display: none; }
-}
-/* Celular: cena vertical, cortando a faixa clara de cima da imagem. */
-@media (max-width: 720px) {
-  .lp-duck-art img { aspect-ratio: 1179 / 1000; object-fit: cover; object-position: 50% 100%; }
-  .lp-duck h2 { font-size: clamp(1.9rem, 1.2rem + 3vw, 2.4rem); }
-  .lp-duck-text p:last-child { margin-top: var(--space-3); font-size: 1rem; line-height: 1.55; }
+/* Camada das cópias que voam do leque até a estante. */
+.in-flight {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  overflow: clip;
+  pointer-events: none;
 }
 
-/* Chamada do gabarito extraoficial no herói, depois da prova. */
-.lp-promo { max-width: 34rem; margin-top: var(--space-8); }
+/* "Isso já caiu?": título à esquerda, busca à direita, estante embaixo. */
+.in-ask {
+  padding-bottom: 72px;
+  scroll-margin-top: calc(var(--header-height) + 8px);
+}
+.in-ask-head {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 580px);
+  align-items: end;
+  gap: 24px 56px;
+  padding: 40px 0 8px;
+  border-top: 1px solid var(--color-border);
+}
+.in-ask-head h2 {
+  margin: 0;
+  font: 820 4.5rem/0.9 var(--font-ui);
+  font-stretch: 62%;
+  letter-spacing: -0.02em;
+}
+.in-ask-lead {
+  max-width: 42ch;
+  margin: 14px 0 0;
+  font-size: 1.0625rem;
+  line-height: 1.5;
+  color: var(--color-text-muted);
+  text-wrap: pretty;
+}
+
+.in-search {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  height: 58px;
+  padding: 0 8px 0 18px;
+  border: 1px solid var(--color-border-decorative);
+  border-radius: 15px;
+  background: var(--color-surface);
+  box-shadow: var(--shadow-raised);
+  transition:
+    border-color var(--duration-fast) var(--ease-out),
+    box-shadow 200ms var(--ease-out);
+}
+.in-search:focus-within {
+  border-color: var(--color-text);
+  box-shadow: var(--shadow-raised), 0 0 0 4px color-mix(in srgb, var(--color-text) 7%, transparent);
+}
+.in-search-icon {
+  flex: none;
+  width: 20px;
+  height: 20px;
+  fill: none;
+  stroke: var(--color-text-subtle);
+  stroke-width: 2;
+  stroke-linecap: round;
+}
+.in-search input {
+  flex: 1;
+  width: auto;
+  height: 100%;
+  min-height: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  font: 600 1.3125rem var(--font-ui);
+  letter-spacing: -0.01em;
+  color: var(--color-text);
+}
+.in-search input:focus-visible { outline: none; }
+.in-search input::placeholder {
+  font-weight: 450;
+  color: var(--color-text-subtle);
+}
+.in-search input::-webkit-search-cancel-button { display: none; }
+.in-scope {
+  flex: none;
+  width: auto;
+  min-height: 0;
+  height: 40px;
+  padding: 0 34px 0 12px;
+  border-color: var(--color-border);
+  border-radius: 10px;
+  background-color: var(--color-surface-sunken);
+  font: 600 0.84375rem var(--font-ui);
+  color: var(--color-text-muted);
+  white-space: nowrap;
+  background-position:
+    calc(100% - 17px) 52%,
+    calc(100% - 12px) 52%;
+}
+.in-scope:hover {
+  border-color: var(--color-border-decorative);
+  color: var(--color-text);
+}
+
+.in-count {
+  min-height: 28px;
+  margin: 14px 2px 0;
+  font-size: 0.9375rem;
+  line-height: 1.45;
+  color: var(--color-text-muted);
+}
+.in-count b {
+  margin-right: 4px;
+  font: 800 1.625rem/1 var(--font-ui);
+  font-stretch: 68%;
+  font-variant-numeric: tabular-nums;
+  vertical-align: -2px;
+  color: var(--color-accent);
+}
+.in-count strong {
+  font-weight: 650;
+  color: var(--color-text);
+}
+.in-error { color: var(--color-danger-text); }
+/* "Caiu em 4 questões do ENADE Computação": troca o escopo da busca. */
+.in-link {
+  min-height: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  font: inherit;
+  font-weight: 650;
+  letter-spacing: normal;
+  color: var(--color-accent);
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+}
+.in-link:hover:not(:disabled) {
+  background: none;
+  color: var(--color-accent);
+  text-decoration-thickness: 2px;
+}
+
+.in-tries {
+  display: flex;
+  gap: 6px;
+  margin: 12px -2px 0;
+  padding: 2px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  mask-image: linear-gradient(90deg, #000 88%, transparent);
+}
+.in-chip {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  min-height: 32px;
+  padding: 0 11px;
+  border: 1px solid var(--color-border);
+  border-radius: 999px;
+  background: var(--color-surface);
+  font: 500 0.84375rem var(--font-ui);
+  letter-spacing: normal;
+  color: var(--color-text-muted);
+}
+.in-chip:hover:not(:disabled) {
+  border-color: var(--color-border-decorative);
+  background: var(--color-surface);
+  color: var(--color-text);
+}
+.in-chip span {
+  margin-left: 6px;
+  font-size: 0.78125rem;
+  font-variant-numeric: tabular-nums;
+  color: var(--color-text-subtle);
+}
+.in-chip[aria-pressed="true"] {
+  border-color: var(--color-text);
+  color: var(--color-text);
+}
+
+.in-status {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 16px;
+  min-height: 240px;
+  margin: 24px 0 0;
+  font-size: var(--text-md);
+  color: var(--color-text-muted);
+}
+.in-status p { margin: 0; }
+/* Acervo vazio: uma linha logo abaixo do título, sem a altura guardada para a estante. */
+.in-status.is-empty {
+  min-height: 0;
+  margin-top: 16px;
+}
+
+/* Fechamento: o convite para a conta, com o Dudu quando ele está à mostra. */
+.in-close {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: center;
+  gap: 24px 48px;
+  padding: 72px 0;
+  border-top: 1px solid var(--color-border);
+}
+/* O Dudu fica junto do texto, não no outro canto da tela. */
+.in-close.has-dudu {
+  grid-template-columns: minmax(0, 38rem) auto;
+  justify-content: start;
+  column-gap: clamp(48px, 8vw, 120px);
+}
+.in-close h2 {
+  max-width: 16ch;
+  margin: 0;
+  font: 790 2.75rem/0.98 var(--font-ui);
+  font-stretch: 68%;
+  letter-spacing: -0.015em;
+}
+.in-close p {
+  max-width: 52ch;
+  margin: 14px 0 0;
+  font-size: 1.0625rem;
+  line-height: 1.55;
+  color: var(--color-text-muted);
+  text-wrap: pretty;
+}
+.in-close .in-actions { margin-top: 24px; }
+.in-dudu {
+  display: block;
+  width: auto;
+  height: 240px;
+}
+
+@media (max-width: 1024px) {
+  .in-hero {
+    grid-template-columns: minmax(0, 1fr);
+    min-height: 0;
+  }
+  .in-intro h1 { font-size: 4.5rem; }
+  .in-stage {
+    width: min(100%, 600px);
+    justify-self: center;
+  }
+  .in-ask-head {
+    grid-template-columns: minmax(0, 1fr);
+    align-items: start;
+  }
+}
+@media (max-width: 900px) {
+  .in-hero,
+  .in-ask,
+  .in-close { width: calc(100% - 32px); }
+  .in-hero {
+    gap: 20px;
+    padding: 24px 0 32px;
+  }
+  .in-kicker { margin-bottom: 12px; font-size: 0.875rem; }
+  .in-intro h1 { font-size: 3.125rem; }
+  .in-lead {
+    margin-top: 14px;
+    font-size: 1rem;
+  }
+  .in-actions { margin-top: 20px; }
+  .in-actions button {
+    /* Lado a lado enquanto cabem; numa tela estreita, um embaixo do outro, sem quebrar o rótulo. */
+    flex: 1 1 auto;
+    white-space: nowrap;
+    min-height: 46px;
+    padding: 0 14px;
+    font-size: 0.9375rem;
+  }
+  .in-terms {
+    margin-top: 12px;
+    font-size: 0.8125rem;
+  }
+  .in-pile { aspect-ratio: 1.35; }
+  .in-ask { padding-bottom: 48px; }
+  .in-ask-head { padding: 28px 0 4px; }
+  .in-ask-head h2 { font-size: 3.25rem; }
+  .in-ask-lead {
+    margin-top: 10px;
+    font-size: 0.96875rem;
+  }
+  .in-search {
+    height: 52px;
+    padding-left: 14px;
+    border-radius: 13px;
+  }
+  .in-search input { font-size: 1.125rem; }
+  .in-scope {
+    height: 36px;
+    padding-left: 10px;
+    font-size: 0.8125rem;
+  }
+  .in-count {
+    margin-top: 10px;
+    font-size: var(--text-sm);
+  }
+  .in-count b { font-size: 1.375rem; }
+  .in-split { display: none; }
+  .in-tries {
+    margin-inline: -16px;
+    padding-inline: 16px;
+    mask-image: none;
+  }
+  .in-close {
+    gap: 16px;
+    padding: 48px 0;
+  }
+  .in-close.has-dudu { grid-template-columns: minmax(0, 1fr); }
+  .in-close h2 { font-size: 2.25rem; }
+  .in-dudu {
+    order: -1;
+    height: 132px;
+  }
+}
+/*
+ * Celular: o seletor nativo toma a largura da opção mais longa e espremia o
+ * campo (36 px em 320). Ele desce para uma segunda linha da caixa, de ponta a
+ * ponta, e o campo fica com a largura toda.
+ */
+@media (max-width: 560px) {
+  .in-search:has(.in-scope) {
+    flex-wrap: wrap;
+    height: auto;
+    padding: 0 6px 6px 14px;
+    row-gap: 0;
+  }
+  .in-search:has(.in-scope) input {
+    height: 50px;
+    min-width: 0;
+  }
+  .in-search .in-scope {
+    flex: 1 1 100%;
+    margin-left: -8px;
+  }
+}
+@media (max-width: 380px) {
+  .in-intro h1 { font-size: 2.875rem; }
+  .in-ask-head h2 { font-size: 2.875rem; }
+}

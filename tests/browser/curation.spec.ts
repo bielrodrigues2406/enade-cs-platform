@@ -300,7 +300,7 @@ test("authoring, independent rejection/publication, version replacement and hist
       .getByRole("button", { name: "Salvar rascunho", exact: true })
       .click();
     await expect(page.getByRole("alert")).toContainText(
-      "O CadernoCC está temporariamente indisponível.",
+      "O Caderno está temporariamente indisponível.",
     );
     await expect(page.getByLabel("Enunciado", { exact: true })).toHaveValue(
       input.prompt,
@@ -403,15 +403,10 @@ test("authoring, independent rejection/publication, version replacement and hist
     await page
       .getByRole("button", { name: `Resolver: ${title}`, exact: true })
       .click();
-    await expect(page.locator(".resolution .metadata").first()).toContainText(
-      "Autoral",
-    );
-    await expect(page.locator(".question-credit")).toContainText(
-      input.authorCredit,
-    );
-    await expect(
-      page.locator(".resolution .metadata").first(),
-    ).not.toContainText("demonstrativa");
+    const source = page.locator(".resolution .question-source");
+    await expect(source).toContainText("Autoral");
+    await expect(source).toContainText(input.authorCredit);
+    await expect(source).not.toContainText("demonstrativa");
     expect(
       await page.evaluate(() => (window as any).editorialProbe),
     ).toBeUndefined();
@@ -471,8 +466,8 @@ test("authoring, independent rejection/publication, version replacement and hist
     await page
       .getByRole("button", { name: `Resolver: ${updatedTitle}`, exact: true })
       .click();
-    await expect(page.locator(".resolution .metadata").first()).toContainText(
-      "Versão 2",
+    await expect(page.locator(".resolution .question-source")).toContainText(
+      "versão 2",
     );
     await expect(
       page.getByRole("radio", { name: "4", exact: true }),

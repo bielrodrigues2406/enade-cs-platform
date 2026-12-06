@@ -7,11 +7,9 @@ import { test, expect, type Page } from "@playwright/test";
 const noHorizontalScroll = (page: Page) =>
   page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth);
 
-test("after the exam the public page links to the unofficial answer key", async ({ page }) => {
-  await page.clock.setFixedTime(new Date(2026, 10, 30, 10, 0));
+test("the public page header links to the unofficial answer key", async ({ page }) => {
   await page.goto("/");
-  await expect(page.getByRole("heading", { name: "A prova de 2026 passou. Confira o gabarito e siga estudando." })).toBeVisible();
-  await page.getByRole("link", { name: /Gabarito do ENADE 2026 disponível/ }).click();
+  await page.getByRole("navigation", { name: "Principal" }).getByRole("link", { name: "Gabarito ENADE 2026" }).click();
   await expect(page).toHaveURL(/\/gabarito-2026$/);
   await expect(page.getByRole("heading", { level: 1 })).toContainText("Gabarito extraoficial");
   await expect(page.getByRole("note")).toContainText("sem vínculo com o Inep");

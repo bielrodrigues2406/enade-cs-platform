@@ -7,7 +7,7 @@ const noHorizontalScroll = (page: Page) =>
     () => document.documentElement.scrollWidth <= window.innerWidth,
   );
 const goHome = (page: Page) =>
-  page.getByRole("link", { name: "Preparação ENADE, início" }).click();
+  page.getByRole("link", { name: "Caderno, início" }).click();
 
 test.beforeEach(async ({ context }) => {
   await signUp(context);
@@ -38,7 +38,6 @@ test("home shows the study board and leads to study and back", async ({
   );
   for (const name of [
     "Para você estudar",
-    "A prova de 2026",
     "Seu desempenho por área",
   ])
     await expect(page.getByRole("heading", { name })).toBeVisible();
@@ -49,9 +48,6 @@ test("home shows the study board and leads to study and back", async ({
   await expect(weeks.getByRole("listitem")).toHaveCount(5);
   await expect(weeks).toContainText("HOJE · QUA 28");
   await expect(weeks).toContainText("DOM 29 · PROVA");
-  await expect(
-    page.getByRole("img", { name: /Mapa da prova: 15 questões/ }),
-  ).toBeVisible();
   await expect(page.getByText("Autoral demonstrativa").first()).toBeVisible();
   await expect(
     page.getByLabel("Treinar por área", { exact: true }),
@@ -165,7 +161,7 @@ test("an area simulation starts from the home page and opens on its first questi
   await leave.getByRole("button", { name: "Pausar e sair" }).click();
   await expect(page.getByRole("heading", { name: "Em andamento" })).toBeVisible();
   await page.getByRole("button", { name: /^Retomar: Treino de Redes/ }).click();
-  await expect(page.getByText(/^Questão 1 de \d+$|Simulado pausado/)).toBeVisible();
+  await expect(page.getByRole("heading", { name: /^Questão 1 de \d+$/, level: 1 })).toBeVisible();
 });
 
 test("an untimed area simulation leaves through its own exit dialog", async ({
@@ -180,14 +176,14 @@ test("an untimed area simulation leaves through its own exit dialog", async ({
     .click();
   await expect(page.getByText("Redes · sem cronômetro")).toBeVisible();
   await expect(page.locator(".practice-clock")).toHaveCount(0);
-  await page.getByRole("button", { name: "← Sair do treino" }).click();
+  await page.getByRole("button", { name: "Sair do treino" }).click();
   const leave = page.getByRole("dialog", { name: "Sair do treino?" });
   await expect(leave.getByRole("button", { name: "Finalizar agora" })).toBeVisible();
   // Continuar respondendo é só fechar a janela.
   await leave.getByRole("button", { name: "Fechar" }).click();
   await expect(leave).toBeHidden();
   await expect(page.getByText(/^Questão 1 de \d+$/)).toBeVisible();
-  await page.getByRole("button", { name: "← Sair do treino" }).click();
+  await page.getByRole("button", { name: "Sair do treino" }).click();
   await leave.getByRole("button", { name: "Sair", exact: true }).click();
   // O treino fica salvo e aparece para retomar; cancelar apaga de vez.
   await expect(page.getByRole("button", { name: "Retomar treino", exact: true })).toBeVisible();
@@ -222,7 +218,7 @@ test("the library leads the menu and the home suggests where to study", async ({
 
   await page.goto("/questoes");
   await page.setViewportSize({ width: 1280, height: 900 });
-  // Visível sem abrir "Apoio": é o primeiro grupo do menu.
+  // Visível de cara: é o primeiro grupo do menu.
   const estudar = page.getByRole("navigation", { name: "Estudo" }).getByRole("region", { name: "Estudar" });
   await expect(estudar.getByRole("link", { name: "Biblioteca", exact: true })).toBeVisible();
 });

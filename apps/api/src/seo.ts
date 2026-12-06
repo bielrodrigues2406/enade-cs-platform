@@ -10,8 +10,8 @@ import { ttlCache } from "./ttl-cache.js";
 
 /** Fora do índice: a API, as telas de estudo pessoal (erros, treino, conquistas, perfil) e as de equipe. */
 const PRIVATE_PATHS = ["/api/", "/caderno", "/treino", "/conquistas", "/perfil", "/curadoria", "/administracao"];
-/** Exceção na API: os recortes que as páginas de questão mostram (ADR-019, item 5). */
-const PUBLIC_API_PATHS = ["/api/question-images/"];
+/** Exceções na API: os recortes das páginas de questão (ADR-019, item 5) e as capas da página inicial. */
+const PUBLIC_API_PATHS = ["/api/question-images/", "/api/exam-covers/"];
 /** Páginas públicas fixas do sitemap, além das trilhas disponíveis. */
 const STATIC_PAGES = ["/", "/gabarito-2026"];
 const PAGES_SITEMAP = "/sitemaps/paginas.xml";

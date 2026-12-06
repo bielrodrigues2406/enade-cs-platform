@@ -9,7 +9,7 @@
 //   npm run bootstrap:content                    (local)
 import { execFile } from "node:child_process";
 import { createHash } from "node:crypto";
-import { mkdtemp, readFile, readdir, rm } from "node:fs/promises";
+import { mkdtemp, readFile, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { promisify } from "node:util";
@@ -19,21 +19,12 @@ import { familyOfCatalog } from "../apps/api/src/exam-families.js";
 import { sourceCatalog, type CatalogDocument } from "../apps/api/src/source-catalog.js";
 import { courseOf } from "../apps/api/src/exam-courses.js";
 import { downloadPdf } from "./lib/source-download.mjs";
+import { publishedReviewFiles } from "./lib/published-reviews.mjs";
 import { describe, publishReview, reviewDocument } from "./lib/publish-review.js";
 import { describeDiscursive, discursiveReviewFiles, publishDiscursiveFile, readDiscursiveReview } from "./lib/publish-discursive.js";
 import { describeGenerated, generatedFiles, publishGeneratedFile } from "../apps/api/src/generated-publication.js";
 
 const run = promisify(execFile);
-const REVIEWS = "data/agent-reviews";
-
-/**
- * Conferências commitadas, só do nível de cima. Subpastas ficam de fora:
- * explanations/ e superseded/, e held/ (conferidas, mas sem publicação
- * liberada, como o POSCOMP até o POS-IMP1 e as salvaguardas do ADR-017).
- */
-async function reviewFiles() {
-  return (await readdir(REVIEWS)).filter((name) => name.endsWith(".json")).sort().map((name) => path.join(REVIEWS, name));
-}
 
 /** Prova e gabarito de cada conferência, e o padrão de resposta das discursivas, como estão no catálogo. */
 async function neededDocuments(files: string[], discursiveFiles: string[]) {
@@ -95,30 +86,69 @@ async function importSource(doc: CatalogDocument, work: string) {
   return `${doc.id}: importado (${method === "DIRECT" ? "endereço oficial" : "cópia catalogada"}).`;
 }
 
+const errorMessage = (error: unknown) => (error instanceof Error ? error.message : String(error));
+
+/**
+ * Importa cada documento e devolve os que falharam. Uma fonte fora do ar (a
+ * SBC, um espelho) tira do ar só as conferências que dependem dela.
+ */
+async function importSources(docs: CatalogDocument[], work: string) {
+  const failed = new Set<string>();
+  for (const doc of docs) {
+    try {
+      console.log(await importSource(doc, work));
+    } catch (error) {
+      failed.add(doc.id);
+      console.error(`${doc.id}: ${errorMessage(error)}`);
+    }
+  }
+  return failed;
+}
+
+/** Documentos de que a conferência depende e que não foram importados. */
+function missingSources(needed: string[], failed: Set<string>) {
+  return needed.filter((id) => failed.has(id));
+}
+
 async function main() {
-  const files = await reviewFiles();
+  const files = await publishedReviewFiles();
   const discursiveFiles = await discursiveReviewFiles();
   const work = await mkdtemp(path.join(tmpdir(), "enade-bootstrap-"));
+  let failed: Set<string>;
   try {
-    for (const doc of await neededDocuments(files, discursiveFiles)) console.log(await importSource(doc, work));
+    failed = await importSources(await neededDocuments(files, discursiveFiles), work);
   } finally {
     await rm(work, { recursive: true, force: true });
   }
-  let rejected = 0;
+  let problems = failed.size;
   for (const file of files) {
+    const exam = await reviewDocument(file);
+    const missing = missingSources([exam, exam.replace(/-exam$/, "-answer-key")], failed);
+    if (missing.length) {
+      console.error(`${file}: não publicada; faltam ${missing.join(", ")}.`);
+      continue;
+    }
     const summary = await publishReview(file);
-    rejected += summary.rejected.length;
+    problems += summary.rejected.length;
     console.log(describe(summary));
   }
-  for (const file of discursiveFiles) console.log(describeDiscursive(await publishDiscursiveFile(file)));
+  for (const file of discursiveFiles) {
+    const review = await readDiscursiveReview(file);
+    const missing = missingSources([review.document, review.standardDocument], failed);
+    if (missing.length) {
+      console.error(`${file}: não publicada; faltam ${missing.join(", ")}.`);
+      continue;
+    }
+    console.log(describeDiscursive(await publishDiscursiveFile(file)));
+  }
   for (const file of await generatedFiles()) console.log(describeGenerated(await publishGeneratedFile(file)));
-  if (rejected) process.exitCode = 1;
+  if (problems) process.exitCode = 1;
 }
 
 try {
   await main();
 } catch (error) {
-  console.error(error instanceof Error ? error.message : String(error));
+  console.error(errorMessage(error));
   process.exitCode = 1;
 } finally {
   await db.end();

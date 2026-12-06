@@ -11,6 +11,7 @@ export type ReviewItem = {
   title: string;
   topic: string;
   origin: string;
+  authorCredit?: string | null;
   demonstration: boolean;
   versionNumber: number;
   answeredAt: string;
@@ -80,9 +81,7 @@ export class ReviewComponent implements OnChanges {
   pages(data: Notebook) {
     return Math.ceil(data.total / data.pageSize);
   }
-  origin(row: ReviewItem) {
-    return originLabel(row.origin, row.demonstration);
-  }
+  readonly origin = originLabel;
   date(value: string) {
     return new Intl.DateTimeFormat("pt-BR", {
       dateStyle: "short",

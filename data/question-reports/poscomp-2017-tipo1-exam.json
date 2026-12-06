@@ -1,0 +1,3200 @@
+{
+  "document": "poscomp-2017-tipo1-exam",
+  "completeness": {
+    "missing": [],
+    "unexpected": []
+  },
+  "extraction": {
+    "method": "PDF_TEXT"
+  },
+  "warnings": [],
+  "items": [
+    {
+      "key": "Q1",
+      "kind": "OBJECTIVE",
+      "number": 1,
+      "block": "Matemática",
+      "pages": [
+        3
+      ],
+      "ligatureJoins": [],
+      "status": "revisao-manual",
+      "flags": [
+        "fonte-de-simbolos"
+      ],
+      "answer": "B",
+      "prompt": "Sendo F = [(1,1,-1)], a projeção ortogonal de (2,4,1) sobre o subespaço ortogonal de F é:",
+      "options": [
+        {
+          "letter": "A",
+          "text": "(1,2,3)"
+        },
+        {
+          "letter": "B",
+          "text": "(1/3, 7/3, 8/3)"
+        },
+        {
+          "letter": "C",
+          "text": "(1/3, 2/3, 8/3)"
+        },
+        {
+          "letter": "D",
+          "text": "(0, 0, 0)"
+        },
+        {
+          "letter": "E",
+          "text": "(1, 1, 1)\n1 2 3 4 5 4 3 4 0 0"
+        }
+      ],
+      "source": {
+        "examId": "poscomp-2017-tipo1-exam",
+        "examSha256": "1be850359bfbe2887e1e4e4e94fc48ec1dabe5ebd6df9fe3ddd1f5193c83263c",
+        "answerKeyId": "poscomp-2017-tipo1-answer-key",
+        "answerKeySha256": "0bafe23b5540c7193b8bb458578b340c0c22ec791431d34f1771b89d2bafe9bf",
+        "answerKeyDefinitive": true,
+        "answerKeyPage": 1
+      }
+    },
+    {
+      "key": "Q2",
+      "kind": "OBJECTIVE",
+      "number": 2,
+      "block": "Matemática",
+      "pages": [
+        3
+      ],
+      "ligatureJoins": [],
+      "status": "revisao-manual",
+      "flags": [
+        "fonte-de-simbolos"
+      ],
+      "answer": "E",
+      "prompt": "Qual é o valor do determinante da matriz 5x5 8 6 7 2 0 ? 12 9 10 3 0 (16 12 13 4 0)",
+      "options": [
+        {
+          "letter": "A",
+          "text": "325"
+        },
+        {
+          "letter": "B",
+          "text": "5"
+        },
+        {
+          "letter": "C",
+          "text": "120"
+        },
+        {
+          "letter": "D",
+          "text": "1"
+        },
+        {
+          "letter": "E",
+          "text": "0"
+        }
+      ],
+      "source": {
+        "examId": "poscomp-2017-tipo1-exam",
+        "examSha256": "1be850359bfbe2887e1e4e4e94fc48ec1dabe5ebd6df9fe3ddd1f5193c83263c",
+        "answerKeyId": "poscomp-2017-tipo1-answer-key",
+        "answerKeySha256": "0bafe23b5540c7193b8bb458578b340c0c22ec791431d34f1771b89d2bafe9bf",
+        "answerKeyDefinitive": true,
+        "answerKeyPage": 1
+      }
+    },
+    {
+      "key": "Q3",
+      "kind": "OBJECTIVE",
+      "number": 3,
+      "block": "Matemática",
+      "pages": [
+        3
+      ],
+      "ligatureJoins": [],
+      "status": "revisao-manual",
+      "flags": [
+        "fonte-de-simbolos"
+      ],
+      "answer": "B",
+      "prompt": "Em um espaço R3, as retas: 𝑟≡ 𝑥+5 = 𝑦−3 = 𝑧+4 e 4 −2 3\n𝑠 ≡ (𝑥, 𝑦, 𝑧) = (1,1, −2) + [(1, −1,2)] :",
+      "options": [
+        {
+          "letter": "A",
+          "text": "São ortogonais."
+        },
+        {
+          "letter": "B",
+          "text": "Não são ortogonais e são contidas em um plano."
+        },
+        {
+          "letter": "C",
+          "text": "Não têm pontos em comum."
+        },
+        {
+          "letter": "D",
+          "text": "São paralelas."
+        },
+        {
+          "letter": "E",
+          "text": "Não são retas."
+        }
+      ],
+      "source": {
+        "examId": "poscomp-2017-tipo1-exam",
+        "examSha256": "1be850359bfbe2887e1e4e4e94fc48ec1dabe5ebd6df9fe3ddd1f5193c83263c",
+        "answerKeyId": "poscomp-2017-tipo1-answer-key",
+        "answerKeySha256": "0bafe23b5540c7193b8bb458578b340c0c22ec791431d34f1771b89d2bafe9bf",
+        "answerKeyDefinitive": true,
+        "answerKeyPage": 1
+      }
+    },
+    {
+      "key": "Q4",
+      "kind": "OBJECTIVE",
+      "number": 4,
+      "block": "Matemática",
+      "pages": [
+        3
+      ],
+      "ligatureJoins": [],
+      "status": "revisao-manual",
+      "flags": [
+        "fonte-de-simbolos",
+        "mencao-a-figura"
+      ],
+      "answer": "A",
+      "prompt": "Em relação às figuras geométricas planas, a circunferência possui excentricidade:",
+      "options": [
+        {
+          "letter": "A",
+          "text": "e = 0"
+        },
+        {
+          "letter": "B",
+          "text": "e = 1"
+        },
+        {
+          "letter": "C",
+          "text": "e < 1"
+        },
+        {
+          "letter": "D",
+          "text": "e > 1"
+        },
+        {
+          "letter": "E",
+          "text": "e = √2"
+        }
+      ],
+      "source": {
+        "examId": "poscomp-2017-tipo1-exam",
+        "examSha256": "1be850359bfbe2887e1e4e4e94fc48ec1dabe5ebd6df9fe3ddd1f5193c83263c",
+        "answerKeyId": "poscomp-2017-tipo1-answer-key",
+        "answerKeySha256": "0bafe23b5540c7193b8bb458578b340c0c22ec791431d34f1771b89d2bafe9bf",
+        "answerKeyDefinitive": true,
+        "answerKeyPage": 1
+      }
+    },
+    {
+      "key": "Q5",
+      "kind": "OBJECTIVE",
+      "number": 5,
+      "block": "Matemática",
+      "pages": [
+        3
+      ],
+      "ligatureJoins": [],
+      "status": "anulada",
+      "flags": [
+        "fonte-de-simbolos",
+        "codigo"
+      ],
+      "answer": "ANULADA",
+      "prompt": "Sobre o seguinte conjunto 𝐴 = {𝑥 ∈ 𝑅 |𝑥−2| > 1} , verifica-se que: 𝑥 2",
+      "options": [
+        {
+          "letter": "A",
+          "text": "Não tem máximo, e o mínimo é 0."
+        },
+        {
+          "letter": "B",
+          "text": "O máximo é 1 e não possui mínimo."
+        },
+        {
+          "letter": "C",
+          "text": "O máximo é 1 e o mínimo é 0."
+        },
+        {
+          "letter": "D",
+          "text": "É um conjunto vazio."
+        },
+        {
+          "letter": "E",
+          "text": "O máximo é 1 e o mínimo é -2."
+        }
+      ],
+      "source": {
+        "examId": "poscomp-2017-tipo1-exam",
+        "examSha256": "1be850359bfbe2887e1e4e4e94fc48ec1dabe5ebd6df9fe3ddd1f5193c83263c",
+        "answerKeyId": "poscomp-2017-tipo1-answer-key",
+        "answerKeySha256": "0bafe23b5540c7193b8bb458578b340c0c22ec791431d34f1771b89d2bafe9bf",
+        "answerKeyDefinitive": true,
+        "answerKeyPage": 1
+      }
+    },
+    {
+      "key": "Q6",
+      "kind": "OBJECTIVE",
+      "number": 6,
+      "block": "Matemática",
+      "pages": [
+        4
+      ],
+      "ligatureJoins": [],
+      "status": "revisao-manual",
+      "flags": [
+        "fonte-de-simbolos"
+      ],
+      "answer": "A",
+      "prompt": "O limite de 𝑛√𝑛2+1 quando 𝑛 → ∞ é: 𝑛7−2",
+      "options": [
+        {
+          "letter": "A",
+          "text": "1"
+        },
+        {
+          "letter": "B",
+          "text": "0"
+        },
+        {
+          "letter": "C",
+          "text": "∞"
+        },
+        {
+          "letter": "D",
+          "text": "2/7"
+        },
+        {
+          "letter": "E",
+          "text": "1/2\n3𝑥1 + 2𝑥2 + 5𝑥3 = 1"
+        }
+      ],
+      "source": {
+        "examId": "poscomp-2017-tipo1-exam",
+        "examSha256": "1be850359bfbe2887e1e4e4e94fc48ec1dabe5ebd6df9fe3ddd1f5193c83263c",
+        "answerKeyId": "poscomp-2017-tipo1-answer-key",
+        "answerKeySha256": "0bafe23b5540c7193b8bb458578b340c0c22ec791431d34f1771b89d2bafe9bf",
+        "answerKeyDefinitive": true,
+        "answerKeyPage": 1
+      }
+    },
+    {
+      "key": "Q7",
+      "kind": "OBJECTIVE",
+      "number": 7,
+      "block": "Matemática",
+      "pages": [
+        4
+      ],
+      "ligatureJoins": [],
+      "status": "revisao-manual",
+      "flags": [
+        "fonte-de-simbolos",
+        "codigo"
+      ],
+      "answer": "B",
+      "prompt": "Qual é a solução do seguinte sistema de equações {4𝑥1 + 3𝑥2 + 6𝑥3 = 2 ? 5𝑥1 + 4𝑥2 + 7𝑥3 = 3 6𝑥1 + 7𝑥2 + 8𝑥3 = 4",
+      "options": [
+        {
+          "letter": "A",
+          "text": "(𝑥 , 𝑥 , 𝑥 ) = (1,1,0) 1 2 3"
+        },
+        {
+          "letter": "B",
+          "text": "(𝑥 , 𝑥 , 𝑥 ) = (2,0, −1) 1 2 3"
+        },
+        {
+          "letter": "C",
+          "text": "(𝑥 , 𝑥 , 𝑥 ) = (0,1,0) 1 2 3"
+        },
+        {
+          "letter": "D",
+          "text": "(𝑥 , 𝑥 , 𝑥 ) = (2,1,0) 1 2 3"
+        },
+        {
+          "letter": "E",
+          "text": "(𝑥 , 𝑥 , 𝑥 ) = (2,2, −1) 1 2 3"
+        }
+      ],
+      "source": {
+        "examId": "poscomp-2017-tipo1-exam",
+        "examSha256": "1be850359bfbe2887e1e4e4e94fc48ec1dabe5ebd6df9fe3ddd1f5193c83263c",
+        "answerKeyId": "poscomp-2017-tipo1-answer-key",
+        "answerKeySha256": "0bafe23b5540c7193b8bb458578b340c0c22ec791431d34f1771b89d2bafe9bf",
+        "answerKeyDefinitive": true,
+        "answerKeyPage": 1
+      }
+    },
+    {
+      "key": "Q8",
+      "kind": "OBJECTIVE",
+      "number": 8,
+      "block": "Matemática",
+      "pages": [
+        4
+      ],
+      "ligatureJoins": [],
+      "status": "revisao-manual",
+      "flags": [
+        "fonte-de-simbolos"
+      ],
+      "answer": "D",
+      "prompt": "Dadas as retas 𝑟 ≡ 3𝑥 + 𝑦 − 1 = 0 e 𝑠 ≡ 2𝑥 + 𝑚𝑦 − 8 = 0, qual dos seguintes é um valor de m que faz com que as retas r e s formem um ângulo de 45°?",
+      "options": [
+        {
+          "letter": "A",
+          "text": "1"
+        },
+        {
+          "letter": "B",
+          "text": "√2"
+        },
+        {
+          "letter": "C",
+          "text": "0"
+        },
+        {
+          "letter": "D",
+          "text": "-1"
+        },
+        {
+          "letter": "E",
+          "text": "2"
+        }
+      ],
+      "source": {
+        "examId": "poscomp-2017-tipo1-exam",
+        "examSha256": "1be850359bfbe2887e1e4e4e94fc48ec1dabe5ebd6df9fe3ddd1f5193c83263c",
+        "answerKeyId": "poscomp-2017-tipo1-answer-key",
+        "answerKeySha256": "0bafe23b5540c7193b8bb458578b340c0c22ec791431d34f1771b89d2bafe9bf",
+        "answerKeyDefinitive": true,
+        "answerKeyPage": 1
+      }
+    },
+    {
+      "key": "Q9",
+      "kind": "OBJECTIVE",
+      "number": 9,
+      "block": "Matemática",
+      "pages": [
+        4
+      ],
+      "ligatureJoins": [],
+      "status": "revisao-manual",
+      "flags": [
+        "fonte-de-simbolos",
+        "notacao-combinada"
+      ],
+      "answer": "A",
+      "prompt": "Aplicando-se a Lei de Morgan, qual é o complemento da função 𝑓 = (𝑥 + 𝑦̅)(𝑦𝑧 + 𝑥𝑦̅)",
+      "options": [
+        {
+          "letter": "A",
+          "text": "𝑓̅ = 𝑥̅ + 𝑦𝑧̅"
+        },
+        {
+          "letter": "B",
+          "text": "𝑓̅ = 𝑥̅ + 𝑥̅ 𝑧 + 𝑦"
+        },
+        {
+          "letter": "C",
+          "text": "𝑓̅ = 𝑥̅ 𝑧̅ + 𝑦"
+        },
+        {
+          "letter": "D",
+          "text": "𝑓̅ = 𝑥̅ 𝑦̅ + 𝑦𝑧"
+        },
+        {
+          "letter": "E",
+          "text": "𝑓̅ = 𝑥̅ 𝑦̅ + 𝑦̅𝑧"
+        }
+      ],
+      "source": {
+        "examId": "poscomp-2017-tipo1-exam",
+        "examSha256": "1be850359bfbe2887e1e4e4e94fc48ec1dabe5ebd6df9fe3ddd1f5193c83263c",
+        "answerKeyId": "poscomp-2017-tipo1-answer-key",
+        "answerKeySha256": "0bafe23b5540c7193b8bb458578b340c0c22ec791431d34f1771b89d2bafe9bf",
+        "answerKeyDefinitive": true,
+        "answerKeyPage": 1
+      }
+    },
+    {
+      "key": "Q10",
+      "kind": "OBJECTIVE",
+      "number": 10,
+      "block": "Matemática",
+      "pages": [
+        4
+      ],
+      "ligatureJoins": [],
+      "status": "revisao-manual",
+      "flags": [
+        "fonte-de-simbolos",
+        "codigo"
+      ],
+      "answer": "E",
+      "prompt": "Sendo 𝑢(𝑥, 𝑦), 𝑣(𝑥, 𝑦) as funções implícitas definidas pelo sistema { 𝑥𝑒 𝑢 + 𝑦𝑢 = 1 2𝑥 2𝑣 + 𝑦 3𝑒 𝑢 = 1 localmente no ponto (𝑥 , 𝑦 , 𝑢 , 𝑣 ) = (1,1,0,0), assinale a matriz da diferencial de (𝑢(𝑥, 𝑦), 𝑣(𝑥, 𝑦)) 0 0 0 0 no ponto (1,1).\n1⁄2 1",
+      "options": [
+        {
+          "letter": "A",
+          "text": "( ) 1⁄2 2\n2 −3"
+        },
+        {
+          "letter": "B",
+          "text": "( ) −1⁄2 3⁄2\n−2 3"
+        },
+        {
+          "letter": "C",
+          "text": "( ) 1⁄2 −3⁄2\n1⁄2 0"
+        },
+        {
+          "letter": "D",
+          "text": "( ) 0 3⁄2\n−1⁄2 0"
+        },
+        {
+          "letter": "E",
+          "text": "( ) 1⁄4 −3⁄2"
+        }
+      ],
+      "source": {
+        "examId": "poscomp-2017-tipo1-exam",
+        "examSha256": "1be850359bfbe2887e1e4e4e94fc48ec1dabe5ebd6df9fe3ddd1f5193c83263c",
+        "answerKeyId": "poscomp-2017-tipo1-answer-key",
+        "answerKeySha256": "0bafe23b5540c7193b8bb458578b340c0c22ec791431d34f1771b89d2bafe9bf",
+        "answerKeyDefinitive": true,
+        "answerKeyPage": 1
+      }
+    },
+    {
+      "key": "Q11",
+      "kind": "OBJECTIVE",
+      "number": 11,
+      "block": "Matemática",
+      "pages": [
+        5
+      ],
+      "ligatureJoins": [],
+      "status": "revisao-manual",
+      "flags": [
+        "fonte-de-simbolos"
+      ],
+      "answer": "C",
+      "prompt": "Considere as seguintes premissas sobre os alunos de uma universidade:\nI. Algum aluno que é estagiário não recebe bolsa.\nII. Todos aqueles alunos que estão no último período recebem bolsa.\nPortanto,",
+      "options": [
+        {
+          "letter": "A",
+          "text": "algum aluno do último período é estagiário."
+        },
+        {
+          "letter": "B",
+          "text": "todos os alunos do último período não são estagiários."
+        },
+        {
+          "letter": "C",
+          "text": "algum aluno que é estagiário não está no último período."
+        },
+        {
+          "letter": "D",
+          "text": "algum aluno do último período não é estagiário."
+        },
+        {
+          "letter": "E",
+          "text": "todos os alunos que são estagiários não estão no último período."
+        }
+      ],
+      "source": {
+        "examId": "poscomp-2017-tipo1-exam",
+        "examSha256": "1be850359bfbe2887e1e4e4e94fc48ec1dabe5ebd6df9fe3ddd1f5193c83263c",
+        "answerKeyId": "poscomp-2017-tipo1-answer-key",
+        "answerKeySha256": "0bafe23b5540c7193b8bb458578b340c0c22ec791431d34f1771b89d2bafe9bf",
+        "answerKeyDefinitive": true,
+        "answerKeyPage": 1
+      }
+    },
+    {
+      "key": "Q12",
+      "kind": "OBJECTIVE",
+      "number": 12,
+      "block": "Matemática",
+      "pages": [
+        5
+      ],
+      "ligatureJoins": [],
+      "status": "revisao-manual",
+      "flags": [
+        "fonte-de-simbolos",
+        "codigo"
+      ],
+      "answer": "A",
+      "prompt": "Sejam m, n, p, q e r proposições lógicas tais que p é falsa e a proposição composta ((m->n) e (n->p) e (p->q) e (q->r)) é verdadeira, qual preposição abaixo é necessariamente verdadeira?",
+      "options": [
+        {
+          "letter": "A",
+          "text": "n->r"
+        },
+        {
+          "letter": "B",
+          "text": "m e r"
+        },
+        {
+          "letter": "C",
+          "text": "q->n"
+        },
+        {
+          "letter": "D",
+          "text": "m ou r"
+        },
+        {
+          "letter": "E",
+          "text": "r->q"
+        }
+      ],
+      "source": {
+        "examId": "poscomp-2017-tipo1-exam",
+        "examSha256": "1be850359bfbe2887e1e4e4e94fc48ec1dabe5ebd6df9fe3ddd1f5193c83263c",
+        "answerKeyId": "poscomp-2017-tipo1-answer-key",
+        "answerKeySha256": "0bafe23b5540c7193b8bb458578b340c0c22ec791431d34f1771b89d2bafe9bf",
+        "answerKeyDefinitive": true,
+        "answerKeyPage": 1
+      }
+    },
+    {
+      "key": "Q13",
+      "kind": "OBJECTIVE",
+      "number": 13,
+      "block": "Matemática",
+      "pages": [
+        5
+      ],
+      "ligatureJoins": [],
+      "status": "revisao-manual",
+      "flags": [
+        "fonte-de-simbolos"
+      ],
+      "answer": "B",
+      "prompt": "De um grupo composto por 12 estudantes, apenas 6 estão habilitados para dirigir. Quantas equipes com 7 estudantes são possíveis formar considerando que em cada equipe deve haver ao menos um que seja habilitado?",
+      "options": [
+        {
+          "letter": "A",
+          "text": "722"
+        },
+        {
+          "letter": "B",
+          "text": "792"
+        },
+        {
+          "letter": "C",
+          "text": "836"
+        },
+        {
+          "letter": "D",
+          "text": "894"
+        },
+        {
+          "letter": "E",
+          "text": "908"
+        }
+      ],
+      "source": {
+        "examId": "poscomp-2017-tipo1-exam",
+        "examSha256": "1be850359bfbe2887e1e4e4e94fc48ec1dabe5ebd6df9fe3ddd1f5193c83263c",
+        "answerKeyId": "poscomp-2017-tipo1-answer-key",
+        "answerKeySha256": "0bafe23b5540c7193b8bb458578b340c0c22ec791431d34f1771b89d2bafe9bf",
+        "answerKeyDefinitive": true,
+        "answerKeyPage": 1
+      }
+    },
+    {
+      "key": "Q14",
+      "kind": "OBJECTIVE",
+      "number": 14,
+      "block": "Matemática",
+      "pages": [
+        5
+      ],
+      "ligatureJoins": [],
+      "status": "revisao-manual",
+      "flags": [
+        "fonte-de-simbolos",
+        "mencao-a-figura",
+        "notacao-combinada"
+      ],
+      "answer": "B",
+      "prompt": "Assinale a alternativa que apresenta a simplificação, pelo Mapa de Karnaugh, da função cuja expressão em termos canônicos é 𝑓(𝑥, 𝑦, 𝑧) = ∑ 𝑚(3,5,6).\n3",
+      "options": [
+        {
+          "letter": "A",
+          "text": "𝑓(𝑥, 𝑦, 𝑧) = 𝑥𝑦𝑧 + 𝑥𝑦̅𝑧 + 𝑥̅ 𝑦̅𝑧"
+        },
+        {
+          "letter": "B",
+          "text": "𝑓(𝑥, 𝑦, 𝑧) = 𝑥𝑦̅𝑧 + 𝑥̅ 𝑦𝑧 + 𝑥𝑦𝑧̅"
+        },
+        {
+          "letter": "C",
+          "text": "𝑓(𝑥, 𝑦, 𝑧) = 𝑥𝑦̅𝑧̅ + 𝑥𝑦𝑧 + 𝑥̅ 𝑦̅𝑧"
+        },
+        {
+          "letter": "D",
+          "text": "𝑓(𝑥, 𝑦, 𝑧) = 𝑥𝑦𝑧 + 𝑥𝑦𝑧̅ + 𝑥̅ 𝑦𝑧"
+        },
+        {
+          "letter": "E",
+          "text": "𝑓(𝑥, 𝑦, 𝑧) = 𝑥𝑦𝑧̅̅̅̅̅ + 𝑥𝑦𝑧̅ + 𝑥̅ 𝑦𝑧"
+        }
+      ],
+      "source": {
+        "examId": "poscomp-2017-tipo1-exam",
+        "examSha256": "1be850359bfbe2887e1e4e4e94fc48ec1dabe5ebd6df9fe3ddd1f5193c83263c",
+        "answerKeyId": "poscomp-2017-tipo1-answer-key",
+        "answerKeySha256": "0bafe23b5540c7193b8bb458578b340c0c22ec791431d34f1771b89d2bafe9bf",
+        "answerKeyDefinitive": true,
+        "answerKeyPage": 1
+      }
+    },
+    {
+      "key": "Q15",
+      "kind": "OBJECTIVE",
+      "number": 15,
+      "block": "Matemática",
+      "pages": [
+        5
+      ],
+      "ligatureJoins": [],
+      "status": "revisao-manual",
+      "flags": [
+        "fonte-de-simbolos"
+      ],
+      "answer": "D",
+      "prompt": "Considere a seguinte afirmação: “Há uma sorveteria onde todos os sorvetes são doces, mas não contém adoçantes.”\nA negação da afirmação acima é logicamente equivalente à afirmação:",
+      "options": [
+        {
+          "letter": "A",
+          "text": "Não há sorveteria que faz sorvetes doces e com adoçantes."
+        },
+        {
+          "letter": "B",
+          "text": "Há uma sorveteria em que sorvete algum é doce ou contém adoçante."
+        },
+        {
+          "letter": "C",
+          "text": "Em toda sorveteria, há um sorvete que não é doce, mas contém adoçante."
+        },
+        {
+          "letter": "D",
+          "text": "Em toda sorveteria, há sempre algum sorvete que não é doce ou que contém adoçante."
+        },
+        {
+          "letter": "E",
+          "text": "Há uma sorveteria em que há algum sorvete que não é doce ou que contém adoçante."
+        }
+      ],
+      "source": {
+        "examId": "poscomp-2017-tipo1-exam",
+        "examSha256": "1be850359bfbe2887e1e4e4e94fc48ec1dabe5ebd6df9fe3ddd1f5193c83263c",
+        "answerKeyId": "poscomp-2017-tipo1-answer-key",
+        "answerKeySha256": "0bafe23b5540c7193b8bb458578b340c0c22ec791431d34f1771b89d2bafe9bf",
+        "answerKeyDefinitive": true,
+        "answerKeyPage": 1
+      }
+    },
+    {
+      "key": "Q16",
+      "kind": "OBJECTIVE",
+      "number": 16,
+      "block": "Matemática",
+      "pages": [
+        6
+      ],
+      "ligatureJoins": [],
+      "status": "anulada",
+      "flags": [
+        "fonte-de-simbolos",
+        "codigo"
+      ],
+      "answer": "ANULADA",
+      "prompt": "Considerando os seguintes conjuntos de dados: A = {1, 4, 2, 6, 8, 10}, B = {1, 4, 6, 10}, C = {6, 4, 1, 10}, D = {6, 4, 1}, assinale a alternativa correta.",
+      "options": [
+        {
+          "letter": "A",
+          "text": "A = D"
+        },
+        {
+          "letter": "B",
+          "text": "A ⊆ B"
+        },
+        {
+          "letter": "C",
+          "text": "B ⊄ D"
+        },
+        {
+          "letter": "D",
+          "text": "𝜙 ⊆ D"
+        },
+        {
+          "letter": "E",
+          "text": "𝜙 = B"
+        }
+      ],
+      "source": {
+        "examId": "poscomp-2017-tipo1-exam",
+        "examSha256": "1be850359bfbe2887e1e4e4e94fc48ec1dabe5ebd6df9fe3ddd1f5193c83263c",
+        "answerKeyId": "poscomp-2017-tipo1-answer-key",
+        "answerKeySha256": "0bafe23b5540c7193b8bb458578b340c0c22ec791431d34f1771b89d2bafe9bf",
+        "answerKeyDefinitive": true,
+        "answerKeyPage": 1
+      }
+    },
+    {
+      "key": "Q17",
+      "kind": "OBJECTIVE",
+      "number": 17,
+      "block": "Matemática",
+      "pages": [
+        6
+      ],
+      "ligatureJoins": [],
+      "status": "revisao-manual",
+      "flags": [
+        "fonte-de-simbolos"
+      ],
+      "answer": "C",
+      "prompt": "Em uma farmácia, trabalham 6 farmacêuticos e 9 atendentes. De quantas maneiras distintas é possível organizar um plantão de fim de semana composto por 2 farmacêuticos e 5 atendentes?",
+      "options": [
+        {
+          "letter": "A",
+          "text": "1.260"
+        },
+        {
+          "letter": "B",
+          "text": "1.620"
+        },
+        {
+          "letter": "C",
+          "text": "1.890"
+        },
+        {
+          "letter": "D",
+          "text": "1.960"
+        },
+        {
+          "letter": "E",
+          "text": "2.040"
+        }
+      ],
+      "source": {
+        "examId": "poscomp-2017-tipo1-exam",
+        "examSha256": "1be850359bfbe2887e1e4e4e94fc48ec1dabe5ebd6df9fe3ddd1f5193c83263c",
+        "answerKeyId": "poscomp-2017-tipo1-answer-key",
+        "answerKeySha256": "0bafe23b5540c7193b8bb458578b340c0c22ec791431d34f1771b89d2bafe9bf",
+        "answerKeyDefinitive": true,
+        "answerKeyPage": 1
+      }
+    },
+    {
+      "key": "Q18",
+      "kind": "OBJECTIVE",
+      "number": 18,
+      "block": "Matemática",
+      "pages": [
+        6
+      ],
+      "ligatureJoins": [],
+      "status": "revisao-manual",
+      "flags": [
+        "fonte-de-simbolos",
+        "codigo"
+      ],
+      "answer": "C",
+      "prompt": "Uma variável aleatória está definida pela seguinte função de densidade de probabilidade:\n𝑘𝑥 3, 0<𝑥<1 𝑓(𝑥) = { 0, ∀𝑥 ≠ 0 < 𝑥 < 1\nQual é a probabilidade para que a variável aleatória tenha um valor entre 0,25 e 0,75?",
+      "options": [
+        {
+          "letter": "A",
+          "text": "0,76"
+        },
+        {
+          "letter": "B",
+          "text": "0,25"
+        },
+        {
+          "letter": "C",
+          "text": "0,31"
+        },
+        {
+          "letter": "D",
+          "text": "0,80"
+        },
+        {
+          "letter": "E",
+          "text": "0,38"
+        }
+      ],
+      "source": {
+        "examId": "poscomp-2017-tipo1-exam",
+        "examSha256": "1be850359bfbe2887e1e4e4e94fc48ec1dabe5ebd6df9fe3ddd1f5193c83263c",
+        "answerKeyId": "poscomp-2017-tipo1-answer-key",
+        "answerKeySha256": "0bafe23b5540c7193b8bb458578b340c0c22ec791431d34f1771b89d2bafe9bf",
+        "answerKeyDefinitive": true,
+        "answerKeyPage": 1
+      }
+    },
+    {
+      "key": "Q19",
+      "kind": "OBJECTIVE",
+      "number": 19,
+      "block": "Matemática",
+      "pages": [
+        6
+      ],
+      "ligatureJoins": [],
+      "status": "revisao-manual",
+      "flags": [
+        "fonte-de-simbolos"
+      ],
+      "answer": "E",
+      "prompt": "Dois presentes distintos serão entregues a dois turistas de um grupo com 35 turistas. De quantos modos diferentes pode ocorrer a entrega desses presentes?",
+      "options": [
+        {
+          "letter": "A",
+          "text": "595"
+        },
+        {
+          "letter": "B",
+          "text": "834"
+        },
+        {
+          "letter": "C",
+          "text": "982"
+        },
+        {
+          "letter": "D",
+          "text": "1.106"
+        },
+        {
+          "letter": "E",
+          "text": "1.190"
+        }
+      ],
+      "source": {
+        "examId": "poscomp-2017-tipo1-exam",
+        "examSha256": "1be850359bfbe2887e1e4e4e94fc48ec1dabe5ebd6df9fe3ddd1f5193c83263c",
+        "answerKeyId": "poscomp-2017-tipo1-answer-key",
+        "answerKeySha256": "0bafe23b5540c7193b8bb458578b340c0c22ec791431d34f1771b89d2bafe9bf",
+        "answerKeyDefinitive": true,
+        "answerKeyPage": 1
+      }
+    },
+    {
+      "key": "Q20",
+      "kind": "OBJECTIVE",
+      "number": 20,
+      "block": "Matemática",
+      "pages": [
+        6
+      ],
+      "ligatureJoins": [],
+      "status": "revisao-manual",
+      "flags": [
+        "fonte-de-simbolos",
+        "texto-ilegivel"
+      ],
+      "answer": "D",
+      "prompt": "Deseja-se preparar um recipiente com 100g de um produto extremamente caro, sendo necessário minimizar o erro na hora da pesagem. Para isso, se dispõe de uma balança que possui erro de medição, σ, dependente da quantidade pesada (μ), da forma σ = 0,1μ. Com qual dos seguintes métodos se obtém maior precisão na pesagem?",
+      "options": [
+        {
+          "letter": "A",
+          "text": "Pesando as 100g de uma vez."
+        },
+        {
+          "letter": "B",
+          "text": "Pesando 10 recipientes de 100g, realizando a média e escolhendo um recipiente aleatório."
+        },
+        {
+          "letter": "C",
+          "text": "Pesando 5 porções de 20g e depois juntando-as."
+        },
+        {
+          "letter": "D",
+          "text": "Pesando 10 porções de 10g e depois juntando-as."
+        },
+        {
+          "letter": "E",
+          "text": "Pesando 2 porções de 50g e depois juntando-as."
+        }
+      ],
+      "source": {
+        "examId": "poscomp-2017-tipo1-exam",
+        "examSha256": "1be850359bfbe2887e1e4e4e94fc48ec1dabe5ebd6df9fe3ddd1f5193c83263c",
+        "answerKeyId": "poscomp-2017-tipo1-answer-key",
+        "answerKeySha256": "0bafe23b5540c7193b8bb458578b340c0c22ec791431d34f1771b89d2bafe9bf",
+        "answerKeyDefinitive": true,
+        "answerKeyPage": 1
+      }
+    },
+    {
+      "key": "Q21",
+      "kind": "OBJECTIVE",
+      "number": 21,
+      "block": "Fundamentos da Computação",
+      "pages": [
+        7
+      ],
+      "ligatureJoins": [],
+      "status": "anulada",
+      "flags": [],
+      "answer": "ANULADA",
+      "prompt": "Suponha que, ao invés de dividir em duas partes, foi criada uma versão do merge- sort que divida a entrada em quatro partes, ordene cada quarta-parte, e, finalmente, combine essas quatro partes usando um procedimento O(n). A equação de recorrência que descreve o tempo de execução desse algoritmo é:",
+      "options": [
+        {
+          "letter": "A",
+          "text": "T(n) = 4*T(n/4) + O(n)"
+        },
+        {
+          "letter": "B",
+          "text": "T(n) = 4*T(n/2) + 2*O(n)"
+        },
+        {
+          "letter": "C",
+          "text": "T(n) = T(n/4) + 4*O(n)"
+        },
+        {
+          "letter": "D",
+          "text": "T(n) = 4*T(n/4) + 4*O(n)"
+        },
+        {
+          "letter": "E",
+          "text": "T(n) = T(n/4) + O(n)"
+        }
+      ],
+      "source": {
+        "examId": "poscomp-2017-tipo1-exam",
+        "examSha256": "1be850359bfbe2887e1e4e4e94fc48ec1dabe5ebd6df9fe3ddd1f5193c83263c",
+        "answerKeyId": "poscomp-2017-tipo1-answer-key",
+        "answerKeySha256": "0bafe23b5540c7193b8bb458578b340c0c22ec791431d34f1771b89d2bafe9bf",
+        "answerKeyDefinitive": true,
+        "answerKeyPage": 1
+      }
+    },
+    {
+      "key": "Q22",
+      "kind": "OBJECTIVE",
+      "number": 22,
+      "block": "Fundamentos da Computação",
+      "pages": [
+        7
+      ],
+      "ligatureJoins": [],
+      "status": "anulada",
+      "flags": [],
+      "answer": "ANULADA",
+      "prompt": "A complexidade de tempo da questão 21 é:",
+      "options": [
+        {
+          "letter": "A",
+          "text": "O(n2)"
+        },
+        {
+          "letter": "B",
+          "text": "O(n4)"
+        },
+        {
+          "letter": "C",
+          "text": "O(4*n)"
+        },
+        {
+          "letter": "D",
+          "text": "O(n log n)"
+        },
+        {
+          "letter": "E",
+          "text": "O(n)"
+        }
+      ],
+      "source": {
+        "examId": "poscomp-2017-tipo1-exam",
+        "examSha256": "1be850359bfbe2887e1e4e4e94fc48ec1dabe5ebd6df9fe3ddd1f5193c83263c",
+        "answerKeyId": "poscomp-2017-tipo1-answer-key",
+        "answerKeySha256": "0bafe23b5540c7193b8bb458578b340c0c22ec791431d34f1771b89d2bafe9bf",
+        "answerKeyDefinitive": true,
+        "answerKeyPage": 1
+      }
+    },
+    {
+      "key": "Q23",
+      "kind": "OBJECTIVE",
+      "number": 23,
+      "block": "Fundamentos da Computação",
+      "pages": [
+        7
+      ],
+      "ligatureJoins": [],
+      "status": "rascunho",
+      "flags": [],
+      "answer": "B",
+      "prompt": "Considere o problema de somar os n elementos de um mesmo arranjo A de inteiros. O problema é resolvido da seguinte forma: (i) somam-se recursivamente os elementos da primeira metade de A; (ii) somam-se recursivamente os elementos da segunda metade de A; e (iii) soma-se esses dois valores juntos. Que tipo de recursão foi utilizada para a solução do problema?",
+      "options": [
+        {
+          "letter": "A",
+          "text": "Linear."
+        },
+        {
+          "letter": "B",
+          "text": "Binária."
+        },
+        {
+          "letter": "C",
+          "text": "Ternária."
+        },
+        {
+          "letter": "D",
+          "text": "Final."
+        },
+        {
+          "letter": "E",
+          "text": "Múltipla."
+        }
+      ],
+      "source": {
+        "examId": "poscomp-2017-tipo1-exam",
+        "examSha256": "1be850359bfbe2887e1e4e4e94fc48ec1dabe5ebd6df9fe3ddd1f5193c83263c",
+        "answerKeyId": "poscomp-2017-tipo1-answer-key",
+        "answerKeySha256": "0bafe23b5540c7193b8bb458578b340c0c22ec791431d34f1771b89d2bafe9bf",
+        "answerKeyDefinitive": true,
+        "answerKeyPage": 1
+      }
+    },
+    {
+      "key": "Q24",
+      "kind": "OBJECTIVE",
+      "number": 24,
+      "block": "Fundamentos da Computação",
+      "pages": [
+        7
+      ],
+      "ligatureJoins": [],
+      "status": "anulada",
+      "flags": [],
+      "answer": "ANULADA",
+      "prompt": "Em relação às estruturas de dados do tipo lista, analise as assertivas abaixo, assinalando V, se verdadeiras, ou F, se falsas.\n( ) Uma implementação de fila por meio de arranjos é circular e delimitada pelos apontadores Frente e Trás. Para enfileirar um item, basta mover o apontador Trás uma posição no sentido horário; para desenfileirar um item, basta mover o apontador Frente no sentido horário.\n( ) Em uma lista duplamente encadeada, todas as inserções são realizadas em um extremo da lista, enquanto as exclusões e acessos são realizados no outro extremo da lista.\n( ) Filas são utilizadas quando se deseja processar itens de acordo com a ordem “primeiro-que-chega, primeiro-atendido”.\n( ) Uma pilha é uma lista linear nas quais inserções, exclusões e acessos a itens ocorrem sempre em um dos extremos da lista.\nA ordem correta de preenchimento dos parênteses, de cima para baixo, é:",
+      "options": [
+        {
+          "letter": "A",
+          "text": "V – F – F – V."
+        },
+        {
+          "letter": "B",
+          "text": "V – V – F – F."
+        },
+        {
+          "letter": "C",
+          "text": "V – F – V – F."
+        },
+        {
+          "letter": "D",
+          "text": "F – V – F – V."
+        },
+        {
+          "letter": "E",
+          "text": "F – F – V – V."
+        }
+      ],
+      "source": {
+        "examId": "poscomp-2017-tipo1-exam",
+        "examSha256": "1be850359bfbe2887e1e4e4e94fc48ec1dabe5ebd6df9fe3ddd1f5193c83263c",
+        "answerKeyId": "poscomp-2017-tipo1-answer-key",
+        "answerKeySha256": "0bafe23b5540c7193b8bb458578b340c0c22ec791431d34f1771b89d2bafe9bf",
+        "answerKeyDefinitive": true,
+        "answerKeyPage": 1
+      }
+    },
+    {
+      "key": "Q25",
+      "kind": "OBJECTIVE",
+      "number": 25,
+      "block": "Fundamentos da Computação",
+      "pages": [
+        8
+      ],
+      "ligatureJoins": [],
+      "status": "rascunho",
+      "flags": [],
+      "answer": "C",
+      "prompt": "A análise de algoritmos que estabelece um limite superior para o tempo de execução de qualquer entrada é denominada análise",
+      "options": [
+        {
+          "letter": "A",
+          "text": "do melhor caso."
+        },
+        {
+          "letter": "B",
+          "text": "do caso médio."
+        },
+        {
+          "letter": "C",
+          "text": "do pior caso."
+        },
+        {
+          "letter": "D",
+          "text": "da ordem de crescimento."
+        },
+        {
+          "letter": "E",
+          "text": "do tamanho da entrada."
+        }
+      ],
+      "source": {
+        "examId": "poscomp-2017-tipo1-exam",
+        "examSha256": "1be850359bfbe2887e1e4e4e94fc48ec1dabe5ebd6df9fe3ddd1f5193c83263c",
+        "answerKeyId": "poscomp-2017-tipo1-answer-key",
+        "answerKeySha256": "0bafe23b5540c7193b8bb458578b340c0c22ec791431d34f1771b89d2bafe9bf",
+        "answerKeyDefinitive": true,
+        "answerKeyPage": 1
+      }
+    },
+    {
+      "key": "Q26",
+      "kind": "OBJECTIVE",
+      "number": 26,
+      "block": "Fundamentos da Computação",
+      "pages": [
+        8
+      ],
+      "ligatureJoins": [],
+      "status": "rascunho",
+      "flags": [],
+      "answer": "B",
+      "prompt": "O caminhamento pré-fixado à esquerda para uma Árvore Binária de Pesquisa (ABP) é 44, 30, 12, 26, 36, 33, 92, 64, 46, 98.\nO caminhamento pré-fixado à direta para a mesma árvore é:",
+      "options": [
+        {
+          "letter": "A",
+          "text": "26, 12, 33, 36, 30, 46, 64, 98, 92, 44"
+        },
+        {
+          "letter": "B",
+          "text": "44, 92, 98, 64, 46, 30, 36, 33, 12, 26"
+        },
+        {
+          "letter": "C",
+          "text": "12, 26, 30, 33, 36, 44, 46, 64, 92, 98"
+        },
+        {
+          "letter": "D",
+          "text": "98, 46, 64, 92, 33, 36, 26, 12, 30, 44"
+        },
+        {
+          "letter": "E",
+          "text": "98, 92, 64, 46, 44, 36, 33, 30, 26, 12"
+        }
+      ],
+      "source": {
+        "examId": "poscomp-2017-tipo1-exam",
+        "examSha256": "1be850359bfbe2887e1e4e4e94fc48ec1dabe5ebd6df9fe3ddd1f5193c83263c",
+        "answerKeyId": "poscomp-2017-tipo1-answer-key",
+        "answerKeySha256": "0bafe23b5540c7193b8bb458578b340c0c22ec791431d34f1771b89d2bafe9bf",
+        "answerKeyDefinitive": true,
+        "answerKeyPage": 1
+      }
+    },
+    {
+      "key": "Q27",
+      "kind": "OBJECTIVE",
+      "number": 27,
+      "block": "Fundamentos da Computação",
+      "pages": [
+        8
+      ],
+      "ligatureJoins": [],
+      "status": "rascunho",
+      "flags": [],
+      "answer": "B",
+      "prompt": "A saída do trecho de código em C abaixo é:",
+      "options": [
+        {
+          "letter": "A",
+          "text": "i: 1 j: 4 k:1"
+        },
+        {
+          "letter": "B",
+          "text": "i: 15 j: 1 k:0"
+        },
+        {
+          "letter": "C",
+          "text": "i: 10 j: 14 k:2"
+        },
+        {
+          "letter": "D",
+          "text": "i: 13 j: 2 k:3"
+        },
+        {
+          "letter": "E",
+          "text": "i: 3 j: 1 k:4"
+        }
+      ],
+      "source": {
+        "examId": "poscomp-2017-tipo1-exam",
+        "examSha256": "1be850359bfbe2887e1e4e4e94fc48ec1dabe5ebd6df9fe3ddd1f5193c83263c",
+        "answerKeyId": "poscomp-2017-tipo1-answer-key",
+        "answerKeySha256": "0bafe23b5540c7193b8bb458578b340c0c22ec791431d34f1771b89d2bafe9bf",
+        "answerKeyDefinitive": true,
+        "answerKeyPage": 1
+      }
+    },
+    {
+      "key": "Q28",
+      "kind": "OBJECTIVE",
+      "number": 28,
+      "block": "Fundamentos da Computação",
+      "pages": [
+        9
+      ],
+      "ligatureJoins": [],
+      "status": "revisao-manual",
+      "flags": [
+        "figura",
+        "mencao-a-figura",
+        "versalete"
+      ],
+      "answer": "C",
+      "prompt": "De acordo com o diagrama de classes UML a seguir, assinale a alternativa que se relaciona diretamente com o conceito de polimorfismo da programação orientada a objetos.",
+      "options": [
+        {
+          "letter": "A",
+          "text": "A relação entre as classes “Livro” e “Capítulo”."
+        },
+        {
+          "letter": "B",
+          "text": "Os atributos “número: int” e “númeroDePágs: int” da classe “Capítulo”."
+        },
+        {
+          "letter": "C",
+          "text": "O método “ImprimeNome” das classes “Artefato” e “Livro”."
+        },
+        {
+          "letter": "D",
+          "text": "O atributo “autor: String” da classe “Livro”."
+        },
+        {
+          "letter": "E",
+          "text": "A relação entre as classes “Capítulo” e “Página”."
+        }
+      ],
+      "source": {
+        "examId": "poscomp-2017-tipo1-exam",
+        "examSha256": "1be850359bfbe2887e1e4e4e94fc48ec1dabe5ebd6df9fe3ddd1f5193c83263c",
+        "answerKeyId": "poscomp-2017-tipo1-answer-key",
+        "answerKeySha256": "0bafe23b5540c7193b8bb458578b340c0c22ec791431d34f1771b89d2bafe9bf",
+        "answerKeyDefinitive": true,
+        "answerKeyPage": 1
+      }
+    },
+    {
+      "key": "Q29",
+      "kind": "OBJECTIVE",
+      "number": 29,
+      "block": "Fundamentos da Computação",
+      "pages": [
+        9
+      ],
+      "ligatureJoins": [],
+      "status": "rascunho",
+      "flags": [],
+      "answer": "C",
+      "prompt": "Analise as assertivas a seguir sobre compressão de dados:\nI. A técnica de codificação corrida (do inglês RLE – run-length encoding) é adequada quando existem longas sequências de bits repetidos, pois utiliza contadores representando sequências alternadas de 0s e de 1s.\nII. A técnica de compressão de Huffman é baseada em códigos de tamanho variável, tal que os códigos de menor comprimento são atribuídos aos caracteres mais frequentes, e os de maior comprimento aos de menor frequência.\nIII. Quando o método LZW (Lempel–Ziv–Welch) é utilizado, a mensagem resultante da compressão inclui também uma representação dos códigos utilizados para a compressão.\nIV. Não existe um algoritmo de compressão de dados universal, isto é, que transforme qualquer sequência de bits (bitstream) de entrada em uma outra sequência de bits menor.\nQuais estão INCORRETAS?",
+      "options": [
+        {
+          "letter": "A",
+          "text": "Apenas I."
+        },
+        {
+          "letter": "B",
+          "text": "Apenas II."
+        },
+        {
+          "letter": "C",
+          "text": "Apenas III."
+        },
+        {
+          "letter": "D",
+          "text": "Apenas II e IV."
+        },
+        {
+          "letter": "E",
+          "text": "Apenas III e IV."
+        }
+      ],
+      "source": {
+        "examId": "poscomp-2017-tipo1-exam",
+        "examSha256": "1be850359bfbe2887e1e4e4e94fc48ec1dabe5ebd6df9fe3ddd1f5193c83263c",
+        "answerKeyId": "poscomp-2017-tipo1-answer-key",
+        "answerKeySha256": "0bafe23b5540c7193b8bb458578b340c0c22ec791431d34f1771b89d2bafe9bf",
+        "answerKeyDefinitive": true,
+        "answerKeyPage": 1
+      }
+    },
+    {
+      "key": "Q30",
+      "kind": "OBJECTIVE",
+      "number": 30,
+      "block": "Fundamentos da Computação",
+      "pages": [
+        9
+      ],
+      "ligatureJoins": [],
+      "status": "rascunho",
+      "flags": [],
+      "answer": "D",
+      "prompt": "Um dos erros mais comuns que pode ocorrer durante a avaliação de uma expressão aritmética em um programa é quando o resultado de uma operação não pode ser representado na célula de memória para o qual ele foi alocado. Esse erro é chamado de transbordamento (_____________) e transbordamento negativo (_____________), dependendo se o resultado é muito grande ou muito pequeno.\nAssinale a alternativa que preenche, correta e respectivamente, as lacunas do trecho acima.",
+      "options": [
+        {
+          "letter": "A",
+          "text": "big error – small error"
+        },
+        {
+          "letter": "B",
+          "text": "coerção – sobrecarga"
+        },
+        {
+          "letter": "C",
+          "text": "encapsulamento – abstração"
+        },
+        {
+          "letter": "D",
+          "text": "overflow – underflow"
+        },
+        {
+          "letter": "E",
+          "text": "transparência – efeito colateral"
+        }
+      ],
+      "source": {
+        "examId": "poscomp-2017-tipo1-exam",
+        "examSha256": "1be850359bfbe2887e1e4e4e94fc48ec1dabe5ebd6df9fe3ddd1f5193c83263c",
+        "answerKeyId": "poscomp-2017-tipo1-answer-key",
+        "answerKeySha256": "0bafe23b5540c7193b8bb458578b340c0c22ec791431d34f1771b89d2bafe9bf",
+        "answerKeyDefinitive": true,
+        "answerKeyPage": 1
+      }
+    },
+    {
+      "key": "Q31",
+      "kind": "OBJECTIVE",
+      "number": 31,
+      "block": "Fundamentos da Computação",
+      "pages": [
+        10
+      ],
+      "ligatureJoins": [],
+      "status": "rascunho",
+      "flags": [],
+      "answer": "A",
+      "prompt": "Quando uma expressão contém duas ocorrências adjacentes de operadores com o mesmo nível de precedência, a questão sobre qual deles é avaliado primeiro responde-se pelas regras de:",
+      "options": [
+        {
+          "letter": "A",
+          "text": "Associatividade."
+        },
+        {
+          "letter": "B",
+          "text": "Expressões condicionais."
+        },
+        {
+          "letter": "C",
+          "text": "Polimorfismo."
+        },
+        {
+          "letter": "D",
+          "text": "Condutividade."
+        },
+        {
+          "letter": "E",
+          "text": "Coerção."
+        }
+      ],
+      "source": {
+        "examId": "poscomp-2017-tipo1-exam",
+        "examSha256": "1be850359bfbe2887e1e4e4e94fc48ec1dabe5ebd6df9fe3ddd1f5193c83263c",
+        "answerKeyId": "poscomp-2017-tipo1-answer-key",
+        "answerKeySha256": "0bafe23b5540c7193b8bb458578b340c0c22ec791431d34f1771b89d2bafe9bf",
+        "answerKeyDefinitive": true,
+        "answerKeyPage": 1
+      }
+    },
+    {
+      "key": "Q32",
+      "kind": "OBJECTIVE",
+      "number": 32,
+      "block": "Fundamentos da Computação",
+      "pages": [
+        10
+      ],
+      "ligatureJoins": [],
+      "status": "revisao-manual",
+      "flags": [
+        "figura",
+        "mencao-a-figura"
+      ],
+      "answer": "B",
+      "prompt": "Em relação ao grafo da Figura (a), as Figuras (b) e (c) representam, respectivamente,",
+      "options": [
+        {
+          "letter": "A",
+          "text": "matriz de arestas e lista de incidências."
+        },
+        {
+          "letter": "B",
+          "text": "matriz de adjacências e lista de adjacências."
+        },
+        {
+          "letter": "C",
+          "text": "matriz de conexões e lista de arestas."
+        },
+        {
+          "letter": "D",
+          "text": "matriz de incidências e lista de vértices."
+        },
+        {
+          "letter": "E",
+          "text": "matriz de vértices e lista de conexões."
+        }
+      ],
+      "source": {
+        "examId": "poscomp-2017-tipo1-exam",
+        "examSha256": "1be850359bfbe2887e1e4e4e94fc48ec1dabe5ebd6df9fe3ddd1f5193c83263c",
+        "answerKeyId": "poscomp-2017-tipo1-answer-key",
+        "answerKeySha256": "0bafe23b5540c7193b8bb458578b340c0c22ec791431d34f1771b89d2bafe9bf",
+        "answerKeyDefinitive": true,
+        "answerKeyPage": 1
+      }
+    },
+    {
+      "key": "Q33",
+      "kind": "OBJECTIVE",
+      "number": 33,
+      "block": "Fundamentos da Computação",
+      "pages": [
+        10
+      ],
+      "ligatureJoins": [],
+      "status": "rascunho",
+      "flags": [],
+      "answer": "D",
+      "prompt": "Relacione a Coluna 1 à Coluna 2, associando as definições dos comandos sobre laços em linguagens de programação.\nColuna 1\n1. break.\n2. continue.\n3. loop.\n4. while.\nColuna 2 ( ) Executa uma instrução ou um bloco de instruções enquanto uma determinada condição for verdadeira.\n( ) Termina a execução de um laço, continuando o programa na instrução imediatamente após o laço. ( ) Faz com que uma iteração seja terminada, passando automaticamente à próxima iteração do laço. ( ) Apresenta uma condição de teste verdadeira que nunca termina o laço.\nA ordem correta de preenchimento dos parênteses, de cima para baixo, é:",
+      "options": [
+        {
+          "letter": "A",
+          "text": "1 – 2 – 3 – 4."
+        },
+        {
+          "letter": "B",
+          "text": "4 – 3 – 2 – 1."
+        },
+        {
+          "letter": "C",
+          "text": "3 – 1 – 4 – 2."
+        },
+        {
+          "letter": "D",
+          "text": "4 – 1 – 2 – 3."
+        },
+        {
+          "letter": "E",
+          "text": "2 – 4 – 3 – 1."
+        }
+      ],
+      "source": {
+        "examId": "poscomp-2017-tipo1-exam",
+        "examSha256": "1be850359bfbe2887e1e4e4e94fc48ec1dabe5ebd6df9fe3ddd1f5193c83263c",
+        "answerKeyId": "poscomp-2017-tipo1-answer-key",
+        "answerKeySha256": "0bafe23b5540c7193b8bb458578b340c0c22ec791431d34f1771b89d2bafe9bf",
+        "answerKeyDefinitive": true,
+        "answerKeyPage": 1
+      }
+    },
+    {
+      "key": "Q34",
+      "kind": "OBJECTIVE",
+      "number": 34,
+      "block": "Fundamentos da Computação",
+      "pages": [
+        11
+      ],
+      "ligatureJoins": [],
+      "status": "rascunho",
+      "flags": [],
+      "answer": "D",
+      "prompt": "Arquivo direto, também denominado arquivo hash, é uma forma de organização de arquivo baseada em hashing sobre um campo chave (o campo hash). Assinale a alternativa INCORRETA, dentre as afirmações abaixo, sobre arquivos hash.",
+      "options": [
+        {
+          "letter": "A",
+          "text": "O espaço do endereço-alvo da função hash são buckets, isto é, blocos de disco (ou grupos consecutivos de blocos de disco), cada qual mantendo múltiplos registros."
+        },
+        {
+          "letter": "B",
+          "text": "O problema de colisão é resolvido utilizando buckets em áreas de overflow."
+        },
+        {
+          "letter": "C",
+          "text": "Arquivos hash possibilitam acesso muito rápido a pesquisas baseadas na igualdade de valor do campo hash."
+        },
+        {
+          "letter": "D",
+          "text": "O hashing extensível possui um diretório com profundida global d, que corresponde aos d dígitos mais significativos de um valor de hash. Já cada bucket possui profundidade local d’ possivelmente distinta dos demais buckets, tal que d<=d’."
+        },
+        {
+          "letter": "E",
+          "text": "Uma grande vantagem do hashing extensível é que o desempenho do arquivo não degrada conforme o arquivo cresce, em oposição ao hashing estático."
+        }
+      ],
+      "source": {
+        "examId": "poscomp-2017-tipo1-exam",
+        "examSha256": "1be850359bfbe2887e1e4e4e94fc48ec1dabe5ebd6df9fe3ddd1f5193c83263c",
+        "answerKeyId": "poscomp-2017-tipo1-answer-key",
+        "answerKeySha256": "0bafe23b5540c7193b8bb458578b340c0c22ec791431d34f1771b89d2bafe9bf",
+        "answerKeyDefinitive": true,
+        "answerKeyPage": 1
+      }
+    },
+    {
+      "key": "Q35",
+      "kind": "OBJECTIVE",
+      "number": 35,
+      "block": "Fundamentos da Computação",
+      "pages": [
+        11
+      ],
+      "ligatureJoins": [],
+      "status": "rascunho",
+      "flags": [],
+      "answer": "E",
+      "prompt": "Analise as seguintes assertivas sobre organização primária de arquivos, assinalando V, se verdadeiras, ou F, se falsas.\n( ) Em arquivos desordenados (heap), as operações de inserção são bastante eficientes, porque novos registros são acrescentados ao final do arquivo.\n( ) Em arquivos ordenados, a busca por registros baseados na chave de ordenação é bastante eficiente, desde que seja comparação por igualdade de valor.\n( ) Uma técnica para tornar o desempenho de operações de inserção mais eficientes em arquivos ordenados é utilizar um arquivo desordenado temporário, sendo que o arquivo ordenado passa a ser chamado arquivo principal (ou mestre).\n( ) O desempenho da pesquisa baseada em um campo de arquivos desordenados pode ser melhorado através de pesquisa binária.\nA ordem correta de preenchimento dos parênteses, de cima para baixo, é",
+      "options": [
+        {
+          "letter": "A",
+          "text": "V – V – F – V."
+        },
+        {
+          "letter": "B",
+          "text": "V – F – F – F."
+        },
+        {
+          "letter": "C",
+          "text": "F – F – V – F."
+        },
+        {
+          "letter": "D",
+          "text": "F – V – F – V."
+        },
+        {
+          "letter": "E",
+          "text": "V – F – V – F."
+        }
+      ],
+      "source": {
+        "examId": "poscomp-2017-tipo1-exam",
+        "examSha256": "1be850359bfbe2887e1e4e4e94fc48ec1dabe5ebd6df9fe3ddd1f5193c83263c",
+        "answerKeyId": "poscomp-2017-tipo1-answer-key",
+        "answerKeySha256": "0bafe23b5540c7193b8bb458578b340c0c22ec791431d34f1771b89d2bafe9bf",
+        "answerKeyDefinitive": true,
+        "answerKeyPage": 1
+      }
+    },
+    {
+      "key": "Q36",
+      "kind": "OBJECTIVE",
+      "number": 36,
+      "block": "Fundamentos da Computação",
+      "pages": [
+        11
+      ],
+      "ligatureJoins": [],
+      "status": "rascunho",
+      "flags": [],
+      "answer": "B",
+      "prompt": "Sobre percurso em grafos, é correto afirmar que um percurso:",
+      "options": [
+        {
+          "letter": "A",
+          "text": "É uma família de ligações sucessivas incidentes, cada uma tendo uma extremidade incidente à anterior e à outra subsequente."
+        },
+        {
+          "letter": "B",
+          "text": "É fechado, se a última ligação da sucessão for adjacente à primeira."
+        },
+        {
+          "letter": "C",
+          "text": "Aberto não pode conter subpercursos fechados."
+        },
+        {
+          "letter": "D",
+          "text": "É elementar, se não repetir ligações."
+        },
+        {
+          "letter": "E",
+          "text": "É simples, se não repetir vértices."
+        }
+      ],
+      "source": {
+        "examId": "poscomp-2017-tipo1-exam",
+        "examSha256": "1be850359bfbe2887e1e4e4e94fc48ec1dabe5ebd6df9fe3ddd1f5193c83263c",
+        "answerKeyId": "poscomp-2017-tipo1-answer-key",
+        "answerKeySha256": "0bafe23b5540c7193b8bb458578b340c0c22ec791431d34f1771b89d2bafe9bf",
+        "answerKeyDefinitive": true,
+        "answerKeyPage": 1
+      }
+    },
+    {
+      "key": "Q37",
+      "kind": "OBJECTIVE",
+      "number": 37,
+      "block": "Fundamentos da Computação",
+      "pages": [
+        12
+      ],
+      "ligatureJoins": [],
+      "status": "revisao-manual",
+      "flags": [
+        "figura",
+        "mencao-a-figura"
+      ],
+      "answer": "E",
+      "prompt": "O grafo da Figura (a) abaixo indica precedência entre atividades. Uma aresta direcionada (u,v) indica que a atividade u tem que ser realizada antes da atividade v. Por exemplo, a atividade 3 (representada pelo vértice 3) somente pode ser iniciada após o término das atividades 0 e 2, já a atividade 9 pode ser realizada em qualquer ordem.\nA Figura (b) acima mostra para o grafo da Figura (a)",
+      "options": [
+        {
+          "letter": "A",
+          "text": "os componentes fortemente conectados que representam as atividades mutualmente alcançáveis a partir de cada vértice."
+        },
+        {
+          "letter": "B",
+          "text": "o caminhamento entre todas as atividades, usando o algoritmo de busca em largura."
+        },
+        {
+          "letter": "C",
+          "text": "a árvore geradora mínima que representa todas as possibilidades de conexão entre as atividades, usando o menor fluxo possível entre elas."
+        },
+        {
+          "letter": "D",
+          "text": "o caminhamento entre todas as atividades, usando o algoritmo de busca em profundidade."
+        },
+        {
+          "letter": "E",
+          "text": "a ordenação topológica que mostra a ordem em que as atividades devem ser processadas."
+        }
+      ],
+      "source": {
+        "examId": "poscomp-2017-tipo1-exam",
+        "examSha256": "1be850359bfbe2887e1e4e4e94fc48ec1dabe5ebd6df9fe3ddd1f5193c83263c",
+        "answerKeyId": "poscomp-2017-tipo1-answer-key",
+        "answerKeySha256": "0bafe23b5540c7193b8bb458578b340c0c22ec791431d34f1771b89d2bafe9bf",
+        "answerKeyDefinitive": true,
+        "answerKeyPage": 1
+      }
+    },
+    {
+      "key": "Q38",
+      "kind": "OBJECTIVE",
+      "number": 38,
+      "block": "Fundamentos da Computação",
+      "pages": [
+        12
+      ],
+      "ligatureJoins": [],
+      "status": "rascunho",
+      "flags": [],
+      "answer": "E",
+      "prompt": "Analise as seguintes afirmações sobre subprogramas em linguagens de programação:\nI. Cada subprograma tem um único ponto de entrada.\nII. O controle sempre retorna para o chamador quando a execução do subprograma termina.\nIII. A unidade chamadora é suspensa durante a execução do subprograma chamado.\nIV. Uma chamada a um subprograma é a requisição explícita para que ele seja executado.\nQuais estão corretas?",
+      "options": [
+        {
+          "letter": "A",
+          "text": "Apenas I e IV."
+        },
+        {
+          "letter": "B",
+          "text": "Apenas II e III."
+        },
+        {
+          "letter": "C",
+          "text": "Apenas I, II e III."
+        },
+        {
+          "letter": "D",
+          "text": "Apenas II, III e IV."
+        },
+        {
+          "letter": "E",
+          "text": "I, II, III e IV."
+        }
+      ],
+      "source": {
+        "examId": "poscomp-2017-tipo1-exam",
+        "examSha256": "1be850359bfbe2887e1e4e4e94fc48ec1dabe5ebd6df9fe3ddd1f5193c83263c",
+        "answerKeyId": "poscomp-2017-tipo1-answer-key",
+        "answerKeySha256": "0bafe23b5540c7193b8bb458578b340c0c22ec791431d34f1771b89d2bafe9bf",
+        "answerKeyDefinitive": true,
+        "answerKeyPage": 1
+      }
+    },
+    {
+      "key": "Q39",
+      "kind": "OBJECTIVE",
+      "number": 39,
+      "block": "Fundamentos da Computação",
+      "pages": [
+        12
+      ],
+      "ligatureJoins": [],
+      "status": "rascunho",
+      "flags": [],
+      "answer": "C",
+      "prompt": "Analise as seguintes assertivas sobre autômatos e linguagens:\nI. Autômatos finitos determinísticos e autômatos finitos não determinísticos aceitam o mesmo conjunto de linguagens.\nII. Seja L uma linguagem livre de contexto, existe um autômato com duas pilhas determinístico que reconhece L.\nIII. Toda linguagem enumerável recursivamente é também uma linguagem recursiva.\nQuais estão corretas?",
+      "options": [
+        {
+          "letter": "A",
+          "text": "Apenas I."
+        },
+        {
+          "letter": "B",
+          "text": "Apenas II."
+        },
+        {
+          "letter": "C",
+          "text": "Apenas I e II."
+        },
+        {
+          "letter": "D",
+          "text": "Apenas I e III."
+        },
+        {
+          "letter": "E",
+          "text": "Apenas II e III."
+        }
+      ],
+      "source": {
+        "examId": "poscomp-2017-tipo1-exam",
+        "examSha256": "1be850359bfbe2887e1e4e4e94fc48ec1dabe5ebd6df9fe3ddd1f5193c83263c",
+        "answerKeyId": "poscomp-2017-tipo1-answer-key",
+        "answerKeySha256": "0bafe23b5540c7193b8bb458578b340c0c22ec791431d34f1771b89d2bafe9bf",
+        "answerKeyDefinitive": true,
+        "answerKeyPage": 2
+      }
+    },
+    {
+      "key": "Q40",
+      "kind": "OBJECTIVE",
+      "number": 40,
+      "block": "Fundamentos da Computação",
+      "pages": [
+        13
+      ],
+      "ligatureJoins": [],
+      "status": "revisao-manual",
+      "flags": [
+        "fonte-de-simbolos"
+      ],
+      "answer": "D",
+      "prompt": "Assinale a alternativa INCORRETA.",
+      "options": [
+        {
+          "letter": "A",
+          "text": "A união de duas linguagens recursivas é uma linguagem recursiva."
+        },
+        {
+          "letter": "B",
+          "text": "Segundo a Tese de Church, a capacidade de computação representada pela máquina de Turing é o limite máximo que pode ser atingido por qualquer modelo de computação."
+        },
+        {
+          "letter": "C",
+          "text": "Seja L uma linguagem enumerável recursivamente, se o complemento de L for enumerável recursivamente, então L é uma linguagem recursiva."
+        },
+        {
+          "letter": "D",
+          "text": "Um problema X é NP-completo quando X pertence à classe NP e, adicionalmente, X é redutível em tempo polinomial para qualquer outro problema Y na classe NP."
+        },
+        {
+          "letter": "E",
+          "text": "Todo problema que está na classe P também está na classe NP."
+        }
+      ],
+      "source": {
+        "examId": "poscomp-2017-tipo1-exam",
+        "examSha256": "1be850359bfbe2887e1e4e4e94fc48ec1dabe5ebd6df9fe3ddd1f5193c83263c",
+        "answerKeyId": "poscomp-2017-tipo1-answer-key",
+        "answerKeySha256": "0bafe23b5540c7193b8bb458578b340c0c22ec791431d34f1771b89d2bafe9bf",
+        "answerKeyDefinitive": true,
+        "answerKeyPage": 2
+      }
+    },
+    {
+      "key": "Q41",
+      "kind": "OBJECTIVE",
+      "number": 41,
+      "block": "Fundamentos da Computação",
+      "pages": [
+        13
+      ],
+      "ligatureJoins": [],
+      "status": "revisao-manual",
+      "flags": [
+        "fonte-de-simbolos",
+        "caracteres-suspeitos"
+      ],
+      "answer": "C",
+      "prompt": "Considere dois problemas de decisão PA e PB, sendo PA indecidível e PB decidível. Observe também dois problemas de decisão PC e PD, cuja decidibilidade é desconhecida. Suponha que seja possível construir de forma correta as seguintes reduções:\n de PA para PC.\n de PD para PA.\n de PD para PB.\nCom base no cenário descrito, assinale a alternativa correta.",
+      "options": [
+        {
+          "letter": "A",
+          "text": "Não se pode afirmar nada sobre a decidibilidade dos problemas PC e PD."
+        },
+        {
+          "letter": "B",
+          "text": "Não se pode afirmar nada sobre a decidibilidade de PC, porém PD é decidível."
+        },
+        {
+          "letter": "C",
+          "text": "PC é indecidível e PD é decidível."
+        },
+        {
+          "letter": "D",
+          "text": "PC e PD são ambos indecidíveis."
+        },
+        {
+          "letter": "E",
+          "text": "PC é indecidível, contudo não se pode afirmar nada sobre a decidibilidade de PD."
+        }
+      ],
+      "source": {
+        "examId": "poscomp-2017-tipo1-exam",
+        "examSha256": "1be850359bfbe2887e1e4e4e94fc48ec1dabe5ebd6df9fe3ddd1f5193c83263c",
+        "answerKeyId": "poscomp-2017-tipo1-answer-key",
+        "answerKeySha256": "0bafe23b5540c7193b8bb458578b340c0c22ec791431d34f1771b89d2bafe9bf",
+        "answerKeyDefinitive": true,
+        "answerKeyPage": 2
+      }
+    },
+    {
+      "key": "Q42",
+      "kind": "OBJECTIVE",
+      "number": 42,
+      "block": "Fundamentos da Computação",
+      "pages": [
+        13
+      ],
+      "ligatureJoins": [],
+      "status": "revisao-manual",
+      "flags": [
+        "fonte-de-simbolos"
+      ],
+      "answer": "D",
+      "prompt": "Um PLD que armazena sua configuração em memórias do tipo SRAM é, segundo sua capacidade de configuração, ________ e, segundo sua capacidade de armazenamento, _______. Um PLD que armazena sua configuração em memórias do tipo EEPROM ou FLASH é, segundo sua capacidade de configuração, ________ e, segundo sua capacidade de armazenamento, ________.\nAssinale a alternativa que preenche, correta e respectivamente, as lacunas do trecho acima.",
+      "options": [
+        {
+          "letter": "A",
+          "text": "reprogramável – não volátil – reprogramável – volátil"
+        },
+        {
+          "letter": "B",
+          "text": "programável somente uma vez – não volátil – reprogramável – não volátil"
+        },
+        {
+          "letter": "C",
+          "text": "reprogramável – volátil – reprogramável – volátil"
+        },
+        {
+          "letter": "D",
+          "text": "reprogramável – volátil – reprogramável – não volátil"
+        },
+        {
+          "letter": "E",
+          "text": "reprogramável – volátil – programável somente uma vez – não volátil"
+        }
+      ],
+      "source": {
+        "examId": "poscomp-2017-tipo1-exam",
+        "examSha256": "1be850359bfbe2887e1e4e4e94fc48ec1dabe5ebd6df9fe3ddd1f5193c83263c",
+        "answerKeyId": "poscomp-2017-tipo1-answer-key",
+        "answerKeySha256": "0bafe23b5540c7193b8bb458578b340c0c22ec791431d34f1771b89d2bafe9bf",
+        "answerKeyDefinitive": true,
+        "answerKeyPage": 2
+      }
+    },
+    {
+      "key": "Q43",
+      "kind": "OBJECTIVE",
+      "number": 43,
+      "block": "Fundamentos da Computação",
+      "pages": [
+        14
+      ],
+      "ligatureJoins": [],
+      "status": "revisao-manual",
+      "flags": [
+        "figura",
+        "mencao-a-figura"
+      ],
+      "answer": "E",
+      "prompt": "Analise as assertivas a seguir sobre a figura abaixo:\nI. A figura representa o símbolo lógico de um multiplexador 4:1.\nII. Um multiplexador 8:1 pode ser composto por 2 multiplexadores 4:1 e um multiplexador 2:1.\nIII. A saída Y do multiplexador representado na figura recebe A0 quando S0=0 e S1=1.\nIV. O multiplexador representado pela figura pode ser implementado com 4 portas lógicas AND NEGADA (NAND) de 3 entradas, 1 porta lógica AND NEGADA (NAND) de 4 entradas e 2 inversores.\nV. O multiplexador representado pela figura pode implementar qualquer função booleana de 2 entradas: S0 e S1.\nQuais estão corretas?",
+      "options": [
+        {
+          "letter": "A",
+          "text": "Apenas I e II."
+        },
+        {
+          "letter": "B",
+          "text": "Apenas I e III."
+        },
+        {
+          "letter": "C",
+          "text": "Apenas III e IV."
+        },
+        {
+          "letter": "D",
+          "text": "Apenas II, IV e V."
+        },
+        {
+          "letter": "E",
+          "text": "Apenas I, II, IV e V."
+        }
+      ],
+      "source": {
+        "examId": "poscomp-2017-tipo1-exam",
+        "examSha256": "1be850359bfbe2887e1e4e4e94fc48ec1dabe5ebd6df9fe3ddd1f5193c83263c",
+        "answerKeyId": "poscomp-2017-tipo1-answer-key",
+        "answerKeySha256": "0bafe23b5540c7193b8bb458578b340c0c22ec791431d34f1771b89d2bafe9bf",
+        "answerKeyDefinitive": true,
+        "answerKeyPage": 2
+      }
+    },
+    {
+      "key": "Q44",
+      "kind": "OBJECTIVE",
+      "number": 44,
+      "block": "Fundamentos da Computação",
+      "pages": [
+        14
+      ],
+      "ligatureJoins": [],
+      "status": "revisao-manual",
+      "flags": [
+        "figura"
+      ],
+      "answer": "B",
+      "prompt": "Considere que um processador tenha 16 bits de endereçamento de byte. Sua cache possui mapeamento direto com uma capacidade de 128 palavras e blocos de 8 palavras. O endereço se divide em campos para acesso à cache de acordo com a seguinte representação:\nEtiqueta i Índice ii Palavra dentro do bloco iii Byte dentro da palavra iv\nO número de bits de cada um dos campos acima, ou seja, os valores de i, ii, iii e iv são, respectivamente:",
+      "options": [
+        {
+          "letter": "A",
+          "text": "12, 6, 5 e 3"
+        },
+        {
+          "letter": "B",
+          "text": "8, 4, 3 e 1"
+        },
+        {
+          "letter": "C",
+          "text": "8, 6, 5 e 3"
+        },
+        {
+          "letter": "D",
+          "text": "12, 4, 3 e 1"
+        },
+        {
+          "letter": "E",
+          "text": "12, 6, 3 e 1"
+        }
+      ],
+      "source": {
+        "examId": "poscomp-2017-tipo1-exam",
+        "examSha256": "1be850359bfbe2887e1e4e4e94fc48ec1dabe5ebd6df9fe3ddd1f5193c83263c",
+        "answerKeyId": "poscomp-2017-tipo1-answer-key",
+        "answerKeySha256": "0bafe23b5540c7193b8bb458578b340c0c22ec791431d34f1771b89d2bafe9bf",
+        "answerKeyDefinitive": true,
+        "answerKeyPage": 2
+      }
+    },
+    {
+      "key": "Q45",
+      "kind": "OBJECTIVE",
+      "number": 45,
+      "block": "Fundamentos da Computação",
+      "pages": [
+        15
+      ],
+      "ligatureJoins": [],
+      "status": "anulada",
+      "flags": [
+        "figura",
+        "mencao-a-figura",
+        "caracteres-suspeitos",
+        "codigo"
+      ],
+      "answer": "ANULADA",
+      "prompt": "Em um computador com tamanho de quadro de memória de 1024 bytes, o sistema operacional aloca 1 página de memória virtual para armazenar a matriz M do código da Figura 1 (linguagem C). A execução desse código resultará em quantas faltas de páginas (page faults)?\nchar M[512][1024];\nfor (j=0; j<1024; j++)\nfor (i=0; i<512; i++)\nFigura 1",
+      "options": [
+        {
+          "letter": "A",
+          "text": "Zero"
+        },
+        {
+          "letter": "B",
+          "text": "512"
+        },
+        {
+          "letter": "C",
+          "text": "1024"
+        },
+        {
+          "letter": "D",
+          "text": "512×512"
+        },
+        {
+          "letter": "E",
+          "text": "512×1024"
+        }
+      ],
+      "source": {
+        "examId": "poscomp-2017-tipo1-exam",
+        "examSha256": "1be850359bfbe2887e1e4e4e94fc48ec1dabe5ebd6df9fe3ddd1f5193c83263c",
+        "answerKeyId": "poscomp-2017-tipo1-answer-key",
+        "answerKeySha256": "0bafe23b5540c7193b8bb458578b340c0c22ec791431d34f1771b89d2bafe9bf",
+        "answerKeyDefinitive": true,
+        "answerKeyPage": 2
+      }
+    },
+    {
+      "key": "Q46",
+      "kind": "OBJECTIVE",
+      "number": 46,
+      "block": "Fundamentos da Computação",
+      "pages": [
+        15
+      ],
+      "ligatureJoins": [],
+      "status": "revisao-manual",
+      "flags": [
+        "mencao-a-figura"
+      ],
+      "answer": "D",
+      "prompt": "Uma partição de disco rígido é formatada com um sistema de arquivos que utiliza alocação encadeada baseada em tabela de alocação de arquivos (FAT). Após a formatação, a partição possui setores de 512 bytes e tamanho de bloco (cluster) de 2048 bytes. Ao criar um arquivo nessa partição, gravar 1 byte e fechá-lo, qual espaço esse arquivo ocupa na área de dados da partição?",
+      "options": [
+        {
+          "letter": "A",
+          "text": "1 byte"
+        },
+        {
+          "letter": "B",
+          "text": "2 bytes"
+        },
+        {
+          "letter": "C",
+          "text": "512 bytes"
+        },
+        {
+          "letter": "D",
+          "text": "2048 bytes"
+        },
+        {
+          "letter": "E",
+          "text": "1 setor"
+        }
+      ],
+      "source": {
+        "examId": "poscomp-2017-tipo1-exam",
+        "examSha256": "1be850359bfbe2887e1e4e4e94fc48ec1dabe5ebd6df9fe3ddd1f5193c83263c",
+        "answerKeyId": "poscomp-2017-tipo1-answer-key",
+        "answerKeySha256": "0bafe23b5540c7193b8bb458578b340c0c22ec791431d34f1771b89d2bafe9bf",
+        "answerKeyDefinitive": true,
+        "answerKeyPage": 2
+      }
+    },
+    {
+      "key": "Q47",
+      "kind": "OBJECTIVE",
+      "number": 47,
+      "block": "Fundamentos da Computação",
+      "pages": [
+        16
+      ],
+      "ligatureJoins": [],
+      "status": "revisao-manual",
+      "flags": [
+        "figura",
+        "mencao-a-figura"
+      ],
+      "answer": "D",
+      "prompt": "A figura abaixo representa um registrador síncrono com sinal carrega que permite ou não o armazenamento de novo dado de entrada e reset assíncrono. Sobre esse registrador, analise as seguintes assertivas:\nI. O registrador irá para o estado de reset, ou seja, cada bit do registrador vai para um estado inicial definido no projeto, quando o sinal de reset = 1, independentemente do valor do sinal do relógio clk.\nII. A única maneira de manter o valor armazenado nesse registrador é realizando clock gating, ou seja, forçando o sinal de relógio clk ao valor 0.\nIII. O valor da entrada A é armazenado no registrador quando as entradas reset = 0, carrega = 1 e o relógio clk = 1.\nIV. Quando há a transição do sinal do relógio de 0 para 1 (clk varia 0 para 1) e o sinal de carrega = 0 e reset = 0, o registrador armazena o valor da entrada A.\nV. O registrador é formado por um conjunto de elementos de memória, chamados de flip-flop. O número de flip-flop é proporcional ao número de bits que o registrador pode armazenar.\nQuais estão corretas?",
+      "options": [
+        {
+          "letter": "A",
+          "text": "Apenas I e V."
+        },
+        {
+          "letter": "B",
+          "text": "Apenas II e III."
+        },
+        {
+          "letter": "C",
+          "text": "Apenas I, II e IV."
+        },
+        {
+          "letter": "D",
+          "text": "Apenas I, IV e V."
+        },
+        {
+          "letter": "E",
+          "text": "I, II, III, IV e V."
+        }
+      ],
+      "source": {
+        "examId": "poscomp-2017-tipo1-exam",
+        "examSha256": "1be850359bfbe2887e1e4e4e94fc48ec1dabe5ebd6df9fe3ddd1f5193c83263c",
+        "answerKeyId": "poscomp-2017-tipo1-answer-key",
+        "answerKeySha256": "0bafe23b5540c7193b8bb458578b340c0c22ec791431d34f1771b89d2bafe9bf",
+        "answerKeyDefinitive": true,
+        "answerKeyPage": 2
+      }
+    },
+    {
+      "key": "Q48",
+      "kind": "OBJECTIVE",
+      "number": 48,
+      "block": "Fundamentos da Computação",
+      "pages": [
+        16
+      ],
+      "ligatureJoins": [],
+      "status": "rascunho",
+      "flags": [],
+      "answer": "D",
+      "prompt": "RAID é um conjunto de discos físicos vistos pelo Sistema Operacional como uma única unidade lógica. O RAID tem as seguintes características:\nI. RAID A: Redundante, espelhamento de discos, utiliza o dobro de discos.\nII. RAID B: Acesso paralelo, paridade de bit intercalada nos discos, utiliza apenas um disco.\nIII. RAID C: Acesso independente, paridade de bloco intercalada e distribuída.\nDe acordo com as configurações dos itens I, II e III, os RAID A, B e C são, respectivamente:",
+      "options": [
+        {
+          "letter": "A",
+          "text": "RAID 0, RAID 2 e RAID 4."
+        },
+        {
+          "letter": "B",
+          "text": "RAID 2, RAID 4 e RAID 6."
+        },
+        {
+          "letter": "C",
+          "text": "RAID 0, RAID 3 e RAID 5."
+        },
+        {
+          "letter": "D",
+          "text": "RAID 1, RAID 3 e RAID 5."
+        },
+        {
+          "letter": "E",
+          "text": "RAID 1, RAID 4 e RAID 6."
+        }
+      ],
+      "source": {
+        "examId": "poscomp-2017-tipo1-exam",
+        "examSha256": "1be850359bfbe2887e1e4e4e94fc48ec1dabe5ebd6df9fe3ddd1f5193c83263c",
+        "answerKeyId": "poscomp-2017-tipo1-answer-key",
+        "answerKeySha256": "0bafe23b5540c7193b8bb458578b340c0c22ec791431d34f1771b89d2bafe9bf",
+        "answerKeyDefinitive": true,
+        "answerKeyPage": 2
+      }
+    },
+    {
+      "key": "Q49",
+      "kind": "OBJECTIVE",
+      "number": 49,
+      "block": "Fundamentos da Computação",
+      "pages": [
+        17
+      ],
+      "ligatureJoins": [],
+      "status": "rascunho",
+      "flags": [],
+      "answer": "B",
+      "prompt": "Considere o seguinte trecho de programa em linguagem Assembly do MIPS:\nEm hexadecimal, os valores da palavra1 e palavra2 são, respectivamente:",
+      "options": [
+        {
+          "letter": "A",
+          "text": "0x10010002 e 0x10010002"
+        },
+        {
+          "letter": "B",
+          "text": "0x10010000 e 0x10010004"
+        },
+        {
+          "letter": "C",
+          "text": "0x10010002 e 0x10010006"
+        },
+        {
+          "letter": "D",
+          "text": "0x10010000 e 0x10010008"
+        },
+        {
+          "letter": "E",
+          "text": "0x10010002 e 0x10010010"
+        }
+      ],
+      "source": {
+        "examId": "poscomp-2017-tipo1-exam",
+        "examSha256": "1be850359bfbe2887e1e4e4e94fc48ec1dabe5ebd6df9fe3ddd1f5193c83263c",
+        "answerKeyId": "poscomp-2017-tipo1-answer-key",
+        "answerKeySha256": "0bafe23b5540c7193b8bb458578b340c0c22ec791431d34f1771b89d2bafe9bf",
+        "answerKeyDefinitive": true,
+        "answerKeyPage": 2
+      }
+    },
+    {
+      "key": "Q50",
+      "kind": "OBJECTIVE",
+      "number": 50,
+      "block": "Fundamentos da Computação",
+      "pages": [
+        17
+      ],
+      "ligatureJoins": [],
+      "status": "revisao-manual",
+      "flags": [
+        "figura",
+        "codigo"
+      ],
+      "answer": "E",
+      "prompt": "Analise o código a seguir:\n… void thread ( void *ptr ){ while(1); }\nint main(){ int i; pthread_t tid[10]; for(i=0;i<10;i++)\npthread_create (&tid[i], NULL, (void *) thread, NULL); getchar(); }\nAo executar esse programa, o processo criado possuirá quantos fluxos de execução (threads) no instante em que finalizar o laço for(;;)?",
+      "options": [
+        {
+          "letter": "A",
+          "text": "Um."
+        },
+        {
+          "letter": "B",
+          "text": "Dois."
+        },
+        {
+          "letter": "C",
+          "text": "Nove."
+        },
+        {
+          "letter": "D",
+          "text": "Dez."
+        },
+        {
+          "letter": "E",
+          "text": "Onze."
+        }
+      ],
+      "source": {
+        "examId": "poscomp-2017-tipo1-exam",
+        "examSha256": "1be850359bfbe2887e1e4e4e94fc48ec1dabe5ebd6df9fe3ddd1f5193c83263c",
+        "answerKeyId": "poscomp-2017-tipo1-answer-key",
+        "answerKeySha256": "0bafe23b5540c7193b8bb458578b340c0c22ec791431d34f1771b89d2bafe9bf",
+        "answerKeyDefinitive": true,
+        "answerKeyPage": 2
+      }
+    },
+    {
+      "key": "Q51",
+      "kind": "OBJECTIVE",
+      "number": 51,
+      "block": "Tecnologia da Computação",
+      "pages": [
+        18
+      ],
+      "ligatureJoins": [],
+      "status": "revisao-manual",
+      "flags": [
+        "fonte-de-simbolos",
+        "mencao-a-figura"
+      ],
+      "answer": "E",
+      "prompt": "Qualquer relação r(R), pertinente ao esquema de relação R(A1, A2, ..., An), é um subconjunto do produto cartesiano dos domínios dos atributos que definem R. Em relação às características de relações, analise as afirmações abaixo e assinale V, se verdadeiras, ou F, se falsas.\n( ) A ordenação das tuplas de uma relação é indiferente, visto que uma relação é definida como um conjunto de tuplas.\n( ) Uma tupla é uma lista ordenada de valores, então há uma posição relativa pré-definida para cada valor de atributo na tupla (por exemplo, o valor “13/02/2000”, pertinente ao atributo “data de nascimento”, é o terceiro valor na lista de valores de uma tupla).\n( ) Os atributos da chave primária são, obrigatoriamente, os primeiros atributos na lista de atributos definida no esquema de relação.\nA ordem correta de preenchimento dos parênteses, de cima para baixo, é:",
+      "options": [
+        {
+          "letter": "A",
+          "text": "V – F – F."
+        },
+        {
+          "letter": "B",
+          "text": "F – V – F."
+        },
+        {
+          "letter": "C",
+          "text": "V – F – V."
+        },
+        {
+          "letter": "D",
+          "text": "F – F – V."
+        },
+        {
+          "letter": "E",
+          "text": "V – V – F."
+        }
+      ],
+      "source": {
+        "examId": "poscomp-2017-tipo1-exam",
+        "examSha256": "1be850359bfbe2887e1e4e4e94fc48ec1dabe5ebd6df9fe3ddd1f5193c83263c",
+        "answerKeyId": "poscomp-2017-tipo1-answer-key",
+        "answerKeySha256": "0bafe23b5540c7193b8bb458578b340c0c22ec791431d34f1771b89d2bafe9bf",
+        "answerKeyDefinitive": true,
+        "answerKeyPage": 2
+      }
+    },
+    {
+      "key": "Q52",
+      "kind": "OBJECTIVE",
+      "number": 52,
+      "block": "Tecnologia da Computação",
+      "pages": [
+        18
+      ],
+      "ligatureJoins": [],
+      "status": "revisao-manual",
+      "flags": [
+        "fonte-de-simbolos"
+      ],
+      "answer": "C",
+      "prompt": "Considere as descrições de dois mecanismos de segurança de banco de dados: (i) duas ou mais tuplas em diferentes níveis de classificação são gravadas, ambas com o mesmo valor de chave aparente; e (ii) uma única tupla é gravada pertinente ao nível de classificação mais elevado, e ocorre a produção de tuplas correspondentes a níveis inferiores. Tais mecanismos de segurança são denominados, respectivamente,",
+      "options": [
+        {
+          "letter": "A",
+          "text": "acesso discricionário e poli-instanciação."
+        },
+        {
+          "letter": "B",
+          "text": "filtragem e poli-instanciação."
+        },
+        {
+          "letter": "C",
+          "text": "poli-instanciação e filtragem."
+        },
+        {
+          "letter": "D",
+          "text": "filtragem e acesso discricionário."
+        },
+        {
+          "letter": "E",
+          "text": "poli-instanciação e acesso discricionário."
+        }
+      ],
+      "source": {
+        "examId": "poscomp-2017-tipo1-exam",
+        "examSha256": "1be850359bfbe2887e1e4e4e94fc48ec1dabe5ebd6df9fe3ddd1f5193c83263c",
+        "answerKeyId": "poscomp-2017-tipo1-answer-key",
+        "answerKeySha256": "0bafe23b5540c7193b8bb458578b340c0c22ec791431d34f1771b89d2bafe9bf",
+        "answerKeyDefinitive": true,
+        "answerKeyPage": 2
+      }
+    },
+    {
+      "key": "Q53",
+      "kind": "OBJECTIVE",
+      "number": 53,
+      "block": "Tecnologia da Computação",
+      "pages": [
+        18
+      ],
+      "ligatureJoins": [],
+      "status": "revisao-manual",
+      "flags": [
+        "fonte-de-simbolos",
+        "caracteres-suspeitos"
+      ],
+      "answer": "D",
+      "prompt": "Em Engenharia de Software, as atividades abaixo são essenciais à gestão de configuração:\n _______ de gerenciamento de configuração.\n Gerenciamento de _______.\n Gerenciamento de versões e de _______.\n _______ de sistemas.\nAssinale a alternativa que preenche, correta e respectivamente, as lacunas do trecho acima.",
+      "options": [
+        {
+          "letter": "A",
+          "text": "Planejamento – mudanças – componentes – Auditoria"
+        },
+        {
+          "letter": "B",
+          "text": "Definição – auditoria – releases – Construção"
+        },
+        {
+          "letter": "C",
+          "text": "Definição – mudanças – itens de configuração – Auditoria"
+        },
+        {
+          "letter": "D",
+          "text": "Planejamento – mudanças – releases – Construção"
+        },
+        {
+          "letter": "E",
+          "text": "Planejamento – auditoria – itens de configuração – Construção"
+        }
+      ],
+      "source": {
+        "examId": "poscomp-2017-tipo1-exam",
+        "examSha256": "1be850359bfbe2887e1e4e4e94fc48ec1dabe5ebd6df9fe3ddd1f5193c83263c",
+        "answerKeyId": "poscomp-2017-tipo1-answer-key",
+        "answerKeySha256": "0bafe23b5540c7193b8bb458578b340c0c22ec791431d34f1771b89d2bafe9bf",
+        "answerKeyDefinitive": true,
+        "answerKeyPage": 2
+      }
+    },
+    {
+      "key": "Q54",
+      "kind": "OBJECTIVE",
+      "number": 54,
+      "block": "Tecnologia da Computação",
+      "pages": [
+        19
+      ],
+      "ligatureJoins": [],
+      "status": "revisao-manual",
+      "flags": [
+        "fonte-de-simbolos"
+      ],
+      "answer": "A",
+      "prompt": "Em Rede de Computadores, qual entidade indica o processo que receberá o pacote de entrada?",
+      "options": [
+        {
+          "letter": "A",
+          "text": "Porta."
+        },
+        {
+          "letter": "B",
+          "text": "Endereço IP."
+        },
+        {
+          "letter": "C",
+          "text": "Endereço Ethernet."
+        },
+        {
+          "letter": "D",
+          "text": "Identificador do processo."
+        },
+        {
+          "letter": "E",
+          "text": "Endereço URL."
+        }
+      ],
+      "source": {
+        "examId": "poscomp-2017-tipo1-exam",
+        "examSha256": "1be850359bfbe2887e1e4e4e94fc48ec1dabe5ebd6df9fe3ddd1f5193c83263c",
+        "answerKeyId": "poscomp-2017-tipo1-answer-key",
+        "answerKeySha256": "0bafe23b5540c7193b8bb458578b340c0c22ec791431d34f1771b89d2bafe9bf",
+        "answerKeyDefinitive": true,
+        "answerKeyPage": 2
+      }
+    },
+    {
+      "key": "Q55",
+      "kind": "OBJECTIVE",
+      "number": 55,
+      "block": "Tecnologia da Computação",
+      "pages": [
+        19
+      ],
+      "ligatureJoins": [],
+      "status": "revisao-manual",
+      "flags": [
+        "fonte-de-simbolos"
+      ],
+      "answer": "D",
+      "prompt": "Em consultas escritas em SQL, quando há pelo menos um NULL no predicado da cláusula WHERE, o resultado da avaliação é “desconhecido” (exceto quando são explicitamente empregados IS NULL ou IS NOT NULL); por exemplo, o resultado da avaliação de 3+NULL>7 é “desconhecido”. Portanto, “verdadeiro”, “falso” e “desconhecido” são os resultados possíveis na avaliação de predicados da cláusula WHERE. A regra geral é que são selecionadas apenas as combinações de tuplas em que o predicado é avaliado como “verdadeiro”. Seja a relação R que possui quatro tuplas – (12, 15, 5100), (13, NULL, 3500), (14, NULL, NULL) e (15, 12, NULL) – em que o primeiro, o segundo e o terceiro valores em cada tupla referem-se aos atributos at1, at2 e at3, respectivamente. Os comandos a seguir representam consultas sobre R:\n(C1) select * from R where (at1>=12) AND (at2>14)\n(C2) select * from R where (at2>12) OR (at3>3000)\n(C3) select * from R where (NOT (at1<at2))\nA quantidade de tuplas retornadas pelas execuções dos comandos (C1), (C2) e (C3), respectivamente, é:",
+      "options": [
+        {
+          "letter": "A",
+          "text": "dois, um e dois."
+        },
+        {
+          "letter": "B",
+          "text": "dois, dois e um."
+        },
+        {
+          "letter": "C",
+          "text": "um, um e dois."
+        },
+        {
+          "letter": "D",
+          "text": "um, dois e um."
+        },
+        {
+          "letter": "E",
+          "text": "dois, dois, dois."
+        }
+      ],
+      "source": {
+        "examId": "poscomp-2017-tipo1-exam",
+        "examSha256": "1be850359bfbe2887e1e4e4e94fc48ec1dabe5ebd6df9fe3ddd1f5193c83263c",
+        "answerKeyId": "poscomp-2017-tipo1-answer-key",
+        "answerKeySha256": "0bafe23b5540c7193b8bb458578b340c0c22ec791431d34f1771b89d2bafe9bf",
+        "answerKeyDefinitive": true,
+        "answerKeyPage": 2
+      }
+    },
+    {
+      "key": "Q56",
+      "kind": "OBJECTIVE",
+      "number": 56,
+      "block": "Tecnologia da Computação",
+      "pages": [
+        19
+      ],
+      "ligatureJoins": [],
+      "status": "revisao-manual",
+      "flags": [
+        "fonte-de-simbolos",
+        "mencao-a-figura",
+        "caracteres-suspeitos"
+      ],
+      "answer": "C",
+      "prompt": "A UML é um conjunto de notações que servem para modelagem de diferentes aspectos de um sistema de software. Essas notações permitem criar diferentes tipos de diagramas, dentre eles:\n Um Diagrama de ________________ permite modelar a arquitetura do sistema em tempo de execução, mostrando a configuração dos elementos de hardware (nós) e como os componentes de software são mapeados nestes nós.\n Um Diagrama de _____________ permite modelar a organização estrutural da arquitetura/implementação em termos de componentes de software e suas dependências.\n Um Diagrama de _____________ permite modelar a troca de mensagens entre objetos, enfatizando seu sequenciamento no tempo.\n Um Diagrama de _____________ permite modelar a arquitetura através de agrupamentos lógicos, e de dependências entre estes.\nAssinale a alternativa que preenche, correta e respectivamente, as lacunas do trecho acima.",
+      "options": [
+        {
+          "letter": "A",
+          "text": "Implantação – Classes – Sequência – Componentes"
+        },
+        {
+          "letter": "B",
+          "text": "Componentes – Classes – Interação – Pacotes"
+        },
+        {
+          "letter": "C",
+          "text": "Implantação – Componentes – Sequência – Pacotes"
+        },
+        {
+          "letter": "D",
+          "text": "Componentes – Pacotes – Sequência – classes"
+        },
+        {
+          "letter": "E",
+          "text": "Implantação – Componentes – Comunicação – Pacotes"
+        }
+      ],
+      "source": {
+        "examId": "poscomp-2017-tipo1-exam",
+        "examSha256": "1be850359bfbe2887e1e4e4e94fc48ec1dabe5ebd6df9fe3ddd1f5193c83263c",
+        "answerKeyId": "poscomp-2017-tipo1-answer-key",
+        "answerKeySha256": "0bafe23b5540c7193b8bb458578b340c0c22ec791431d34f1771b89d2bafe9bf",
+        "answerKeyDefinitive": true,
+        "answerKeyPage": 2
+      }
+    },
+    {
+      "key": "Q57",
+      "kind": "OBJECTIVE",
+      "number": 57,
+      "block": "Tecnologia da Computação",
+      "pages": [
+        20
+      ],
+      "ligatureJoins": [],
+      "status": "rascunho",
+      "flags": [],
+      "answer": "E",
+      "prompt": "Considerando as transformações entre sistemas de coordenadas 2D e o processo de recorte, analise as assertivas abaixo:\nI. Denomina-se window a área do universo que será mapeada para a tela, e viewport a área de tela que será utilizada nesse processo.\nII. Se as razões entre a largura e altura da window e a largura e a altura da viewport não forem as mesmas, ocorrerá uma mudança não uniforme de escala.\nIII. O recorte de linhas (clipping) pode ser feito tanto no sistema de coordenadas do universo como no da tela.\nQuais estão corretas?",
+      "options": [
+        {
+          "letter": "A",
+          "text": "Apenas I."
+        },
+        {
+          "letter": "B",
+          "text": "Apenas II."
+        },
+        {
+          "letter": "C",
+          "text": "Apenas III."
+        },
+        {
+          "letter": "D",
+          "text": "Apenas I e III."
+        },
+        {
+          "letter": "E",
+          "text": "I, II e III."
+        }
+      ],
+      "source": {
+        "examId": "poscomp-2017-tipo1-exam",
+        "examSha256": "1be850359bfbe2887e1e4e4e94fc48ec1dabe5ebd6df9fe3ddd1f5193c83263c",
+        "answerKeyId": "poscomp-2017-tipo1-answer-key",
+        "answerKeySha256": "0bafe23b5540c7193b8bb458578b340c0c22ec791431d34f1771b89d2bafe9bf",
+        "answerKeyDefinitive": true,
+        "answerKeyPage": 2
+      }
+    },
+    {
+      "key": "Q58",
+      "kind": "OBJECTIVE",
+      "number": 58,
+      "block": "Tecnologia da Computação",
+      "pages": [
+        20
+      ],
+      "ligatureJoins": [],
+      "status": "rascunho",
+      "flags": [],
+      "answer": "B",
+      "prompt": "No processo de visualização tridimensional, a região do universo que será recortada e projetada sobre o plano de projeção é denominada:",
+      "options": [
+        {
+          "letter": "A",
+          "text": "Projeção perspectiva."
+        },
+        {
+          "letter": "B",
+          "text": "Volume de visão."
+        },
+        {
+          "letter": "C",
+          "text": "Sistema de referência da câmera."
+        },
+        {
+          "letter": "D",
+          "text": "Observador."
+        },
+        {
+          "letter": "E",
+          "text": "Plano de recorte frontal."
+        }
+      ],
+      "source": {
+        "examId": "poscomp-2017-tipo1-exam",
+        "examSha256": "1be850359bfbe2887e1e4e4e94fc48ec1dabe5ebd6df9fe3ddd1f5193c83263c",
+        "answerKeyId": "poscomp-2017-tipo1-answer-key",
+        "answerKeySha256": "0bafe23b5540c7193b8bb458578b340c0c22ec791431d34f1771b89d2bafe9bf",
+        "answerKeyDefinitive": true,
+        "answerKeyPage": 2
+      }
+    },
+    {
+      "key": "Q59",
+      "kind": "OBJECTIVE",
+      "number": 59,
+      "block": "Tecnologia da Computação",
+      "pages": [
+        20
+      ],
+      "ligatureJoins": [],
+      "status": "rascunho",
+      "flags": [],
+      "answer": "D",
+      "prompt": "São técnicas de processamento digital todas as opções abaixo, EXCETO:",
+      "options": [
+        {
+          "letter": "A",
+          "text": "Processamento morfológico."
+        },
+        {
+          "letter": "B",
+          "text": "Amostragem e quantização."
+        },
+        {
+          "letter": "C",
+          "text": "Segmentação."
+        },
+        {
+          "letter": "D",
+          "text": "Têmpera simulada."
+        },
+        {
+          "letter": "E",
+          "text": "Limiarização."
+        }
+      ],
+      "source": {
+        "examId": "poscomp-2017-tipo1-exam",
+        "examSha256": "1be850359bfbe2887e1e4e4e94fc48ec1dabe5ebd6df9fe3ddd1f5193c83263c",
+        "answerKeyId": "poscomp-2017-tipo1-answer-key",
+        "answerKeySha256": "0bafe23b5540c7193b8bb458578b340c0c22ec791431d34f1771b89d2bafe9bf",
+        "answerKeyDefinitive": true,
+        "answerKeyPage": 2
+      }
+    },
+    {
+      "key": "Q60",
+      "kind": "OBJECTIVE",
+      "number": 60,
+      "block": "Tecnologia da Computação",
+      "pages": [
+        20
+      ],
+      "ligatureJoins": [],
+      "status": "rascunho",
+      "flags": [],
+      "answer": "E",
+      "prompt": "Qual protocolo faz o mapeamento de endereço IP em endereço Ethernet?",
+      "options": [
+        {
+          "letter": "A",
+          "text": "IEEE 802.11"
+        },
+        {
+          "letter": "B",
+          "text": "DNS"
+        },
+        {
+          "letter": "C",
+          "text": "TCP"
+        },
+        {
+          "letter": "D",
+          "text": "IP"
+        },
+        {
+          "letter": "E",
+          "text": "ARP"
+        }
+      ],
+      "source": {
+        "examId": "poscomp-2017-tipo1-exam",
+        "examSha256": "1be850359bfbe2887e1e4e4e94fc48ec1dabe5ebd6df9fe3ddd1f5193c83263c",
+        "answerKeyId": "poscomp-2017-tipo1-answer-key",
+        "answerKeySha256": "0bafe23b5540c7193b8bb458578b340c0c22ec791431d34f1771b89d2bafe9bf",
+        "answerKeyDefinitive": true,
+        "answerKeyPage": 2
+      }
+    },
+    {
+      "key": "Q61",
+      "kind": "OBJECTIVE",
+      "number": 61,
+      "block": "Tecnologia da Computação",
+      "pages": [
+        20
+      ],
+      "ligatureJoins": [],
+      "status": "revisao-manual",
+      "flags": [
+        "mencao-a-figura"
+      ],
+      "answer": "B",
+      "prompt": "Sobre a transformada wavelet para processamento digital de imagens, é correto afirmar que:",
+      "options": [
+        {
+          "letter": "A",
+          "text": "É um algoritmo que produz classificação de objetos na imagem."
+        },
+        {
+          "letter": "B",
+          "text": "É uma técnica que permite o processamento da imagem em multirresolução."
+        },
+        {
+          "letter": "C",
+          "text": "É uma técnica capaz de extrair frequências da imagem sem a localização temporal das mesmas."
+        },
+        {
+          "letter": "D",
+          "text": "É uma técnica que permite a geração de imagens de maior resolução."
+        },
+        {
+          "letter": "E",
+          "text": "É um algoritmo capaz de compreender informações granulares em imagens digitais."
+        }
+      ],
+      "source": {
+        "examId": "poscomp-2017-tipo1-exam",
+        "examSha256": "1be850359bfbe2887e1e4e4e94fc48ec1dabe5ebd6df9fe3ddd1f5193c83263c",
+        "answerKeyId": "poscomp-2017-tipo1-answer-key",
+        "answerKeySha256": "0bafe23b5540c7193b8bb458578b340c0c22ec791431d34f1771b89d2bafe9bf",
+        "answerKeyDefinitive": true,
+        "answerKeyPage": 2
+      }
+    },
+    {
+      "key": "Q62",
+      "kind": "OBJECTIVE",
+      "number": 62,
+      "block": "Tecnologia da Computação",
+      "pages": [
+        21
+      ],
+      "ligatureJoins": [],
+      "status": "rascunho",
+      "flags": [],
+      "answer": "B",
+      "prompt": "Qual é o estilo de comunicação indireta no qual publicadores divulgam eventos estruturados para um serviço de eventos e assinantes expressam interesse em eventos específicos por meio de assinaturas?",
+      "options": [
+        {
+          "letter": "A",
+          "text": "Comunicação em grupo."
+        },
+        {
+          "letter": "B",
+          "text": "Sistema publicar-assinar."
+        },
+        {
+          "letter": "C",
+          "text": "Filas de mensagens."
+        },
+        {
+          "letter": "D",
+          "text": "Memória compartilhada distribuída."
+        },
+        {
+          "letter": "E",
+          "text": "Espaços de tuplas."
+        }
+      ],
+      "source": {
+        "examId": "poscomp-2017-tipo1-exam",
+        "examSha256": "1be850359bfbe2887e1e4e4e94fc48ec1dabe5ebd6df9fe3ddd1f5193c83263c",
+        "answerKeyId": "poscomp-2017-tipo1-answer-key",
+        "answerKeySha256": "0bafe23b5540c7193b8bb458578b340c0c22ec791431d34f1771b89d2bafe9bf",
+        "answerKeyDefinitive": true,
+        "answerKeyPage": 2
+      }
+    },
+    {
+      "key": "Q63",
+      "kind": "OBJECTIVE",
+      "number": 63,
+      "block": "Tecnologia da Computação",
+      "pages": [
+        21
+      ],
+      "ligatureJoins": [],
+      "status": "rascunho",
+      "flags": [],
+      "answer": "D",
+      "prompt": "Uma representação intermediária do programa fonte pode ser gerada com a transformação da árvore de derivação em um segmento de código. Em relação à etapa de geração de código intermediário do compilador, qual das alternativas está INCORRETA?",
+      "options": [
+        {
+          "letter": "A",
+          "text": "Definindo-se uma representação intermediária adequada, um compilador construído pode combinar um front-end para uma linguagem x com um back-end para a linguagem y."
+        },
+        {
+          "letter": "B",
+          "text": "Árvores de sintaxe e códigos de três endereços são algumas das possibilidades de representação intermediária."
+        },
+        {
+          "letter": "C",
+          "text": "Linguagens de alto nível, como, por exemplo, a linguagem C, podem ser utilizadas como uma forma de representação intermediária."
+        },
+        {
+          "letter": "D",
+          "text": "Na geração de código intermediário, são realizadas tarefas como seleção de instruções, alocação e atribuição de registrador e escalonamento de instruções que dependem do conhecimento da máquina-alvo para a qual será gerado o código objeto."
+        },
+        {
+          "letter": "E",
+          "text": "Uma das vantagens da aplicação da fase de geração de código intermediário é a possibilidade de realização de otimização e a tradução do código para diversas máquinas."
+        }
+      ],
+      "source": {
+        "examId": "poscomp-2017-tipo1-exam",
+        "examSha256": "1be850359bfbe2887e1e4e4e94fc48ec1dabe5ebd6df9fe3ddd1f5193c83263c",
+        "answerKeyId": "poscomp-2017-tipo1-answer-key",
+        "answerKeySha256": "0bafe23b5540c7193b8bb458578b340c0c22ec791431d34f1771b89d2bafe9bf",
+        "answerKeyDefinitive": true,
+        "answerKeyPage": 2
+      }
+    },
+    {
+      "key": "Q64",
+      "kind": "OBJECTIVE",
+      "number": 64,
+      "block": "Tecnologia da Computação",
+      "pages": [
+        21
+      ],
+      "ligatureJoins": [],
+      "status": "rascunho",
+      "flags": [],
+      "answer": "A",
+      "prompt": "Em sistemas de arquivos distribuídos, o requisito no qual os programas clientes não devem conhecer a distribuição de arquivos, sendo que um único conjunto de operações é fornecido para acesso a arquivos locais e remotos, é denominado transparência de",
+      "options": [
+        {
+          "letter": "A",
+          "text": "acesso."
+        },
+        {
+          "letter": "B",
+          "text": "desempenho."
+        },
+        {
+          "letter": "C",
+          "text": "escala."
+        },
+        {
+          "letter": "D",
+          "text": "localização."
+        },
+        {
+          "letter": "E",
+          "text": "mobilidade."
+        }
+      ],
+      "source": {
+        "examId": "poscomp-2017-tipo1-exam",
+        "examSha256": "1be850359bfbe2887e1e4e4e94fc48ec1dabe5ebd6df9fe3ddd1f5193c83263c",
+        "answerKeyId": "poscomp-2017-tipo1-answer-key",
+        "answerKeySha256": "0bafe23b5540c7193b8bb458578b340c0c22ec791431d34f1771b89d2bafe9bf",
+        "answerKeyDefinitive": true,
+        "answerKeyPage": 2
+      }
+    },
+    {
+      "key": "Q65",
+      "kind": "OBJECTIVE",
+      "number": 65,
+      "block": "Tecnologia da Computação",
+      "pages": [
+        21
+      ],
+      "ligatureJoins": [],
+      "status": "rascunho",
+      "flags": [],
+      "answer": "B",
+      "prompt": "Ethernet é um padrão para redes locais. Qual das alternativas abaixo NÃO é função do Ethernet?",
+      "options": [
+        {
+          "letter": "A",
+          "text": "Conexão de redes locais."
+        },
+        {
+          "letter": "B",
+          "text": "Controle de congestionamento."
+        },
+        {
+          "letter": "C",
+          "text": "Envio de pacotes."
+        },
+        {
+          "letter": "D",
+          "text": "Definição de cabeamento e sinais elétricos."
+        },
+        {
+          "letter": "E",
+          "text": "Detecção de colisão."
+        }
+      ],
+      "source": {
+        "examId": "poscomp-2017-tipo1-exam",
+        "examSha256": "1be850359bfbe2887e1e4e4e94fc48ec1dabe5ebd6df9fe3ddd1f5193c83263c",
+        "answerKeyId": "poscomp-2017-tipo1-answer-key",
+        "answerKeySha256": "0bafe23b5540c7193b8bb458578b340c0c22ec791431d34f1771b89d2bafe9bf",
+        "answerKeyDefinitive": true,
+        "answerKeyPage": 2
+      }
+    },
+    {
+      "key": "Q66",
+      "kind": "OBJECTIVE",
+      "number": 66,
+      "block": "Tecnologia da Computação",
+      "pages": [
+        21
+      ],
+      "ligatureJoins": [],
+      "status": "rascunho",
+      "flags": [],
+      "answer": "D",
+      "prompt": "Inteligência Artificial é uma área da ciência que se propõe a elaborar algoritmos que simulem a capacidade cognitiva humana. Assinale a técnica computacional que NÃO faz parte de Inteligência Artificial.",
+      "options": [
+        {
+          "letter": "A",
+          "text": "Sistemas multiagentes."
+        },
+        {
+          "letter": "B",
+          "text": "Redes neurais artificiais."
+        },
+        {
+          "letter": "C",
+          "text": "Algoritmos genéticos."
+        },
+        {
+          "letter": "D",
+          "text": "Filtros de transformação espacial."
+        },
+        {
+          "letter": "E",
+          "text": "Lógica difusa."
+        }
+      ],
+      "source": {
+        "examId": "poscomp-2017-tipo1-exam",
+        "examSha256": "1be850359bfbe2887e1e4e4e94fc48ec1dabe5ebd6df9fe3ddd1f5193c83263c",
+        "answerKeyId": "poscomp-2017-tipo1-answer-key",
+        "answerKeySha256": "0bafe23b5540c7193b8bb458578b340c0c22ec791431d34f1771b89d2bafe9bf",
+        "answerKeyDefinitive": true,
+        "answerKeyPage": 2
+      }
+    },
+    {
+      "key": "Q67",
+      "kind": "OBJECTIVE",
+      "number": 67,
+      "block": "Tecnologia da Computação",
+      "pages": [
+        22
+      ],
+      "ligatureJoins": [],
+      "status": "rascunho",
+      "flags": [],
+      "answer": "A",
+      "prompt": "Analise as seguintes afirmações sobre comunicação entre processos em sistemas distribuídos:\nI. A essência da comunicação persistente é que uma mensagem apresentada para transmissão é armazenada pelo sistema de comunicação pelo tempo que for necessário para entregá-la.\nII. Em comunicação transiente, nenhuma facilidade de armazenamento é oferecida de modo que o receptor deve estar preparado para aceitar a mensagem quando ela for enviada.\nIII. Em comunicação síncrona, o remetente tem permissão de continuar imediatamente após a mensagem ter sido apresentada para transmissão, possivelmente antes de ela ter sido enviada.\nIV. Em comunicação assíncrona, o remetente é bloqueado no mínimo até que uma mensagem seja recebida. Alternativamente, o remetente pode ser bloqueado até ocorrer a entrega da mensagem ou, até mesmo, até que o receptor tenha respondido.\nQuais estão corretas?",
+      "options": [
+        {
+          "letter": "A",
+          "text": "Apenas I e II."
+        },
+        {
+          "letter": "B",
+          "text": "Apenas III e IV."
+        },
+        {
+          "letter": "C",
+          "text": "Apenas I, II e III."
+        },
+        {
+          "letter": "D",
+          "text": "Apenas II, III e IV."
+        },
+        {
+          "letter": "E",
+          "text": "I, II, III e IV."
+        }
+      ],
+      "source": {
+        "examId": "poscomp-2017-tipo1-exam",
+        "examSha256": "1be850359bfbe2887e1e4e4e94fc48ec1dabe5ebd6df9fe3ddd1f5193c83263c",
+        "answerKeyId": "poscomp-2017-tipo1-answer-key",
+        "answerKeySha256": "0bafe23b5540c7193b8bb458578b340c0c22ec791431d34f1771b89d2bafe9bf",
+        "answerKeyDefinitive": true,
+        "answerKeyPage": 2
+      }
+    },
+    {
+      "key": "Q68",
+      "kind": "OBJECTIVE",
+      "number": 68,
+      "block": "Tecnologia da Computação",
+      "pages": [
+        22
+      ],
+      "ligatureJoins": [],
+      "status": "rascunho",
+      "flags": [],
+      "answer": "A",
+      "prompt": "A tarefa principal de um analisador léxico consiste em ler os caracteres da entrada do programa-fonte, agrupá-los em lexemas e gerar uma sequência de tokens que será enviada ao analisador sintático. Sobre o analisador léxico, analise as assertivas abaixo:\nI. Além da identificação de lexemas, outras tarefas podem ser realizadas por esse analisador, tais como: remoção de comentários e espaços em branco e a associação de mensagens de erros às linhas do programa-fonte.\nII. Token é a unidade básica do texto-fonte. Pode ser representado por três informações: a classe do token, que representa o tipo do token reconhecido, o valor do token, que é o texto do lexema reconhecido e a posição que indica o local do texto-fonte (linha e coluna) onde ocorreu o token.\nIII. Expressões regulares e geradores de analisadores léxicos são notações utilizadas para especificar os padrões de lexemas.\nIV. Na análise léxica, uma representação intermediária do tipo árvore é criada. Esta apresenta a estrutura gramatical da sequência de tokens.\nQuais estão corretas?",
+      "options": [
+        {
+          "letter": "A",
+          "text": "Apenas I."
+        },
+        {
+          "letter": "B",
+          "text": "Apenas II."
+        },
+        {
+          "letter": "C",
+          "text": "Apenas IV."
+        },
+        {
+          "letter": "D",
+          "text": "Apenas I e II."
+        },
+        {
+          "letter": "E",
+          "text": "Apenas III e IV."
+        }
+      ],
+      "source": {
+        "examId": "poscomp-2017-tipo1-exam",
+        "examSha256": "1be850359bfbe2887e1e4e4e94fc48ec1dabe5ebd6df9fe3ddd1f5193c83263c",
+        "answerKeyId": "poscomp-2017-tipo1-answer-key",
+        "answerKeySha256": "0bafe23b5540c7193b8bb458578b340c0c22ec791431d34f1771b89d2bafe9bf",
+        "answerKeyDefinitive": true,
+        "answerKeyPage": 2
+      }
+    },
+    {
+      "key": "Q69",
+      "kind": "OBJECTIVE",
+      "number": 69,
+      "block": "Tecnologia da Computação",
+      "pages": [
+        22
+      ],
+      "ligatureJoins": [],
+      "status": "rascunho",
+      "flags": [],
+      "answer": "B",
+      "prompt": "O termo Aprendizado de Máquina pode ser corretamente definido como:",
+      "options": [
+        {
+          "letter": "A",
+          "text": "A capacidade de um dispositivo eletrônico resolver um problema."
+        },
+        {
+          "letter": "B",
+          "text": "A construção de sistemas capazes de adquirir conhecimento a partir de exemplos."
+        },
+        {
+          "letter": "C",
+          "text": "Um programa de computador que toma decisões baseado em experiências não mapeadas."
+        },
+        {
+          "letter": "D",
+          "text": "Um programa de computador que executa com perfeição uma tarefa."
+        },
+        {
+          "letter": "E",
+          "text": "Um programa de computador que evolui automaticamente para versões aprimoradas."
+        }
+      ],
+      "source": {
+        "examId": "poscomp-2017-tipo1-exam",
+        "examSha256": "1be850359bfbe2887e1e4e4e94fc48ec1dabe5ebd6df9fe3ddd1f5193c83263c",
+        "answerKeyId": "poscomp-2017-tipo1-answer-key",
+        "answerKeySha256": "0bafe23b5540c7193b8bb458578b340c0c22ec791431d34f1771b89d2bafe9bf",
+        "answerKeyDefinitive": true,
+        "answerKeyPage": 2
+      }
+    },
+    {
+      "key": "Q70",
+      "kind": "OBJECTIVE",
+      "number": 70,
+      "block": "Tecnologia da Computação",
+      "pages": [
+        23
+      ],
+      "ligatureJoins": [],
+      "status": "revisao-manual",
+      "flags": [
+        "fonte-de-simbolos",
+        "caracteres-suspeitos"
+      ],
+      "answer": "D",
+      "prompt": "Requisitos não funcionais de software são aqueles que não dizem respeito às funções específicas de software, mas, sim, a propriedades que o sistema deve possuir, ou restrições que deve atender. Existem diferentes tipos de requisitos funcionais. Abaixo estão listados exemplos para diferentes tipos de requisitos não funcionais:\n ________________: o software deve ser desenvolvido utilizando a linguagem de programação Java versão 7.4.\n ________________: deve ser possível acessar o sistema a partir dos browsers Chrome, Internet Explorer e Safari.\n ________________: o sistema deve extrair os tweets da plataforma Tweeter utilizando a API REST disponível para este fim (detalhes de acesso à API em www.tweeter.com/API).\nAssinale a alternativa que preenche, correta e respectivamente, as lacunas do trecho acima.",
+      "options": [
+        {
+          "letter": "A",
+          "text": "Desempenho – Portabilidade – Padrões"
+        },
+        {
+          "letter": "B",
+          "text": "Eficiência – Padrões – Portabilidade"
+        },
+        {
+          "letter": "C",
+          "text": "Implementação – Interoperabilidade – Portabilidade"
+        },
+        {
+          "letter": "D",
+          "text": "Implementação – Portabilidade – Interoperabilidade"
+        },
+        {
+          "letter": "E",
+          "text": "Eficiência – Padrões – Interoperabilidade"
+        }
+      ],
+      "source": {
+        "examId": "poscomp-2017-tipo1-exam",
+        "examSha256": "1be850359bfbe2887e1e4e4e94fc48ec1dabe5ebd6df9fe3ddd1f5193c83263c",
+        "answerKeyId": "poscomp-2017-tipo1-answer-key",
+        "answerKeySha256": "0bafe23b5540c7193b8bb458578b340c0c22ec791431d34f1771b89d2bafe9bf",
+        "answerKeyDefinitive": true,
+        "answerKeyPage": 2
+      }
+    }
+  ]
+}

@@ -85,6 +85,6 @@ A partir de 30/10 os recortes ficam commitados em `data/question-crops/` e o man
 
 ## Conferências retidas (`held/`)
 
-`held/` guarda conferências completas cuja publicação ainda não foi liberada. O `bootstrap-content` do deploy publica toda conferência da pasta principal e busca prova e gabarito só no catálogo do Inep (`data/official-sources.json`). Por isso, uma prova de outra família nessa pasta derruba a carga de conteúdo ao iniciar o contêiner ou publica antes da hora. O teste `tests/agent-reviews.test.ts` barra esse caso.
+`held/` guarda conferências completas cuja publicação ainda não foi liberada, por exemplo uma edição do POSCOMP cujo formato ainda não está no banco. O `bootstrap-content` do deploy publica toda conferência da pasta principal e busca prova e gabarito nos catálogos (Inep, auxiliar e POSCOMP). O teste `tests/agent-reviews.test.ts` exige que cada conferência da pasta principal tenha prova e gabarito catalogados.
 
-- `held/poscomp-2024-exam.json`: conferência independente do POSCOMP 2024 (harness `claude-code`; extração e explicações do Antigravity). Sai daqui quando o `POS-IMP1` fizer o bootstrap ler o catálogo do POSCOMP e as salvaguardas do ADR-017 existirem. Resumo em [docs/reviews/2026-12-03-poscomp-2024-conferencia.md](../../docs/reviews/2026-12-03-poscomp-2024-conferencia.md).
+O POSCOMP 2022–2026 saiu de `held/` no `POS-PUB1` (04/12/2026), com as salvaguardas do ADR-017 cumpridas. Relatórios em [docs/reviews/](../../docs/reviews/). Publicar no banco não basta para aparecer no site: a família só é servida quando `EXAM_FAMILIES` inclui `POSCOMP`.

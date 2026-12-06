@@ -103,3 +103,17 @@ test("modality, family, duration and spine helpers cover multi-exam values", () 
   assert.equal(supportsEnade2026Format("enade-computacao"), true);
   assert.equal(supportsEnade2026Format("poscomp"), false);
 });
+
+test("o início usa o formato vigente da trilha e o descreve sem inventar dados", async () => {
+  const { latestFormat, formatFactsLabel, formatMapLabel } = await import("../apps/web/src/exam-tracks.js");
+  const old = { id: "poscomp-2022", yearFrom: 2022, yearTo: 2025, modality: null, minutes: 240, questionCount: 70, optionCount: 5,
+    blocks: [{ label: "Matemática", first: 1, last: 20 }, { label: "Fundamentos da Computação", first: 21, last: 50 }, { label: "Tecnologia de Computação", first: 51, last: 70 }] };
+  const current = { ...old, id: "poscomp-2026", yearFrom: 2026, yearTo: 2100, optionCount: 4 };
+  const withoutBlocks = { ...old, id: "enade-2004", yearFrom: 2027, questionCount: null, blocks: [] };
+  assert.equal(latestFormat([old, current, withoutBlocks])?.id, "poscomp-2026");
+  assert.equal(latestFormat([withoutBlocks]), null);
+  assert.equal(formatFactsLabel(current), "70 questões · 4 h · 4 alternativas");
+  assert.equal(formatFactsLabel({ ...current, questionCount: null, minutes: 0 }), "70 questões · 4 alternativas");
+  assert.equal(formatMapLabel(current), "Mapa da prova: 20 questões de Matemática, 30 questões de Fundamentos da Computação e 20 questões de Tecnologia de Computação.");
+  assert.equal(formatMapLabel({ ...current, blocks: [{ label: "Formação Geral", first: 1, last: 1 }] }), "Mapa da prova: 1 questão de Formação Geral.");
+});

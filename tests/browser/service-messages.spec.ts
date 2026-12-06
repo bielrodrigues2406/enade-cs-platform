@@ -1,7 +1,7 @@
 import { expect, test, type Page } from "@playwright/test";
 
-const unavailable = "O CadernoCC está temporariamente indisponível. Tente novamente em instantes.";
-const maintenance = "O CadernoCC está em manutenção. Tente novamente mais tarde.";
+const unavailable = "O Caderno está temporariamente indisponível. Tente novamente em instantes.";
+const maintenance = "O Caderno está em manutenção. Tente novamente mais tarde.";
 
 async function catalog(page: Page) {
   await page.goto("/questoes");

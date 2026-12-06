@@ -33,7 +33,7 @@ export class ReviewController {
     const result = await db.query(
       `WITH latest AS (
         SELECT DISTINCT ON (v.question_id)
-          v.question_id,v.id,v.title,v.topic,v.origin,v.demonstration,
+          v.question_id,v.id,v.title,v.topic,v.origin,v.author_credit,v.demonstration,
           v.version_number,a.updated_at,
           a.option_id=v.correct_option_id AS correct,c.current_version_id
         FROM answer a
@@ -60,7 +60,7 @@ export class ReviewController {
         ) t),'[]'::json),
         'total',(SELECT count(*)::integer FROM pending),
         'items',COALESCE((SELECT json_agg(i ORDER BY i."answeredAt",i.id) FROM (
-          SELECT id,question_id AS "questionId",title,topic,origin,demonstration,
+          SELECT id,question_id AS "questionId",title,topic,origin,author_credit AS "authorCredit",demonstration,
             version_number AS "versionNumber",updated_at AS "answeredAt",
             current_version_id AS "currentVersionId",
             (SELECT r.body FROM answer_reflection r

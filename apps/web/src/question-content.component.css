@@ -1,0 +1,210 @@
+/*
+ * Questão: assunto, título e uma única linha de fonte fora da prova; durante a
+ * prova, só o enunciado e a fonte curta (docs/DESIGN-CADERNO.md §5.3). O
+ * recorte e a folha de respostas por letra continuam em styles.css porque a
+ * discursiva também os usa.
+ */
+
+/* Selo das questões geradas por IA: visível no banco, no treino misturado e na prova. */
+.ai-flag {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--space-1) var(--space-3);
+  margin: 0 0 var(--space-3);
+  padding: var(--space-2) var(--space-3);
+  border: var(--border-thin) solid var(--color-warning-border);
+  border-radius: var(--radius-md);
+  background: var(--color-warning-bg);
+  color: var(--color-text);
+  font-size: var(--text-sm);
+  line-height: 1.45;
+}
+.ai-flag-tag {
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--color-warning-text);
+}
+
+/* Assunto: a área em negrito e o tópico ao lado, como a rubrica de uma folha. */
+.question-subject {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 var(--space-2);
+  margin: 0 0 var(--space-2);
+  font-size: var(--text-sm);
+  line-height: 1.45;
+  color: var(--color-text-muted);
+}
+.question-subject strong {
+  font-weight: var(--weight-semibold);
+  color: var(--color-text);
+}
+.question-subject-detail::before {
+  content: "·";
+  margin-right: var(--space-2);
+  color: var(--color-border-control);
+}
+
+:host h1 {
+  margin: 0 0 var(--space-2);
+}
+
+/* Linha de fonte: origem, edição e página do PDF, separadas por ponto médio. */
+.question-source {
+  margin: 0 0 var(--space-6);
+  padding-bottom: var(--space-4);
+  border-bottom: var(--border-thin) solid var(--color-border);
+  font-size: var(--text-sm);
+  line-height: 1.6;
+  color: var(--color-text-muted);
+  overflow-wrap: anywhere;
+}
+.question-source > span:not(:last-child)::after {
+  content: "·";
+  margin-inline: var(--space-2);
+  color: var(--color-border-control);
+}
+.question-source a,
+.question-origin a {
+  color: var(--color-accent);
+}
+
+.question-tools {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: var(--space-1) var(--space-4);
+  margin-left: auto;
+}
+.question-tools .text-button {
+  min-height: 44px;
+  font-size: var(--text-sm);
+}
+.question-tools .text-button[aria-expanded="true"] {
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 4px;
+}
+.question-text-source {
+  margin: calc(-1 * var(--space-2)) 0 var(--space-4);
+  font-size: var(--text-sm);
+  color: var(--color-text-muted);
+}
+
+/* Leitura em texto: a transcrição abre logo abaixo do recorte, como uma folha de apoio. */
+.question-reading {
+  margin: 0 0 var(--space-6);
+  padding: var(--space-4) var(--space-5);
+  border-left: 3px solid var(--color-highlight);
+  background: var(--color-surface);
+}
+.question-reading-note {
+  margin: 0 0 var(--space-3);
+  font-size: var(--text-xs);
+  color: var(--color-text-muted);
+}
+.question-reading-prompt,
+.question-reading-option {
+  margin: 0 0 var(--space-3);
+  font-family: var(--font-reading);
+  font-size: var(--text-reading);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.question-reading-option:last-child {
+  margin-bottom: 0;
+}
+
+/* Figura do enunciado gerado: largura de leitura, papel por trás para SVG transparente. */
+.prompt-figure {
+  max-width: var(--measure-reading);
+  margin: 0 0 var(--space-6);
+}
+.prompt-figure img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border: var(--border-thin) solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--paper-0, #fff);
+}
+.prompt-figure figcaption {
+  margin-top: var(--space-2);
+  font-size: var(--text-xs);
+  color: var(--color-text-muted);
+}
+
+/* Ampliar: tela cheia; a barra fica parada e só a imagem rola, nos dois sentidos. */
+dialog.zoom {
+  width: 100vw;
+  max-width: none;
+  height: 100dvh;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: var(--color-bg);
+  overflow: hidden;
+}
+dialog.zoom[open] {
+  display: flex;
+  flex-direction: column;
+  transition: opacity var(--duration-base) var(--ease-out);
+}
+@starting-style {
+  dialog.zoom[open] {
+    opacity: 0;
+  }
+}
+dialog.zoom::backdrop {
+  background: color-mix(in srgb, var(--color-text) 40%, transparent);
+}
+.zoom-body {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+  padding-bottom: var(--space-8);
+}
+.zoom-bar {
+  flex: none;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--space-4);
+  padding: var(--space-3) var(--space-5);
+  border-bottom: var(--border-thin) solid var(--color-border);
+  background: var(--color-bg);
+  font-weight: var(--weight-semibold);
+}
+/* 200 dpi ÷ 1,4 deixa o texto da prova perto de 20 px; no celular, ÷ 2,1
+   fica perto de 13 px e a imagem rola na horizontal. */
+dialog.zoom img {
+  display: block;
+  width: calc(var(--image-width) * 1px / 1.4);
+  max-width: none;
+  height: auto;
+  margin: var(--space-5) auto 0;
+  padding: var(--space-4);
+  border: var(--border-thin) solid var(--color-border);
+  background: var(--color-surface);
+}
+
+@media (max-width: 700px) {
+  dialog.zoom img {
+    width: calc(var(--image-width) * 1px / 2.1);
+    margin-inline: var(--space-3);
+  }
+  .question-reading {
+    padding: var(--space-3) var(--space-4);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  dialog.zoom[open] {
+    transition: none;
+  }
+}

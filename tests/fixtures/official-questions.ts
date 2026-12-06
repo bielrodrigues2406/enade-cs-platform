@@ -16,8 +16,12 @@ const URLS: Record<Family, string> = {
 };
 const sha = (value: string) => createHash("sha256").update(value).digest("hex");
 
+/**
+ * `sha256` é o do PDF; sem ele, um hash do id. A página inicial usa o de uma
+ * capa do manifesto (data/exam-covers) para a prova TEST ONLY ganhar capa.
+ */
 export async function insertSource(client: Queryable, family: Family, kind: "EXAM" | "ANSWER_KEY" | "RESPONSE_STANDARD",
-  year: number, course = "computacao", modality?: string): Promise<string> {
+  year: number, course = "computacao", modality?: string, sha256?: string): Promise<string> {
   const id = randomUUID();
   const resolvedModality = modality ?? (family === "PND" ? "DOCENTE" : "BACHARELADO");
   await client.query(
@@ -25,7 +29,7 @@ export async function insertSource(client: Queryable, family: Family, kind: "EXA
        course_slug,status,is_final,key_finality,verification_origin,assisted_verifier,reviewed_at)
      VALUES($1,'TEST ONLY prova',$2,$3,$4,'TEST ONLY Computação',$5,$6,64,2,$7,$8,
        'VERIFIED',$9,$10,'ASSISTED','test-only-reviewer',clock_timestamp())`,
-    [id, `${URLS[family]}${id}.pdf`, kind, year, resolvedModality, sha(id), family, course,
+    [id, `${URLS[family]}${id}.pdf`, kind, year, resolvedModality, sha256 ?? sha(id), family, course,
       kind === "ANSWER_KEY", kind === "ANSWER_KEY" ? "ONLY_PUBLISHED" : null],
   );
   return id;
@@ -48,9 +52,10 @@ export async function removeTestExams(client: Queryable, family: Family, year: n
   await client.query("DELETE FROM source_document WHERE id=ANY($1::uuid[])", [sources]);
 }
 
-/** Prova e gabarito final da mesma família, ano e curso. */
-export async function insertExam(client: Queryable, family: Family, year: number, course = "computacao", modality?: string): Promise<OfficialExam> {
-  const id = await insertSource(client, family, "EXAM", year, course, modality);
+/** Prova e gabarito final da mesma família, ano e curso; `examSha256` é o do PDF da prova. */
+export async function insertExam(client: Queryable, family: Family, year: number, course = "computacao", modality?: string,
+  examSha256?: string): Promise<OfficialExam> {
+  const id = await insertSource(client, family, "EXAM", year, course, modality, examSha256);
   const key = await insertSource(client, family, "ANSWER_KEY", year, course, modality);
   return { id, key, credit: family === "POSCOMP" ? "SBC" : "Inep" };
 }
@@ -60,6 +65,8 @@ export type OfficialOptions = {
   draft?: boolean;
   /** Apresentação em imagem com este recorte (já gravado em question_asset). */
   imageSha?: string;
+  /** Texto das alternativas A e B; publicadas, elas não mudam mais. */
+  optionTexts?: [string, string];
 };
 
 /**
@@ -81,7 +88,7 @@ export async function insertOfficial(client: Queryable, exam: OfficialExam, numb
       options.imageSha ? "IMAGE" : "TEXT"]);
   for (const [position, letter] of ["A", "B"].entries())
     await client.query("INSERT INTO question_option(question_id,id,text,position) VALUES($1,$2,$3,$4)",
-      [id, `${id}-${letter}`, `TEST ONLY ${letter}`, position]);
+      [id, `${id}-${letter}`, options.optionTexts?.[position] ?? `TEST ONLY ${letter}`, position]);
   if (options.imageSha)
     await client.query(
       "INSERT INTO question_version_image(version_id,position,asset_sha256,source_page,box,dpi) VALUES($1,1,$2,1,ARRAY[0,0,100,100]::numeric[],200)",

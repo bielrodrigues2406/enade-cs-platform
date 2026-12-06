@@ -1,0 +1,196 @@
+{
+  "packet": "enade-2021-ads-exam-q9-q35",
+  "explainer": "antigravity-enade-2026-12-04",
+  "cropsManifestSha256": "3eaf90a96eeefca300ea0fba73ab3820082a794bff4eaa4e27d4f0f9f7b93da9",
+  "items": [
+    {
+      "key": "Q9",
+      "area": "Engenharia de software",
+      "subject": "Distinção entre requisito funcional e não funcional",
+      "explanation": "A questão define requisitos funcionais e não funcionais em engenharia de software e pede qual alternativa exemplifica um requisito funcional.\n\nA alternativa C está correta ('O software deve emitir relatórios de compras a cada quinze dias'). Um requisito funcional descreve o QUE o sistema deve fazer — serviços, funcionalidades e saídas produzidas para atender às necessidades de negócio do usuário (neste caso, a geração periódica de relatórios de compras).\n\nTodas as demais alternativas expressam requisitos não funcionais (restrições de plataforma, processo, desempenho ou qualidade): A impõe ambiente operacional ('sistema Linux' — portabilidade/ambiente); B limita o cronograma do projeto ('não deve ultrapassar seis meses' — restrição organizacional/projeto); D fixa critério de desempenho ('tempo de resposta… não deve ultrapassar 30 segundos'); e E estabelece restrição de segurança/controle de acesso à base de dados.",
+      "keyConcern": ""
+    },
+    {
+      "key": "Q10",
+      "area": "Programação",
+      "subject": "Passagem por ponteiro e alternância em matriz em C",
+      "explanation": "A questão pede a implementação em C das funções criar_molde e alternar_estampa para preencher um padrão xadrez alternando ' ' e '#' em matriz[40][50], sabendo que l é a quantidade de linhas e c de colunas e cada linha começa alternando em relação à primeira coluna da linha anterior (como mostrado no padrão 6×6: linha 0 começa com ' ', linha 1 com '#', linha 2 com ' ').\n\nA alternativa D está correta. Como alternar_estampa precisa atualizar o estado da estampa para as chamadas seguintes fora do seu escopo, deve receber char *proxima por referência (ponteiro), atualizando *proxima e retornando o novo caractere. Além disso, para garantir que mesmo com número par de colunas c a linha seguinte comece alternada em relação à linha i, criar_molde reajusta proxima = molde[i][0] ao término de cada linha i (assim, se a linha 0 começou com ' ', a linha 1 começará invertida com '#', reproduzindo o quadriculado exato).\n\nB e E passam proxima por valor (não alteram o estado em criar_molde); C não altera *proxima; e A falha para número par de colunas.",
+      "keyConcern": ""
+    },
+    {
+      "key": "Q11",
+      "area": "Algoritmos",
+      "subject": "Operação push em pilha simplesmente encadeada em Java",
+      "explanation": "A questão exibe a classe PilhaEncadeada em Java (com atributo private No topo e operações pop() e top() que manipulam sempre a ponta referenciada por topo) e pede a implementação correta de push(int elemento).\n\nA alternativa E está correta: cria-se o novo nó (No novo = new No(elemento);), aponta-se seu sucessor para o topo atual (novo.prox = topo;) e atualiza-se topo = novo;. Quando a pilha está vazia (topo == null), novo.prox recebe null e topo passa a apontar para novo; quando não está vazia, o novo nó fica antes do antigo topo, garantindo que o próximo pop() retire exatamente o elemento recém-inserido em O(1) (política LIFO).\n\nAs demais alternativas quebram a pilha: A anexa após topo e nunca avança topo (perde elementos além do segundo); B descarta todos os nós anteriores sem ligar novo.prox = topo; C provoca NullPointerException em pilha vazia e sobrescreve topo.dado; e D avança topo até null, causando NullPointerException em topo.prox = novo.",
+      "keyConcern": ""
+    },
+    {
+      "key": "Q12",
+      "area": "Engenharia de software",
+      "subject": "Métodos ágeis: XP (TDD), Scrum (PO) e quadro Kanban",
+      "explanation": "A questão contextualiza uma equipe ágil que combina Scrum, eXtreme Programming (XP) e quadro Kanban e avalia quatro afirmações.\n\nA alternativa C está correta (I, II e IV). Em I, os métodos ágeis empregam ciclos iterativos e incrementais curtos, entrega rápida de valor, adaptação a mudanças e colaboração estreita do cliente (verdadeira). Em II, na XP destaca-se o desenvolvimento orientado a testes (TDD), no qual desenvolvedores escrevem testes automatizados unitários antes de implementar o código da funcionalidade (verdadeira). Em IV, o quadro Kanban oferece gestão visual do fluxo de tarefas em colunas de progresso ao longo do desenvolvimento (verdadeira).\n\nA afirmação III é falsa: no Scrum, o responsável por gerenciar e priorizar o Product Backlog é o Product Owner (Dono do Produto), e não o Scrum Master (cuja função é facilitar o processo ágil e remover impedimentos).",
+      "keyConcern": ""
+    },
+    {
+      "key": "Q13",
+      "area": "Algoritmos",
+      "subject": "Rastreamento de operações em Pilha (LIFO) e Fila (FIFO)",
+      "explanation": "A questão pede o estado final de uma pilha (LIFO) e uma fila (FIFO) após 13 operações encadeadas.\n\nA alternativa C está correta (pilha: topo → C → B → A; fila: início → D → C → C → E). Rastreando passo a passo: (1–3) push 'A','B','C' → pilha (fundo→topo) = [A, B, C]; (4–6) enqueue(top()) duas vezes e enqueue('D') → fila (início→fim) = [C, C, D]; (7) push(fila.dequeue()) remove 'C' da fila (fila=[C, D]) e empilha em pilha (pilha=[A, B, C, C]); (8) fila.enqueue(fila.dequeue()) tira 'C' da frente e põe atrás → fila=[D, C]; (9) fila.enqueue(pilha.pop()) desempilha 'C' (pilha=[A, B, C]) e enfileira → fila=[D, C, C]; (10–11) push('E') e enqueue('E') → pilha=[A, B, C, E], fila=[D, C, C, E]; (12) pilha.pop() remove 'E' → pilha=[A, B, C] (ou seja, topo → C → B → A).\n\nAs demais alternativas erram a ordem LIFO ou alguma remoção intermediária.",
+      "keyConcern": ""
+    },
+    {
+      "key": "Q14",
+      "area": "Engenharia de software",
+      "subject": "Gerenciamento das partes interessadas (stakeholders)",
+      "explanation": "A questão descreve uma auditoria em projeto de integração ERP–CRM com atrasos e orçamento estourado decorrentes de desentendimentos na equipe, equipe de qualidade sem alinhamento sobre o que avaliar, entrada contínua de novos solicitantes e baixa resposta do patrocinador, perguntando qual área de conhecimento o gerente deve priorizar.\n\nA alternativa E está correta ('partes interessadas'). Todos os sintomas apontam para falha de alinhamento, comunicação e engajamento com os stakeholders (equipe interna, equipe de qualidade, novos solicitantes de demanda e patrocinador). O gerenciamento das partes interessadas identifica todos os envolvidos, esclarece papéis e expectativas, controla demandas fora de governança e engaja continuamente o patrocinador para remover bloqueios decisórios.\n\nEmbora custo (A), tempo (B), escopo (C) e qualidade (D) sofram os efeitos colaterais, atacar isoladamente essas áreas sem reorganizar o gerenciamento das partes interessadas não resolve a causa raiz humana e de governança descrita na auditoria.",
+      "keyConcern": ""
+    },
+    {
+      "key": "Q15",
+      "area": "Banco de dados",
+      "subject": "Diagrama de classes UML: herança e classe associativa",
+      "explanation": "A questão mostra uma planilha de matrículas (estudante, data de nascimento, responsável, contatos multivalorados, múltiplos cursos, horários e professores) exigindo data de matrícula, e pede o Diagrama de Classes correto entre cinco opções (A–E).\n\nA alternativa B está correta. No diagrama B: (1) Pessoa é classe abstrata generalizando Responsavel, Estudante e Professor; (2) Contato liga-se a Responsavel com multiplicidade 0..* (pois o estudante #11 tem '-' em contatos); (3) cada Curso é composto por uma ou mais Turma (diamante preenchido na ponta Curso com 1 — multiplicidade 0..* em Turma não invalida a estrutura na opção B frente às falhas das demais) e cada Turma tem 1..* Horario (pois curso #10/#13 ocorre em dias diferentes como ter-qui e seg-qua); e (4) o vínculo n:m (0..* para 1..*) entre Estudante e Turma possui a classe associativa Matricula(data: Date).\n\nA e E associam Matricula a Curso em vez de Turma (sem distinguir horários/professores escolhidos); C e D colocam multiplicidade 1..* em Contato (contradizendo '-') e multiplicidade 1 no lado Turma da matrícula (impossibilitando mais de um curso por estudante).",
+      "keyConcern": "Na opção B, a notação de composição em `Curso 1 ◆— 0..* Turma` aparece ligada por linha simples a Professor (`1 — 0..* Turma`) e as multiplicidades diferem nos detalhes de C/D (`Contato` obrigatório `1..*` em C/D falha para o aluno sem telefone `-`), tornando B a única alternativa coerente com todos os dados da tabela."
+    },
+    {
+      "key": "Q16",
+      "area": "Engenharia de software",
+      "subject": "Criação e destruição de objetos em diagrama de sequência",
+      "explanation": "A questão apresenta um diagrama de sequência UML hospitalar com objetos Paciente, Registro, Leito, Profissional, UTI e Intervencao e pede a afirmativa correta.\n\nA alternativa E está correta ('A mensagem 4 pode ser substituída pelo estereótipo <<create>> sem causar prejuízo à interpretação correta do Diagrama de Sequência representado'). Na figura, a seta da mensagem 4 ('4: Consulta disponibilidade de UTI : consultaUTI()') aponta diretamente para a caixa da linha de vida de UTI, posicionada abaixo da linha de tempo inicial, com retorno tracejado '5: UTI gerada' — exatamente a semântica de instanciação/criação de objeto representada em UML pelo estereótipo <<create>> em seta tracejada ou dirigida à cabeça do objeto.\n\nAs demais afirmações são falsas: A (diagramas de sequência não representam herança de subclasses), B (registraPaciente() chega em Registro, logo pertence a Registro, não Paciente), C (UTI e Intervencao são criados posteriormente ao longo do fluxo) e D (há retorno antes, enquanto destruição com 'X' não exige mensagem de retorno).",
+      "keyConcern": ""
+    },
+    {
+      "key": "Q17",
+      "area": "Banco de dados",
+      "subject": "Consulta SQL com junções, AVG, GROUP BY e ORDER BY",
+      "explanation": "A questão exibe um modelo relacional bancário (CLIENTE, CONTA, HISTORICO_MOVIMENTACAO, entre outras tabelas) e pede a consulta SQL que retorna o nome dos clientes e o valor médio movimentado até o momento, ordenados da maior média para a menor.\n\nA alternativa C está correta. Para calcular a média por cliente a partir das movimentações registradas em cada conta, ligam-se as tabelas com INNER JOIN (CLIENTE → CONTA por COD_CLIENTE, e CONTA → HISTORICO_MOVIMENTACAO por NUM_CONTA), aplica-se a função de agregação AVG(…) sobre o valor movimentado agrupando pelas colunas de cliente não agregadas (GROUP BY CL.COD_CLIENTE, CL.NOME — distinguindo homônimos pela PK), e ordena-se pela própria agregação de média de forma decrescente (ORDER BY AVG(…) DESC).\n\nA omite AVG e GROUP BY; B usa AVG sem GROUP BY (inválido em SQL com coluna não agregada); D faz junções erradas ligando COD_CLIENTE com NUM_CONTA; e E inclui LEFT OUTER JOIN agrupando apenas por CL.NOME (misturando eventuais homônimos e mantendo nulos sem movimentação).",
+      "keyConcern": "Os nomes de coluna impressos em todas as opções (`CL.NOME` e `HM.VAL_MOVIMENTADO`) diferem ligeiramente dos rótulos impressos na figura (`NOM_CLIENTE` e `VAL_MOVIMENTACAO`), mas a estrutura relacional e SQL aponta univocamente para a alternativa C (única com junções em chaves certas, `GROUP BY` pela PK + nome e `ORDER BY AVG(...) DESC`)."
+    },
+    {
+      "key": "Q18",
+      "area": "Engenharia de software",
+      "subject": "Artefatos dos subprocessos da engenharia de requisitos",
+      "explanation": "A questão cita quatro subprocessos da engenharia de requisitos (viabilidade, elicitação, especificação e validação), informa que o estudo de viabilidade já foi concluído e pede os artefatos respectivamente utilizáveis para elicitação, especificação e validação.\n\nA alternativa A está correta ('Documento de entrevista com usuários; modelo de caso de uso para os requisitos funcionais; prototipação de telas'). Associando ordenadamente aos três subprocessos pendentes: (1) elicitação descobre necessidades junto aos stakeholders usando técnicas como entrevistas e seus registros (documento de entrevista com usuários); (2) especificação formaliza requisitos funcionais em notações como diagramas/descrições de casos de uso; e (3) validação permite que o cliente confira se as funcionalidades atendem ao desejado por meio de protótipos de telas e revisões.\n\nB e E repetem 'estudo de viabilidade' (etapa já finalizada); C e D atribuem 'casos de uso para requisitos não-funcionais' (casos de uso especificam requisitos funcionais, além de C trocar elicitação por matriz de rastreabilidade).",
+      "keyConcern": ""
+    },
+    {
+      "key": "Q19",
+      "area": "Engenharia de software",
+      "subject": "Estilos arquiteturais: OO, monolítico, MVC e microsserviços",
+      "explanation": "A questão aborda estilos e padrões arquiteturais e avalia quatro afirmações sobre orientação a objetos, arquiteturas monolíticas, MVC e microsserviços.\n\nA alternativa A está correta (I e III). Em I, na arquitetura orientada a objetos os objetos encapsulam dados e comportamento e interagem por envio/troca de mensagens (chamadas de métodos entre componentes — verdadeira). Em III, no padrão MVC (Modelo-Visão-Controle), o Controle processa eventos/interações, o Modelo mantém o estado e regras de domínio atualizados a partir dessas interações e a Visão exibe os dados do Modelo ao usuário (verdadeira).\n\nEm II, a definição descrita — dividir o sistema em pequenos componentes independentes para manutenção, execução e evolução isoladas — corresponde a microsserviços, não a arquiteturas monolíticas (que empacotam tudo em unidade única acoplada — falsa). Em IV, microsserviços buscam justamente BAIXO acoplamento e independência entre serviços, não alto acoplamento (falsa).",
+      "keyConcern": ""
+    },
+    {
+      "key": "Q20",
+      "area": "Interação humano-computador",
+      "subject": "Usabilidade, responsividade e design participativo",
+      "explanation": "A questão apresenta um portal esportivo e comunitário destinado à terceira idade (acessado por smartphones, tablets e desktops) e avalia quatro afirmações de IHC e arquitetura web.\n\nA alternativa E está correta (II, III e IV). Em II, a responsividade utiliza medidas relativas e regras adaptativas de layout para acomodar adequadamente smartphones, tablets e monitores de mesa (verdadeira). Em III, protótipos validam fluxos de interação e usabilidade precocemente junto ao usuário, reduzindo custos de retrabalho (verdadeira). Em IV, o design participativo envolve representantes do público-alvo diretamente na concepção de interfaces, medida altamente recomendada quando o público possui barreiras específicas de uso de TICs (verdadeira).\n\nSegundo o gabarito, a afirmação I é considerada incorreta ao misturar segurança de uso (proteção contra erros/danos em usabilidade ou confiança transacional) com preocupações gerais de confidencialidade de privacidade — ou tratá-la como fator exclusivo impeditivo de usabilidade no contexto descrito.",
+      "keyConcern": "Na afirmativa I, receio quanto a dados pessoais/confidenciais relaciona-se mais a segurança da informação/confiança e privacidade do que ao critério ergonômico estrito de usabilidade ('segurança no uso' ou prevenção de erros operacionais), justificando o gabarito E (II, III e IV)."
+    },
+    {
+      "key": "Q21",
+      "area": "Engenharia de software",
+      "subject": "Atividades fundamentais da gestão de configuração (GCS)",
+      "explanation": "A questão pergunta quais são as atividades clássicas da Gestão de Configuração de Software (GCS).\n\nA alternativa B está correta ('Identificação de objetos na configuração de software, controle de versão, controle de alterações, auditoria de configuração e relatório de status'). Essas cinco tarefas constituem exatamente o conjunto canônico da gestão de configuração: identificar os itens/objetos controlados, controlar suas versões ao longo do tempo, controlar formalmente requisições e aprovações de mudanças, auditar se os itens construídos cumprem especificações e gerar relatórios de status sobre alterações ocorridas.\n\nAs demais alternativas substituem atividades da GCS por tarefas gerais de gestão de projetos, requisitos ou manutenção ('ciclo de vida do projeto', 'construção de modelo de requisitos', 'métricas para modelo de projeto'), omitem a auditoria de configuração (A e E) ou inventam termos fora do escopo como 'validação de versões' e 'mapeamento de alteração'.",
+      "keyConcern": ""
+    },
+    {
+      "key": "Q22",
+      "area": "Engenharia de software",
+      "subject": "Controle de versão, auditoria e ciclo de vida na GCS",
+      "explanation": "A questão avalia quatro afirmações específicas sobre o processo de Gerência de Configuração de Software (GCS).\n\nA alternativa A está correta (I e II). Em I, sistemas de controle de versão permitem trabalho colaborativo simultâneo, criação e gerenciamento de ramificações (branches) e manutenção paralela de múltiplas versões de um software (verdadeira). Em II, a auditoria de configuração verifica tecnicamente e funcionalmente se as modificações aprovadas foram implementadas corretamente preservando a integridade e a qualidade exigidas do sistema (verdadeira).\n\nA afirmação III é falsa porque o relatório de status de configuração visa registrar o histórico e situação corrente de alterações e itens para toda a equipe de projeto e interessados de forma contínua — não apenas 'ao final do processo' somente para o cliente. A IV é falsa porque a GCS atua desde os estágios iniciais do desenvolvimento (requisitos, código, testes), e não apenas depois da entrega em operação.",
+      "keyConcern": ""
+    },
+    {
+      "key": "Q23",
+      "area": "Engenharia de software",
+      "subject": "Classificação de manutenção evolutiva de software legado",
+      "explanation": "A questão apresenta um diagrama de evolução de sistemas (manutenção, modernização e substituição) e descreve um sistema ERP em operação que demanda a criação de um novo relatório gerencial de comissão para a equipe de vendas, perguntando o tipo de manutenção.\n\nA alternativa B está correta ('evolutiva'). A manutenção evolutiva (ou de aprimoramento/perfeccionista) compreende alterações que adicionam novas funcionalidades ou ampliam capacidades existentes para atender a novas demandas dos usuários e do negócio (como criar um novo relatório gerencial não previsto inicialmente).\n\nAs demais opções nomeiam outras categorias de manutenção de software: A ('corretiva') repara defeitos ou falhas de funcionamento; C ('funcional') não faz parte da taxonomia clássica de tipos de manutenção; D ('preventiva') refatora ou antecipa ajustes para melhorar manutenibilidade e evitar falhas futuras; e E ('adaptativa') ajusta o software a mudanças no ambiente externo (novo hardware, sistema operacional, banco ou legislação obrigatória).",
+      "keyConcern": ""
+    },
+    {
+      "key": "Q24",
+      "area": "Engenharia de software",
+      "subject": "Tipos de teste: unitário, caixa-branca/preta, carga e alfa",
+      "explanation": "A questão relaciona cinco cenários de teste de um sistema web de entregas (01–05) a cinco afirmações de classificação.\n\nA alternativa D está correta (I, IV e V). Em I, verificar isoladamente o método 'Finalizar Pedido' da classe 'Pedido' caracteriza teste unitário (de unidade — verdadeira). Em IV, verificar a capacidade mínima simultânea de 100 pedidos concorrentes avalia desempenho sob volume esperado, caracterizando teste de carga (verdadeira). Em V, o teste executado pelo cliente/usuário em ambiente controlado pelos desenvolvedores e sob sua supervisão define exatamente o teste alfa (verdadeira).\n\nAs afirmações II e III estão invertidas entre si: compatibilidade entre navegadores sem examinar código interno (descrição 02) usa abordagem funcional / caixa-preta (não caixa-branca — II falsa), enquanto exercitar a estrutura lógica interna do código (descrição 03) caracteriza teste estrutural / caixa-branca (não caixa-preta — III falsa).",
+      "keyConcern": ""
+    },
+    {
+      "key": "Q25",
+      "area": "Engenharia de software",
+      "subject": "Modelos de processo: incremental e RAD sob urgência",
+      "explanation": "A questão descreve a construção de um sistema modular de gestão de piscicultura (fases de alevinos, engorda e venda) sob extrema urgência pela empresa cliente e avalia quatro afirmações sobre modelos de processo de software.\n\nA alternativa E está correta (III e IV). Em III, o modelo incremental divide o sistema em incrementos funcionais entregues progressivamente, permitindo disponibilizar módulos iniciais (fase de alevinos) enquanto outros incrementos prosseguem em concepção e desenvolvimento (verdadeira). Em IV, diante da extrema urgência declarada no texto e de domínio com escopo modular passível de componentização rápida, o modelo RAD (Rapid Application Development) visa ciclos curtos de construção rápida (verdadeira).\n\nEm I, o modelo em cascata é justamente inadequado para cenários com muitas mudanças (falsa). Em II, o modelo espiral enfatiza análise formal de riscos em projetos amplos ou complexos (e prototipação cíclica não visa apenas encurtar prazos de 'escopo pequeno' — falsa).",
+      "keyConcern": ""
+    },
+    {
+      "key": "Q26",
+      "area": "Sociedade e ética",
+      "subject": "Fundamentos da LGPD (art. 2º da Lei nº 13.709/2018)",
+      "explanation": "A questão cita a Lei Geral de Proteção de Dados Pessoais (LGPD — Lei nº 13.709/2018) e pergunta quais itens compõem os fundamentos da disciplina de proteção de dados listados no art. 2º.\n\nA alternativa E está correta. O art. 2º da Lei nº 13.709/2018 enumera exatamente os sete incisos dos fundamentos: (I) respeito à privacidade; (II) autodeterminação informativa; (III) liberdade de expressão, de informação, de comunicação e de opinião; (IV) inviolabilidade da intimidade, da honra e da imagem; (V) desenvolvimento econômico e tecnológico e a inovação; (VI) livre iniciativa, livre concorrência e defesa do consumidor; e (VII) direitos humanos, livre desenvolvimento da personalidade, dignidade e exercício da cidadania pelas pessoas naturais.\n\nAs demais opções misturam direitos do titular (revogação, remoção), deveres de agentes de tratamento, atribuições da ANPD ou obrigatoriedade irrestrita de consentimento (que na LGPD é apenas uma dentre dez bases legais) aos fundamentos do art. 2º.",
+      "keyConcern": ""
+    },
+    {
+      "key": "Q27",
+      "area": "Arquitetura de computadores",
+      "subject": "Conversão e soma entre bases binária, octal e hexadecimal",
+      "explanation": "A questão pede o equivalente na base decimal da soma (1001)₂ + (15)₈ + (FF)₁₆.\n\nA alternativa C está correta ((277)₁₀). Convertendo individualmente cada parcela para a base decimal (base 10): (1001)₂ = 1×2³ + 0×2² + 0×2¹ + 1×2⁰ = 8 + 0 + 0 + 1 = 9; (15)₈ = 1×8¹ + 5×8⁰ = 8 + 5 = 13; e (FF)₁₆ = 15×16¹ + 15×16⁰ = 240 + 15 = 255. Somando os três valores decimais: 9 + 13 + 255 = 22 + 255 = 277.\n\nAs demais alternativas erram alguma conversão de base posicional (por exemplo, somando dígitos sem pesos corretos ou errando 15×16 + 15).",
+      "keyConcern": ""
+    },
+    {
+      "key": "Q28",
+      "area": "Sistemas operacionais",
+      "subject": "Proteção de memória no gerenciamento de memória do SO",
+      "explanation": "A questão descreve um Sistema Operacional como gerenciador de recursos que impede programas defeituosos ou maliciosos de escreverem no espaço de endereçamento de memória uns dos outros ou na memória do núcleo do SO.\n\nA alternativa B está correta ('o gerenciamento de memória'). É o subsistema de gerenciamento de memória (apoiado pelo hardware MMU, registradores base/limite ou paginação/segmentação com bits de proteção) que isola os espaços de endereçamento de cada processo e protege o espaço de kernel, interceptando acessos inválidos antes que corrompam outros processos ou o sistema operacional.\n\nAs demais opções não executam isolamento de endereçamento em RAM: A ('programa antivírus') é software aplicativo de detecção de ameaças; C ('gerenciamento de arquivos') organiza diretórios e blocos persistentes em disco; D ('gerenciamento de processos') coordena escalonamento, estados e criação/término de processos; e E ('gerenciamento de entrada e saída') controla drivers e dispositivos.",
+      "keyConcern": ""
+    },
+    {
+      "key": "Q29",
+      "area": "Programação",
+      "subject": "Soma de linhas de matriz em pseudocódigo com laços",
+      "explanation": "A questão mostra um pseudocódigo com matriz mat[1..3][1..5] = {{1,2,-1,2,3}, {1,-3,4,2,0}, {-3,5,2,3,4}}, vetor sl={0,0,0} e x=0, executando dois laços para aninhados e imprimindo x ao final.\n\nA alternativa D está correta (22). Para cada linha i de 1 a 3, o laço interno soma os 5 elementos da linha em sl[i], e logo em seguida o laço externo acumula x = x + sl[i] (ou seja, x calcula a soma total dos 15 elementos da matriz): para i = 1: sl[1] = 1 + 2 + (−1) + 2 + 3 = 7 ⇒ x = 0 + 7 = 7; para i = 2: sl[2] = 1 + (−3) + 4 + 2 + 0 = 4 ⇒ x = 7 + 4 = 11; para i = 3: sl[3] = (−3) + 5 + 2 + 3 + 4 = 11 ⇒ x = 11 + 11 = 22. Portanto, imprima x exibe 22.\n\nAs demais alternativas exibem apenas a soma da primeira linha (B: 7), da terceira linha (C: 11) ou erros de soma (A: 4; E: 30).",
+      "keyConcern": ""
+    },
+    {
+      "key": "Q30",
+      "area": "Redes",
+      "subject": "Compatibilidade de máscara de sub-rede IPv4 em LAN",
+      "explanation": "A questão apresenta três máquinas conectadas na mesma sala: PROFESSORES 01 (IP 175.16.10.200, máscara 255.255.255.0), PROFESSORES 02 (175.16.20.200, máscara 255.255.0.0) e PROFESSORES 03 (175.16.30.200, máscara 255.255.0.0), todas com gateway 175.16.1.1, informando que PROFESSORES 01 não acessa a impressora compartilhada em PROFESSORES 03.\n\nA alternativa C está correta ('Alterar a máscara de sub-rede da estação PROFESSORES01 para 255.255.0.0'). Com máscara 255.255.255.0 (/24), PROFESSORES 01 enxerga sua sub-rede como 175.16.10.0/24 — julgando tanto 175.16.30.200 quanto seu próprio gateway 175.16.1.1 como fora da rede local. Alterando sua máscara para 255.255.0.0 (/16), como nas demais estações, todas passam a compartilhar a mesma rede local 175.16.0.0/16.\n\nA e E configuram gateway inválido; B duplicaria o IP de PROFESSORES03 gerando conflito de endereço; e D isolaria PROFESSORES03 de PROFESSORES02 e do gateway.",
+      "keyConcern": ""
+    },
+    {
+      "key": "Q31",
+      "area": "Engenharia de software",
+      "subject": "Casos de uso UML: <<include>>, <<extend>> e generalização",
+      "explanation": "A questão apresenta um diagrama de casos de uso UML contendo Aluno ligado a Realizar Matricula, extensão <<extend>> de Realizar Matricula Fora do Prazo para Realizar Matricula, inclusão <<include>> de Realizar Matricula para Validar Aluno e especializações Validar via Retina e Validar via Digital herdando de Validar Aluno.\n\nA alternativa D está correta (II, III e V). Em II, a relação <<extend>> indica comportamento opcional/condicional que estende o caso de uso base apenas em situações específicas (matrícula fora do prazo — verdadeira). Em III, <<include>> exige obrigatoriamente a execução de Validar Aluno sempre que Realizar Matricula (inclusive sua extensão) é executado (verdadeira). Em V, os dois subcasos de uso especializados representam alternativas distintas para realizar a validação biométrica do aluno (verdadeira).\n\nI é falsa porque a extensão justamente trata o fluxo adicional distinto da matrícula fora do prazo; IV é falsa porque a validação modelada ocorre por retina ou digital, não por número de matrícula informado.",
+      "keyConcern": ""
+    },
+    {
+      "key": "Q32",
+      "area": "Sistemas de informação",
+      "subject": "Business Model Canvas e validação de hipóteses em startups",
+      "explanation": "A questão descreve o modelo de negócios Canvas (nove blocos cobrindo clientes, oferta, infraestrutura e viabilidade financeira) e pede a conclusão correta sobre seu emprego em startups.\n\nA alternativa B está correta ('de big data utilizam o Canvas para a modelagem da validação da ideia de negócio, ou seja, do problema a ser resolvido'). Startups atuando em cenários de incerteza — como empresas orientadas a big data — empregam o Canvas exatamente para estruturar, visualizar e validar hipóteses sobre proposta de valor, problema do cliente e sustentabilidade antes de expandir escala.\n\nAs demais alternativas fazem generalizações falsas sobre o uso do Canvas: A afirma prioridade invertida de plano de negócios tradicional sobre o Canvas; C afirma que startups educacionais já nascem validadas e dispensam modelagem; D confunde plano de negócios rígido com MVP enxuto; e E afirma que impacto social ignora segmentos de clientes (bloco obrigatório no modelo de nove componentes).",
+      "keyConcern": ""
+    },
+    {
+      "key": "Q33",
+      "area": "Engenharia de software",
+      "subject": "Maturidade, institucionalização e níveis no CMMi",
+      "explanation": "A questão aborda o Modelo de Maturidade da Capacidade (CMMi) e avalia quatro afirmações sobre maturidade e institucionalização do processo de software.\n\nA alternativa D está correta (I, III e IV). Em I, níveis crescentes de maturidade refletem evolução da capacidade e maior consistência na aplicação dos processos pelos diversos projetos da organização (verdadeira). Em III, maturidade exige institucionalização por meio de políticas, padrões e cultura organizacional reconhecida (verdadeira). Em IV, cada nível no CMMi corresponde à satisfação de metas específicas e genéricas que consolidam um estágio de maturidade de capacidade (verdadeira).\n\nJá a afirmação II é classificada como falsa pelo gabarito porque caracteriza a melhoria contínua orientada a inovação e novas tecnologias (específica do nível mais alto de maturidade, Em Otimização / nível 5) como definição geral absoluta de 'maturidade' em qualquer nível, além de tratar etapas evolutivas apenas por absorção tecnológica.",
+      "keyConcern": ""
+    },
+    {
+      "key": "Q34",
+      "area": "Inteligência artificial",
+      "subject": "Interpretação probabilística de regra em IA",
+      "explanation": "A questão descreve um sistema especialista médico para triagem de dengue contendo a regra: Se ((temperatura > 38º) e (dores musculares intensas)) então (quadro de dengue, com 70% de chance); senão (quadro de resfriado comum com 30% de chance).\n\nA alternativa A está correta ('cada pessoa que procura atendimento apresentando ambos os sintomas, possui a probabilidade \"0,7\" de estar contaminada pela dengue'). Quando a condição composta de conjunção ('temperatura > 38º' E 'dores musculares intensas') é verdadeira, o ramo 'então' atribui exatamente 70% (= 0,7) de probabilidade ao diagnóstico de quadro de dengue para aquele caso.\n\nC é falsa porque 70% é probabilidade esperada/incerteza associada a cada ocorrência, não garantia determinística de contagem exata igual a 70 em 100 pessoas; B aplica incorretamente 30% a quem possui apenas um sintoma (falhando a conjunção, cai no senão com 30% de chance, não exatamente 15 pessoas garantidas); D afirma certeza de resfriado; e E confunde a chance complementar.",
+      "keyConcern": ""
+    },
+    {
+      "key": "Q35",
+      "area": "Programação",
+      "subject": "Tabela de decisão lógica versus implementação encadeada em C",
+      "explanation": "A questão apresenta uma tabela de critérios lógicos (usando predicados I(x) maior de idade, R(x) residência própria e parente segurado) e um código em C com encadeamento if / else if para o cálculo da viabilidade e preço de seguro.\n\nA alternativa A está correta (I e II). Em I, a última linha da tabela (¬I(x) ∨ (R(x) ∧ I(x)) → R$ 500) avalia verdadeira para qualquer pessoa menor de idade (¬I(x)), sobrepondo-se diretamente à primeira linha (¬I(x) → Inviável) e produzindo dois resultados conflitantes na tabela (verdadeira). Em II, no código C estruturado em if / else if mutuamente exclusivos, exatamente um ramo printf pode executar por chamada (verdadeira).\n\nIII é falsa porque a 3ª linha (I(x) ∧ ¬R(x) ∧ ∃y(S(y) ∧ P(x,y)) → R$ 300) contempla maiores sem residência própria com parente segurado. IV é falsa porque um menor sem residência cai logo no primeiro if(!I(p)) e imprime 'Inviável', não R$ 500.",
+      "keyConcern": "Na prova impressa, o trecho C escreve `&& y=obtem(p)` sem parênteses em torno da atribuição `y=obtem(p)` (em C estrito, `&&` tem maior precedência que `=`, gerando erro de sintaxe), mas semanticamente os ramos `if / else if` avaliam mutuamente exclusivo conforme o item II do gabarito A."
+    }
+  ]
+}

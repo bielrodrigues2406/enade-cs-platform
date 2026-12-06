@@ -267,19 +267,20 @@ Uma **trilha** é o que o estudante escolhe estudar: uma família de provas ofer
 | GET /tracks | — | `{tracks: Track[]}` em ordem de `position` |
 | GET /tracks/:id | id da trilha | `TrackDossier`; 404 "Trilha não encontrada." se o id não tiver o formato de trilha, se não existir ou se a família estiver desligada |
 
-`Track` = `{id, path, name, description, family:{id,slug,name,fullName,authorCredit}, course:{slug,name}, counts, available}`.
+`Track` = `{id, path, name, description, family:{id,slug,name,fullName,authorCredit}, course:{slug,name}, counts, years, available}`.
 - `counts` = `{official, authored, generated, discursive, editions, fullExams}`:
   - `official`, `authored` e `generated` contam as objetivas que entram em treino (versão atual publicada e elegível);
   - `discursive` conta as discursivas publicadas;
   - `editions` conta as provas conferidas da família e do curso com ao menos uma questão publicada, objetiva ou discursiva (as mesmas de `TrackDossier.editions`);
   - `fullExams` conta as que viram prova completa (formato cadastrado e ao menos 10 objetivas).
+- `years` = `{first, last}`: anos da primeira e da última dessas edições, ou `null` sem edição. A estante e a página inicial mostram o intervalo sem buscar o dossiê.
 - `available` é verdadeiro quando a trilha tem ao menos uma questão **oficial** publicada, objetiva ou discursiva (`official + discursive > 0`). Autorais e geradas sozinhas não abrem uma trilha: o acervo autoral de Computação vale para todas as trilhas do curso, e o POSCOMP ficaria disponível sem nenhuma prova. O seletor e o `sitemap.xml` mostram só trilhas disponíveis.
 
 `TrackDossier` = `{track: Track, pageTitle, areas, formats, editions, years}`, para a página da trilha. `pageTitle` é o mesmo `<title>` do HTML do servidor.
 - `areas`: `[{slug, name, scope: "FAMILY"|"COURSE", official, authored, generated}]`. As áreas da família (FG do ENADE) vêm primeiro, depois as do curso, por posição; áreas sem questão entram com zero.
 - `formats`: `[{id, yearFrom, yearTo, modality, minutes, questionCount, optionCount, blocks:[{label, first, last}]}]`, do mais recente ao mais antigo (`exam_blueprint` da família e do curso).
 - `editions`: `[{id, year, modality, area, title, officialUrl, objectives, general, discursive, fullExam, minutes, questionCount, path}]`. São as provas conferidas da família e do curso com ao menos uma questão publicada, objetiva ou discursiva, do ano mais recente ao mais antigo. `objectives` conta as objetivas elegíveis; `general`, quantas delas são de área da família (FG no ENADE; zero nas demais). `fullExam` indica se a prova completa está disponível; `minutes` e `questionCount` vêm do formato (nulos sem formato). `path` é a página pública da edição (ADR-019), ou `null` quando ela não tem página: variante que dividiria o endereço, ou edição sem objetiva pública (só discursivas).
-- `years`: `{first, last}` das edições, ou `null` sem edição.
+- `years`: o mesmo de `track.years`.
 
 **Parâmetro `track`** (id da trilha, opcional) nas rotas do aluno:
 
@@ -320,7 +321,7 @@ Uma **trilha** é o que o estudante escolhe estudar: uma família de provas ofer
 - O HTML de um caminho de trilha disponível, de edição ou de questão pública (com ou sem barra final) sai com `<title>`, `description`, `canonical` (a partir de `APP_ORIGIN`), Open Graph, `BreadcrumbList` e uma prévia do conteúdo (`<div id="page-preview">`) logo depois do `<app-root hidden>`. A web troca a prévia pela página interativa. Na questão repetida, o canonical aponta para a primeira ocorrência.
 - Qualquer outro caminho abaixo de uma trilha disponível responde 404 com `noindex` e sem prévia. Os demais caminhos mantêm o cabeçalho do `index.html`.
 - As trilhas e o catálogo público ficam em cache por um minuto. Se o banco falhar, a página sai com o cabeçalho padrão e o erro não fica em cache.
-- O título acompanha a navegação na web: trilha, edição e questão usam o `pageTitle` da API (o mesmo do servidor); o endereço inexistente, "Página não encontrada · CadernoCC"; as demais telas, o título do `index.html`.
+- O título acompanha a navegação na web: trilha, edição e questão usam o `pageTitle` da API (o mesmo do servidor); o endereço inexistente, "Página não encontrada · Caderno"; as demais telas, o título do `index.html`.
 
 ## Páginas públicas de edição e de questão (SEO-Q1, ADR-019)
 
@@ -330,6 +331,9 @@ Leitura pública, sem sessão, como `GET /tracks`. Nenhuma das rotas cria sessã
 |---|---|---|
 | GET /tracks/:trackId/editions/:segment | id da trilha; segmento `2021-bacharelado`, `2024`… | 200 `PublicEdition`; 404 "Página não encontrada." se o formato for inválido, a trilha estiver indisponível ou a edição não tiver página pública |
 | GET /tracks/:trackId/editions/:segment/questions/:number | número oficial, 1–999 | 200 `PublicQuestion`; 404 se a questão não for pública ou tiver saído do ar |
+| GET /collection | — | 200 `{tracks:[{id, editions:[{path, shortLabel, year, cover, questions:[{number, topic, path}]}]}]}`: todas as questões públicas, por trilha e edição, na ordem do catálogo |
+| GET /exam-covers/:sha256.webp | — | 200 `image/webp` da capa, com `Cache-Control: public, max-age=86400`; 404 "Capa não encontrada." se o nome não for de uma capa do manifesto ou se a edição dela não tiver página pública |
+| GET /search | `q` (até 80 caracteres e 8 termos), `track` opcional | 200 `SearchResult`; 400 com a mensagem se a busca passar dos limites ou vier repetida; 404 "Trilha não encontrada." se `track` não for uma trilha do catálogo |
 
 - **Segmento:** o ano, mais `-bacharelado` ou `-licenciatura` nessas modalidades. Caderno comum, docente, tecnologia e pós-graduação ficam só com o ano.
 - **`PublicEdition`:** `{path, segment, label, shortLabel, year, modality, area, exam:{title,url}, answerKey:{title,url,finality}, questionCount, pageTitle, track:{id,path,name}, family:{id,name,fullName,authorCredit}, editionId, fullExam, minutes, questions:[{number,path,canonicalPath,title,topic,excerpt}]}`, com as questões em ordem de número.
@@ -343,7 +347,19 @@ Leitura pública, sem sessão, como `GET /tracks`. Nenhuma das rotas cria sessã
 - **`canonicalPath`:** igual a `path`, salvo quando a mesma questão aparece antes em outra edição.
   - Mesma questão: enunciado e alternativas normalizados iguais, na mesma família e no mesmo ano. Enunciado com menos de 40 caracteres não é comparado.
   - A primeira é decidida pela trilha, depois pela modalidade e, por fim, pelo número.
-- **Cache:** o catálogo (edições, números e canonicais) fica 60 s em memória. A questão é lida do banco a cada pedido. Uma retirada vale na hora para a questão e em até um minuto para a lista.
+- **`/collection`:** o mapa do acervo da página inicial. Traz só número, área (`topic`) e endereço de cada questão, sem enunciado; as trilhas e edições são as mesmas das páginas públicas. Os nomes e contagens das trilhas vêm de `GET /tracks`.
+- **`cover`:** a página 1 do PDF oficial da prova, `{titlePage, images:[{url, width, height}]}` em 300 e 600 px de largura, ou `null` se a prova não tiver capa gerada.
+  - `titlePage` falso quer dizer que a página 1 já é a questão 1 (POSCOMP 2026): a imagem existe, mas não serve de capa na frente do leque.
+  - As capas ficam em `data/exam-covers`, com o manifesto, e são geradas por `npm run render:covers` a partir dos PDFs em `.local/sources` (ver docs/OFFICIAL-SOURCES.md). A capa é ligada à prova pelo SHA-256 do PDF; a API confere o hash de cada imagem ao ler o manifesto.
+- **`/search` ("Isso já caiu?"):** onde um assunto caiu nas questões das páginas públicas.
+  - `SearchResult`: `{query, track, partial, total, editions:[{path, numbers}], tracks:[{id, total}], suggestions:[{term, total}]}`. `query` é o texto sem espaços nas pontas, para a web descartar respostas de buscas antigas.
+  - O texto da questão (enunciado sem as linhas de marcador, área e alternativas) e o buscado passam sem acento e em minúsculas. Saem as palavras de uma letra, as de ligação ("de", "para", "com"…) e a pontuação nas pontas da palavra; `+` e `#` ficam (C++, C#).
+  - Cada termo vale no começo de uma palavra, e a questão precisa ter todos. Até duas letras, só a palavra exata (IP não acha "IPv6"). Terminado em "ão" ou "ões", com seis letras ou mais, acha também "-ivo" ("recursão" acha "recursiva", não "recursos"). Plural com cinco letras ou mais acha o singular.
+  - `partial`: a última palavra tem até duas letras (uma sigla ou uma palavra ainda sendo digitada); a web mantém o resultado anterior em vez de mostrar "nada".
+  - `total` e `editions` ficam no escopo de `track`; as edições seguem a ordem do catálogo, com os números em ordem. `tracks` conta o acervo inteiro, da trilha com mais questões para a com menos, para a web dizer onde mais o assunto caiu.
+  - `suggestions`: assuntos para testar, de Computação, só os que acham questão no escopo. A resposta sem `q` traz só elas.
+  - Não há ordenação por relevância nem trecho do enunciado: a página inicial mostra onde caiu, e a questão abre na página dela.
+- **Cache:** o catálogo (edições, números e canonicais) fica 60 s em memória. O índice da busca é refeito junto com ele. A questão é lida do banco a cada pedido. Uma retirada vale na hora para a questão e em até um minuto para a lista.
 
 ## Discursivas (DISC-1, ADR-013)
 
