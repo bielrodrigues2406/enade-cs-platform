@@ -9,7 +9,7 @@
 //   npm run bootstrap:content                    (local)
 import { execFile } from "node:child_process";
 import { createHash } from "node:crypto";
-import { mkdtemp, readFile, readdir, rm } from "node:fs/promises";
+import { mkdtemp, readFile, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { promisify } from "node:util";
@@ -19,21 +19,12 @@ import { familyOfCatalog } from "../apps/api/src/exam-families.js";
 import { sourceCatalog, type CatalogDocument } from "../apps/api/src/source-catalog.js";
 import { courseOf } from "../apps/api/src/exam-courses.js";
 import { downloadPdf } from "./lib/source-download.mjs";
+import { publishedReviewFiles } from "./lib/published-reviews.mjs";
 import { describe, publishReview, reviewDocument } from "./lib/publish-review.js";
 import { describeDiscursive, discursiveReviewFiles, publishDiscursiveFile, readDiscursiveReview } from "./lib/publish-discursive.js";
 import { describeGenerated, generatedFiles, publishGeneratedFile } from "../apps/api/src/generated-publication.js";
 
 const run = promisify(execFile);
-const REVIEWS = "data/agent-reviews";
-
-/**
- * Conferências commitadas, só do nível de cima. Subpastas ficam de fora:
- * explanations/ e superseded/, e held/ (conferidas, mas ainda sem
- * publicação liberada, como uma edição do POSCOMP sem formato no banco).
- */
-async function reviewFiles() {
-  return (await readdir(REVIEWS)).filter((name) => name.endsWith(".json")).sort().map((name) => path.join(REVIEWS, name));
-}
 
 /** Prova e gabarito de cada conferência, e o padrão de resposta das discursivas, como estão no catálogo. */
 async function neededDocuments(files: string[], discursiveFiles: string[]) {
@@ -120,7 +111,7 @@ function missingSources(needed: string[], failed: Set<string>) {
 }
 
 async function main() {
-  const files = await reviewFiles();
+  const files = await publishedReviewFiles();
   const discursiveFiles = await discursiveReviewFiles();
   const work = await mkdtemp(path.join(tmpdir(), "enade-bootstrap-"));
   let failed: Set<string>;

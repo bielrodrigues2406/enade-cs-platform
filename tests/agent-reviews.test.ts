@@ -2,6 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import path from "node:path";
+import { publishedReviewFiles } from "../scripts/lib/published-reviews.mjs";
 
 // O bootstrap do deploy (DEP-2, scripts/bootstrap-content.ts) publica toda
 // conferência do nível de cima de data/agent-reviews e busca a prova e o
@@ -17,7 +18,8 @@ const catalogIds = (file: string) => (readJson(file).documents as { id: string }
 const bootstrapCatalog = new Set(CATALOGS.filter((file) => existsSync(file)).flatMap(catalogIds));
 const poscompCatalog = new Set(catalogIds("data/poscomp-sources.json"));
 const jsonFiles = (dir: string) => (existsSync(dir) ? readdirSync(dir).filter((name) => name.endsWith(".json")) : []);
-const topLevelReviews = jsonFiles(REVIEWS);
+/** Os mesmos arquivos que o bootstrap lê. */
+const topLevelReviews = (await publishedReviewFiles(REVIEWS)).map((file) => path.basename(file));
 const examOf = (file: string) => String(readJson(file).document);
 
 test("every review the deploy bootstrap publishes has its exam and key in a catalog it reads", () => {

@@ -113,7 +113,7 @@ npm run extract:questions -- --id poscomp-2024-exam --directory poscomp-pdfs --c
 
 ### Capas das provas
 
-A estante da página inicial mostra a página 1 de cada caderno oficial. `npm run render:covers` gera essas capas para as provas com questões extraídas (`reportAvailable` em `data/study-analysis/inventory.json`):
+A estante da página inicial mostra a página 1 de cada caderno oficial publicado. `npm run render:covers` gera essas capas para as provas com conferência no nível de cima de `data/agent-reviews/`, a mesma regra do `bootstrap:content` (`scripts/lib/published-reviews.mjs`). Prova só extraída, ou com a conferência em `held/`, fica sem capa. **Quem publica uma prova gera a capa no mesmo commit**; o `npm test` reprova prova publicada sem capa:
 
 ```sh
 npm run render:covers -- --sources .local/sources

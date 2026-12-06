@@ -4,22 +4,26 @@ import { copyFileSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { readCoverStore } from "../apps/api/src/exam-covers.js";
+import { publishedExams } from "../scripts/lib/published-reviews.mjs";
 
-// Capas das provas sem banco: as commitadas em data/exam-covers conferem com o
-// manifesto e com o PDF do inventário, e uma imagem adulterada não é servida.
+// Capas das provas sem banco: cada prova publicada tem a sua em data/exam-covers,
+// conferida com o manifesto e com o PDF do inventário, e uma imagem adulterada
+// não é servida. Prova só extraída, sem conferência publicada, não precisa de capa.
 // A rota e o mapa do acervo ficam em public-pages.test.ts.
 
 type Manifest = { covers: { document: string; pdfSha256: string; titlePage: boolean; images: { file: string; width: number }[] }[] };
 
 const manifest = JSON.parse(readFileSync("data/exam-covers/manifest.json", "utf8")) as Manifest;
 const inventory = JSON.parse(readFileSync("data/study-analysis/inventory.json", "utf8")) as
-  { editions: { document: string; sha256: string; reportAvailable: boolean }[] };
+  { editions: { document: string; sha256: string }[] };
 
-test("every edition with questions has a committed cover of its own official PDF, in two widths", async () => {
-  const withQuestions = inventory.editions.filter((edition) => edition.reportAvailable);
-  assert.deepEqual(manifest.covers.map((cover) => cover.document), withQuestions.map((edition) => edition.document));
+test("every published edition has a committed cover of its own official PDF, in two widths", async () => {
+  const published = await publishedExams();
+  const editions = inventory.editions.filter((edition) => published.has(edition.document));
+  assert.equal(editions.length, published.size, "toda prova publicada está no inventário");
+  assert.deepEqual(manifest.covers.map((cover) => cover.document), editions.map((edition) => edition.document));
   for (const cover of manifest.covers) {
-    assert.equal(cover.pdfSha256, withQuestions.find((edition) => edition.document === cover.document)!.sha256, cover.document);
+    assert.equal(cover.pdfSha256, editions.find((edition) => edition.document === cover.document)!.sha256, cover.document);
     assert.deepEqual(cover.images.map((image) => image.width), [300, 600], cover.document);
   }
   assert.deepEqual(manifest.covers.filter((cover) => !cover.titlePage).map((cover) => cover.document), ["poscomp-2026-exam"],

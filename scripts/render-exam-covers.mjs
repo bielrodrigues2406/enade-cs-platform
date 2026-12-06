@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // Capas das provas para a estante da página inicial: a página 1 de cada
-// caderno oficial que tem questões extraídas, em WebP de 300 e 600 px de
-// largura. O PDF é achado pelo SHA-256 do inventário de estudo e conferido
+// caderno oficial publicado (com conferência no nível de cima de
+// data/agent-reviews), em WebP de 300 e 600 px de largura. O PDF é achado pelo SHA-256 do inventário de estudo e conferido
 // antes de ser lido. As imagens e o manifesto vão para data/exam-covers, como
 // os recortes das questões (ADR-010), e a API as serve só para edições públicas.
 //
@@ -13,6 +13,7 @@ import { mkdir, mkdtemp, readFile, readdir, rm, writeFile } from "node:fs/promis
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { parseArgs, promisify } from "node:util";
+import { publishedExams } from "./lib/published-reviews.mjs";
 
 const run = promisify(execFile);
 
@@ -34,10 +35,14 @@ async function toolVersion(command, args) {
   return (stdout || stderr).split("\n")[0].trim();
 }
 
-/** Cadernos com questões extraídas, na ordem do inventário. */
-async function editionsWithQuestions() {
+/**
+ * Cadernos publicados, na ordem do inventário. A capa acompanha a publicação:
+ * quem tira uma conferência de held/ gera a capa no mesmo commit.
+ */
+async function publishedEditions() {
   const inventory = JSON.parse(await readFile("data/study-analysis/inventory.json", "utf8"));
-  return inventory.editions.filter((edition) => edition.reportAvailable)
+  const published = await publishedExams();
+  return inventory.editions.filter((edition) => published.has(edition.document))
     .map(({ document, sha256: pdfSha256 }) => ({ document, pdfSha256 }));
 }
 
@@ -76,7 +81,7 @@ async function main() {
   const covers = [];
   const missing = [];
   try {
-    for (const edition of await editionsWithQuestions()) {
+    for (const edition of await publishedEditions()) {
       const pdfPath = await officialPdf(resolve(values.sources), edition);
       if (!pdfPath) { missing.push(edition.document); continue; }
       const png = await renderFirstPage(pdfPath, work);
