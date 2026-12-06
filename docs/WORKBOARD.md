@@ -260,6 +260,12 @@ Pedido de Gabriel após o panorama: analisar Todas do ENEM e estudar referência
 
 Entradas mais novas no topo. Formato: data · agente · tarefa · branch@commit · estado · próximo passo.
 
+- **06/12/2026 · Claude → Gabriel · laboratório Kubernetes (trabalho de Tópicos em Infraestrutura) · `claude/dazzling-mayer-o6b3ky` · pronto para testar no Ubuntu:**
+  1. **[deploy/k8s](../deploy/k8s/README.md):** manifestos para minikube com namespace, PostgreSQL em StatefulSet (1 réplica, PVC de 2 GiB), aplicação em Deployment com requests/limits de CPU, memória e armazenamento efêmero, PVC `/data`, `emptyDir` `/tmp` de 64 MiB, HPA por CPU (60%) ou memória (80%), Job de seed e Job de carga. Nada do deploy de produção mudou.
+  2. **Calibração medida com Docker** (imagem do `Dockerfile`, `BOOTSTRAP_CONTENT=0`): app com ~39 MiB em repouso e ~58 MiB sob carga de 8 laços HTTP, que levam a CPU a 40–63% de um núcleo; um segundo processo de 80 MB dentro do container elevou o uso a 146 MiB; 300 MB num limite de 256 MiB terminou em OOM (137).
+  3. **Não validado:** nenhum cluster Kubernetes rodou nesta sessão (download de kubectl/kind bloqueado pela política do ambiente); os manifestos só passaram por análise de YAML. Executar o roteiro do README no Ubuntu antes de usar em aula.
+  4. **Achado:** o limite de requisições da API (`request-limit.ts`) fica na memória de cada pod; com N réplicas, o limite por IP é N vezes maior.
+
 - **06/12/2026 · Claude → Gabriel / Antigravity / Codex · integração de todos os PRs abertos · `claude/design-caderno` → `main` ([PR #106](https://github.com/bielrodrigues2406/enade-cs-platform/pull/106)) · autorizada por Gabriel ("pode dar merge em tudo"):**
   1. **Empilhados, pelo GitHub, nas bases:** #98 e #103 em `feat/poscomp-2019-batch`; #104 em `feat/enade-2021-si-and-ads`. O #99 passou a apontar para a `main`.
   2. **Na branch de integração, com merge commit por PR:** #93, #99, #101 (com o #104), #97, #102 e #105; o #100 já estava nela. Commits preservados. Conflitos: diário e tabela deste quadro (os dois lados), `HANDOFF.md`, `data/study-analysis/inventory.json` (regenerado) e o comentário de `selectAnswerKey()` (variante do POSCOMP do #93 e área do ENADE do #101; o código não conflitou).
