@@ -55,7 +55,7 @@ export function parseAnswerKey(text) {
   return { answers, definitive: /DEFINITIV/i.test(text) };
 }
 
-/** PND tem gabarito próprio por tipo; nunca substituir pela primeira variante. */
+/** PND tem gabarito próprio por tipo e POSCOMP com variante (ex.: 2017 Tipo 1) casa exatamente a variante. */
 export function selectAnswerKey(documents, exam) {
   let candidates = documents.filter((d) => d.kind === "ANSWER_KEY" &&
     d.year === exam.year && d.modality === exam.modality && d.family === exam.family);
@@ -63,6 +63,9 @@ export function selectAnswerKey(documents, exam) {
     const variant = /tipo\s+(\d+)\s*$/i.exec(exam.variant ?? "")?.[1];
     if (!variant) return null;
     candidates = candidates.filter((d) => /tipo\s+(\d+)\s*$/i.exec(d.variant ?? "")?.[1] === variant);
+  }
+  if (exam.family === "POSCOMP" && exam.variant) {
+    candidates = candidates.filter((d) => d.variant === exam.variant);
   }
   if (candidates.length > 1) throw new Error(`${exam.id}: mais de um gabarito compatível; conferir variante.`);
   return candidates[0] ?? null;

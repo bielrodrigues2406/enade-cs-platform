@@ -9,13 +9,17 @@ const LIGATURES = { "ﬀ": "ff", "ﬁ": "fi", "ﬂ": "fl", "ﬃ": "ffi", "ﬄ": 
 const expandLigatures = (text) => text.replace(/[ﬀ-ﬆ]/g, (c) => LIGATURES[c]);
 
 /**
- * Faixas de formato conferidas nos editais e cadernos, as mesmas da migration
- * 037 (tests/exam-families.test.ts compara o banco com este arquivo).
+ * Faixas de formato conferidas nos editais e cadernos: as do banco
+ * (migration 037, testadas em `tests/exam-families.test.ts`) somadas às faixas
+ * históricas habilitadas apenas para extração (`2017–2019`).
  */
 function confirmedBlueprints(catalog) {
   const blueprints = catalog.blueprintCorrectionsForMigration037?.confirmedBlueprints;
   if (!Array.isArray(blueprints)) throw new Error("Catálogo do POSCOMP sem as faixas de formato conferidas.");
-  return blueprints;
+  const historical = Array.isArray(catalog.historicalExtractionBlueprints)
+    ? catalog.historicalExtractionBlueprints
+    : [];
+  return [...blueprints, ...historical];
 }
 
 /** "A)" no início da linha: o marcador de alternativa dos cadernos da Fundatec. */
@@ -25,7 +29,7 @@ export const letterParenMarker = (word) => /^([A-E])\)$/.exec(word.text)?.[1] ??
 export function poscompFormat(doc, catalog) {
   const blueprint = confirmedBlueprints(catalog).find((b) => doc.year >= b.yearFrom && doc.year <= b.yearTo);
   if (!blueprint)
-    throw new Error(`${doc.id}: formato do POSCOMP ${doc.year} ainda não conferido; há faixas só a partir de 2022.`);
+    throw new Error(`${doc.id}: formato do POSCOMP ${doc.year} ainda não conferido; há faixas só a partir de 2017.`);
   if (doc.optionCount !== undefined && doc.optionCount !== blueprint.optionCount)
     throw new Error(`${doc.id}: o catálogo indica ${doc.optionCount} alternativas e o formato da edição, ${blueprint.optionCount}.`);
   const blocks = blueprint.blocks.map(({ label, first, last }) => ({ label, first, last }));
@@ -42,10 +46,9 @@ export function poscompFormat(doc, catalog) {
 }
 
 // Código do caderno no topo de cada página ("905_POSCOMP_NS_DM 6/9/2024…",
-// "675_POSCOMP_NS_6/9/2022…") e as duas linhas do rodapé. O caderno não
-// numera as páginas.
-const PAGE_HEADER = /^\d{3,4}_POSCOMP_NS/;
-const PAGE_FOOTER = /^(?:Execução: Fundatec|EXAME POSCOMP \d{4})$/;
+// "518_EXAME_POSCOMP_NS_…", "421_EXAME POSCOMP_NS_…") e as duas linhas do rodapé.
+const PAGE_HEADER = /^\d{3,4}_(?:EXAME[_ ])?POSCOMP_NS/;
+const PAGE_FOOTER = /^(?:Execução: Fundatec(?:\s+\d+)?|EXAME POSCOMP \d{4})$/;
 const EDGE_BAND = 0.16;
 
 /**
@@ -60,7 +63,7 @@ export function markPageNoise(pages, sectionHeadings) {
   for (const page of pages)
     for (const line of groupLines(page.words)) {
       const text = lineText(line.words).trim();
-      const header = PAGE_HEADER.test(line.words[0].text) && line.yMax <= page.height * EDGE_BAND;
+      const header = PAGE_HEADER.test(text) && line.yMax <= page.height * EDGE_BAND;
       const footer = PAGE_FOOTER.test(text) && line.yMin >= page.height * (1 - EDGE_BAND);
       if (header || footer || titles.has(text))
         for (const word of line.words) word.noise = true;
@@ -70,6 +73,8 @@ export function markPageNoise(pages, sectionHeadings) {
 
 const GRID_ENTRY = /(?<!\d)(\d{1,2})\s+-\s+([A-E*])(?=\s|$)/g;
 const TABLE_ROW = /^\s*(\d{1,2})\s+([A-E*])(?:\s+\S.*)?$/;
+const PAIR_NUMBERS = /^\s*(\d{1,2}(?:\s+\d{1,2})+)\s*$/;
+const PAIR_VALUES = /^\s*([A-E*](?:\s+[A-E*])+)\s*$/;
 const SELF_ASSESSMENT = /^\s*\d\s*-\s*Autoavalia[çc][ãa]o\s*$/im;
 
 function answersOf(section) {
@@ -80,9 +85,23 @@ function answersOf(section) {
     answers.set(key, answer);
   };
   for (const [, number, value] of section.matchAll(GRID_ENTRY)) add(number, value);
-  for (const line of section.split(/\r?\n/)) {
-    const row = TABLE_ROW.exec(line);
-    if (row) add(row[1], row[2]);
+  const lines = section.split(/\r?\n/);
+  for (let i = 0; i < lines.length; i++) {
+    const row = TABLE_ROW.exec(lines[i]);
+    if (row) { add(row[1], row[2]); continue; }
+    // Pares horizontais de 2018: linha de números "1 2 … 20" seguida da linha de letras "D A … A".
+    const numLine = PAIR_NUMBERS.exec(lines[i]);
+    if (!numLine) continue;
+    let j = i + 1;
+    while (j < lines.length && !lines[j].trim()) j++;
+    const valLine = j < lines.length ? PAIR_VALUES.exec(lines[j]) : null;
+    if (!valLine) continue;
+    const nums = numLine[1].trim().split(/\s+/).map(Number);
+    const vals = valLine[1].trim().split(/\s+/);
+    if (nums.length === vals.length && nums.every((n) => n >= 1 && n <= 70)) {
+      for (let k = 0; k < nums.length; k++) add(nums[k], vals[k]);
+      i = j;
+    }
   }
   return answers;
 }
