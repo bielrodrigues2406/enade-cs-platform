@@ -1,0 +1,176 @@
+{
+  "document": "enade-2021-redes-exam",
+  "examSha256": "285a80b6a59c7f4d6ce08cf0c4791b545d18110c699a7e9bf715eae784f8faa7",
+  "standardDocument": "enade-2021-redes-response-standard",
+  "standardSha256": "680a7f29d9929b76f1fcfaec51c335df9aacfb1c2c84089b15700190158e3005",
+  "status": "PENDING_INDEPENDENT_REVIEW",
+  "extractor": "antigravity-enade-2026-12-04",
+  "preparedAt": "2026-12-04T19:49:00Z",
+  "renderer": {
+    "dpi": 200,
+    "format": "image/webp",
+    "lossless": true
+  },
+  "items": [
+    {
+      "number": 3,
+      "area": "Redes",
+      "subject": "Endereços unicast IPv6 e autoconfiguração stateless (SLAAC/DNS)",
+      "criteria": [
+        {
+          "label": "a",
+          "points": 4
+        },
+        {
+          "label": "b",
+          "points": 6
+        }
+      ],
+      "note": null,
+      "reviewConcerns": [],
+      "decision": "PENDING",
+      "prompt": [
+        {
+          "file": "D3-prompt-1.webp",
+          "page": 14,
+          "box": {
+            "x0": 23.76,
+            "y0": 70.95,
+            "x1": 543.18,
+            "y1": 709.32
+          },
+          "width": 1443,
+          "height": 1773,
+          "byteSize": 123038,
+          "sha256": "bfc491d258edee419b769938f2e2e290053d0e4466fdc4fc392ae328b588f0ea"
+        }
+      ],
+      "standard": [
+        {
+          "file": "D3-standard-1.webp",
+          "page": 4,
+          "box": {
+            "x0": 50.68,
+            "y0": 51,
+            "x1": 544.61,
+            "y1": 465
+          },
+          "width": 1372,
+          "height": 1150,
+          "byteSize": 66654,
+          "sha256": "856440481846077e08b3ed077cd28228b4332d31bc869f0755c4320960fccfa3"
+        }
+      ]
+    },
+    {
+      "number": 4,
+      "area": "Segurança",
+      "subject": "Neutralidade de rede (Marco Civil), confidencialidade e integridade (LGPD)",
+      "criteria": [
+        {
+          "label": "a",
+          "points": 2
+        },
+        {
+          "label": "b",
+          "points": 4
+        },
+        {
+          "label": "c",
+          "points": 4
+        }
+      ],
+      "note": null,
+      "reviewConcerns": [],
+      "decision": "PENDING",
+      "prompt": [
+        {
+          "file": "D4-prompt-1.webp",
+          "page": 16,
+          "box": {
+            "x0": 23.76,
+            "y0": 70.95,
+            "x1": 543.17,
+            "y1": 459.59
+          },
+          "width": 1443,
+          "height": 1080,
+          "byteSize": 84594,
+          "sha256": "25c2e48bac6dae7053adfe990ae967cb922dbbe57ec203b75acc92101b012b36"
+        }
+      ],
+      "standard": [
+        {
+          "file": "D4-standard-1.webp",
+          "page": 5,
+          "box": {
+            "x0": 50,
+            "y0": 225,
+            "x1": 544.64,
+            "y1": 450
+          },
+          "width": 1374,
+          "height": 625,
+          "byteSize": 40502,
+          "sha256": "8d0fc4d137990151e842916b5b3047aaa1608a2efbe7f7ee599ee859c2e0f9eb"
+        }
+      ]
+    },
+    {
+      "number": 5,
+      "area": "Redes",
+      "subject": "Arquitetura PON (OLT, ODN e ONU/ONT) e redução de custos ópticos",
+      "criteria": [
+        {
+          "label": "a",
+          "points": 2
+        },
+        {
+          "label": "b",
+          "points": 4
+        },
+        {
+          "label": "c",
+          "points": 4
+        }
+      ],
+      "note": null,
+      "reviewConcerns": [
+        "A alínea c solicita descrever componentes ativos representados no item b, mas o padrão de resposta oficial lista ODN (componente passivo) entre as três opções junto a OLT e ONU/ONT."
+      ],
+      "decision": "PENDING",
+      "prompt": [
+        {
+          "file": "D5-prompt-1.webp",
+          "page": 17,
+          "box": {
+            "x0": 23.76,
+            "y0": 70.95,
+            "x1": 543.16,
+            "y1": 297.78
+          },
+          "width": 1443,
+          "height": 630,
+          "byteSize": 53070,
+          "sha256": "8b6ae9303f5853b3644902d1b71481c8db12f8b2e96bfe7e72d5068eb96e7ef1"
+        }
+      ],
+      "standard": [
+        {
+          "file": "D5-standard-1.webp",
+          "page": 6,
+          "box": {
+            "x0": 50.69,
+            "y0": 51,
+            "x1": 544.64,
+            "y1": 621
+          },
+          "width": 1372,
+          "height": 1583,
+          "byteSize": 496530,
+          "sha256": "726b1266057bd4291fe8dea30bd277a3df16bbf6c5082b1cdbd9dfccac5814ba"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,210 @@
+{
+  "packet": "enade-2023-engcomp-exam-q10-q38",
+  "explainer": "antigravity-enade-2026-12-04",
+  "cropsManifestSha256": "4e6086135e1511f1213fe1adae63a1204ef70cfc4b33332cee192adbe7c534fc",
+  "items": [
+    {
+      "key": "Q10",
+      "area": "Arquitetura de computadores",
+      "subject": "Resistividade elétrica, associação de resistores e lei de Ohm",
+      "explanation": "A questão pede uma associação de resistores capaz de limitar a corrente abaixo de 300 mA em um circuito alimentado por 12 V. Pela definição da segunda lei de Ohm (R = rho · L / A), calcula-se a resistência unitária de cada material da tabela: carbono resulta em R = 40,00 × 1,00 / 2,50 = 16 ohm; grafite em R = 13,00 × 1,50 / 1,50 = 13 ohm; e níquel-cromo em R = 1,10 × 5,00 / 0,50 = 11 ohm. Pela primeira lei de Ohm, manter I = 12 / R_eq < 0,3 A requer resistência equivalente estritamente maior que 40 ohm.\n\nA alternativa B está correta: três resistores de carbono em série somam 48 ohm, resultando em corrente de 12 / 48 = 0,25 A (250 mA), abaixo de 300 mA. As demais opções produzem resistências equivalentes menores que 40 ohm e correntes superiores: A dá 26 ohm (461,5 mA); C dá 6,5 ohm (1,85 A); D dá 8 ohm (1,50 A); e E dá 33 ohm (363,6 mA).",
+      "keyConcern": ""
+    },
+    {
+      "key": "Q11",
+      "area": "Redes",
+      "subject": "Roteamento interno OSPF e grafo do sistema autônomo",
+      "explanation": "O texto-base descreve o funcionamento do OSPF (Open Shortest Path First), no qual os roteadores do sistema autônomo trocam informações sobre conexões e atrasos para construir localmente o grafo completo da topologia e rodar o algoritmo de Dijkstra.\n\nA alternativa C está correta (II e IV). Em II, cada roteador mantém uma instância da base de dados com conexões e atrasos que compõe o grafo do sistema autônomo (verdadeira). Em IV, é necessário o tráfego de informações de enlaces e atrasos entre os roteadores do SA para montar essa base comum (verdadeira).\n\nEm I, o critério descrito pelo texto não é o menor número de conexões (saltos), mas a menor soma dos atrasos nas conexões da rota (falsa). Em III, o algoritmo de Dijkstra é executado de forma distribuída por cada roteador para calcular sua própria tabela, e não centralizado em um único roteador do SA (falsa). Por isso A, B, D e E são incorretas.",
+      "keyConcern": ""
+    },
+    {
+      "key": "Q12",
+      "area": "Matemática",
+      "subject": "Relações de equivalência e partição de conjunto",
+      "explanation": "A questão define relação de equivalência (reflexiva, simétrica e transitiva) e classes de equivalência em um conjunto de 10 computadores numerados de 1 a 10, indicando no enunciado que um computador também se relaciona consigo mesmo e que cada linha da tabela representa pares de computadores com característica semelhante.\n\nA alternativa A está correta. Considerando a relação simétrica de semelhança descrita pela tabela com a reflexividade mencionada, os pares agrupam os computadores em classes disjuntas fechadas: {1, 5, 7, 10}, {2, 8, 9}, {3, 4} e o elemento isolado {6}, formando uma partição válida e satisfazendo reflexividade, simetria e transitividade.\n\nAs opções B e C falham ao negar transitividade ou simetria da relação resultante; D mistura o computador 3 na classe {1, 5, 7, 10}, embora o par (3, 4) seja disjunto dela; e E mistura os elementos 3 e 4 na classe {2, 8, 9}.",
+      "keyConcern": "Se a tabela for lida estritamente como relação de pares ordenados direcionados, faltam os pares inversos explícitos (como (5, 1) para (1, 5)), mas o texto descreve uma relação simétrica de semelhança entre pares não ordenados."
+    },
+    {
+      "key": "Q13",
+      "area": "Arquitetura de computadores",
+      "subject": "Lei de Kirchhoff das correntes e conjuntos de corte em grafos",
+      "explanation": "A lei de Kirchhoff das correntes determina que a soma algébrica das correntes em qualquer corte que desconecta o grafo orientado do circuito é nula. Pela orientação dos arcos na figura: o arco 1 vai de A para C (I_1); 2 vai de A para B (I_2); 3 vai de B para D (I_3); 4 vai de B para C (I_4); 5 vai de C para D (I_5); e 6 vai de D para A (I_6).\n\nA alternativa D está correta. No corte Y = {1, 2, 3, 5}, que separa {A, D} de {B, C}, as correntes que saem de {A, D} (I_1, I_2) opõem-se às que entram (I_3, I_5), resultando em I_1 + I_2 - I_3 - I_5 = 0. No corte Z = {1, 4, 3, 6}, entre {A, B} e {C, D}, saem I_1, I_4 e I_3 e entra I_6, gerando I_1 + I_3 + I_4 - I_6 = 0.\n\nNos outros itens, os sinais violam o sentido dos arcos: A troca o sinal de I_3 em Y; B e C põem +I_5 em X (onde o correto é I_1 + I_4 - I_5 = 0); e E troca o sinal de I_3 em Z.",
+      "keyConcern": ""
+    },
+    {
+      "key": "Q14",
+      "area": "Programação",
+      "subject": "Recursão em programação funcional sobre listas",
+      "explanation": "No código funcional, `enade (cabeca:cauda)` chama `auxiliar cabeca (enade cauda)`, avaliando recursivamente da direita para a esquerda na lista de entrada `[1, 2, 3, 4, 5, 6, 7, 8]`. Na função `auxiliar x (cabeca:cauda)`, caso `x` seja par (`x mod 2 == 0`), `x` é inserido imediatamente na frente da sublista já construída (`x:cabeca:cauda`); caso `x` seja ímpar (`otherwise`), `x` atravessa `cabeca` recursivamente até alcançar o final da lista.\n\nA alternativa E está correta. Como os elementos retornam da recursão do último ao primeiro (8 até 1): `8` gera `[8]`; `7` passa após `[8]`, dando `[8, 7]`; `6` é inserido à frente (`[6, 8, 7]`); `5` vai ao fim (`[6, 8, 7, 5]`); `4` vai à frente; `3` ao fim; `2` à frente; e `1` ao fim.\n\nO resultado final preserva os pares em ordem crescente na frente `[2, 4, 6, 8]` seguidos pelos ímpares em ordem decrescente `[7, 5, 3, 1]`, descartando A, B, C e D.",
+      "keyConcern": ""
+    },
+    {
+      "key": "Q15",
+      "area": "Programação",
+      "subject": "Alocação dinâmica e vazamento de memória em C",
+      "explanation": "Um vazamento de memória (*memory leak*) acontece quando memória alocada dinamicamente com `malloc()` deixa de ter sua liberação garantida via `free()` em todos os caminhos de execução antes que a referência seja perdida.\n\nA alternativa C está correta. A função `f(char *data)` aloca 50 bytes com `s = malloc(50)` e, em seguida, testa `if (size > 50) return(-1);`. Quando `strlen(data) > 50`, a função retorna imediatamente sem chamar `free(s)` e o ponteiro local `s` é destruído, deixando o bloco alocado inacessível e sem liberação.\n\nNas demais alternativas não ocorre o vazamento descrito: em A, `free(s)` é sempre chamado após `malloc(50)`; em B, o ponteiro `a` não recebe alocação dinâmica; em D, `f` devolve o ponteiro alocado para `main`, que libera o bloco via `free(num)`; em E, ambos os blocos alocados em `m` e `n` chegam a `free` (na prática ocorre duplo `free` sobre o segundo bloco após `m = n`, não vazamento sem `free`).",
+      "keyConcern": ""
+    },
+    {
+      "key": "Q16",
+      "area": "Programação",
+      "subject": "Operadores bit a bit e deslocamento de bits em C",
+      "explanation": "Para as entradas `a = 10` e `b = 1`, o programa inicializa `x = 10`, `y = 1` e `z = 11`, repetindo o laço `while (a)` com operações bit a bit (`|`, `^`, `&`) e deslocamentos (`>> 1`, `<< 1`) até `a` zerar.\n\nRastreando passo a passo:\n- Iteração 1 (`a=10, b=1`): `x = 10 | 1 = 11`, `y = 1 ^ 10 = 11`, `z = 11 & 11 = 11`; depois `a = 5, b = 2`.\n- Iteração 2 (`a=5, b=2`): `x = 11 | 2 = 11`, `y = 11 ^ 5 = 14`, `z = 11 & 7 = 3`; depois `a = 2, b = 4`.\n- Iteração 3 (`a=2, b=4`): `x = 11 | 4 = 15`, `y = 14 ^ 2 = 12`, `z = 3 & 6 = 2`; depois `a = 1, b = 8`.\n- Iteração 4 (`a=1, b=8`): `x = 15 | 8 = 15`, `y = 12 ^ 1 = 13`, `z = 2 & 9 = 0`; depois `a = 0, b = 16`.\n\nA alternativa E está correta ao apresentar a saída exata `15 13 0`. A, B, C e D erram os valores intermediários ou finais do rastreamento.",
+      "keyConcern": ""
+    },
+    {
+      "key": "Q17",
+      "area": "Algoritmos",
+      "subject": "Subestrutura ótima e programação dinâmica na LCS",
+      "explanation": "A questão avalia as propriedades da Subsequência Comum Mais Longa (LCS) entre sequências A e B de comprimentos n e m.\n\nA alternativa D está correta (I, II e IV). Na afirmação I, se os últimos caracteres coincidem (a_n = b_m), o último símbolo da LCS necessariamente iguala esse caractere e o prefixo Z_{k-1} forma uma LCS de A_{n-1} e B_{m-1} (verdadeira). Na afirmação II, se a_n != b_m e o último elemento da LCS não coincide com a_n, o símbolo a_n não integra Z, logo Z permanece uma LCS de A_{n-1} e B (verdadeira). Na afirmação IV, a recorrência de comprimento quando a_i = b_j soma 1 ao comprimento de lcs(i-1, j-1) (verdadeira).\n\nA afirmação III está incorreta porque, quando a_i != b_j, deseja-se a subsequência comum *mais longa*, devendo-se tomar `max{lcs(i, j-1), lcs(i-1, j)}`, e não `min` (o que invalida A, C e E).",
+      "keyConcern": ""
+    },
+    {
+      "key": "Q18",
+      "area": "Algoritmos",
+      "subject": "Análise amortizada em vetores dinâmicos com duplicação",
+      "explanation": "A questão analisa a complexidade de n inserções no fim de um vetor dinâmico com capacidade inicial 1 que dobra de tamanho e copia os elementos sempre que atinge a capacidade máxima.\n\nA alternativa B está correta: o tempo médio (amortizado) por inserção é Theta(1) e o tempo total para todas as n operações é Theta(n). Embora redimensionamentos individuais custem tempo linear no tamanho atual da tabela, eles só ocorrem quando o número de elementos atinge potências de 2 (1, 2, 4, ..., 2^k). Somando o custo de todas as cópias de expansão até n elementos (1 + 2 + 4 + ... + 2^k < 2n) ao custo unitário das n inserções diretas, o trabalho total acumulado é limitado por 3n, ou seja, Theta(n). Dividindo pelas n operações, obtém-se Theta(1) por inserção.\n\nAs opções A, C, D e E superestimam o custo total ou amortizado da expansão geométrica ao não considerar que o intervalo entre cópias dobra a cada realocação.",
+      "keyConcern": ""
+    },
+    {
+      "key": "Q19",
+      "area": "Compiladores",
+      "subject": "Gramática livre de contexto, análise sintática e semântica",
+      "explanation": "A questão apresenta uma gramática de expressões aritméticas e solicita avaliar a sentença `a = a / (b - b);` diante das fases de análise do compilador.\n\nDe acordo com o gabarito oficial, a alternativa B é apontada como correta: sob a leitura da gramática pretendida para atribuições e expressões entre parênteses, a sentença seria gerada sintaticamente a partir de `S -> var = E;`, porém o analisador semântico acusaria erro devido à divisão por zero na subexpressão `(b - b)`.\n\nAs opções C e E atribuem equivocadamente erros de gramática ou semântica ao analisador léxico (responsável apenas por reconhecer *tokens* válidos como identificadores, operadores e delimitadores); A nega atuação sintática/semântica no compilador; e D mistura ausência de geração gramatical com rejeição semântica.",
+      "keyConcern": "Na impressão oficial, a segunda regra exibe `E(E)` em vez de `(E)` como alternativa de parênteses; além disso, detectar divisão em `b - b` em compilação depende de simplificação algébrica estática."
+    },
+    {
+      "key": "Q20",
+      "area": "Sistemas distribuídos",
+      "subject": "Benefícios e limitações da computação em nuvem pública",
+      "explanation": "A questão contrasta um servidor local da empresa com a contratação de um serviço de nuvem pública segundo quatro afirmações.\n\nA alternativa B está correta (I e III). Em I, a elasticidade da nuvem pública permite ajustar recursos sob demanda para picos e vales de carga, reduzindo o custo operacional de manter capacidade ociosa (verdadeira). Em III, o pagamento pelo uso adia ou elimina o investimento inicial elevado em equipamentos físicos, infraestrutura elétrica/refrigeração e equipe dedicada até validar a viabilidade econômica (verdadeira).\n\nEm II, executar o acesso pela internet a servidores remotos não garante velocidade ou latência superior a um servidor em rede local na própria cidade da empresa (falsa). Em IV, embora o provedor cuide da infraestrutura física e serviços subjacentes, a segurança dos dados e configurações em nuvem pública não se reduz nem fica sob responsabilidade exclusiva do administrador da nuvem, exigindo gestão do contratante (falsa).",
+      "keyConcern": ""
+    },
+    {
+      "key": "Q21",
+      "area": "Interação humano-computador",
+      "subject": "Acessibilidade em IHC: uso equitativo e informações perceptíveis",
+      "explanation": "O enunciado define dois fundamentos de acessibilidade em IHC: o uso equitativo (atender usuários independentemente de habilidades físicas, sensoriais ou cognitivas) e as informações perceptíveis (recursos como texto alternativo e contraste para deficiência visual ou daltonismo).\n\nA alternativa A está correta (I, apenas). A afirmação I é verdadeira porque associar ícones universais às cores dos semáforos acrescenta redundância visual que torna o sinal compreensível a usuários daltônicos, atendendo ao princípio do uso equitativo para diferentes capacidades sensoriais.\n\nA afirmação II é falsa porque o Fundamento 1 inclui explicitamente habilidades sensoriais, o que abrange pessoas cegas. A afirmação III também é falsa: apenas instalar telas digitais públicas acessando uma página web não garante percepção adequada se faltarem recursos como contraste, leitura auditiva ou texto alternativo descritos no Fundamento 2.",
+      "keyConcern": ""
+    },
+    {
+      "key": "Q22",
+      "area": "Banco de dados",
+      "subject": "Junções em SQL, filtragem e ordenação",
+      "explanation": "O esquema mostra `cliente` e `funcionario` referenciando `pessoa` por meio de suas chaves primárias (`id_cliente = id_pessoa` e `id_funcionario = id_pessoa`). A consulta deve retornar apenas `p.nome` e `c.saldo_devedor` dos clientes que também são funcionários e têm `saldo_devedor > salario`, em ordem crescente de `saldo_devedor`.\n\nA alternativa E está correta: seleciona `p.nome, c.saldo_devedor`, junta `cliente c`, `pessoa p` e `funcionario f` nas chaves indicadas, aplica `WHERE c.saldo_devedor > f.salario` (que elimina linhas sem correspondência com `NULL`, mantendo apenas clientes que são funcionários) e ordena por `c.saldo_devedor ASC`.\n\nNas outras opções: A usa `SELECT *` em vez das duas colunas pedidas (além de misturar vírgula e `INNER JOIN`); B não declara `funcionario as f` no `FROM` e ordena `DESC`; C inverte a condição para `<`; e D ordena primeiro por `f.salario`, alterando a ordenação pedida.",
+      "keyConcern": "A alternativa E usa RIGHT OUTER JOIN em vez de INNER JOIN, mas a cláusula WHERE c.saldo_devedor > f.salario rejeita registros com nulos e preserva apenas a interseção pedida."
+    },
+    {
+      "key": "Q23",
+      "area": "Arquitetura de computadores",
+      "subject": "Filtros analógicos RC com amplificadores operacionais ideais",
+      "explanation": "Analisando os dois filtros com amplificadores operacionais ideais:\n- Na Figura 1, o capacitor (180 pF) está em série antes do resistor shunt (10 kOhm) acoplado a um seguidor de tensão. Trata-se de filtro **passa-alta** de primeira ordem, com impedância de entrada Z_1(f) = sqrt((10 kOhm)^2 + X_C1^2) e frequência de corte f_c1 = 1 / (2·pi · 10e3 · 180e-12) ≈ 88,4 kHz.\n- Na Figura 2, a configuração inversora tem resistor de entrada 18 kOhm até o terra virtual e malha paralela (1,8 kOhm || 100 pF) na realimentação, formando filtro **passa-baixa** de primeira ordem com impedância de entrada constante Z_2 = 18 kOhm e corte f_c2 = 1 / (2·pi · 1,8e3 · 100e-12) ≈ 884,2 kHz.\n\nA alternativa A está correta (I, apenas): como |Z_1| cai com a frequência tendendo a 10 kOhm, acima de ~59,1 kHz a impedância de entrada da Figura 1 torna-se menor que 18 kOhm (verdadeira). II falha porque a Figura 1 é passa-alta, e III falha porque f_c2 = 10 · f_c1.",
+      "keyConcern": ""
+    },
+    {
+      "key": "Q24",
+      "area": "Arquitetura de computadores",
+      "subject": "Portas paralelas de E/S, direção de pinos e níveis lógicos",
+      "explanation": "No nibble menos significativo (P3 P2 P1 P0): P3 controla o alarme SPK1 (saída, direção 1) ligado ao terra, exigindo nível 1 para acionar; P2 lê a chave CH2 com resistor de pull-down (entrada, direção 0), lendo VDD (1) quando fechada; P1 alimenta o catodo do LED1 ligado pelo anodo a VDD (saída, direção 1), acendendo em nível 0; e P0 lê a chave CH1 com resistor de pull-up (entrada, direção 0), lendo 0 V (0) quando fechada.\n\nA alternativa D está correta (II e III, apenas). Em II, com CH1 e CH2 fechadas, PORT_IN registra P2=1 e P0=0 (`X1X0`, verdadeira). Em III, acionar simultaneamente SPK1 (P3=1) e LED1 (P1=0) requer gravar `1X0X` em PORT_OUT (verdadeira).\n\nA afirmação I é falsa: como saídas recebem bit 1 e entradas bit 0, PORT_DIR nos bits P3 P2 P1 P0 deve receber `(1010)_2 = 10` em decimal, não `9` (`1001_2`).",
+      "keyConcern": ""
+    },
+    {
+      "key": "Q25",
+      "area": "Arquitetura de computadores",
+      "subject": "Contadores assíncronos de 4 bits e descrição em Verilog/VHDL",
+      "explanation": "O esquema apresenta um contador assíncrono de 4 bits implementado com quatro *flip-flops* JK conectados em cascata (saídas `count 3` a `count 0`, com contagem máxima 15 em 4 bits e reset assíncrono compartilhado).\n\nA alternativa D está correta (asserção I falsa, asserção II verdadeira). A asserção I é falsa porque tanto o módulo em Verilog quanto a arquitetura em VHDL modelam um contador de apenas **2 bits** (`output reg [1:0] count` em Verilog e `count : out integer range 0 to 3` em VHDL, que conta apenas de 0 a 3 — além de `q := q + 1` no VHDL não tratar o retorno explícito após 3). Assim, nenhum dos códigos corresponde ao contador de 4 bits da figura.\n\nJá a asserção II é verdadeira para o comportamento de um contador binário módulo 2^n como o do circuito: ao atingir o valor máximo da contagem (`1111`), a próxima transição ativa de *clock* faz a saída retornar a zero e reiniciar o ciclo.",
+      "keyConcern": ""
+    },
+    {
+      "key": "Q26",
+      "area": "Sistemas operacionais",
+      "subject": "Memória compartilhada, concorrência e escalonamento de threads",
+      "explanation": "A questão trata de sistemas multiprocessados e multinúcleo com memória RAM compartilhada e suporte a múltiplas *threads* pelo sistema operacional.\n\nA alternativa E está correta: na comunicação entre processos via memória compartilhada, os processos leem e gravam dados em regiões de memória designadas para troca, mas a criação, o mapeamento de endereços e as permissões de acesso a essas áreas são intermediados pelo sistema operacional.\n\nAs demais alternativas apresentam incorreções conceituais: A é falsa porque a memória compartilhada física não precisa ser repartida igualmente para cada processador; B é falsa porque a execução simultânea em múltiplos processadores intensifica condições de corrida e exige semáforos ou outros mecanismos de sincronização; C é falsa pois mecanismos de exclusão mútua funcionam em multiprocessadores e não restringem o sistema a uma única aplicação; e D é falsa pois escalonar *threads* em diferentes núcleos físicos requer atuação do núcleo do sistema operacional.",
+      "keyConcern": ""
+    },
+    {
+      "key": "Q27",
+      "area": "Sistemas operacionais",
+      "subject": "Virtualização de hardware em sistemas distribuídos",
+      "explanation": "O enunciado descreve a virtualização de *hardware* como camada de abstração que isola o sistema operacional e o *software* do usuário dos detalhes do *hardware* físico, permitindo portabilidade e padronização.\n\nA alternativa C está correta: ao encapsular sistemas operacionais convidados e camada de hipervisor sobre o equipamento físico, executar o mesmo sistema distribuído em máquinas virtuais requer mais espaço de memória principal física do que executá-lo diretamente no sistema físico sem a sobrecarga das múltiplas camadas virtualizadas.\n\nAs outras opções contêm afirmações incorretas: A falha porque virtualização não dispensa licenciamento por instância/núcleo conforme política do fornecedor; B e D invertem relações de desempenho ao afirmar que máquinas virtuais necessariamente consomem mais banda de rede ou dependem exclusivamente de processadores físicos homogêneos para compartilhar recursos distribuídos; e E afirma erroneamente uma exigência rígida do dobro de armazenamento físico.",
+      "keyConcern": ""
+    },
+    {
+      "key": "Q28",
+      "area": "Sistemas operacionais",
+      "subject": "Paginação, MMU, tabela de páginas e TLB na troca de contexto",
+      "explanation": "A questão aborda o gerenciamento de memória paginada com tabela de páginas e memória associativa TLB (*Translation Lookaside Buffer*) durante a alternância de processos em execução.\n\nA alternativa A está correta (asserções I e II verdadeiras, e II justifica I). Na asserção II, para impedir que um processo recém-escalonado acesse indevidamente traduções ou memória pertencentes ao processo anterior, o sistema operacional ajusta os registradores da MMU para apontar para a tabela de páginas do novo processo (verdadeira). Consequentemente, como afirma a asserção I, tanto a configuração da tabela corrente na MMU quanto a TLB (que guarda mapeamentos em cache do espaço de endereçamento anterior, exigindo esvaziamento ou identificação de contexto) são reconfiguradas para o novo processo (verdadeira, explicada diretamente por II).",
+      "keyConcern": ""
+    },
+    {
+      "key": "Q29",
+      "area": "Inteligência artificial",
+      "subject": "Classificação linear com SVM e rastreamento de algoritmo",
+      "explanation": "No pseudocódigo, `w = 0,4` e `b = 2,7`. Para cada entrada `(x[i], y[i])` da tabela (`i = 1..5`), calcula-se `yr = 0,4 * x[i] + 2,7`. Se `yr - y[i] > 0`, `f[i]` recebe `1` (imprimindo `\"Vidro\"`); caso contrário recebe `-1` (imprimindo `\"Plástico\"`).\n\nAvaliando os cinco casos de teste:\n- `i = 1` (`x = 3, y = 7`): `yr = 1,2 + 2,7 = 3,9`; `3,9 - 7 = -3,1 <= 0` -> `Plástico`.\n- `i = 2` (`x = 6, y = 6`): `yr = 2,4 + 2,7 = 5,1`; `5,1 - 6 = -0,9 <= 0` -> `Plástico`.\n- `i = 3` (`x = 4, y = 4`): `yr = 1,6 + 2,7 = 4,3`; `4,3 - 4 = +0,3 > 0` -> `Vidro`.\n- `i = 4` (`x = 5, y = 3`): `yr = 2,0 + 2,7 = 4,7`; `4,7 - 3 = +1,7 > 0` -> `Vidro`.\n- `i = 5` (`x = 1, y = 2`): `yr = 0,4 + 2,7 = 3,1`; `3,1 - 2 = +1,1 > 0` -> `Vidro`.\n\nA alternativa B está correta ao listar `Plástico, Plástico, Vidro, Vidro, Vidro`.",
+      "keyConcern": "O enunciado define f(i) = +1 quando w·x_i + b - y_i >= 0, enquanto o pseudocódigo testa estritamente `yr - y[i] > 0`; contudo, nenhum dos cinco pontos de teste resulta exatamente em zero."
+    },
+    {
+      "key": "Q30",
+      "area": "Arquitetura de computadores",
+      "subject": "Paralelismo, dependência de dados e conflito de escrita",
+      "explanation": "Em sistemas com múltiplos processadores acessando memória compartilhada, ocorre conflito de dados quando dois fluxos de execução acessam simultaneamente a mesma posição de memória e ao menos um deles realiza escrita sobre o valor armazenado.\n\nA alternativa E está correta: tanto o Processador 1 (`*A[0][0] = 10;`) quanto o Processador 2 (`*A[0][0] = 20;`) escrevem concorrentemente na mesma célula `A[0][0]`, gerando condição de corrida e dependência de saída sobre o valor final gravado.\n\nNas demais opções não ocorre conflito sobre o mesmo dado armazenado: em A, ambos apenas leem o endereço `&A[0][0]`; em B, as escritas atingem células distintas (`A[0][0]` e `A[0][1]`); em C e D, apenas um processador modifica o conteúdo da posição enquanto o outro apenas lê o endereço fixo `&A[0][0]` sem ler o valor da célula.",
+      "keyConcern": "As opções escrevem `*A[0][0] = 10` e `int b = &A[0][0]` de forma abreviada em sintaxe semelhante a C, mantendo clara a intenção de comparar escrita concorrente no mesmo elemento."
+    },
+    {
+      "key": "Q31",
+      "area": "Matemática",
+      "subject": "Teorema da amostragem de sinais em tempo contínuo",
+      "explanation": "A questão examina o teorema da amostragem e as propriedades espectrais envolvidas na reconstrução de sinais contínuos.\n\nA alternativa C está correta (asserção I verdadeira, asserção II falsa). A asserção I enuncia corretamente a condição para reconstrução sem erro (*aliasing*): o sinal contínuo deve ser limitado em banda e a taxa de amostragem precisa superar o dobro da maior frequência (largura de faixa) do sinal (verdadeira).\n\nA asserção II é falsa por dois motivos descritos em seu próprio enunciado: primeiro, a amostragem no tempo replica periodicamente o espectro em múltiplos da frequência de amostragem, de modo que o sinal amostrado passa a ter espectro **ilimitado** (periódico), e não limitado em frequência; segundo, a reconstrução do sinal contínuo ocorre **após** a amostragem (via filtragem passa-baixa), e não antes dela.",
+      "keyConcern": ""
+    },
+    {
+      "key": "Q32",
+      "area": "Inteligência artificial",
+      "subject": "Busca gulosa (heurística) em grafos de rotas",
+      "explanation": "Na busca gulosa pela menor distância estimada até o destino (São Paulo, 0 km), a cada passo o algoritmo expande o vértice atual escolhendo o vizinho ainda não visitado com menor valor heurístico na tabela:\n1. Origem em **Manaus** (2.693 km). Vizinhos: Macapá (2.665 km) e Porto Velho (2.464 km). Menor estimativa: **Porto Velho**.\n2. Em **Porto Velho**, os demais vizinhos são Palmas (1.489 km) e Cuiabá (1.326 km). Menor estimativa: **Cuiabá**.\n3. De **Cuiabá**, segue para o próximo vizinho em direção ao destino: **Goiânia** (809 km).\n4. De **Goiânia**, alcança diretamente **São Paulo** (0 km).\n\nA alternativa B está correta ao reproduzir o trajeto `Manaus -> Porto Velho -> Cuiabá -> Goiânia -> São Paulo`. A, D e E escolhem Macapá (2.665 > 2.464) na partida; C escolhe Palmas (1.489 > 1.326) em Porto Velho.",
+      "keyConcern": ""
+    },
+    {
+      "key": "Q33",
+      "area": "Algoritmos",
+      "subject": "Estruturas de dados na implementação de controlador PID",
+      "explanation": "A questão analisa a escolha de estruturas de dados (fila ou pilha) para os termos Proporcional, Integral e Derivativo de um controlador PID discreto.\n\nA alternativa D está correta (II e III, apenas). A afirmação II é verdadeira porque a componente Proporcional atua multiplicando o ganho proporcional pela diferença (erro) entre o ponto de ajuste desejado (referência) e a temperatura medida atual. A afirmação III também é verdadeira porque o termo Derivativo calcula a taxa de variação usando apenas a amostra atual do erro e a imediatamente anterior (o topo anterior empilhado ou registrador de atraso).\n\nJá a afirmação I é falsa: implementar a parcela Integral requer apenas manter um acumulador escalar atualizado a cada passo somando o erro corrente (soma acumulada), sendo desnecessário armazenar todo o histórico passado dos erros em uma estrutura de fila (descartando A, C e E).",
+      "keyConcern": ""
+    },
+    {
+      "key": "Q34",
+      "area": "Redes",
+      "subject": "Enfileiramento em roteadores: FIFO, WFQ, PQ e RED",
+      "explanation": "A questão avalia quatro algoritmos clássicos de gerenciamento de filas e descarte de pacotes em roteadores.\n\nA alternativa C está correta (II e IV). Em II, o *Weighted Fair Queuing* (WFQ) associa um peso a cada fila para determinar proporcionalmente a quantidade de bits ou largura de banda concedida a cada fluxo (verdadeira). Em IV, o *Random Early Detection* (RED) monitora uma média móvel do comprimento da fila e, quando esse valor ultrapassa o limiar configurado, descarta pacotes de forma probabilística antes da saturação completa (verdadeira).\n\nEm I, o escalonamento simples FIFO sofre justamente com rajadas longas, enchendo o *buffer* e causando quedas em cauda (*tail drop*) e latências elevadas para fluxos interativos (falsa). Em III, o enfileiramento por prioridade estrita (PQ) atende filas de menor prioridade apenas quando as superiores estão vazias, podendo causar *starvation* exatamente por não operar em *Round-Robin* entre todas as filas (falsa).",
+      "keyConcern": ""
+    },
+    {
+      "key": "Q35",
+      "area": "Redes",
+      "subject": "Protocolos de transporte TCP e UDP em sistemas distribuídos",
+      "explanation": "A questão compara características e usos dos protocolos da camada de transporte TCP e UDP sobre IP.\n\nA alternativa E está correta (I, II e III). Na afirmação I, *sockets* orientados a conexão utilizam o protocolo TCP para prover comunicação confiável, ordenada e com controle de fluxo/erros em sistemas distribuídos (verdadeira). Na afirmação II, o UDP dispensa estabelecimento de conexão, confirmações e controle de congestionamento, impondo menor *overhead* de cabeçalho e processamento e sendo mais ágil na entrega pontual dos datagramas (verdadeira). Na afirmação III, fluxos multimídia em tempo real como áudio e vídeo toleram eventuais perdas ou pequenos desvios e priorizam baixa latência sem retransmissões bloqueantes, tornando o UDP adequado (verdadeira).\n\nComo todas as três afirmações procedem, A, B, C e D ficam incompletas e são descartadas.",
+      "keyConcern": ""
+    },
+    {
+      "key": "Q36",
+      "area": "Arquitetura de computadores",
+      "subject": "Escalabilidade paralela, número de threads e núcleos",
+      "explanation": "A questão investiga como o paralelismo em *hardware* (núcleos) e em *software* (*threads*) influencia o desempenho global de um sistema computacional.\n\nA alternativa C está correta: aumentar a quantidade de núcleos e de *threads* melhora o desempenho até o limite imposto pela fração paralelizável da aplicação, pela contenção por memória/barramento e pelo custo de sincronização e troca de contexto.\n\nAs outras opções contêm generalizações falsas: A erra ao prometer escalabilidade linear indefinida (desconsiderando gargalos sequenciais e contenção); B erra ao classificar como insignificante o número de núcleos físicos para execução paralela real; D erra ao afirmar que o ganho por múltiplos núcleos independe do paralelismo exposto em *software* por *threads*; e E erra ao isolar o desempenho apenas nos algoritmos, ignorando o efeito direto da arquitetura de execução.",
+      "keyConcern": ""
+    },
+    {
+      "key": "Q37",
+      "area": "Segurança",
+      "subject": "Mecanismos de proteção: criptografia, auditoria, acesso e intrusão",
+      "explanation": "A questão avalia quatro definições referentes a mecanismos de proteção na segurança de sistemas de computação.\n\nA alternativa C está correta (III e IV). A afirmação III define corretamente controle de acesso como o estabelecimento e gerenciamento de permissões que regulam quais usuários ou sistemas podem acessar recursos e executar operações (verdadeira). A afirmação IV define corretamente sistemas de detecção e prevenção de intrusão como técnicas voltadas a identificar atividades maliciosas ou anômalas e aplicar contramedidas para mitigá-las ou bloqueá-las (verdadeira).\n\nA afirmação I é falsa porque a criptografia protege a confidencialidade (e eventualmente autenticidade/integridade) cifrando os dados, mas não é um mecanismo de detecção de vulnerabilidades (falsa). A afirmação II descreve o papel da **autenticação** (verificação de identidade para conceder acesso), e não de auditoria de segurança (registro e revisão de eventos) (falsa).",
+      "keyConcern": ""
+    },
+    {
+      "key": "Q38",
+      "area": "Sistemas distribuídos",
+      "subject": "Propriedades da arquitetura de microsserviços",
+      "explanation": "Conforme o texto-base, o padrão arquitetural de microsserviços decompõe o sistema distribuído em componentes independentes, cada qual executando uma funcionalidade específica, facilitando manutenção, testes e escalabilidade isolada.\n\nA alternativa A está correta: a capacidade de escalabilidade é um benefício direto dessa arquitetura, pois permite replicar horizontalmente apenas os serviços submetidos a maior carga de requisições, sem precisar escalar o aplicativo inteiro de forma monolítica.\n\nAs demais alternativas apontam aspectos tipicamente mais difíceis ou onerosos em microsserviços do que em arquiteturas monolíticas: B é incorreta porque dados distribuídos entre serviços independentes dificultam garantias fortes de consistência (exigindo protocolos coordenados ou consistência eventual); C, D e E são incorretas porque a decomposição em serviços separados adiciona chamadas de rede, serialização, sobrecarga de infraestrutura por processo e maior complexidade de comunicação distribuída.",
+      "keyConcern": ""
+    }
+  ]
+}

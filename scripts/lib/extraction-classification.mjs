@@ -55,10 +55,14 @@ export function parseAnswerKey(text) {
   return { answers, definitive: /DEFINITIV/i.test(text) };
 }
 
-/** PND tem gabarito próprio por tipo e POSCOMP com variante (ex.: 2017 Tipo 1) casa exatamente a variante. */
+/**
+ * PND tem gabarito próprio por tipo; POSCOMP com variante (ex.: 2017 Tipo 1) casa
+ * exatamente a variante; ENADE separa cursos da mesma modalidade pela área.
+ */
 export function selectAnswerKey(documents, exam) {
   let candidates = documents.filter((d) => d.kind === "ANSWER_KEY" &&
-    d.year === exam.year && d.modality === exam.modality && d.family === exam.family);
+    d.year === exam.year && d.modality === exam.modality && d.family === exam.family &&
+    (!exam.area || !d.area || d.area === exam.area));
   if (exam.family === "PND") {
     const variant = /tipo\s+(\d+)\s*$/i.exec(exam.variant ?? "")?.[1];
     if (!variant) return null;

@@ -1,0 +1,90 @@
+{
+  "document": "enade-2023-engcomp-exam",
+  "examSha256": "e9939d226a450fb55b09cc4caa7c1e44bb7f22933769bda5c0902ee8aa0021b4",
+  "standardDocument": "enade-2023-engcomp-response-standard",
+  "standardSha256": "deb26f0349b11cc1743e32c06b57dbe16a0994717cd940a0b74fd0369db6c7e0",
+  "status": "PENDING_INDEPENDENT_REVIEW",
+  "extractor": "antigravity-enade-2026-12-04",
+  "preparedAt": "2026-12-04T19:44:00Z",
+  "renderer": {
+    "dpi": 200,
+    "format": "image/webp",
+    "lossless": true
+  },
+  "items": [
+    {
+      "number": 2,
+      "area": "Algoritmos",
+      "subject": "Remoção de duplicatas, complexidade, quicksort e particionamento em C",
+      "criteria": [
+        {
+          "label": "a",
+          "points": 2
+        },
+        {
+          "label": "b",
+          "points": 2
+        },
+        {
+          "label": "c",
+          "points": 2
+        },
+        {
+          "label": "d",
+          "points": 4
+        }
+      ],
+      "note": null,
+      "reviewConcerns": [
+        "No padrão de resposta oficial da alínea d, o corpo de particiona chama troca(v, ...), embora a assinatura no enunciado nomeie o ponteiro como int *vetor (usando vetor[...] na comparação)."
+      ],
+      "decision": "PENDING",
+      "prompt": [
+        {
+          "file": "D2-prompt-1.webp",
+          "page": 12,
+          "box": {
+            "x0": 23.5,
+            "y0": 70.27,
+            "x1": 543.18,
+            "y1": 743.04
+          },
+          "width": 1444,
+          "height": 1869,
+          "byteSize": 81556,
+          "sha256": "91280c2c799baaa0beb5700129b84e11fbb0b9f9a563835bed0983582b7ea91d"
+        },
+        {
+          "file": "D2-prompt-2.webp",
+          "page": 13,
+          "box": {
+            "x0": 23.76,
+            "y0": 70.06,
+            "x1": 543.17,
+            "y1": 223.92
+          },
+          "width": 1443,
+          "height": 427,
+          "byteSize": 29070,
+          "sha256": "3f86142da531d57dd4d1f5a1891416da126421bf94ffff27edd572949eb17ad1"
+        }
+      ],
+      "standard": [
+        {
+          "file": "D2-standard-1.webp",
+          "page": 4,
+          "box": {
+            "x0": 29,
+            "y0": 219.13,
+            "x1": 573.24,
+            "y1": 773
+          },
+          "width": 1511,
+          "height": 1538,
+          "byteSize": 55798,
+          "sha256": "65d4690f572c64b6ecb77abb9f83349ef44960137e37c2ae4612378cda1612e1"
+        }
+      ]
+    }
+  ]
+}
