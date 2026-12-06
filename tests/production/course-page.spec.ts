@@ -1,0 +1,181 @@
+import "dotenv/config";
+import { Pool } from "pg";
+import { test, expect, type Page } from "@playwright/test";
+import { insertExam, insertOfficial, removeTestExams } from "../fixtures/official-questions";
+import { startApiServer, type ApiServer } from "./api-server";
+import { freeCoverHashes } from "./exam-covers";
+
+// Página de curso (PORT-2) sobre o build otimizado e a CSP real: a estante só
+// do curso, "Isso já caiu?" dentro dele, a troca de escopo que leva o assunto
+// para a outra página, "Como é a prova." com as áreas que abrem o banco e a PND
+// ainda sem provas. Provas TEST ONLY: ENADE 2091 e 2090 e POSCOMP 2090, cada
+// uma com o hash de uma capa do manifesto. O servidor sobe depois do seed
+// porque o catálogo público fica em cache por 60 s.
+const PORT = 4314;
+const ORIGIN = `http://localhost:${PORT}`;
+const ENADE_YEARS = [2091, 2090];
+const POSCOMP_YEAR = 2090;
+/** Assunto que só cai no ENADE 2091 e no POSCOMP 2090. */
+const TERM = "árvore";
+const HEADING = "Estude pelas provas que já caíram.";
+const pool = new Pool({ connectionString: process.env.DATABASE_URL });
+let api: ApiServer | null = null;
+
+async function removeSeed(client: { query: Pool["query"] }) {
+  for (const year of ENADE_YEARS) await removeTestExams(client, "ENADE", year);
+  await removeTestExams(client, "POSCOMP", POSCOMP_YEAR);
+}
+
+test.beforeAll(async () => {
+  const covers = await freeCoverHashes(pool, ENADE_YEARS.length + 1);
+  const client = await pool.connect();
+  try {
+    await client.query("BEGIN");
+    await removeSeed(client);
+    for (const [index, year] of ENADE_YEARS.entries()) {
+      const exam = await insertExam(client, "ENADE", year, "computacao", "BACHARELADO", covers[index]);
+      const subject = year === 2091 ? `uma ${TERM} binária de busca` : "um grafo dirigido";
+      await insertOfficial(client, exam, 1, "Formação Geral", `TEST ONLY ${year}: questão 1 sobre leitura de um gráfico de barras.`);
+      await insertOfficial(client, exam, 2, "Algoritmos", `TEST ONLY ${year}: questão 2 sobre ${subject}, longa o bastante para a lista.`);
+      await insertOfficial(client, exam, 3, "Redes", `TEST ONLY ${year}: questão 3 sobre roteamento entre sub-redes.`);
+    }
+    const poscomp = await insertExam(client, "POSCOMP", POSCOMP_YEAR, "computacao", "POS_GRADUACAO", covers[ENADE_YEARS.length]);
+    await insertOfficial(client, poscomp, 1, "Matemática", `TEST ONLY ${POSCOMP_YEAR}: questão 1 sobre a altura de uma ${TERM} AVL.`);
+    await insertOfficial(client, poscomp, 2, "Matemática", `TEST ONLY ${POSCOMP_YEAR}: questão 2 sobre um determinante.`);
+    await client.query("COMMIT");
+  } catch (error) {
+    await client.query("ROLLBACK");
+    throw error;
+  } finally {
+    client.release();
+  }
+  api = await startApiServer(PORT, { EXAM_FAMILIES: "ENADE,PND,POSCOMP" });
+});
+
+test.afterAll(async () => {
+  await api?.stop();
+  const client = await pool.connect();
+  try {
+    await client.query("BEGIN");
+    await removeSeed(client);
+    await client.query("COMMIT");
+  } catch (error) {
+    await client.query("ROLLBACK");
+    throw error;
+  } finally {
+    client.release();
+    await pool.end();
+  }
+});
+
+/** Erros de CSP e exceções da página: os dois têm de ficar vazios. */
+function watchErrors(page: Page): string[] {
+  const errors: string[] = [];
+  page.on("console", (message) => {
+    if (message.type() === "error" && /Content Security Policy/.test(message.text())) errors.push(message.text());
+  });
+  page.on("pageerror", (error) => errors.push(error.message));
+  return errors;
+}
+
+const books = (page: Page) => page.locator(".vt-book");
+const search = (page: Page) => page.getByRole("searchbox", { name: "Assunto" });
+const examSection = (page: Page) => page.getByRole("region", { name: "Como é a prova." });
+
+test("the course page presents the course, shelves only its exams and its areas open the bank", async ({ page }) => {
+  const errors = watchErrors(page);
+  await page.goto(ORIGIN + "/enade/computacao");
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText(HEADING);
+  await expect(page.locator(".in-kicker")).toHaveText(/^ENADE Computação · Bacharelado$/);
+  await expect(page.locator(".in-lead")).toHaveText(/provas oficiais do ENADE Computação, de \d{4} a \d{4}, questão por questão, com o gabarito do Inep\./);
+  await expect(page).toHaveTitle("ENADE Computação: questões oficiais com gabarito · Caderno");
+
+  // Só as provas do curso; o nome da prateleira não leva à própria página.
+  await expect(books(page).filter({ has: page.locator("img") }).first()).toBeAttached();
+  await expect(page.locator('.vt-book[data-path^="/poscomp"]')).toHaveCount(0);
+  await expect(page.locator('.vt-book[data-path="/enade/computacao/2091-bacharelado"]')).toBeAttached();
+  await expect(page.locator(".vt-shelf h3 a")).toHaveCount(0);
+
+  // Formação Geral é da família (ENADE) e abre a lista; cada área leva ao banco filtrado.
+  const areas = examSection(page).locator(".cx-areas button");
+  await expect(areas.first()).toHaveText(/^Formação Geral/);
+  await examSection(page).getByRole("button", { name: /^Algoritmos \d+ oficia/ }).click();
+  await expect(page).toHaveURL(`${ORIGIN}/questoes?area=Algoritmos`);
+  await expect(page.getByRole("heading", { name: "Banco de questões", exact: true })).toBeVisible();
+  expect(errors).toEqual([]);
+});
+
+test("Isso já caiu? searches the course, and another scope carries the subject to its page", async ({ page }) => {
+  const errors = watchErrors(page);
+  await page.goto(`${ORIGIN}/enade/computacao?q=${encodeURIComponent(TERM)}`);
+  // O endereço com assunto chega na busca, já feita e com o foco nela.
+  await expect(search(page)).toBeFocused();
+  await expect(search(page)).toHaveValue(TERM);
+  await expect(page.locator(".vt-book.is-hit")).toHaveCount(1);
+  await expect(page.locator('.vt-book[data-path="/enade/computacao/2091-bacharelado"]')).toHaveClass(/is-hit/);
+
+  // Teclado: da busca, a seta desce para a capa acesa e Enter abre a questão.
+  await search(page).press("ArrowDown");
+  await expect(page.locator(".vt-book.is-hit").first()).toBeFocused();
+  await page.keyboard.press("Enter");
+  await expect(page).toHaveURL(`${ORIGIN}/enade/computacao/2091-bacharelado/q2`);
+  await page.goBack();
+  await expect(search(page)).toHaveValue(TERM);
+
+  await page.getByLabel("Onde buscar").selectOption("poscomp");
+  await expect(page).toHaveURL(`${ORIGIN}/poscomp?q=%C3%A1rvore`);
+  await expect(page.locator(".in-kicker")).toHaveText(/^POSCOMP/);
+  await expect(search(page)).toBeFocused();
+  await expect(page.locator(".vt-book.is-hit")).toHaveCount(1);
+  await expect(page.locator(`.vt-book[data-path="/poscomp/${POSCOMP_YEAR}"]`)).toHaveClass(/is-hit/);
+
+  await page.getByLabel("Onde buscar").selectOption("");
+  await expect(page).toHaveURL(`${ORIGIN}/?q=%C3%A1rvore`);
+  await expect(page.locator(".in-kicker")).toHaveCount(0);
+  await expect(page.locator(".vt-book.is-hit")).toHaveCount(2);
+  expect(errors).toEqual([]);
+});
+
+test("the header Provas link leaves the course page for the index on the home page", async ({ page }) => {
+  await page.goto(ORIGIN + "/poscomp");
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText(HEADING);
+  await page.getByRole("navigation", { name: "Principal" }).getByRole("link", { name: "Provas" }).click();
+  await expect(page).toHaveURL(`${ORIGIN}/#todas-as-provas`);
+  const index = page.locator("#todas-as-provas");
+  await expect(index).toBeFocused();
+  await expect(index).toBeInViewport();
+  await expect(page.locator(".in-kicker")).toHaveCount(0);
+});
+
+test("a course without published exams says they are on the way and offers no search", async ({ page }) => {
+  const { tracks } = (await (await fetch(`${ORIGIN}/api/tracks`)).json()) as { tracks: { id: string; available: boolean }[] };
+  test.skip(tracks.find((track) => track.id === "pnd-computacao")?.available !== false, "a PND já tem provas publicadas neste banco");
+  const errors = watchErrors(page);
+  await page.goto(ORIGIN + "/pnd/computacao");
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("As provas estão a caminho.");
+  await expect(page.locator(".in-kicker")).toHaveText(/^PND Computação/);
+  await expect(page.locator(".in-lead")).toHaveText(/^As questões oficiais da PND Computação estão em preparação\./);
+  await expect(search(page)).toHaveCount(0);
+  await expect(page.getByRole("button", { name: "Buscar um assunto" })).toHaveCount(0);
+  // O formato da prova vale mesmo antes das questões; as áreas só com o banco.
+  await expect(examSection(page)).toBeVisible();
+  await expect(examSection(page).locator(".cx-areas")).toHaveCount(0);
+  expect(errors).toEqual([]);
+});
+
+test("the course page reflows from 320 to 1440 px and nothing flies with reduced motion", async ({ browser }) => {
+  const context = await browser.newContext({ reducedMotion: "reduce" });
+  const page = await context.newPage();
+  await page.goto(ORIGIN + "/enade/computacao");
+  await expect(examSection(page)).toBeVisible();
+  await expect(page.locator(".vt-book.is-aloft")).toHaveCount(0);
+  for (const width of [320, 390, 768, 1440]) {
+    await page.setViewportSize({ width, height: 900 });
+    await page.evaluate(() => scrollTo(0, document.body.scrollHeight / 2));
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), `largura ${width}`).toBe(true);
+    // No celular, o seletor de escopo desce para a linha de baixo e não espreme o campo.
+    if (width < 560) expect((await search(page).boundingBox())?.width ?? 0, `campo em ${width}`).toBeGreaterThan(width * 0.6);
+    await page.screenshot({ path: `test-results/production-course-${width}.png`, fullPage: true });
+  }
+  await context.close();
+});

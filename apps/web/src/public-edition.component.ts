@@ -18,8 +18,8 @@ type EditionState = "loading" | "ready" | "missing" | "error";
   selector: "app-public-edition",
   imports: [PublicTrailComponent, PublicMissingComponent],
   templateUrl: "./public-edition.component.html",
-  // A folha do dossiê da trilha dá a capa, as seções e o colofão; a lista de questões é desta página.
-  styleUrls: ["./track-dossier.component.css", "./public-edition.component.css"],
+  // Cabeçalho, seções e colofão da edição (até o PORT-3); a lista de questões é desta página.
+  styleUrls: ["./public-edition-masthead.css", "./public-edition.component.css"],
 })
 export class PublicEditionComponent implements OnChanges {
   readonly address = input.required<EditionAddress>();

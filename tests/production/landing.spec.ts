@@ -1,10 +1,10 @@
 import "dotenv/config";
 import { createHash } from "node:crypto";
-import { readFileSync } from "node:fs";
 import { Pool } from "pg";
 import { test, expect, type Page } from "@playwright/test";
 import { insertExam, insertOfficial, removeTestExams } from "../fixtures/official-questions";
 import { startApiServer, type ApiServer } from "./api-server";
+import { freeCoverHashes } from "./exam-covers";
 
 // Página inicial (PORT-1d) sobre o build otimizado e a CSP real: o leque de
 // capas oficiais pousa na estante, "Isso já caiu?" acende as provas e cada capa
@@ -20,17 +20,8 @@ const pool = new Pool({ connectionString: process.env.DATABASE_URL });
 const sessionOwners = new Set<string>();
 let api: ApiServer | null = null;
 
-/** Capas de rosto do manifesto cujo PDF ainda não está no banco (o hash da prova é único). */
-async function freeCoverHashes(count: number): Promise<string[]> {
-  const manifest = JSON.parse(readFileSync("data/exam-covers/manifest.json", "utf8")) as { covers: { pdfSha256: string; titlePage: boolean }[] };
-  const candidates = manifest.covers.filter((cover) => cover.titlePage).map((cover) => cover.pdfSha256);
-  const used = new Set((await pool.query<{ sha256: string }>("SELECT sha256 FROM source_document WHERE sha256=ANY($1::text[])", [candidates]))
-    .rows.map((row) => row.sha256));
-  return candidates.filter((hash) => !used.has(hash)).slice(0, count);
-}
-
 test.beforeAll(async () => {
-  const covers = await freeCoverHashes(YEARS.length);
+  const covers = await freeCoverHashes(pool, YEARS.length);
   const client = await pool.connect();
   try {
     await client.query("BEGIN");

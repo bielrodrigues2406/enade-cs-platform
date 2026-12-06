@@ -2,8 +2,10 @@ import {
   Component,
   ElementRef,
   Injector,
+  OnChanges,
   OnDestroy,
   OnInit,
+  SimpleChanges,
   afterNextRender,
   computed,
   inject,
@@ -13,6 +15,8 @@ import {
   viewChild,
 } from "@angular/core";
 import { requestJson } from "./api-request";
+import { CourseExamComponent } from "./course-exam.component";
+import { courseAskLead, courseFan, courseKicker, courseLead, scopePath } from "./course-page";
 import { CoverFlight, type FlightBook } from "./cover-flight";
 import { CoverShelfComponent } from "./cover-shelf.component";
 import { ExamIndexComponent } from "./exam-index.component";
@@ -35,6 +39,10 @@ import { MascotService } from "./mascot.service";
 const SEARCH_DEBOUNCE_MS = 140;
 /** Id do campo de busca: o atalho "/" e o botão "Buscar um assunto" levam a ele. */
 export const LANDING_SEARCH_ID = "isso-ja-caiu-assunto";
+const HOME_ASK_LEAD = "Busque um assunto. As provas onde ele caiu se acendem, com o número de questões.";
+const HEADING = "Estude pelas provas que já caíram.";
+/** Curso sem provas publicadas: o título não promete o que ainda não está aqui. */
+const PENDING_HEADING = "As provas estão a caminho.";
 
 type LoadState = "loading" | "ready" | "error";
 
@@ -42,24 +50,35 @@ type LoadState = "loading" | "ready" | "error";
 let cachedCollection: Collection | null = null;
 
 /**
- * Página inicial de quem não entrou (PORT-1d, porte da "apresentação" do
- * laboratório): a dobra diz o que é o Caderno, com os cadernos oficiais em
- * leque; ao rolar, as capas pousam na estante da busca "Isso já caiu?". Depois
- * vêm todas as provas e o convite para criar conta. Só dados reais: estantes de
- * GET /api/collection, nomes de GET /api/tracks e a busca de GET /api/search.
+ * Apresentação do Caderno (porte do laboratório): a dobra diz o que é, com os
+ * cadernos oficiais em leque; ao rolar, as capas pousam na estante da busca
+ * "Isso já caiu?". Serve à página inicial (PORT-1d), com o acervo inteiro e
+ * "Todas as provas", e à página de cada curso (PORT-2, `course`), com o
+ * acervo da trilha e "Como é a prova.". Só dados reais: estantes de
+ * GET /api/collection, nomes e contagens de GET /api/tracks e a busca de
+ * GET /api/search.
  */
 @Component({
   selector: "app-landing",
-  imports: [CoverShelfComponent, ExamIndexComponent],
+  imports: [CourseExamComponent, CoverShelfComponent, ExamIndexComponent],
   templateUrl: "./landing.component.html",
   styleUrl: "./landing.component.css",
 })
-export class LandingComponent implements OnInit, OnDestroy {
+export class LandingComponent implements OnInit, OnChanges, OnDestroy {
   readonly tracks = input.required<readonly ExamTrack[]>();
+  /** Trilha da página de curso; null na página inicial. */
+  readonly course = input<string | null>(null);
+  /** Quem já tem conta não vê o convite para criar uma (página de curso). */
+  readonly signedIn = input(false);
   /** Clique comum numa capa, numa prateleira ou num curso: a aplicação navega sem recarregar. */
   readonly navigate = output<string>();
+  /** "Abrir o banco de questões". */
   readonly start = output<void>();
   readonly register = output<void>();
+  /** Área escolhida em "Como é a prova." (só na página de curso). */
+  readonly area = output<string>();
+  /** Página de curso desenhada, com o título dela: a aplicação troca a prévia do servidor. */
+  readonly settled = output<string>();
 
   readonly mascot = inject(MascotService);
   readonly searchId = LANDING_SEARCH_ID;
@@ -67,13 +86,34 @@ export class LandingComponent implements OnInit, OnDestroy {
 
   readonly state = signal<LoadState>(cachedCollection ? "ready" : "loading");
   private readonly collection = signal<Collection | null>(cachedCollection);
-  readonly shelves = computed(() => {
+  /** Uma estante por trilha do acervo; a busca e o escopo usam todas. */
+  readonly allShelves = computed(() => {
     const collection = this.collection();
     return collection ? buildShelves(this.tracks(), collection) : [];
   });
+  readonly courseTrack = computed(() => this.tracks().find((track) => track.id === this.course()) ?? null);
+  /** Estantes desta página: todas, ou só a do curso. */
+  readonly shelves = computed(() => {
+    const course = this.course();
+    return course ? this.allShelves().filter((shelf) => shelf.track.id === course) : this.allShelves();
+  });
   readonly facts = computed(() => collectionFacts(this.shelves()));
-  readonly fan = computed(() => fanPaths(this.shelves()));
-  readonly lead = computed(() => leadText(this.tracks()));
+  readonly fan = computed(() => (this.course() ? courseFan(this.shelves()[0] ?? null) : fanPaths(this.shelves())));
+  readonly kicker = computed(() => {
+    const track = this.courseTrack();
+    return track ? courseKicker(track, this.shelves()[0] ?? null) : null;
+  });
+  readonly lead = computed(() => {
+    const track = this.courseTrack();
+    return track ? courseLead(track) : leadText(this.tracks());
+  });
+  readonly askLead = computed(() => {
+    const track = this.courseTrack();
+    return track ? courseAskLead(track) : HOME_ASK_LEAD;
+  });
+  /** Há provas para escolher: a página inicial e os cursos já publicados. */
+  readonly browsable = computed(() => this.courseTrack()?.available ?? true);
+  readonly heading = computed(() => (this.browsable() ? HEADING : PENDING_HEADING));
 
   /** Texto digitado, escopo escolhido e o último resultado mostrado. */
   readonly query = signal("");
@@ -83,13 +123,13 @@ export class LandingComponent implements OnInit, OnDestroy {
   readonly shown = signal("");
   readonly suggestions = signal<SearchResult["suggestions"]>([]);
   readonly searchError = signal("");
-  readonly count = computed(() => countLine(this.shelves(), this.scope(), this.shown(), this.result()));
+  readonly count = computed(() => countLine(this.allShelves(), this.scope(), this.shown(), this.result()));
   readonly hits = computed(() => (this.shown() ? hitsByEdition(this.result()) : null));
 
   private readonly page = viewChild.required<ElementRef<HTMLElement>>("page");
   private readonly pile = viewChild<ElementRef<HTMLElement>>("pile");
   private readonly layer = viewChild.required<ElementRef<HTMLElement>>("layer");
-  private readonly ask = viewChild.required<ElementRef<HTMLElement>>("ask");
+  private readonly ask = viewChild<ElementRef<HTMLElement>>("ask");
   private readonly shelf = viewChild(CoverShelfComponent, { read: ElementRef });
 
   private readonly injector = inject(Injector);
@@ -98,12 +138,21 @@ export class LandingComponent implements OnInit, OnDestroy {
   private searchRequest = 0;
   private searchAbort: AbortController | null = null;
   private readonly loadAbort = new AbortController();
+  /** Título da página de curso, guardado até o acervo chegar. */
+  private courseTitle: string | null = null;
+  /** O assunto ou a âncora do endereço ainda não foram mostrados nesta entrada de página. */
+  private revealPending = false;
 
   ngOnInit() {
-    if (cachedCollection) this.afterRender(() => this.startFlight());
-    void this.load();
-    void this.search(false);
     document.addEventListener("keydown", this.onKey);
+    void this.load();
+    this.enterPage();
+  }
+
+  ngOnChanges(changes: SimpleChanges) {
+    // De um curso para outro, o componente fica: a página recomeça com o novo acervo.
+    const course = changes["course"];
+    if (course && !course.firstChange) this.enterPage();
   }
 
   ngOnDestroy() {
@@ -127,6 +176,7 @@ export class LandingComponent implements OnInit, OnDestroy {
       if (error instanceof Error && error.name === "AbortError") return;
       if (!this.collection()) this.state.set("error");
     }
+    this.settleCourse();
   }
 
   onType(value: string) {
@@ -144,7 +194,14 @@ export class LandingComponent implements OnInit, OnDestroy {
     void this.search(false);
   }
 
+  /** Outro escopo: na página inicial, filtra a estante; na de um curso, leva à página do escopo, com o assunto. */
   pickScope(scope: string | null) {
+    if (this.course()) {
+      if (scope === this.course()) return;
+      const path = this.tracks().find((track) => track.id === scope)?.path ?? "/";
+      this.navigate.emit(scopePath(path, this.query()));
+      return;
+    }
     this.scope.set(scope);
     void this.search(false);
     // As prateleiras escondidas mudam as vagas das capas.
@@ -153,13 +210,19 @@ export class LandingComponent implements OnInit, OnDestroy {
 
   /** "Escolher uma prova": desce até a estante. */
   goToShelf() {
-    this.ask().nativeElement.scrollIntoView({ behavior: scrollBehavior() });
+    this.ask()?.nativeElement.scrollIntoView({ behavior: scrollBehavior() });
   }
 
   /** "Buscar um assunto": desce até a busca e põe o cursor nela. */
   goToSearch() {
     this.goToShelf();
     this.searchInput()?.focus({ preventScroll: true });
+  }
+
+  /** O dossiê do curso (GET /api/tracks/:id) chegou com o título da página. */
+  courseSettled(title: string) {
+    this.courseTitle = title;
+    this.settleCourse();
   }
 
   /** "árvore, 32 questões": o número da sugestão não cola na palavra para o leitor de tela. */
@@ -170,6 +233,59 @@ export class LandingComponent implements OnInit, OnDestroy {
   /** Números no formato brasileiro: 1.239 questões. */
   number(value: number): string {
     return value.toLocaleString("pt-BR");
+  }
+
+  /**
+   * Começo de página: o escopo é o curso (ou o acervo), o assunto vem do
+   * endereço (?q=, de quem trocou de curso pela busca) e o leque recomeça.
+   */
+  private enterPage() {
+    clearTimeout(this.searchTimer);
+    this.courseTitle = null;
+    this.scope.set(this.course());
+    this.query.set(new URLSearchParams(location.search).get("q") ?? "");
+    this.result.set(null);
+    this.shown.set("");
+    if (this.browsable()) void this.search(false);
+    this.revealPending = true;
+    this.afterRender(() => {
+      if (this.collection()) this.startFlight();
+      // A página de curso só aparece quando sai da prévia (settleCourse).
+      if (!this.course()) this.revealWhenShown();
+    });
+  }
+
+  /**
+   * Leva ao que o endereço pede depois de a aplicação aparecer e do foco da
+   * troca de tela (focusMain, num setTimeout), que volta ao topo; antes disso,
+   * a busca escondida atrás da prévia não recebe foco.
+   */
+  private revealWhenShown() {
+    if (!this.revealPending) return;
+    this.revealPending = false;
+    this.afterRender(() => setTimeout(() => this.revealAddressTarget()));
+  }
+
+  /** Assunto no endereço leva à busca; "#todas-as-provas" (o "Provas" do topo, de outra página), ao sumário. */
+  private revealAddressTarget() {
+    if (this.query()) {
+      this.ask()?.nativeElement.scrollIntoView();
+      this.searchInput()?.focus({ preventScroll: true });
+      return;
+    }
+    const anchor = location.hash.slice(1);
+    const target = anchor ? this.page().nativeElement.querySelector<HTMLElement>(`#${CSS.escape(anchor)}`) : null;
+    if (!target) return;
+    target.scrollIntoView();
+    target.focus({ preventScroll: true });
+  }
+
+  /** A página de curso só sai da prévia com o acervo e o título; antes, o texto mudaria na frente de quem lê. */
+  private settleCourse() {
+    if (!this.course() || !this.courseTitle || this.state() === "loading") return;
+    this.settled.emit(this.courseTitle);
+    this.courseTitle = null;
+    this.revealWhenShown();
   }
 
   private async search(typing: boolean) {
@@ -199,8 +315,9 @@ export class LandingComponent implements OnInit, OnDestroy {
     this.flight = null;
     const pile = this.pile()?.nativeElement;
     const shelf = this.shelf()?.nativeElement as HTMLElement | undefined;
+    const target = this.ask()?.nativeElement;
     const fan = this.fan();
-    if (!pile || !shelf || !fan.length) return;
+    if (!pile || !shelf || !target || !fan.length) return;
     const covers = new Map(this.shelves().flatMap((item) => item.books).map((book) => [book.path, book.cover]));
     const books: FlightBook[] = [...shelf.querySelectorAll<HTMLElement>(".vt-book")].flatMap((el) => {
       const path = el.dataset["path"] ?? "";
@@ -208,21 +325,13 @@ export class LandingComponent implements OnInit, OnDestroy {
       const slot = el.querySelector<HTMLElement>(".vt-cover");
       return cover && slot ? [{ el, cover: slot, path, small: cover.small, large: cover.large }] : [];
     });
-    this.flight = new CoverFlight({
-      page: this.page().nativeElement,
-      pile,
-      layer: this.layer().nativeElement,
-      shelf,
-      target: this.ask().nativeElement,
-      books,
-      fan,
-    });
+    this.flight = new CoverFlight({ page: this.page().nativeElement, pile, layer: this.layer().nativeElement, shelf, target, books, fan });
     this.flight.start();
   }
 
   /** "/" ou Ctrl/⌘+K levam à busca; seta para baixo leva da busca à primeira capa acesa. */
   private readonly onKey = (event: KeyboardEvent) => {
-    if (document.querySelector("dialog[open], :popover-open")) return;
+    if (document.querySelector("dialog[open], :popover-open") || !this.searchInput()) return;
     const target = event.target as HTMLElement | null;
     const typing = !!target?.closest("input, textarea, select, [contenteditable='true']");
     const shortcut = (event.key === "/" && !typing) || ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === "k");

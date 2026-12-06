@@ -270,7 +270,7 @@ test("an address under the track that is not a page answers 404 and leads back t
   await markWindow(page);
   await page.getByRole("link", { name: `Ver as provas de ${TRACK.name}` }).click();
   await expect(page).toHaveURL(ORIGIN + TRACK.path);
-  await expect(page.getByRole("heading", { level: 1, name: TRACK.name })).toBeVisible();
+  await expect(page.locator(".in-kicker")).toHaveText(new RegExp(`^${TRACK.name} · `));
   expect(await windowKept(page)).toBe(true);
   expect(errors).toEqual([]);
 });

@@ -35,6 +35,22 @@
   min-height: 0;
   padding-bottom: 64px;
 }
+/* Página de curso: a sigla do exame em mono e o que ele cobre. */
+.in-kicker {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  margin: 0 0 18px;
+  font: 600 0.9375rem/1.3 var(--font-ui);
+  color: var(--color-text-muted);
+}
+.in-kicker span {
+  flex: none;
+  font: 650 0.75rem/1 var(--font-mono);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--color-accent);
+}
 .in-intro h1 {
   max-width: 8.4em;
   margin: 0;
@@ -42,6 +58,10 @@
   font-stretch: 62%;
   letter-spacing: -0.02em;
   text-wrap: balance;
+}
+/* Página de curso aberta por quem tem conta: a coluna do painel é mais estreita. */
+@media (min-width: 901px) {
+  :host-context(app-root:not(.landing-mode)) .in-intro h1 { font-size: 4.5rem; }
 }
 .in-lead {
   max-width: 40ch;
@@ -362,6 +382,7 @@ button.in-pile:active:not(:disabled) { transform: none; }
     gap: 20px;
     padding: 24px 0 32px;
   }
+  .in-kicker { margin-bottom: 12px; font-size: 0.875rem; }
   .in-intro h1 { font-size: 3.125rem; }
   .in-lead {
     margin-top: 14px;
@@ -419,6 +440,27 @@ button.in-pile:active:not(:disabled) { transform: none; }
   .in-dudu {
     order: -1;
     height: 132px;
+  }
+}
+/*
+ * Celular: o seletor nativo toma a largura da opção mais longa e espremia o
+ * campo (36 px em 320). Ele desce para uma segunda linha da caixa, de ponta a
+ * ponta, e o campo fica com a largura toda.
+ */
+@media (max-width: 560px) {
+  .in-search:has(.in-scope) {
+    flex-wrap: wrap;
+    height: auto;
+    padding: 0 6px 6px 14px;
+    row-gap: 0;
+  }
+  .in-search:has(.in-scope) input {
+    height: 50px;
+    min-width: 0;
+  }
+  .in-search .in-scope {
+    flex: 1 1 100%;
+    margin-left: -8px;
   }
 }
 @media (max-width: 380px) {

@@ -111,7 +111,7 @@
 }
 .is-live .ix-name { color: var(--color-text); }
 .is-live .ix-name::after {
-  content: " →";
+  content: " →" / "";
   color: var(--color-accent);
 }
 .is-live .ix-meta { color: var(--color-accent); }

@@ -20,7 +20,7 @@ export class ExamShelfComponent {
   readonly active = input<ExamTrack | null>(null);
   readonly disabled = input(false);
   readonly selectTrack = output<ExamTrack>();
-  readonly openDossier = output<ExamTrack>();
+  readonly openCourse = output<ExamTrack>();
 
   readonly query = signal("");
   readonly searchable = computed(() => this.tracks().filter((track) => track.available).length >= SEARCH_FROM);
@@ -60,7 +60,7 @@ export class ExamShelfComponent {
     if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey || event.button !== 0) return;
     event.preventDefault();
     this.close();
-    this.openDossier.emit(track);
+    this.openCourse.emit(track);
   }
 
   readonly officialLabel = officialCountLabel;

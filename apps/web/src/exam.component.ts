@@ -106,7 +106,7 @@ export class ExamComponent {
   // Prova completa da edição (SIM-1).
   editions = signal<EditionList | null>(null);
   chosenEdition = signal<Edition | null>(null);
-  /** Edição pedida no dossiê quando já existe uma tentativa em andamento. */
+  /** Edição pedida pela página dela quando já existe uma tentativa em andamento. */
   blockedEdition = signal<Edition | null>(null);
   /** Filtro por curso na seção Provas completas ("" = todas). */
   editionFilter = signal("");

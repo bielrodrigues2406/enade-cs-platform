@@ -94,27 +94,26 @@ test.afterAll(async () => {
   }
 });
 
-test("real API serves /enade/computacao dossier and opens the exact clicked edition modal", async ({ page }) => {
+// O modal da prova completa sai da página da edição, que lê o catálogo público
+// com cache de 60 s: as edições semeadas aqui podem não estar nele. Esse fluxo
+// fica em tests/production/tracks-ssr.spec.ts, com uma API que sobe após o seed.
+
+test("real API serves the /enade/computacao course page with the family base first", async ({ page }) => {
   test.setTimeout(60_000);
   await page.setViewportSize({ width: 1280, height: 900 });
   await page.goto("/enade/computacao");
 
-  await expect(page.getByRole("heading", { name: "ENADE Computação", level: 1 })).toBeVisible();
-  const row2098 = page.locator(".td-ledger-row").filter({ hasText: "2098" });
-  await expect(row2098).toContainText("10 objetivas · 4 h");
-  await expect(page.getByRole("heading", { name: /Base comum da família \(ENADE\)/ })).toBeVisible();
-
-  await row2098.getByRole("button", { name: "Fazer prova" }).click();
-  await expect(page).toHaveURL(/\/provas$/);
-  const dialog = page.getByRole("dialog", { name: "Começar a prova de 2098?" });
-  await expect(dialog).toBeVisible();
-  await expect(dialog).toContainText("Prova completa · ENADE · Bacharelado");
-  await expect(dialog).toContainText("4 h");
-  await dialog.getByRole("button", { name: "Cancelar" }).click();
-  await expect(dialog).toBeHidden();
+  await expect(page.getByRole("heading", { name: "Estude pelas provas que já caíram.", level: 1 })).toBeVisible();
+  await expect(page.locator(".in-kicker")).toHaveText(/^ENADE Computação/);
+  const exam = page.getByRole("region", { name: "Como é a prova." });
+  // Formação Geral é da família (ENADE) e abre a lista; Redes é do curso.
+  await expect(exam.locator(".cx-areas button").first()).toHaveText(/^Formação Geral/);
+  await exam.getByRole("button", { name: /^Redes / }).click();
+  await expect(page).toHaveURL(/\/questoes\?area=Redes/);
+  await expect(page.getByRole("heading", { name: "Banco de questões", exact: true })).toBeVisible();
 });
 
-test("real API serves /poscomp dossier, opens clicked edition, and filters catalog", async ({ page }) => {
+test("real API serves the /poscomp course page and an area opens the filtered bank", async ({ page }) => {
   test.setTimeout(60_000);
   const tracksResponse = await page.request.get("/api/tracks");
   expect(tracksResponse.ok()).toBe(true);
@@ -127,22 +126,13 @@ test("real API serves /poscomp dossier, opens clicked edition, and filters catal
   await page.setViewportSize({ width: 1280, height: 900 });
   await page.goto("/poscomp");
 
-  await expect(page.getByRole("heading", { name: "POSCOMP", level: 1 })).toBeVisible();
-  await expect(page.getByText("Tecnologia de Computação").first()).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Estude pelas provas que já caíram.", level: 1 })).toBeVisible();
+  await expect(page.locator(".in-kicker")).toHaveText(/^POSCOMP/);
+  const exam = page.getByRole("region", { name: "Como é a prova." });
+  await expect(exam.getByText("Tecnologia de Computação").first()).toBeVisible();
 
-  // Edição 2098 com 10 objetivas abre o modal exato dela.
-  const row2098 = page.locator(".td-ledger-row").filter({ hasText: "2098" });
-  await expect(row2098).toContainText("10 objetivas · 4 h");
-  await row2098.getByRole("button", { name: "Fazer prova" }).click();
-  await expect(page).toHaveURL(/\/provas$/);
-  const dialog = page.getByRole("dialog", { name: "Começar a prova de 2098?" });
-  await expect(dialog).toBeVisible();
-  await expect(dialog).toContainText("Prova completa · POSCOMP · Pós-graduação");
-  await dialog.getByRole("button", { name: "Cancelar" }).click();
-
-  // Voltar ao dossiê e clicar em uma área abre o banco filtrado pela trilha real.
-  await page.goto("/poscomp");
-  await page.locator(".td-area-row").filter({ hasText: "Matemática" }).click();
+  // Uma área abre o banco filtrado pela trilha real.
+  await exam.getByRole("button", { name: /^Matemática / }).click();
   await expect(page).toHaveURL(/\/questoes\?area=Matem/);
   await expect(page.getByRole("heading", { name: "Banco de questões", exact: true })).toBeVisible();
   await expect(page.locator("app-root")).toHaveAttribute("data-exam", "poscomp");

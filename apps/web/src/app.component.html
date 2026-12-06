@@ -12,7 +12,7 @@
             [active]="tracks.activeTrack()"
             [disabled]="navigationBusy()"
             (selectTrack)="onSelectTrack($event)"
-            (openDossier)="openTrackDossier($event)"
+            (openCourse)="openCoursePage($event)"
           />
         }
       </div>
@@ -98,17 +98,20 @@
               <p role="status">Carregando as discursivas…</p>
             }
           } @else if (trackView(); as activeTrackViewId) {
+            <!-- Página do curso (PORT-2): a mesma apresentação da inicial, com o acervo da trilha. -->
             @defer (on immediate) {
-              <app-track-dossier
-                [trackId]="activeTrackViewId"
+              <app-landing
+                [tracks]="tracks.tracks()"
+                [course]="activeTrackViewId"
+                [signedIn]="session().mode === 'account'"
                 (navigate)="openPublicPath($event)"
                 (settled)="publicPageSettled($event)"
-                (studyCatalog)="studyFromTrack($event)"
-                (studyEditions)="openEditionsForTrack($event)"
-                (studyPractice)="openPracticeForTrack($event)"
+                (start)="studyFromTrack({ trackId: activeTrackViewId })"
+                (area)="studyFromTrack({ trackId: activeTrackViewId, area: $event })"
+                (register)="openAccount('register')"
               />
-            } @placeholder {
-              <p class="public-placeholder" role="status">Carregando a trilha…</p>
+            } @placeholder (minimum 0ms) {
+              <div class="deferred-placeholder" aria-hidden="true"></div>
             }
           } @else if (publicPage(); as page) {
             <!-- Páginas públicas abaixo da trilha (ADR-019): edição, questão ou endereço inexistente. -->

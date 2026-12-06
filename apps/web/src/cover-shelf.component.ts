@@ -24,6 +24,8 @@ export class CoverShelfComponent {
   readonly query = input("");
   /** Trilha escolhida no escopo da busca, ou null para todas. */
   readonly scope = input<string | null>(null);
+  /** O nome da prateleira leva à página do curso; na própria página do curso, não. */
+  readonly linkShelves = input(true);
   /** Clique comum numa capa ou no nome da prateleira: a aplicação navega sem recarregar. */
   readonly navigate = output<string>();
 

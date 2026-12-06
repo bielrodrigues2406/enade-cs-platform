@@ -1,0 +1,56 @@
+@if (format() || periods().length || areas().length) {
+  <section class="cx" aria-labelledby="cx-title">
+    <div class="cx-head">
+      <h2 id="cx-title">Como é a prova.</h2>
+      @if (format(); as current) {
+        <p>Desde {{ current.since }}: {{ current.facts }}.</p>
+      }
+    </div>
+
+    @if (format() || periods().length) {
+      <div class="cx-row">
+        <div class="cx-id">
+          <h3>Formato</h3>
+          <p>O que a banca publica para cada período. Pode mudar na próxima edição.</p>
+        </div>
+        <div class="cx-format">
+          @if (format(); as current) {
+            <div class="cx-map" role="img" [attr.aria-label]="current.mapLabel">
+              @for (part of current.parts; track part.range) {
+                <div class="cx-part" [style.--n]="part.count">
+                  <span class="cx-bar"></span>
+                  <span class="cx-range">{{ part.range }}</span>
+                  <span class="cx-label">{{ part.label }}</span>
+                </div>
+              }
+            </div>
+          }
+          <ul class="cx-periods">
+            @for (period of periods(); track period.years) {
+              <li><span>{{ period.years }}</span>{{ period.facts }}</li>
+            }
+          </ul>
+        </div>
+      </div>
+    }
+
+    @if (areas().length) {
+      <div class="cx-row">
+        <div class="cx-id">
+          <h3>Áreas</h3>
+          <p>Cada área abre o banco de questões já filtrado.</p>
+        </div>
+        <ul class="cx-areas">
+          @for (row of areas(); track row.name) {
+            <li>
+              <button type="button" (click)="area.emit(row.name)">
+                <span class="cx-name">{{ row.name }}</span>
+                <span class="cx-count">{{ row.count }}</span>
+              </button>
+            </li>
+          }
+        </ul>
+      </div>
+    }
+  </section>
+}

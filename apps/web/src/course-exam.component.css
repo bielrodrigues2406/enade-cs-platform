@@ -1,0 +1,161 @@
+/*
+ * "Como é a prova." na página de um curso: o mesmo desenho de "Todas as
+ * provas" (exam-index.component.css), com o título da linha à esquerda e o
+ * conteúdo à direita, separados por fios.
+ */
+:host { display: block; }
+
+.cx {
+  width: min(1320px, 100% - 48px);
+  margin-inline: auto;
+  padding: 48px 0 32px;
+  border-top: 1px solid var(--color-border);
+}
+.cx-head { padding-bottom: 30px; }
+.cx-head h2 {
+  margin: 0;
+  font: 820 3.5rem/0.9 var(--font-ui);
+  font-stretch: 62%;
+  letter-spacing: -0.02em;
+}
+.cx-head p {
+  max-width: 54ch;
+  margin: 12px 0 0;
+  font-size: var(--text-base);
+  line-height: 1.5;
+  color: var(--color-text-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.cx-row {
+  display: grid;
+  grid-template-columns: minmax(0, 280px) minmax(0, 1fr);
+  gap: 14px 48px;
+  padding: 26px 0 20px;
+  border-top: 1px solid var(--color-border-decorative);
+}
+.cx-id h3 {
+  margin: 0;
+  font: 820 2.5rem/0.9 var(--font-ui);
+  font-stretch: 62%;
+  letter-spacing: -0.01em;
+}
+.cx-id p {
+  max-width: 28ch;
+  margin: 10px 0 0;
+  font-size: var(--text-md);
+  line-height: 1.4;
+  color: var(--color-text-muted);
+  text-wrap: pretty;
+}
+
+/* Blocos do formato vigente: uma barra contínua, cada bloco do tamanho das suas questões. */
+.cx-map {
+  display: flex;
+  gap: 4px;
+  margin-bottom: 22px;
+}
+.cx-part {
+  flex: var(--n) 1 0;
+  min-width: 0;
+}
+.cx-bar {
+  display: block;
+  height: 10px;
+  border-radius: 3px;
+  background: var(--color-text);
+}
+.cx-part:nth-child(even) .cx-bar { background: var(--color-text-subtle); }
+.cx-range {
+  display: block;
+  margin-top: 10px;
+  font: 650 0.75rem/1 var(--font-mono);
+  letter-spacing: 0.02em;
+  color: var(--color-text);
+}
+.cx-label {
+  display: block;
+  margin-top: 4px;
+  font-size: var(--text-sm);
+  line-height: 1.3;
+  color: var(--color-text-muted);
+}
+
+/* Formatos por período: o ano em mono à esquerda, como nas estantes do ENEM. */
+.cx-periods {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: var(--text-md);
+  line-height: 1.4;
+  font-variant-numeric: tabular-nums;
+  color: var(--color-text-muted);
+}
+.cx-periods span {
+  display: inline-block;
+  min-width: 9.5em;
+  margin-right: 12px;
+  font: 650 0.75rem/1.4 var(--font-mono);
+  letter-spacing: 0.02em;
+  color: var(--color-text);
+}
+
+/* Áreas: nome e contagem, em colunas que se ajustam à largura. */
+.cx-areas {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  align-content: start;
+  column-gap: 40px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.cx-areas button {
+  display: block;
+  width: calc(100% + 16px);
+  min-height: 0;
+  margin-inline: -8px;
+  padding: 10px 8px;
+  border: 0;
+  border-radius: 8px;
+  background: none;
+  text-align: left;
+  font: inherit;
+  letter-spacing: normal;
+  color: inherit;
+}
+.cx-areas button:hover:not(:disabled) { background: var(--color-surface-sunken); }
+.cx-areas button:active:not(:disabled) { transform: none; }
+.cx-name {
+  display: block;
+  font: 600 0.96875rem/1.3 var(--font-ui);
+  color: var(--color-text);
+}
+.cx-name::after {
+  content: " →" / "";
+  color: var(--color-accent);
+}
+.cx-count {
+  display: block;
+  margin-top: 3px;
+  font-size: var(--text-sm);
+  line-height: 1.35;
+  font-variant-numeric: tabular-nums;
+  color: var(--color-text-subtle);
+}
+
+@media (max-width: 900px) {
+  .cx { width: calc(100% - 32px); padding-top: 32px; }
+  .cx-head { padding-bottom: 22px; }
+  .cx-head h2 { font-size: 2.75rem; }
+  .cx-row { grid-template-columns: minmax(0, 1fr); gap: 12px; padding: 22px 0 14px; }
+  .cx-id h3 { font-size: 2.125rem; }
+  .cx-id p { max-width: none; margin-top: 8px; }
+  .cx-periods span { display: block; min-width: 0; margin: 0; }
+  /* No celular, duas colunas: a lista inteira cabe em metade da rolagem. */
+  .cx-areas { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 16px; }
+  .cx-name { font-size: 0.90625rem; }
+  .cx-count { font-size: 0.78125rem; }
+}

@@ -2,7 +2,13 @@
   @for (shelf of shelves(); track shelf.track.id) {
     <section class="vt-shelf" [class.is-empty]="empty(shelf)" [hidden]="!visible(shelf)" [attr.aria-labelledby]="'vt-' + shelf.track.id">
       <div class="vt-head">
-        <h3 [id]="'vt-' + shelf.track.id"><a [href]="shelf.track.path" (click)="follow($event, shelf.track.path)">{{ shelf.track.name }}</a></h3>
+        <h3 [id]="'vt-' + shelf.track.id">
+          @if (linkShelves()) {
+            <a [href]="shelf.track.path" (click)="follow($event, shelf.track.path)">{{ shelf.track.name }}</a>
+          } @else {
+            {{ shelf.track.name }}
+          }
+        </h3>
         <p>{{ note(shelf) }}</p>
         @if (empty(shelf)) {
           <p class="vt-none">Nenhuma questão sobre <strong>“{{ query() }}”</strong> aqui.</p>

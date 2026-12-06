@@ -31,7 +31,6 @@ import { QuestionConceptsComponent } from "./question-concepts.component";
 import { FlashcardsComponent } from "./flashcards.component";
 import { AnswerKey2026Component } from "./answer-key-2026.component";
 import { ExamShelfComponent } from "./exam-shelf.component";
-import { TrackDossierComponent } from "./track-dossier.component";
 import { PublicEditionComponent } from "./public-edition.component";
 import { PublicMissingComponent } from "./public-missing.component";
 import { PublicQuestionComponent } from "./public-question.component";
@@ -167,7 +166,6 @@ type Question = Summary & {
     FlashcardsComponent,
     AnswerKey2026Component,
     ExamShelfComponent,
-    TrackDossierComponent,
     PublicEditionComponent,
     PublicMissingComponent,
     PublicQuestionComponent,
@@ -467,9 +465,12 @@ class App {
     this.setPath("/");
     this.focusMain();
   }
-  // Quem ainda não entrou vê a apresentação; quem tem conta, o painel.
+  /**
+   * Apresentação para quem ainda não entrou: a página inicial e as de curso,
+   * com o topo público e sem o menu de estudo. Quem tem conta vê o painel.
+   */
   landingMode() {
-    return this.homeView() && !this.accountView() && this.session().mode !== "account" && !this.booting();
+    return (this.homeView() || this.trackView() !== null) && !this.accountView() && this.session().mode !== "account" && !this.booting();
   }
   /**
    * O gabarito extraoficial de 2026 aparece no topo público quando o exame dele
@@ -482,11 +483,20 @@ class App {
     event.preventDefault();
     this.navigate(destination);
   }
-  /** "Provas" no topo da página inicial: desce até o sumário e leva o foco para lá. */
+  /**
+   * "Provas" no topo público: na página inicial, desce até o sumário e leva o
+   * foco para lá; numa página de curso, abre a inicial no sumário (a página
+   * lê o "#" do endereço quando desenha).
+   */
   scrollToSection(event: MouseEvent, id: string) {
-    const target = document.getElementById(id);
-    if (!isPlainClick(event) || !target) return;
+    if (!isPlainClick(event)) return;
     event.preventDefault();
+    const target = document.getElementById(id);
+    if (!target) {
+      this.openHome();
+      if (location.pathname === "/") history.replaceState(null, "", `/#${id}`);
+      return;
+    }
     target.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
     target.focus({ preventScroll: true });
   }
@@ -1084,9 +1094,9 @@ class App {
     this.setPath(SECTION_PATHS.gabarito);
     this.focusMain();
   }
-  /** Abre o dossiê público de uma trilha (/enade/computacao, /poscomp, /pnd/computacao…). */
-  openTrackDossier(track: ExamTrack) {
-    if (this.saving() || this.authBusy() || this.curationBusy() || this.practiceBusy() || !this.leaveExam(() => this.openTrackDossier(track))) return;
+  /** Abre a página pública de um curso (/enade/computacao, /poscomp, /pnd/computacao…). */
+  openCoursePage(track: ExamTrack) {
+    if (this.saving() || this.authBusy() || this.curationBusy() || this.practiceBusy() || !this.leaveExam(() => this.openCoursePage(track))) return;
     if (track.available) {
       this.tracks.select(track.id);
       forgetHomeSnapshot();
@@ -1187,8 +1197,10 @@ class App {
   publicPageShown() {
     this.pageSettled();
   }
-  /** Trilha, edição e questão pública esperam os próprios dados antes de trocar a prévia. */
-  /** As páginas públicas avisam quando o conteúdo está desenhado; até lá fica a prévia do servidor. */
+  /**
+   * Curso, edição e questão pública esperam os próprios dados antes de trocar
+   * a prévia: avisam quando o conteúdo está desenhado; até lá fica a do servidor.
+   */
   private awaitingPublicPage() {
     return !!this.trackView() || !!this.publicPage();
   }
@@ -1207,20 +1219,20 @@ class App {
     if (page || this.trackView()) return this.settledTitle();
     return DEFAULT_PAGE_TITLE;
   }
-  /** Troca a trilha ativa pelo seletor do topo e recarrega a visão atual no novo contexto. */
   /** Link de prova no rodapé: abre a página dentro do app; com modificador, deixa o navegador abrir. */
   followTrackLink(event: MouseEvent, track: ExamTrack) {
     if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey || event.button !== 0) return;
     event.preventDefault();
-    this.openTrackDossier(track);
+    this.openCoursePage(track);
   }
+  /** Troca a trilha ativa pelo seletor do topo e recarrega a visão atual no novo contexto. */
   onSelectTrack(track: ExamTrack) {
     if (this.saving() || this.authBusy() || this.curationBusy() || this.practiceBusy() || !this.leaveExam(() => this.onSelectTrack(track))) return;
     const changed = this.tracks.select(track.id);
     if (!changed) return;
     forgetHomeSnapshot();
     if (this.trackView() || this.publicPage()) {
-      this.openTrackDossier(track);
+      this.openCoursePage(track);
       return;
     }
     if (!destinationAvailable(this.destination(), this.capabilities())) {
@@ -1238,7 +1250,7 @@ class App {
       void this.loadCatalog(false, 0, "replace", this.appliedFilters);
     }
   }
-  /** Ação "Estudar nesta trilha" ou clique em uma área do dossiê: entra no banco filtrado. */
+  /** "Abrir o banco de questões" ou uma área na página do curso: entra no banco filtrado pela trilha. */
   studyFromTrack(target: { trackId: string; area?: string }) {
     this.tracks.select(target.trackId);
     forgetHomeSnapshot();
@@ -1247,7 +1259,7 @@ class App {
     this.catalogOffset.set(0);
     this.back();
   }
-  /** Edição pedida no botão "Fazer prova" do dossiê; abre a confirmação dela direto. */
+  /** Edição pedida em "Fazer a prova" da página da edição; abre a confirmação dela direto. */
   requestedEditionId = signal<string | null>(null);
   openEditionsForTrack(target: { trackId: string; editionId?: string }) {
     this.tracks.select(target.trackId);
@@ -1255,11 +1267,6 @@ class App {
     this.openPractice("provas");
     // openPractice pode esperar confirmação (prova em andamento); só marca se a troca aconteceu.
     if (this.practiceView()) this.requestedEditionId.set(target.editionId ?? null);
-  }
-  openPracticeForTrack(trackId: string) {
-    this.tracks.select(trackId);
-    forgetHomeSnapshot();
-    this.openPractice("treino");
   }
   /** Área cujo baralho os flashcards abrem direto; só vale para a abertura vinda da Biblioteca. */
   flashcardsArea = signal<string | null>(null);

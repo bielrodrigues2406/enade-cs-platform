@@ -5,7 +5,8 @@ import { test, expect } from "@playwright/test";
 import { insertExam, insertOfficial, removeTestExams } from "../fixtures/official-questions";
 import { startApiServer, type ApiServer } from "./api-server";
 
-// Verifica o dossiê de /enade/computacao e /poscomp sobre o build otimizado
+// Verifica as páginas de curso /enade/computacao e /poscomp, e a prova completa
+// pela página da edição, sobre o build otimizado
 // servido pelo webShell + seo.ts reais (CSP real, cabeçalho HTML do servidor,
 // POSCOMP ligado exclusivamente neste processo de teste, dados TEST ONLY).
 const PORT = 4311;
@@ -110,9 +111,9 @@ test("server HTML, CSP, responsive layout and CLS stay healthy on /enade/computa
     }).observe({ type: "largest-contentful-paint", buffered: true });
   });
 
-  for (const [trackPath, expectedTitle, expectedHeading] of [
-    ["/enade/computacao", "ENADE Computação: questões oficiais com gabarito · Caderno", "ENADE Computação"],
-    ["/poscomp", "POSCOMP: questões oficiais com gabarito · Caderno", "POSCOMP"],
+  for (const [trackPath, expectedTitle, expectedKicker] of [
+    ["/enade/computacao", "ENADE Computação: questões oficiais com gabarito · Caderno", /^ENADE Computação/],
+    ["/poscomp", "POSCOMP: questões oficiais com gabarito · Caderno", /^POSCOMP/],
   ] as const) {
     // 1. HTML entregue diretamente pelo servidor (webShell + seo.ts) sem JS.
     const raw = await fetch(`${ORIGIN}${trackPath}`);
@@ -124,7 +125,10 @@ test("server HTML, CSP, responsive layout and CLS stay healthy on /enade/computa
     // 2. Renderização real no Chromium sob CSP real, teclado e 4 larguras.
     await page.setViewportSize({ width: 1440, height: 900 });
     await page.goto(`${ORIGIN}${trackPath}`, { waitUntil: "networkidle" });
-    await expect(page.getByRole("heading", { name: expectedHeading, level: 1 })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Estude pelas provas que já caíram.", level: 1 })).toBeVisible();
+    await expect(page.locator(".in-kicker")).toHaveText(expectedKicker);
+    await expect(page.getByRole("heading", { name: "Como é a prova.", level: 2 })).toBeVisible();
+    await expect(page).toHaveTitle(expectedTitle);
     await page.waitForTimeout(300);
 
     const vitals = await page.evaluate(() => {
@@ -141,14 +145,21 @@ test("server HTML, CSP, responsive layout and CLS stay healthy on /enade/computa
     }
   }
 
-  // 3. Clique em "Fazer prova" na edição 2099 do POSCOMP abre o modal dela sobre a API real.
-  await page.setViewportSize({ width: 1440, height: 900 });
-  await page.goto(`${ORIGIN}/poscomp`);
-  await page.locator(".td-ledger-row").filter({ hasText: "2099" }).getByRole("button", { name: "Fazer prova" }).click();
-  const dialog = page.getByRole("dialog", { name: "Começar a prova de 2099?" });
-  await expect(dialog).toBeVisible();
-  await expect(dialog).toContainText("Prova completa · POSCOMP · Pós-graduação");
-  await dialog.getByRole("button", { name: "Cancelar" }).click();
+  // 3. "Fazer a prova completa" na página de cada edição 2099 abre o modal exato dela sobre a API real.
+  for (const [editionPath, expectedKind] of [
+    ["/enade/computacao/2099-bacharelado", /Prova completa · ENADE · Bacharelado.*4 h/s],
+    ["/poscomp/2099", /Prova completa · POSCOMP · Pós-graduação/],
+  ] as const) {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto(`${ORIGIN}${editionPath}`);
+    await page.getByRole("button", { name: "Fazer a prova completa" }).click();
+    await expect(page).toHaveURL(/\/provas$/);
+    const dialog = page.getByRole("dialog", { name: "Começar a prova de 2099?" });
+    await expect(dialog).toBeVisible();
+    await expect(dialog).toContainText(expectedKind);
+    await dialog.getByRole("button", { name: "Cancelar" }).click();
+    await expect(dialog).toBeHidden();
+  }
 
   expect(cspErrors).toEqual([]);
 });

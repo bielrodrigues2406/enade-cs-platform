@@ -1,12 +1,17 @@
 <div class="in" #page>
   <section class="in-hero" [class.is-bare]="state() !== 'loading' && !fan().length" aria-labelledby="in-title">
     <div class="in-intro">
-      <h1 id="in-title">Estude pelas provas que já caíram.</h1>
+      @if (kicker(); as kicker) {
+        <p class="in-kicker"><span>{{ kicker.family }}</span> {{ kicker.detail }}</p>
+      }
+      <h1 id="in-title">{{ heading() }}</h1>
       <p class="in-lead">{{ lead() }}</p>
-      <div class="in-actions">
-        <button type="button" (click)="goToShelf()">Escolher uma prova</button>
-        <button type="button" class="outline" (click)="goToSearch()">Buscar um assunto</button>
-      </div>
+      @if (browsable()) {
+        <div class="in-actions">
+          <button type="button" (click)="goToShelf()">Escolher uma prova</button>
+          <button type="button" class="outline" (click)="goToSearch()">Buscar um assunto</button>
+        </div>
+      }
       <p class="in-terms">Grátis, sem anúncios e com a fonte oficial em cada questão.</p>
     </div>
     <div class="in-stage" [hidden]="state() !== 'loading' && !fan().length">
@@ -25,117 +30,124 @@
     </div>
   </section>
 
-  <section class="in-ask" id="isso-ja-caiu" aria-labelledby="in-ask-title" #ask>
-    <div class="in-ask-head">
-      <div>
-        <h2 id="in-ask-title">Isso já caiu?</h2>
-        <p class="in-ask-lead">Busque um assunto. As provas onde ele caiu se acendem, com o número de questões.</p>
-      </div>
-      <div class="in-ask-fields" [hidden]="state() === 'ready' && !shelves().length">
-        <div class="in-search">
-          <svg class="in-search-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="11" cy="11" r="6.5" /><path d="m16 16 4.5 4.5" /></svg>
-          <label class="visually-hidden" [for]="searchId">Assunto</label>
-          <input
-            type="search"
-            [id]="searchId"
-            [value]="query()"
-            (input)="onType($any($event.target).value)"
-            autocomplete="off"
-            spellcheck="false"
-            enterkeyhint="search"
-            placeholder="recursão, árvore, TCP…"
-            aria-describedby="in-count"
-          />
-          @if (shelves().length > 1) {
-            <label class="visually-hidden" for="in-scope">Onde buscar</label>
-            <select id="in-scope" class="in-scope" [value]="scope() ?? ''" (change)="pickScope($any($event.target).value || null)">
-              <option value="">Todo o acervo</option>
-              @for (shelf of shelves(); track shelf.track.id) {
-                <option [value]="shelf.track.id">{{ shelf.track.name }}</option>
-              }
-            </select>
-          }
+  @if (browsable()) {
+    <section class="in-ask" id="isso-ja-caiu" aria-labelledby="in-ask-title" #ask>
+      <div class="in-ask-head">
+        <div>
+          <h2 id="in-ask-title">Isso já caiu?</h2>
+          <p class="in-ask-lead">{{ askLead() }}</p>
         </div>
-        <p class="in-count" id="in-count" aria-live="polite">
-          @if (searchError()) {
-            <span class="in-error">Não foi possível buscar agora.</span>
-            <button type="button" class="in-link" (click)="retrySearch()">Tentar de novo</button>
-          } @else if (state() === "ready") {
-            @if (count(); as line) {
-              @if (line.kind === "idle") {
-                <b>{{ number(line.questions) }}</b> questões oficiais em {{ number(line.editions) }} provas. Digite um assunto.
-              } @else if (line.kind === "found") {
-                <b>{{ number(line.total) }}</b> {{ line.total === 1 ? "questão" : "questões" }} sobre <strong>“{{ line.query }}”</strong>
-                @if (line.split.length) {
-                  <span class="in-split"> ({{ splitText(line.split) }})</span>
+        <div class="in-ask-fields" [hidden]="state() === 'ready' && !shelves().length">
+          <div class="in-search">
+            <svg class="in-search-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="11" cy="11" r="6.5" /><path d="m16 16 4.5 4.5" /></svg>
+            <label class="visually-hidden" [for]="searchId">Assunto</label>
+            <input
+              type="search"
+              [id]="searchId"
+              [value]="query()"
+              (input)="onType($any($event.target).value)"
+              autocomplete="off"
+              spellcheck="false"
+              enterkeyhint="search"
+              placeholder="recursão, árvore, TCP…"
+              aria-describedby="in-count"
+            />
+            @if (allShelves().length > 1) {
+              <label class="visually-hidden" for="in-scope">Onde buscar</label>
+              <!-- "selected" em cada opção: o valor do select chega antes das opções do @for. -->
+              <select id="in-scope" class="in-scope" (change)="pickScope($any($event.target).value || null)">
+                <option value="" [selected]="!scope()">Todo o acervo</option>
+                @for (shelf of allShelves(); track shelf.track.id) {
+                  <option [value]="shelf.track.id" [selected]="shelf.track.id === scope()">{{ shelf.track.name }}</option>
                 }
-                em {{ line.editions }}&nbsp;de&nbsp;{{ line.ofEditions }}&nbsp;{{ line.ofEditions === 1 ? "prova" : "provas" }}
-              } @else {
-                Nada sobre <strong>“{{ line.query }}”</strong> {{ line.where }}.
-                @if (line.elsewhere.length) {
-                  Caiu em
-                  @for (place of line.elsewhere; track place.trackId; let first = $first; let last = $last) {
-                    @if (!first) {<span>{{ last && !line.more ? " e " : ", " }}</span>}
-                    <button type="button" class="in-link" (click)="pickScope(place.trackId)">{{ place.label }}</button>
-                  }
-                  @if (line.more) {
-                    e <button type="button" class="in-link" (click)="pickScope(null)">mais {{ line.more }} {{ line.more === 1 ? "curso" : "cursos" }}</button>
-                  }.
-                } @else {
-                  Tente outra palavra.
-                }
-              }
-            }
-          }
-        </p>
-        @if (suggestions().length) {
-          <div class="in-tries" role="group" aria-label="Assuntos para testar">
-            @for (suggestion of suggestions(); track suggestion.term) {
-              <button type="button" class="in-chip" [attr.aria-pressed]="suggestion.term === query().trim()" [attr.aria-label]="chipLabel(suggestion)" (click)="pickSuggestion(suggestion.term)">
-                {{ suggestion.term }}<span>{{ suggestion.total }}</span>
-              </button>
+              </select>
             }
           </div>
-        }
-      </div>
-    </div>
-    @switch (state()) {
-      @case ("ready") {
-        @if (shelves().length) {
-          <app-cover-shelf [shelves]="shelves()" [hits]="hits()" [query]="shown()" [scope]="scope()" (navigate)="navigate.emit($event)" />
-        } @else {
-          <p class="in-status is-empty" role="status">Ainda não há provas publicadas. Elas aparecem aqui assim que entrarem no banco.</p>
-        }
-      }
-      @case ("loading") {
-        <p class="in-status" role="status">Carregando as provas…</p>
-      }
-      @case ("error") {
-        <div class="in-status" role="alert">
-          <p>Não foi possível carregar as provas agora.</p>
-          <button type="button" class="outline" (click)="load()">Tentar de novo</button>
+          <p class="in-count" id="in-count" aria-live="polite">
+            @if (searchError()) {
+              <span class="in-error">Não foi possível buscar agora.</span>
+              <button type="button" class="in-link" (click)="retrySearch()">Tentar de novo</button>
+            } @else if (state() === "ready") {
+              @if (count(); as line) {
+                @if (line.kind === "idle") {
+                  <b>{{ number(line.questions) }}</b> questões oficiais em {{ number(line.editions) }} provas. Digite um assunto.
+                } @else if (line.kind === "found") {
+                  <b>{{ number(line.total) }}</b> {{ line.total === 1 ? "questão" : "questões" }} sobre <strong>“{{ line.query }}”</strong>
+                  @if (line.split.length) {
+                    <span class="in-split"> ({{ splitText(line.split) }})</span>
+                  }
+                  em {{ line.editions }}&nbsp;de&nbsp;{{ line.ofEditions }}&nbsp;{{ line.ofEditions === 1 ? "prova" : "provas" }}
+                } @else {
+                  Nada sobre <strong>“{{ line.query }}”</strong> {{ line.where }}.
+                  @if (line.elsewhere.length) {
+                    Caiu em
+                    @for (place of line.elsewhere; track place.trackId; let first = $first; let last = $last) {
+                      @if (!first) {<span>{{ last && !line.more ? " e " : ", " }}</span>}
+                      <button type="button" class="in-link" (click)="pickScope(place.trackId)">{{ place.label }}</button>
+                    }
+                    @if (line.more) {
+                      e <button type="button" class="in-link" (click)="pickScope(null)">mais {{ line.more }} {{ line.more === 1 ? "curso" : "cursos" }}</button>
+                    }.
+                  } @else {
+                    Tente outra palavra.
+                  }
+                }
+              }
+            }
+          </p>
+          @if (suggestions().length) {
+            <div class="in-tries" role="group" aria-label="Assuntos para testar">
+              @for (suggestion of suggestions(); track suggestion.term) {
+                <button type="button" class="in-chip" [attr.aria-pressed]="suggestion.term === query().trim()" [attr.aria-label]="chipLabel(suggestion)" (click)="pickSuggestion(suggestion.term)">
+                  {{ suggestion.term }}<span>{{ suggestion.total }}</span>
+                </button>
+              }
+            </div>
+          }
         </div>
+      </div>
+      @switch (state()) {
+        @case ("ready") {
+          @if (shelves().length) {
+            <app-cover-shelf [shelves]="shelves()" [hits]="hits()" [query]="shown()" [scope]="scope()" [linkShelves]="!course()" (navigate)="navigate.emit($event)" />
+          } @else {
+            <p class="in-status is-empty" role="status">Ainda não há provas publicadas. Elas aparecem aqui assim que entrarem no banco.</p>
+          }
+        }
+        @case ("loading") {
+          <p class="in-status" role="status">Carregando as provas…</p>
+        }
+        @case ("error") {
+          <div class="in-status" role="alert">
+            <p>Não foi possível carregar as provas agora.</p>
+            <button type="button" class="outline" (click)="load()">Tentar de novo</button>
+          </div>
+        }
       }
-    }
-  </section>
+    </section>
+  }
 
-  @if (tracks().length) {
+  @if (courseTrack(); as track) {
+    <app-course-exam [trackId]="track.id" [trackName]="track.name" [available]="track.available" (area)="area.emit($event)" (settled)="courseSettled($event)" />
+  } @else if (tracks().length) {
     <app-exam-index [tracks]="tracks()" (navigate)="navigate.emit($event)" />
   }
 
-  <section class="in-close" [class.has-dudu]="mascot.enabled()" aria-labelledby="in-close-title">
-    <div class="in-close-text">
-      <h2 id="in-close-title">Seu caderno lembra o que você errou.</h2>
-      <p>Com uma conta grátis, suas respostas ficam guardadas em qualquer aparelho: você retoma a prova de onde parou e volta ao que errou no caderno de erros.</p>
-      <div class="in-actions">
-        <button type="button" (click)="register.emit()">Criar conta grátis</button>
-        <button type="button" class="outline" (click)="start.emit()">Abrir o banco de questões</button>
+  @if (!signedIn()) {
+    <section class="in-close" [class.has-dudu]="mascot.enabled()" aria-labelledby="in-close-title">
+      <div class="in-close-text">
+        <h2 id="in-close-title">Seu caderno lembra o que você errou.</h2>
+        <p>Com uma conta grátis, suas respostas ficam guardadas em qualquer aparelho: você retoma a prova de onde parou e volta ao que errou no caderno de erros.</p>
+        <div class="in-actions">
+          <button type="button" (click)="register.emit()">Criar conta grátis</button>
+          <button type="button" class="outline" (click)="start.emit()">Abrir o banco de questões</button>
+        </div>
       </div>
-    </div>
-    @if (mascot.enabled()) {
-      <img class="in-dudu" src="mascot/cadernos.webp" alt="Dudu, o pato do Caderno, abraçado a três cadernos" width="405" height="630" loading="lazy" decoding="async" />
-    }
-  </section>
+      @if (mascot.enabled()) {
+        <img class="in-dudu" src="mascot/cadernos.webp" alt="Dudu, o pato do Caderno, abraçado a três cadernos" width="405" height="630" loading="lazy" decoding="async" />
+      }
+    </section>
+  }
 
   <div class="in-flight" aria-hidden="true" #layer></div>
 </div>
