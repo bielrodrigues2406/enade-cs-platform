@@ -1,0 +1,136 @@
+# Aplicação CadernoCC (API NestJS + site Angular na mesma imagem do Dockerfile).
+# As sessões ficam no PostgreSQL e as migrations são serializadas por advisory
+# lock, então várias réplicas podem subir ao mesmo tempo com segurança.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: cadernocc
+  namespace: cadernocc
+  labels:
+    app.kubernetes.io/name: cadernocc
+    app.kubernetes.io/component: app
+spec:
+  replicas: 1 # o HPA (40-hpa.yaml) passa a controlar este número
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: cadernocc
+      app.kubernetes.io/component: app
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: cadernocc
+        app.kubernetes.io/component: app
+    spec:
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1000 # usuário "node" da imagem
+        runAsGroup: 1000
+      initContainers:
+        # O volume novo chega vazio e pertencente ao root; cria as pastas que a
+        # aplicação usa e entrega ao usuário node.
+        - name: preparar-volume
+          image: busybox:1.37
+          command: ["sh", "-c", "mkdir -p /data/sources /data/question-assets && chown -R 1000:1000 /data"]
+          securityContext:
+            runAsNonRoot: false
+            runAsUser: 0
+          resources:
+            requests: { cpu: 10m, memory: 16Mi, ephemeral-storage: 16Mi }
+            limits: { cpu: 100m, memory: 32Mi, ephemeral-storage: 32Mi }
+          volumeMounts:
+            - name: dados-app
+              mountPath: /data
+      containers:
+        - name: app
+          # Imagem construída localmente dentro do minikube (README, passo 3).
+          image: cadernocc:lab
+          imagePullPolicy: Never
+          ports:
+            - name: http
+              containerPort: 3000
+          env:
+            - name: PGHOST
+              value: cadernocc-db
+            - name: PGPORT
+              value: "5432"
+            - name: PGDATABASE
+              value: enade
+            - name: PGUSER
+              value: enade
+            - name: PGPASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: cadernocc-db
+                  key: password
+            # Produção exige uma origem HTTPS; no laboratório ela só aparece
+            # nos links canônicos das páginas públicas.
+            - name: APP_ORIGIN
+              value: https://cadernocc.local
+            - name: TRUST_PROXY
+              value: "0"
+            # Sem download das provas do Inep: o laboratório usa o seed (50-seed-job.yaml).
+            - name: BOOTSTRAP_CONTENT
+              value: "0"
+            - name: EXAM_FAMILIES
+              value: ENADE,PND
+            # O heap do Node precisa caber abaixo do limite de memória do cgroup.
+            - name: NODE_OPTIONS
+              value: --max-old-space-size=160
+          # Medido no laboratório: cerca de 40 MiB em repouso e 60 MiB sob carga;
+          # a carga HTTP satura a CPU antes da memória.
+          resources:
+            requests:
+              cpu: 200m
+              memory: 128Mi
+              ephemeral-storage: 128Mi
+            limits:
+              cpu: 500m
+              memory: 256Mi
+              ephemeral-storage: 256Mi
+          startupProbe:
+            httpGet: { path: /api/health, port: http }
+            periodSeconds: 5
+            failureThreshold: 24 # até 2 minutos para aplicar as migrations
+          readinessProbe:
+            # /api/health consulta o banco: sem banco, o pod sai do Service.
+            httpGet: { path: /api/health, port: http }
+            periodSeconds: 5
+            timeoutSeconds: 3
+          livenessProbe:
+            # Só verifica se o processo responde na porta, para que uma queda do
+            # banco não reinicie todas as réplicas da aplicação.
+            tcpSocket: { port: http }
+            periodSeconds: 10
+            timeoutSeconds: 3
+            failureThreshold: 3
+          volumeMounts:
+            - name: dados-app
+              mountPath: /data
+            - name: temporario
+              mountPath: /tmp
+      volumes:
+        - name: dados-app
+          persistentVolumeClaim:
+            claimName: cadernocc-dados
+        # Volume efêmero com teto próprio: passar de 64 MiB provoca a remoção do pod.
+        - name: temporario
+          emptyDir:
+            sizeLimit: 64Mi
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: cadernocc
+  namespace: cadernocc
+  labels:
+    app.kubernetes.io/name: cadernocc
+    app.kubernetes.io/component: app
+spec:
+  type: ClusterIP
+  selector:
+    app.kubernetes.io/name: cadernocc
+    app.kubernetes.io/component: app
+  ports:
+    - name: http
+      port: 80
+      targetPort: http

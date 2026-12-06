@@ -1,0 +1,38 @@
+# Gerador de carga: 8 laços paralelos de requisições HTTP por 4 minutos.
+# Acessa a página inicial (fora do limite de requisições da API) e /api/health.
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: gerador-carga
+  namespace: cadernocc
+  labels:
+    app.kubernetes.io/name: cadernocc
+    app.kubernetes.io/component: carga
+spec:
+  backoffLimit: 0
+  activeDeadlineSeconds: 240
+  ttlSecondsAfterFinished: 120
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: cadernocc
+        app.kubernetes.io/component: carga
+    spec:
+      restartPolicy: Never
+      containers:
+        - name: carga
+          image: busybox:1.37
+          command:
+            - sh
+            - -c
+            - |
+              for i in 1 2 3 4 5 6 7 8; do
+                ( while true; do
+                    wget -q -O /dev/null http://cadernocc/
+                    wget -q -O /dev/null http://cadernocc/api/health
+                  done ) &
+              done
+              wait
+          resources:
+            requests: { cpu: 100m, memory: 32Mi, ephemeral-storage: 16Mi }
+            limits: { cpu: "1", memory: 64Mi, ephemeral-storage: 32Mi }

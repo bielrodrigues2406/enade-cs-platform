@@ -1,0 +1,34 @@
+# Escala a aplicação entre 1 e 4 réplicas pela média de CPU ou de memória em
+# relação ao request (200m de CPU e 128Mi de memória). Vale a maior recomendação.
+apiVersion: autoscaling/v2
+kind: HorizontalPodAutoscaler
+metadata:
+  name: cadernocc
+  namespace: cadernocc
+  labels:
+    app.kubernetes.io/name: cadernocc
+    app.kubernetes.io/component: app
+spec:
+  scaleTargetRef:
+    apiVersion: apps/v1
+    kind: Deployment
+    name: cadernocc
+  minReplicas: 1
+  maxReplicas: 4
+  metrics:
+    - type: Resource
+      resource:
+        name: cpu
+        target:
+          type: Utilization
+          averageUtilization: 60
+    - type: Resource
+      resource:
+        name: memory
+        target:
+          type: Utilization
+          averageUtilization: 80
+  behavior:
+    scaleDown:
+      # Janela curta para o laboratório; o padrão do Kubernetes é 300 segundos.
+      stabilizationWindowSeconds: 60

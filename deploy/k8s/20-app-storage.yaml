@@ -1,0 +1,17 @@
+# Volume persistente da aplicação (/data): PDFs das provas e imagens das questões.
+# ReadWriteOnce permite que várias réplicas montem o volume apenas quando estão
+# no mesmo nó, como no minikube. Em um cluster com vários nós seria preciso
+# ReadWriteMany (NFS, CephFS) ou armazenamento de objetos.
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: cadernocc-dados
+  namespace: cadernocc
+  labels:
+    app.kubernetes.io/name: cadernocc
+    app.kubernetes.io/component: app
+spec:
+  accessModes: ["ReadWriteOnce"]
+  resources:
+    requests:
+      storage: 1Gi

@@ -1,0 +1,7 @@
+# Namespace isolado para o laboratório: apagar o namespace remove tudo de uma vez.
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: cadernocc
+  labels:
+    app.kubernetes.io/part-of: cadernocc
