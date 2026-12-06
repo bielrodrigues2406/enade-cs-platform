@@ -181,15 +181,20 @@ export function parseOcrTsv(tsv, width, height, dpi) {
 // sempre os compõem: código de barras "*R03201412*", título do curso no rodapé,
 // marcas "enade" e texto com caracteres de controle (logotipos em fonte própria).
 const BAND = 0.16;
-const BARCODE = /^\*[A-Z]?\d+\*$/;
+const BARCODE = /^\*[A-Z]?\d+\*$/i;
 const isHeaderNoise = (w) =>
-  BARCODE.test(w.text) || /^enade\d{4}$/i.test(w.text);
+  BARCODE.test(w.text) || /^enade\d{4}$/i.test(w.text) || /^VALIDINEP\d{4}/i.test(w.text);
 const isFooterNoise = (w, words) =>
   BARCODE.test(w.text) ||
+  /^VALIDINEP\d{4}/i.test(w.text) ||
   (w.text === "COMPUTAÇÃO" && words.some((o) => /^Área:$/i.test(o.text) && Math.abs(o.yMin - w.yMin) < 2)) ||
   (w.text === "CIÊNCIA" &&
     words.some(
       (o) => o.text === "COMPUTAÇÃO" && Math.abs(o.yMin - w.yMin) < 2,
+    )) ||
+  (w.text === "Engenharia" &&
+    words.some(
+      (o) => o.text === "Computação" && Math.abs(o.yMin - w.yMin) < 2,
     )) ||
   (w.text === "SISTEMAS" &&
     words.some(
@@ -198,6 +203,14 @@ const isFooterNoise = (w, words) =>
   (w.text === "ANÁLISE" &&
     words.some(
       (o) => o.text === "DESENVOLVIMENTO" && Math.abs(o.yMin - w.yMin) < 2,
+    )) ||
+  (w.text === "REDES" &&
+    words.some(
+      (o) => o.text === "COMPUTADORES" && Math.abs(o.yMin - w.yMin) < 2,
+    )) ||
+  (w.text === "GESTÃO" &&
+    words.some(
+      (o) => o.text === "INFORMAÇÃO" && Math.abs(o.yMin - w.yMin) < 2,
     ));
 
 export function pageBands(page) {
