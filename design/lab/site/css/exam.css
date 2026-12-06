@@ -1,0 +1,58 @@
+/* Prova completa. */
+.exam { min-height: 100dvh; display: flex; flex-direction: column; }
+.exam-bar { position: sticky; top: 0; z-index: 15; display: flex; align-items: center; gap: 14px; height: 64px; padding: 0 24px 0 16px; background: color-mix(in oklch, var(--bg) 90%, transparent); backdrop-filter: saturate(1.4) blur(14px); border-bottom: 1px solid var(--line); }
+.exam-id { display: flex; flex-direction: column; min-width: 0; }
+.exam-name { font: 680 15px var(--ui); white-space: nowrap; }
+.exam-pos { display: flex; gap: 10px; font-size: 13px; color: var(--ink-2); white-space: nowrap; font-variant-numeric: tabular-nums; }
+.exam-of { color: var(--ink-3); }
+.exam-progress { flex: 1; display: grid; grid-template-columns: repeat(auto-fit, minmax(2px, 1fr)); gap: 2px; height: 8px; max-width: 520px; margin-inline: auto; }
+.exam-progress span { border-radius: 1px; background: var(--cell); }
+.exam-progress .is-current { background: var(--ink); transform: scaleY(1.6); }
+.exam-clock { display: inline-flex; align-items: center; gap: 6px; height: 36px; padding: 0 10px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); font: 600 14px var(--mono); font-variant-numeric: tabular-nums; color: var(--ink); cursor: pointer; }
+.exam-clock .icon { width: 16px; height: 16px; color: var(--ink-3); }
+.exam-clock[aria-pressed="true"] { color: var(--accent-ink); border-color: var(--accent); }
+.exam-sheet { height: 36px; border-radius: 10px; }
+.exam-sheet kbd { margin-left: 2px; }
+.exam-body { flex: 1; width: min(1280px, 100% - 64px); margin: 0 auto; padding: 24px 0 24px; --qv-sticky: 88px; }
+.exam-nav { position: sticky; bottom: 0; z-index: 10; display: flex; align-items: center; gap: 12px; height: 60px; padding: 0 24px; background: color-mix(in oklch, var(--bg) 92%, transparent); backdrop-filter: saturate(1.4) blur(14px); border-top: 1px solid var(--line); }
+.exam-keys { flex: 1; display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 18px; margin: 0; font-size: 12.5px; color: var(--ink-3); }
+.exam-keys kbd { margin-inline: 1px; }
+.exam-sheet-mobile { display: none; }
+
+/* Folha de respostas. */
+.answer-sheet.panel-popover { width: min(460px, 100% - 24px); }
+.as-head { flex: none; padding: 16px 18px 10px; border-bottom: 1px solid var(--line); }
+.as-title { margin: 0 0 6px; font: 650 15px var(--ui); }
+.as-summary { display: flex; flex-wrap: wrap; gap: 4px 14px; margin: 0; font-size: 12.5px; color: var(--ink-2); }
+.as-dot { display: inline-block; width: 9px; height: 9px; margin-right: 5px; border-radius: 999px; background: var(--cell); vertical-align: 0; }
+.as-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(42px, 1fr)); gap: 6px; padding: 14px 16px; overflow-y: auto; }
+.as-bubble { height: 42px; border: 1px solid var(--line-strong); border-radius: 999px; background: var(--surface); font: 600 13.5px var(--ui); font-variant-numeric: tabular-nums; color: var(--ink-2); cursor: pointer; transition: transform 160ms var(--ease-press); }
+.as-bubble:hover { transform: scale(1.06); }
+.as-bubble.c-ok { background: var(--ink-2) !important; border-color: var(--ink-2); color: var(--on-ink); }
+.as-bubble.c-no { background: var(--accent-ink) !important; border-color: var(--accent-ink); color: var(--on-ink); }
+.as-bubble.c-marked { background: var(--sunken) !important; border-color: var(--ink); color: var(--ink); }
+.as-bubble.c-blank { background: var(--surface) !important; }
+.as-bubble.is-current { box-shadow: 0 0 0 2px var(--surface), 0 0 0 4px var(--ink); }
+.as-foot { flex: none; padding: 0 16px 16px; }
+.as-foot .btn { width: 100%; height: 44px; border-radius: 12px; }
+
+@media (max-width: 900px) {
+  .exam-bar { gap: 8px; height: 52px; padding: 0 8px 0 4px; }
+  .exam-id { flex: 1; gap: 1px; }
+  .exam-name { overflow: hidden; text-overflow: ellipsis; font-size: 14px; line-height: 1.2; }
+  .exam-pos { gap: 8px; font-size: 12px; }
+  .exam-progress { position: absolute; left: 0; right: 0; bottom: -1px; height: 3px; max-width: none; gap: 1px; }
+  .exam-progress .is-current { transform: none; }
+  .exam-clock { height: 34px; padding: 0 8px; font-size: 13px; border: 0; background: none; }
+  .exam-clock .icon { display: none; }
+  .exam-sheet { width: 40px; padding: 0; border: 0; background: none; }
+  .exam-sheet .exam-sheet-label, .exam-sheet kbd { display: none; }
+  .exam-body { width: calc(100% - 32px); padding: 12px 0 16px; --qv-bleed: 16px; }
+  .qv-exam .qv-stage { touch-action: pan-y; }
+  .exam-keys { display: none; }
+  .exam-nav { justify-content: space-between; height: calc(58px + env(safe-area-inset-bottom)); padding: 0 8px env(safe-area-inset-bottom); }
+  .exam-sheet-mobile { display: inline-flex; }
+}
+@media (max-width: 420px) {
+  .exam-nav .btn span:not(.mono) { display: none; }
+}

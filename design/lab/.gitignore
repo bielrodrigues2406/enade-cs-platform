@@ -1,0 +1,7 @@
+# Gerados pelos scripts de tools/: dados do acervo, capas tiradas dos PDFs oficiais e fontes.
+site/data/
+site/covers/
+site/fonts/
+# Saídas dos testes e da gravação.
+shots/
+video/

@@ -1,0 +1,52 @@
+/* Página do ENEM: o modelo da página de curso (intro.css, vitrine.css), com estantes
+   que quebram em linhas, a nota do estado atual e a seção das cores dos cadernos. */
+
+/* Estado atual no lugar da busca: as questões ainda não entraram. */
+.en-note { margin: 0; padding: 14px 16px; border-radius: 12px; background: var(--sunken); font-size: 14.5px; line-height: 1.5; color: var(--ink-2); text-wrap: pretty; }
+.en-note strong { font-weight: 650; color: var(--ink); }
+.en-note a { color: var(--accent-ink); text-underline-offset: 3px; }
+
+/* Áreas de cada dia por período, como impressas nas capas. */
+.en-areas { display: grid; gap: 3px; flex-basis: 100%; margin: 2px 0 0; padding: 0; list-style: none; font-size: 13.5px; line-height: 1.4; color: var(--ink-2); }
+.en-areas span { display: inline-block; min-width: 10ch; margin-right: 8px; font: 600 12px/1.4 var(--mono); font-variant-numeric: tabular-nums; color: var(--ink-3); }
+
+/* Dezoito cadernos por dia: no desktop a estante quebra em linhas de nove; abaixo
+   de 1100px ela rola de lado, como as outras (vitrine.css). */
+@media (min-width: 1101px) {
+  .vt-row.en-row { grid-auto-flow: row; grid-template-columns: repeat(9, minmax(0, 1fr)); row-gap: 26px; }
+}
+
+/* Cores: o texto e os quatro cadernos à esquerda; a mesma questão nos dois cadernos à direita. */
+.en-colors { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 640px); align-items: start; gap: 36px 64px; width: min(1320px, 100% - 48px); margin-inline: auto; padding: 40px 0 88px; border-top: 1px solid var(--line); scroll-margin-top: calc(var(--header-h) + 8px); }
+.en-colors h2 { margin: 0; font: 820 72px/0.9 var(--ui); font-stretch: 62%; letter-spacing: -0.02em; text-wrap: balance; }
+.en-colors .lp-lead { margin: 16px 0 0; }
+
+.en-swatches { display: grid; grid-template-columns: repeat(4, minmax(0, 92px)); gap: 14px; margin: 30px 0 0; padding: 0; list-style: none; }
+.en-swatches a { display: block; border-radius: 3px; }
+.en-swatches a:focus-visible { outline: 2px solid var(--ink); outline-offset: 4px; }
+.en-swatches img { display: block; width: 100%; height: auto; border-radius: 3px; background: var(--paper); box-shadow: var(--cover-shadow); transition: transform 560ms var(--spring), box-shadow 320ms var(--ease-out); }
+.en-swatches a:hover img, .en-swatches a:focus-visible img { transform: translateY(-4px); box-shadow: var(--cover-shadow-lift); }
+.en-swatches span { display: block; margin-top: 8px; font: 450 12.5px/1.3 var(--ui); font-variant-numeric: tabular-nums; color: var(--ink-3); }
+.en-plan { max-width: 44ch; margin: 30px 0 0; font-size: 15.5px; line-height: 1.55; color: var(--ink-2); text-wrap: pretty; }
+
+.en-example { margin: 0; }
+.en-clips { display: grid; gap: 20px; margin: 0; padding: 0; list-style: none; }
+.en-clips p { margin: 0 0 8px; font-size: 13.5px; font-variant-numeric: tabular-nums; color: var(--ink-3); }
+.en-clips b { font-weight: 650; color: var(--ink); }
+.en-clips img { display: block; width: 100%; height: auto; border-radius: 6px; background: var(--paper); box-shadow: var(--cover-shadow); }
+.en-example figcaption { max-width: 54ch; margin-top: 20px; font-size: 15px; line-height: 1.55; color: var(--ink-2); text-wrap: pretty; }
+
+@media (prefers-reduced-motion: reduce) {
+  .en-swatches img { transition: none; }
+}
+@media (max-width: 1024px) {
+  .en-colors { grid-template-columns: minmax(0, 1fr); }
+  .en-example { max-width: 640px; }
+}
+@media (max-width: 900px) {
+  .en-colors { width: calc(100% - 32px); gap: 28px; padding: 28px 0 56px; }
+  .en-colors h2 { font-size: 52px; }
+  .en-swatches { grid-template-columns: repeat(4, minmax(0, 120px)); gap: 12px; margin-top: 22px; }
+  .en-plan { margin-top: 22px; font-size: 15px; }
+  .en-clips { gap: 16px; }
+}

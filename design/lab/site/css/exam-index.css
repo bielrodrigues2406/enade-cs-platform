@@ -1,0 +1,47 @@
+/* "Todas as provas" (js/exam-index.js): um exame por linha, o nome à esquerda e os
+   cursos à direita. As áreas do ENADE viram colunas; os outros exames põem os cursos
+   lado a lado, na mesma largura de coluna. */
+.ix { width: min(1320px, 100% - 48px); margin-inline: auto; padding: 48px 0 32px; border-top: 1px solid var(--line); scroll-margin-top: var(--header-h); }
+.ix-head { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 16px 40px; padding-bottom: 30px; }
+.ix-head h2 { margin: 0; font: 820 56px/0.9 var(--ui); font-stretch: 62%; letter-spacing: -0.02em; }
+.ix-head p { max-width: 54ch; margin: 12px 0 0; font-size: 16px; line-height: 1.5; color: var(--ink-2); text-wrap: pretty; }
+.ix-filter { display: block; width: min(380px, 100%); }
+.ix-filter input { width: 100%; height: 46px; padding: 0 14px; border: 1px solid var(--line-strong); border-radius: 12px; background: var(--surface); font: 500 15px var(--ui); color: var(--ink); }
+.ix-filter input::placeholder { color: var(--ink-3); }
+.ix-filter input:focus { outline: none; border-color: var(--ink); box-shadow: 0 0 0 4px var(--focus-halo); }
+
+.ix-exam { display: grid; grid-template-columns: minmax(0, 280px) minmax(0, 1fr); gap: 14px 48px; padding: 26px 0 20px; border-top: 1px solid var(--line-strong); }
+.ix-id h3 { margin: 0; font: 820 40px/0.9 var(--ui); font-stretch: 62%; letter-spacing: -0.01em; }
+.ix-id p { max-width: 28ch; margin: 10px 0 0; font-size: 14px; line-height: 1.4; color: var(--ink-2); text-wrap: pretty; }
+.ix-id p span { display: block; margin-top: 6px; font: 650 11px/1 var(--mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink-3); }
+.ix-lab { margin: 0 0 18px; padding: 8px 12px; border: 1px dashed var(--line-strong); border-radius: 8px; font-size: 13px; color: var(--ink-2); }
+
+.ix-groups { --col: 260px; }
+.ix-groups.is-areas { columns: 3 var(--col); column-gap: 40px; }
+.ix-group { break-inside: avoid; }
+.ix-groups.is-areas .ix-group { margin-bottom: 24px; }
+.ix-group h4 { margin: 0; padding-bottom: 8px; border-bottom: 1px solid var(--line); font: 650 11.5px/1 var(--mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink-3); }
+.ix-group ul { margin: 0; padding: 0; list-style: none; }
+.ix-groups:not(.is-areas) ul { display: grid; grid-template-columns: repeat(auto-fill, minmax(var(--col), 1fr)); column-gap: 40px; }
+.ix-groups.is-areas .ix-item + .ix-item { border-top: 1px solid var(--line); }
+
+.ix-item > a { display: block; margin-inline: -8px; padding: 10px 8px; border-radius: 8px; color: inherit; text-decoration: none; }
+.ix-item > a:hover { background: var(--sunken); }
+.ix-item:not(.has-page) { padding: 10px 0; }
+.ix-name { display: block; font: 600 15.5px/1.3 var(--ui); color: var(--ink-3); }
+.ix-name em { margin-left: 6px; font: 450 13.5px var(--ui); color: var(--ink-3); }
+.ix-meta { display: block; margin-top: 3px; font-size: 13px; line-height: 1.35; font-variant-numeric: tabular-nums; color: var(--ink-3); }
+.has-page .ix-name { color: var(--ink); }
+.has-page .ix-name::after { content: " →"; color: var(--accent-ink); }
+.is-live .ix-meta { color: var(--accent-ink); }
+.ix-empty { margin: 8px 0 0; font-size: 15px; color: var(--ink-2); }
+
+@media (max-width: 900px) {
+  .ix { width: calc(100% - 32px); padding-top: 32px; }
+  .ix-head { padding-bottom: 22px; }
+  .ix-head h2 { font-size: 44px; }
+  .ix-filter { width: 100%; }
+  .ix-exam { grid-template-columns: minmax(0, 1fr); gap: 12px; padding: 22px 0 14px; }
+  .ix-id h3 { font-size: 34px; }
+  .ix-id p { max-width: none; margin-top: 8px; }
+}
