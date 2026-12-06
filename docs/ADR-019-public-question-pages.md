@@ -128,7 +128,7 @@ Código em `apps/web/src/public-pages.ts` (contrato e leitura do endereço), `pa
 
 - **Endereço:** `parsePublicAddress` aplica as mesmas regras do servidor: segmento `AAAA` ou `AAAA-modalidade`, questão `q1` a `q999`, sem zero à esquerda. O resto abaixo de uma trilha disponível é a página não encontrada, também na web.
 - **Troca da prévia:** a prévia sai quando a página equivalente desenhou o conteúdo.
-  - O dossiê da trilha e a página de edição avisam depois de receber os dados (`settled`).
+  - A página da trilha e a página de edição avisam depois de receber os dados (`settled`). Desde o PORT-2 (12/2026), a página da trilha é a página de curso do laboratório, que espera o acervo e o dossiê (`GET /api/tracks/:id`).
   - A moldura da questão e a página não encontrada são pedaços carregados sob demanda e avisam no primeiro desenho (`shown`). Assim, os dados chegarem antes do pedaço não troca a prévia por "Carregando…".
   - Erro de sessão ou de rede não troca: a prévia e o título do servidor ficam. É também o que vê um robô sem sessão.
   - Se o foco estava na prévia, ele passa ao conteúdo da aplicação.

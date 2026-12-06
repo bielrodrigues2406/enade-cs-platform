@@ -38,7 +38,7 @@ Plataforma pública e gratuita de estudo para provas oficiais brasileiras, come�
 Hoje há três trilhas (ENADE Computação, POSCOMP, PND sem conteúdo). O FRONT-MAP prevê dezenas: 17 áreas do ENADE 2027, outras famílias e cursos. Um dropdown com caixa não escala e não informa. Decisão:
 
 1. **O caderno aberto é o título da sessão.** No cabeçalho, depois do símbolo, a prova aberta aparece como texto: o nome da família em versalete mono com a cor da família, e o curso ao lado ("POSCOMP · Computação"). Sem caixa, sem barra; um chevron discreto e sublinhado no foco/hover. No celular, só o nome da família.
-2. **A estante** abre ao tocar no caderno aberto: painel grande no computador (popover ancorado, 720 px) e folha de baixo no celular (diálogo em tela cheia). Lista as famílias como seções; cada trilha é uma linha de índice com nome, crédito da banca (Inep, SBC), contagens reais (questões oficiais, edições, intervalo de anos) e dois destinos explícitos: **Estudar aqui** (troca a trilha) e **Página da prova** (dossiê público). Trilhas sem conteúdo aparecem como "em preparação", sem link. Com mais de oito trilhas, aparece um campo de busca que filtra por família, curso e banca.
+2. **A estante** abre ao tocar no caderno aberto: painel grande no computador (popover ancorado, 720 px) e folha de baixo no celular (diálogo em tela cheia). Lista as famílias como seções; cada trilha é uma linha de índice com nome, crédito da banca (Inep, SBC), contagens reais (questões oficiais, edições, intervalo de anos) e dois destinos explícitos: **Estudar aqui** (troca a trilha) e **Página da prova** (página pública do curso). Trilhas sem conteúdo aparecem como "em preparação", sem link. Com mais de oito trilhas, aparece um campo de busca que filtra por família, curso e banca.
 3. **O menu lateral mostra o contexto.** No topo do menu, a ficha do caderno aberto (família, curso, banca, "Trocar") repete o contexto onde o estudante decide para onde ir; no celular é a primeira coisa do menu.
 4. **Itens por capacidade, não por lista fixa.** Discursivas só aparecem em trilha com discursivas; o gabarito ENADE 2026 só na trilha ENADE Computação; Biblioteca e Flashcards nas trilhas do curso de Computação (o núcleo é de Computação). Grupos: Estudar (Biblioteca, Flashcards), Praticar (banco, treino, provas completas, discursivas, gabarito) e Revisar (caderno de erros, conquistas); Conquistas fica no menu porque o visitante sem conta também a usa. Nenhum grupo fica com um item só. Ao trocar para uma prova que não tem a tela aberta, o app volta ao banco de questões.
 5. **A página inicial deslogada é a própria estante** (seção 5.1).
@@ -94,7 +94,8 @@ O laboratório de design (`design/lab`, PR #105) virou a referência das telas. 
 | PORT-1b | Capas oficiais (página 1 do PDF) versionadas em `data/exam-covers` e servidas por edição pública | entregue em `claude/design-caderno` |
 | PORT-1c | Base visual: tokens do laboratório, Archivo, botões em pílula de tinta, seleção em tinta, símbolo e ícones novos | entregue em `claude/design-caderno` |
 | PORT-1d | Página inicial deslogada (apresentação com o leque de capas, "Isso já caiu?", estantes por trilha, todas as provas) com cabeçalho e rodapé públicos do laboratório; substitui a antiga "Preparação ENADE" | entregue em `claude/design-caderno` |
-| PORT-2 | Páginas por curso e do ENEM | a fazer |
+| PORT-2 | Página por curso (`/enade/computacao`, `/poscomp`, `/pnd/computacao`) no lugar do dossiê da trilha: a apresentação da página inicial só com o acervo do curso, "Como é a prova." (formato e áreas) e a prova completa pela página da edição | entregue em `claude/design-caderno` |
+| PORT-2b | Página do ENEM, só com dados reais (ou fixture rotulada) | a fazer |
 | PORT-3 | Prova e questão | a fazer |
 | PORT-4 | Início logado, shell, seletor de prova e paleta de comandos | a fazer |
 
@@ -110,13 +111,28 @@ O laboratório de design (`design/lab`, PR #105) virou a referência das telas. 
 
 Armadilha: a regra global `header { … }` de `styles.css` (fixa, com desfoque) pega qualquer `<header>`; dentro de componentes use `div`. Testes: `tests/landing-collection.test.ts` (unitário), `tests/browser/landing.spec.ts` (vale com o acervo vazio do CI) e `tests/production/landing.spec.ts` (leque, busca, teclado, movimento reduzido e falha de carga sobre o build otimizado e a CSP real, com três provas de teste e capas do manifesto).
 
+### Onde está a página de curso (PORT-2)
+
+A página de curso é a própria página inicial com a entrada `course` (id da trilha): o mesmo leque, a mesma busca e a mesma estante, restritos ao curso. Não há componente de página separado para não duplicar a busca e o voo das capas.
+
+| Peça | Arquivos |
+| --- | --- |
+| Página | `landing.component.{ts,html,css}` com `course` e `signedIn`: linha acima do título (`.in-kicker`), texto da dobra e da busca do curso, estante só do curso (o nome da prateleira não vira link), "Como é a prova." no lugar de "Todas as provas" e, com conta, sem o convite do fechamento. Trocar o escopo da busca leva à página do outro curso com `?q=`; o endereço com `?q=` chega na busca já feita e com foco |
+| Regras puras | `course-page.ts`: linha acima do título (`courseKicker`), textos (`courseLead`, `courseAskLead`, com "A prova oficial" no singular e o aviso de provas em preparação), leque do curso (`courseFan`), endereço de outro escopo (`scopePath`), formato vigente e por período (`currentFormat`, `formatPeriods`) e áreas com a base da família primeiro (`areaRows`) |
+| Como é a prova | `course-exam.component.{ts,html,css}`: lê `GET /api/tracks/:id` e avisa `settled` com o `pageTitle`; blocos do formato como barra proporcional, períodos e áreas que abrem o banco filtrado |
+| Curso sem provas | PND enquanto `available` é falso: título "As provas estão a caminho.", sem busca nem ações; o formato aparece, as áreas não |
+| Prévia → aplicação | a página de curso só sai da prévia do servidor com o acervo e o título; o assunto ou a âncora do endereço são mostrados depois disso (`revealWhenShown`), porque antes a busca está escondida |
+| Prova completa | "Fazer a prova completa" na página da edição (`public-edition.component.*`); o dossiê com a lista de edições saiu. O CSS do cabeçalho da edição que vinha do dossiê está em `public-edition-masthead.css` até o PORT-3 |
+
+Testes: `tests/course-page.test.ts` (unitário), `tests/browser/tracks-ui.spec.ts` e `tracks-real.spec.ts` (página de curso simulada e com a API real), `tests/production/course-page.spec.ts` (estante do curso, áreas → banco, busca com `?q=` e troca de escopo, teclado, "Provas" do topo, PND em preparação, reflow de 320 a 1440 px com movimento reduzido) e `tests/production/tracks-ssr.spec.ts` (HTML do servidor, CSP, CLS e a prova completa pela página da edição).
+
 ## 8. Onde está no código (etapas A, B e D)
 
 | Peça | Arquivos |
 | --- | --- |
 | Símbolo e assinatura | `#brandMark` em `app.component.html`; `.brand-*` em `styles.css`; `SITE_NAME` em `apps/api/src/page-head.ts`; título em `index.html` e `public-pages.ts` |
 | Estante | `exam-shelf.component.{ts,html,css}`; agrupamento, busca e contagens puras em `exam-tracks.ts` (`shelfFamilies`, `matchesShelfQuery`, `officialCountLabel`, `editionsCountLabel`) |
-| Cor da família | `[data-exam]` → `--color-family` em `styles.css` (estante, menu, dossiê e páginas públicas) |
+| Cor da família | `[data-exam]` → `--color-family` em `styles.css` (estante, menu, página do curso e páginas públicas) |
 | Menu por capacidade | `trackCapabilities` em `exam-tracks.ts`; `studyGroups` e `destinationAvailable` em `study-navigation.ts`; ficha da prova aberta em `study-navigation.component.html` |
 | Crédito da banca | `authorCredit` no catálogo e no caderno de erros (API); `originLabel` em `origin-label.ts` |
 | Pacote inicial | início com `@defer (on immediate)`; cache do painel em `home-snapshot.ts` |
