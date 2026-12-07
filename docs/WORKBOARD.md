@@ -260,6 +260,10 @@ Pedido de Gabriel após o panorama: analisar Todas do ENEM e estudar referência
 
 Entradas mais novas no topo. Formato: data · agente · tarefa · branch@commit · estado · próximo passo.
 
+- **07/12/2026 · Claude → Gabriel · laboratório Kubernetes movido para o repositório da disciplina · `claude/dazzling-mayer-o6b3ky` · concluído:**
+  1. A pasta `deploy/k8s` (manifestos, README e figuras) saiu deste repositório e foi para [topicos-infra-containers](https://github.com/bielrodrigues2406/topicos-infra-containers), a pedido de Gabriel, para não misturar o trabalho da disciplina com o CadernoCC. Lá, o script `k8s/construir-imagem.sh` baixa o CadernoCC num commit fixo e constrói a imagem no minikube.
+  2. Os links do item 1 e do item 5 da entrada de 06/12 abaixo apontam para a pasta removida; o conteúdo equivalente está em `k8s/` e `figuras/` do repositório novo. Nada do deploy de produção mudou.
+
 - **06/12/2026 · Claude → Gabriel · laboratório Kubernetes (trabalho de Tópicos em Infraestrutura) · `claude/dazzling-mayer-o6b3ky` · pronto para testar no Ubuntu:**
   1. **[deploy/k8s](../deploy/k8s/README.md):** manifestos para minikube com namespace, PostgreSQL em StatefulSet (1 réplica, PVC de 2 GiB), aplicação em Deployment com requests/limits de CPU, memória e armazenamento efêmero, PVC `/data`, `emptyDir` `/tmp` de 64 MiB, HPA por CPU (60%) ou memória (80%), Job de seed e Job de carga. Nada do deploy de produção mudou.
   2. **Calibração medida com Docker** (imagem do `Dockerfile`, `BOOTSTRAP_CONTENT=0`): app com ~39 MiB em repouso e ~58 MiB sob carga de 8 laços HTTP, que levam a CPU a 40–63% de um núcleo; um segundo processo de 80 MB dentro do container elevou o uso a 146 MiB; 300 MB num limite de 256 MiB terminou em OOM (137).
