@@ -11,9 +11,12 @@ oficial (apenas as questões demonstrativas do seed). Para produção, veja
 
 ## O que é criado
 
+![Arquitetura do CadernoCC no Kubernetes](figuras/arquitetura-kubernetes.png)
+
 A pasta [figuras](figuras/) guarda as imagens do trabalho de Tópicos em
-Infraestrutura. Os diagramas dos autores (namespaces, Netfilter e esta
-arquitetura) estão sendo refeitos no Astah e entram nela quando prontos.
+Infraestrutura. Os diagramas dos autores têm um arquivo `.excalidraw` ao lado do
+PNG; para mudar um deles, abra o `.excalidraw` em excalidraw.com e exporte o PNG
+de novo.
 
 | Arquivo | Objetos | Papel |
 | --- | --- | --- |
