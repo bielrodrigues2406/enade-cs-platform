@@ -37,7 +37,7 @@ test("a wrong answer keeps a personal reflection, protects its draft and shows i
   const text = page.getByRole("textbox", { name: "Seu raciocínio" });
   await expect(text).toBeEnabled();
   await text.fill("Confundi isolamento com desfazer uma transação incompleta.");
-  await page.getByRole("button", { name: "Alterar resposta", exact: true }).click();
+  await page.getByRole("button", { name: "Refazer", exact: true }).click();
   const dialog = page.getByRole("dialog", { name: "Sair sem guardar a reflexão?" });
   await expect(dialog).toBeVisible();
   await dialog.getByRole("button", { name: "Continuar escrevendo" }).click();
@@ -53,6 +53,8 @@ test("a wrong answer keeps a personal reflection, protects its draft and shows i
   await expect(text).toHaveValue("Confundi isolamento com desfazer uma transação incompleta.");
   await page.getByRole("button", { name: "Guardar reflexão" }).click();
   await expect(page.getByText("Reflexão guardada no caderno de erros.", { exact: true })).toBeVisible();
+  // Durante a questão o rodapé do site sai; o caderno de erros se abre de volta no banco.
+  await page.getByRole("button", { name: "Voltar ao banco", exact: true }).click();
   await page.getByRole("button", { name: "Revisar o que errei", exact: true }).first().click();
   await expect(page.locator(".review-reflection")).toContainText("Confundi isolamento com desfazer uma transação incompleta.");
 });
@@ -66,6 +68,8 @@ for (const width of [320, 390, 768, 1440]) {
     await page.getByRole("button", { name: "Resolver: Quando uma transação falha" }).click();
     await page.getByRole("radio", { name: /Atomicidade/ }).check();
     await page.getByRole("button", { name: "Confirmar resposta" }).click();
+    // O aviso de conquista não cobre a correção: aparece ao sair da questão (ADR-015).
+    await page.getByRole("button", { name: /Voltar ao banco/ }).click();
     const toast = page.locator(".toast");
     await expect(toast).toContainText("Primeiro passo");
     await expect(toast.locator("app-mascot img")).toBeVisible();

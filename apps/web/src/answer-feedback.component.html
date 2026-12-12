@@ -1,0 +1,110 @@
+@let a = answer();
+@let current = compared();
+<section class="feedback" [class.is-correct]="a.correct" [class.is-wrong]="!a.correct" aria-label="Correção da questão" role="status">
+  <div class="verdict">
+    <p class="feedback-result">
+      @if (a.correct) {
+        <svg class="status-icon" viewBox="0 0 16 16" aria-hidden="true">
+          <path d="M3.5 8.5l3 3 6-7" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+        </svg>
+        Você acertou
+      } @else {
+        <svg class="status-icon" viewBox="0 0 16 16" aria-hidden="true">
+          <path d="M4.5 4.5l7 7m0-7l-7 7" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" />
+        </svg>
+        Você errou
+      }
+    </p>
+    <p class="verdict-saved">Resposta salva no seu histórico.</p>
+  </div>
+
+  <!-- A letra marcada e o gabarito; com texto, cada letra abre a comparação com o gabarito. -->
+  <ng-template #chip let-option>
+    <span class="letter-mark" aria-hidden="true">{{ option.letter }}</span>
+    <span class="letter-caption" aria-hidden="true">{{ caption(option.id) }}</span>
+  </ng-template>
+  @if (withText()) {
+    <div class="letters" role="group" aria-label="Comparar uma alternativa com o gabarito">
+      @for (option of lettered(); track option.id; let i = $index) {
+        <button
+          type="button"
+          class="letter-chip"
+          [class.is-choice]="isChoice(option.id) && !a.correct"
+          [class.is-key]="isKey(option.id)"
+          [style.--order]="i"
+          [attr.aria-pressed]="current === option.id"
+          [attr.aria-label]="letterLabel(option.id)"
+          (click)="compare(option.id)"
+        >
+          <ng-container *ngTemplateOutlet="chip; context: { $implicit: option }" />
+        </button>
+      }
+    </div>
+    <dl class="compare">
+      @if (current !== a.correctOptionId) {
+        <div class="compare-row" [class.is-choice]="isChoice(current)">
+          <dt>{{ isChoice(current) ? "Sua escolha" : "Alternativa" }} <span class="compare-letter">{{ letterOf(current) }}</span></dt>
+          <dd>{{ textOf(current) }}</dd>
+        </div>
+      }
+      <div class="compare-row is-key">
+        <dt>Gabarito <span class="compare-letter">{{ letterOf(a.correctOptionId) }}</span></dt>
+        <dd>{{ textOf(a.correctOptionId) }}</dd>
+      </div>
+    </dl>
+  } @else {
+    <div class="letters" aria-hidden="true">
+      @for (option of lettered(); track option.id; let i = $index) {
+        <span class="letter-chip" [class.is-choice]="isChoice(option.id) && !a.correct" [class.is-key]="isKey(option.id)" [style.--order]="i">
+          <ng-container *ngTemplateOutlet="chip; context: { $implicit: option }" />
+        </span>
+      }
+    </div>
+    <p class="compare-figure">
+      @let choice = letterOf(a.optionId);
+      {{ a.correct ? "Você marcou " + choice + ", o gabarito." : "Você marcou " + choice + ". Gabarito: " + letterOf(a.correctOptionId) + "." }}
+      As alternativas desta questão são figuras; compare no recorte da prova.
+    </p>
+  }
+
+  @if (a.reviewNote) {
+    <p class="review-note"><strong>Nota da conferência:</strong> {{ a.reviewNote }}</p>
+  }
+
+  @if (paragraphs().length) {
+    <div class="resolution-text">
+      <h2>Resolução</h2>
+      @for (paragraph of paragraphs(); track $index) {
+        <p>{{ paragraph }}</p>
+      }
+      @if (a.explanationCredit) {
+        <p class="resolution-credit">
+          @if (!assisted()) { Explicação editorial: }
+          {{ a.explanationCredit }}
+        </p>
+      }
+    </div>
+  } @else {
+    <p class="resolution-missing">
+      Ainda não há resolução comentada desta questão. O gabarito acima é o oficial; o raciocínio fica na prova original.
+    </p>
+  }
+
+  @if (a.answerKey; as key) {
+    <p class="answer-key-source">
+      <a [href]="key.officialUrl" target="_blank" rel="noopener noreferrer">{{ keyLabel(key.finality) }}: {{ key.title }}</a>
+      · página {{ key.page }}
+    </p>
+    @if (key.finality === "ONLY_PUBLISHED") {
+      <p class="resolution-credit">Este gabarito não foi indicado como definitivo; é o único publicado para a edição.</p>
+    }
+  }
+
+  <app-question-concepts [versionId]="versionId()" (open)="openLibrary.emit($event)" />
+
+  @if (!a.correct) {
+    @defer (on immediate) {
+      <app-answer-reflection [versionId]="versionId()" (stateChange)="reflectionChange.emit($event)" />
+    }
+  }
+</section>

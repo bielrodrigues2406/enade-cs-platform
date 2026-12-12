@@ -532,9 +532,8 @@ test("source verification enables official provenance while the definitive key r
     await expect(
       student.locator(".resolution .question-source"),
     ).toContainText("Oficial · Inep");
-    await expect(student.locator(".question-source")).toContainText(
-      "Edição 2021",
-    );
+    // No banco, a barra da questão diz a prova, o ano e a área; a linha de fonte fica com origem, grau e página.
+    await expect(student.locator(".question-bar-context")).toContainText("ENADE 2021");
     await expect(student.locator(".question-source")).toContainText(
       "Caderno compartilhado",
     );
@@ -558,13 +557,13 @@ test("source verification enables official provenance while the definitive key r
       fullPage: true,
     });
     await student
-      .getByRole("radio", { name: "Alternativa E da fixture", exact: true })
+      .getByRole("radio", { name: /: Alternativa E da fixture$/ })
       .focus();
     await student.keyboard.press("Space");
     await student
       .getByRole("button", { name: "Confirmar resposta", exact: true })
       .click();
-    await expect(student.locator(".feedback")).toContainText("Você acertou.");
+    await expect(student.locator(".feedback")).toContainText("Você acertou");
     await expect(student.locator(".feedback")).toContainText(
       "Comentário editorial sintético de teste",
     );

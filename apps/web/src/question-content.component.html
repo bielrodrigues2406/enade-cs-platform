@@ -13,12 +13,14 @@
 }
 
 @if (variant === "page") {
-  <h1>{{ q.title }}</h1>
+  <!-- Com a barra da questão dizendo a prova e a área, o título fica só com o número. -->
+  <h1>{{ inContext && source ? "Questão " + source.questionNumber : q.title }}</h1>
   <p class="question-source">
     <span>{{ creditLine(q) }}</span>
     @if (source) {
-      <span>{{ editionLine(source) }}</span>
-      <span>questão {{ source.questionNumber }}, página {{ source.page }} da
+      <!-- Na barra da questão já estão a prova, o ano e a área; aqui fica o grau, quando há. -->
+      @if (!inContext) { <span>{{ editionLine(source) }}</span> } @else if (modality(source); as degree) { <span>{{ degree }}</span> }
+      <span>página {{ source.page }} da
         <a [href]="source.exam.officialUrl" target="_blank" rel="noopener noreferrer" [attr.aria-label]="'Prova oficial: ' + source.exam.title">prova oficial</a></span>
     }
     @if (q.versionNumber > 1) { <span>versão {{ q.versionNumber }}</span> }

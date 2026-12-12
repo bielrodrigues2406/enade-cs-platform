@@ -1,0 +1,95 @@
+/*
+ * Presa ao pé da tela enquanto a questão rola (sticky, não fixed): ocupa o
+ * próprio espaço no fluxo, então a última alternativa termina acima dela.
+ * O degradê no topo deixa o texto passar por baixo sem corte seco.
+ */
+:host {
+  position: sticky;
+  bottom: 0;
+  z-index: 4;
+  display: block;
+  margin-top: var(--space-6);
+}
+.dock {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--space-3) var(--space-5);
+  padding: var(--space-6) 0 max(var(--space-4), env(safe-area-inset-bottom));
+  background: linear-gradient(
+    to bottom,
+    color-mix(in srgb, var(--color-bg) 0%, transparent),
+    var(--color-bg) var(--space-6)
+  );
+}
+.dock-primary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-3);
+  min-width: 17rem;
+  min-height: 52px;
+  padding-inline: var(--space-6);
+}
+.dock-primary[aria-disabled="true"] {
+  cursor: progress;
+  opacity: 0.8;
+}
+/* Antes de marcar uma alternativa: aparência de desabilitado, mas focável. */
+.dock-primary.is-waiting {
+  cursor: default;
+  opacity: 0.55;
+}
+.dock-primary[aria-disabled="true"]:hover,
+.dock-primary[aria-disabled="true"]:active {
+  border-color: var(--color-action);
+  background: var(--color-action);
+  transform: none;
+}
+.dock-icon {
+  flex: none;
+  width: 20px;
+  height: 20px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.dock-edit {
+  white-space: nowrap;
+}
+
+/* Troca de estado: o texto novo entra por baixo, sem mexer no botão. */
+.dock-label,
+.dock-icon {
+  animation: dock-label-in 180ms var(--ease-out) both;
+}
+.is-answered .dock-edit {
+  animation: dock-label-in 180ms var(--ease-out) 60ms both;
+}
+@keyframes dock-label-in {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+}
+
+/* No celular, a ação principal ocupa a largura que sobra, ao alcance do polegar. */
+@media (max-width: 700px) {
+  .dock {
+    justify-content: stretch;
+  }
+  .dock-primary {
+    flex: 1;
+    min-width: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dock-label,
+  .dock-icon,
+  .is-answered .dock-edit {
+    animation-name: fade-only;
+  }
+}

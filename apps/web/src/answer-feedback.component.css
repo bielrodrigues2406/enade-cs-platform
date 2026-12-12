@@ -1,0 +1,236 @@
+/*
+ * Correção em camadas. A base (.feedback-result, .answer-key-source,
+ * .review-note) continua em styles.css porque a correção da prova usa as
+ * mesmas classes. Aqui a correção ocupa o lugar das alternativas, sem a
+ * divisória da prova.
+ */
+:host {
+  display: block;
+}
+.feedback {
+  margin-top: var(--space-6);
+  padding-top: 0;
+  border-top: 0;
+}
+
+/* Camada 1: resultado em palavra e símbolo. */
+.verdict {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-1) var(--space-4);
+  margin-bottom: var(--space-5);
+}
+.verdict .feedback-result {
+  margin: 0;
+}
+.verdict-saved {
+  margin: 0;
+  font-size: var(--text-sm);
+  color: var(--color-text-muted);
+}
+
+/* Camada 2: as letras. A marcada e o gabarito cheios; as outras, contorno. */
+/* Uma linha só, de A a E: as colunas encolhem e a legenda quebra em duas linhas a 320 px. */
+.letters {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  gap: var(--space-1);
+  max-width: 24rem;
+  margin-bottom: var(--space-4);
+}
+.letter-chip {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-1);
+  min-height: 44px;
+  padding: var(--space-1) 0;
+  border: 0;
+  border-radius: var(--radius-md);
+  background: transparent;
+  color: var(--color-text-muted);
+  font-weight: var(--weight-semibold);
+}
+button.letter-chip:hover:not(:disabled) {
+  border-color: transparent;
+  background: transparent;
+}
+@media (hover: hover) {
+  button.letter-chip:hover:not(:disabled) {
+    background: var(--color-surface-sunken);
+  }
+}
+.letter-mark {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border: 1.5px solid var(--color-border-control);
+  border-radius: 50%;
+  background: var(--color-surface);
+  font-size: var(--text-md);
+  transition:
+    box-shadow var(--duration-fast) var(--ease-out),
+    background-color var(--duration-fast) var(--ease-out);
+}
+.letter-caption {
+  min-height: 1.2em;
+  font-size: var(--text-xs);
+  line-height: 1.2;
+  text-align: center;
+}
+.letter-chip.is-choice {
+  color: var(--color-danger-text);
+}
+.letter-chip.is-choice .letter-mark {
+  border-color: var(--color-danger-text);
+  background: var(--color-danger-text);
+  color: var(--color-on-accent);
+}
+.letter-chip.is-key {
+  color: var(--color-success-text);
+}
+.letter-chip.is-key .letter-mark {
+  border-color: var(--color-success-text);
+  background: var(--color-success-text);
+  color: var(--color-on-accent);
+}
+/* Letra em comparação: anel na cor do estado dela. */
+.letter-chip[aria-pressed="true"] .letter-mark {
+  box-shadow:
+    0 0 0 3px var(--color-bg),
+    0 0 0 5px currentColor;
+}
+.letter-chip:not(.is-choice, .is-key)[aria-pressed="true"] {
+  color: var(--color-text);
+}
+
+/* Camada 3: o texto da letra em comparação sobre o do gabarito. */
+.compare {
+  display: grid;
+  gap: var(--space-2);
+  max-width: var(--measure-reading);
+  margin: 0 0 var(--space-8);
+}
+.compare-row {
+  padding: var(--space-3) var(--space-4);
+  border-left: 3px solid var(--color-border-control);
+  border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+  background: var(--color-surface);
+}
+.compare-row.is-choice {
+  border-left-color: var(--color-danger-text);
+}
+.compare-row.is-key {
+  border-left-color: var(--color-success-text);
+}
+.compare-row dt {
+  margin: 0 0 var(--space-1);
+  font-size: var(--text-xs);
+  font-weight: var(--weight-semibold);
+  letter-spacing: 0.01em;
+  color: var(--color-text-muted);
+}
+.compare-row.is-choice dt {
+  color: var(--color-danger-text);
+}
+.compare-row.is-key dt {
+  color: var(--color-success-text);
+}
+.compare-letter {
+  font-family: var(--font-mono);
+}
+.compare-row dd {
+  margin: 0;
+  font-family: var(--font-reading);
+  font-size: var(--text-lg);
+  line-height: 1.5;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.compare-figure {
+  max-width: var(--measure-reading);
+  margin: 0 0 var(--space-8);
+  font-size: var(--text-sm);
+  color: var(--color-text-muted);
+}
+
+/* Camada 4: a resolução em parágrafos, na coluna de leitura. */
+.resolution-text {
+  max-width: var(--measure-reading);
+  margin-bottom: var(--space-5);
+}
+.resolution-text h2 {
+  margin: 0 0 var(--space-3);
+  font-size: var(--text-lg);
+  font-weight: var(--weight-semibold);
+  letter-spacing: 0;
+}
+.resolution-text p {
+  margin: 0 0 var(--space-4);
+  font-family: var(--font-reading);
+  font-size: var(--text-reading);
+  line-height: var(--leading-reading);
+  overflow-wrap: anywhere;
+}
+.resolution-text p.resolution-credit,
+p.resolution-credit {
+  margin: 0 0 var(--space-4);
+  font-family: var(--font-ui);
+  font-size: var(--text-sm);
+  line-height: 1.5;
+  color: var(--color-text-muted);
+}
+.resolution-missing {
+  max-width: var(--measure-reading);
+  margin: 0 0 var(--space-5);
+  font-size: var(--text-sm);
+  color: var(--color-text-muted);
+}
+
+/*
+ * Coreografia da correção (~590 ms até a última letra assentar; cada peça entre 180 e 280 ms):
+ * o resultado aparece, as letras entram em sequência, a comparação sobe e só
+ * então a resolução. Nada desloca o enunciado acima.
+ */
+.feedback > * {
+  animation: feedback-rise 240ms var(--ease-out) both;
+}
+.feedback > .verdict {
+  animation-duration: 180ms;
+}
+.feedback > .letters {
+  animation: none;
+}
+.letter-chip {
+  animation: chip-in var(--spring-snappy-duration) var(--spring-snappy) both;
+  animation-delay: calc(60ms + var(--order, 0) * 35ms);
+}
+.feedback > :nth-child(n + 3) {
+  animation-delay: 280ms;
+}
+.feedback > .compare,
+.feedback > .compare-figure {
+  animation-delay: 200ms;
+}
+@keyframes feedback-rise {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+@keyframes chip-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px) scale(0.86);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .feedback > *,
+  .letter-chip {
+    animation-name: fade-only;
+  }
+}

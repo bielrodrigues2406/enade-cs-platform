@@ -66,6 +66,12 @@ export function editionLine(provenance: NonNullable<QuestionContent["provenance"
   return [`Edição ${exam.year}`, exam.area, modalityLabel(exam.modality)].filter(Boolean).join(" · ");
 }
 
+/** "ENADE 2021 · Computação": de onde a questão é, na barra da questão aberta. */
+export function questionContextLine(provenance: NonNullable<QuestionContent["provenance"]>): string {
+  const { exam } = provenance;
+  return [[exam.examFamily, exam.year].filter(Boolean).join(" "), exam.area].filter(Boolean).join(" · ");
+}
+
 /** "POSCOMP 2024 · questão 12": a fonte curta usada durante a prova. */
 export function examSourceLine(provenance: NonNullable<QuestionContent["provenance"]>): string {
   const exam = [provenance.exam.examFamily, provenance.exam.year].filter(Boolean).join(" ");
@@ -82,11 +88,18 @@ export function examSourceLine(provenance: NonNullable<QuestionContent["provenan
 export class QuestionContentComponent implements OnChanges {
   @Input({ required: true }) question!: QuestionContent;
   @Input() variant: QuestionVariant = "page";
+  /** A barra da questão (banco, caderno de erros) já mostra a prova e a área. */
+  @Input() inContext = false;
   /** Transcrição aberta ao lado do recorte ("Ler em texto"). */
   readonly reading = signal(false);
   readonly creditLine = creditLine;
   readonly editionLine = editionLine;
   readonly examSourceLine = examSourceLine;
+
+  /** "Bacharelado", "Licenciatura"…; vazio quando a prova não distingue. */
+  modality(provenance: NonNullable<QuestionContent["provenance"]>): string {
+    return modalityLabel(provenance.exam.modality) ?? "";
+  }
 
   ngOnChanges(changes: SimpleChanges) {
     if (changes["question"]) this.reading.set(false);

@@ -177,7 +177,7 @@ test("question: the official key waits behind a summary, the answer replaces it,
   await expect(page).toHaveURL(`${ORIGIN}${EDITION}/q1`);
   await expect(page.getByRole("heading", { level: 1, name: "TEST ONLY questão 1" })).toBeVisible();
   await expect(page).toHaveTitle(TITLES.question(1));
-  await expect(page.getByText(`1 de ${TOPICS.length} nesta prova`)).toBeVisible();
+  await expect(page.getByRole("link", { name: `1 de ${TOPICS.length} · todas as questões` })).toBeVisible();
 
   // O gabarito oficial fica fechado; abre pelo teclado.
   const key = page.locator("details.pq-key");
@@ -190,7 +190,7 @@ test("question: the official key waits behind a summary, the answer replaces it,
   // Resposta errada de propósito: a correção mostra a certa e o gabarito sai da moldura.
   await page.getByRole("radio", { name: "TEST ONLY B" }).check();
   await page.getByRole("button", { name: "Confirmar resposta" }).click();
-  const feedback = page.getByRole("status", { name: "Resultado da resposta" });
+  const feedback = page.getByRole("status", { name: "Correção da questão" });
   await expect(feedback).toBeVisible();
   await expect(key).toHaveCount(0);
   await expect(page.getByRole("link", { name: /^Gabarito publicado:/ })).toBeVisible();
@@ -220,7 +220,7 @@ test("question: the official key waits behind a summary, the answer replaces it,
   // (que abre para quem já estudou) não cobre a questão.
   await page.goto(`${ORIGIN}${EDITION}/q1`, { waitUntil: "networkidle" });
   await expectApp(page);
-  await expect(page.getByRole("status", { name: "Resultado da resposta" })).toBeVisible();
+  await expect(page.getByRole("status", { name: "Correção da questão" })).toBeVisible();
   await expect(page.getByRole("button", { name: "Fechar aviso de novidades" })).toHaveCount(0);
   await expectNoOverflow(page, `${EDITION}/q1`);
   await page.setViewportSize({ width: 390, height: 844 });

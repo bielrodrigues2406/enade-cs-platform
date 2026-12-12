@@ -192,10 +192,10 @@ test("saved answer returns to its page and next question crosses the page bounda
   await page.goto(catalogUrl());
   await expectList(page, 20);
   await page.getByRole("button", { name: `Resolver: ${title(20)}`, exact: true }).click();
-  await expect(page.locator(".resolution-position")).toContainText("Questão 20 de 62");
-  await page.getByRole("radio", { name: "TEST ONLY alternativa A", exact: true }).check();
+  await expect(page.locator(".question-bar-position")).toContainText("20 de 62 nesta seleção");
+  await page.getByRole("radio", { name: /: TEST ONLY alternativa A$/ }).check();
   await page.getByRole("button", { name: "Confirmar resposta", exact: true }).click();
-  await expect(page.locator(".feedback")).toContainText("RESPOSTA SALVA");
+  await expect(page.locator(".feedback")).toContainText("Resposta salva no seu histórico.");
   // A failed question request at the boundary must retain the previous page,
   // question and saved feedback, so a retry cannot silently skip an item.
   const nextQuestionRoute = `**/api/questions/${versions[20]}`;
@@ -206,14 +206,14 @@ test("saved answer returns to its page and next question crosses the page bounda
   await page.getByRole("button", { name: /Próxima questão/ }).click();
   await expect(page.getByRole("alert")).toContainText("O Caderno está temporariamente indisponível.");
   await expect(page.getByRole("heading", { name: title(20), exact: true })).toBeVisible();
-  await expect(page.locator(".resolution-position")).toContainText("Questão 20 de 62");
+  await expect(page.locator(".question-bar-position")).toContainText("20 de 62 nesta seleção");
   expect(new URL(page.url()).searchParams.has("page")).toBe(false);
   await page.unroute(nextQuestionRoute);
   await page.getByRole("button", { name: /Próxima questão/ }).click();
   await expect(page.getByRole("heading", { name: title(21), exact: true })).toBeVisible();
-  await expect(page.locator(".resolution-position")).toContainText("Questão 21 de 62");
+  await expect(page.locator(".question-bar-position")).toContainText("21 de 62 nesta seleção");
   expect(new URL(page.url()).searchParams.get("page")).toBe("2");
-  await page.getByRole("button", { name: "← Voltar ao banco", exact: true }).click();
+  await page.getByRole("button", { name: "Voltar ao banco", exact: true }).click();
   await expect(pager(page)).toContainText("Página 2 de 4");
   await expect(page.locator(".catalog-progress")).toContainText("1");
   await expect(page.locator(".catalog-progress")).toContainText("62");
@@ -221,7 +221,8 @@ test("saved answer returns to its page and next question crosses the page bounda
   await expect(pager(page)).toContainText("Página 2 de 4");
   await pager(page).getByRole("button", { name: "Anterior", exact: true }).click();
   await page.getByRole("button", { name: `Revisar: ${title(20)}`, exact: true }).click();
-  await expect(page.getByRole("radio", { name: "TEST ONLY alternativa A", exact: true })).toBeChecked();
+  // A questão respondida volta com a correção: a alternativa marcada aparece na comparação.
+  await expect(page.locator(".compare")).toContainText("TEST ONLY alternativa A");
 });
 
 test("catalog failure can retry without dropping the applied filters or page", async ({ page }) => {
@@ -312,5 +313,7 @@ test("home counts the full collection and suggests an unanswered item beyond the
   await expect(pager(page)).toContainText("Página 2 de 3");
   await navigateTo(page, "Início");
   await page.getByRole("button", { name: `Continuar com: ${suggested[0].title}`, exact: true }).click();
-  await expect(page.getByRole("heading", { name: suggested[0].title, exact: true })).toBeVisible();
+  // No banco, a questão oficial abre pelo número; a prova e a área ficam na barra da questão.
+  await expect(page.getByRole("heading", { name: "Questão 1", exact: true, level: 1 })).toBeVisible();
+  await expect(page.locator(".question-bar")).toBeVisible();
 });

@@ -58,7 +58,8 @@ async function start(page: Page, size = 10) {
   return view;
 }
 function radio(page: Page, item: any, option: string) {
-  return page.getByRole("radio", { name: item.question.presentation === "IMAGE" ? `Alternativa ${option}` : `TEST ONLY alternativa ${option}`, exact: true });
+  // Com texto transcrito, a letra vem antes do texto também na questão em imagem.
+  return page.getByRole("radio", { name: `Alternativa ${option}: TEST ONLY alternativa ${option}`, exact: true });
 }
 const correctOption = (item: any) => item.question.id === imageVersion ? "B" : "A";
 async function finish(page: Page) {
@@ -365,7 +366,7 @@ test("image practice reuses zoom and preserves keyboard and reflow across study 
     await page.evaluate(() => window.scrollTo({ top: 0, behavior: "instant" }));
     await page.screenshot({ path: `test-results/practice-image-${width}.png`, fullPage: true });
   }
-  await saveAction(page, () => page.getByRole("radio", { name: "Alternativa B", exact: true }).check());
+  await saveAction(page, () => page.getByRole("radio", { name: /^Alternativa B: / }).check());
   await finish(page);
   await page.getByRole("button", { name: "Rever respostas", exact: true }).click();
   await questionButton(page, image.position).click();

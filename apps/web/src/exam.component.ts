@@ -17,6 +17,7 @@ import type {
 import { formatMinutesLabel, modalityLabel, supportsEnade2026Format, withTrackParam } from "./exam-tracks";
 import { AREA_SIMULATION_LIMIT, attemptLabel, chooseAreaSimulation, type PracticeRequest } from "./practice-request";
 import { keyLabel } from "./public-pages";
+import { optionLetter, optionsAsText } from "./question-options";
 
 /** Folga para o servidor encerrar a prova depois do prazo (igual à da API). */
 const DEADLINE_GRACE_MS = 16000;
@@ -260,7 +261,9 @@ export class ExamComponent {
     if (item.result.correctOptionId === optionId) return "correct";
     return item.answer.optionId === optionId ? "wrong" : null;
   }
-  correctText(item: PracticeItem) { return this.isImage(item) || this.isWithdrawn(item) ? item.result?.correctOptionId ?? "" : item.question.options.find((option) => option.id === item.result?.correctOptionId)?.text ?? ""; }
+  /** Folha só de letras: item anulado ou questão em imagem com alguma alternativa sem transcrição. */
+  lettersOnly(item: PracticeItem) { return this.isWithdrawn(item) || (this.isImage(item) && !optionsAsText(item.question)); }
+  correctText(item: PracticeItem) { return this.lettersOnly(item) ? item.result?.correctOptionId ?? "" : item.question.options.find((option) => option.id === item.result?.correctOptionId)?.text ?? ""; }
   dateLabel(date: string | null) { return date ? new Intl.DateTimeFormat("pt-BR", { dateStyle: "short", timeStyle: "short" }).format(new Date(date)) : ""; }
   private alive(generation: number) { return !this.destroyed && generation === this.generation; }
   private emitBusy() { this.busyChange.emit(this.protectedState()); }
@@ -443,6 +446,7 @@ export class ExamComponent {
   }
 
   readonly keyLabel = keyLabel;
+  readonly letter = optionLetter;
 
   modalityLabel(modality: string) {
     return modalityLabel(modality);

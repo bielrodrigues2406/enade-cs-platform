@@ -116,7 +116,7 @@ test("a wrong answer appears first on the home page and can be retried", async (
   await page
     .getByRole("button", { name: "Resolver: Entrega confiável de um fluxo" })
     .click();
-  await page.getByRole("radio", { name: "UDP", exact: true }).check();
+  await page.getByRole("radio", { name: /: UDP$/ }).check();
   await page.getByRole("button", { name: "Confirmar resposta" }).click();
   await expect(page.locator(".feedback")).toBeVisible();
 
@@ -136,7 +136,7 @@ test("a wrong answer appears first on the home page and can be retried", async (
     page.getByRole("heading", { name: "Entrega confiável de um fluxo" }),
   ).toBeVisible();
   await expect(
-    page.getByRole("radio", { name: "UDP", exact: true }),
+    page.getByRole("radio", { name: /: UDP$/ }),
   ).not.toBeChecked();
 });
 

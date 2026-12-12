@@ -233,14 +233,18 @@
                 } @else {
                   <app-question-content [question]="item.question" [variant]="inProgress ? 'exam' : 'review'" />
                 }
-                <fieldset class="practice-options" [class.answer-sheet]="isImage(item)" [disabled]="saving() || saveUncertain() || !inProgress || isWithdrawn(item)">
-                  <legend>{{ isWithdrawn(item) ? 'Alternativas indisponíveis para este item' : isImage(item) ? 'Marque a alternativa da imagem' : 'Selecione uma alternativa' }}</legend>
+                <fieldset class="practice-options" [class.answer-sheet]="lettersOnly(item)" [disabled]="saving() || saveUncertain() || !inProgress || isWithdrawn(item)">
+                  <legend>{{ isWithdrawn(item) ? 'Alternativas indisponíveis para este item' : lettersOnly(item) ? 'Marque a alternativa da imagem' : 'Selecione uma alternativa' }}</legend>
+                  @if (isImage(item) && !lettersOnly(item)) {
+                    <p class="options-note">Texto das alternativas transcrito da prova. Em caso de diferença, vale o recorte original.</p>
+                  }
                   @for (option of item.question.options; track option.id; let i = $index) {
                     <div class="option-row" [class.is-correct]="outcome(item, option.id) === 'correct'" [class.is-wrong]="outcome(item, option.id) === 'wrong'">
                       <label class="option" [class.selected]="draftOption() === option.id">
-                        <input type="radio" name="practice-answer" [value]="option.id" [checked]="draftOption() === option.id" (change)="selectOption(option.id)" [attr.aria-label]="isImage(item) || isWithdrawn(item) ? 'Alternativa ' + option.id : null" />
-                        <span class="letter" aria-hidden="true">{{ 'ABCDE'[i] }}</span>
-                        @if (!isImage(item) && !isWithdrawn(item)) { <span>{{ option.text }}</span> }
+                        <input type="radio" name="practice-answer" [value]="option.id" [checked]="draftOption() === option.id" (change)="selectOption(option.id)" [attr.aria-label]="lettersOnly(item) ? 'Alternativa ' + letter(i) : null" />
+                        <span class="letter" aria-hidden="true">{{ letter(i) }}</span>
+                        <!-- A letra entra no nome acessível, como na resolução do banco. -->
+                        @if (!lettersOnly(item)) { <span><span class="visually-hidden">Alternativa {{ letter(i) }}: </span>{{ option.text }}</span> }
                       </label>
                       @if (outcome(item, option.id); as state) {
                         <span class="option-tag">{{ state === 'correct' ? 'Alternativa correta' : 'Sua resposta' }}</span>

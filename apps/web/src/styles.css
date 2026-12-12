@@ -951,16 +951,6 @@ fieldset:disabled .option:active {
 .is-wrong .option-tag {
   color: var(--color-danger-text);
 }
-.submit-row {
-  display: flex;
-  align-items: center;
-  gap: var(--space-5);
-  margin-top: var(--space-6);
-}
-.submit-row span {
-  font-size: var(--text-sm);
-  color: var(--color-text-muted);
-}
 .feedback {
   border-top: var(--border-thin) solid var(--color-border-strong);
   padding: var(--space-6) 0 0;
@@ -1144,11 +1134,6 @@ fieldset:disabled .option:active {
   .option-tag {
     left: calc(var(--space-3) + 28px + var(--space-3));
     bottom: var(--space-2);
-  }
-  .submit-row {
-    align-items: start;
-    flex-direction: column;
-    gap: var(--space-2);
   }
 }
 
@@ -2111,42 +2096,114 @@ p.source-note strong {
   color: var(--color-success-text);
 }
 
-.resolution-bar {
-  display: flex;
+/*
+ * Barra da questão aberta (banco e caderno de erros): voltar, de onde a
+ * questão é e a posição na seleção, com a régua de progresso por baixo.
+ * No celular, ocupa o lugar do cabeçalho do app e fica presa ao topo.
+ */
+.question-bar {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
   align-items: center;
-  justify-content: space-between;
-  gap: var(--space-2) var(--space-6);
-  flex-wrap: wrap;
-  margin: calc(-1 * var(--space-4)) 0 var(--space-5);
+  gap: var(--space-1) var(--space-3);
   max-width: 760px;
+  margin: calc(-1 * var(--space-4)) 0 var(--space-6);
+  padding-bottom: var(--space-2);
 }
-.resolution-bar .back {
-  margin: 0 0 0 calc(-1 * var(--space-2));
+.question-bar-back {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  min-height: 44px;
+  margin-left: calc(-1 * var(--space-3));
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--color-text);
 }
-.resolution-position {
+.question-bar-back:hover:not(:disabled) {
+  border-color: transparent;
+  background: var(--color-surface-sunken);
+}
+.question-bar-back svg {
+  width: 22px;
+  height: 22px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.question-bar-context {
+  margin: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  font-size: var(--text-md);
+  font-weight: var(--weight-semibold);
+}
+.question-bar-position {
   margin: 0;
   font-family: var(--font-mono);
   font-size: var(--text-xs);
   color: var(--color-text-muted);
   font-variant-numeric: tabular-nums;
+  white-space: nowrap;
 }
-.feedback-actions {
+.question-bar-progress {
+  grid-column: 1 / -1;
   display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: var(--space-3) var(--space-5);
-  margin-top: var(--space-6);
+  gap: 4px;
+  height: 3px;
 }
-.feedback-actions .text-button {
-  margin-left: calc(-1 * var(--space-2));
+.question-bar-progress > span {
+  flex: 1;
+  border-radius: 2px;
+  background: var(--color-border);
+  transition: background-color var(--duration-base) var(--ease-out);
 }
-.feedback-actions button:not(.text-button) span {
-  display: inline-block;
-  margin-left: var(--space-2);
-  transition: transform var(--spring-snappy-duration) var(--spring-snappy);
+.question-bar-progress > span.is-past {
+  background: color-mix(in srgb, var(--color-action) 40%, var(--color-border));
 }
-.feedback-actions button:not(.text-button):hover:not(:disabled) span {
-  transform: translateX(3px);
+.question-bar-progress > span.is-current {
+  background: var(--color-action);
+}
+/* Seleção longa: uma régua contínua até a posição atual. */
+.question-bar-progress.is-continuous {
+  border-radius: 2px;
+  background: var(--color-border);
+}
+.question-bar-progress > .progress-fill {
+  flex: none;
+  width: calc(var(--progress) * 100%);
+  background: var(--color-action);
+  transition: width var(--spring-gentle-duration) var(--spring-gentle);
+}
+/* Barras presas em cima e embaixo: o foco do teclado e a rolagem param fora delas. */
+:root:has(app-root.question-mode) {
+  scroll-padding: var(--space-16) 0 calc(var(--space-12) * 2);
+}
+@media (max-width: 700px) {
+  app-root.question-mode > header {
+    display: none;
+  }
+  app-root.question-mode main {
+    padding-top: 0;
+    padding-bottom: 0;
+  }
+  .question-bar {
+    position: sticky;
+    top: 0;
+    z-index: 5;
+    margin: 0 calc(-1 * var(--space-4)) var(--space-5);
+    padding: max(var(--space-1), env(safe-area-inset-top)) var(--space-4) var(--space-2);
+    background: color-mix(in srgb, var(--color-bg) 92%, transparent);
+    backdrop-filter: saturate(1.4) blur(10px);
+  }
+  .question-bar-back {
+    margin-left: calc(-1 * var(--space-2));
+  }
 }
 
 .review-summary {
@@ -2304,9 +2361,6 @@ main {
   }
   .catalog-intro > div > p {
     font-size: var(--text-base);
-  }
-  .resolution-bar {
-    margin-top: calc(-1 * var(--space-3));
   }
   .review-topics td:nth-child(2),
   .review-topics td:nth-child(3),
@@ -2797,6 +2851,13 @@ app-home .panel h2 {
 }
 .question-sheet figcaption .text-button {
   font-size: var(--text-sm);
+}
+/* Questão em imagem com alternativas transcritas: a ressalva do ADR-010 junto da legenda. */
+.options-note {
+  max-width: var(--measure-reading);
+  margin: 0 0 var(--space-3);
+  font-size: var(--text-sm);
+  color: var(--color-text-muted);
 }
 /* Folha de respostas: uma letra por alternativa, em linha. */
 fieldset.answer-sheet {
@@ -3535,29 +3596,31 @@ button.danger:hover {
 /* ==========================================================================
    Movimento
    Curto e com propósito: confirma uma ação ou mostra que algo mudou.
-   200–650 ms; molas (--spring-*) para deslocamento, ease-out para opacidade.
+   Seleção em 100–150 ms (--duration-fast), correção em 180–280 ms, sem
+   deslocar o enunciado; molas (--spring-*) para deslocamento, ease-out para
+   opacidade.
    ========================================================================== */
 
-/* 1. Correção da resposta: a certa acende, a errada balança de leve. */
+/* 1. Correção da resposta: a certa acende, a errada balança de leve, ambas em até 280 ms. */
 .option-row.is-correct .option {
-  animation: answer-right 650ms var(--ease-out) both;
+  animation: answer-right 280ms var(--ease-out) both;
 }
 .option-row.is-correct .letter {
   animation: letter-pop var(--spring-snappy-duration) var(--spring-snappy) 90ms both;
 }
 .option-row.is-wrong .option {
-  animation: answer-wrong 460ms var(--ease-out) both;
+  animation: answer-wrong 240ms var(--ease-out) both;
 }
 .option-tag {
-  animation: tag-in 420ms var(--ease-out) 180ms both;
+  animation: tag-in 200ms var(--ease-out) 80ms both;
 }
 .feedback > * {
-  animation: feedback-in 520ms var(--ease-out) both;
+  animation: feedback-in 240ms var(--ease-out) both;
 }
-.feedback > :nth-child(2) { animation-delay: 70ms; }
-.feedback > :nth-child(3) { animation-delay: 140ms; }
-.feedback > :nth-child(4) { animation-delay: 210ms; }
-.feedback > :nth-child(n + 5) { animation-delay: 280ms; }
+.feedback > :nth-child(2) { animation-delay: 40ms; }
+.feedback > :nth-child(3) { animation-delay: 80ms; }
+.feedback > :nth-child(4) { animation-delay: 120ms; }
+.feedback > :nth-child(n + 5) { animation-delay: 160ms; }
 @keyframes answer-right {
   0% {
     box-shadow:
@@ -3576,9 +3639,8 @@ button.danger:hover {
 }
 @keyframes answer-wrong {
   0%, 100% { transform: translateX(0); }
-  20% { transform: translateX(-5px); }
-  45% { transform: translateX(4px); }
-  70% { transform: translateX(-2px); }
+  25% { transform: translateX(-3px); }
+  60% { transform: translateX(2px); }
 }
 @keyframes tag-in {
   from { opacity: 0; transform: translateY(4px); }
@@ -3607,8 +3669,13 @@ button.danger:hover {
 }
 /* Com "reduzir movimento": sem deslocamentos nem laços; cores e opacidade ficam. */
 @media (prefers-reduced-motion: reduce) {
-  .option-row.is-wrong .option {
+  .option-row.is-wrong .option,
+  .option-tag,
+  .feedback > * {
     animation-name: fade-only;
+  }
+  .option-row.is-correct .letter {
+    animation: none;
   }
   .todo-card:hover,
   .edition-card:hover {

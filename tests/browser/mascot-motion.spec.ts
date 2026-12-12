@@ -96,6 +96,8 @@ test("Dudu celebrates once and immediately stops when reduced motion is enabled"
   await expect(page.locator("article app-mascot:not([hidden])")).toHaveCount(0);
   await page.getByRole("radio", { name: /Atomicidade/ }).check();
   await page.getByRole("button", { name: "Confirmar resposta" }).click();
+  // O aviso de conquista não cobre a correção: aparece ao sair da questão (ADR-015).
+  await page.getByRole("button", { name: /Voltar ao banco/ }).click();
   const toast = page.locator(".toast");
   await expect(toast).toContainText("Primeiro passo");
   const image = toast.locator("app-mascot img");
@@ -134,6 +136,8 @@ test("consecutive medals each get a gesture without losing the close button's ke
   await page.getByRole("button", { name: "Resolver: Quando uma transação falha" }).click();
   await page.getByRole("radio", { name: /Atomicidade/ }).check();
   await page.getByRole("button", { name: "Confirmar resposta" }).click();
+  // O aviso de conquista não cobre a correção: aparece ao sair da questão (ADR-015).
+  await page.getByRole("button", { name: /Voltar ao banco/ }).click();
   const toast = page.locator(".toast");
   await expect(toast).toContainText("Meta do dia batida");
   const figure = toast.locator("app-dudu-figure");

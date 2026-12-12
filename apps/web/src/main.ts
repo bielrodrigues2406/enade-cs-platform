@@ -1,7 +1,8 @@
 import { StudyNavigationComponent } from "./study-navigation.component";
 import { destinationAvailable, destinationFromPath, libraryPath, sectionPathOf, SECTION_PATHS, type Destination } from "./study-navigation";
 import { MascotService } from "./mascot.service";
-import { AnswerReflectionComponent } from "./answer-reflection.component";
+import { AnswerDockComponent, type DockNext } from "./answer-dock.component";
+import { AnswerFeedbackComponent, type AnswerFeedback } from "./answer-feedback.component";
 import { MascotComponent } from "./mascot.component";
 import { ApplicationRef, Component, ElementRef, HostListener, Injector, ViewChild, afterNextRender, computed, effect, inject, signal } from "@angular/core";
 import { IMAGE_CONFIG, NgTemplateOutlet } from "@angular/common";
@@ -13,7 +14,7 @@ import { forgetHomeSnapshot } from "./home-snapshot";
 import { LandingComponent } from "./landing.component";
 import { AdminComponent } from "./admin.component";
 import { DiscursiveComponent } from "./discursive.component";
-import { QuestionContentComponent } from "./question-content.component";
+import { QuestionContentComponent, questionContextLine } from "./question-content.component";
 import { ExamComponent } from "./exam.component";
 import { ProfileComponent } from "./profile.component";
 import { firstName, initials } from "./initials";
@@ -27,7 +28,7 @@ import { GoalRingComponent } from "./goal-ring.component";
 import { AchievementToastComponent } from "./achievement-toast.component";
 import { ProgressComponent } from "./progress.component";
 import { LibraryComponent } from "./library.component";
-import { QuestionConceptsComponent } from "./question-concepts.component";
+import { optionLetter, optionsAsText } from "./question-options";
 import { FlashcardsComponent } from "./flashcards.component";
 import { AnswerKey2026Component } from "./answer-key-2026.component";
 import { ExamShelfComponent } from "./exam-shelf.component";
@@ -35,8 +36,8 @@ import { PublicEditionComponent } from "./public-edition.component";
 import { PublicMissingComponent } from "./public-missing.component";
 import { PublicQuestionComponent } from "./public-question.component";
 import {
-  DEFAULT_PAGE_TITLE, MISSING_PAGE_TITLE, isPlainClick, keyLabel, parsePublicAddress, questionEndpoint,
-  type KeyFinality, type PublicAddress, type PublicQuestion,
+  DEFAULT_PAGE_TITLE, MISSING_PAGE_TITLE, isPlainClick, parsePublicAddress, questionEndpoint,
+  type PublicAddress, type PublicQuestion,
 } from "./public-pages";
 import { hasPagePreview, revealApp } from "./page-preview";
 import { TrackService } from "./track.service";
@@ -96,29 +97,12 @@ type PublicDocument = {
   modality: string;
   pageCount: number;
 };
-type Answer = {
-  optionId: string;
-  revision: number;
-  correct: boolean;
-  correctOptionId: string;
-  explanation: string;
-  explanationCredit?: string;
-  reviewNote?: string | null;
-  answerKey?: {
-    id: string;
-    title: string;
-    officialUrl: string;
-    sha256: string;
-    page: number;
-    finality?: KeyFinality;
-  };
-};
 type QuestionImage = { url: string; width: number; height: number; page: number };
 type Question = Summary & {
   authorCredit: string;
   prompt: string;
   options: { id: string; text: string }[];
-  answer: Answer | null;
+  answer: AnswerFeedback | null;
   // IMAGE: o recorte da prova é a questão; o texto é transcrição de apoio.
   presentation?: "TEXT" | "IMAGE";
   images?: QuestionImage[];
@@ -139,11 +123,13 @@ type Question = Summary & {
     "[class.exam-focus]": "examRunning()",
     "[class.account-mode]": "!!accountView()",
     "[attr.data-exam]": "tracks.examSlug()",
+    "[class.question-mode]": "questionMode()",
   },
   imports: [
     ServiceNoticeComponent,
     StudyNavigationComponent,
-    AnswerReflectionComponent,
+    AnswerFeedbackComponent,
+    AnswerDockComponent,
     MascotComponent,
     FormsModule,
     AccountComponent,
@@ -162,7 +148,6 @@ type Question = Summary & {
     NewsDialogComponent,
     ProgressComponent,
     LibraryComponent,
-    QuestionConceptsComponent,
     FlashcardsComponent,
     AnswerKey2026Component,
     ExamShelfComponent,
@@ -232,7 +217,30 @@ class App {
   }
 
   editAnswer() {
-    if (this.leavePersonalDraft(() => this.editAnswer())) this.editing.set(true);
+    if (!this.leavePersonalDraft(() => this.editAnswer())) return;
+    this.editing.set(true);
+    // A correção sai com o botão que recebeu o clique: o foco volta para a alternativa marcada.
+    setTimeout(() => document.querySelector<HTMLInputElement>('#answer-form input[name="answer"]:checked')?.focus(), 0);
+  }
+  /** Resposta confirmada e correção na tela (fora do modo "responder de novo"). */
+  answered() {
+    return !!this.question()?.answer && !this.editing();
+  }
+  /** Destino da barra da resolução depois da correção. */
+  dockNext(): DockNext {
+    const next = this.nextQuestion();
+    if (next) return { label: "Próxima questão", ariaLabel: `Próxima questão: ${next.title}` };
+    // Rótulos distintos da seta da barra da questão, que também volta: aqui é o fim do percurso.
+    if (this.reviewReturn()) return { label: "Ir para o caderno de erros", ariaLabel: null };
+    if (this.publicQuestion()) return { label: "Todas as questões da prova", ariaLabel: null };
+    return { label: "Voltar à seleção", ariaLabel: null };
+  }
+  advance() {
+    const context = this.publicQuestion();
+    if (this.nextQuestion()) void this.openNext();
+    else if (this.reviewReturn()) this.openReview();
+    else if (context) this.openPublicPath(context.edition.path);
+    else this.back();
   }
   rows = signal<Summary[]>([]);
   catalogTopics = signal<string[]>([]);
@@ -295,6 +303,19 @@ class App {
   curationBusy = signal(false);
   reviewView = signal(false);
   practiceView = signal(isPracticePath(location.pathname));
+  /**
+   * Questão aberta, prova e telas de equipe ficam sem aviso de conquista: ele
+   * não cobre a leitura nem a correção (ADR-015) e aparece ao sair delas.
+   */
+  readonly quietScreen = computed(
+    () => this.adminView() || this.curationView() || this.practiceView() || !!this.question(),
+  );
+  /**
+   * Questão aberta pelo banco ou pelo caderno de erros: a barra da questão
+   * substitui o cabeçalho no celular e o rodapé do site sai (DESIGN-CADERNO §5.4).
+   * A página pública mantém a moldura do site, que é a porta de entrada da busca.
+   */
+  readonly questionMode = computed(() => !!this.question() && !this.publicQuestion());
   /** Treino parcial (/treino) ou provas completas (/provas): o mesmo componente, seleções diferentes. */
   practiceSection = signal<PracticeSection>(location.pathname === "/provas" ? "provas" : "treino");
   practiceAttemptId = signal<string | null>(null);
@@ -826,7 +847,7 @@ class App {
     this.saving.set(true);
     this.error.set("");
     try {
-      const answer = await this.api<Answer>(`questions/${q.id}/answer`, {
+      const answer = await this.api<AnswerFeedback>(`questions/${q.id}/answer`, {
         method: "PUT",
         body: JSON.stringify({
           optionId: this.selected,
@@ -843,11 +864,20 @@ class App {
         void this.engagement.refresh();
       }
     } catch (err) {
-      if (identity === this.identityGeneration)
+      if (identity === this.identityGeneration) {
         this.error.set(this.message(err));
+        this.refocusChoice();
+      }
     } finally {
       if (identity === this.identityGeneration) this.saving.set(false);
     }
+  }
+  /** As alternativas ficam desabilitadas enquanto salva e o foco do teclado cai no corpo: ele volta para a marcada. */
+  private refocusChoice() {
+    setTimeout(() => {
+      if (document.activeElement && document.activeElement !== document.body) return;
+      document.querySelector<HTMLInputElement>('#answer-form input[name="answer"]:checked')?.focus();
+    }, 0);
   }
   back() {
     if (this.saving() || this.authBusy() || this.curationBusy() || this.practiceBusy() || !this.leaveExam(() => this.back())) return;
@@ -1490,16 +1520,13 @@ class App {
       );
     }
   }
+  readonly letter = optionLetter;
   readonly rowLabel = catalogRowLabel;
   readonly rowMeta = catalogRowMeta;
-  /** Gabarito definitivo ou o único publicado, sem atribuir a banca (vale para Inep, SBC e Fundatec). */
-  readonly keyLabel = keyLabel;
-  correctText() {
+  /** Alternativas em texto também na questão em imagem, quando todas têm transcrição. */
+  optionsAsText() {
     const q = this.question();
-    if (this.isImage()) return q?.answer?.correctOptionId ?? "";
-    return (
-      q?.options.find((o) => o.id === q.answer?.correctOptionId)?.text || ""
-    );
+    return !q || !this.isImage() || optionsAsText(q);
   }
   isImage() {
     const q = this.question();
@@ -1522,11 +1549,17 @@ class App {
     if (index < 0) return null;
     return this.rows()[index + 1] ?? (this.catalogOffset() + index + 1 < this.catalogTotal() ? { id: "", title: "da próxima página" } : null);
   }
-  optionOutcome(optionId: string): "correct" | "wrong" | null {
-    const answer = this.question()?.answer;
-    if (!answer || this.editing()) return null;
-    if (optionId === answer.correctOptionId) return "correct";
-    return optionId === answer.optionId ? "wrong" : null;
+  /** "ENADE 2021 · Computação" na barra da questão; nas autorais e geradas, o assunto. */
+  questionContext() {
+    const q = this.question();
+    if (!q) return "";
+    return q.provenance ? questionContextLine(q.provenance) : q.topic;
+  }
+  /** Segmentos da barra de progresso; em seleções longas, a barra é contínua. */
+  progressSegments(): ("past" | "current" | "next")[] | null {
+    const at = this.position();
+    if (!at || at.total > PROGRESS_SEGMENT_LIMIT) return null;
+    return Array.from({ length: at.total }, (_, i) => (i < at.index ? "past" : i === at.index ? "current" : "next"));
   }
   private message(err: unknown) {
     return err instanceof Error
@@ -1584,6 +1617,8 @@ class App {
     this.focusMain();
   }
 }
+/** Até quantas questões a barra da questão mostra um segmento por questão. */
+const PROGRESS_SEGMENT_LIMIT = 12;
 type PracticeSection = "treino" | "provas";
 type StudyView = "conquistas" | "biblioteca" | "flashcards";
 const STUDY_LABELS: Record<StudyView, string> = { conquistas: "Conquistas", biblioteca: "Biblioteca", flashcards: "Flashcards" };

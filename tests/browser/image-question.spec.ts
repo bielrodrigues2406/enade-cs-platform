@@ -118,7 +118,7 @@ test.afterAll(async () => {
 });
 
 for (const width of [390, 1440]) {
-  test(`image question: answer by letter, zoom and notices at ${width}px`, async ({
+  test(`image question: transcribed options, zoom and layered correction at ${width}px`, async ({
     page,
   }) => {
     await page.setViewportSize({ width, height: 900 });
@@ -147,11 +147,13 @@ for (const width of [390, 1440]) {
     await reading.click();
     await expect(page.getByText("TEST ONLY: transcrição sintética.")).toBeHidden();
 
-    // As alternativas são só letras.
+    // Todas as alternativas têm transcrição: aparecem em texto, com a ressalva do ADR-010.
     await expect(
-      page.getByRole("group", { name: "Marque a alternativa da imagem" }),
+      page.getByRole("group", { name: "Selecione uma alternativa" }),
     ).toBeVisible();
     await expect(page.getByRole("radio")).toHaveCount(5);
+    await expect(page.getByText("Em caso de diferença, vale o recorte original.", { exact: false })).toBeVisible();
+    await expect(page.getByRole("radio", { name: "Alternativa C: TEST ONLY C", exact: true })).toBeVisible();
 
     // Ampliar abre o diálogo e Esc devolve o foco ao botão.
     const enlarge = page.getByRole("button", { name: "Ampliar" });
@@ -162,16 +164,21 @@ for (const width of [390, 1440]) {
     await expect(dialog).toBeHidden();
     await expect(enlarge).toBeFocused();
 
-    await page.getByRole("radio", { name: "Alternativa C" }).check();
+    await page.getByRole("radio", { name: "Alternativa C: TEST ONLY C", exact: true }).check();
     await page.getByRole("button", { name: "Confirmar resposta" }).click();
     const feedback = page.getByRole("status");
-    await expect(feedback).toContainText("Vamos entender este conceito.");
-    await expect(feedback).toContainText("Alternativa correta: B");
+    // Correção em camadas: resultado, as letras com a marcada e o gabarito, a comparação dos textos e a resolução (aqui ausente).
+    await expect(feedback.locator(".feedback-result")).toHaveText("Você errou");
+    await expect(feedback.getByRole("button", { name: "Alternativa C, sua escolha" })).toHaveAttribute("aria-pressed", "true");
+    await expect(feedback.getByRole("button", { name: "Alternativa B, gabarito" })).toBeVisible();
+    await expect(feedback.locator(".compare-row.is-choice")).toContainText("Sua escolha C");
+    await expect(feedback.locator(".compare-row.is-choice")).toContainText("TEST ONLY C");
+    await expect(feedback.locator(".compare-row.is-key")).toContainText("Gabarito B");
+    await feedback.getByRole("button", { name: "Alternativa D" }).click();
+    await expect(feedback.locator(".compare-row").first()).toContainText("Alternativa D");
     await expect(feedback).toContainText(
-      "Ainda não há explicação para esta questão.",
+      "Ainda não há resolução comentada desta questão.",
     );
-    await expect(page.getByText("Correta", { exact: true })).toBeVisible();
-    await expect(page.getByText("Sua resposta", { exact: true })).toBeVisible();
     await expect(
       page.getByRole("link", { name: /^Gabarito publicado:/ }),
     ).toBeVisible();
@@ -187,3 +194,47 @@ for (const width of [390, 1440]) {
     await pool.query("DELETE FROM answer WHERE question_id=$1", [version]);
   });
 }
+
+test("image question whose alternatives are figures keeps the letter sheet", async ({ page }) => {
+  // Uma alternativa sem transcrição (figura) faz a folha voltar a ser só de letras. Alternativas
+  // publicadas são imutáveis: a figura entra numa versão 2, que vira a atual durante o teste.
+  const figureVersion = `${fixture.question}-v2`;
+  const client = await pool.connect();
+  try {
+    await client.query("BEGIN");
+    await client.query(
+      `INSERT INTO question_version SELECT (jsonb_populate_record(NULL::question_version, to_jsonb(v)
+         || jsonb_build_object('id', $2::text, 'version_number', 2, 'editorial_status', 'DRAFT', 'reviewed_at', NULL))).*
+       FROM question_version v WHERE id=$1`,
+      [version, figureVersion],
+    );
+    await client.query(
+      "INSERT INTO question_option(question_id,id,text,position) SELECT $2,id,CASE WHEN id='E' THEN '' ELSE text END,position FROM question_option WHERE question_id=$1",
+      [version, figureVersion],
+    );
+    await client.query(
+      "INSERT INTO question_version_image(version_id,position,asset_sha256,source_page,box,dpi) SELECT $2,position,asset_sha256,source_page,box,dpi FROM question_version_image WHERE version_id=$1",
+      [version, figureVersion],
+    );
+    await client.query("UPDATE question_version SET editorial_status='PUBLISHED',reviewed_at=now() WHERE id=$1", [figureVersion]);
+    await client.query("UPDATE editorial_question SET current_version_id=$2 WHERE id=$1", [fixture.question, figureVersion]);
+    await client.query("COMMIT");
+  } catch (error) {
+    await client.query("ROLLBACK");
+    throw error;
+  } finally {
+    client.release();
+  }
+  try {
+    await page.setViewportSize({ width: 390, height: 900 });
+    await page.goto("/questoes");
+    await page.getByLabel("Buscar questão").fill(fixture.title);
+    await page.getByRole("button", { name: "Filtrar", exact: true }).click();
+    await page.getByRole("button", { name: `Resolver: ${fixture.title}` }).click();
+    await expect(page.getByRole("group", { name: "Marque a alternativa da imagem" })).toBeVisible();
+    await expect(page.getByRole("radio", { name: "Alternativa C", exact: true })).toBeVisible();
+    await expect(page.getByText("TEST ONLY C", { exact: true })).toBeHidden();
+  } finally {
+    await pool.query("UPDATE editorial_question SET current_version_id=$2 WHERE id=$1", [fixture.question, version]);
+  }
+});

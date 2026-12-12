@@ -30,10 +30,8 @@
 }
 
 /* Assunto: a área em negrito e o tópico ao lado, como a rubrica de uma folha. */
+/* Texto corrido: quando quebra, o ponto fica preso ao assunto, nunca no começo da linha. */
 .question-subject {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0 var(--space-2);
   margin: 0 0 var(--space-2);
   font-size: var(--text-sm);
   line-height: 1.45;
@@ -44,8 +42,7 @@
   color: var(--color-text);
 }
 .question-subject-detail::before {
-  content: "·";
-  margin-right: var(--space-2);
+  content: "\00a0· ";
   color: var(--color-border-control);
 }
 

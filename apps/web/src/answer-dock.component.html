@@ -1,0 +1,24 @@
+@let done = answered();
+<div class="dock" [class.is-answered]="done">
+  @if (done) {
+    <button type="button" class="text-button dock-edit" (click)="edit.emit()" [disabled]="busy()">Refazer</button>
+  }
+  <button
+    #primary
+    class="dock-primary"
+    [type]="done ? 'button' : 'submit'"
+    [attr.form]="done ? null : formId()"
+    [class.is-waiting]="!done && !canConfirm()"
+    [attr.aria-disabled]="blocked() || null"
+    [attr.aria-label]="done ? next().ariaLabel : null"
+    (click)="onPrimary($event)"
+  >
+    @if (done) {
+      <span class="dock-label">{{ next().label }}</span>
+      <svg class="dock-icon" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h11m-4.5-4.5L15 10l-4.5 4.5" /></svg>
+    } @else {
+      <span class="dock-label">{{ saving() ? "Confirmando…" : "Confirmar resposta" }}</span>
+      <svg class="dock-icon" viewBox="0 0 20 20" aria-hidden="true"><path d="M4.5 10.5l3.5 3.5 7.5-8" /></svg>
+    }
+  </button>
+</div>
