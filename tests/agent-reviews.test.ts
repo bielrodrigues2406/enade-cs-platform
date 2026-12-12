@@ -16,7 +16,6 @@ const readJson = (file: string) => JSON.parse(readFileSync(file, "utf8"));
 const catalogIds = (file: string) => (readJson(file).documents as { id: string }[]).map((doc) => doc.id);
 
 const bootstrapCatalog = new Set(CATALOGS.filter((file) => existsSync(file)).flatMap(catalogIds));
-const poscompCatalog = new Set(catalogIds("data/poscomp-sources.json"));
 const jsonFiles = (dir: string) => (existsSync(dir) ? readdirSync(dir).filter((name) => name.endsWith(".json")) : []);
 /** Os mesmos arquivos que o bootstrap lê. */
 const topLevelReviews = (await publishedReviewFiles(REVIEWS)).map((file) => path.basename(file));
@@ -39,6 +38,6 @@ test("the POSCOMP 2022–2026 pilot is published and held reviews stay out of th
     assert.ok(topLevelReviews.includes(`poscomp-${year}-exam.json`), `POSCOMP ${year} fora da publicação`);
   for (const name of jsonFiles(HELD)) {
     assert.ok(!topLevelReviews.includes(name), `${name} aparece também no nível de cima`);
-    assert.ok(poscompCatalog.has(examOf(path.join(HELD, name))), `${name}: prova fora do catálogo do POSCOMP`);
+    assert.ok(bootstrapCatalog.has(examOf(path.join(HELD, name))), `${name}: prova fora dos catálogos`);
   }
 });
