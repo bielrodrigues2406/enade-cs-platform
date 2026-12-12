@@ -326,3 +326,66 @@ test("marcação por ID da versão sobrevive ao reload e pode ser removida nas s
   await page.keyboard.press("Escape");
   await expect(dialog).toBeHidden();
 });
+
+test("a correção fica na tela até chegar a próxima questão e a edição sobrevive à recarga", async ({ page }) => {
+  await page.goto(ORIGIN + EDITION + "/q2");
+  await page.getByRole("radio").last().check();
+  await page.keyboard.press("Enter");
+  let release!: () => void;
+  const ready = new Promise<void>(resolve => { release = resolve; });
+  await page.route("**/editions/*/questions/3", async route => {
+    await ready;
+    await route.continue();
+  }, { times: 1 });
+  await page.getByRole("button", { name: /Próxima questão/ }).click();
+  await expect(page.locator(".dock")).toContainText("Abrindo");
+  await expect(page.locator(".verdict")).toBeVisible();
+  await expect(page.locator(".public-placeholder")).toHaveCount(0);
+  release();
+  await expect(page.getByRole("heading", { name: "Questão 3", level: 1 })).toBeFocused();
+  await page.reload();
+  await page.getByRole("radio").first().check();
+  await page.keyboard.press("Enter");
+  await page.getByRole("button", { name: "Ver resultado" }).click();
+  await expect(page.locator(".totals strong")).toHaveText(["1 de 2", "1 de 2"]);
+  await page.getByRole("button", { name: "Refazer a questão 2" }).click();
+  await expect(page).toHaveURL(ORIGIN + EDITION + "/q2");
+  await expect(page.getByRole("radio").first()).toBeFocused();
+});
+
+test("o trecho revisado é literal e o comentário acompanha a alternativa sem regravar", async ({ page }) => {
+  await page.route("**/api/questions/*/answer", async route => {
+    const response = await route.fetch();
+    const data = await response.json();
+    const guide = {
+      reviewed: true, excerpt: "enunciado da questão 2", steps: ["TEST ONLY <em>passo</em>"],
+      comments: [{ optionId: data.optionId, text: "TEST ONLY B comentada" }],
+    };
+    await route.fulfill({ response, json: { ...data, guide } });
+  });
+  await page.goto(ORIGIN + EDITION + "/q2");
+  await page.getByRole("radio").last().check();
+  await page.keyboard.press("Enter");
+  const reason = page.locator(".reason");
+  await expect(reason.locator("mark")).toHaveText("enunciado da questão 2");
+  await expect(reason.locator("li")).toHaveText("TEST ONLY <em>passo</em>");
+  await expect(reason.locator("em")).toHaveCount(0);
+  await expect(reason).toContainText("TEST ONLY B comentada");
+  await page.locator(".letters button").first().click();
+  await expect(reason).not.toContainText("TEST ONLY B comentada");
+  await expect(page.locator("#comparison")).toContainText("Você marcou B");
+});
+
+test("a última alternativa fica acima da ação fixa, inclusive com movimento reduzido", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto(ORIGIN + EDITION + "/q1");
+  for (const [width, height] of [[320, 568], [390, 844], [768, 1024], [1440, 960]]) {
+    await page.setViewportSize({ width, height });
+    const last = page.getByRole("radio").last();
+    await last.focus();
+    await last.scrollIntoViewIfNeeded();
+    expect(await last.evaluate(el => el.getBoundingClientRect().bottom))
+      .toBeLessThanOrEqual(await page.locator(".dock").evaluate(el => el.getBoundingClientRect().top));
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
+  }
+});

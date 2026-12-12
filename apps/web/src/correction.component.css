@@ -27,6 +27,10 @@ small { font-size: var(--text-xs); line-height: 1.2; }
 .reason { max-width: 64ch; font: var(--text-reading)/1.55 var(--font-reading); }
 .reason p { white-space: pre-line; margin-block: 0 var(--space-4); }
 .credit { color: var(--color-text-muted); font: var(--text-sm)/1.55 var(--font-ui); }
+.detail { display: block; width: 100%; max-height: 42dvh; overflow: hidden; stroke: none; }
+@media (prefers-reduced-motion: no-preference) {
+  .detail { animation: ink 240ms var(--ease-out) backwards; }
+}
 blockquote { margin-inline: 0; }
 mark { background: linear-gradient(transparent 50%, var(--color-highlight) 50%); color: inherit; }
 @media (prefers-reduced-motion: no-preference) {

@@ -24,7 +24,7 @@
     @let row = comparing() === key() ? choice() : comparing();
     <div class="matrix">
       <table>
-        <caption>Valores por alternativa</caption>
+        <caption>{{ difference() }}</caption>
         <thead><tr><td></td>@for (c of columns; track c.name) { <th scope="col">{{ c.name }}</th> }</tr></thead>
         <tbody>
           @if (row !== key()) {
@@ -53,7 +53,16 @@
 
   <div class="reason">
     @if (guide(); as reviewed) {
+      @if (comment(); as note) {
+        <h2>Alternativa {{ letter(comparing()) }}</h2>
+        <p>{{ note }}</p>
+      }
       <h2>Trecho decisivo</h2>
+      @if (detail(); as crop) {
+        <svg class="detail" role="img" [attr.aria-label]="crop.description" [attr.viewBox]="crop.box">
+          <image [attr.href]="crop.image.url" [attr.width]="crop.image.width" [attr.height]="crop.image.height" />
+        </svg>
+      }
       <blockquote><mark>{{ reviewed.excerpt }}</mark></blockquote>
       <ol>@for (step of reviewed.steps; track $index) { <li>{{ step }}</li> }</ol>
     }
