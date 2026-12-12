@@ -77,9 +77,14 @@ export class StudyReaderComponent {
     });
   }
 
+  remaining(count: number) {
+    if (count === 0) return "Última";
+    return count === 1 ? "Falta 1" : "Faltam " + count;
+  }
+
   submit(event: Event) {
     event.preventDefault();
-    if (this.saving() || !this.selected() || this.answer()) return;
+    if (this.loading() || this.saving() || !this.selected() || this.answer()) return;
     this.confirm()?.nativeElement.focus({ preventScroll: true });
     this.confirmAnswer.emit();
   }

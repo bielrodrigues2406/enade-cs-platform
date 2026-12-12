@@ -5,7 +5,7 @@ import { Injectable, signal } from "@angular/core";
 // treinos e provas em andamento já vêm do servidor ("Em andamento" no início).
 
 export type ResumePlace =
-  | { kind: "question"; id: string; title: string; at: number }
+  | { kind: "question"; id: string; title: string; at: number; path?: string; eventIds?: string[] }
   | { kind: "lesson"; slug: string; concept: string; title: string; area: string; at: number };
 type NewPlace = ResumePlace extends infer P ? (P extends ResumePlace ? Omit<P, "at"> : never) : never;
 

@@ -100,7 +100,11 @@ type PublicDocument = {
 };
 type Answer = {
   eventId?: string;
-  guide?: { reviewed: boolean; excerpt: string; steps: string[] };
+  guide?: {
+    reviewed: boolean; excerpt: string; steps: string[];
+    comments?: { optionId: string; text: string }[];
+    region?: { page: number; x: number; y: number; width: number; height: number; description: string };
+  };
   optionId: string;
   revision: number;
   correct: boolean;
@@ -774,8 +778,9 @@ class App {
   }
 
   repeatFromResult(id: string) {
-    const path = this.studySession.repeat(id);
-    if (path) this.openPublicPath(path);
+    const number = this.studySession.repeat(id);
+    const edition = this.publicQuestion()?.edition.path;
+    if (edition && number) this.openPublicPath(edition + "/q" + number);
     else void this.open(id, true);
   }
 
@@ -859,7 +864,7 @@ class App {
   }
   async save() {
     const q = this.question();
-    if (!q || (q.answer && !this.editing()) || !this.selected || this.saving() || this.authBusy()) return;
+    if (!q || this.loading() || (q.answer && !this.editing()) || !this.selected || this.saving() || this.authBusy()) return;
     const identity = this.identityGeneration;
     this.saving.set(true);
     this.error.set("");
@@ -876,7 +881,9 @@ class App {
         identity === this.identityGeneration &&
         this.question()?.id === q.id
       ) {
-        if (answer.eventId) this.studySession.record(answer.eventId, q.id, this.publicQuestion()?.path);
+        if (answer.eventId) this.studySession.record(answer.eventId);
+        const page = this.publicQuestion();
+        if (page) this.rememberEdition(q, page.path);
         this.question.set({ ...q, answer });
         this.editing.set(false);
         // Meta, sequência e conquistas mudam a cada resposta.
@@ -1020,7 +1027,20 @@ class App {
       return;
     }
     const previous = this.publicQuestion()?.edition.path;
-    if (!previous || !target.startsWith(previous + "/q")) this.studySession.reset();
+    const address = parsePublicAddress(this.tracks.tracks(), location.pathname);
+    if (previous && address?.kind === "question" && address.path.startsWith(previous + "/q")) {
+      // Mesma prova: a folha atual fica até a outra chegar, inclusive ao voltar.
+      this.beginSectionChange();
+      this.error.set("");
+      this.currentAddress = target;
+      this.studySession.results.set(null);
+      this.publicPage.set(address);
+      this.loading.set(true);
+      await this.loadPublicQuestion(address);
+      if (this.publicPage() === address) this.loading.set(false);
+      return;
+    }
+    this.studySession.reset();
     this.beginSectionChange();
     this.error.set("");
     this.question.set(null);
@@ -1185,6 +1205,18 @@ class App {
     this.publicError.set("");
     this.settledTitle.set(null);
   }
+  resumeEdition(id: string) {
+    const last = this.resume.last();
+    if (last?.kind !== "question" || last.id !== id || typeof last.path !== "string") return;
+    const address = parsePublicAddress(this.tracks.tracks(), last.path);
+    if (address?.kind === "question") this.openPublicPath(address.path);
+    else void this.open(id);
+  }
+
+  private rememberEdition(question: Question, path: string) {
+    this.resume.record({ kind: "question", id: question.id, title: question.title, path, eventIds: this.studySession.events() });
+  }
+
   /** Link de página pública seguido dentro da aplicação: vira uma entrada no histórico. */
   openPublicPath(path: string) {
     if (this.navigationBusy() || !this.leaveExam(() => this.openPublicPath(path))) return;
@@ -1202,14 +1234,21 @@ class App {
       const context = await requestJson<PublicQuestion>(questionEndpoint(address.track.id, address.segment, address.number));
       const question = await this.api<Question>("questions/" + encodeURIComponent(context.versionId));
       if (this.publicPage() !== address) return;
+      const last = this.resume.last();
+      if (last?.kind === "question" && last.id === question.id && last.path === context.path) {
+        this.studySession.restore(last.eventIds);
+      }
       this.question.set(question);
       const retry = this.studySession.repeating(question.id);
       this.selected = retry ? "" : question.answer?.optionId || "";
       this.editing.set(retry);
       this.publicQuestion.set(context);
-      this.resume.record({ kind: "question", id: question.id, title: question.title });
+      this.rememberEdition(question, context.path);
     } catch (err) {
       if (this.publicPage() !== address) return;
+      this.loading.set(false);
+      this.question.set(null);
+      this.publicQuestion.set(null);
       if (err instanceof ApiRequestError && err.status === 404) {
         this.publicPage.set({ kind: "missing", track: address.track, path: address.path });
       } else {

@@ -65,6 +65,7 @@ export class HomeComponent implements OnChanges {
   @Output() answerKey = new EventEmitter<void>();
   @Output() review = new EventEmitter<void>();
   @Output() register = new EventEmitter<void>();
+  @Output() resumeEdition = new EventEmitter<string>();
   @Output() openQuestion = new EventEmitter<string>();
   @Output() retry = new EventEmitter<ReviewItem>();
   /** Novo treino: simulado de uma área ou os erros prontos. */
@@ -369,7 +370,8 @@ export class HomeComponent implements OnChanges {
 
   /** Volta ao último lugar: a questão aberta ou a lição lida. */
   continueFrom(place: ResumePlace) {
-    if (place.kind === "question") this.openQuestion.emit(place.id);
+    if (place.kind === "question" && place.path) this.resumeEdition.emit(place.id);
+    else if (place.kind === "question") this.openQuestion.emit(place.id);
     else this.lesson.emit({ slug: place.slug, concept: place.concept });
   }
 }

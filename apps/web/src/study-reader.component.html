@@ -8,7 +8,12 @@
   </button>
   <strong>{{ source ? source.exam.examFamily + " " + source.exam.year : "Caderno" }}</strong>
   @if (at) {
-    <span class="resolution-position">{{ at.index + 1 }} de {{ at.total }}<span class="visually-hidden">{{ context() ? " nesta prova" : " nesta seleção" }}</span></span>
+    <span class="resolution-position">@if (context()) {
+        <span class="visually-hidden">{{ at.index + 1 }} de {{ at.total }} nesta prova</span>
+        <span aria-hidden="true">{{ remaining(at.total - at.index - 1) }}</span>
+      } @else {
+        {{ at.index + 1 }} de {{ at.total }}<span class="visually-hidden"> nesta seleção</span>
+      }</span>
   }
   @if (source) {
     <button class="text-button bookmark" [attr.aria-pressed]="saved.has(q.id)" aria-label="Salvar questão"
@@ -86,7 +91,7 @@
     <button class="text-button" (click)="retry.emit()">Refazer</button>
     @if (nextTitle(); as next) {
       <button class="action" [attr.aria-disabled]="loading()" (click)="advance.emit()" [attr.aria-label]="'Próxima questão: ' + next">
-        Próxima questão <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h18m-8-8 8 8-8 8"/></svg>
+        {{ loading() ? "Abrindo…" : "Próxima questão" }} <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h18m-8-8 8 8-8 8"/></svg>
       </button>
     } @else {
       @if (canFinish()) {
@@ -96,7 +101,7 @@
       }
     }
   } @else {
-    <button #confirm type="submit" form="respond" class="action" [attr.aria-disabled]="!selected() || saving()">
+    <button #confirm type="submit" form="respond" class="action" [attr.aria-disabled]="!selected() || saving() || loading()">
       {{ saving() ? "Confirmando…" : "Confirmar resposta" }}
     </button>
   }

@@ -14,18 +14,21 @@ export type ResultRow = {
 export class StudySession {
   readonly events = signal<string[]>([]);
   readonly results = signal<ResultRow[] | null>(null);
-  private readonly addresses = new Map<string, string>();
   private retryId = "";
 
   reset() {
     this.events.set([]);
     this.results.set(null);
-    this.addresses.clear();
     this.retryId = "";
   }
 
-  record(event: string, version: string, path?: string) {
-    if (path) this.addresses.set(version, path);
+  restore(eventIds: unknown) {
+    if (this.events().length || !Array.isArray(eventIds)) return;
+    const valid = eventIds.every(id => typeof id === "string" && /^[1-9]\d{0,18}$/.test(id) && BigInt(id) <= 9223372036854775807n);
+    if (valid) this.events.set(eventIds);
+  }
+
+  record(event: string) {
     this.events.update(ids => ids.includes(event) ? ids : [...ids, event]);
   }
 
@@ -48,8 +51,9 @@ export class StudySession {
 
   repeat(id: string) {
     this.retryId = id;
+    const number = this.results()?.find(row => row.id === id)?.questionNumber;
     this.results.set(null);
-    return this.addresses.get(id);
+    return number;
   }
 
   repeating(id: string) { return id === this.retryId; }
