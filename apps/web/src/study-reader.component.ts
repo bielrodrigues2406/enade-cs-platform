@@ -52,6 +52,7 @@ export class StudyReaderComponent {
     return q.provenance ? "Questão " + q.provenance.questionNumber : q.title;
   });
   private readonly page = viewChild.required<ElementRef<HTMLElement>>("page");
+  private readonly confirm = viewChild<ElementRef<HTMLButtonElement>>("confirm");
 
   constructor() {
     afterNextRender(() => this.shown.emit());
@@ -78,6 +79,8 @@ export class StudyReaderComponent {
 
   submit(event: Event) {
     event.preventDefault();
-    if (!this.saving() && this.selected() && !this.answer()) this.confirmAnswer.emit();
+    if (this.saving() || !this.selected() || this.answer()) return;
+    this.confirm()?.nativeElement.focus({ preventScroll: true });
+    this.confirmAnswer.emit();
   }
 }

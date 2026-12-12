@@ -175,7 +175,7 @@ for (const width of [390, 1440]) {
       "Ainda não há explicação para esta questão.",
     );
     await expect(page.getByText("Gabarito", { exact: true })).toBeVisible();
-    await expect(page.getByText("Você", { exact: true })).toBeVisible();
+    await expect(page.getByText("Marquei", { exact: true })).toBeVisible();
     await expect(
       page.getByRole("link", { name: /^Gabarito publicado:/ }),
     ).toBeVisible();

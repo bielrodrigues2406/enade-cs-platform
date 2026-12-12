@@ -211,6 +211,13 @@ export class LandingComponent implements OnInit, OnChanges, OnDestroy {
   followQuestion(event: MouseEvent, path: string) {
     if (!isPlainClick(event)) return;
     event.preventDefault();
+    const url = new URL(location.href);
+    url.searchParams.set("q", this.query().trim());
+    if (this.resolved()) url.searchParams.set("resolved", "1");
+    else url.searchParams.delete("resolved");
+    if (this.scope()) url.searchParams.set("track", this.scope()!);
+    else url.searchParams.delete("track");
+    history.replaceState(history.state, "", url);
     this.navigate.emit(path);
   }
 
@@ -281,6 +288,8 @@ export class LandingComponent implements OnInit, OnChanges, OnDestroy {
     this.courseTitle = null;
     this.scope.set(this.course());
     const params = new URLSearchParams(location.search);
+    const track = params.get("track");
+    if (!this.course() && this.tracks().some(t => t.id === track)) this.scope.set(track);
     this.query.set(params.get("q") ?? "");
     this.resolved.set(params.get("resolved") === "1");
     this.result.set(null);

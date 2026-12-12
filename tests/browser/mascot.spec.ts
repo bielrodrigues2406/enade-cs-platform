@@ -53,6 +53,7 @@ test("a wrong answer keeps a personal reflection, protects its draft and shows i
   await expect(text).toHaveValue("Confundi isolamento com desfazer uma transação incompleta.");
   await page.getByRole("button", { name: "Guardar reflexão" }).click();
   await expect(page.getByText("Reflexão guardada no caderno de erros.", { exact: true })).toBeVisible();
+  await page.getByRole("button", { name: "Voltar ao banco" }).click();
   await page.getByRole("button", { name: "Revisar o que errei", exact: true }).first().click();
   await expect(page.locator(".review-reflection")).toContainText("Confundi isolamento com desfazer uma transação incompleta.");
 });

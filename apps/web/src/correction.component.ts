@@ -1,4 +1,4 @@
-import { Component, computed, input, linkedSignal } from "@angular/core";
+import { Component, computed, input, linkedSignal, signal } from "@angular/core";
 import type { Question } from "./main";
 import { keyLabel } from "./public-pages";
 import { compareValues, optionLetter, hasOptionText } from "./question-options";
@@ -19,6 +19,12 @@ export class CorrectionComponent {
   readonly choice = computed(() => this.index(this.answer().optionId));
   readonly key = computed(() => this.index(this.answer().correctOptionId));
   readonly comparing = linkedSignal(this.choice);
+  readonly announcement = signal("");
+
+  inspect(index: number) {
+    this.comparing.set(index);
+    this.announcement.set("Comparando " + optionLetter(index) + " com o gabarito " + optionLetter(this.key()) + ". Sua resposta continua " + optionLetter(this.choice()) + ".");
+  }
   readonly values = computed(() => {
     const options = this.question().options;
     const compare = this.comparing() === this.key() ? this.choice() : this.comparing();
