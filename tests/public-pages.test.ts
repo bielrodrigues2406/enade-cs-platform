@@ -80,7 +80,7 @@ before(async () => {
       return created;
     };
     const bach = await exam("ENADE"), lic = await exam("ENADE", "LICENCIATURA");
-    firstVersion = await insertOfficial(client, bach, 1, AREA, CODE_PROMPT);
+    firstVersion = await insertOfficial(client, bach, 1, AREA, CODE_PROMPT, { subject: "TEST ONLY programação" });
     await insertOfficial(client, bach, 2, AREA, REPEATED_PROMPT, { explanation: "" });
     await insertOfficial(client, bach, 3, AREA, "TEST ONLY PUBLIC recorte", { imageSha: images.published });
     await insertOfficial(client, bach, 4, AREA, "TEST ONLY PUBLIC rascunho", { draft: true, imageSha: images.draft });
@@ -268,7 +268,8 @@ test("the collection lists each published official question by track and edition
   assert.deepEqual([bachelor.shortLabel, bachelor.year], [`${YEAR} · Bacharelado`, YEAR]);
   assert.deepEqual(bachelor.questions.map((question: any) => [question.number, question.path]),
     [1, 2, 3].map((n) => [n, `${BACH}/q${n}`]));
-  assert.deepEqual(Object.keys(bachelor.questions[0]).sort(), ["hasResolution", "number", "path", "topic", "versionId"]);
+  assert.deepEqual(Object.keys(bachelor.questions[0]).sort(), ["hasResolution", "number", "path", "subject", "topic", "versionId"]);
+  assert.deepEqual(bachelor.questions.map((q: any) => q.subject), ["TEST ONLY programação", null, null]);
   assert.equal(bachelor.questions[0].versionId, firstVersion);
   assert.deepEqual(bachelor.questions.map((q: any) => q.hasResolution), [true, false, true]);
   noSecrets(JSON.stringify(tracks), "coleção");

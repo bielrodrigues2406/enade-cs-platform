@@ -25,7 +25,7 @@ export type CatalogRow = {
   examTitle: string; examUrl: string; examSha256: string;
   questionCount: number | null; hasResolution: boolean;
   keyTitle: string; keyUrl: string; keyFinality: string | null;
-  versionId: string; number: number; title: string; topic: string;
+  versionId: string; number: number; title: string; topic: string; subject: string | null;
   /** Início do enunciado como está no banco; summary() tira os marcadores e faz a linha da lista. */
   excerpt: string;
   /** md5 do enunciado e das alternativas normalizados. */
@@ -36,7 +36,7 @@ export type CatalogRow = {
 };
 
 export type PublicQuestionRef = {
-  versionId: string; number: number; title: string; topic: string; excerpt: string;
+  versionId: string; number: number; title: string; topic: string; subject: string | null; excerpt: string;
   hasResolution: boolean;
   path: string;
   /** Igual a `path`, salvo quando a mesma questão aparece antes em outra edição. */
@@ -96,7 +96,7 @@ export function buildCatalog(rows: readonly CatalogRow[]): PublicCatalog {
     const edition = editions.get(row.sourceId) ?? addEdition(row, tracks, editions);
     const path = `${edition.path}/q${row.number}`;
     const question: PublicQuestionRef = {
-      versionId: row.versionId, number: row.number, title: row.title, topic: row.topic, excerpt: row.excerpt,
+      versionId: row.versionId, number: row.number, title: row.title, topic: row.topic, subject: row.subject, excerpt: row.excerpt,
       hasResolution: row.hasResolution, path, canonicalPath: path, publishedAt: row.publishedAt, imageHashes: row.imageHashes,
     };
     edition.questions.push(question);
@@ -182,7 +182,7 @@ const CATALOG_SQL = `
     s.exam_family_id AS "familyId",s.id AS "sourceId",s.year,s.modality,s.area,
     s.title AS "examTitle",s.official_url AS "examUrl",s.sha256 AS "examSha256",
     k.title AS "keyTitle",k.official_url AS "keyUrl",k.key_finality AS "keyFinality",
-    q.id AS "versionId",q.source_question_number AS number,q.title,q.topic,
+    q.id AS "versionId",q.source_question_number AS number,q.title,q.topic,btrim(q.subject) AS subject,
     b.question_count AS "questionCount",
     -- D26: o ENEM continua sem resolução até a liberação editorial por área.
     (s.exam_family_id <> 'ENEM' AND q.explanation ~ '[^[:space:]]') AS "hasResolution",

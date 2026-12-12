@@ -35,7 +35,8 @@ before(async () => {
     await insertOfficial(client, enade, 3, AREA, `${PROMPT_MARK} Os xerbusos não contam.`,
       { optionTexts: ["TEST ONLY A", "TEST ONLY quorvex ZQ"] });
     await insertOfficial(client, enade, 4, AREA, `${PROMPT_MARK} rascunho xerbusão`, { draft: true });
-    await insertOfficial(client, enade, 5, "TEST ONLY Xarpologia", `${PROMPT_MARK} sem o termo no enunciado`);
+    await insertOfficial(client, enade, 5, "TEST ONLY Xarpologia", `${PROMPT_MARK} sem o termo no enunciado`,
+      { subject: "TEST ONLY quorsubject" });
     await insertOfficial(client, await exam("PND"), 1, AREA, `${PROMPT_MARK} Pilha xerbusiva na PND.`, { explanation: " \n" });
     // POSCOMP desligado neste processo: fica no banco e fora da busca.
     await insertOfficial(client, await exam("POSCOMP"), 1, AREA, `${PROMPT_MARK} xerbusão no POSCOMP`);
@@ -80,6 +81,7 @@ test("a track narrows the result, and the count by track still covers the whole 
 
 test("the search reads the area and the options, requires every word and skips the figure marker", async () => {
   assert.equal((await search(q("XARPOLOGIA"))).total, 1, "área");
+  assert.deepEqual((await search(q("quorsubject"))).editions, [{ path: ENADE, numbers: [5] }], "assunto específico");
   assert.deepEqual((await search(q("quorvex"))).editions, [{ path: ENADE, numbers: [3] }], "alternativa");
   const acronym = await search(q("zq"));
   assert.deepEqual([acronym.total, acronym.partial], [1, true], "sigla de duas letras, palavra exata");

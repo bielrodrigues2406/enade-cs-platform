@@ -205,8 +205,8 @@ export function collectionView(catalog: PublicCatalog, covers: CoverStore) {
         year,
         questionCount,
         cover: covers.byExam.get(examSha256) ?? null,
-        questions: questions.map(({ number, topic, path, versionId, hasResolution }) =>
-          ({ number, topic, path, versionId, hasResolution })),
+        questions: questions.map(({ number, topic, subject, path, versionId, hasResolution }) =>
+          ({ number, topic, subject, path, versionId, hasResolution })),
       })),
     })),
   };

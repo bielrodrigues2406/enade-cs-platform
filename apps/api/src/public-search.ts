@@ -7,7 +7,7 @@ import { fold, isPartialQuery, searchTerms, termPattern } from "./search-terms.j
 
 // Busca "Isso já caiu?" da página inicial (GET /api/search, docs/API.md). O
 // índice guarda o texto normalizado de cada questão das páginas públicas
-// (enunciado, área e alternativas) e é refeito quando o catálogo é refeito, a
+// (enunciado, área, assunto e alternativas) e é refeito quando o catálogo é refeito, a
 // cada 60 s. A resposta diz onde o assunto caiu (edições e números), sem o
 // texto da questão, que fica na página dela.
 
@@ -63,7 +63,7 @@ export async function buildSearchIndex(catalog: PublicCatalog): Promise<SearchIn
   const questions = refs.flatMap(({ edition, question }) => {
     const row = texts.get(question.versionId);
     if (!row) return [];
-    const text = fold(`${withoutMarkers(row.prompt)} ${question.topic} ${row.options}`);
+    const text = fold(`${withoutMarkers(row.prompt)} ${question.topic} ${question.subject ?? ""} ${row.options}`);
     return [{ trackId: edition.trackId, editionPath: edition.path, number: question.number, text, hasResolution: question.hasResolution }];
   });
   return { trackIds: catalog.tracks.map((track) => track.id), questions, suggestions: new Map() };
