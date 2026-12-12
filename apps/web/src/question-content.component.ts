@@ -1,5 +1,5 @@
 import { optionLetter } from "./question-options";
-import { Component, Input, OnChanges, signal, type SimpleChanges } from "@angular/core";
+import { ChangeDetectorRef, Component, inject, Input, OnChanges, signal, type SimpleChanges } from "@angular/core";
 import { NgTemplateOutlet } from "@angular/common";
 import { modalityLabel } from "./exam-tracks";
 import { originLabel } from "./origin-label";
@@ -122,6 +122,43 @@ export class QuestionContentComponent implements OnChanges {
     this.reading.update((open) => !open);
   }
 
+  readonly scale = signal(100);
+  private readonly view = inject(ChangeDetectorRef);
+  private gesture: { distance: number; scale: number } | null = null;
+
+  openOriginal(dialog: HTMLDialogElement, viewport: HTMLElement) {
+    dialog.showModal();
+    this.scale.set(viewport.clientWidth < 700 ? 200 : 125);
+    viewport.scrollTo(0, 0);
+  }
+
+  startPinch({ touches }: TouchEvent) {
+    this.gesture = touches.length === 2
+      ? { distance: distance(touches), scale: this.scale() }
+      : null;
+  }
+
+  pinch(event: TouchEvent, viewport: HTMLElement) {
+    const touches = event.touches;
+    if (!this.gesture?.distance || touches.length !== 2) return;
+    if (event.cancelable) event.preventDefault();
+    const rect = viewport.getBoundingClientRect();
+    this.adjust(viewport, this.gesture.scale * distance(touches) / this.gesture.distance,
+      (touches[0].clientX + touches[1].clientX) / 2 - rect.left,
+      (touches[0].clientY + touches[1].clientY) / 2 - rect.top);
+  }
+
+  // Conservar o ponto sob os dedos, ou o centro da janela ao usar os botões.
+  adjust(viewport: HTMLElement, value: number, x = viewport.clientWidth / 2, y = viewport.clientHeight / 2) {
+    const next = Math.max(100, Math.min(500, Math.round(value)));
+    const factor = next / this.scale();
+    const left = (viewport.scrollLeft + x) * factor - x;
+    const top = (viewport.scrollTop + y) * factor - y;
+    this.scale.set(next);
+    this.view.detectChanges();
+    viewport.scrollTo(left, top);
+  }
+
   imageAlt(index: number) {
     const q = this.question;
     const parts = q.images!.length;
@@ -131,4 +168,8 @@ export class QuestionContentComponent implements OnChanges {
       (parts > 1 ? `, parte ${index + 1} de ${parts}` : "") +
       ". O texto está em “Ler em texto”.";
   }
+}
+
+function distance(touches: TouchList) {
+  return Math.hypot(touches[0].clientX - touches[1].clientX, touches[0].clientY - touches[1].clientY);
 }

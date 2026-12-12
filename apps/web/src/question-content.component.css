@@ -170,34 +170,24 @@ dialog.zoom::backdrop {
   padding-bottom: var(--space-8);
 }
 .zoom-bar {
-  flex: none;
   display: flex;
-  justify-content: space-between;
   align-items: center;
-  gap: var(--space-4);
-  padding: var(--space-3) var(--space-5);
-  border-bottom: var(--border-thin) solid var(--color-border);
-  background: var(--color-bg);
-  font-weight: var(--weight-semibold);
+  gap: var(--space-2);
+  padding: max(var(--space-2), env(safe-area-inset-top)) var(--space-3) var(--space-2);
+  border-bottom: 1px solid var(--color-border);
+  background: var(--color-paper);
 }
-/* 200 dpi ÷ 1,4 deixa o texto da prova perto de 20 px; no celular, ÷ 2,1
-   fica perto de 13 px e a imagem rola na horizontal. */
+.zoom-bar button { min-width: 44px; padding: var(--space-2); color: var(--color-study); }
+.zoom-bar button:last-child { margin-left: auto; }
+.zoom-body { touch-action: pan-x pan-y; }
 dialog.zoom img {
   display: block;
-  width: calc(var(--image-width) * 1px / 1.4);
+  width: calc(var(--scale) * 100%);
   max-width: none;
   height: auto;
-  margin: var(--space-5) auto 0;
-  padding: var(--space-4);
-  border: var(--border-thin) solid var(--color-border);
-  background: var(--color-surface);
+  background: var(--color-paper);
 }
-
 @media (max-width: 700px) {
-  dialog.zoom img {
-    width: calc(var(--image-width) * 1px / 2.1);
-    margin-inline: var(--space-3);
-  }
   .question-reading {
     padding: var(--space-3) var(--space-4);
   }

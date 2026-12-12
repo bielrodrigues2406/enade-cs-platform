@@ -147,9 +147,9 @@ for (const width of [390, 1440]) {
     await reading.click();
     await expect(page.getByText("TEST ONLY: transcrição sintética.")).toBeHidden();
 
-    // As alternativas são só letras.
+    // A transcrição completa acompanha as letras.
     await expect(
-      page.getByRole("group", { name: "Marque a alternativa da imagem" }),
+      page.getByRole("group", { name: "Selecione uma alternativa" }),
     ).toBeVisible();
     await expect(page.getByRole("radio")).toHaveCount(5);
 
@@ -158,11 +158,15 @@ for (const width of [390, 1440]) {
     await enlarge.click();
     const dialog = page.getByRole("dialog", { name: "Questão ampliada" });
     await expect(dialog).toBeVisible();
+    const original = dialog.locator("img").first();
+    const initialWidth = await original.evaluate(el => el.clientWidth);
+    await dialog.getByRole("button", {name: "Aumentar original"}).click();
+    await expect.poll(() => original.evaluate(el => el.clientWidth)).toBeGreaterThan(initialWidth);
     await page.keyboard.press("Escape");
     await expect(dialog).toBeHidden();
     await expect(enlarge).toBeFocused();
 
-    await page.getByRole("radio", { name: "Alternativa C" }).check();
+    await page.getByRole("radio", { name: "Alternativa C: TEST ONLY C" }).check();
     await page.getByRole("button", { name: "Confirmar resposta" }).click();
     const feedback = page.getByRole("status");
     await expect(feedback).toContainText("Você errou.");
@@ -187,3 +191,29 @@ for (const width of [390, 1440]) {
     await pool.query("DELETE FROM answer WHERE question_id=$1", [version]);
   });
 }
+
+test("a pinça amplia apenas o original e Esc devolve o foco", async ({ browser }) => {
+  const page = await browser.newPage({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
+  try {
+    await page.goto("http://localhost:4200/questoes");
+    await page.getByLabel("Buscar questão").fill(fixture.title);
+    await page.getByRole("button", { name: "Filtrar", exact: true }).click();
+    await page.getByRole("button", { name: "Resolver: " + fixture.title }).click();
+    const open = page.getByRole("button", { name: "Ampliar original" });
+    await open.click();
+    const image = page.locator("dialog.zoom img").first();
+    const width = await image.evaluate(el => el.clientWidth);
+    const cdp = await page.context().newCDPSession(page);
+    const pinch = (type: "touchStart" | "touchMove" | "touchEnd", dx = 0) =>
+      cdp.send("Input.dispatchTouchEvent", { type, touchPoints: dx ? [{ x: 180 - dx, y: 150 }, { x: 180 + dx, y: 150 }] : [] });
+    await pinch("touchStart", 40);
+    for (const dx of [45, 55, 65, 75]) await pinch("touchMove", dx);
+    await pinch("touchEnd");
+    await expect.poll(() => image.evaluate(el => el.clientWidth)).toBeGreaterThan(width);
+    expect(await page.evaluate(() => visualViewport?.scale)).toBe(1);
+    await page.keyboard.press("Escape");
+    await expect(open).toBeFocused();
+  } finally {
+    await page.close();
+  }
+});
