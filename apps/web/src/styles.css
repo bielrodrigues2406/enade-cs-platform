@@ -72,6 +72,9 @@
   --color-accent-tint: var(--terracotta-100);
   --color-on-accent: var(--paper-25);
   --color-highlight: var(--marker-300);
+  --color-study: #1846b6;
+  --color-study-soft: #eef3ff;
+  --color-study-ink: #102346;
   --color-success-bg: var(--green-50);
   --color-success-border: var(--green-500);
   --color-success-text: var(--green-700);
@@ -3019,7 +3022,7 @@ app-question-content { display: block; }
   visibility: hidden;
 }
 .in-flight.is-resting .in-card {
-  transition: transform 760ms var(--spring-gentle) var(--d, 0ms);
+  transition: transform 360ms var(--spring-gentle) calc(var(--d, 0ms) / 2);
 }
 @media (prefers-reduced-motion: reduce) {
   .in-flight.is-resting .in-card {

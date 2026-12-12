@@ -165,13 +165,13 @@ for (const width of [390, 1440]) {
     await page.getByRole("radio", { name: "Alternativa C" }).check();
     await page.getByRole("button", { name: "Confirmar resposta" }).click();
     const feedback = page.getByRole("status");
-    await expect(feedback).toContainText("Vamos entender este conceito.");
-    await expect(feedback).toContainText("Alternativa correta: B");
+    await expect(feedback).toContainText("Você errou.");
+    await expect(feedback).toContainText("Você marcou C. Gabarito B.");
     await expect(feedback).toContainText(
       "Ainda não há explicação para esta questão.",
     );
-    await expect(page.getByText("Correta", { exact: true })).toBeVisible();
-    await expect(page.getByText("Sua resposta", { exact: true })).toBeVisible();
+    await expect(page.getByText("Gabarito", { exact: true })).toBeVisible();
+    await expect(page.getByText("Você", { exact: true })).toBeVisible();
     await expect(
       page.getByRole("link", { name: /^Gabarito publicado:/ }),
     ).toBeVisible();

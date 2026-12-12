@@ -1,3 +1,4 @@
+import { optionLetter } from "./question-options";
 import { Component, Input, OnChanges, signal, type SimpleChanges } from "@angular/core";
 import { NgTemplateOutlet } from "@angular/common";
 import { modalityLabel } from "./exam-tracks";
@@ -84,6 +85,7 @@ export class QuestionContentComponent implements OnChanges {
   @Input() variant: QuestionVariant = "page";
   /** Transcrição aberta ao lado do recorte ("Ler em texto"). */
   readonly reading = signal(false);
+  readonly optionLetter = optionLetter;
   readonly creditLine = creditLine;
   readonly editionLine = editionLine;
   readonly examSourceLine = examSourceLine;

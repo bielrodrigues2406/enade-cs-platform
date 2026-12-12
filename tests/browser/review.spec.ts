@@ -72,7 +72,7 @@ test("the error notebook supports retry, confirmed correction, filters, reload a
     .getByRole("button", { name: "Confirmar resposta", exact: true })
     .click();
   await expect(page.getByRole("status")).toContainText(
-    "Vamos entender este conceito.",
+    "Você errou.",
   );
   // A correct answer in another topic makes the filtered empty state meaningful.
   expect(
@@ -142,7 +142,7 @@ test("the error notebook supports retry, confirmed correction, filters, reload a
   await retry.focus();
   await page.keyboard.press("Enter");
   await expect(page.getByRole("radio", { checked: true })).toHaveCount(0);
-  await expect(page.getByText("RESPOSTA SALVA", { exact: true })).toHaveCount(
+  await expect(page.getByText("Resposta salva no histórico.", { exact: true })).toHaveCount(
     0,
   );
   const correct = page.getByRole("radio", { name: /Atomicidade/ });
@@ -248,7 +248,7 @@ test("a shrinking last page returns to an existing page after a confirmed correc
     })
     .click();
   await page
-    .getByRole("radio", { name: "Correta da fixture", exact: true })
+    .getByRole("radio", { name: /^Alternativa [A-E]: Correta da fixture$/ })
     .check();
   await page
     .getByRole("button", { name: "Confirmar resposta", exact: true })

@@ -1,0 +1,92 @@
+@let q = question();
+@let source = q.provenance;
+@let at = position();
+@let result = answer();
+<div class="toolbar">
+  <button type="button" class="text-button" [attr.aria-label]="backLabel()" (click)="exitReader.emit()">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12H3m8-8-8 8 8 8"/></svg>
+  </button>
+  <strong>{{ source ? source.exam.examFamily + " " + source.exam.year : "Caderno" }}</strong>
+  @if (at) {
+    <span class="resolution-position">{{ at.index + 1 }} de {{ at.total }}<span class="visually-hidden">{{ context() ? " nesta prova" : " nesta seleção" }}</span></span>
+  }
+  @if (at) {
+    <div class="progress" aria-hidden="true">
+      @for (part of segments(); track $index) {
+        <span><i [style.--progress]="at.total > 12 ? (at.index+1)/at.total : +($index <= at.index)"></i></span>
+      }
+    </div>
+  }
+</div>
+
+<div class="pages" #page>
+  <article>
+    @if (error()) {
+      <div class="notice" role="alert" tabindex="-1">
+        <p>{{ error() }}</p>
+        <p>Sua seleção foi preservada. Tente novamente ou reabra a questão em caso de conflito.</p>
+        <button type="button" class="outline" (click)="reopen.emit()">Reabrir questão</button>
+      </div>
+    }
+    <h1 tabindex="-1">{{ title() }}</h1>
+    @if (review()) {
+      <p class="note">{{ result ? "Resposta confirmada. Volte ao caderno para conferir as questões a retomar." : "Resolva novamente. A resposta anterior só será substituída após confirmar." }}</p>
+      @if (currentVersion() && currentVersion() !== q.id) {
+        <p class="note">Existe uma versão publicada mais recente. O resultado desta resolução usa o gabarito da versão {{ q.versionNumber }}.</p>
+      }
+    }
+    @if (result) {
+      <app-correction [question]="q" [answer]="result" />
+      <details class="original" [open]="!text()">
+        <summary>Rever enunciado</summary>
+        <app-question-content class="study" [question]="q" />
+      </details>
+      <app-question-concepts [versionId]="q.id" (open)="library.emit($event)" />
+      @if (!result.correct) {
+        @defer (on immediate) {
+          <app-answer-reflection [versionId]="q.id" (stateChange)="reflection.emit($event)" />
+        }
+      }
+    } @else {
+      <p class="subject">{{ q.subject || q.topic }}</p>
+      <app-question-content class="study" [question]="q" />
+      <form id="respond" (submit)="submit($event)">
+        <fieldset [disabled]="saving()" [class.figures]="!text()">
+          <legend>{{ text() ? "Selecione uma alternativa" : "Marque a alternativa da imagem" }}</legend>
+          @for (option of q.options; track option.id; let i = $index) {
+            <label [class.chosen]="selected() === option.id">
+              <input type="radio" name="answer" [value]="option.id" [checked]="selected() === option.id"
+                (change)="selected.set(option.id)"
+                [attr.aria-label]="'Alternativa ' + letter(i) + (text() ? ': ' + option.text : '')" />
+              <span aria-hidden="true">{{ letter(i) }}</span>
+              @if (text()) { <span>{{ option.text }}</span> }
+            </label>
+          }
+        </fieldset>
+      </form>
+      @if (q.presentation === "IMAGE" && text()) {
+        <p class="note">Alternativas transcritas. Em caso de diferença, vale a prova original.</p>
+      }
+    }
+    @if (context(); as publicPage) {
+      <app-public-question [question]="publicPage" [answered]="!!result" (navigate)="navigate.emit($event)" />
+    }
+  </article>
+</div>
+
+<div class="dock">
+  @if (result) {
+    <button class="text-button" (click)="retry.emit()">Refazer</button>
+    @if (nextTitle(); as next) {
+      <button class="action" [attr.aria-disabled]="loading()" (click)="advance.emit()" [attr.aria-label]="'Próxima questão: ' + next">
+        Próxima questão <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h18m-8-8 8 8-8 8"/></svg>
+      </button>
+    } @else {
+      <button class="action" (click)="exitReader.emit()">{{ review() ? "Ir ao caderno de erros" : context() ? "Todas as questões" : "Voltar à seleção" }}</button>
+    }
+  } @else {
+    <button type="submit" form="respond" class="action" [attr.aria-disabled]="!selected() || saving()">
+      {{ saving() ? "Confirmando…" : "Confirmar resposta" }}
+    </button>
+  }
+</div>

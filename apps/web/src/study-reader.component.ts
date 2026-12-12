@@ -1,0 +1,70 @@
+import { Component, ElementRef, afterNextRender, afterRenderEffect, computed, input, model, output, viewChild } from "@angular/core";
+import type { Question } from "./main";
+import type { PublicQuestion } from "./public-pages";
+import { QuestionContentComponent } from "./question-content.component";
+import { AnswerReflectionComponent } from "./answer-reflection.component";
+import { QuestionConceptsComponent } from "./question-concepts.component";
+import { PublicQuestionComponent } from "./public-question.component";
+import { CorrectionComponent } from "./correction.component";
+import { optionLetter, hasOptionText } from "./question-options";
+
+@Component({
+  selector: "app-study-reader",
+  imports: [QuestionContentComponent, AnswerReflectionComponent, QuestionConceptsComponent, PublicQuestionComponent, CorrectionComponent],
+  templateUrl: "./study-reader.component.html",
+  styleUrl: "./study-reader.component.css",
+})
+export class StudyReaderComponent {
+  readonly question = input.required<Question>();
+  readonly context = input<PublicQuestion | null>(null);
+  readonly position = input<{ index: number; total: number } | null>();
+  readonly currentVersion = input<string | null>();
+  readonly review = input(false);
+  readonly editing = input(false);
+  readonly saving = input(false);
+  readonly loading = input(false);
+  readonly nextTitle = input<string>();
+  readonly error = input("");
+  readonly selected = model("");
+  readonly confirmAnswer = output<void>();
+  readonly exitReader = output<void>();
+  readonly retry = output<void>();
+  readonly advance = output<void>();
+  readonly reopen = output<void>();
+  readonly shown = output<void>();
+  readonly navigate = output<string>();
+  readonly library = output<string>();
+  readonly reflection = output<{ dirty: boolean; saving: boolean }>();
+  readonly letter = optionLetter;
+  readonly text = computed(() => hasOptionText(this.question()));
+  readonly answer = computed(() => this.editing() ? null : this.question().answer);
+  readonly segments = computed(() => {
+    const count = this.position()?.total || 1;
+    return Array.from({length: count <= 12 ? count : 1});
+  });
+  readonly backLabel = computed(() => this.context() ? "Voltar à prova" : this.review() ? "Voltar ao caderno de erros" : "Voltar ao banco");
+  readonly title = computed(() => {
+    const q = this.question();
+    return q.provenance ? "Questão " + q.provenance.questionNumber : q.title;
+  });
+  private readonly page = viewChild.required<ElementRef<HTMLElement>>("page");
+
+  constructor() {
+    afterNextRender(() => this.shown.emit());
+    afterRenderEffect(() => {
+      const page = this.page().nativeElement;
+      const correction = this.answer();
+      const changing = this.editing();
+      const failure = this.error();
+      const target = failure ? "[role=alert]" : changing ? "input" : correction ? ".verdict" : "h1";
+      const focus = changing && !failure ? page.querySelector<HTMLElement>("input:checked") : null;
+      page.scrollTop = 0;
+      (focus ?? page.querySelector<HTMLElement>(target))?.focus({preventScroll: !changing && !failure});
+    });
+  }
+
+  submit(event: Event) {
+    event.preventDefault();
+    if (!this.saving() && this.selected() && !this.answer()) this.confirmAnswer.emit();
+  }
+}

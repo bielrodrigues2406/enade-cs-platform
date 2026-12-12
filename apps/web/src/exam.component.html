@@ -233,14 +233,14 @@
                 } @else {
                   <app-question-content [question]="item.question" [variant]="inProgress ? 'exam' : 'review'" />
                 }
-                <fieldset class="practice-options" [class.answer-sheet]="isImage(item)" [disabled]="saving() || saveUncertain() || !inProgress || isWithdrawn(item)">
+                <fieldset class="practice-options" [class.answer-sheet]="!hasOptionText(item.question)" [disabled]="saving() || saveUncertain() || !inProgress || isWithdrawn(item)">
                   <legend>{{ isWithdrawn(item) ? 'Alternativas indisponíveis para este item' : isImage(item) ? 'Marque a alternativa da imagem' : 'Selecione uma alternativa' }}</legend>
                   @for (option of item.question.options; track option.id; let i = $index) {
                     <div class="option-row" [class.is-correct]="outcome(item, option.id) === 'correct'" [class.is-wrong]="outcome(item, option.id) === 'wrong'">
                       <label class="option" [class.selected]="draftOption() === option.id">
-                        <input type="radio" name="practice-answer" [value]="option.id" [checked]="draftOption() === option.id" (change)="selectOption(option.id)" [attr.aria-label]="isImage(item) || isWithdrawn(item) ? 'Alternativa ' + option.id : null" />
-                        <span class="letter" aria-hidden="true">{{ 'ABCDE'[i] }}</span>
-                        @if (!isImage(item) && !isWithdrawn(item)) { <span>{{ option.text }}</span> }
+                        <input type="radio" name="practice-answer" [value]="option.id" [checked]="draftOption() === option.id" (change)="selectOption(option.id)" [attr.aria-label]="'Alternativa ' + optionLetter(i) + (isWithdrawn(item) || !hasOptionText(item.question) ? '' : ': ' + option.text)" />
+                        <span class="letter" aria-hidden="true">{{ optionLetter(i) }}</span>
+                        @if (hasOptionText(item.question) && !isWithdrawn(item)) { <span>{{ option.text }}</span> }
                       </label>
                       @if (outcome(item, option.id); as state) {
                         <span class="option-tag">{{ state === 'correct' ? 'Alternativa correta' : 'Sua resposta' }}</span>

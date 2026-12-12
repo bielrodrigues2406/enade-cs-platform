@@ -1,0 +1,40 @@
+:host { display: block; }
+h2 { margin: var(--space-6) 0 var(--space-3); font: 700 var(--text-2xl)/1.25 var(--font-ui); letter-spacing: -.04em; }
+.verdict { display: flex; align-items: center; gap: var(--space-1); margin: 0; font-size: var(--text-base); color: var(--color-danger-text); letter-spacing: -.01em; }
+.verdict:focus { outline: none; }
+svg { width: 20px; stroke: currentColor; stroke-width: 2; stroke-linecap: round; fill: none; }
+.letters { display: flex; align-items: flex-start; justify-content: space-between; margin: var(--space-5) 0; }
+.letters button, .letters button:hover {
+  display: grid;
+  justify-items: center;
+  width: 19%;
+  gap: var(--space-2);
+  min-width: 44px;
+  padding: 0;
+  background: transparent;
+  border: none;
+  color: var(--color-text-muted);
+}
+b { display: grid; place-items: center; border: 1px solid var(--color-border-decorative); border-radius: 50%; height: 44px; width: 44px; font-size: var(--text-base); }
+small { font-size: var(--text-xs); line-height: 1.2; }
+.letters .right b { background: var(--color-success-bg); border-color: transparent; }
+.letters .wrong b { color: var(--color-paper); background: var(--color-danger-text); border-color: transparent; }
+.letters [aria-pressed=true] b { outline: 2px solid currentColor; outline-offset: 2px; }
+.letters button.right, .right { color: var(--color-success-text); }
+.letters button.wrong, .wrong { color: var(--color-danger-text); }
+.compare { border-block: 1px solid var(--color-border); padding-block: var(--space-2); }
+.compare p { display: flex; align-items: baseline; gap: var(--space-3); font-weight: 550; margin: var(--space-3) 0; }
+.compare b { flex: none; height: 26px; width: 26px; font-size: var(--text-sm); border-color: currentColor; }
+.reason { max-width: 64ch; font: var(--text-reading)/1.55 var(--font-reading); }
+.reason p { white-space: pre-line; margin-block: 0 var(--space-4); }
+.credit { color: var(--color-text-muted); font: var(--text-sm)/1.55 var(--font-ui); }
+blockquote { margin-inline: 0; }
+mark { background: linear-gradient(transparent 50%, var(--color-highlight) 50%); color: inherit; }
+@media (prefers-reduced-motion: no-preference) {
+  .verdict { animation: rise 180ms var(--ease-out) both; }
+  .letters button { animation: ink 260ms var(--spring-snappy) backwards; }
+  .compare { animation: rise 240ms var(--ease-out) 180ms backwards; }
+  .reason { animation: rise 260ms var(--ease-out) 320ms backwards; }
+}
+@keyframes rise { from { opacity: 0; transform: translateY(10px); } }
+@keyframes ink { from { opacity: 0; transform: scale(.82) translateY(8px); } }

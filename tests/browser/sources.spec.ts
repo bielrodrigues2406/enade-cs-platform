@@ -530,7 +530,7 @@ test("source verification enables official provenance while the definitive key r
       .getByRole("button", { name: `Resolver: ${title}`, exact: true })
       .click();
     await expect(
-      student.locator(".resolution .question-source"),
+      student.locator("app-study-reader .question-source"),
     ).toContainText("Oficial · Inep");
     await expect(student.locator(".question-source")).toContainText(
       "Edição 2021",
@@ -558,14 +558,14 @@ test("source verification enables official provenance while the definitive key r
       fullPage: true,
     });
     await student
-      .getByRole("radio", { name: "Alternativa E da fixture", exact: true })
+      .getByRole("radio", { name: /^Alternativa [A-E]: Alternativa E da fixture$/ })
       .focus();
     await student.keyboard.press("Space");
     await student
       .getByRole("button", { name: "Confirmar resposta", exact: true })
       .click();
-    await expect(student.locator(".feedback")).toContainText("Você acertou.");
-    await expect(student.locator(".feedback")).toContainText(
+    await expect(student.locator("app-correction")).toContainText("Você acertou.");
+    await expect(student.locator("app-correction")).toContainText(
       "Comentário editorial sintético de teste",
     );
     await expect(

@@ -200,7 +200,7 @@ test("signup preserves guest answers; logout isolates; another browser resumes a
     await other
       .getByRole("button", { name: "Resolver: Entrega confiável de um fluxo" })
       .click();
-    await other.getByRole("radio", { name: "TCP", exact: true }).check();
+    await other.getByRole("radio", { name: /^Alternativa [A-E]: TCP$/ }).check();
     await other.getByRole("button", { name: "Confirmar resposta" }).click();
     await expect(other.getByRole("status")).toContainText("Você acertou.");
     await other.goto("/perfil");
@@ -281,8 +281,8 @@ test("signup preserves guest answers; logout isolates; another browser resumes a
       .getByRole("button", { name: "Revisar: Quando uma transação falha" })
       .click();
     await expect(
-      other.getByRole("radio", { name: /Atomicidade/ }),
-    ).toBeChecked();
+      other.locator(".compare .right"),
+    ).toContainText("Atomicidade");
   } finally {
     await otherContext.close();
   }
@@ -398,7 +398,7 @@ test("logout in another tab clears a pending save and rejects its late UI respon
     await expect(
       tab.getByRole("button", { name: "Resolver: Quando uma transação falha" }),
     ).toBeVisible();
-    await expect(tab.getByText("RESPOSTA SALVA", { exact: true })).toHaveCount(
+    await expect(tab.getByText("Resposta salva no histórico.", { exact: true })).toHaveCount(
       0,
     );
   } finally {
@@ -487,7 +487,7 @@ test("a delayed logout blocks study actions until the guest catalog replaces acc
     await expect(
       page.getByRole("radio", { name: /Atomicidade/ }),
     ).not.toBeChecked();
-    await expect(page.getByText("RESPOSTA SALVA", { exact: true })).toHaveCount(
+    await expect(page.getByText("Resposta salva no histórico.", { exact: true })).toHaveCount(
       0,
     );
   } finally {

@@ -1,3 +1,4 @@
+import { optionLetter, hasOptionText } from "./question-options";
 import { QuestionConceptsComponent } from "./question-concepts.component";
 import { requestJson, ApiRequestError as PracticeError } from "./api-request";
 import { MascotComponent } from "./mascot.component";
@@ -24,7 +25,7 @@ const DEADLINE_GRACE_MS = 16000;
 const WARNING_MS = 15 * 60000;
 /** Acima desta largura a folha de respostas fica ao lado da questão; abaixo, vira folha de baixo. */
 const SIDE_SHEET_MIN_WIDTH = 1000;
-const LETTERS = "ABCDE";
+
 
 /** Tempo restante em h:mm:ss. */
 export function clock(ms: number) {
@@ -41,6 +42,8 @@ export function clock(ms: number) {
   styleUrl: "./exam.component.css",
 })
 export class ExamComponent {
+  readonly optionLetter = optionLetter;
+  readonly hasOptionText = hasOptionText;
   /** Treino parcial ou provas completas: muda só a tela de escolha. */
   @Input() section: "treino" | "provas" = "treino";
   @Input() trackId: string | null = null;
@@ -616,7 +619,7 @@ export class ExamComponent {
   /** Letra marcada na folha, pela ordem das alternativas da questão. */
   answerLetter(item: PracticeItem) {
     const index = item.question.options.findIndex((option) => option.id === item.answer.optionId);
-    return index >= 0 ? LETTERS[index] : "";
+    return index >= 0 ? optionLetter(index) : "";
   }
   sheetCellLabel(item: PracticeItem) {
     const letter = this.answerLetter(item);

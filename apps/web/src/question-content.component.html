@@ -5,7 +5,7 @@
   <p class="ai-flag"><span class="ai-flag-tag">Gerada por IA</span> Questão de treino escrita e conferida por IA, sem revisão humana. Não é de prova oficial.</p>
 }
 
-@if (showsSubject()) {
+@if (showsSubject() && variant !== "page") {
   <p class="question-subject">
     <strong>{{ q.topic }}</strong>
     @if (subjectDetail(); as detail) { <span class="question-subject-detail">{{ detail }}</span> }
@@ -13,12 +13,12 @@
 }
 
 @if (variant === "page") {
-  <h1>{{ q.title }}</h1>
+
   <p class="question-source">
     <span>{{ creditLine(q) }}</span>
     @if (source) {
-      <span>{{ editionLine(source) }}</span>
-      <span>questão {{ source.questionNumber }}, página {{ source.page }} da
+      @if (!isImage()) { <span>{{ editionLine(source) }}</span> }
+      <span>Página {{ source.page }} da
         <a [href]="source.exam.officialUrl" target="_blank" rel="noopener noreferrer" [attr.aria-label]="'Prova oficial: ' + source.exam.title">prova oficial</a></span>
     }
     @if (q.versionNumber > 1) { <span>versão {{ q.versionNumber }}</span> }
@@ -50,22 +50,22 @@
     </div>
     <figcaption>
       @if (variant === "page") {
-        <span class="question-origin">Recorte da prova original{{ q.images!.length > 1 ? ", em " + q.images!.length + " partes" : "" }}</span>
+        <span class="visually-hidden">{{ source?.exam?.area }}</span>
       } @else {
         <ng-container [ngTemplateOutlet]="examSource" />
       }
       <span class="question-tools">
         <button type="button" class="text-button" [attr.aria-expanded]="reading()" [attr.aria-controls]="'reading-' + q.id" (click)="toggleReading()">Ler em texto</button>
-        <button type="button" class="text-button" (click)="zoom.showModal()">Ampliar</button>
+        <button type="button" class="text-button" (click)="zoom.showModal()">Ampliar original</button>
       </span>
     </figcaption>
   </figure>
   <section class="question-reading" [id]="'reading-' + q.id" [hidden]="!reading()" aria-label="Enunciado em texto">
     <p class="question-reading-note">Transcrição automática do PDF oficial, conferida por agentes, sem revisão humana. Em caso de diferença, vale a imagem.</p>
     <p class="question-reading-prompt">{{ q.prompt || "Sem transcrição." }}</p>
-    @for (option of q.options; track option.id) {
+    @for (option of q.options; track option.id; let i = $index) {
       @if (option.text) {
-        <p class="question-reading-option"><strong>{{ option.id }}</strong> {{ option.text }}</p>
+        <p class="question-reading-option"><strong>{{ optionLetter(i) }}</strong> {{ option.text }}</p>
       }
     }
   </section>

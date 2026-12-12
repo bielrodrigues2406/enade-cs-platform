@@ -90,3 +90,19 @@
 @media print {
   .layout:has(app-study-navigation) { display: block; }
 }
+
+/* O leitor reserva linhas próprias para o topo, a rolagem e as ações. */
+:host(.reading) main {
+  padding: 0;
+  max-width: none;
+  display: flex;
+  flex-direction: column;
+  height: calc(100dvh - var(--header-height));
+  min-width: 0;
+}
+:host(.reading) .site-footer { display: none; }
+@media (max-width: 900px) {
+  :host(.reading) { --header-height: 0px; }
+  :host(.reading) header, :host(.reading) app-study-navigation { display: none; }
+  :host(.reading) .layout:has(app-study-navigation) { display: block; min-height: 0; }
+}

@@ -1,7 +1,7 @@
+import { StudyReaderComponent } from "./study-reader.component";
 import { StudyNavigationComponent } from "./study-navigation.component";
 import { destinationAvailable, destinationFromPath, libraryPath, sectionPathOf, SECTION_PATHS, type Destination } from "./study-navigation";
 import { MascotService } from "./mascot.service";
-import { AnswerReflectionComponent } from "./answer-reflection.component";
 import { MascotComponent } from "./mascot.component";
 import { ApplicationRef, Component, ElementRef, HostListener, Injector, ViewChild, afterNextRender, computed, effect, inject, signal } from "@angular/core";
 import { IMAGE_CONFIG, NgTemplateOutlet } from "@angular/common";
@@ -13,7 +13,6 @@ import { forgetHomeSnapshot } from "./home-snapshot";
 import { LandingComponent } from "./landing.component";
 import { AdminComponent } from "./admin.component";
 import { DiscursiveComponent } from "./discursive.component";
-import { QuestionContentComponent } from "./question-content.component";
 import { ExamComponent } from "./exam.component";
 import { ProfileComponent } from "./profile.component";
 import { firstName, initials } from "./initials";
@@ -27,15 +26,13 @@ import { GoalRingComponent } from "./goal-ring.component";
 import { AchievementToastComponent } from "./achievement-toast.component";
 import { ProgressComponent } from "./progress.component";
 import { LibraryComponent } from "./library.component";
-import { QuestionConceptsComponent } from "./question-concepts.component";
 import { FlashcardsComponent } from "./flashcards.component";
 import { AnswerKey2026Component } from "./answer-key-2026.component";
 import { ExamShelfComponent } from "./exam-shelf.component";
 import { PublicEditionComponent } from "./public-edition.component";
 import { PublicMissingComponent } from "./public-missing.component";
-import { PublicQuestionComponent } from "./public-question.component";
 import {
-  DEFAULT_PAGE_TITLE, MISSING_PAGE_TITLE, isPlainClick, keyLabel, parsePublicAddress, questionEndpoint,
+  DEFAULT_PAGE_TITLE, MISSING_PAGE_TITLE, isPlainClick, parsePublicAddress, questionEndpoint,
   type KeyFinality, type PublicAddress, type PublicQuestion,
 } from "./public-pages";
 import { hasPagePreview, revealApp } from "./page-preview";
@@ -95,8 +92,10 @@ type PublicDocument = {
   area: string;
   modality: string;
   pageCount: number;
+  examFamily?: string;
 };
 type Answer = {
+  guide?: { reviewed: boolean; excerpt: string; steps: string[] };
   optionId: string;
   revision: number;
   correct: boolean;
@@ -114,7 +113,7 @@ type Answer = {
   };
 };
 type QuestionImage = { url: string; width: number; height: number; page: number };
-type Question = Summary & {
+export type Question = Summary & {
   authorCredit: string;
   prompt: string;
   options: { id: string; text: string }[];
@@ -136,14 +135,15 @@ type Question = Summary & {
   // cronômetro de uma prova correndo, o índice recolhe para o botão Menu.
   host: {
     "[class.landing-mode]": "landingMode()",
+    "[class.reading]": "!!question() && !accountView()",
     "[class.exam-focus]": "examRunning()",
     "[class.account-mode]": "!!accountView()",
     "[attr.data-exam]": "tracks.examSlug()",
   },
   imports: [
+    StudyReaderComponent,
     ServiceNoticeComponent,
     StudyNavigationComponent,
-    AnswerReflectionComponent,
     MascotComponent,
     FormsModule,
     AccountComponent,
@@ -152,7 +152,6 @@ type Question = Summary & {
     LandingComponent,
     AdminComponent,
     DiscursiveComponent,
-    QuestionContentComponent,
     ExamComponent,
     ProfileComponent,
     ChoiceDialogComponent,
@@ -162,13 +161,11 @@ type Question = Summary & {
     NewsDialogComponent,
     ProgressComponent,
     LibraryComponent,
-    QuestionConceptsComponent,
     FlashcardsComponent,
     AnswerKey2026Component,
     ExamShelfComponent,
     PublicEditionComponent,
     PublicMissingComponent,
-    PublicQuestionComponent,
     NgTemplateOutlet,
   ],
   templateUrl: "./app.component.html",
@@ -749,6 +746,12 @@ class App {
       setTimeout(() => document.getElementById("catalog-results")?.focus(), 0);
     }
   }
+  exitReader() {
+    const context = this.publicQuestion();
+    if (context) this.openPublicPath(context.edition.path);
+    else if (this.reviewReturn()) this.openReview();
+    else this.back();
+  }
   async openNext() {
     const publicNext = this.publicQuestion()?.next;
     if (publicNext) {
@@ -821,7 +824,7 @@ class App {
   }
   async save() {
     const q = this.question();
-    if (!q || !this.selected || this.saving() || this.authBusy()) return;
+    if (!q || (q.answer && !this.editing()) || !this.selected || this.saving() || this.authBusy()) return;
     const identity = this.identityGeneration;
     this.saving.set(true);
     this.error.set("");
@@ -1493,22 +1496,12 @@ class App {
   readonly rowLabel = catalogRowLabel;
   readonly rowMeta = catalogRowMeta;
   /** Gabarito definitivo ou o único publicado, sem atribuir a banca (vale para Inep, SBC e Fundatec). */
-  readonly keyLabel = keyLabel;
-  correctText() {
-    const q = this.question();
-    if (this.isImage()) return q?.answer?.correctOptionId ?? "";
-    return (
-      q?.options.find((o) => o.id === q.answer?.correctOptionId)?.text || ""
-    );
-  }
-  isImage() {
-    const q = this.question();
-    return q?.presentation === "IMAGE" && !!q.images?.length;
-  }
   // Posição só faz sentido quando a questão veio do catálogo atual.
   position() {
     const q = this.question();
     if (!q || this.reviewReturn()) return null;
+    const context = this.publicQuestion();
+    if (context) return {index: context.position - 1, total: context.total};
     const index = this.rows().findIndex((row) => row.id === q.id);
     return index < 0 ? null : { index: this.catalogOffset() + index, total: this.catalogTotal() };
   }
@@ -1521,12 +1514,6 @@ class App {
     const index = this.rows().findIndex((row) => row.id === q.id);
     if (index < 0) return null;
     return this.rows()[index + 1] ?? (this.catalogOffset() + index + 1 < this.catalogTotal() ? { id: "", title: "da próxima página" } : null);
-  }
-  optionOutcome(optionId: string): "correct" | "wrong" | null {
-    const answer = this.question()?.answer;
-    if (!answer || this.editing()) return null;
-    if (optionId === answer.correctOptionId) return "correct";
-    return optionId === answer.optionId ? "wrong" : null;
   }
   private message(err: unknown) {
     return err instanceof Error

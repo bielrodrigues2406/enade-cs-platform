@@ -175,7 +175,7 @@ test("question: the official key waits behind a summary, the answer replaces it,
 
   await page.getByRole("link", { name: "Começar pela questão 1" }).click();
   await expect(page).toHaveURL(`${ORIGIN}${EDITION}/q1`);
-  await expect(page.getByRole("heading", { level: 1, name: "TEST ONLY questão 1" })).toBeVisible();
+  await expect(page.getByRole("heading", { level: 1, name: "Questão 1" })).toBeVisible();
   await expect(page).toHaveTitle(TITLES.question(1));
   await expect(page.getByText(`1 de ${TOPICS.length} nesta prova`)).toBeVisible();
 
@@ -198,7 +198,7 @@ test("question: the official key waits behind a summary, the answer replaces it,
   // "Próxima questão" segue a prova, não o banco.
   await page.getByRole("button", { name: "Próxima questão: TEST ONLY questão 2" }).click();
   await expect(page).toHaveURL(`${ORIGIN}${EDITION}/q2`);
-  await expect(page.getByRole("heading", { level: 1, name: "TEST ONLY questão 2" })).toBeVisible();
+  await expect(page.getByRole("heading", { level: 1, name: "Questão 2" })).toBeVisible();
   await expect(page).toHaveTitle(TITLES.question(2));
   await expect(page.locator("details.pq-key")).toHaveCount(1);
 
@@ -209,7 +209,7 @@ test("question: the official key waits behind a summary, the answer replaces it,
   await expect(pager.getByRole("link", { name: /Questão 3/ })).toHaveCount(0);
   await page.goBack();
   await expect(page).toHaveURL(`${ORIGIN}${EDITION}/q2`);
-  await expect(page.getByRole("heading", { level: 1, name: "TEST ONLY questão 2" })).toBeVisible();
+  await expect(page.getByRole("heading", { level: 1, name: "Questão 2" })).toBeVisible();
   await page.getByRole("navigation", { name: "Você está em" }).getByRole("link", { name: `${YEAR} · Bacharelado` }).click();
   await expect(page).toHaveURL(ORIGIN + EDITION);
   await expect(page.getByRole("heading", { level: 1, name: LABEL })).toBeVisible();
@@ -248,7 +248,7 @@ test("question opened directly: the preview carries the prompt and the key, neve
   await watchLayoutShift(page);
   await page.goto(`${ORIGIN}${EDITION}/q3`, { waitUntil: "networkidle" });
   await expectApp(page);
-  await expect(page.getByRole("heading", { level: 1, name: "TEST ONLY questão 3" })).toBeVisible();
+  await expect(page.getByRole("heading", { level: 1, name: "Questão 3" })).toBeVisible();
   await expect(page).toHaveTitle(TITLES.question(3));
   await expect(page.getByRole("navigation", { name: "Questões desta prova" }).getByRole("link", { name: /Questão 2/ })).toBeVisible();
   expect(await layoutShift(page), "CLS on a question page").toBeLessThan(0.1);

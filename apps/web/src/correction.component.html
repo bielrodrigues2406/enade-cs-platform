@@ -1,0 +1,55 @@
+@let q = question();
+@let a = answer();
+<section class="correction" role="status" aria-label="Resultado da resposta" aria-live="off">
+  <h2 class="verdict" tabindex="-1" [class.right]="a.correct" aria-describedby="comparison">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path [attr.d]="a.correct ? 'm4 12 5 5 11-11' : 'M5 5l14 14M5 19 19 5'"/></svg>
+    {{ a.correct ? "Você acertou." : "Você errou." }}
+  </h2>
+  <p id="comparison" class="visually-hidden">Você marcou {{ letter(choice()) }}. Gabarito {{ letter(key()) }}.</p>
+
+  <div class="letters" role="group" aria-label="Comparar alternativas com o gabarito">
+    @for (option of q.options; track option.id; let i = $index) {
+      <button type="button" [class.right]="i === key()" [class.wrong]="i === choice() && !a.correct"
+        [attr.aria-pressed]="comparing() === i" (click)="comparing.set(i)"
+        [style.animation-delay.ms]="55 + 35 * i">
+        <b>{{ letter(i) }}</b>
+        @if (i === key()) { <small>Gabarito</small> }
+        @else if (i === choice()) { <small>Você</small> }
+      </button>
+    }
+  </div>
+
+  @if (text()) {
+    <div class="compare">
+      @if (comparing() !== key()) {
+        <p [class.wrong]="comparing() === choice()"><b>{{ letter(comparing()) }}</b> {{ q.options[comparing()].text }}</p>
+      }
+      <p class="right"><b>{{ letter(key()) }}</b> {{ q.options[key()].text }}</p>
+    </div>
+  } @else {
+    <p>Compare as figuras no original abaixo.</p>
+  }
+
+  <div class="reason">
+    @if (guide(); as reviewed) {
+      <h2>Trecho decisivo</h2>
+      <blockquote><mark>{{ reviewed.excerpt }}</mark></blockquote>
+      <ol>@for (step of reviewed.steps; track $index) { <li>{{ step }}</li> }</ol>
+    }
+    @if (published() && paragraphs().length) {
+      <h2>Por que é a {{ letter(key()) }}?</h2>
+      @for (paragraph of paragraphs(); track $index) { <p>{{ paragraph }}</p> }
+      @if (a.explanationCredit) { <p class="credit">{{ a.explanationCredit }}</p> }
+    } @else {
+      <p class="credit">Ainda não há explicação para esta questão.</p>
+    }
+    @if (a.reviewNote) { <p class="credit"><strong>Nota da conferência:</strong> {{ a.reviewNote }}</p> }
+    @if (a.answerKey; as source) {
+      <p class="credit"><a [href]="source.officialUrl" target="_blank" rel="noopener noreferrer">{{ keyLabel(source.finality) }}: {{ source.title }}</a> · página {{ source.page }}</p>
+      @if (source.finality === "ONLY_PUBLISHED") {
+        <p class="credit">Este gabarito não foi indicado como definitivo; é o único publicado para a edição.</p>
+      }
+    }
+    <p class="credit">Resposta salva no histórico.</p>
+  </div>
+</section>

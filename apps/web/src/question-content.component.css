@@ -208,3 +208,18 @@ dialog.zoom img {
     transition: none;
   }
 }
+
+:host(.study) .question-images {
+  border: none;
+  padding: 0;
+  background: var(--color-paper);
+  justify-items: center;
+}
+:host(.study) .question-source {
+  margin-bottom: var(--space-3);
+  padding: 0;
+  border: 0;
+}
+:host(.study) .question-sheet { margin-bottom: var(--space-2); }
+:host(.study) .question-tools { gap: var(--space-3); }
+:host(.study) figcaption { gap: var(--space-1); }
