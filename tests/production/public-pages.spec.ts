@@ -285,3 +285,27 @@ test("when the API cannot open a session, the server preview and its title stay"
   await expect(page.locator("app-root")).toBeHidden();
   await expect(page).toHaveTitle(TITLES.edition);
 });
+
+test("o resultado compara as tentativas da seleção e refaz a questão no endereço original", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto(ORIGIN + EDITION + "/q2");
+  const answer = async (index: number) => {
+    const choice = page.getByRole("radio").nth(index);
+    await choice.focus();
+    await page.keyboard.press("Space");
+    await page.keyboard.press("Enter");
+    await expect(page.locator(".verdict")).toBeFocused();
+  };
+  await answer(1);
+  await page.getByRole("button", { name: /Próxima questão/ }).click();
+  await answer(0);
+  await page.getByRole("button", { name: "Ver resultado" }).click();
+  const totals = page.locator(".totals strong");
+  await expect(totals).toHaveText(["1 de 2", "1 de 2"]);
+  await page.getByRole("button", { name: "Refazer a questão 2" }).click();
+  await expect(page).toHaveURL(ORIGIN + EDITION + "/q2");
+  await answer(0);
+  await page.getByRole("button", { name: "Ver resultado" }).click();
+  await expect(totals).toHaveText(["1 de 2", "2 de 2"]);
+  await expect(page.locator("app-study-result li")).toHaveCount(2);
+});

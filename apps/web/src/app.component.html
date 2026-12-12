@@ -538,10 +538,14 @@
     <!-- Resolução da questão: a mesma no banco, no caderno de erros e na página pública (ADR-019). -->
     <ng-template #resolution>
       @defer (on immediate) {
-        @for (item of [question()!]; track item.id) {
+        @if (studySession.results(); as results) {
+          <app-study-result [editionPath]="publicQuestion()?.edition?.path" [rows]="results" (repeat)="repeatFromResult($event)" (leave)="exitReader()" />
+        } @else {
+          @for (item of [question()!]; track item.id) {
           <app-study-reader
             [question]="item" [context]="publicQuestion()" [position]="position()"
             [review]="reviewReturn()" [currentVersion]="reviewCurrentVersion()"
+            [canFinish]="studySession.events().length > 0 && !reviewReturn()" (finish)="finishSession()"
             [nextTitle]="nextQuestion()?.title" [editing]="editing()" [(selected)]="selected"
             [saving]="saving()" [loading]="loading()" [error]="error()"
             (confirmAnswer)="save()" (retry)="editAnswer()" (advance)="openNext()"
@@ -549,6 +553,7 @@
             (navigate)="openPublicPath($event)" (library)="openLibraryPath($event)"
             (reflection)="reflectionState.set($event)"
           />
+          }
         }
       } @placeholder { <p class="public-placeholder">Abrindo questão…</p> }
     </ng-template>

@@ -27,6 +27,8 @@ export class StudyReaderComponent {
   readonly error = input("");
   readonly selected = model("");
   readonly confirmAnswer = output<void>();
+  readonly finish = output<void>();
+  readonly canFinish = input(false);
   readonly exitReader = output<void>();
   readonly retry = output<void>();
   readonly advance = output<void>();

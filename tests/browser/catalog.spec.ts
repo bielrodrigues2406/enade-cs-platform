@@ -312,5 +312,5 @@ test("home counts the full collection and suggests an unanswered item beyond the
   await expect(pager(page)).toContainText("Página 2 de 3");
   await navigateTo(page, "Início");
   await page.getByRole("button", { name: `Continuar com: ${suggested[0].title}`, exact: true }).click();
-  await expect(page.getByRole("heading", { name: suggested[0].title, exact: true })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Questão 1", exact: true })).toBeVisible();
 });

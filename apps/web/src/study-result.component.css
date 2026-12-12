@@ -1,0 +1,53 @@
+:host {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
+  padding-block: max(env(safe-area-inset-top), 12px) max(env(safe-area-inset-bottom), 16px);
+  background: var(--color-paper);
+  color: var(--color-study-ink);
+}
+section {
+  width: min(720px, 100%);
+  margin: 0 auto;
+  padding: var(--space-8) var(--space-5);
+  overflow: auto;
+  flex: 1;
+}
+h1 { font: 700 var(--text-3xl)/1.1 var(--font-ui); letter-spacing: -.05em; margin-bottom: var(--space-8); }
+h1:focus { outline: none; }
+.totals { display: flex; gap: var(--space-6); justify-content: space-between; }
+p { margin: 0; }
+.totals p, .note { color: var(--color-text-muted); font-size: var(--text-md); }
+strong { display: block; color: var(--color-study-ink); font-size: clamp(1.65rem, 7vw, 2.25rem); letter-spacing: -.04em; }
+i { font: italic normal 1em var(--font-reading); }
+.note { margin-block: var(--space-3) var(--space-8); }
+ol { list-style: none; padding: 0; }
+li {
+  display: grid;
+  grid-template-columns: 1fr auto auto auto;
+  align-items: baseline;
+  column-gap: var(--space-2);
+  border-top: 1px solid var(--color-border);
+  padding-top: var(--space-4);
+  font-weight: var(--weight-semibold);
+}
+li p { overflow-wrap: anywhere; }
+li span { font-family: var(--font-mono); color: var(--color-text-muted); }
+li span.correct { color: var(--color-success-text); }
+li button { grid-column: 1/-1; justify-self: start; padding-inline: 0; color: var(--color-study); }
+.back-to-list { width: min(680px, 100% - 40px); margin: var(--space-3) auto 0; border: 0; background: var(--color-study); border-radius: 14px; min-height: 52px; }
+@media (prefers-reduced-motion: no-preference) {
+  .totals, li { animation: settle 240ms var(--ease-out) backwards; }
+}
+@keyframes settle { from { opacity: 0; transform: translateY(8px); } }
+.heading { display: flex; justify-content: space-between; align-items: center; gap: var(--space-4); margin-bottom: var(--space-8); }
+.heading h1 { margin: 0; font-size: clamp(2rem, 9vw, 3rem); }
+.heading i { color: var(--color-study); display: block; }
+.book { width: 78px; aspect-ratio: 210/297; flex: none; margin-right: var(--space-3); }
+.book img { width: 100%; transform: rotate(6deg); box-shadow: var(--shadow-cover); }
+.back-to-list:hover:not(:disabled) { background: var(--color-study-ink); }
+@media (prefers-reduced-motion: no-preference) {
+  .book img { animation: land 260ms var(--spring-snappy) both; }
+}
+@keyframes land { from { opacity: 0; transform: rotate(-3deg) translateY(10px) scale(.95); } }

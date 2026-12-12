@@ -547,7 +547,7 @@ test("source verification enables official provenance while the definitive key r
     await expect(student.locator(`a[href="${key.officialUrl}"]`)).toHaveCount(
       0,
     );
-    await expect(student.locator(".option .letter").nth(4)).toHaveText("E");
+    await expect(student.locator("app-study-reader input + span").nth(4)).toHaveText("E");
     expect(
       await student.evaluate(
         () => document.documentElement.scrollWidth <= innerWidth,

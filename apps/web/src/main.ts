@@ -1,3 +1,5 @@
+import { StudySession } from "./study-session";
+import { StudyResultComponent } from "./study-result.component";
 import { StudyReaderComponent } from "./study-reader.component";
 import { StudyNavigationComponent } from "./study-navigation.component";
 import { destinationAvailable, destinationFromPath, libraryPath, sectionPathOf, SECTION_PATHS, type Destination } from "./study-navigation";
@@ -95,6 +97,7 @@ type PublicDocument = {
   examFamily?: string;
 };
 type Answer = {
+  eventId?: string;
   guide?: { reviewed: boolean; excerpt: string; steps: string[] };
   optionId: string;
   revision: number;
@@ -142,6 +145,7 @@ export type Question = Summary & {
   },
   imports: [
     StudyReaderComponent,
+    StudyResultComponent,
     ServiceNoticeComponent,
     StudyNavigationComponent,
     MascotComponent,
@@ -255,6 +259,7 @@ class App {
   area = "";
   year = "";
   origin = "";
+  readonly studySession = new StudySession();
   selected = "";
   session = signal<SessionStatus>({ mode: "guest" });
   accountView = signal<AccountMode | null>(null);
@@ -356,7 +361,7 @@ class App {
   async api<T>(path: string, init?: RequestInit): Promise<T> {
     return requestJson<T>("/api/" + path, {
       ...init,
-      headers: { "Content-Type": "application/json" },
+      headers: { "Content-Type": "application/json", ...init?.headers },
     });
   }
   async boot() {
@@ -746,6 +751,26 @@ class App {
       setTimeout(() => document.getElementById("catalog-results")?.focus(), 0);
     }
   }
+  async finishSession() {
+    if (this.loading() || !this.leavePersonalDraft(() => void this.finishSession())) return;
+    const request = ++this.requestNumber;
+    this.loading.set(true);
+    this.error.set("");
+    try {
+      await this.studySession.finish();
+    } catch (err) {
+      if (request === this.requestNumber) this.error.set(this.message(err));
+    } finally {
+      if (request === this.requestNumber) this.loading.set(false);
+    }
+  }
+
+  repeatFromResult(id: string) {
+    const path = this.studySession.repeat(id);
+    if (path) this.openPublicPath(path);
+    else void this.open(id, true);
+  }
+
   exitReader() {
     const context = this.publicQuestion();
     if (context) this.openPublicPath(context.edition.path);
@@ -798,6 +823,7 @@ class App {
       this.homeView.set(false);
       this.practiceView.set(false);
       this.studyView.set(null);
+      if (!this.question()) this.studySession.reset();
       this.question.set(q);
       this.selected = retry ? "" : q.answer?.optionId || "";
       this.editing.set(retry);
@@ -831,6 +857,7 @@ class App {
     try {
       const answer = await this.api<Answer>(`questions/${q.id}/answer`, {
         method: "PUT",
+        headers: { "X-Study-Event": "1" },
         body: JSON.stringify({
           optionId: this.selected,
           baseRevision: q.answer?.revision || 0,
@@ -840,6 +867,7 @@ class App {
         identity === this.identityGeneration &&
         this.question()?.id === q.id
       ) {
+        if (answer.eventId) this.studySession.record(answer.eventId, q.id, this.publicQuestion()?.path);
         this.question.set({ ...q, answer });
         this.editing.set(false);
         // Meta, sequência e conquistas mudam a cada resposta.
@@ -982,6 +1010,8 @@ class App {
       history.pushState(null, "", this.currentAddress);
       return;
     }
+    const previous = this.publicQuestion()?.edition.path;
+    if (!previous || !target.startsWith(previous + "/q")) this.studySession.reset();
     this.beginSectionChange();
     this.error.set("");
     this.question.set(null);
@@ -1164,8 +1194,9 @@ class App {
       const question = await this.api<Question>("questions/" + encodeURIComponent(context.versionId));
       if (this.publicPage() !== address) return;
       this.question.set(question);
-      this.selected = question.answer?.optionId || "";
-      this.editing.set(false);
+      const retry = this.studySession.repeating(question.id);
+      this.selected = retry ? "" : question.answer?.optionId || "";
+      this.editing.set(retry);
       this.publicQuestion.set(context);
       this.resume.record({ kind: "question", id: question.id, title: question.title });
     } catch (err) {
@@ -1322,6 +1353,7 @@ class App {
     this.session.set({ mode: "account", ...account });
   }
   private clearStudyState() {
+    this.studySession.reset();
     this.sessionError.set("");
     this.reflectionState.set({ dirty: false, saving: false });
     this.discursiveState.set({ dirty: false, saving: false });
@@ -1507,7 +1539,7 @@ class App {
   }
   nextQuestion() {
     const q = this.question();
-    if (!q || this.reviewReturn()) return null;
+    if (!q || this.reviewReturn() || this.studySession.repeating(q.id)) return null;
     // Na página pública, a próxima é a seguinte da prova (openNext segue o endereço dela).
     const context = this.publicQuestion();
     if (context) return context.next ? { id: "", title: context.next.title } : null;

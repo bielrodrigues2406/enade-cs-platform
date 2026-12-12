@@ -1,0 +1,27 @@
+<section>
+  <div class="heading">
+    <h1 #title tabindex="-1">Resultado <i>da sessão</i></h1>
+    @if (editionPath()) { <div class="book">@if (cover()) { <img [src]="cover()" alt="" /> }</div> }
+  </div>
+  @if (rows().length) {
+    <div class="totals">
+      <p>Primeira tentativa<strong>{{ first() }} <i>de</i> {{ rows().length }}</strong></p>
+      <p>Última tentativa<strong>{{ last() }} <i>de</i> {{ rows().length }}</strong></p>
+    </div>
+    <p class="note">Acertos nas questões que você respondeu nesta seleção.</p>
+    <ol>
+      @for (row of rows(); track row.id; let i = $index) {
+        <li [style.animation-delay.ms]="180 + 30 * (i < 6 ? i : 6)">
+          <p>{{ row.title }}</p>
+          <span [class.correct]="row.first.correct">{{ row.first.letter }}<span class="visually-hidden">{{ row.first.correct ? ", correta" : ", incorreta" }}</span></span>
+          <span aria-hidden="true">→</span><span class="visually-hidden">Última tentativa</span>
+          <span [class.correct]="row.last.correct">{{ row.last.letter }}<span class="visually-hidden">{{ row.last.correct ? ", correta" : ", incorreta" }}</span></span>
+          <button type="button" class="text-button" (click)="repeat.emit(row.id)">Refazer a questão {{ row.questionNumber ?? (i + 1) }}</button>
+        </li>
+      }
+    </ol>
+  } @else {
+    <p>As questões desta seleção não estão mais disponíveis.</p>
+  }
+</section>
+<button class="back-to-list" (click)="leave.emit()">Voltar à seleção</button>

@@ -403,7 +403,7 @@ test("authoring, independent rejection/publication, version replacement and hist
     await page
       .getByRole("button", { name: `Resolver: ${title}`, exact: true })
       .click();
-    const source = page.locator(".resolution .question-source");
+    const source = page.locator("app-study-reader .question-source");
     await expect(source).toContainText("Autoral");
     await expect(source).toContainText(input.authorCredit);
     await expect(source).not.toContainText("demonstrativa");
@@ -466,7 +466,7 @@ test("authoring, independent rejection/publication, version replacement and hist
     await page
       .getByRole("button", { name: `Resolver: ${updatedTitle}`, exact: true })
       .click();
-    await expect(page.locator(".resolution .question-source")).toContainText(
+    await expect(page.locator("app-study-reader .question-source")).toContainText(
       "versão 2",
     );
     await expect(
