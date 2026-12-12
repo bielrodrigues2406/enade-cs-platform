@@ -1,5 +1,15 @@
 # Caderno · laboratório de estudo
 
+## Acervo e resolução em Angular · dezembro de 2026
+
+[Abra a galeria com os cinco filmes](videos/README.md) ou [rode o acervo localmente](acervo-angular/README.md). Comece pela [estante do ENEM](videos/02-enem.mp4). O estudo entra depois da abertura existente. A mesma hierarquia visual acompanha a escolha de curso, a troca de edição e a leitura da questão.
+
+[![Paisagens do acervo, capas azuis e índice de questões](videos/quadros/02-enem.webp)](videos/README.md)
+
+Os projetos [Acervo](acervo-angular/) e [Retratos](retratos-angular/) são a referência atual para avaliar a nova interface interna. O laboratório anterior permanece abaixo como histórico de funcionalidades e pesquisa. A aplicação publicada continua inalterada.
+
+## Laboratório anterior e pesquisa
+
 Proposta para revisão de Gabriel, Claude, Gemini e Antigravity. A experiência de leitura roda sozinha, sem backend, conta ou instalação de pacotes. O laboratório não muda a aplicação, a publicação de conteúdo ou o caminho de deploy.
 
 **Comece pela [pesquisa das 12 referências](CONCORRENCIA.md).** O passo que mais vale validar é a passagem da dúvida pesquisada para outra questão que exige aplicar a ideia. A capa ancora a edição. O comentário resolve a dificuldade específica. O aluno decide entre seguir a ordem da prova, revisar o conceito ou tentar a questão relacionada.
