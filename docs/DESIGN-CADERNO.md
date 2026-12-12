@@ -67,6 +67,12 @@ Mesma composição atual (capa, para você estudar, lateral), mas **toda frase e
 - **Ler em texto:** o recorte ganha "Ler em texto" ao lado de "Ampliar" em qualquer largura (na etapa B, o botão deixou de ser só do celular, porque quem usa leitor de tela ou amplia a fonte também precisa dele). A transcrição continua identificada como automática e conferida por agentes, sem revisão humana, e a imagem continua valendo em caso de diferença.
 - **Banco:** na questão oficial com assunto, o assunto vira o título da linha e "POSCOMP 2026 · Questão 1" vira metadado; o ano só aparece no metadado quando o título e a referência ainda não o mostram.
 
+### 5.4 Estudo individual · PORT-3
+
+A [gravação e as medições](reviews/port3/README.md) usam a prova de 2021. O original abre a questão. As alternativas ficam em texto quando todas têm transcrição. A ação ocupa uma linha própria, fora da rolagem.
+Ao confirmar, a escolha permanece marcada. Tocar outra letra muda só a comparação. Pares numéricos impressos com as mesmas chaves podem ser alinhados. O restante usa texto ou figura. Grifo, passos, região e comentários por alternativa dependem de revisão por versão.
+A sessão compara a primeira e a última resposta confirmada. Na edição, a retomada local inclui o endereço e IDs de eventos. Salvas usam IDs da versão por conta ou visitante neste navegador. Dudu continua opcional nas preferências e fica fora da leitura.
+
 ## 6. Regras de implementação
 
 - Componentes novos com `templateUrl`/`styleUrl`; nada de HTML ou CSS em string TypeScript.
