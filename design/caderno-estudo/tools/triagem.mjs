@@ -35,6 +35,7 @@ export async function audit(id, manifest, report, readImage) {
   const review = []
   const blind = []
   const seen = new Set()
+  let checkedImages = 0
   for (const key of new Set([...crops.keys(), ...rows.keys()])) {
     const crop = crops.get(key)
     const item = rows.get(key)
@@ -52,6 +53,8 @@ export async function audit(id, manifest, report, readImage) {
     }
     if (crop.warnings?.length) review.push({key, reason:'aviso de extração'})
     if (crop.fragments.length > 1) review.push({key, reason:'conferir continuidade'})
+    // Discursivas têm acervo próprio. Anuladas podem constar apenas no manifesto.
+    const objective = item.kind === 'OBJECTIVE' && /^[A-E]$/.test(item.answer)
     for (const frag of crop.fragments) {
       if (!fits(frag.box, pages.get(frag.page))) fail('caixa ou página inválida')
       if (!isImage(frag.file) || seen.has(frag.file) || !isHash(frag.sha256)) {
@@ -59,12 +62,20 @@ export async function audit(id, manifest, report, readImage) {
         continue
       }
       seen.add(frag.file)
-      if (readImage) {
-        const bytes = await readImage(frag.file)
+      if (readImage && objective) {
+        const bytes = await readImage(frag.file).catch(error => {
+          if (error.code !== 'ENOENT') throw error
+          return null
+        })
+        if (!bytes) {
+          fail('recorte objetivo ausente')
+          continue
+        }
+        checkedImages++
         if (bytes.length !== frag.byteSize || digest(bytes) !== frag.sha256) fail('bytes divergentes')
       }
     }
-    if (item.kind !== 'OBJECTIVE' || !/^[A-E]$/.test(item.answer)) {
+    if (!objective) {
       review.push({key, reason:'fluxo separado para discursiva, anulação ou ausência de letra'})
       continue
     }
@@ -75,7 +86,7 @@ export async function audit(id, manifest, report, readImage) {
     // Lista positiva de campos. Nunca passar o objeto de entrada inteiro ao resolvedor.
     blind.push({key, fragments:crop.fragments.map(({file, page, sha256}) => ({file, page, sha256}))})
   }
-  return {id, items:crops.size, files:seen.size, bytesChecked:Boolean(readImage), issues, review, blind:issues.length?[]:blind}
+  return {id, items:crops.size, files:seen.size, objectiveImagesChecked:checkedImages, issues, review, blind:issues.length?[]:blind}
 }
 
 async function run([id, mode, ...extra]) {

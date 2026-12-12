@@ -20,7 +20,7 @@ test('a fila contém apenas a referência visual', async()=>{
   const {run,frag} = fixture()
   const result = await run()
   assert.deepEqual(result.blind,[{key:'Q1',fragments:[{file:frag.file,page:1,sha256}]}])
-  assert.equal(result.bytesChecked,true)
+  assert.equal(result.objectiveImagesChecked,1)
 })
 test('divergências bloqueiam a fila inteira', async()=>{
   for (const edit of [
@@ -50,4 +50,14 @@ test('recusa duplicatas', async()=>{
   const f = fixture()
   f.manifest.items.push(f.manifest.items[0])
   await assert.rejects(f.run,/repetida/)
+})
+test('ignora os bytes das anuladas e bloqueia imagem objetiva ausente', async()=>{
+  const f = fixture()
+  let reads = 0
+  const missing = async()=>{ reads++; throw Object.assign(Error('missing'),{code:'ENOENT'}) }
+  const run = () => audit(id,f.manifest,f.report,missing)
+  assert.equal((await run()).issues.length,1)
+  f.manifest.items[0].answer=f.report.items[0].answer='ANULADA'
+  assert.equal((await run()).issues.length,0)
+  assert.equal(reads,1)
 })
