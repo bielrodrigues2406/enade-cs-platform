@@ -63,7 +63,7 @@ import { existsSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { ExamFamiliesController } from "./exam-families-api.js";
 import { TracksController } from "./tracks-api.js";
-import { enabledFamilies, familyEnabledSql } from "./exam-families.js";
+import { allowsExplanation, enabledFamilies, familyEnabledSql } from "./exam-families.js";
 
 async function published(id: string) {
   if (id.length > 100) fail("Questão não encontrada.", 404);
@@ -88,6 +88,7 @@ async function feedback(
   eventId?: string,
 ) {
   const key = q.keySourceId ? await sourceById(q.keySourceId) : null;
+  const comment = allowsExplanation(key?.examFamily);
   // D10: diz se o gabarito se declara definitivo ou é o único publicado.
   const finality = key
     ? (
@@ -99,7 +100,7 @@ async function feedback(
     : null;
   return {
     ...(eventId ? { eventId } : {}),
-    explanationCredit: q.explanationCredit || q.authorCredit,
+    explanationCredit: comment ? q.explanationCredit || q.authorCredit : null,
     ...(key
       ? {
           answerKey: {
@@ -113,12 +114,12 @@ async function feedback(
         }
       : {}),
     // D15: ressalva de conteúdo da conferência, só depois da resposta.
-    reviewNote: q.reviewNote,
+    reviewNote: comment ? q.reviewNote : null,
     optionId: answer.optionId,
     revision: answer.revision,
     correct: answer.optionId === q.correctOptionId,
     correctOptionId: q.correctOptionId,
-    explanation: q.explanation,
+    explanation: comment ? q.explanation : "",
   };
 }
 @Controller("api")

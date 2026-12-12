@@ -13,3 +13,9 @@ test("só compara números nos pares com mesmas chaves na mesma ordem", () => {
     assert.equal(compareValues(left, "A: 1 B: 2"), null);
   }
 });
+
+test("D26 mantém o comentário bloqueado para o ENEM", async () => {
+  const { allowsExplanation } = await import("../apps/api/src/exam-families");
+  assert.equal(allowsExplanation("ENEM"), false);
+  assert.equal(allowsExplanation("ENADE"), true);
+});
