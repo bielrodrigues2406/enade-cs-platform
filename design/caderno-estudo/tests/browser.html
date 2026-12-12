@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="pt-BR">
+<meta charset="utf-8">
+<title>Teste de navegação do laboratório</title>
+<style>
+body { font: 15px system-ui; margin: 12px; }
+iframe { display: block; border: 1px solid #aaa; }
+output { display:block; white-space: pre-wrap; }
+</style>
+<output>Executando…</output><iframe height="800" title="Caderno"></iframe>
+<script>
+const log = document.querySelector('output')
+const frame = document.querySelector('iframe')
+function check(condition, label) {
+  if (!condition) throw Error(label)
+}
+frame.onload = async () => {
+  const w = frame.contentWindow
+  const d = frame.contentDocument
+  const one = s => d.querySelector(s)
+  const click = s => {
+    check(one(s), s)
+    one(s).click()
+  }
+  const scroll = () => check(d.documentElement.scrollWidth <= w.innerWidth + 1, 'Overflow em '+w.location.hash+' / '+w.innerWidth)
+  try {
+    // Este teste não grava respostas no navegador.
+    w.save = () => {}
+    const script = d.createElement('script')
+    script.src = '../tests/fixture.js'
+    await new Promise((resolve,reject)=>{script.onload=resolve;script.onerror=reject;d.head.append(script)})
+    await d.fonts.ready
+    log.textContent = ''
+    for (const width of [320,390,768,1440]) {
+      frame.width = width
+      await new Promise(resolve=>setTimeout(resolve,50))
+      w.resetForTest()
+      w.home()
+      scroll()
+      one('#term').value='sertao'
+      w.findNow()
+      click('#results .storyLink')
+      check(w.location.hash==='#como-cai/lugar-e-territorio','Rota de leitura')
+      scroll()
+      click('.story .storyLink')
+      check(!one('#explain') && !one('#workshop'),'Gabarito antecipado')
+      click('.cut')
+      check(one('.struck'),'Riscar')
+      click('.cut')
+      click('.opt')
+      click('#check')
+      check(one('.miss') && one('.keyed'), 'Correção')
+      check(one('.thread').getBoundingClientRect().height>120, 'Imagem abaixo do tamanho de leitura')
+      for (const step of [1,2,0]) {
+        click('.steps button:nth-child('+(step+1)+')')
+        check(one('.sequence').dataset.step==step, 'Sequência')
+        scroll()
+      }
+      click('.related button')
+      check(w.location.hash==='#enem-2023/48','Passagem para outra questão')
+      for (const k of [24,25,26]) {
+        w.readQ(k)
+        click('.opt')
+        click('#check')
+        for (const btn of d.querySelectorAll('.steps button')) {
+          btn.click()
+          check(one('.excerpt mark'),'Trecho ausente')
+          scroll()
+        }
+      }
+      w.readQ(18)
+      click('.opt')
+      click('#check')
+      for (const opt of one('.trial select').options) {
+        one('.trial select').value=opt.value
+        one('.trial select').dispatchEvent(new w.Event('change'))
+        check([...d.querySelectorAll('.found')].length===2, 'Busca')
+        check(one('#race p b').textContent===String(opt.index), 'Índice')
+        scroll()
+      }
+      w.readQ(21)
+      w.dispatchKey('b')
+      click('#check')
+      click('.stages button:last-child')
+      check(one('.changed'), 'Dijkstra')
+      scroll()
+      w.retry()
+      w.dispatchKey('c')
+      click('#check')
+      check(one('.history') && one('.keyed'), 'Histórico')
+      w.summary(21)
+      scroll()
+      check(one('.ledger'), 'Resumo')
+      for (let k=0;k<27;k++) { w.readQ(k); scroll() }
+      log.textContent += width+' px OK · busca, artigo, 27 questões, correção, passos, índice, refazer e resumo\n'
+    }
+    frame.width=390
+    w.openResult(23)
+    one('#workshop').scrollIntoView({block:'center'})
+    log.textContent+='Concluído'
+  } catch (e) {
+    log.textContent+='Falha: '+e.message+'\n'+e.stack
+  }
+}
+frame.src = '../site/index.html'
+</script></html>
