@@ -365,6 +365,9 @@ class App {
           void this.refreshIdentity(true);
       };
     }
+    effect(() => {
+      if (this.news.nudge() && !this.calmMoment()) this.news.dismissNudge();
+    });
     void this.boot();
   }
   ngOnDestroy() {
@@ -516,7 +519,9 @@ class App {
   }
   /** Momento em que um aviso não atrapalha: nem apresentação, nem questão, treino, prova ou áreas de gestão. */
   private calmMoment() {
-    return !this.landingMode() && !this.accountView() && !this.adminView() && !this.curationView()
+    // A resposta de /news pode chegar antes do fim do boot da apresentação.
+    const publicEntry = this.session().mode !== "account" && (this.homeView() || this.trackView() !== null);
+    return !publicEntry && !this.accountView() && !this.adminView() && !this.curationView()
       && !this.question() && !this.practiceAttemptId() && !this.examRunning()
       // Prova ou questão aberta por uma página pública: quem chega da busca está lendo a prova.
       && !this.publicPage()

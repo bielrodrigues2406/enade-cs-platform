@@ -65,15 +65,19 @@ export class StudyReaderComponent {
       const focus = changing && !failure ? page.querySelector<HTMLElement>("input:checked") : null;
       page.scrollTop = 0;
       const element = focus ?? page.querySelector<HTMLElement>(target);
-      // Após Enter no rádio, o Orca precisa receber a remoção antes do novo foco.
-      // Nunca roubar o foco de quem já começou a navegar no intervalo.
+      // Deixe o navegador publicar a nova árvore acessível antes de anunciar o
+      // veredito. Preserve a navegação se a pessoa já tiver movido o foco.
       const before = document.activeElement;
-      let frame = requestAnimationFrame(() => {
-        frame = requestAnimationFrame(() => {
-          if (document.activeElement === before) element?.focus({ preventScroll: !changing && !failure });
-        });
-      });
-      onCleanup(() => cancelAnimationFrame(frame));
+      const focusTarget = () => {
+        if (document.activeElement === before) element?.focus({ preventScroll: !changing && !failure });
+      };
+      if (correction && !failure) {
+        const timer = setTimeout(focusTarget, 180);
+        onCleanup(() => clearTimeout(timer));
+      } else {
+        const frame = requestAnimationFrame(focusTarget);
+        onCleanup(() => cancelAnimationFrame(frame));
+      }
     });
   }
 

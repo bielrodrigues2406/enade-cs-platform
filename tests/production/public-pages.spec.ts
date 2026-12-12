@@ -389,3 +389,15 @@ test("a última alternativa fica acima da ação fixa, inclusive com movimento r
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
   }
 });
+
+test("a busca de quem já respondeu permanece livre do aviso de novidades", async ({ page }) => {
+  await page.goto(ORIGIN + EDITION + "/q1");
+  await page.getByRole("radio").first().check();
+  await page.keyboard.press("Enter");
+  await expect(page.locator(".verdict")).toBeFocused();
+  const news = page.waitForResponse(r => r.url() === ORIGIN + "/api/news");
+  await page.goto(ORIGIN + "/?q=redes");
+  await news;
+  await expect(page.locator("#isso-ja-caiu-assunto")).toHaveValue("redes");
+  await expect(page.locator(".news-nudge")).toHaveCount(0);
+});
