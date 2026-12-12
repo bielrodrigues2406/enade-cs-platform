@@ -1,5 +1,5 @@
 import { SavedQuestions } from "./saved-questions";
-import { Component, ElementRef, afterNextRender, afterRenderEffect, computed, inject, input, model, output, viewChild } from "@angular/core";
+import { Component, ElementRef, afterNextRender, afterRenderEffect, computed, inject, input, model, output, signal, viewChild } from "@angular/core";
 import type { Question } from "./main";
 import type { PublicQuestion } from "./public-pages";
 import { QuestionContentComponent } from "./question-content.component";
@@ -42,6 +42,16 @@ export class StudyReaderComponent {
   readonly letter = optionLetter;
   readonly text = computed(() => hasOptionText(this.question()));
   readonly answer = computed(() => this.editing() ? null : this.question().answer);
+  private readonly prior = signal<string | null>(null);
+  readonly retrySummary = signal("");
+  private summary() {
+    const answer = this.answer();
+    const before = this.prior();
+    if (!answer || !before) return "";
+    const letter = (id: string) => optionLetter(this.question().options.findIndex(option => option.id === id));
+    return "Antes, " + letter(before) + ". Agora, " + letter(answer.optionId) + ". " +
+      (answer.correct ? "Resposta correta." : "Gabarito " + letter(answer.correctOptionId) + ".");
+  }
   readonly segments = computed(() => {
     const count = this.position()?.total || 1;
     return Array.from({length: count <= 12 ? count : 1});
@@ -73,8 +83,17 @@ export class StudyReaderComponent {
       };
       if (correction && !failure) {
         const timer = setTimeout(focusTarget, 180);
-        onCleanup(() => clearTimeout(timer));
+        // Uma retomada também informa a mudança sem ler a tabela inteira.
+        const summary = this.summary();
+        const announcement = setTimeout(() => {
+          if (document.activeElement === element) this.retrySummary.set(summary);
+        }, 480);
+        onCleanup(() => {
+          clearTimeout(timer);
+          clearTimeout(announcement);
+        });
       } else {
+        this.retrySummary.set("");
         const frame = requestAnimationFrame(focusTarget);
         onCleanup(() => cancelAnimationFrame(frame));
       }
@@ -89,6 +108,7 @@ export class StudyReaderComponent {
   submit(event: Event) {
     event.preventDefault();
     if (this.loading() || this.saving() || !this.selected() || this.answer()) return;
+    this.prior.set(this.question().answer?.optionId ?? null);
     this.confirm()?.nativeElement.focus({ preventScroll: true });
     this.confirmAnswer.emit();
   }

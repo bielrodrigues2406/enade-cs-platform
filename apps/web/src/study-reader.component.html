@@ -40,6 +40,7 @@
         <button type="button" class="outline" (click)="reopen.emit()">Reabrir questão</button>
       </div>
     }
+    <p class="visually-hidden" aria-live="polite" aria-atomic="true">{{ retrySummary() }}</p>
     <h1 tabindex="-1">{{ title() }}</h1>
     @if (review()) {
       <p class="note">{{ result ? "Resposta confirmada. Volte ao caderno para conferir as questões a retomar." : "Resolva novamente. A resposta anterior só será substituída após confirmar." }}</p>

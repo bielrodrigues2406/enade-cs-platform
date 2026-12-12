@@ -305,6 +305,7 @@ test("o resultado compara as tentativas da seleção e refaz a questão no ender
   await page.getByRole("button", { name: "Refazer a questão 2" }).click();
   await expect(page).toHaveURL(ORIGIN + EDITION + "/q2");
   await answer(0);
+  await expect(page.getByText("Antes, B. Agora, A. Resposta correta.")).toHaveCount(1);
   await page.getByRole("button", { name: "Ver resultado" }).click();
   await expect(totals).toHaveText(["1 de 2", "2 de 2"]);
   await expect(page.locator("app-study-result li")).toHaveCount(2);
@@ -400,4 +401,20 @@ test("a busca de quem já respondeu permanece livre do aviso de novidades", asyn
   await news;
   await expect(page.locator("#isso-ja-caiu-assunto")).toHaveValue("redes");
   await expect(page.locator(".news-nudge")).toHaveCount(0);
+});
+
+test("um erro de resultado permite repetir e uma seleção retirada fica vazia", async ({ page }) => {
+  await page.goto(ORIGIN + EDITION + "/q3");
+  await page.getByRole("radio").first().check();
+  await page.keyboard.press("Enter");
+  const finish = page.getByRole("button", { name: "Ver resultado" });
+  await page.route("**/api/study-results", route => route.fulfill({ status: 503, json: {} }), { times: 1 });
+  await finish.click();
+  await expect(page.locator(".notice[role=alert]")).toBeVisible();
+  await expect(page.locator(".verdict")).toBeVisible();
+  await page.route("**/api/study-results", route => route.fulfill({ json: { items: [] } }));
+  await finish.click();
+  await expect(page.locator("app-study-result")).toContainText("não estão mais disponíveis");
+  await page.getByRole("button", { name: "Voltar à seleção" }).click();
+  await expect(page).toHaveURL(ORIGIN + EDITION);
 });
