@@ -85,6 +85,10 @@
 .news-trigger { display: inline-flex; gap: 6px; align-items: center; min-height: 44px; padding: 0 var(--space-2); text-decoration: none; }
 .news-trigger svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linejoin: round; }
 @media (max-width: 600px) { .news-trigger-label { display: none; } }
+/* A 320 px o selo "Novo" encostava no seletor de prova: vira um ponto ao lado do ícone. */
+@media (max-width: 360px) {
+  .news-trigger .news-badge { width: 8px; height: 8px; padding: 0; font-size: 0; align-self: flex-start; margin-top: 12px; }
+}
 
 /* Tema no rodapé: três opções, a escolhida sublinhada em negrito. */
 @media print {

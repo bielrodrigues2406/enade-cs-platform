@@ -60,9 +60,9 @@ Pedido de Gabriel em 26/10/2026. Lista de revisão para todo PR de interface; a 
 | Padrão | Regra no projeto |
 | --- | --- |
 | Cartão arredondado com borda colorida de um lado (menu ativo, alerta, feedback) | Proibido. Estado ativo por peso, cor e marcador tipográfico; separação por espaço, mudança de fundo ou fio completo |
-| Rótulo em caixa alta acima de todo título ("eyebrow" + H1 + subtítulo) | Só quando informa algo (ex.: "QUESTÃO OFICIAL · VERSÃO 2", "RESPOSTA SALVA"); nunca como slogan |
+| Rótulo em caixa alta acima de todo título ("eyebrow" + H1 + subtítulo) | Só quando informa algo (ex.: "QUESTÃO OFICIAL · VERSÃO 2"); nunca como slogan |
 | Frases motivacionais no lugar de orientação | Proibido (UX-DESIGN-SPEC §3) |
-| Gradiente roxo/azul, índigo padrão, glassmorphism, blobs | Proibido; ação em tinta escura e acento único de terracota (OKLCH h 38), sempre chapado e raro |
+| Gradiente roxo/azul, índigo padrão, glassmorphism, blobs | Proibido; uma única cor de ação em azul-cobalto (OKLCH h 262), sempre chapada, sobre tinta naval |
 | Grade de cartões iguais, cartão dentro de cartão | Listas e linhas editoriais para conteúdo repetido |
 | Emoji como ícone | Ícones SVG de traço único com `currentColor`, só quando têm função |
 | Métricas e números inventados | Proibido; contagens sempre com numerador, denominador e período |
@@ -179,19 +179,19 @@ Ficou de fora: Public Sans/IBM Plex Mono (o produto mantém as próprias fontes,
 
 ### Paleta
 
-A marca é um caderno sobre a mesa. Desde 12/2026 a paleta é a do laboratório de design (DESIGN-CADERNO §2, porte PORT-1c); a anterior, de caneta azul, está no histórico do git. Cada cor tem uma única função:
+Desde 12/12/2026 a paleta segue o estudo azul pedido por Gabriel (PORT-3; referência no laboratório #107: `#F8F9FB`, `#182941`, `#204DAA`): mesa clara e fria, tinta naval e uma única cor de ação. A terracota e a tinta quase preta do PORT-1c foram rejeitadas ("preto e laranja") e estão no histórico do git. A troca foi só nos primitivos de `styles.css`; os tokens semânticos são os mesmos. Cada cor tem uma única função:
 
 | Papel | Token semântico | Valor | Uso |
 | --- | --- | --- | --- |
-| Mesa e folha | `--color-bg`, `--color-surface`, `--color-surface-sunken`, `--color-paper` | `#faf9f6`, `#fffefd`, `#f4f2ef`, `#ffffff` | Fundo, painéis, notas; `--color-paper` só para a folha da questão e a capa da prova |
-| Tinta | `--color-text`, `--color-text-muted`, `--color-text-subtle` | `#16181e` (16,8:1), `#4d5057` (7,7:1), `#6c6f75` (4,8:1) | Texto; o terciário só para metadado, nunca para frase |
-| Ação | `--color-action`, `--color-on-action` | tinta `#16181e`, texto sobre ela 17,6:1 | Botão principal (pílula), seleção (alternativa marcada, filtro escolhido) |
-| Terracota | `--color-accent` e variações | `#a73b15` (6,1:1; texto sobre ela 6,3:1); `--color-accent-bright` `#d55b2d` só em marca e ilustração | Links, marca "Novo", destaque de dado; nunca seleção |
-| Capa | `--color-cover`, `--color-on-cover`, `--color-on-cover-muted` | tinta `#16181e` / `#fffefd`, `#c1c4cb` (10,2:1) | Capa do início logado; única superfície escura |
+| Mesa e folha | `--color-bg`, `--color-surface`, `--color-surface-sunken`, `--color-paper` | `#f8f9fb`, `#fcfdff`, `#f0f3f6`, `#ffffff` | Fundo, painéis, notas; `--color-paper` só para a folha da questão e a capa da prova |
+| Tinta naval | `--color-text`, `--color-text-muted`, `--color-text-subtle` | `#182941` (13,9:1), `#46576d` (7,1:1), `#5d6d82` (5,0:1) | Texto; o terciário só para metadado, nunca para frase |
+| Ação | `--color-action`, `--color-on-action` | cobalto `#1e4daa` (7,4:1), texto sobre ele 7,7:1 | Botão principal (pílula) |
+| Acento | `--color-accent` e variações | o mesmo cobalto `#1e4daa`; `--color-accent-bright` `#396ed6` só em marca e ilustração | Links, marca "Novo", letra da alternativa selecionada; a borda da seleção fica em tinta naval |
+| Capa | `--color-cover`, `--color-on-cover`, `--color-on-cover-muted` | tinta naval `#182941` / `#fcfdff` (14,4:1), `#c0ccdb` (9,0:1) | Capa do início logado; única superfície escura |
 | Caneta de correção | `--color-success-*`, `--color-danger-*` | verde `#0b7643`, vermelho `#b02b27` sobre fundos claros (≥ 5,0:1) | Só certo/errado e "para retomar", sempre com texto |
 | Marca-texto | `--color-highlight` | `#fae78b` | Destaque raro: item do menu aberto, seleção de texto; nunca estado sozinho |
 | Família | `[data-exam]` → `--color-family` | ENADE azul, POSCOMP verde-azulado, PND violeta (≥ 7,4:1) | Nome da família no seletor, na estante e nas páginas públicas |
-| Foco | `--color-focus` | terracota `#a73b15` (6,1:1) | Anel de foco, distinto da seleção em tinta |
+| Foco | `--color-focus` | cobalto `#1e4daa` (7,4:1) | Anel de foco, distinto da seleção em tinta |
 
 Valores definidos em OKLCH em `styles.css` (primitivos → semânticos) e convertidos para sRGB acima; contraste pela fórmula WCAG sobre a mesa. Componentes usam apenas tokens semânticos.
 

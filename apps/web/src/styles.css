@@ -1,33 +1,34 @@
 /*
- * Fundação visual (DS-1; paleta do laboratório Caderno desde 12/2026, ver
- * docs/DESIGN-CADERNO.md). Primitivos → semânticos; telas usam só os semânticos.
- * Metáfora: mesa de alabastro, folha de papel, tinta escura (ação), um acento
- * de terracota (links e destaques), caneta de correção (certo e errado) e
- * marca-texto (destaque raro). Valores em OKLCH. Contraste conferido sobre a
- * mesa: texto 16,8:1; secundário 7,7:1; terciário 4,8:1 (4,5:1 no rebaixo);
- * acento 6,1:1; borda de controle 3,8:1 (3,5:1 no rebaixo); foco 6,1:1. Sobre
- * a tinta: texto 17,2:1; secundário 10,2:1; sobre o acento, 6,3:1.
+ * Fundação visual (DS-1; paleta do estudo azul desde 12/12/2026, ver
+ * docs/DESIGN-QUALITY.md §4). Primitivos → semânticos; telas usam só os
+ * semânticos. Mesa clara e fria, folha branca, tinta naval no texto, uma única
+ * cor de ação em azul-cobalto (botões, links, foco e destaques), canetas de
+ * correção (certo e errado) e marca-texto (destaque raro). Valores em OKLCH.
+ * Contraste conferido sobre a mesa: texto 13,9:1; secundário 7,1:1;
+ * terciário 5,0:1 (4,7:1 no rebaixo); ação 7,4:1; borda de controle 3,7:1
+ * (3,5:1 no rebaixo); foco 7,4:1. Sobre a ação, 7,7:1; sobre a tinta, texto
+ * 14,4:1 e secundário 9,0:1.
  */
 :root {
-  /* Primitivos: papel, tinta, terracota, canetas e as cores das famílias */
+  /* Primitivos: papel, tinta, cobalto, canetas e as cores das famílias */
   --paper-0: #ffffff;
-  --paper-25: oklch(0.997 0.002 85);
-  --paper-50: oklch(0.982 0.004 85);
-  --paper-100: oklch(0.962 0.005 85);
-  --paper-150: oklch(0.935 0.007 80);
-  --paper-200: oklch(0.905 0.006 80);
-  --paper-300: oklch(0.83 0.008 80);
-  --ink-400: oklch(0.6 0.01 265);
-  --ink-500: oklch(0.54 0.01 265);
-  --ink-600: oklch(0.43 0.012 265);
-  --ink-800: oklch(0.3 0.012 265);
-  --ink-900: oklch(0.21 0.012 265);
-  --terracotta-50: oklch(0.955 0.022 45);
-  --terracotta-100: oklch(0.915 0.05 45);
-  --terracotta-500: oklch(0.62 0.165 40);
-  --terracotta-600: oklch(0.5 0.15 38);
-  --terracotta-700: oklch(0.44 0.14 38);
-  --terracotta-800: oklch(0.4 0.13 38);
+  --paper-25: oklch(0.995 0.002 255);
+  --paper-50: oklch(0.982 0.003 255);
+  --paper-100: oklch(0.962 0.006 255);
+  --paper-150: oklch(0.935 0.01 257);
+  --paper-200: oklch(0.907 0.016 257);
+  --paper-300: oklch(0.83 0.02 257);
+  --ink-400: oklch(0.6 0.03 257);
+  --ink-500: oklch(0.53 0.038 255);
+  --ink-600: oklch(0.45 0.042 255);
+  --ink-800: oklch(0.34 0.05 257);
+  --ink-900: oklch(0.279 0.05 257);
+  --cobalt-50: oklch(0.966 0.016 263);
+  --cobalt-100: oklch(0.925 0.04 263);
+  --cobalt-500: oklch(0.56 0.17 262);
+  --cobalt-600: oklch(0.447 0.158 262);
+  --cobalt-700: oklch(0.39 0.14 263);
+  --cobalt-800: oklch(0.34 0.12 263);
   --green-50: oklch(0.955 0.035 155);
   --green-500: oklch(0.62 0.12 155);
   --green-700: oklch(0.5 0.12 155);
@@ -54,22 +55,22 @@
   --color-text-muted: var(--ink-600);
   --color-text-subtle: var(--ink-500);
   --color-on-cover: var(--paper-25);
-  --color-on-cover-muted: oklch(0.82 0.01 265);
+  --color-on-cover-muted: oklch(0.84 0.025 257);
   --color-border: var(--paper-200);
   --color-border-decorative: var(--paper-300);
   --color-border-control: var(--ink-400);
   --color-border-strong: var(--ink-900);
   /* Ação principal: botão de tinta. */
-  --color-action: var(--ink-900);
-  --color-action-hover: var(--ink-800);
+  --color-action: var(--cobalt-600);
+  --color-action-hover: var(--cobalt-700);
   --color-on-action: var(--paper-25);
   /* Acento: links, item atual, números em destaque. */
-  --color-accent: var(--terracotta-600);
-  --color-accent-hover: var(--terracotta-700);
-  --color-accent-pressed: var(--terracotta-800);
-  --color-accent-bright: var(--terracotta-500);
-  --color-accent-soft: var(--terracotta-50);
-  --color-accent-tint: var(--terracotta-100);
+  --color-accent: var(--cobalt-600);
+  --color-accent-hover: var(--cobalt-700);
+  --color-accent-pressed: var(--cobalt-800);
+  --color-accent-bright: var(--cobalt-500);
+  --color-accent-soft: var(--cobalt-50);
+  --color-accent-tint: var(--cobalt-100);
   --color-on-accent: var(--paper-25);
   --color-highlight: var(--marker-300);
   --color-success-bg: var(--green-50);
@@ -81,8 +82,8 @@
   --color-warning-bg: var(--amber-50);
   --color-warning-border: var(--amber-500);
   --color-warning-text: var(--amber-800);
-  --color-focus: var(--terracotta-600);
-  --color-scrim: oklch(0.2 0.01 265 / 0.28);
+  --color-focus: var(--cobalt-600);
+  --color-scrim: oklch(0.25 0.04 257 / 0.28);
   --shadow-cover:
     0 0 0 1px oklch(0.2 0.01 265 / 0.08), 0 1px 2px oklch(0.2 0.01 265 / 0.08),
     0 14px 24px -18px oklch(0.2 0.02 265 / 0.4);
@@ -259,8 +260,10 @@
 * {
   box-sizing: border-box;
 }
+/* Com viewport-fit=cover, o conteúdo fica dentro da área segura nas laterais (celular deitado). */
 body {
   margin: 0;
+  padding-inline: env(safe-area-inset-left) env(safe-area-inset-right);
   background: var(--color-bg);
 }
 button,
