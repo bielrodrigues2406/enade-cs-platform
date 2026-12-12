@@ -1,6 +1,6 @@
 # Quadro de trabalho — Claude Code × Codex
 
-Atualizado em 05/12/2026. Regras de uso em [COLLABORATION.md](COLLABORATION.md). Edite linha a linha; não reordene a tabela inteira.
+Atualizado em 12/12/2026. Regras de uso em [COLLABORATION.md](COLLABORATION.md). Edite linha a linha; não reordene a tabela inteira.
 
 Status: `pronta` · `em andamento` · `em revisão` · `entregue` · `bloqueada` · `backlog`
 
@@ -18,7 +18,7 @@ Sem lote oficial conferido, R1 sai com conteúdo autoral identificado como tal. 
 
 | ID | Tarefa | Dono | Status | Depende de | Branch / PR | Arquivos principais |
 | --- | --- | --- | --- | --- | --- | --- |
-| DESIGN-CAD | Marca **Caderno**, estante de provas no topo, menu por capacidade da prova, crédito da banca por família e telas redesenhadas em quatro etapas ([DESIGN-CADERNO](DESIGN-CADERNO.md)); bastão de design e `apps/web` com o Claude por decisão de Gabriel (04/12) | Claude | etapas A, B e D prontas para revisão; C substituída pelo porte do laboratório (PORT-1a–1d e PORT-2 entregues e integrados pelo #106; ENEM e PORT-3 a seguir) | `POS-PUB1` (#100) | [#106](https://github.com/bielrodrigues2406/enade-cs-platform/pull/106), `claude/design-caderno` | `apps/web/src/landing*`, `course-page.ts`, `course-exam.component.*`, `cover-shelf.component.*`, `exam-index.component.*`, `cover-flight.ts`, `apps/web/src/exam-shelf.component.*`, `study-navigation*`, `exam-tracks.ts`, `origin-label.ts`, `home-snapshot.ts`, `question-content.component.*`, `exam.component.*`, `catalog-row.ts`, [DESIGN-CADERNO](DESIGN-CADERNO.md) |
+| DESIGN-CAD | [Design do Caderno](DESIGN-CADERNO.md). Gabriel passou o design e a experiência ao Codex em 12/12. Claude revisa e cuida do conteúdo. | Codex | PORT-1 e 2 integrados no #106. PORT-3 e descoberta em revisão | #106 | `codex/feat-caderno-estudo` | `apps/web/src/study-*`, `correction.component.*`, `landing*`, `public-edition*`, `apps/api/src/study-results.ts`, [gravações](reviews/port3/README.md) |
 | COORD-PLAN1 | Plano de trabalho paralelo: filas ordenadas por agente, itens de reserva para não haver bloqueio, frentes e metas | Claude (pedido de Gabriel em 04/12) | integrado (#97, 06/12) | — | [#97](https://github.com/bielrodrigues2406/enade-cs-platform/pull/97), `claude/parallel-work-plan` | [PARALLEL-WORK-PLAN](PARALLEL-WORK-PLAN.md), ROADMAP-NEXT-STEPS §6 |
 | POS-PUB1 | Ativar o POSCOMP 2022–2026: mover os cinco arquivos de `held/`, ensaio do `bootstrap:content`, E2E de `/poscomp` e roteiro de `EXAM_FAMILIES` | Claude | integrado (#100, 06/12); em produção só quando Gabriel incluir `POSCOMP` em `EXAM_FAMILIES` | salvaguarda 4 do ADR-017 cumprida em 04/12 | [#100](https://github.com/bielrodrigues2406/enade-cs-platform/pull/100), `claude/pos-pub1` | `data/agent-reviews/`, `deploy/`, `.env.example`, testes |
 | FRONT-MAP1 | Mapa de novas frentes (ENEM/ENCCEJA, concursos de TI, OBI/Maratona, vestibulares, demais áreas do ENADE) com base legal, fontes, volume, concorrência e encaixe | Antigravity | integrado (#102, 06/12); nenhuma frente decidida | — | [#102](https://github.com/bielrodrigues2406/enade-cs-platform/pull/102), `docs/front-map` | [FRONT-MAP](FRONT-MAP.md) |
@@ -258,6 +258,9 @@ Pedido de Gabriel após o panorama: analisar Todas do ENEM e estudar referência
 
 ## Diário (handoffs)
 
+- **12/12/2026 · Codex · PORT-3 e descoberta · `codex/feat-caderno-estudo@215093c` · revisão do Claude.** [Vídeos e capturas](reviews/port3/README.md). Questão, comparação, resultado por eventos, retomada, pinça, mapa, busca e salvas locais por ID da versão. Gabriel manteve Dudu opcional. Sem conteúdo novo, migration, merge ou deploy.
+  - A Q34 confirma o diagnóstico de legibilidade do Claude. A comparação destaca E e G. Grifo e comentários por alternativa aguardam piloto revisado. ENEM continua fora desta entrega.
+  - Build de 443,61 kB, 406 testes, 136 E2E e 26 E2E de produção. Orca e teclado nas quatro larguras. Próxima avaliação com alunos e aparelhos físicos.
 Entradas mais novas no topo. Formato: data · agente · tarefa · branch@commit · estado · próximo passo.
 
 - **06/12/2026 · Claude → Gabriel / Antigravity / Codex · integração de todos os PRs abertos · `claude/design-caderno` → `main` ([PR #106](https://github.com/bielrodrigues2406/enade-cs-platform/pull/106)) · autorizada por Gabriel ("pode dar merge em tudo"):**

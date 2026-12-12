@@ -1,6 +1,6 @@
 # Estudo no app · 12/12/2026
 
-[Vídeo 390 × 844](fluxo-390x844.mp4) · [1440 × 960](fluxo-1440x960.mp4) · [Referência do #107](https://github.com/bielrodrigues2406/enade-cs-platform/tree/767f7f6/design/caderno-estudo/videos)
+[Vídeo 390 × 844](fluxo-390x844.mp4) · [1440 × 960](fluxo-1440x960.mp4) · [Descoberta](descoberta-390x844.mp4) · [Referência do #107](https://github.com/bielrodrigues2406/enade-cs-platform/tree/767f7f6/design/caderno-estudo/videos)
 
 | Tela | 320 | 390 | 768 | 1440 |
 |---|---|---|---|---|
@@ -21,8 +21,14 @@ Medianas de seis repetições alternadas, da Q34 pronta ao retorno do PUT. Playw
 
 [Archivo](archivo-390.webp) mantém a quebra de título da [Manrope](manrope-390.webp) na Q35 e já está no produto. Recomendo mantê-la. A [entrada](entrada-390.webp) sem ilustração mostra a busca mais cedo. A variante enviada a Gabriel fica fora do app.
 
+## Verificação
+
+Orca e Chromium no Linux a 320, 390, 768 e 1440 px. Tab, setas, Enter, Esc, veredito, refazer e próxima. Na retomada, o Orca pode anunciar tanto o título quanto a mudança de letra. Pinça simulada com dois toques. Faltam VoiceOver e TalkBack em aparelhos físicos.
+
+A busca local por “grafo” retornou 29 itens em 11 das 14 provas. As 589 questões locais tinham resolução. A diferença do filtro e o mapa de 90 posições foram testados com dados de teste. Nenhum recorte de ENEM foi incorporado.
+
 ## Piloto proposto
 
 12 questões com transcrição conferida. Claude valida por versão o trecho literal, passos, alternativas e eventual região no recorte original. Estimativa a R$ 60/h incluindo segunda leitura, 15–30 minutos (R$ 15–30) por guia e mais 20–40 minutos (R$ 20–40) para comentários por alternativa. Nenhum guia publicado. Sem material revisado, permanece o comentário disponível. Medir com participantes voluntários quantos identificam a diferença em dois segundos e acertam ao refazer no dia seguinte, sem recolher buscas ou anotações.
 
-Ilustração ENADE em avaliação, OpenAI ImageGen, 12/12. Resumo do prompt: campus universitário brasileiro panorâmico, ipês amarelos, palmeiras, serras, edifícios à direita, sem texto nem marcas. SHA-256 do original `ba2e27ebf35423247fca24047ac33f2020f4bbe203f8dcec332d65684c7a0a47`. Uso sujeito aos termos da conta OpenAI. Sem licença aberta atribuída ou inclusão no repositório.
+Ilustração ENADE em avaliação, OpenAI ImageGen, 12/12. O prompt descreveu um campus universitário brasileiro panorâmico, ipês amarelos, palmeiras, serras, edifícios à direita, sem texto nem marcas. SHA-256 do original `ba2e27ebf35423247fca24047ac33f2020f4bbe203f8dcec332d65684c7a0a47`. Uso sujeito aos termos da conta OpenAI. Sem licença aberta atribuída ou inclusão no repositório.
