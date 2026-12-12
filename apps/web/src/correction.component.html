@@ -19,8 +19,28 @@
     }
   </div>
 
-  @if (text()) {
-    <div class="compare">
+  @if (values(); as columns) {
+    @let row = comparing() === key() ? choice() : comparing();
+    <div class="matrix" aria-live="polite">
+      <table>
+        <caption>Valores por alternativa</caption>
+        <thead><tr><td></td>@for (c of columns; track c.name) { <th scope="col">{{ c.name }}</th> }</tr></thead>
+        <tbody>
+          @if (row !== key()) {
+            <tr [class.inspecting]="comparing() === row">
+              <th scope="row">{{ letter(row) }}</th>
+              @for (c of columns; track c.name) { <td [class.changed]="c.different">{{ c.value }}</td> }
+            </tr>
+          }
+          <tr class="right" [class.inspecting]="comparing() === key()">
+            <th scope="row">{{ letter(key()) }}</th>
+            @for (c of columns; track c.name) { <td [class.changed]="c.different">{{ c.key }}</td> }
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  } @else if (text()) {
+    <div class="compare" aria-live="polite">
       @if (comparing() !== key()) {
         <p [class.wrong]="comparing() === choice()"><b>{{ letter(comparing()) }}</b> {{ q.options[comparing()].text }}</p>
       }

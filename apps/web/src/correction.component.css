@@ -19,7 +19,6 @@ b { display: grid; place-items: center; border: 1px solid var(--color-border-dec
 small { font-size: var(--text-xs); line-height: 1.2; }
 .letters .right b { background: var(--color-success-bg); border-color: transparent; }
 .letters .wrong b { color: var(--color-paper); background: var(--color-danger-text); border-color: transparent; }
-.letters [aria-pressed=true] b { outline: 2px solid currentColor; outline-offset: 2px; }
 .letters button.right, .right { color: var(--color-success-text); }
 .letters button.wrong, .wrong { color: var(--color-danger-text); }
 .compare { border-block: 1px solid var(--color-border); padding-block: var(--space-2); }
@@ -38,3 +37,19 @@ mark { background: linear-gradient(transparent 50%, var(--color-highlight) 50%);
 }
 @keyframes rise { from { opacity: 0; transform: translateY(10px); } }
 @keyframes ink { from { opacity: 0; transform: scale(.82) translateY(8px); } }
+
+.matrix { overflow: auto; }
+table { width: 100%; table-layout: fixed; min-width: 272px; border-spacing: 3px; font: var(--text-md)/1.4 var(--font-mono); }
+caption { text-align: left; font: var(--weight-semibold) var(--text-md) var(--font-ui); }
+td, th { padding: var(--space-2) 0; text-align: center; border-radius: var(--radius-sm); }
+thead { color: var(--color-text-muted); }
+tbody td { background: var(--color-surface-sunken); }
+tbody .inspecting th { background: var(--color-study); color: var(--color-paper); }
+td.changed { font-weight: 700; text-decoration: underline; text-underline-offset: 3px; background: var(--color-study-soft); }
+.right td.changed { background: var(--color-success-bg); }
+.letters button[aria-pressed=true] b { outline: 2px solid currentColor; outline-offset: 2px; }
+.letters .wrong[aria-pressed=true] b { outline-color: var(--color-danger-text); }
+@media (prefers-reduced-motion: no-preference) {
+  .matrix { animation: rise 240ms var(--ease-out) 180ms backwards; }
+  td.changed { animation: ink 210ms var(--spring-snappy) backwards; }
+}

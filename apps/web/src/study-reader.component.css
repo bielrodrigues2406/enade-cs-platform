@@ -107,3 +107,8 @@ input:checked + span { color: var(--color-paper); background: var(--color-accent
 }
 .toolbar .bookmark { margin: 0 -10px 0 0; }
 .bookmark[aria-pressed=true] svg { color: var(--color-study); fill: currentColor; }
+
+@media (prefers-reduced-motion: no-preference) {
+  article { animation: enter 175ms var(--ease-out); }
+}
+@keyframes enter { from { opacity: .4; transform: translateY(6px); } }

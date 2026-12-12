@@ -55,7 +55,7 @@ export class StudyReaderComponent {
 
   constructor() {
     afterNextRender(() => this.shown.emit());
-    afterRenderEffect(() => {
+    afterRenderEffect(onCleanup => {
       const page = this.page().nativeElement;
       const correction = this.answer();
       const changing = this.editing();
@@ -63,7 +63,16 @@ export class StudyReaderComponent {
       const target = failure ? "[role=alert]" : changing ? "input" : correction ? ".verdict" : "h1";
       const focus = changing && !failure ? page.querySelector<HTMLElement>("input:checked") : null;
       page.scrollTop = 0;
-      (focus ?? page.querySelector<HTMLElement>(target))?.focus({preventScroll: !changing && !failure});
+      const element = focus ?? page.querySelector<HTMLElement>(target);
+      // Após Enter no rádio, o Orca precisa receber a remoção antes do novo foco.
+      // Nunca roubar o foco de quem já começou a navegar no intervalo.
+      const before = document.activeElement;
+      let frame = requestAnimationFrame(() => {
+        frame = requestAnimationFrame(() => {
+          if (document.activeElement === before) element?.focus({ preventScroll: !changing && !failure });
+        });
+      });
+      onCleanup(() => cancelAnimationFrame(frame));
     });
   }
 

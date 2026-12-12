@@ -787,6 +787,7 @@ class App {
   }
   async openNext() {
     const publicNext = this.publicQuestion()?.next;
+    if (this.loading()) return;
     if (publicNext) {
       this.openPublicPath(publicNext.path);
       return;
@@ -837,7 +838,7 @@ class App {
       this.editing.set(retry);
     }, () => request === this.requestNumber);
     this.leaveHomePath();
-    this.focusMain();
+    window.scrollTo({ top: 0, behavior: "instant" });
   }
   async open(id: string, retry = false) {
     if (!this.leavePersonalDraft(() => void this.open(id, retry))) return;
@@ -1588,6 +1589,7 @@ class App {
       startViewTransition?: (callback: () => void) => unknown;
     };
     if (
+      !!this.question() ||
       !doc.startViewTransition ||
       matchMedia("(prefers-reduced-motion: reduce)").matches
     ) {

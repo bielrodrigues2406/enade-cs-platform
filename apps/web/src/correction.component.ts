@@ -1,7 +1,7 @@
 import { Component, computed, input, linkedSignal } from "@angular/core";
 import type { Question } from "./main";
 import { keyLabel } from "./public-pages";
-import { optionLetter, hasOptionText } from "./question-options";
+import { compareValues, optionLetter, hasOptionText } from "./question-options";
 
 type ConfirmedAnswer = NonNullable<Question["answer"]>;
 
@@ -19,6 +19,11 @@ export class CorrectionComponent {
   readonly choice = computed(() => this.index(this.answer().optionId));
   readonly key = computed(() => this.index(this.answer().correctOptionId));
   readonly comparing = linkedSignal(this.choice);
+  readonly values = computed(() => {
+    const options = this.question().options;
+    const compare = this.comparing() === this.key() ? this.choice() : this.comparing();
+    return compareValues(options[compare].text, options[this.key()].text);
+  });
   readonly published = computed(() => this.question().provenance?.exam.examFamily !== "ENEM");
   readonly paragraphs = computed(() => (this.answer().explanation || "").split(/\n\s*\n/).filter(Boolean));
   readonly guide = computed(() => {
