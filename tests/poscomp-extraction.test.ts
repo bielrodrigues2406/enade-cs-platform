@@ -10,7 +10,8 @@ import {
 } from "../scripts/lib/poscomp-extraction.mjs";
 
 // Formato do POSCOMP na extração (POS-SRC1, inventário POS-INV1 §5). Páginas
-// e gabaritos sintéticos TEST ONLY, com a geometria dos cadernos da Fundatec.
+// e gabaritos sintéticos TEST ONLY, com a geometria dos cadernos da Fundatec
+// e do caderno da UFG (2015).
 const catalog = JSON.parse(readFileSync("data/poscomp-sources.json", "utf8"));
 const format = (year: number, extra = {}) => poscompFormat({ id: `test-only-poscomp-${year}`, year, ...extra }, catalog);
 
@@ -39,22 +40,26 @@ test("the POSCOMP format follows the blueprints confirmed for each year", () => 
   ]);
   assert.equal(format(2026).expectedOptionLetters, "ABCD");
   assert.equal(format(2026, { optionCount: 4 }).lastObjective, 70);
-  // Edições históricas 2017–2019: 5 alternativas e 3º bloco impresso como "Tecnologia da Computação".
-  for (const year of [2017, 2018, 2019]) {
+  // Edições históricas 2015–2019: 5 alternativas e 3º bloco impresso como "Tecnologia da Computação".
+  for (const year of [2015, 2016, 2017, 2018, 2019]) {
     const historic = format(year);
     assert.equal(historic.expectedOptionLetters, "ABCDE");
     assert.equal(historic.lastObjective, 70);
     assert.equal(historic.blockFor({ number: 51 }), "Tecnologia da Computação");
+    // Só o caderno da UFG (2015) é de coluna única.
+    assert.equal(historic.singleColumn, year === 2015);
   }
+  assert.equal(recent.singleColumn, false);
   // Sem faixa conferida não há formato: nada de herdar o de outra edição.
-  assert.throws(() => format(2016), /2016 ainda não conferido/);
+  assert.throws(() => format(2014), /2014 ainda não conferido/);
   assert.throws(() => format(2026, { optionCount: 5 }), /5 alternativas e o formato da edição, 4/);
   assert.throws(() => poscompFormat({ id: "test-only", year: 2024 }, { documents: [] }), /faixas de formato/);
 });
 
-test("option markers are the letter followed by a parenthesis", () => {
+test("option markers are the letter followed by a parenthesis, or between parentheses (UFG)", () => {
   const marker = (text: string) => letterParenMarker({ text, xMin: 0, yMin: 0, xMax: 10, yMax: 12 });
-  assert.deepEqual(["A)", "E)", "F)", "A", "a)", "A)B"].map(marker), ["A", "E", null, null, null, null]);
+  assert.deepEqual(["A)", "E)", "F)", "A", "a)", "A)B", "(A)", "(E)", "(F)", "(A"].map(marker),
+    ["A", "E", null, null, null, null, "A", "E", null, null]);
 });
 
 test("answer keys read the grid, the vertical table, annulled items and the definitive label", () => {
@@ -86,6 +91,8 @@ test("answer keys read the grid, the vertical table, annulled items and the defi
   ]);
   assert.equal(pairs2018.definitive, true);
   assert.throws(() => parsePoscompAnswerKey("1 2\nA B\n1 2\nC B"), /contraditório para Q1/);
+  // A UFG (2015) chama o definitivo de "Gabarito Final".
+  assert.equal(parsePoscompAnswerKey("Gabarito Final do POSCOMP 2015\n1 D").definitive, true);
   // Preliminar, gabarito só em imagem (sem texto) e resposta contraditória.
   assert.equal(parsePoscompAnswerKey("Gabarito Preliminar\n01 - A").definitive, false);
   assert.deepEqual(parsePoscompAnswerKey(""), { answers: new Map(), definitive: false });
@@ -163,6 +170,52 @@ test("historical 2017–2019 headers/footers, lowercase question references and 
   const tipo2 = docs.find((d: { id: string }) => d.id === "poscomp-2017-tipo2-exam");
   assert.equal(selectAnswerKey(docs, tipo1)?.id, "poscomp-2017-tipo1-answer-key");
   assert.equal(selectAnswerKey(docs, tipo2), null);
+});
+
+test("the 2016 header, dashed footer and plural block title leave as noise", () => {
+  const sheet = a4([
+    ...line("394_POSCOMP_V6_26/8/201615:48:11", 42.5, 35.5, 9.6),
+    ...line("QUESTÃO 50 – Quanto espaço ocupa o arquivo?", 42.5, 60),
+    ...options("ABCDE", 82),
+    ...line("TECNOLOGIAS DE COMPUTAÇÃO", 220, 160),
+    ...line("QUESTÃO 51 – Quais estão corretos?", 42.5, 180),
+    ...options("ABCDE", 202),
+    ...line("Execução: Fundatec   5", 42.5, 786.9),
+    ...line("EXAME POSCOMP – 2016", 250, 797.9),
+  ]);
+  format(2016).markNoise([sheet]);
+  const kept = sheet.words.filter((w) => !w.noise).map((w) => w.text).join(" ");
+  assert.doesNotMatch(kept, /394_POSCOMP|TECNOLOGIAS|EXAME|Fundatec/);
+  assert.deepEqual(segmentQuestions([sheet], format(2016)).map((q) => q.key), ["Q50", "Q51"]);
+});
+
+test("the 2015 UFG booklet: rule around the label, (A) markers, page footer and a single column", () => {
+  const ufg = format(2015);
+  const rule = (x: number, y: number) => ({ text: "▬▬▬▬▬▬▬▬", xMin: x, yMin: y, xMax: x + 400, yMax: y + 12.2 });
+  const sheet = a4([
+    ...line("UFG/CS EXAME NACIONAL PARA INGRESSO NA PÓS-GRADUAÇÃO EM COMPUTAÇÃO 2015", 33, 30, 9.6),
+    { text: "▬", xMin: 33, yMin: 60, xMax: 40, yMax: 72.2 }, ...line("QUESTÃO 32", 44, 60), rule(120, 60),
+    ...line("Seja G um grafo e a matriz:", 33, 76),
+    // Matriz à direita do meio e texto curto à esquerda: nenhuma palavra cruza o
+    // meio da página (Q32 real), que mesmo assim não tem duas colunas.
+    ...line("1 0 1", 310, 100), ...line("0 0 1", 310, 112.2),
+    ...[..."ABCDE"].flatMap((letter, i) => line(`(${letter}) grafo ${i + 1}`, 33, 140 + i * 12.2)),
+    // Rótulo colado ao fio ("▬QUESTÃO 33").
+    ...line("▬QUESTÃO 33", 33, 220), rule(120, 220),
+    ...line("O algoritmo de busca em", 33, 236),
+    ...[..."ABCDE"].flatMap((letter, i) => line(`(${letter}) opção ${i + 1}`, 33, 252 + i * 12.2)),
+    ...line("14/26", 280, 800, 9.6),
+  ]);
+  ufg.markNoise([sheet]);
+  const kept = sheet.words.filter((w) => !w.noise).map((w) => w.text).join(" ");
+  assert.doesNotMatch(kept, /▬|UFG\/CS|14\/26/);
+  const questions = segmentQuestions([sheet], ufg);
+  assert.deepEqual(questions.map((q) => q.key), ["Q32", "Q33"]);
+  assert.ok(questions[0].regions.every((r: { x0: number; x1: number }) => r.x0 === 0 && r.x1 === sheet.width));
+  const items = classify(questions, { answers: new Map([["Q32", "E"], ["Q33", "C"]]), definitive: true,
+    graphicsByPage: new Map(), symbolPages: new Set(), keyAvailable: true, ...ufg });
+  assert.deepEqual(items.map((item: { options: { letter: string }[] }) => item.options.map((o) => o.letter).join("")),
+    ["ABCDE", "ABCDE"]);
 });
 
 test("a formula raised above the next header belongs to that question, not to the last option", () => {

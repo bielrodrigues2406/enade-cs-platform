@@ -48,9 +48,15 @@ function attachRaisedHeaderParts(lines) {
 /**
  * Percorre páginas → colunas → linhas e distribui as linhas pelas questões.
  * Cada questão guarda as regiões (página, coluna, faixa vertical) que ocupa,
- * usadas depois para atribuir figuras.
+ * usadas depois para atribuir figuras. `singleColumn` desliga a detecção de
+ * colunas em cadernos de coluna única, onde uma figura centrada pode deixar o
+ * meio da página sem palavras e parecer o vão entre duas colunas.
  */
-export function segmentQuestions(pages, { unnumberedDiscursive = false, optionMarker = symbolOptionMarker } = {}) {
+export function segmentQuestions(pages, {
+  unnumberedDiscursive = false,
+  optionMarker = symbolOptionMarker,
+  singleColumn = false,
+} = {}) {
   const questions = [];
   let current = null;
   let ended = false;
@@ -60,7 +66,8 @@ export function segmentQuestions(pages, { unnumberedDiscursive = false, optionMa
     if (ended) return;
     const bands = pageBands(page);
     const words = contentWords(page, bands);
-    for (const column of splitColumns(page, words)) {
+    const columns = singleColumn ? [{ x0: 0, x1: page.width, words }] : splitColumns(page, words);
+    for (const column of columns) {
       if (ended) break;
       let region = null;
       const openRegion = (y) => {
