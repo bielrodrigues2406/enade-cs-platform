@@ -263,6 +263,7 @@
             <section class="page-intro catalog-intro">
               <div>
                 <h1>Banco de questões</h1>
+                @defer (on immediate) { <app-saved-list (navigate)="openPublicPath($event)" /> }
                 @if (origin === "generated") {
                   <p>Questões geradas por IA para treinar cada área, separadas das provas oficiais. Cada uma explica a resposta e por que as outras estão erradas.</p>
                 } @else {

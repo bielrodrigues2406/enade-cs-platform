@@ -1,4 +1,5 @@
-import { Component, ElementRef, afterNextRender, afterRenderEffect, computed, input, model, output, viewChild } from "@angular/core";
+import { SavedQuestions } from "./saved-questions";
+import { Component, ElementRef, afterNextRender, afterRenderEffect, computed, inject, input, model, output, viewChild } from "@angular/core";
 import type { Question } from "./main";
 import type { PublicQuestion } from "./public-pages";
 import { QuestionContentComponent } from "./question-content.component";
@@ -15,6 +16,7 @@ import { optionLetter, hasOptionText } from "./question-options";
   styleUrl: "./study-reader.component.css",
 })
 export class StudyReaderComponent {
+  readonly saved = inject(SavedQuestions);
   readonly question = input.required<Question>();
   readonly context = input<PublicQuestion | null>(null);
   readonly position = input<{ index: number; total: number } | null>();

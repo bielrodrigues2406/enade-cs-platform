@@ -10,6 +10,12 @@
   @if (at) {
     <span class="resolution-position">{{ at.index + 1 }} de {{ at.total }}<span class="visually-hidden">{{ context() ? " nesta prova" : " nesta seleção" }}</span></span>
   }
+  @if (source) {
+    <button class="text-button bookmark" [attr.aria-pressed]="saved.has(q.id)" aria-label="Salvar questão"
+      (click)="saved.toggle(q.id)">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3h14v18l-7-5-7 5z"/></svg>
+    </button>
+  }
   @if (at) {
     <div class="progress" aria-hidden="true">
       @for (part of segments(); track $index) {
@@ -21,6 +27,7 @@
 
 <div class="pages" #page>
   <article>
+    @if (saved.error()) { <p role="alert">{{ saved.error() }}</p> }
     @if (error()) {
       <div class="notice" role="alert" tabindex="-1">
         <p>{{ error() }}</p>

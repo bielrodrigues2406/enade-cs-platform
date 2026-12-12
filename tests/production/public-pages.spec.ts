@@ -309,3 +309,20 @@ test("o resultado compara as tentativas da seleção e refaz a questão no ender
   await expect(totals).toHaveText(["1 de 2", "2 de 2"]);
   await expect(page.locator("app-study-result li")).toHaveCount(2);
 });
+
+test("marcação por ID da versão sobrevive ao reload e pode ser removida nas salvas", async ({ page }) => {
+  await page.goto(ORIGIN + EDITION + "/q1");
+  const save = page.getByRole("button", { name: "Salvar questão" });
+  await save.click();
+  await expect(save).toHaveAttribute("aria-pressed", "true");
+  await page.reload();
+  await expect(save).toHaveAttribute("aria-pressed", "true");
+  await page.goto(ORIGIN + "/questoes");
+  await page.getByRole("button", { name: /Questões salvas/ }).click();
+  const dialog = page.getByRole("dialog", { name: "Questões salvas" });
+  await expect(dialog.getByRole("link")).toHaveAttribute("href", EDITION + "/q1");
+  await dialog.getByRole("button", { name: /Remover das salvas/ }).click();
+  await expect(dialog.getByRole("link")).toHaveCount(0);
+  await page.keyboard.press("Escape");
+  await expect(dialog).toBeHidden();
+});

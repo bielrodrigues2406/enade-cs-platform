@@ -1,3 +1,5 @@
+import { SavedQuestions } from "./saved-questions";
+import { SavedListComponent } from "./saved-list.component";
 import { StudySession } from "./study-session";
 import { StudyResultComponent } from "./study-result.component";
 import { StudyReaderComponent } from "./study-reader.component";
@@ -145,6 +147,7 @@ export type Question = Summary & {
   },
   imports: [
     StudyReaderComponent,
+    SavedListComponent,
     StudyResultComponent,
     ServiceNoticeComponent,
     StudyNavigationComponent,
@@ -313,11 +316,16 @@ class App {
   private choice = inject(ChoiceService);
   readonly engagement = inject(EngagementService);
   readonly news = inject(NewsService);
+  readonly saved = inject(SavedQuestions);
+  @HostListener("window:storage")
+  refreshBookmarks() { this.saved.reload(); }
   readonly resume = inject(ResumeService);
   /** "Continuar de onde parou" acompanha quem está na sessão: conta ou visitante deste navegador. */
   private readonly resumeOwner = effect(() => {
     const session = this.session();
-    this.resume.scope(session.mode === "account" ? `account:${session.email}` : "guest");
+    const owner = session.mode === "account" ? `account:${session.email}` : "guest";
+    this.resume.scope(owner);
+    this.saved.scope(owner);
   });
   private identityGeneration = 0;
   private identityTransition = 0;

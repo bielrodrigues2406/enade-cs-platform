@@ -106,3 +106,7 @@
   :host(.reading) header, :host(.reading) app-study-navigation { display: none; }
   :host(.reading) .layout:has(app-study-navigation) { display: block; min-height: 0; }
 }
+@media (max-width: 360px) {
+  .news-trigger .news-badge { display: none; }
+  .header-actions, .header-brand-group { gap: var(--space-1); }
+}

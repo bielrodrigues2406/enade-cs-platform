@@ -1,3 +1,4 @@
+import { SavedListComponent } from "./saved-list.component";
 import {
   Component,
   ElementRef,
@@ -64,7 +65,7 @@ let cachedCollection: Collection | null = null;
  */
 @Component({
   selector: "app-landing",
-  imports: [CourseExamComponent, CoverShelfComponent, ExamIndexComponent],
+  imports: [SavedListComponent, CourseExamComponent, CoverShelfComponent, ExamIndexComponent],
   templateUrl: "./landing.component.html",
   styleUrl: "./landing.component.css",
 })

@@ -35,6 +35,7 @@
       <div class="in-ask-head">
         <div>
           <h2 id="in-ask-title">Isso já caiu?</h2>
+          <app-saved-list (navigate)="navigate.emit($event)" />
           <p class="in-ask-lead">{{ askLead() }}</p>
         </div>
         <div class="in-ask-fields" [hidden]="state() === 'ready' && !shelves().length">
