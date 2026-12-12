@@ -46,6 +46,7 @@
               [id]="searchId"
               [value]="query()"
               (input)="onType($any($event.target).value)"
+              maxlength="80"
               autocomplete="off"
               spellcheck="false"
               enterkeyhint="search"
@@ -63,13 +64,21 @@
               </select>
             }
           </div>
-          <p class="in-count" id="in-count" aria-live="polite">
+          <label class="in-resolved">
+            <input #filter type="checkbox" [checked]="resolved()" (change)="toggleResolved(filter.checked)" />
+            Com resolução
+          </label>
+          <p class="in-count" id="in-count" aria-live="polite" [attr.aria-busy]="pending()">
             @if (searchError()) {
-              <span class="in-error">Não foi possível buscar agora.</span>
+              <span class="in-error">{{ searchError() }}</span>
               <button type="button" class="in-link" (click)="retrySearch()">Tentar de novo</button>
+            } @else if (pending() && !visibleRows().length) {
+              Buscando…
             } @else if (state() === "ready") {
               @if (count(); as line) {
-                @if (line.kind === "idle") {
+                @if (line.kind === "idle" && resolved()) {
+                  <b>{{ number(matches().length) }}</b> {{ matches().length === 1 ? "questão" : "questões" }} com resolução.
+                } @else if (line.kind === "idle") {
                   <b>{{ number(line.questions) }}</b> questões oficiais em {{ number(line.editions) }} provas. Digite um assunto.
                 } @else if (line.kind === "found") {
                   <b>{{ number(line.total) }}</b> {{ line.total === 1 ? "questão" : "questões" }} sobre <strong>“{{ line.query }}”</strong>
@@ -89,7 +98,7 @@
                       e <button type="button" class="in-link" (click)="pickScope(null)">mais {{ line.more }} {{ line.more === 1 ? "curso" : "cursos" }}</button>
                     }.
                   } @else {
-                    Tente outra palavra.
+                    {{ resolved() ? "Tente outra palavra ou remova o filtro." : "Tente outra palavra." }}
                   }
                 }
               }
@@ -109,6 +118,29 @@
       @switch (state()) {
         @case ("ready") {
           @if (shelves().length) {
+            @if (visibleRows().length) {
+              <ol class="in-results" aria-label="Questões encontradas">
+                @for (row of visibleRows(); track row.question.versionId) {
+                  <li>
+                    <a [href]="row.question.path" (click)="followQuestion($event, row.question.path)">
+                      <span class="in-num"><span class="visually-hidden">Questão </span>{{ questionNumber(row.question.number) }}</span>
+                      <span>
+                        <span class="in-result-label">{{ row.label }}</span>
+                        <strong>{{ row.question.subject || row.question.topic }}</strong>
+                        <small>
+                          @if (row.question.subject) { {{ row.question.topic }} · }
+                          {{ row.question.hasResolution ? "Com resolução" : "Só gabarito" }}
+                        </small>
+                      </span>
+                      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h18m-7-7 7 7-7 7"/></svg>
+                    </a>
+                  </li>
+                }
+              </ol>
+              @if (limit() < matches().length) {
+                <button type="button" class="outline in-more" (click)="showMore()">Ver mais questões</button>
+              }
+            }
             <app-cover-shelf [shelves]="shelves()" [hits]="hits()" [query]="shown()" [scope]="scope()" [linkShelves]="!course()" (navigate)="navigate.emit($event)" />
           } @else {
             <p class="in-status is-empty" role="status">Ainda não há provas publicadas. Elas aparecem aqui assim que entrarem no banco.</p>

@@ -6,9 +6,11 @@ import {
   collectionFacts,
   countLine,
   degreeOf,
+  examMap,
   fanPaths,
   hitsByEdition,
   leadText,
+  searchRows,
   searchUrl,
   shelfNote,
   splitText,
@@ -45,6 +47,7 @@ function edition(path: string, shortLabel: string, year: number, questions: numb
     path,
     shortLabel,
     year,
+    questionCount: questions,
     cover: {
       titlePage,
       images: [
@@ -52,7 +55,9 @@ function edition(path: string, shortLabel: string, year: number, questions: numb
         { url: `${path}/capa-300.webp`, width: 300, height: 424 },
       ],
     },
-    questions: Array.from({ length: questions }, (_, index) => ({ number: index + 1, topic: "", path: `${path}/q${index + 1}` })),
+    questions: Array.from({ length: questions }, (_, index) => ({
+      versionId: `${path}-v${index}`, hasResolution: index === 0, number: index + 1, topic: "", subject: null, path: `${path}/q${index + 1}`,
+    })),
   };
 }
 
@@ -171,4 +176,28 @@ test("hits are indexed by edition path and the search address carries the scope"
   assert.equal(hitsByEdition(null).size, 0);
   assert.equal(searchUrl("árvore b", null), "/api/search?q=%C3%A1rvore+b");
   assert.equal(searchUrl("", "poscomp"), "/api/search?q=&track=poscomp");
+});
+
+test("a 90-slot map keeps gaps, including unpublished questions at the end", () => {
+  const source = edition("/prova", "2021", 2021, 3);
+  const data = { ...source, questionCount: 90, questions: [source.questions[0], source.questions[2]] };
+  const slots = examMap(data);
+  assert.equal(slots.length, 90);
+  assert.equal(slots[0].question?.path, "/prova/q1");
+  assert.equal(slots[1].question, undefined);
+  assert.equal(slots[2].question?.path, "/prova/q3");
+  assert.equal(slots.at(-1)?.question, undefined);
+  assert.equal(examMap({ ...data, questionCount: null }).length, 3);
+  assert.equal(examMap({ ...data, questionCount: 2 }).length, 3);
+});
+
+test("resolved-only applies to all editions and the links use the API paths", () => {
+  const tracks = [enade, poscomp, pnd];
+  assert.equal(searchUrl("árvore", "poscomp", true), "/api/search?q=%C3%A1rvore&track=poscomp&resolved=1");
+  assert.equal(searchRows(collection, tracks, null, null, false).length, 0);
+  assert.equal(searchRows(collection, tracks, "poscomp", null, true).length, 2);
+  const hits = new Map([["/poscomp/2025", [1, 4]], ["/enade/computacao/2005", [1]]]);
+  const resolved = searchRows(collection, tracks, null, hits, true);
+  assert.deepEqual(resolved.map((item) => item.question.path), ["/enade/computacao/2005/q1", "/poscomp/2025/q1"]);
+  assert.equal(searchRows(collection, tracks, null, hits, false).length, 3);
 });

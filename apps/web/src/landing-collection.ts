@@ -6,11 +6,19 @@ import type { ExamTrack } from "./exam-tracks";
 // linha de contagem), testadas em tests/landing-collection.test.ts.
 
 export type CoverImage = { url: string; width: number; height: number };
-export type CollectionQuestion = { number: number; topic: string; path: string };
+export type CollectionQuestion = {
+  versionId: string;
+  number: number;
+  topic: string;
+  subject: string | null;
+  path: string;
+  hasResolution: boolean;
+};
 export type CollectionEdition = {
   path: string;
   shortLabel: string;
   year: number;
+  questionCount: number | null;
   cover: { titlePage: boolean; images: CoverImage[] } | null;
   questions: CollectionQuestion[];
 };
@@ -201,9 +209,43 @@ function trackLabel(shelves: readonly Shelf[], trackId: string): string {
   return shelf ? ofTrack(shelf.track) : "";
 }
 
+/** Endereços e áreas vêm do acervo. A busca devolve só os números encontrados. */
+export function searchRows(
+  collection: Collection, tracks: readonly ExamTrack[], scope: string | null,
+  hits: ReadonlyMap<string, readonly number[]> | null, resolved: boolean,
+) {
+  if (!hits && !resolved) return [];
+  return collection.tracks.flatMap((track) => {
+    if (scope && scope !== track.id) return [];
+    const name = tracks.find((item) => item.available && item.id === track.id)?.name;
+    if (!name) return [];
+    return track.editions.flatMap((edition) => {
+      const numbers = hits && new Set(hits.get(edition.path));
+      return edition.questions
+        .filter((question) => (!numbers || numbers.has(question.number)) && (!resolved || question.hasResolution))
+        .map((question) => ({ question, label: `${name} ${edition.shortLabel}` }));
+    });
+  });
+}
+
+/** A numeração vem do PDF. Uma lacuna fica visível, sem criar um link falso. */
+export function examMap(edition: CollectionEdition) {
+  const byNumber = new Map(edition.questions.map((question) => [question.number, question]));
+  const length = Math.max(edition.questionCount ?? 0, ...byNumber.keys());
+  return Array.from({ length }, (_, index) => ({
+    number: index + 1,
+    question: byNumber.get(index + 1),
+  }));
+}
+
+export function questionNumber(value: number): string {
+  return String(value).padStart(2, "0");
+}
+
 /** Endereço da busca no servidor. */
-export function searchUrl(query: string, scope: string | null): string {
+export function searchUrl(query: string, scope: string | null, resolved = false): string {
   const params = new URLSearchParams({ q: query });
   if (scope) params.set("track", scope);
+  if (resolved) params.set("resolved", "1");
   return `/api/search?${params}`;
 }
