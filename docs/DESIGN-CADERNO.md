@@ -24,12 +24,12 @@ Referência de qualidade dentro do próprio produto: `/gabarito-2026` (masthead 
 
 ## 2. Leitura de design
 
-Plataforma pública e gratuita de estudo para provas oficiais brasileiras, começando por Computação; público de graduação e pós, sessões longas no celular e no computador. Linguagem de **caderno impresso e jornal**: papel claro, tinta, fios finos, serifa para enunciados, mono para índices e metadados. Movimento contido. Desde 12/2026 a paleta e a tipografia são as do laboratório de design (`design/lab`, PR #105): mesa de alabastro, ação e seleção em tinta escura (botões em pílula), terracota como único acento e Archivo na interface (valores em DESIGN-QUALITY §4). O produto é o conteúdo: a prova original, a página do PDF e o gabarito da banca.
+Plataforma pública e gratuita de estudo para provas oficiais brasileiras, começando por Computação; público de graduação e pós, sessões longas no celular e no computador. Linguagem de **caderno impresso e jornal**: papel claro, tinta, fios finos, serifa para enunciados, mono para índices e metadados. Movimento contido. A tipografia é a do laboratório de design (`design/lab`, PR #105), com Archivo na interface. Desde 12/12/2026 a paleta é a do estudo azul (PORT-3): mesa clara e fria, tinta naval no texto e uma única cor de ação em cobalto, que substituiu a tinta quase preta e a terracota (valores em DESIGN-QUALITY §5). O produto é o conteúdo: a prova original, a página do PDF e o gabarito da banca.
 
 ## 3. Marca
 
 - **Nome:** Caderno. Curto, editorial e independente de prova ou curso. O domínio continua `cadernocc.com.br`; o título da aba e o SEO usam "Caderno" (ADR-019 continua valendo para a estrutura dos títulos).
-- **Símbolo:** a capa de um caderno vista de frente, em tinta (`--color-cover`), com a fita marcadora em terracota (`--color-accent-bright`). É o único elemento de marca e aparece no cabeçalho, no favicon, nos ícones do aplicativo e no rodapé. (Até 12/2026 era a página com linha de margem e pautas sobre capa azul.)
+- **Símbolo:** a capa de um caderno vista de frente, em tinta naval (`--color-cover`), com a fita marcadora em cobalto (`--color-accent-bright`). É o único elemento de marca e aparece no cabeçalho, no favicon, nos ícones do aplicativo e no rodapé. (Até 12/2026 era a página com linha de margem e pautas sobre capa azul.)
 - **Assinatura:** "Caderno" em Archivo 760, sem subtítulo fixo. O curso e a prova não fazem parte da marca; eles são o **caderno aberto** (seção 4).
 - **Linha de margem:** fio vertical fino na cor de marca-texto atenuada, usado só na folha da questão. É assinatura, não estado.
 
@@ -67,6 +67,19 @@ Mesma composição atual (capa, para você estudar, lateral), mas **toda frase e
 - **Ler em texto:** o recorte ganha "Ler em texto" ao lado de "Ampliar" em qualquer largura (na etapa B, o botão deixou de ser só do celular, porque quem usa leitor de tela ou amplia a fonte também precisa dele). A transcrição continua identificada como automática e conferida por agentes, sem revisão humana, e a imagem continua valendo em caso de diferença.
 - **Banco:** na questão oficial com assunto, o assunto vira o título da linha e "POSCOMP 2026 · Questão 1" vira metadado; o ano só aparece no metadado quando o título e a referência ainda não o mostram.
 
+### 5.4 Resolução e correção (PORT-3, 12/2026)
+
+Decidido sobre a Q34 da ENADE 2021 Bacharelado (Dijkstra) a 390 × 844, comparando o produto, o laboratório #107 e dois estudos com o mesmo conteúdo real:
+
+- **Coluna contínua, não questão em foco.** O estudo A (enunciado, alternativas e correção na mesma coluna) deu 709 px de leitura na primeira dobra e as cinco alternativas em texto numa rolagem. O estudo B (barra fixa com letras e confirmar ao alcance do polegar) reservou 233 px para a barra e mostrou só letras. A barra fixa continua sendo a da prova (§5.3), onde a navegação pesa mais que a leitura.
+- **Original primeiro na questão em imagem; alternativas em texto quando existem.** Em 520 das 683 questões publicadas o recorte é a questão (ADR-010). A transcrição do enunciado é ruim justamente onde há figura ou código: rótulos do grafo soltos na Q34, código em uma linha só e "funcaol" na Q20. Por isso o recorte continua sendo o enunciado, com "Ampliar" e "Ler em texto". Já as alternativas, conferidas por dois agentes, saem limpas e passam a aparecer em texto ao lado da letra, com a ressalva "em caso de diferença, vale o recorte original". Se alguma alternativa não tem texto (é figura), a folha volta a ser só de letras (`question-options.ts`, a mesma regra no banco e na prova).
+- **Correção em camadas** (`answer-feedback.component`): primeiro o veredito com símbolo ("Você errou"/"Você acertou") e "Resposta salva no seu histórico."; depois a fileira de letras A–E com "Sua escolha" e "Gabarito" marcados, e as duas alternativas em texto, uma ao lado da outra. Tocar outra letra põe aquela alternativa ao lado do gabarito. Em seguida vêm a resolução em parágrafos na coluna de leitura, a fonte do gabarito, os conceitos e, no fim, a reflexão do Dudu. Se as alternativas são figuras, a fileira vira uma frase ("Você marcou B. Gabarito: C.") que manda comparar no recorte. Trocar a resposta nunca apaga a primeira tentativa: cada confirmação entra em `answer_event`.
+- **Uma ação, sempre no mesmo lugar** (`answer-dock.component`). O botão fica fixo no pé da coluna, com esmaecimento acima e a margem segura do aparelho: "Confirmar resposta" (apagado até a escolha), "Confirmando…", e depois "Próxima questão". Na última questão ele diz para onde vai ("Voltar à seleção", "Ir para o caderno de erros", "Todas as questões da prova"). "Refazer" fica ao lado e devolve as alternativas com a escolha anterior marcada. A última alternativa nunca fica atrás do botão. O botão usa `aria-disabled`, nunca `disabled`, para não perder o foco nem o Enter dado logo após a escolha.
+- **Modo questão no celular.** Até 700 px, com a questão aberta no banco ou na revisão, o cabeçalho e o rodapé do site saem e a barra da questão ocupa o topo, fixa: voltar, de onde é a questão ("ENADE 2021 · Ciência da Computação"), a posição ("1 de 2", lida como "1 de 2 nesta seleção") e o progresso em segmentos, até 12; acima disso, uma faixa contínua. O título vira "Questão 34", o número da prova. A página pública da questão mantém o cabeçalho público e o paginador próprio.
+- **Número não é posição.** "Questão 34" é o número da prova; a posição na lista ("32 de 33 · todas as questões" na página pública, "1 de 20 nesta seleção" no banco) fica no paginador ou na barra, longe do título.
+- **Nada sobre a leitura.** O aviso de conquista não aparece com a questão aberta, na prova nem nas telas de equipe; ele espera a pessoa sair (ADR-015).
+- **Movimento.** A referência mínima são os vídeos do #107, medidos quadro a quadro (confirmar → correção em cerca de 600 ms; detalhes em `docs/reviews/2026-12-12-port3-questao-no-celular.md`). Seleção em 150 ms. Na correção, o veredito entra em 180 ms; as letras entram em mola, uma a cada 35 ms a partir de 60 ms; a comparação sobe aos 200 ms e a resolução aos 280 ms; a última letra assenta perto de 590 ms. O rótulo do botão troca em 180 ms. Com movimento reduzido, tudo vira só opacidade. Nada desloca o enunciado.
+
 ## 6. Regras de implementação
 
 - Componentes novos com `templateUrl`/`styleUrl`; nada de HTML ou CSS em string TypeScript.
@@ -96,7 +109,7 @@ O laboratório de design (`design/lab`, PR #105) virou a referência das telas. 
 | PORT-1d | Página inicial deslogada (apresentação com o leque de capas, "Isso já caiu?", estantes por trilha, todas as provas) com cabeçalho e rodapé públicos do laboratório; substitui a antiga "Preparação ENADE" | entregue em `claude/design-caderno` |
 | PORT-2 | Página por curso (`/enade/computacao`, `/poscomp`, `/pnd/computacao`) no lugar do dossiê da trilha: a apresentação da página inicial só com o acervo do curso, "Como é a prova." (formato e áreas) e a prova completa pela página da edição | entregue em `claude/design-caderno` |
 | PORT-2b | Página do ENEM, só com dados reais (ou fixture rotulada) | a fazer |
-| PORT-3 | Prova e questão | a fazer |
+| PORT-3 | Prova e questão. Primeira entrega (12/12): paleta azul, alternativas transcritas na questão em imagem, correção em camadas, posição separada do número e aviso de conquista fora da questão. Segunda rodada, no patamar dos vídeos do #107: modo questão no celular, botão fixo de confirmar e avançar, fileira de letras com comparação e "Refazer" (§5.4) | referência em `claude/elegant-einstein-u5hxy5`, sem PR; o design passou ao Codex em 12/12 |
 | PORT-4 | Início logado, shell, seletor de prova e paleta de comandos | a fazer |
 
 ### Onde está a página inicial (PORT-1d)
