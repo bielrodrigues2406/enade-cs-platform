@@ -480,6 +480,20 @@
      }
     ]
    }
+  },
+  "poscomp-2015-exam": {
+   "Q42": {
+    "note": "Estende a direita até x1=426 para incluir as setas e o rótulo \"Saídas\" da figura (borda em x=420), finos demais para a detecção de figuras (página 17).",
+    "boxes": [
+     {
+      "page": 17,
+      "x0": 26.8,
+      "y0": 273.79,
+      "x1": 426.0,
+      "y1": 487.26
+     }
+    ]
+   }
   }
  }
 }
