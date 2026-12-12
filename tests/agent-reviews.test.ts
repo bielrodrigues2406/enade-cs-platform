@@ -33,8 +33,8 @@ test("every review the deploy bootstrap publishes has its exam and key in a cata
   }
 });
 
-test("the POSCOMP 2022–2026 pilot is published and held reviews stay out of the bootstrap", () => {
-  for (const year of [2022, 2023, 2024, 2025, 2026])
+test("the POSCOMP 2018–2019 and 2022–2026 editions are published and held reviews stay out of the bootstrap", () => {
+  for (const year of [2018, 2019, 2022, 2023, 2024, 2025, 2026])
     assert.ok(topLevelReviews.includes(`poscomp-${year}-exam.json`), `POSCOMP ${year} fora da publicação`);
   for (const name of jsonFiles(HELD)) {
     assert.ok(!topLevelReviews.includes(name), `${name} aparece também no nível de cima`);

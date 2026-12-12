@@ -199,6 +199,48 @@
       ]
     },
     {
+      "document": "poscomp-2018-exam",
+      "pdfSha256": "f32d14588519d7a9306c807ece6e6895cd1be448e6e15ff5b44df8c08822ced4",
+      "titlePage": true,
+      "images": [
+        {
+          "file": "poscomp-2018-exam-300.webp",
+          "width": 300,
+          "height": 424,
+          "sha256": "64809e210a973ad5580bf8103fa63e6ef4be720e01bf58ffec2607762412e710",
+          "bytes": 17904
+        },
+        {
+          "file": "poscomp-2018-exam-600.webp",
+          "width": 600,
+          "height": 848,
+          "sha256": "e1ec8c5713e62d546519a0eb5cf6718d801395ab4e8b37997fcd899ade0cf207",
+          "bytes": 53968
+        }
+      ]
+    },
+    {
+      "document": "poscomp-2019-exam",
+      "pdfSha256": "d6bac0dc899d43d673f94f72d6e798223077a8c216eb197c92eecc4dd842e42d",
+      "titlePage": true,
+      "images": [
+        {
+          "file": "poscomp-2019-exam-300.webp",
+          "width": 300,
+          "height": 424,
+          "sha256": "b94a9ec50c7b142ef3fd32f446e010c49e90d37c3d91fd7c407a31f5f215fa6e",
+          "bytes": 16984
+        },
+        {
+          "file": "poscomp-2019-exam-600.webp",
+          "width": 600,
+          "height": 848,
+          "sha256": "fd4b9912a26a393a225670c9865ecf1fbc9c4a3cd7e25981eec1e7b10efbfcaf",
+          "bytes": 51742
+        }
+      ]
+    },
+    {
       "document": "poscomp-2022-exam",
       "pdfSha256": "e445ac0ba9ef1160985bf398caa712acd4c453d4220f100c54b872db109ec1da",
       "titlePage": true,
