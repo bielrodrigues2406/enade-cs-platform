@@ -37,15 +37,15 @@ test("a term matches the start of a word, with a simple stem", () => {
   assert.ok(matches("c++", "escrito em C++ e Java"), "caracteres especiais escapados");
 });
 
-const question = (trackId: string, editionPath: string, number: number, text: string) =>
-  ({ trackId, editionPath, number, text: fold(text) });
+const question = (trackId: string, editionPath: string, number: number, text: string, hasResolution = true) =>
+  ({ trackId, editionPath, number, text: fold(text), hasResolution });
 
 function index(): SearchIndex {
   return {
     trackIds: ["enade-computacao", "poscomp"],
     questions: [
       question("enade-computacao", "/enade/computacao/2021-bacharelado", 3, "pilha e fila"),
-      question("enade-computacao", "/enade/computacao/2021-bacharelado", 9, "a pilha de chamadas recursivas"),
+      question("enade-computacao", "/enade/computacao/2021-bacharelado", 9, "a pilha de chamadas recursivas", false),
       question("enade-computacao", "/enade/computacao/2017-bacharelado", 12, "árvore AVL"),
       question("poscomp", "/poscomp/2024", 5, "pilha"),
       question("poscomp", "/poscomp/2024", 40, "pilha"),
@@ -83,4 +83,13 @@ test("an empty query finds nothing and still brings the suggestions with questio
   assert.deepEqual(empty.suggestions, [{ term: "recursão", total: 1 }, { term: "árvore", total: 1 }, { term: "pilha", total: 5 }]);
   assert.deepEqual(searchView(searchIndex, "", "poscomp").suggestions, [{ term: "pilha", total: 3 }]);
   assert.equal(searchIndex.suggestions.size, 2, "contadas uma vez por escopo");
+});
+
+test("as sugestões com resolução têm contagens próprias no cache", () => {
+  const searchIndex = index();
+  const all = searchView(searchIndex, "", "enade-computacao");
+  const resolved = searchView(searchIndex, "", "enade-computacao", true);
+  assert.deepEqual(resolved.suggestions, [{ term: "árvore", total: 1 }, { term: "pilha", total: 1 }]);
+  assert.equal(all.suggestions.find(({ term }) => term === "pilha")?.total, 2);
+  assert.deepEqual(searchView(searchIndex, "", "enade-computacao"), all);
 });

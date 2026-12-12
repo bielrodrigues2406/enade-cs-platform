@@ -19,7 +19,7 @@ function row(overrides: Partial<CatalogRow>): CatalogRow {
     keyTitle: "Gabarito", keyUrl: "https://download.inep.gov.br/enade/gabarito.pdf", keyFinality: "DECLARED",
     versionId: `v-${overrides.sourceId ?? "s"}-${overrides.number ?? 1}`, number: 1, title: "Questão", topic: "Redes",
     excerpt: "Enunciado", fingerprint: `f-${overrides.sourceId ?? "s"}-${overrides.number ?? 1}`, promptLength: 120,
-    publishedAt: null, imageHashes: [],
+    publishedAt: null, imageHashes: [], questionCount: null, hasResolution: true,
     ...overrides,
   };
 }

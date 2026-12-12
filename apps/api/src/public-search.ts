@@ -19,7 +19,7 @@ export const MAX_TERMS = 8;
  */
 const SUGGESTIONS = ["recursão", "árvore", "grafo", "complexidade", "pilha", "autômato", "TCP", "SQL", "compilador"];
 
-type IndexedQuestion = { trackId: string; editionPath: string; number: number; text: string };
+type IndexedQuestion = { trackId: string; editionPath: string; number: number; text: string; hasResolution: boolean };
 type Suggestion = { term: string; total: number };
 
 export type SearchIndex = {
@@ -27,7 +27,7 @@ export type SearchIndex = {
   trackIds: string[];
   /** Na ordem do catálogo: trilha, edição e número. */
   questions: IndexedQuestion[];
-  /** Sugestões já contadas, por escopo ("" é o acervo inteiro). */
+  /** Sugestões já contadas, por trilha e filtro de resolução. */
   suggestions: Map<string, Suggestion[]>;
 };
 
@@ -64,7 +64,7 @@ export async function buildSearchIndex(catalog: PublicCatalog): Promise<SearchIn
     const row = texts.get(question.versionId);
     if (!row) return [];
     const text = fold(`${withoutMarkers(row.prompt)} ${question.topic} ${row.options}`);
-    return [{ trackId: edition.trackId, editionPath: edition.path, number: question.number, text }];
+    return [{ trackId: edition.trackId, editionPath: edition.path, number: question.number, text, hasResolution: question.hasResolution }];
   });
   return { trackIds: catalog.tracks.map((track) => track.id), questions, suggestions: new Map() };
 }
@@ -82,11 +82,12 @@ export async function searchIndex(): Promise<SearchIndex> {
 }
 
 /** Questões com todos os termos, na ordem do índice; sem termos, nenhuma. */
-export function findQuestions(index: SearchIndex, terms: readonly string[], trackId: string | null): IndexedQuestion[] {
+export function findQuestions(index: SearchIndex, terms: readonly string[], trackId: string | null, resolved = false): IndexedQuestion[] {
   if (!terms.length) return [];
   const patterns = terms.map(termPattern);
   return index.questions.filter((question) =>
-    (trackId === null || question.trackId === trackId) && patterns.every((pattern) => pattern.test(question.text)));
+    (!resolved || question.hasResolution) && (trackId === null || question.trackId === trackId)
+    && patterns.every((pattern) => pattern.test(question.text)));
 }
 
 function byEdition(found: readonly IndexedQuestion[]): SearchResult["editions"] {
@@ -102,12 +103,12 @@ function byTrack(index: SearchIndex, found: readonly IndexedQuestion[]): SearchR
     .sort((a, b) => b.total - a.total);
 }
 
-function suggestionsFor(index: SearchIndex, trackId: string | null): Suggestion[] {
-  const key = trackId ?? "";
+function suggestionsFor(index: SearchIndex, trackId: string | null, resolved: boolean): Suggestion[] {
+  const key = `${trackId ?? ""}:${resolved}`;
   let list = index.suggestions.get(key);
   if (!list) {
     list = SUGGESTIONS
-      .map((term) => ({ term, total: findQuestions(index, searchTerms(term), trackId).length }))
+      .map((term) => ({ term, total: findQuestions(index, searchTerms(term), trackId, resolved).length }))
       .filter((suggestion) => suggestion.total > 0);
     index.suggestions.set(key, list);
   }
@@ -115,8 +116,8 @@ function suggestionsFor(index: SearchIndex, trackId: string | null): Suggestion[
 }
 
 /** Contrato de GET /api/search (docs/API.md). `query` já validada; `trackId`, uma trilha do índice ou null. */
-export function searchView(index: SearchIndex, query: string, trackId: string | null): SearchResult {
-  const everywhere = findQuestions(index, searchTerms(query), null);
+export function searchView(index: SearchIndex, query: string, trackId: string | null, resolved = false): SearchResult {
+  const everywhere = findQuestions(index, searchTerms(query), null, resolved);
   const found = trackId === null ? everywhere : everywhere.filter((question) => question.trackId === trackId);
   return {
     query,
@@ -125,7 +126,7 @@ export function searchView(index: SearchIndex, query: string, trackId: string | 
     total: found.length,
     editions: byEdition(found),
     tracks: byTrack(index, everywhere),
-    suggestions: suggestionsFor(index, trackId),
+    suggestions: suggestionsFor(index, trackId, resolved),
   };
 }
 
@@ -147,9 +148,12 @@ function readTrack(index: SearchIndex, value: unknown): string | null {
 /** Leitura pública, sem sessão, como GET /api/collection. */
 @Controller("api/search")
 export class SearchController {
-  @Get() async search(@Query("q") q: unknown, @Query("track") track: unknown): Promise<SearchResult> {
+  @Get() async search(
+    @Query("q") q: unknown, @Query("track") track: unknown, @Query("resolved") resolved: unknown,
+  ): Promise<SearchResult> {
     const query = readQuery(q);
+    if (resolved !== undefined && resolved !== "1") fail("Filtro de resolução inválido.", 400);
     const index = await searchIndex();
-    return searchView(index, query, readTrack(index, track));
+    return searchView(index, query, readTrack(index, track), resolved === "1");
   }
 }
