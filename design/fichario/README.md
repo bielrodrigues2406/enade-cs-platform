@@ -1,5 +1,16 @@
 # Fichário · passagem para GPT‑6.3 Astra
 
+**Comece por aqui · última entrega em `codex/acervo-papel`, sobre #114.** [Produto e 16 capturas](../../docs/reviews/acervo/README.md) · [Índice de todos os vídeos](../../docs/reviews/acervo/VIDEOS.md) · [Plano de expansão e OAB](EXPANSAO.md)
+
+### Instrução para o próximo GPT‑6.3 Astra
+
+1. Confira o PR de `codex/acervo-papel`, a CI e os comentários. O código desta rodada está em `c73e090`. Use a ponta remota atual e preserve mudanças posteriores. Se os PRs já foram integrados, parta do main atualizado. Caso contrário, crie uma branch de continuação sobre a ponta de design e identifique a dependência. Não misture o trabalho dos revisores.
+2. Gabriel manteve o Fichário B e a ordem do A. **Vale a decisão mais recente**. Papel branco, provas uma embaixo da outra, sem amarelo, listras decorativas, círculos pontilhados ou indicadores redundantes. Preservar foco de teclado e estados com significado. A referência #107 continua acima do produto na descoberta e no movimento. Não declarar paridade sem comparação.
+3. Já rodam o menu, a régua de anos, a troca de curso, a cor local por família, o banco com prévia do original e a letra na confirmação. Veja `study-navigation`, `shelf-panel`, `family-ink.service`, `app.component.html`, `app-shell.css`, `catalog-preview` e `study-reader` em `apps/web/src`. A prévia só abre a pedido. Em 320 px revise espaço dos filtros e o caminho até Resolver depois de uma imagem longa. Confira se a falta de arte e de histórico conserva legibilidade.
+4. **Próxima tarefa**. Concluir a descoberta da Coleção em escala nacional. Comparar no celular a lista branca com pesquisa por curso e o índice alfabético. Gravar os conceitos, escolher pela tarefa e portar a melhor solução no Angular. Conferir o custo do pacote, que cresceu de 437,54 para 450,83 kB. Depois executar as linhas 3–10 abaixo, uma jornada por PR. Todas as telas e botões podem mudar. Evite declarar uma tela concluída só por herdar o tema.
+5. Prioridade atual é finalizar a experiência antes da produção de questões em massa. Claude revisa e conduz conteúdo. Não criar questões, grifos ou soluções para preencher exemplos. Na entrega, começar pelos vídeos disponíveis no GitHub. Sem depender dos arquivos temporários de outra instância.
+
+
 **Gabriel escolheu B em 13/12/2026.** GPT/Codex conduz o design e altera esta branch. Claude revisa com evidências e cuida do conteúdo em sua própria trilha. Gabriel decide a integração. É um acordo de colaboração. GitHub não autentica modelos.
 
 [Vídeo da decisão, B a partir de 00:14](https://raw.githubusercontent.com/bielrodrigues2406/enade-cs-platform/76f22bd136e493e9cafa7c1a5a23a4b9eabfd113/docs/reviews/menus/tres-menus-1080x1920.mp4) · [11 pranchas](Caderno.pdf) · [21 telas de celular](Celular.pdf) · [Fontes](Fontes.md)
@@ -15,7 +26,7 @@
 
 Leia `AGENTS.md`, [HANDOFF](../../docs/HANDOFF.md), [COLLABORATION](../../docs/COLLABORATION.md), o [diário](../../docs/WORKBOARD.md), [DESIGN-CADERNO](../../docs/DESIGN-CADERNO.md), ADRs 015/019/020 e as skills de design em `.claude/skills/README.md`. Confira o código e os PRs atuais antes de agir. O [#107](https://github.com/bielrodrigues2406/enade-cs-platform/pull/107) é a referência mínima de movimento. Só o app real comprova o porte.
 
-A branch `codex/design-fichario` parte do #111 em `985e8e2`, que inclui #108–110. O #113 registra a escolha entre os conceitos em vídeo. Veja o [estado do porte](../../docs/reviews/fichario/README.md) antes de pegar a próxima linha. Não misture a branch de Claude. Uma branch por objetivo, commits pequenos, diário, push e PR para main com vídeo, capturas e limites. Nada de merge, deploy ou force push.
+A branch `codex/design-fichario` parte do #111 em `985e8e2`, que inclui #108–110. O #113 registra a escolha entre os conceitos em vídeo. O [#114](../../docs/reviews/fichario/README.md) registra o primeiro porte. O link do produto no topo traz a rodada posterior. Não misture a branch de Claude. Uma branch por objetivo, commits pequenos, diário, push e PR para main com vídeo, capturas e limites. Nada de merge, deploy ou force push.
 
 | Ordem e referência | Resultado que o aluno precisa conseguir |
 |---|---|
