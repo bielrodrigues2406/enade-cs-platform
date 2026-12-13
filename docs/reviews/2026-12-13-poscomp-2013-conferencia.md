@@ -1,7 +1,7 @@
 # Conferência independente — POSCOMP 2013
 
 - **Prova:** `poscomp-2013-exam` (`78a0e3b4d938bb7e0c1aac3a31cf00fc596ca580858f24352f8abe9ddb4d0f5f`, 26 páginas, formato SBC 2010–2014)
-- **Manifesto de recortes:** `data/question-crop-manifests/poscomp-2013-exam.json` (`b0f072322e2716ab0e0f507ef1e5a040f1efaa6a784f37a3fbceedaa0dde016a`, 68 WebP sem perda das 67 objetivas válidas; `renderCopy` sem marcação vermelha `5303a46f…`)
+- **Manifesto de recortes:** `data/question-crop-manifests/poscomp-2013-exam.json` (`d85ff169540ea430d6eae602ab0970d30ae323b9c8003f8276439aff418febe3` após ajuste de margem em `06446cc`; originalmente conferido sobre `b0f07232…`; 68 WebP sem perda das 67 objetivas válidas; `renderCopy` sem marcação vermelha `5303a46f…`)
 - **Gabarito oficial definitivo:** `poscomp-2013-answer-key` (`22d35941be1f16020c1c201f4c54e2dd9ab66bac43fc3342768d99ee24f9485f`, baixado diretamente de `sbc.org.br/wp-content/uploads/2024/07/Gabarito2013.pdf`, 2 páginas, nota de retificação da Q22 de E para D)
 - **Papéis e harness:** extrator `claude` (`claude-code`), explicador `claude-explain-19` (`claude-code`), conferente `antigravity-review-poscomp-2013` (`antigravity`)
 - **Arquivo gerado:** `data/agent-reviews/held/poscomp-2013-exam.json`
@@ -13,22 +13,19 @@ Nada aqui é revisão humana.
 | Item | POSCOMP 2013 |
 | --- | --- |
 | Fidelidade | **67 de 67 aprovadas**; `Q4`, `Q14` e `Q26` anuladas no gabarito oficial definitivo (`*`) ficam fora. |
-| Cópia sem gabarito | **0 pixels vermelhos** (`R > 180, G < 60, B < 60`) em todos os 68 WebP; **68/68 SHA-256** idênticos ao manifesto e às explicações. |
-| Recortes | Todos os 68 WebP inspecionados visualmente um a um (incluindo `Q53-1`/`Q53-2` e a caixa manual da `Q40`, cujo arco direito da figura IV está íntegro). |
+| Cópia sem gabarito | **0 pixels vermelhos** (`R > 180, G < 60, B < 60`) em todos os 68 WebP; **68/68 SHA-256** idênticos ao manifesto `d85ff169…` e às explicações. |
+| Recortes | Todos os 68 WebP inspecionados visualmente um a um (incluindo `Q53-1`/`Q53-2`, a caixa manual da `Q40` e os 5 recortes reajustados em `06446cc`: `Q1`, `Q8`, `Q9`, `Q18` e `Q51`). |
 | Resolução às cegas × gabarito | **65 de 67** coincidem diretamente; `Q38` (literal `C`, oficial `E`) e `Q49` (`C`, oficial `D`) divergem; `Q70` fecha `C` sem o marcador `$` e não fecha com `$`. A letra registrada é sempre a do gabarito definitivo da SBC (`70/70` posições idênticas ao relatório do extrator). |
-| Explicações | **66 aceitas (`OK`)**, **1 recusada (`REJECTED`: `Q44`)**. |
+| Explicações | **67 de 67 aceitas (`OK`)** após a correção da `Q44` em `27e9a6b` (na 1ª rodada foram 66 aceitas e 1 recusada). |
 | Notas ao estudante (`studentNote`) | **12:** `Q10`, `Q15`, `Q24`, `Q25`, `Q31`, `Q34`, `Q38`, `Q43`, `Q49`, `Q50`, `Q69`, `Q70`. |
 | Sugestões sem recusa (`explanationNote`) | **3:** `Q19` e `Q32` (4 parágrafos; `PROCESS.md` recomenda até 3), `Q28` (grafia `"caracter"` no caderno). |
 
 **Como foi conferido (às cegas):** todos os 68 recortes WebP foram abertos, lidos e resolvidos antes de abrir o PDF do gabarito definitivo da SBC ou o arquivo `poscomp-2013-exam.explain.json`, congelando as 67 respostas independentes primeiro. Contas e verificações executadas em Python: aritmética racional exata de autovalores, inversa e determinantes (`Q2`, `Q3`, `Q5`, `Q8`), exponenciais/fatoriais/combinatória/estatística (`Q1`, `Q12`, `Q17`, `Q20`, `Q42`, `Q47`), simulação das 5 sequências de inserção em ABB (`Q23`), tabelas-verdade dos 4 circuitos em ampliação (`Q44`), graus dos 4 grafos em ampliação (`Q40`), leitura ponto a ponto da matriz PAL em ampliação (`Q50`), idempotência da equalização discreta de histograma em 5.000 imagens aleatórias (`Q59`), refinamento de partições do AFD de 8 estados (`Q66`) e ponto fixo de FIRST/FOLLOW com e sem `$` (`Q70`). Só depois cada frase e cada distrator das 67 explicações foram conferidos.
 
-## Explicação recusada
+## Reconferência (rodada 2 — `06446cc` e `27e9a6b`)
 
-| Questão | Motivo |
-| --- | --- |
-| `Q44` | Na figura do circuito IV (conferida em ampliação), a segunda porta lógica é **NOR** (entrada côncava com bolha), e não **NAND**. O circuito IV calcula `¬((a + c) + (b + c)) + c = ¬a·¬b + c`, e não `¬(ab) + c` como afirma o terceiro parágrafo. Para `a = 1, b = 0, c = 0`, o circuito IV real resulta em `0`, enquanto `¬(ab) + c` resulta em `1`. A fidelidade da questão está aprovada (`D`, pois I = II = III = `ab + ¬c`); falta refazer o terceiro parágrafo corrigindo a porta e a expressão de IV. |
-
-Critério mantido das conferências anteriores (`2026 Q11`, `2018 Q2`, `2017 Q1/Q2/Q4/Q9`): erro factual verificável na leitura da figura ou na conta de uma alternativa gera recusa (`explanationCheck: "REJECTED"`). A questão permanece aprovada na fidelidade, mas sai sem explicação (D11) até o ajuste do terceiro parágrafo pelo explicador.
+- **`Q44` (inicialmente `REJECTED`, agora `OK`):** na 1ª rodada, o 3º parágrafo descrevia a segunda porta do circuito IV como **NAND** e escrevia `¬(ab) + c` (falso para `a = 1, b = 0, c = 0`, onde o circuito dá `0` e a expressão dava `1`). Em `27e9a6b`, o explicador refez o 3º parágrafo identificando corretamente a porta **NOR** (corpo de OR com bolha) e derivando `¬((a + c) + (b + c)) = ¬a·¬b·¬c` e `¬a·¬b·¬c + c = ¬a·¬b + c`. Reconferida e aceita (`OK`).
+- **Cinco recortes ajustados (`06446cc`):** `Q1`, `Q8`, `Q9`, `Q18` e `Q51` (que perderam uma faixa de `< 3 pt` da questão vizinha) foram inspecionados visualmente um a um na nova versão — todos íntegros, sem corte e com **0 pixels vermelhos**. `cropsManifestSha256` (`d85ff169…`) e os 5 `fragments` foram atualizados em `data/agent-reviews/held/poscomp-2013-exam.json`.
 
 ## Notas ao estudante (`studentNote`)
 
@@ -39,7 +36,7 @@ Critério mantido das conferências anteriores (`2026 Q11`, `2018 Q2`, `2017 Q1/
 | `Q24` | A III diz `"múltiplo de 2"` onde a afirmação clássica diz `"potência de 2"` (descontado o ponteiro de 4 bytes de 1 024 bytes, 1 020 ainda é múltiplo de 2, mas não potência de 2); o gabarito `A` adota a leitura clássica. |
 | `Q25` | Não há consenso único sobre exatamente três operações básicas obrigatórias em qualquer TAD; o gabarito `C` adota inicialização (criação), inserção e remoção. |
 | `Q31` | Redação imprecisa em II (Java é compilada para bytecode e executada pela JVM) e V (C++ não tem "coletor de lixo manual", mas liberação explícita de memória). |
-| `Q34` | Há convenções que registram laço como `2` na diagonal da matriz de adjacências (para somar o grau) e outras que usam `1`; o gabarito `A` adota `1`. |
+| `Q34` | Há convenções que registram laço como `2` na diagonal da matriz de adjacências (para somar o grau) e outros que usam `1`; o gabarito `A` adota `1`. |
 | `Q38` | Como impressa, `L₂ = {(aⁿ)² | n ≥ 1} = {a²ⁿ | n ≥ 1}` é regular, o que tornaria II falsa e levaria à letra `C`; o gabarito definitivo `E` pressupõe `{a^(n²) | n ≥ 1}`. |
 | `Q43` | A inibição de interrupções só garante exclusão mútua em monoprocessadores e só evita impacto perceptível em seções críticas muito curtas. |
 | `Q49` | O enunciado só menciona lentidão periódica, sem métricas de memória ou E/S; `C` (*thrashing* em picos mitigado com mais RAM) também é defensável, mas o gabarito definitivo manteve `D`. |
@@ -69,10 +66,10 @@ Para `A11Y-FIG1` / `ADR-019` (descrição puramente estrutural futura, sem resol
 
 ## Retenção e validação
 
-- O arquivo permanece em `data/agent-reviews/held/poscomp-2013-exam.json` (fora do nível superior de `data/agent-reviews/`) até o ajuste da explicação da `Q44`, geração da capa e autorização de publicação de Gabriel.
-- **Validação local (Node 22, sem PostgreSQL local nem `pypdf` 6.10.0):** `parseReview()` aceitou `data/agent-reviews/held/poscomp-2013-exam.json` (67 aprovadas, 66 `OK`, 1 `REJECTED` [`Q44`], 12 `studentNote`, SHA do manifesto verificado); 27/27 testes locais sem banco passaram (`tests/agent-reviews.test.ts`, `tests/exam-covers.test.ts`, `tests/poscomp-extraction.test.ts`, `tests/poscomp-inventory.test.ts` e `tests/study-inventory.test.ts`). A suíte completa com banco de dados e `pypdf` roda no CI.
+- O arquivo permanece em `data/agent-reviews/held/poscomp-2013-exam.json` (fora do nível superior de `data/agent-reviews/`) até a geração da capa e autorização de publicação de Gabriel.
+- **Validação local (Node 22, sem PostgreSQL local nem `pypdf` 6.10.0):** `parseReview()` aceitou `data/agent-reviews/held/poscomp-2013-exam.json` (67 aprovadas, 67 `OK`, 0 `REJECTED`, 12 `studentNote`, SHA do manifesto `d85ff169…` e 68/68 SHA-256 dos WebP em disco verificados); 59/59 testes locais sem banco (`agent-reviews`, `assisted-publication-parse`, `exam-covers`, `poscomp-extraction`, `poscomp-inventory`, `study-inventory`, `question-extraction-boundaries`) passaram. A suíte completa com PostgreSQL e `pypdf` roda no CI.
 
 ## Próximos passos
 
-- **Claude:** corrigir o terceiro parágrafo da explicação da `Q44` (trocar NAND por NOR e `¬(ab) + c` por `¬a·¬b + c`); opcionalmente compactar `Q19` e `Q32` para até 3 parágrafos. Depois disso, o Antigravity reconferirá a `Q44`.
-- **Gabriel:** decidir quando autorizar a publicação do POSCOMP 2013 (com geração de capa e saída de `held/`) e confirmar se o próximo foco do Antigravity deve ser a conferência às cegas do POSCOMP 2015 ou a extração/explicação dos anos pares (2016, 2014, 2012).
+- **Claude / Gabriel:** PR #112 pronto para integração em `claude/elegant-einstein-u5hxy5` (conferência retida em `held/`; publicação depende de capa e autorização de Gabriel).
+- **Antigravity:** seguir a ordem recomendada nas conferências pendentes — primeiro **POSCOMP 2015**, depois **POSCOMP 2011**, deixando a extração/explicação dos anos pares (`2016`, `2014`, `2012`) na sequência.
