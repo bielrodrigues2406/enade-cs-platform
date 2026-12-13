@@ -1,0 +1,220 @@
+<svg class="icons" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <symbol id="logo" viewBox="0 0 32 32"><path fill="currentColor" stroke="none" d="M1 6q7-1 14 4v18Q9 24 1 24Zm30 0q-7-1-14 4v18q6-4 14-4ZM7 1q5 .7 9 5 4-4.3 9-5v3q-5 .6-9 4-4-3.4-9-4Z"/></symbol>
+    <symbol id="forward" viewBox="0 0 24 24"><path d="M3 12h18m-7-7 7 7-7 7"/></symbol>
+    <symbol id="back" viewBox="0 0 24 24"><path d="M21 12H3m7-7-7 7 7 7"/></symbol>
+    <symbol id="indice" viewBox="0 0 24 24"><path d="M9 5h12M9 12h12M9 19h12M3 5h1M3 12h1M3 19h1"/></symbol>
+    <symbol id="check" viewBox="0 0 24 24"><path d="m4 12 5 5L20 6"/></symbol>
+    <symbol id="x" viewBox="0 0 24 24"><path d="m5 5 14 14M19 5 5 19"/></symbol>
+    <symbol id="zoom" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="7.5"/><path d="m16 16 5 5M7 10.5h7M10.5 7v7"/></symbol>
+    <symbol id="open" viewBox="0 0 24 24"><path d="M14 4h6v6M4 10V4h6M4 14v6h6M14 20h6v-6"/></symbol>
+    <symbol id="right" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></symbol>
+    <symbol id="retry" viewBox="0 0 24 24"><path d="M3 5v6h6M3 11a9 9 0 1 1 1.7 6"/></symbol>
+  </defs>
+</svg>
+<main #viewport [class.cover]="tela()==='inicio'" [class.final]="tela()==='fim'">
+@if(tela()==='inicio'){
+  <section class="opening">
+    <div class="panorama">
+      <img [src]="img['sertao.webp']" class="land" alt="">
+      <header class="bar">
+        <span class="word"><svg><use href="#logo"/></svg>Caderno</span>
+        <button class="plain contents" (click)="mostrar('indice')"><svg><use href="#indice"/></svg>Índice</button>
+      </header>
+      <div class="mast">
+        <p class="eyebrow">Ciências Humanas</p>
+        <h1 tabindex="-1">Retratos do<br><em>Brasil</em></h1>
+      </div>
+    </div>
+    <div class="invitation">
+      <div class="edition">
+        <img [src]="img['enem.webp']" alt="Capa do caderno azul do ENEM 2023">
+        <div><h2>ENEM 2023</h2><p>1º dia · Caderno azul</p></div>
+        <div class="total"><strong>{{emCurso() ? respondidas()+' / '+itens.length : '0'+itens.length}}</strong><p>questões</p></div>
+      </div>
+      <button class="primary light" id="start" (click)="retomar()">
+        {{completa()?'Ver meu resultado':emCurso()?'Continuar estudo':'Começar a resolver'}} <svg><use href="#forward"/></svg>
+      </button>
+      @if(!salvo()){<small>O progresso vale só nesta sessão.</small>}
+    </div>
+  </section>
+}
+@if(tela()==='prova'|| tela()==='leitura'){
+ <div class="study">
+  <div class="top">
+    <header class="bar">
+      <button class="icon" (click)="tela()==='leitura'?abrir(idx(),true):ir('inicio')" [attr.aria-label]="tela()==='leitura'?'Voltar ao enunciado':'Voltar à capa'"><svg><use href="#back"/></svg></button>
+      <span class="school">ENEM 2023 <span>·</span> Humanas</span>
+      <button aria-label="Índice de questões" class="icon" (click)="mostrar('indice')"><svg><use href="#indice"/></svg></button>
+    </header>
+    <div class="rail" aria-hidden="true">
+      @for(x of itens;track x.id;let j=$index){<i [class.current]="j===idx()" [class.done]="historico()[j].length"></i>}
+    </div>
+  </div>
+  @if(tela()==='prova'){
+   @for(item of [q()];track item.id){
+    <article class="question enter">
+      <div class="row qtitle">
+        <h1 tabindex="-1">Questão {{item.id}}</h1>
+        <button class="plain original" (click)="mostrar('original')"><svg><use href="#open"/></svg>Ver original</button>
+      </div>
+      @if(item.id===46){
+        <button class="fabric" aria-label="Ampliar fotografia da avó bordada e ler a questão original" (click)="mostrar('original')">
+          <svg viewBox="116 54 490 777" role="img" [attr.aria-label]="item.passage"><image width="718" height="1186" [attr.href]="img[item.src]"/></svg>
+          <svg class="magnifier"><use href="#zoom"/></svg>
+        </button>
+      }@else{
+        <blockquote>{{item.passage}}</blockquote>
+      }
+      <p class="source" [class.under]="item.id===46">{{item.credit}}</p>
+      <p class="stem">{{item.stem}}</p>
+      <div class="choices" role="group" aria-label="Alternativas">
+        @for(opt of item.options;track $index;let j=$index){
+          <button class="choice" [attr.data-alt]="letras[j]" [attr.aria-pressed]="marcada()===j" [class.picked]="marcada()===j" (click)="marcar(j)" [disabled]="corrigida()" [class.good]="corrigida()&&j===item.key" [class.bad]="corrigida()&&j===atual()&&j!==item.key">
+            <span class="bubble">{{letras[j]}}</span>
+            <span>{{opt}}</span>
+            @if(corrigida()&&(j===item.key||j===atual())){<svg [attr.aria-label]="j===item.key?'Correta':'Incorreta'" role="img"><use [attr.href]="j===item.key?'#check':'#x'"/></svg>}
+          </button>
+        }
+      </div>
+    </article>
+   }
+   <div class="dock">
+    <button class="primary" id="confirm" (click)="confirmar()" [disabled]="marcada()===null">
+      {{corrigida()?'Ver resolução':'Confirmar resposta'}} <svg><use [attr.href]="corrigida()?'#forward':'#check'"/></svg>
+    </button>
+   </div>
+  }
+  @if(tela()==='leitura'){
+   <article class="read">
+    <div class="row qtitle">
+      <h1 tabindex="-1">Questão {{q().id}}</h1>
+      <span class="outcome" [class.hit]="atual()===q().key"><svg><use [attr.href]="atual()===q().key?'#check':'#x'"/></svg>{{atual()===q().key?'Você acertou':'Você errou'}}</span>
+    </div>
+    <div class="compare enter" role="group" aria-label="Explorar as alternativas">
+      @for(opt of q().options;track $index;let j=$index){
+        <button [class.mine]="atual()===j" [class.key]="q().key===j" [attr.aria-pressed]="foco()===j" (click)="foco.set(j)" [attr.data-letra]="letras[j]" [attr.aria-label]="letras[j]+(atual()===j?' sua resposta':'')+(q().key===j?' gabarito':'')">
+          <span>{{letras[j]}}</span><small>{{q().key===j?'Gabarito':atual()===j?'Sua escolha':''}}</small>
+        </button>
+      }
+    </div>
+    <div class="lens" [class.cloth]="q().id===46">
+      @if(q().id===46){
+        <svg class="detail" viewBox="166 397 418 268" role="img" [attr.aria-label]="q().passage">
+          <image width="718" height="1186" [attr.href]="img[q().src]"/>
+          @for(n of [foco()];track n){
+            <path class="stroke" pathLength="1" [attr.d]="destaque()"/>
+          }
+        </svg>
+      }@else{
+        <blockquote>“{{trecho()[0]}}<mark>{{trecho()[1]}}</mark>{{trecho()[2]}}”</blockquote>
+      }
+    </div>
+    <section class="analysis" aria-live="polite" aria-atomic="true">
+     @for(n of [foco()];track n){
+       <div class="reason">
+         <p class="option"><strong>{{letras[n]}}</strong> {{q().options[n]}}</p>
+         <h2>{{comentario().title}}</h2>
+         <p>{{comentario().body}}</p>
+       </div>
+     }
+    </section>
+    <div class="row footnote">
+       <span>Comentário experimental</span>
+       <button (click)="refazer(idx())" class="plain"><svg><use href="#retry"/></svg>Refazer</button>
+    </div>
+   </article>
+   <div class="dock">
+    @if(comparar()){
+      <button class="primary" id="compare" (click)="foco.set(q().key)">Por que é a {{letras[q().key]}}? <svg><use href="#forward"/></svg></button>
+    }@else{
+      <button class="primary" id="next" (click)="avanca()">{{completa()?'Ver resultado':'Ir para a questão '+itens[proxima()].id}}<svg><use href="#forward"/></svg></button>
+    }
+   </div>
+  }
+ </div>
+}
+@if(tela()==='fim'){
+ <section class="finish">
+   <header class="bar">
+     <button class="icon" (click)="ir('inicio')" aria-label="Voltar à capa"><svg><use href="#back"/></svg></button>
+     <span class="school">Retratos do Brasil</span>
+     <button aria-label="Abrir índice" class="icon" (click)="mostrar('indice')"><svg><use href="#indice"/></svg></button>
+   </header>
+   <div class="memory" role="img" aria-label="Selo de conclusão com a paisagem do Sertão">
+     <div class="stamp">
+       <div class="picture">
+         <img [src]="img['sertao.webp']" alt="">
+         <span>Retratos do <em>Brasil</em></span>
+       </div>
+       <div class="row"><span>Caderno</span><span>ENEM 2023</span></div>
+     </div>
+     <svg class="post" viewBox="0 0 172 115">
+       <path id="arc" d="M16 58a41 41 0 1 1 82 0" stroke="none"/>
+       <circle cx="57" cy="58" r="52"/><circle cx="57" cy="58" r="34"/>
+       <text><textPath href="#arc" startOffset="50%" text-anchor="middle">C A D E R N O</textPath></text>
+       <path d="M27 90q30 31 60 0M34 60h46M37 66h40M46 72h22M44 60a13 13 0 0 1 26 0M57 33v8m-17-2 5 6m24 0 5-6M34 51l5 2m36 0 5-2"/>
+       @for(y of [42,52,62,72];track y){<path [attr.d]="'M100 '+y+'c24-15 40 13 70-2'"/>}
+     </svg>
+   </div>
+   <div class="stats">
+    <p class="eyebrow">Sessão concluída</p>
+    <h1 tabindex="-1">{{acertos()}} <em>de</em> {{itens.length}} {{acertos()===1?'acerto':'acertos'}}</h1>
+    <p>{{tentativas()===itens.length?'Primeira tentativa em cada questão':'Última resposta de cada questão · '+tentativas()+' tentativas'}}</p>
+   </div>
+   <div class="results">
+    @for(item of itens;track item.id;let i=$index){
+     <button class="row score" (click)="abrir(i)" [class.hit]="historico()[i].at(-1)===item.key">
+       <svg><use [attr.href]="historico()[i].at(-1)===item.key?'#check':'#x'"/></svg>
+       <span>{{item.id}}</span><b>{{item.topic}}</b><span class="attempts">{{letras[historico()[i].at(-1)!]}}@if(historico()[i].at(-1)!==item.key){ → {{letras[item.key]}}}</span><svg class="arrow"><use href="#right"/></svg>
+     </button>
+    }
+   </div>
+   <div class="dock">
+     @if(revisar()>=0){
+      <button class="primary" (click)="refazer(revisar())" id="again">Refazer a questão {{itens[revisar()].id}} <svg><use href="#retry"/></svg></button>
+     }@else{
+      <button class="primary" (click)="mostrar('indice')">Rever resoluções <svg><use href="#indice"/></svg></button>
+     }
+   </div>
+ </section>
+}
+</main>
+<dialog #modal (click)="$event.target===modal && fechar()" [class.scan]="painel()==='original'" aria-labelledby="tituloModal">
+ <div class="sheet">
+   <div class="row">
+     <h2 id="tituloModal">{{painel()==='indice'?'Índice':painel()==='original'?'Prova original':'Apagar tentativas?'}}</h2>
+     <button class="icon" aria-label="Fechar" (click)="fechar()"><svg><use href="#x"/></svg></button>
+   </div>
+   @switch(painel()){
+   @case('indice'){
+    <p>ENEM 2023 · 1º dia · Caderno azul</p>
+    <div class="list">
+      @for(item of itens;track item.id;let i=$index){
+        <button class="row" (click)="abrir(i)" [attr.data-ir]="item.id">
+          <div><b>Questão {{item.id}}</b>
+          @if(historico()[i].length && !sessao().refazendo[i]){
+            <small>{{historico()[i].at(-1)===item.key?'Acertou':'Errou'}} · {{item.topic}}</small>
+            <small>Tentativas @for(v of historico()[i];track $index){ {{letras[v]}}@if(!$last){ →&nbsp;}}</small>
+          }@else{<small>{{sessao().marcadas[i]!==null?'Rascunho salvo':sessao().refazendo[i]?'Nova tentativa':'Em aberto'}}</small>}
+          </div><svg><use href="#right"/></svg>
+        </button>
+      }
+    </div>
+    @if(completa()){<button class="primary" (click)="ir('fim')">Ver resultado <svg><use href="#forward"/></svg></button>}
+    @if(tela()!=='inicio'){<button class="plain home-link" (click)="ir('inicio')">Voltar à capa</button>}
+    @if(emCurso()){<button class="plain clear" (click)="mostrar('excluir')">Apagar progresso local</button>}
+   }
+   @case('original'){
+     <p>ENEM 2023 · Questão {{q().id}} · Inep</p>
+     <div class="scroll-img"><button class="scaler" [class.big]="zoom()" (click)="zoom.set(!zoom())" [attr.aria-label]="zoom()?'Reduzir':'Ampliar'"><img [src]="img[q().src]" [alt]="'Enunciado e alternativas da questão '+q().id"></button></div>
+     <button class="plain" (click)="zoom.set(!zoom())"><svg><use href="#zoom"/></svg>{{zoom()?'Reduzir':'Ampliar'}}</button>
+   }
+   @case('excluir'){
+     <p>As respostas e os rascunhos desta sessão vão ser apagados neste navegador.</p>
+     <button class="plain home-link" (click)="fechar()">Cancelar</button>
+     <button class="primary" (click)="limpar()">Apagar e recomeçar</button>
+   }
+   }
+ </div>
+</dialog>

@@ -1,0 +1,280 @@
+<svg class="icons" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <symbol id="logo" viewBox="0 0 32 32"><path fill="currentColor" stroke="none" d="M1 6q7-1 14 4v18Q9 24 1 24Zm30 0q-7-1-14 4v18q6-4 14-4ZM7 1q5 .7 9 5 4-4.3 9-5v3q-5 .6-9 4-4-3.4-9-4Z"/></symbol>
+    <symbol id="forward" viewBox="0 0 24 24"><path d="M3 12h18m-7-7 7 7-7 7"/></symbol>
+    <symbol id="left" viewBox="0 0 24 24"><path d="M21 12H3m7-7-7 7 7 7"/></symbol>
+    <symbol id="indice" viewBox="0 0 24 24"><path d="M9 5h12M9 12h12M9 19h12M3 5h1M3 12h1M3 19h1"/></symbol>
+    <symbol id="check" viewBox="0 0 24 24"><path d="m4 12 5 5L20 6"/></symbol>
+    <symbol id="x" viewBox="0 0 24 24"><path d="m5 5 14 14M19 5 5 19"/></symbol>
+    <symbol id="zoom" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="7.5"/><path d="m16 16 5 5M7 10.5h7M10.5 7v7"/></symbol>
+    <symbol id="open" viewBox="0 0 24 24"><path d="M14 4h6v6M4 10V4h6M4 14v6h6M14 20h6v-6"/></symbol>
+    <symbol id="right" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></symbol>
+    <symbol id="retry" viewBox="0 0 24 24"><path d="M3 5v6h6M3 11a9 9 0 1 1 1.7 6"/></symbol>
+    <symbol id="find" viewBox="0 0 24 24"><circle cx="10" cy="10" r="7.5"/><path d="m16 16 5 5"/></symbol>
+    <symbol id="save" viewBox="0 0 24 24"><path d="M5 3h14v18l-7-5-7 5z"/></symbol>
+    <symbol id="out" viewBox="0 0 24 24"><path d="M5 19 19 5M6 5h13v13"/></symbol>
+    <symbol id="grid" viewBox="0 0 24 24"><path d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z"/></symbol>
+  </defs>
+</svg>
+<main #painel [class.ivory]="['inicio','familia','curso'].includes(tela())" [style.--atlas]="'url('+media['atlas.webp']+')'">
+<div class="paper" [attr.data-page]="tela()" [attr.data-family]="tela()==='questao'||tela()==='resposta'?atual().livro.fam:tipo()">
+ <header class="bar">
+  @if(tela()==='inicio'){
+    <span class="word"><svg><use href="#logo"/></svg>Caderno</span>
+    <button class="plain" id="saved" (click)="abrirSalvas()"><svg [class.filled]="salvas().length"><use href="#save"/></svg>Salvas</button>
+  }@else{
+    <button class="icon" id="back" aria-label="Voltar" (click)="voltar()"><svg><use href="#left"/></svg></button>
+    <span class="school">
+      @switch(tela()){
+        @case('familia'){Acervo de provas}
+        @case('curso'){ENADE}
+        @case('mapa'){{{familias[livro().fam].nome}} {{livro().ano}}}
+        @case('busca'){Banco de questões}
+        @case('salvas'){Caderno}
+        @case('questao'){{{familias[atual().livro.fam].nome}} {{atual().livro.ano||''}}}
+        @case('resposta'){Resolução}
+      }
+    </span>
+    @if(tela()==='questao'||tela()==='resposta'){
+      <button class="icon" id="bookmark" (click)="salvar()" aria-label="Salvar questão" [attr.aria-pressed]="salvas().includes(atual().id)"><svg [class.filled]="salvas().includes(atual().id)"><use href="#save"/></svg></button>
+    }@else if(tela()==='busca'){
+      <button class="icon" aria-label="Questões salvas" (click)="abrirSalvas()"><svg><use href="#save"/></svg></button>
+    }@else{
+      <button class="icon" aria-label="Buscar no acervo" (click)="busca()"><svg><use href="#find"/></svg></button>
+    }
+  }
+ </header>
+ @switch(tela()){
+  @case('inicio'){
+    <section class="catalog enter">
+      <h1 tabindex="-1">Acervo de <em>provas</em></h1>
+      <button class="search" id="findAll" (click)="busca()"><svg><use href="#find"/></svg>Buscar em {{itens.length.toLocaleString('pt-BR')}} questões<svg><use href="#forward"/></svg></button>
+      <div class="families">
+      @for(f of familias;track f.nome;let i=$index){
+        <button [attr.data-fam]="i" (click)="abrir(i)">
+          <span class="art a{{i}}"></span>
+          <span class="label"><b>{{f.nome}}</b><span>{{f.tipo}}</span><svg><use href="#forward"/></svg></span>
+        </button>
+      }
+      </div>
+    </section>
+  }
+  @case('familia'){
+    <section class="enter family">
+      <div class="banner">
+        <div class="art a{{tipo()}}"></div>
+        <h1 tabindex="-1">{{familias[tipo()].nome}}</h1>
+        <p>{{familias[tipo()].tipo}}</p>
+      </div>
+      @if(tipo()===0||tipo()===2){
+        <div class="shelf">
+          <div class="deck" (touchstart)="inicioGesto($event)" (touchend)="fimGesto($event)" aria-label="Capas em ordem de ano">
+           @for(b of edicoes();track b.ano;let j=$index){
+            <button class="book" [attr.data-place]="j-anos().indexOf(ano())" [attr.aria-label]="'Caderno de '+b.ano" (click)="ano()===b.ano?mapa(b):ano.set(b.ano)">
+             @for(capa of [b.capa];track capa){<img [src]="media[capa]" alt="">}
+            </button>
+           }
+          </div>
+          <div class="ruler" aria-label="Escolha a edição">
+           @for(y of anos();track y){
+             <button [attr.data-year]="y" (click)="ano.set(y)" [attr.aria-pressed]="ano()===y">{{y}}</button>
+           }
+          </div>
+          @if(tipo()===0){
+            <div class="days">
+              @for(i of [1,2];track i){<button [attr.data-day]="i" [attr.aria-pressed]="dia()===i" (click)="dia.set(i)">{{i}}º dia</button>}
+            </div>
+            <p aria-live="polite">{{dia()===1?'Linguagens e Ciências Humanas':'Ciências da Natureza e Matemática'}}</p>
+          }@else{
+            <div class="pos"><b>70 questões</b><p>Matemática, Fundamentos e Tecnologia</p></div>
+          }
+          <div class="push">
+            <button id="seeMap" class="primary" (click)="mapa(selecionado())">Ver questões de {{ano()}}<svg><use href="#forward"/></svg></button>
+            <a class="sourceLink" [href]="selecionado().pdf" target="_blank" rel="noopener noreferrer">Abrir caderno em PDF <svg><use href="#out"/></svg></a>
+          </div>
+        </div>
+      }@else if(tipo()===1){
+        <div class="catalogRows">
+         <h2>Escolha o <em>curso</em></h2>
+         <label class="search"><svg><use href="#find"/></svg><input type="search" aria-label="Buscar curso" placeholder="Buscar entre {{totalCursos}} cursos" [value]="cursoBusca()" (input)="cursoBusca.set($any($event.target).value)"></label>
+         @for(c of cursos();track c){
+          <button class="line" [attr.data-course]="c" (click)="abrirCurso(c)">{{c}}<svg><use href="#right"/></svg></button>
+         }@empty{<p class="empty">Nenhum curso com esse nome nesta seleção.</p>}
+        </div>
+      }@else{
+        <div class="catalogRows">
+          <h2>Treinos por <em>matéria</em></h2>
+          <p class="intro">Questões autorais para praticar conteúdos comuns a várias carreiras.</p>
+          @for(q of autorais;track q.id){
+           <button class="line" [attr.data-author]="q.numero" (click)="ver(q)">{{q.area}}<svg><use href="#forward"/></svg></button>
+          }
+        </div>
+      }
+    </section>
+  }
+  @case('curso'){
+    <section class="enter course">
+      <div class="banner"><div class="art a1"></div><p>Graduação</p></div>
+      <div class="catalogRows">
+      <h1 tabindex="-1">{{curso()}}</h1>
+      <p class="intro">{{provas().length}} {{provas().length===1?'edição':'edições'}}</p>
+      @for(b of provas();track b.id){
+        @if(indexados.has(b.id)){
+        <button class="line volume" [attr.data-volume]="b.ano" (click)="mapa(b)">
+          @if(b.capa){<img [src]="media[b.capa]" alt="">}
+          <span>{{b.ano}}<small>Ver questões</small></span><svg><use href="#forward"/></svg>
+        </button>
+        }@else{
+          <a target="_blank" rel="noopener noreferrer" class="line" [href]="b.pdf">{{b.ano}}<small>Prova em PDF</small><svg><use href="#out"/></svg></a>
+        }
+      }
+      </div>
+    </section>
+  }
+  @case('mapa'){
+   <section class="enter atlas">
+     <div class="kicker">
+       @if(livro().capa){<img [src]="media[livro().capa]" alt="">}
+       <div><p>{{livro().curso}}{{livro().fam===0?' · Caderno azul':''}}</p><h1 tabindex="-1">{{refs().length}} <em>questões</em></h1></div>
+     </div>
+     <div class="areas">
+      @for(a of areas(); track a;let i=$index){
+       <button class="row" [attr.data-area]="i" (click)="area.set(a)" [attr.aria-pressed]="area()===a"><b>{{a}}</b><span>{{contar(a)}}</span></button>
+      }
+     </div>
+     @if(area()==='Linguagens'){
+       <div class="lang"><span>01 a 05</span>
+        @for(l of ['Inglês','Espanhol'];track l){<button [attr.aria-pressed]="idioma()===l" (click)="idioma.set(l)">{{l}}</button>}
+       </div>
+     }
+     @for(a of [area()];track a){
+      <div class="numbers" [attr.aria-label]="area()">
+       @for(q of grupo();track q.id;let j=$index){
+         <button (click)="ver(q)" [attr.data-q]="q.numero" [style.--j]="j" [class.ready]="q.treino" [class.keep]="salvas().includes(q.id)" [attr.aria-label]="'Questão '+q.numero+(q.treino?', com resolução':'')">{{q.numero.toString().padStart(2,'0')}}</button>
+       }
+      </div>
+     }
+     <div class="legend"><span>Na prova</span><span>Com resolução</span></div>
+     <a class="sourceLink" target="_blank" rel="noopener noreferrer" [href]="livro().pdf">Abrir prova completa <svg><use href="#out"/></svg></a>
+   </section>
+  }
+  @case('busca'){
+    <section class="enter results">
+     <h1 tabindex="-1">Todas as <em>questões</em></h1>
+     <label class="search"><svg><use href="#find"/></svg><input id="term" aria-label="Pesquisar questões" type="search" placeholder="Palavra, edição ou assunto" [value]="termo()" (input)="termo.set($any($event.target).value);limite.set(12)"></label>
+     <div class="facets">
+       <button [attr.aria-pressed]="filtro()===-1" (click)="escolher(-1)">Todas</button>
+       @for(f of familias;track f.nome;let j=$index){<button [attr.data-filter]="j" [attr.aria-pressed]="filtro()===j" (click)="escolher(j)">{{f.nome}}</button>}
+     </div>
+     <div class="row count">
+        <span aria-live="polite">{{resultados().length.toLocaleString('pt-BR')}} {{resultados().length===1?'questão':'questões'}}</span>
+        <button class="plain" id="ready" (click)="soTreino.set(!soTreino())" [attr.aria-pressed]="soTreino()">Com resolução <i></i></button>
+     </div>
+     @for(q of resultados().slice(0,limite());track q.id){
+       <button class="entry" [attr.data-entry]="q.id" (click)="ver(q)">
+          <span class="entryHead">{{familias[q.livro.fam].nome}} {{q.livro.ano||'· Autoral'}} · {{q.numero.toString().padStart(2,'0')}} {{q.idioma}} <svg><use href="#out"/></svg></span>
+          <span class="excerpt">{{q.trecho||'Consultar o enunciado na página '+q.pagina+' da prova.'}}</span>
+          <small>{{q.area}}{{q.treino?' · Com resolução':''}}</small>
+       </button>
+     }@empty{<p class="empty">Nenhum resultado nesta seleção. Tente outro termo ou remova um filtro.</p>}
+     @if(resultados().length>limite()){<button class="more" (click)="limite.set(limite()+12)">Ver mais questões</button>}
+    </section>
+  }
+  @case('salvas'){
+    <section class="enter results">
+      <h1 tabindex="-1">Questões <em>salvas</em></h1>
+      @for(q of memorias();track q.id){
+       <button class="entry" (click)="ver(q)"><span class="entryHead">{{familias[q.livro.fam].nome}} {{q.livro.ano||'· Autoral'}} · Questão {{q.numero}} {{q.idioma}}<svg><use href="#right"/></svg></span><span class="excerpt">{{q.trecho || q.area}}</span><small>{{q.livro.curso}}</small></button>
+      }@empty{<p class="empty">Toque no marcador de uma questão para guardar a leitura neste navegador.</p><button class="primary" (click)="busca()">Buscar questões</button>}
+    </section>
+  }
+  @case('questao'){
+    @let q=atual();
+    <section class="enter problem">
+     <div class="row"><h1 tabindex="-1">Questão {{q.numero.toString().padStart(2,'0')}}</h1>
+     @if(q.livro.pdf){<a [href]="q.livro.pdf+'#page='+q.pagina" target="_blank" rel="noopener noreferrer">Prova · p. {{q.pagina}} <svg><use href="#out"/></svg></a>}</div>
+     <p class="sub">{{q.area}}{{q.idioma?' · '+q.idioma:''}}{{q.livro.fam===3?' · Autoral':''}}</p>
+     @if(semSalvar()){<p class="sub">Salvas disponíveis apenas nesta sessão.</p>}
+     @if(q.treino;as t){
+       @if(q.id==='enem-2023-1/46'){
+         <svg class="embroidery" viewBox="116 54 490 777" role="img" aria-label="Sertão é a avó bordando caminhos com linhas coloridas"><image width="718" height="1186" [attr.href]="media['e46.png']"/></svg>
+         <small>Scareli, G. A máquina de costura e os fios da memória, 2021.</small>
+       }
+       @if(q.id===vetorId){<button id="enlarge" (click)="zoom.showModal()"><img class="original" [src]="media['q20.webp']" alt="Código em C e afirmações das funções de busca."/><span><svg><use href="#zoom"/></svg>Ampliar original</span></button>
+         <dialog #zoom aria-label="Questão original ampliada"><button class="icon" aria-label="Fechar" id="closeZoom" (click)="zoom.close()"><svg><use href="#x"/></svg></button><div class="zoomScroll" tabindex="0"><img [src]="media['q20.webp']" alt="Questão 20 completa, código em C, afirmações e alternativas."/></div></dialog>}
+       @if(t.leitura){<p class="passage">{{t.leitura}}</p><small>{{t.credit}}</small>}
+       <p class="stem">{{t.comando}}</p>
+       @for(o of t.opcoes;track o;let j=$index){
+        <button class="choice" [attr.data-alt]="j" [attr.aria-pressed]="marcada()===j" (click)="marcada.set(j)"><span>{{'ABCDE'[j]}}</span>{{o}}</button>
+       }
+       <div class="dock"><button class="primary" id="send" [disabled]="marcada()<0" (click)="conferir()">Confirmar resposta<svg><use href="#check"/></svg></button></div>
+     }@else{
+        <div class="preview">
+          @if(q.livro.capa){<img [src]="media[q.livro.capa]" alt="">}
+          <p class="eyebrow">{{q.trecho?'Trecho da prova':'Caderno de questões'}}</p>
+          <p class="stem">{{q.trecho||q.livro.curso}}</p>
+          <p class="intro">Consulte o enunciado completo e as alternativas na página {{q.pagina}} do caderno.</p>
+        </div>
+        <a class="primary" [href]="q.livro.pdf+'#page='+q.pagina" target="_blank" rel="noopener noreferrer">Abrir prova em PDF<svg><use href="#out"/></svg></a>
+     }
+    </section>
+  }
+  @case('resposta'){
+    @let q=atual();
+    @if(q.treino;as t){
+    <section class="enter solution">
+     <div class="row"><h1 tabindex="-1">Questão {{q.numero.toString().padStart(2,'0')}}</h1><span class="feedback" [class.wrong]="marcada()!==t.correta">{{marcada()===t.correta?'Você acertou':'Você marcou '+ 'ABCDE'[marcada()]}}</span></div>
+     <p class="answer">Gabarito {{'ABCDE'[t.correta]}} · {{t.opcoes[t.correta]}}</p>
+     @if(q.id===grafoId){
+       <div class="graph">
+        <svg viewBox="0 0 306 185" role="img" [attr.aria-label]="ciclo()?'Grafo com um ciclo entre dois filhos e o pai':'Árvore com sete vértices e seis arestas'">
+         @for(edge of ligacoes; track $index;let j=$index){
+          <line [attr.x1]="pontos[edge[0]][0]" [attr.y1]="pontos[edge[0]][1]" [attr.x2]="pontos[edge[1]][0]" [attr.y2]="pontos[edge[1]][1]" pathLength="1" [style.--j]="j" [class.hot]="ciclo()&&(j===2||j===3)"/>
+         }
+         @if(ciclo()){<path class="loop" d="M39 151H116" pathLength="1"/>}
+         @for(p of pontos;track $index;let j=$index){<circle [attr.cx]="p[0]" [attr.cy]="p[1]" r="12" [class.hot]="ciclo()&&[1,3,4].includes(j)"/>}
+        </svg>
+        <div class="row"><b>{{ciclo()?7:6}} arestas · {{ciclo()?1:0}} {{ciclo()?'ciclo':'ciclos'}}</b><button id="edge" [attr.aria-pressed]="ciclo()" (click)="ciclo.set(!ciclo())">{{ciclo()?'− Remover aresta':'+ Ligar vértices'}}</button></div>
+       </div>
+       <h2>{{ciclo()?'O ciclo se fechou':'Uma árvore com 7 vértices'}}</h2>
+       <p class="stem">{{ciclo()?'Siga o triângulo em destaque. É possível sair de um vértice e voltar a ele sem repetir uma aresta. A sétima ligação ultrapassa o limite pedido.':t.porque}}</p>
+     }@else if(q.id===vetorId){
+       <h2>Dois caminhos, <em>um índice</em></h2>
+       <p class="intro">Toque em um valor do vetor.</p>
+       <div class="vector">@for(n of vetor;track n;let j=$index){<button [attr.data-index]="j" [attr.aria-pressed]="alvo()===j" (click)="alvo.set(j)">{{n}}</button>}</div>
+       <p>Busca linear · {{alvo()+1}} {{alvo()===0?"visita":"visitas"}}</p>
+       <div class="vector">@for(n of vetor;track n;let j=$index){<i [style.--i]="j" [class.past]="j<=alvo()">{{j}}</i>}</div>
+       <p>Busca binária · {{caminho().length}} {{caminho().length===1?"visita":"visitas"}}</p>
+       <div class="vector">@for(n of vetor;track n;let j=$index){<i [style.--i]="caminho().indexOf(j)" [class.past]="caminho().includes(j)">{{j}}</i>}</div>
+       <h2 aria-live="polite">{{vetor[alvo()]}} fica no índice {{alvo()}}</h2>
+       <p class="stem">Na prova, o valor procurado é 15. {{t.porque}}</p>
+     }@else if(evidencia();as e){
+       <div class="compare" aria-label="Ler comentário de uma alternativa">
+         @for(o of t.opcoes;track o;let i=$index){
+           <button [attr.data-note]="i" [attr.aria-pressed]="leitura()===i" (click)="leitura.set(i)" [attr.aria-label]="'Ler comentário de '+ 'ABCDE'[i]">{{'ABCDE'[i]}}</button>
+         }
+       </div>
+       @for(n of [e];track n){
+          <div class="enter" aria-live="polite">
+            <h2>{{n.title}}</h2>
+            <blockquote>“{{n.before}}<mark>{{n.phrase}}</mark>{{n.after}}”</blockquote>
+            <p class="stem">{{n.body}}</p>
+          </div>
+       }
+     }@else{
+       <h2>{{q.area}}</h2>
+       @if(q.id==='autoral/1'){
+         <blockquote>“<mark>{{troca()?'Ainda que':'Embora'}}</mark> chovesse, a prova começou no horário.”</blockquote>
+         <button class="swap" id="swap" (click)="troca.set(!troca())"><svg><use href="#retry"/></svg>{{troca()?'Voltar à frase':'Testar outra expressão'}}</button>
+       }
+       <p class="stem">{{t.porque}}</p>
+     }
+     <p class="sub">Comentário experimental</p>
+     <div class="dock actions"><button [class.primary]="!proxima()" id="return" (click)="voltar();voltar()"><svg><use href="#left"/></svg>{{proxima()?'Voltar':'Voltar à seleção'}}</button>
+     @if(proxima();as next){<button class="primary" id="next" (click)="continuar(next)">Questão {{next.numero.toString().padStart(2,'0')}}<svg><use href="#forward"/></svg></button>}</div>
+    </section>
+    }
+  }
+ }
+</div>
+</main>
