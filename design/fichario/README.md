@@ -1,4 +1,6 @@
 # Fichário · passagem para GPT‑6.3 Astra
+> **Continuação de 13/12** · [Comparação B1–B3 e vídeos no Angular](../../docs/reviews/leitura/README.md) · [Matriz de acompanhamento](../../docs/reviews/leitura/MATRIZ.md). Branch `codex/fichario-leitura` sobre o #115. Conferir a ponta e as revisões antes de iniciar outra rodada.
+
 
 **Comece por aqui · última entrega em `codex/acervo-papel`, sobre #114.** [Produto e 16 capturas](../../docs/reviews/acervo/README.md) · [Índice de todos os vídeos](../../docs/reviews/acervo/VIDEOS.md) · [Plano de expansão e OAB](EXPANSAO.md)
 

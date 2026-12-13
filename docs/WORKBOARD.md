@@ -260,6 +260,8 @@ Pedido de Gabriel após o panorama: analisar Todas do ENEM e estudar referência
 
 Entradas mais novas no topo. Formato: data · agente · tarefa · branch@commit · estado · próximo passo.
 
+- **13/12/2026 · Codex · DESIGN-CAD · `codex/fichario-leitura@ecbfa46` após #115.** [Vídeos e validação](reviews/leitura/README.md) · [matriz](reviews/leitura/MATRIZ.md) · [expansão](../design/fichario/EXPANSAO.md). Banco com filtros progressivos, prévia sem deslocar Resolver no celular, foco e posição no retorno interno, avisos no fluxo, régua e mapa. Build 447,75 kB, 407 testes, 140 E2E em curso durante a edição, 7 do banco e 13 do mascote em execuções específicas, 33 de produção. Conferir CI da ponta. Próximos passos com Gabriel e Claude incluem validar direção, correção sem tabela e retomada entre trilhas. Sem merge, deploy ou alteração de conteúdo.
+
 - **13/12/2026 · Codex · DESIGN-CAD · `codex/fichario-leitura` sobre #115 (`5e05c9b`).** [B1](reviews/leitura/B1.mp4) · [B2](reviews/leitura/B2.mp4) · [B3](reviews/leitura/B3.mp4). Estudos visuais temporários sobre o Angular local, mesma busca e Q34. B3 simula o recolhimento de filtros. Decisão de identidade pendente com Gabriel.
 
 - **13/12/2026 · Codex · DESIGN-CAD · `codex/acervo-papel@c73e090` · revisão após #114.** [Começar aqui, GPT‑6.3 Astra](../design/fichario/README.md) · [vídeos e testes](reviews/acervo/README.md) · [OAB e expansão](../design/fichario/EXPANSAO.md). Decisão final de Gabriel é fundo branco e lista vertical, sem listras decorativas. Priorizar Coleção nacional e as jornadas pendentes antes da produção de conteúdo em massa.
