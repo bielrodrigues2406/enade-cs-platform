@@ -26,7 +26,7 @@ export type Track = {
   path: string;
   name: string;
   description: string;
-  family: { id: ExamFamilyId; slug: string; name: string; fullName: string; authorCredit: string };
+  family: { id: ExamFamilyId; slug: string; name: string; fullName: string; category: string; authorCredit: string };
   course: { slug: string; name: string };
   counts: TrackCounts;
   /** Anos da primeira e da última edição, ou null sem edição. */
@@ -95,12 +95,20 @@ const trackEditionsSql = (track: string) => `
   GROUP BY s.id,b.id,b.minutes,b.question_count
   HAVING count(e.id) > 0 OR EXISTS(SELECT 1 FROM discursive_question d WHERE d.exam_source_id=s.id)`;
 
+// A categoria orienta a descoberta. A procedência e as permissões continuam na família.
+const CATEGORY: Record<ExamFamilyId, string> = {
+  ENADE: "Graduação",
+  PND: "Docência",
+  POSCOMP: "Pós-graduação",
+};
+
 function toTrack(row: TrackRow): Track {
   const { familyId, courseSlug, courseName, official, authored, generated, discursive, editions, fullExams, firstYear, lastYear, ...base } = row;
+  const category = CATEGORY[familyId];
   const { slug, name, fullName, authorCredit } = EXAM_FAMILIES[familyId];
   return {
     ...base,
-    family: { id: familyId, slug, name, fullName, authorCredit },
+    family: { id: familyId, slug, name, fullName, category, authorCredit },
     course: { slug: courseSlug, name: courseName },
     counts: { official, authored, generated, discursive, editions, fullExams },
     years: firstYear === null || lastYear === null ? null : { first: firstYear, last: lastYear },

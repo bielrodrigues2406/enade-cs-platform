@@ -270,7 +270,7 @@ Uma **trilha** é o que o estudante escolhe estudar: uma família de provas ofer
 | GET /tracks | — | `{tracks: Track[]}` em ordem de `position` |
 | GET /tracks/:id | id da trilha | `TrackDossier`; 404 "Trilha não encontrada." se o id não tiver o formato de trilha, se não existir ou se a família estiver desligada |
 
-`Track` = `{id, path, name, description, family:{id,slug,name,fullName,authorCredit}, course:{slug,name}, counts, years, available}`.
+`Track` = `{id, path, name, description, family:{id,slug,name,fullName,category,authorCredit}, course:{slug,name}, counts, years, available}`.
 - `counts` = `{official, authored, generated, discursive, editions, fullExams}`:
   - `official`, `authored` e `generated` contam as objetivas que entram em treino (versão atual publicada e elegível);
   - `discursive` conta as discursivas publicadas;

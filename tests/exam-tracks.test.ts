@@ -243,7 +243,7 @@ test("public tracks list only enabled families, with counts and the page dossier
   assert.deepEqual(tracks.map((track: { id: string }) => track.id), ["enade-computacao", "pnd-computacao"]);
   const pnd = tracks[1];
   assert.deepEqual(Object.keys(pnd).sort(), ["available", "counts", "course", "description", "family", "id", "name", "path", "years"]);
-  assert.deepEqual(pnd.family, { id: "PND", slug: "pnd", name: "PND", fullName: "Prova Nacional Docente", authorCredit: "Inep" });
+  assert.deepEqual(pnd.family, { id: "PND", slug: "pnd", name: "PND", fullName: "Prova Nacional Docente", category: "Docência", authorCredit: "Inep" });
   assert.deepEqual(pnd.course, { slug: "computacao", name: "Computação" });
   assert.equal(pnd.available, true);
   assert.ok(pnd.counts.official >= 10 && pnd.counts.editions >= 1 && pnd.counts.fullExams >= 1, JSON.stringify(pnd.counts));
