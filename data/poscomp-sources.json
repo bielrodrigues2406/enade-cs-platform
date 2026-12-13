@@ -81,6 +81,35 @@
   },
   "historicalExtractionBlueprints": [
     {
+      "id": "poscomp-computacao-2009",
+      "yearFrom": 2009,
+      "yearTo": 2009,
+      "minutes": 240,
+      "questionCount": 70,
+      "optionCount": 5,
+      "blocks": [
+        {
+          "position": 1,
+          "label": "Matemática",
+          "first": 1,
+          "last": 20
+        },
+        {
+          "position": 2,
+          "label": "Fundamentos da Computação",
+          "first": 21,
+          "last": 50
+        },
+        {
+          "position": 3,
+          "label": "Tecnologia da Computação",
+          "first": 51,
+          "last": 70
+        }
+      ],
+      "note": "Conferido na capa e nos rótulos do caderno oficial de 2009 (\"Questão 1. [MAT]\", \"[FUN]\", \"[TEC]\"; alternativas \"A)\"; rodapé \"Página 1 de 36\"): 70 objetivas, 4 horas, Matemática 1–20, Fundamentos da Computação 21–50 e Tecnologia da Computação 51–70. As capas de 2004 a 2008 dividem os blocos de outro jeito (2008: Tecnologia 1–15, Fundamentos 16–55, Matemática 56–70; 2004–2007: 1–20, 21–40 e 41–70), então a faixa fica só em 2009; entra no banco pela migration 041."
+    },
+    {
       "id": "poscomp-computacao-2010-2014",
       "yearFrom": 2010,
       "yearTo": 2014,

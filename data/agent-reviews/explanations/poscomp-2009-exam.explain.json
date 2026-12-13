@@ -1,0 +1,754 @@
+{
+  "schemaVersion": 1,
+  "origin": "AI_GENERATED",
+  "humanReviewed": false,
+  "status": "PENDING_INDEPENDENT_REVIEW",
+  "packet": "poscomp-2009-exam",
+  "document": "poscomp-2009-exam",
+  "cropsManifestSha256": "afbc482963acf04bf886e42d85db3bcb40081a3237b82ccd92c595aa2a62046f",
+  "extractor": "claude",
+  "explainer": "claude-explain-21",
+  "harness": {
+    "extractor": "claude-code",
+    "explainer": "claude-code"
+  },
+  "items": [
+    {
+      "key": "Q1",
+      "answer": "B",
+      "area": "Matemática",
+      "subject": "Matriz de uma transformação linear e sua inversa",
+      "fragments": [
+        "8ee03aca9eb8e9f617735ce53efbb27a594795c3a0167202082e3f9054bce948"
+      ],
+      "explanation": "F troca as coordenadas: F(x, y) = (y, x). A matriz de F tem colunas F(1, 0) = (0, 1) e F(0, 1) = (1, 0), isto é, A = [[0, 1], [1, 0]].\n\nA alternativa B está correta. Aplicar F duas vezes devolve o vetor original, então F é a própria inversa e B = A = [[0, 1], [1, 0]]: a afirmativa I é verdadeira. A II é falsa, porque A = B, e não A = −B; −B trocaria as coordenadas e ainda inverteria os sinais. A III é verdadeira: G(x, y) = (0, y) leva (1, 0) e (2, 0) ao mesmo vetor (0, 0), não é injetora e por isso não tem inversa; sua matriz [[0, 0], [0, 1]] tem determinante zero.\n\nCom I e III verdadeiras e II falsa, a descrição certa é \"apenas a afirmativa II é falsa\". A e C ignoram uma das verdadeiras, D inclui a II e E nega todas.",
+      "keyConcern": ""
+    },
+    {
+      "key": "Q2",
+      "answer": "C",
+      "area": "Matemática",
+      "subject": "Produto de matrizes somado a uma transposta",
+      "fragments": [
+        "0f89e1c8d999b7e37229c0a30e8c8cae8023a2e0f6b32e14f66bf5d69486b099"
+      ],
+      "explanation": "Cada entrada de A × B é o produto da linha de A pela coluna de B; depois soma-se Cᵀ, a transposta de C.\n\nA alternativa C está correta. A × B = [[1·5 + 2·7, 1·6 + 2·8], [3·5 + 4·7, 3·6 + 4·8]] = [[19, 22], [43, 50]]. A transposta de C = [[1, 3], [5, 2]] é Cᵀ = [[1, 5], [3, 2]]. Somando, [[19 + 1, 22 + 5], [43 + 3, 50 + 2]] = [[20, 27], [46, 52]].\n\nB é só o produto A × B, sem a soma. A soma C em vez de Cᵀ, o que dá [[20, 25], [48, 52]]. D não corresponde a nenhuma combinação das matrizes dadas, e E não se aplica porque C confere.",
+      "keyConcern": ""
+    },
+    {
+      "key": "Q3",
+      "answer": "C",
+      "area": "Matemática",
+      "subject": "Menor solução de duas congruências",
+      "fragments": [
+        "fc68b64e66e9716a823e80f1c32137aa56ca84747760399ff707b24a1311c238"
+      ],
+      "explanation": "Procura-se o menor x ≥ 0 com resto 3 na divisão por 7 e resto 1 na divisão por 5. Como 7 e 5 são primos entre si, o Teorema Chinês do Resto garante uma única solução módulo 35.\n\nA alternativa C está correta. Os números com resto 3 por 7 são 3, 10, 17, 24, 31, … Dividindo por 5, deixam restos 3, 0, 2, 4 e 1. O primeiro com resto 1 é 31: 31 = 4·7 + 3 = 6·5 + 1. As demais soluções são 31 + 35k, como 66.\n\n17 tem resto 3 por 7, mas resto 2 por 5. 25 tem resto 4 por 7. D e E caem porque existe valor inteiro e ele é 31.",
+      "keyConcern": ""
+    },
+    {
+      "key": "Q4",
+      "answer": "B",
+      "area": "Matemática",
+      "subject": "Pertinência a uma interseção de semiespaços",
+      "fragments": [
+        "91fd92d5bc48e6b4fad1bb3e38307a2ad42920412edf2d8b1fb0d199fe5c3b6e"
+      ],
+      "explanation": "S é o conjunto dos pontos que satisfazem todas as desigualdades Hᵢ(x, y, z) ≤ 0, para i de 1 a n.\n\nA alternativa B está correta. Todas as Hᵢ(p) são menores ou iguais a zero exatamente quando a maior delas é menor ou igual a zero. Logo max Hᵢ(p) ≤ 0 se e somente se p ∈ S. Se a maior for positiva, p viola ao menos um semiespaço e fica fora de S.\n\nAs versões com mínimo falham: min Hᵢ(p) ≤ 0 só diz que uma das desigualdades vale, o que não basta para estar em S (D), nem impede que p esteja em S (C). A exige min Hᵢ(p) ≥ 0, o que deixaria de fora os pontos estritamente interiores. E nega B, pois diz que max ≤ 0 implica p fora de S.",
+      "keyConcern": ""
+    },
+    {
+      "key": "Q5",
+      "answer": "D",
+      "area": "Matemática",
+      "subject": "Bissetrizes, vetores paralelos, medianas e área do triângulo",
+      "fragments": [
+        "12d5f66270394a38249409855462ebb55c932c22efd7e8d4d7ef214f8229ae5e"
+      ],
+      "explanation": "Avalia-se cada afirmativa e conta-se quantas são verdadeiras.\n\nA alternativa D está correta: três afirmativas são verdadeiras. I é verdadeira: se α + β = 180°, as bissetrizes formam o ângulo α/2 + β/2 = 90°. II é verdadeira: vetores paralelos não nulos têm a mesma direção, então um é múltiplo escalar do outro. III é verdadeira: as três medianas se encontram no baricentro. IV é falsa: a área do triângulo com lados a e b e ângulo α entre eles é ½·a·b·sen α. A fórmula dada usa cosseno e ainda multiplica pelo terceiro lado c, o que nem tem unidade de área.\n\nCom I, II e III verdadeiras e IV falsa, a contagem é 3.",
+      "keyConcern": ""
+    },
+    {
+      "key": "Q6",
+      "answer": "C",
+      "area": "Matemática",
+      "subject": "Ponto de uma reta equidistante de dois pontos",
+      "fragments": [
+        "62643e85acca7fd8d29ec71eda65208de2a450291db69e996e594bad3d119e19"
+      ],
+      "explanation": "Um ponto genérico da reta é P = (1 + λ, λ, λ). Basta igualar as distâncias ao quadrado de P até A e até B.\n\nA alternativa C está correta. Até A = (1, 1, 1): λ² + (λ − 1)² + (λ − 1)² = 3λ² − 4λ + 2. Até B = (0, 0, 1): (1 + λ)² + λ² + (λ − 1)² = 3λ² + 2. Igualando, −4λ = 0, então λ = 0 e P = (1, 0, 0). Conferindo, as duas distâncias valem √2.\n\n(0, 1, 0), (1, 1, 0) e (0, 1, 1) não satisfazem y = z = x − 1 e nem pertencem à reta. (0, 0, 1) é o próprio B, que está fora da reta e não é equidistante.",
+      "keyConcern": ""
+    },
+    {
+      "key": "Q7",
+      "answer": "A",
+      "area": "Matemática",
+      "subject": "Máximo de uma função senoidal num intervalo",
+      "fragments": [
+        "a7f9a19ef84ff1169029c671e4498822e29be5f4ba1a28aa35bf97af50d9cc94"
+      ],
+      "explanation": "I(h) = 50 − 10·sen(πh/12) é máxima quando o seno é mínimo, isto é, quando sen(πh/12) = −1.\n\nA alternativa A está correta. sen(πh/12) = −1 quando πh/12 = 3π/2 + 2kπ, ou seja, h = 18 + 24k. No período de 9 h às 21 h, só h = 18 serve, com I(18) = 60. Nas pontas, I(9) ≈ 42,9 e I(21) ≈ 57,1, ambos menores.\n\nÀs 6 h, o seno vale 1 e a função tem seu mínimo, 40, além de 6 h estar fora do intervalo pedido; isso elimina B e D. Às 9 h, o valor é cerca de 42,9, longe do pico.",
+      "keyConcern": ""
+    },
+    {
+      "key": "Q8",
+      "answer": "D",
+      "area": "Matemática",
+      "subject": "Inequação racional e limite no infinito",
+      "fragments": [
+        "b4aa00512f839817c902aa4b84210227b99de200bd000c0b6c9a2d8f89afffcc"
+      ],
+      "explanation": "Pede-se o primeiro t com f(t) ≥ 200 e o limite de f quando t cresce.\n\nA alternativa D está correta. Como o denominador t² + 4t + 6 é sempre positivo, f(t) ≥ 200 equivale a 100(4t² + 3t) ≥ 200(t² + 4t + 6), isto é, 2t² − 5t − 12 ≥ 0. As raízes são t = 4 e t = −3/2, então, para t ≥ 0, a condição vale a partir de t = 4 meses; de fato f(4) = 7600/38 = 200. No infinito, o quociente tende à razão dos coeficientes de t², 4/1, e f tende a 4 × 100 = 400 acessos.\n\n1,5 mês é o módulo da raiz negativa, que não é um instante válido. 4000 e 40000 erram o fator 100 do limite.",
+      "keyConcern": ""
+    },
+    {
+      "key": "Q9",
+      "answer": "B",
+      "area": "Matemática",
+      "subject": "Variância de uma diferença de variáveis independentes",
+      "fragments": [
+        "1d61c8f5b4dffa4ad6e98c7a1ec86d15383833801a0a0b34d1d25384613b228f"
+      ],
+      "explanation": "Somar uma constante não altera a variância, e a variância de uma combinação de variáveis independentes soma os quadrados dos coeficientes.\n\nA alternativa B está correta. (k + A) − (p + B) = (k − p) + A − B. A parcela constante k − p some da variância. Para A e B independentes, Var(A − B) = Var(A) + (−1)²·Var(B) = σ²_A + σ²_B: a diferença soma as variâncias, não as subtrai.\n\nA erra o sinal de Var(B). C, D e E fazem as constantes multiplicarem as variâncias, mas uma constante somada só desloca a variável e não muda a dispersão.",
+      "keyConcern": ""
+    },
+    {
+      "key": "Q10",
+      "answer": "B",
+      "area": "Matemática",
+      "subject": "Anagramas com letras repetidas",
+      "fragments": [
+        "f09692b727e97133716fb34d12d46c327b6db03b1558c2189aa8ab54ac83af2b"
+      ],
+      "explanation": "POSCOMP tem 7 letras, com P e O repetidos duas vezes cada; S, C e M aparecem uma vez.\n\nA alternativa B está correta. Se as letras fossem todas distintas, haveria 7! permutações. Trocar entre si os dois P ou os dois O produz a mesma palavra, então cada anagrama foi contado 2!·2! vezes. O total é 7!/(2!·2!) = 5040/4 = 1260.\n\nA conta palavras repetidas. C, D e E não seguem a regra das permutações com repetição: E multiplica em vez de dividir, e D usa apenas os fatoriais das multiplicidades.",
+      "keyConcern": ""
+    },
+    {
+      "key": "Q11",
+      "answer": "D",
+      "area": "Matemática",
+      "subject": "Valor esperado de uma variável aleatória discreta",
+      "fragments": [
+        "fcb2e5c59ad37dfd6ec7cbb2fce2bb24a04833f7aa45ce331d9c210901e083ab"
+      ],
+      "explanation": "O valor esperado é a média dos valores possíveis ponderada pelas probabilidades.\n\nA alternativa D está correta. E[X] = Σ xᵢ·pᵢ: cada valor entra com o peso da sua probabilidade. Por exemplo, num dado honesto, E[X] = (1 + 2 + … + 6)·(1/6) = 3,5.\n\nA soma os valores e as probabilidades, misturando grandezas. B multiplica cada xᵢ pela soma de todas as probabilidades, que é 1, e dá Σxᵢ. C multiplica as duas somas, o que também resulta em Σxᵢ. E usa produtório de somas e não tem relação com a média.",
+      "keyConcern": ""
+    },
+    {
+      "key": "Q12",
+      "answer": "C",
+      "area": "Matemática",
+      "subject": "Contagem de palíndromos de cinco algarismos",
+      "fragments": [
+        "9ab4456ec6072a63196fe8a462d942a2e1eafe8c5ea264e03f7f482713d0f610"
+      ],
+      "explanation": "Num palíndromo de 5 algarismos, o primeiro é igual ao quinto e o segundo é igual ao quarto. Só os três primeiros são livres.\n\nA alternativa C está correta. O primeiro algarismo não pode ser zero, porque o número precisa ter exatamente 5 algarismos: são 9 escolhas. O segundo e o terceiro têm 10 escolhas cada. Os dois últimos ficam determinados. Total: 9 × 10 × 10 = 900, de 10001 a 99999.\n\n1000 esquece que o primeiro algarismo não pode ser zero. 500 e 20 não correspondem a nenhuma contagem correta.",
+      "keyConcern": ""
+    },
+    {
+      "key": "Q13",
+      "answer": "E",
+      "area": "Matemática",
+      "subject": "Equivalência de sentenças lógicas",
+      "fragments": [
+        "bebff1f4d35078afd5a743fb8febe4f9ae5d6130855e51aa72f5db94846a287f"
+      ],
+      "explanation": "Compara-se A ∧ (B ∨ ¬C) com cada alternativa por leis de De Morgan e por contraexemplo.\n\nA alternativa E está correta. A) A ∧ (¬B ∧ C) não é equivalente: com A, B verdadeiros e C falso, a sentença original é verdadeira e A é falsa. B) ¬A ∨ ¬(B ∨ ¬C) é exatamente a negação da sentença original, por De Morgan. C) ¬A ∨ (¬B ∧ C) é a mesma negação, pois ¬(B ∨ ¬C) = ¬B ∧ C. As duas têm sempre o valor oposto ao da original.\n\nNenhuma das três é equivalente, então D é falsa e resta E.",
+      "keyConcern": ""
+    },
+    {
+      "key": "Q14",
+      "answer": "C",
+      "area": "Matemática",
+      "subject": "Consequência lógica a partir de implicações",
+      "fragments": [
+        "17250c6ba1ea34fc94f9b89be98890d02c12d6d5f68c9c5c5d6d01602af9052c"
+      ],
+      "explanation": "As premissas são p ⇒ q, r ⇒ s e (p ∧ t) ⇔ r.\n\nA alternativa C está correta. Se r é verdadeiro, então p ∧ t é verdadeiro e, em particular, p é verdadeiro; por p ⇒ q, q também é. Logo r ⇒ q, e a contrapositiva ¬q ⇒ ¬r é verdadeira.\n\nA falha com p, r e s falsos e t falso: as premissas valem, ¬s é verdadeiro e t ∨ p é falso. B falha com r falso e s verdadeiro, o que as premissas permitem: ¬r verdadeiro e ¬s falso. Como A e B não são consequências, D também é falsa.",
+      "keyConcern": ""
+    },
+    {
+      "key": "Q15",
+      "answer": "E",
+      "area": "Matemática",
+      "subject": "Dedução a partir de afirmações sobre culpados",
+      "fragments": [
+        "699ce6ab029217b4b5e00c35e4ca9c16b5be37cbef251a1772e99fdd4905ab28"
+      ],
+      "explanation": "Parte-se da afirmação mais forte e propagam-se as consequências.\n\nA alternativa E está correta. Por III, Carlos é culpado. Por II, exatamente um entre Carlos e Bruna é culpado, então Bruna é inocente. Por I, se André fosse inocente, Bruna seria culpada; como Bruna é inocente, André tem de ser culpado (contrapositiva). Os culpados são André e Carlos, e a condição de haver ao menos um culpado se cumpre.\n\nA e D dão André como inocente ou Bruna como culpada, contrariando II e I. B e C apontam um único culpado, mas são dois.",
+      "keyConcern": ""
+    },
+    {
+      "key": "Q16",
+      "answer": "D",
+      "area": "Matemática",
+      "subject": "Probabilidade com reposição",
+      "fragments": [
+        "2137d2ee981d31d478e79468870e3ed92ac1e7dad75b6742d8b94e6876d66c04"
+      ],
+      "explanation": "A urna tem 10 bolas: 4 vermelhas e 6 brancas. Com reposição, as duas retiradas são independentes.\n\nA alternativa D está correta. P(vermelha na primeira) = 4/10 e P(branca na segunda) = 6/10. A probabilidade da sequência vermelha e depois branca é 0,4 × 0,6 = 0,24, isto é, 24%.\n\n48% seria a probabilidade de uma de cada cor em qualquer ordem, que não aparece. 16% e 36% são as probabilidades de duas vermelhas e de duas brancas. As demais alternativas não correspondem a combinações dessas probabilidades.",
+      "keyConcern": ""
+    },
+    {
+      "key": "Q17",
+      "answer": "C",
+      "area": "Matemática",
+      "subject": "Convergência de séries numéricas",
+      "fragments": [
+        "dcb2d088a941c62b6b1c2510b16dfaa1886f3dcee68f563fe27a1907e767bb47"
+      ],
+      "explanation": "Analisa-se cada série com os critérios usuais.\n\nA alternativa C está correta. I é a série harmônica Σ1/i, que diverge: as somas parciais crescem como ln n. II é a série p com p = 2 > 1, que converge (para π²/6). III é a série geométrica Σaⁱ com 0 < a < 1, que converge para 1/(1 − a). IV, Σ(−1)ⁱ, tem somas parciais 1, 0, 1, 0, …, que oscilam sem limite, então diverge; seu termo geral nem tende a zero.\n\nApenas II e III convergem.",
+      "keyConcern": ""
+    },
+    {
+      "key": "Q18",
+      "answer": "C",
+      "area": "Matemática",
+      "subject": "Integral definida de um polinômio com raiz",
+      "fragments": [
+        "8f5ed39ced6149d7437247385804bd32ead35a7ab16c2dfc7b73005e24ca572e"
+      ],
+      "explanation": "A raiz de índice 2 é a raiz quadrada, então o integrando é 3x² + x^(−1/2).\n\nA alternativa C está correta. Uma primitiva é x³ + 2√x. De 0 a 4: (4³ + 2√4) − (0 + 0) = 64 + 4 = 68. O termo x^(−1/2) cresce sem limite perto de zero, mas a integral imprópria converge, porque sua primitiva 2√x é contínua em zero.\n\n25,333…, 34·√2 e 69,333… não resultam da conta, e E não se aplica porque C confere.",
+      "keyConcern": ""
+    },
+    {
+      "key": "Q19",
+      "answer": "D",
+      "area": "Matemática",
+      "subject": "Número de relações de equivalência num conjunto de 4 elementos",
+      "fragments": [
+        "70a48cef4904be3227e76ed07a5a9968e2651483b67b18cf63fdd9c834d052ad"
+      ],
+      "explanation": "Cada relação de equivalência em S corresponde a exatamente uma partição de S nas suas classes de equivalência. Basta contar as partições de {a, b, c, d}, que é o número de Bell B₄.\n\nA alternativa D está correta. Por número de blocos: 1 partição com um bloco; 7 com dois blocos (4 do tipo 3 + 1 e 3 do tipo 2 + 2); 6 com três blocos (escolhe-se o par que fica junto, C(4, 2) = 6); 1 com quatro blocos. Total: 1 + 7 + 6 + 1 = 15.\n\n4, 7 e 8 deixam de fora tipos de partição; 16 passa do total.",
+      "keyConcern": ""
+    },
+    {
+      "key": "Q20",
+      "answer": "D",
+      "area": "Matemática",
+      "subject": "Matriz de transição aplicada a uma distribuição",
+      "fragments": [
+        "8005e7a898c04963ce3dd5a3f39617984cd6085535690e731340f5960fb7450e"
+      ],
+      "explanation": "A nova fatia de cada empresa soma o que ela retém com o que recebe das outras. Organiza-se a matriz com uma coluna por empresa de origem e multiplica-se pelo vetor coluna da distribuição inicial.\n\nA alternativa D está correta. X retém 100% − 7% − 5% = 88%, Y retém 100% − 14% − 8% = 78% e Z retém 100% − 3% − 5% = 92%. A coluna de X é (0,88; 0,07; 0,05), a de Y é (0,14; 0,78; 0,08) e a de Z é (0,03; 0,05; 0,92). Cada coluna soma 1, como deve. A primeira linha dá a nova fatia de X: 0,88·0,39 + 0,14·0,26 + 0,03·0,35.\n\nA e B usam só as perdas na diagonal, sem a parte retida. C multiplica um vetor coluna 3 × 1 por uma matriz 3 × 3, produto que nem está definido.",
+      "keyConcern": ""
+    },
+    {
+      "key": "Q21",
+      "answer": "E",
+      "area": "Algoritmos",
+      "subject": "Fibonacci recursivo: correção e custo",
+      "fragments": [
+        "c7c663fe5ee7240a5d1734e5d91a70db90a962e3685a04efc06374b8435f3542"
+      ],
+      "explanation": "Verifica-se primeiro se o procedimento devolve o termo certo e depois quantas chamadas faz.\n\nA alternativa E está correta. Para n = 1 e n = 2, devolve n − 1, isto é, 0 e 1, os dois primeiros termos. Para n ≥ 3, devolve F(n − 1) + F(n − 2), a regra da sequência. O algoritmo está correto, o que elimina A. Porém cada chamada abre outras duas e recalcula os mesmos termos muitas vezes. O número de chamadas T(n) satisfaz T(n) = T(n − 1) + T(n − 2) + 1 e cresce como o próprio Fibonacci, aproximadamente φⁿ com φ ≈ 1,618: é exponencial em n.\n\nUma versão iterativa, ou com memorização, faz o cálculo em tempo linear, então o algoritmo não é ótimo (B). O número de passos não é linear (C) nem polinomial (D).",
+      "keyConcern": ""
+    },
+    {
+      "key": "Q22",
+      "answer": "D",
+      "area": "Algoritmos",
+      "subject": "Comparações na busca linear e na busca binária",
+      "fragments": [
+        "2180154817d8e541841398235420a5498b85ce7a184d1c317db8c6ddc2199c93"
+      ],
+      "explanation": "Em n elementos, a busca linear pode precisar de até n comparações, e a binária, de cerca de log₂ n.\n\nA alternativa D está correta. A busca binária descarta metade do intervalo a cada comparação, então precisa de no máximo ⌊log₂ n⌋ + 1 comparações, que é O(log n), esteja x na tabela ou não.\n\nA erra duas vezes: nenhuma busca \"sempre localiza\" uma chave que pode não estar na tabela, e a linear pode achar x na primeira posição com uma única comparação, antes da binária. B e C também dizem \"sempre\": a vantagem da tabela ordenada é parar cedo quando a chave não existe, e não achar mais depressa uma chave existente. E é falsa: se x estiver no fim da tabela ordenada, a linear faz n comparações.",
+      "keyConcern": ""
+    },
+    {
+      "key": "Q23",
+      "answer": "C",
+      "area": "Programação",
+      "subject": "Laços com break e índice reaproveitado em C",
+      "fragments": [
+        "3365f38436ec7813ee098b570cd072911bfcedd444ebcb2be8b2876d1f026017"
+      ],
+      "explanation": "O primeiro for percorre a string até encontrar o primeiro espaço e para ali com break; o segundo começa do índice onde o primeiro parou.\n\nA alternativa C está correta. Em \"foi muito facil\", o primeiro espaço está no índice 3. O break deixa i = 3, e o i++ seguinte avança para 4, a letra m. O segundo for, sem inicialização, imprime caractere por caractere de texto[4] até o fim: \"muito facil\".\n\nA imprimiria a string inteira, o que exigiria começar do índice 0. D e E começam depois do m, como se o índice avançasse mais de uma posição além do espaço. B pularia também a palavra \"muito\".",
+      "keyConcern": ""
+    },
+    {
+      "key": "Q25",
+      "answer": "D",
+      "area": "Arquitetura de computadores",
+      "subject": "Propriedades de um hipercubo de dimensão 6",
+      "fragments": [
+        "a85f104a17f68bcef8eb45ae622cb578fe813d05726cfaa96532159ae9e88f7b"
+      ],
+      "explanation": "Num hipercubo de dimensão d, cada nó tem um rótulo de d bits e é vizinho exatamente dos nós cujo rótulo difere do seu em um único bit. Com d = 6 há 2⁶ = 64 nós, e cada um tem 6 vizinhos.\n\nA alternativa D está correta. II: o número de canais é 64 · 6 / 2 = 192, porque cada canal liga dois nós. IV: o maior caminho mínimo, o diâmetro, é o número de bits que podem diferir, 6. V: cortar a rede ao meio por uma das dimensões corta 64 / 2 = 32 canais; a 100 Mb/s cada, a bisseção tem 3,2 Gb/s.\n\nI é falsa: 010101 e 101010 diferem nos seis bits, então estão à distância 6, e não são vizinhos. III é falsa: todo nó, inclusive 111000, tem 6 vizinhos diretos, e não 5. Por isso A, B, C e E não descrevem o conjunto das verdadeiras.",
+      "keyConcern": ""
+    },
+    {
+      "key": "Q26",
+      "answer": "B",
+      "area": "Sistemas operacionais",
+      "subject": "Páginas virtuais e frames na paginação pura",
+      "fragments": [
+        "d9a0c3ee280b95c7f9cb240af773d0941c60899d1e65db59d93f3683dabf770c"
+      ],
+      "explanation": "Na paginação pura, o endereço virtual se divide apenas em número de página e deslocamento. Páginas de 8 KB = 2¹³ bytes deixam 13 bits de deslocamento.\n\nA alternativa B está correta. Com 32 bits virtuais, há 2³² / 2¹³ = 2¹⁹ páginas virtuais. Com 20 bits físicos, a memória tem 2²⁰ bytes, que cabem em 2²⁰ / 2¹³ = 2⁷ = 128 frames. A relação é 2¹⁹ / 2⁷ = 2¹² = 4096.\n\nA divisão em 8 bits de segmento e 11 de página só vale para a segmentação paginada e não muda a conta pedida. 8192 é o tamanho da página em bytes, 128 é o número de frames e 1024 e 32 não saem da razão entre as duas quantidades.",
+      "keyConcern": ""
+    },
+    {
+      "key": "Q28",
+      "answer": "C",
+      "area": "Algoritmos",
+      "subject": "Altura, ordem dos valores e percurso em uma árvore binária de busca",
+      "fragments": [
+        "3f35eb84aa5884c1b0f9f35143b10cb3e63ff014e20189902025754419966c6a"
+      ],
+      "explanation": "Numa árvore binária de busca, cada nó é maior que todos os da subárvore esquerda e menor que todos os da direita. A forma da árvore depende da ordem de inserção.\n\nA alternativa C está correta. O percurso em ordem simétrica visita subárvore esquerda, nó e subárvore direita; pela propriedade da árvore, isso produz os elementos em ordem crescente, então III é verdadeira.\n\nI é falsa porque nada obriga a árvore a ser balanceada: inserir 1, 2, …, n em ordem cria um caminho com altura h = n, muito acima de 1 + log₂ n. II é falsa: se x é filho esquerdo do pai, toda a subárvore de x, inclusive a esquerda, tem valores menores que esse pai. As alternativas que incluem I ou II caem.",
+      "keyConcern": ""
+    },
+    {
+      "key": "Q29",
+      "answer": "A",
+      "area": "Algoritmos",
+      "subject": "Condição de parada da busca binária com repeat-until",
+      "fragments": [
+        "06950649a7647290bcb51b1cd427b9e527424bfa4e8ae62ea4471f23ec62e224"
+      ],
+      "explanation": "O laço repeat-until repete o corpo até a condição ficar verdadeira. A busca deve parar em dois casos: quando acha a chave ou quando o intervalo [e, d] fica vazio.\n\nA alternativa A está correta. Com until (v = A[x]) or (e > d), o laço para assim que A[x] contém v, e o teste final devolve x; se a chave não existe, o intervalo se esvazia, e > d encerra o laço, o teste final falha e a função devolve N + 1.\n\nCom and (B), achar v não basta; o laço segue mexendo em e e d e pode terminar com x em outra posição. Só v = A[x] (C) não para quando v não está no vetor. Só e > d (D) também não para no acerto: em A = [1, 2, 3] com v = 2, o laço passa por x = 2, continua, termina com x = 3 e devolve N + 1. E nega a condição certa e para logo na primeira iteração sem acerto.",
+      "keyConcern": ""
+    },
+    {
+      "key": "Q30",
+      "answer": "A",
+      "area": "Algoritmos",
+      "subject": "Ordem de descoberta na busca em largura",
+      "fragments": [
+        "df7184a31aa5f9aac60f0d6a5584b71bd1abc694c5eec854d92a881ecb8c1de9"
+      ],
+      "explanation": "A busca em largura parte de A e descobre todos os vizinhos de um vértice antes de avançar para o nível seguinte. No grafo, A liga-se a B e C; C liga-se a E e D; B a D; D a E e F; E a F.\n\nA alternativa A está correta. Saindo de A, descobrem-se B e C, os vértices à distância 1. Ao processar B, descobre-se D; ao processar C, descobre-se E, já que D foi visto. Por fim, D descobre F. A ordem é A B C D E F.\n\nB põe D antes de C, mas D está à distância 2 e C à distância 1. C coloca D, à distância 2, antes de B, à distância 1. D põe E antes de D: como B foi descoberto antes de C, a fila processa B primeiro, e D, vizinho de B, é descoberto antes de E. E descobre F antes de C e E.",
+      "keyConcern": ""
+    },
+    {
+      "key": "Q31",
+      "answer": "E",
+      "area": "Algoritmos",
+      "subject": "Tabela hash com tentativa linear e remoção com marcador",
+      "fragments": [
+        "05ee1269c4da78c2912f973889016f3d9f5d9251100974aeeae623a94c1e4645"
+      ],
+      "explanation": "Com h(k) = k mod 11 e tentativa linear, uma colisão faz a chave ocupar a próxima posição livre, voltando ao início depois da posição 10. Na remoção, a posição recebe um marcador (X), para que buscas de chaves que colidiram ali continuem a sondagem.\n\nA alternativa E está correta. 3 vai para 3; 14 (resto 3) para 4; 15 (resto 4) para 5; 92 (resto 4) encontra 4 e 5 ocupadas e vai para 6; 65 (resto 10) para 10; 35 (resto 2) para 2. Remover 15 deixa X na posição 5. 43 (resto 10) colide com 65 e dá a volta até a posição 0. A tabela fica 43 – ø – 35 – 3 – 14 – X – 92 – ø – ø – ø – 65.\n\nA, C e D põem 65 na posição 0 e 43 na 10, invertendo a ordem de chegada; A e C também deslocam 3, que ficou na posição 3. B esvazia a posição 5 sem marcador e desloca 92 para ela, o que quebraria a busca.",
+      "keyConcern": ""
+    },
+    {
+      "key": "Q32",
+      "answer": "B",
+      "area": "Programação",
+      "subject": "Recursão que salta dois índices em C",
+      "fragments": [
+        "fceed88ab209687dd8a1eb9b2a57c8ab89204db83178ac3bccfaa53e3e5ef58d"
+      ],
+      "explanation": "f(a, n) devolve 1 quando n ≤ 0; caso contrário, devolve a[n − 1] · f(a, n − 2) + 1. Com a = {0, 1, 2, 3, 4, 5}, a[i] = i.\n\nA alternativa B está correta. f(a, 0) = 1. f(a, 2) = a[1] · f(a, 0) + 1 = 1 · 1 + 1 = 2. f(a, 4) = a[3] · f(a, 2) + 1 = 3 · 2 + 1 = 7. f(a, 6) = a[5] · f(a, 4) + 1 = 5 · 7 + 1 = 36, que é o valor impresso.\n\n35 esquece o + 1 da última chamada (5 · 7). 49, 79 e 1957 não resultam da recursão definida, que salta de dois em dois e só lê as posições 5, 3 e 1.",
+      "keyConcern": ""
+    },
+    {
+      "key": "Q33",
+      "answer": "E",
+      "area": "Algoritmos",
+      "subject": "Percurso em pré-ordem de uma árvore binária",
+      "fragments": [
+        "8afaa81e5cd10613e75068b70055ed9a0c9997c2086991ae97681096ee8d2f07"
+      ],
+      "explanation": "Na pré-ordem, visita-se o nó, depois a subárvore esquerda inteira e depois a direita. A árvore tem raiz A, filhos B e C; B tem filhos D e E; C tem filhos F e G.\n\nA alternativa E está correta. Visita-se A; desce-se à esquerda para B, depois D e E; volta-se e visita-se C, depois F e G. A sequência é A B D E C F G.\n\nC é o percurso em largura, nível a nível. D é a ordem simétrica: esquerda, nó, direita. A visita a direita antes da esquerda. B não corresponde a nenhum dos percursos usuais.",
+      "keyConcern": ""
+    },
+    {
+      "key": "Q34",
+      "answer": "B",
+      "area": "Algoritmos",
+      "subject": "Estrutura que dá o máximo em tempo constante",
+      "fragments": [
+        "37366291efd2fc8372e26cf5af45fe333d08c566dffe65f8b98fc91364ffa516"
+      ],
+      "explanation": "Achar o máximo em tempo constante exige que ele esteja numa posição conhecida e acessível diretamente, sem percorrer a estrutura.\n\nA alternativa B está correta. Num vetor ordenado em ordem crescente, o máximo é o último elemento, lido por índice em O(1); em ordem decrescente, é o primeiro.\n\nNum vetor não ordenado (A), é preciso examinar os n elementos. Numa árvore de busca balanceada (C) ou rubro-negra (E), o máximo é o nó mais à direita, alcançado em O(log n). Na lista encadeada simples crescente (D), o máximo está no fim, e chegar a ele custa O(n), salvo um ponteiro para a cauda, que a alternativa não menciona.",
+      "keyConcern": ""
+    },
+    {
+      "key": "Q35",
+      "answer": "D",
+      "area": "Teoria da computação",
+      "subject": "Expressão regular para palavras com número par de a",
+      "fragments": [
+        "a43baab011618cbd5fd7c0fc7d3b44598d668ccf367afc360e3da4b30e954282"
+      ],
+      "explanation": "L contém as palavras sobre {a, b} com número par de a: ε, b, bb, aa, aba, baab e assim por diante. Zero é par, então as palavras só com b também estão em L.\n\nA alternativa D é a do gabarito, mas a análise aponta que nenhuma expressão gera exatamente L. (b*ab*ab*)* gera ε e todas as palavras com dois ou mais a, em número par, mas cada repetição contém exatamente dois a; por isso b e bb, que têm zero a, ficam de fora. Uma forma exata é b*(ab*ab*)*.\n\nA também perde b e as palavras que começam com b, como baa. B, C e E descrevem a mesma linguagem, (aa | b)*, que só aceita a em pares adjacentes e por isso rejeita aba. D é a mais próxima, pois só perde as palavras não vazias sem a.",
+      "keyConcern": "Nenhuma alternativa gera exatamente L: D, o gabarito, omite as palavras não vazias sem a (b, bb…), que têm zero a, número par. D é a mais próxima; recomenda-se nota ao aluno com uma expressão exata, como b*(ab*ab*)*."
+    },
+    {
+      "key": "Q36",
+      "answer": "E",
+      "area": "Sistemas operacionais",
+      "subject": "Prevenção e detecção de deadlocks",
+      "fragments": [
+        "2f5e4c639fcab47cb475cbbe603d803611884dc6db1865b0c49f140eb5475e1f"
+      ],
+      "explanation": "As quatro condições de Coffman (exclusão mútua, posse e espera, não preempção e espera circular) são necessárias para o deadlock. Prevenir é garantir que uma delas nunca ocorra; detectar é verificar se o deadlock já existe.\n\nA alternativa E está correta. II é verdadeira: a detecção usa uma condição suficiente, como um ciclo no grafo de alocação quando cada recurso tem uma instância, e conclui pelo deadlock se ela vale. IV também: a espera circular é necessária, e impor uma ordem global de aquisição dos recursos impede os ciclos, uma forma clássica de prevenção.\n\nI é falsa porque a prevenção atua sobre uma condição necessária: impedir só uma condição suficiente não evitaria o deadlock por outro caminho. III é falsa porque a detecção não impede nada; ela age depois que o deadlock aconteceu.",
+      "keyConcern": ""
+    },
+    {
+      "key": "Q37",
+      "answer": "A",
+      "area": "Programação",
+      "subject": "Gerações e paradigmas de linguagens",
+      "fragments": [
+        "c76d173a2bdedbbc0b4d323fce828123676d06fd1359db660f325ec3902d3656"
+      ],
+      "explanation": "As gerações de linguagens costumam ser: máquina (1ª), montagem (2ª), alto nível procedurais e orientadas a objetos (3ª) e linguagens de domínio específico, como SQL (4ª).\n\nA alternativa A está correta. Fortran, Pascal e Java são linguagens de alto nível de propósito geral, de terceira geração, então I é verdadeira.\n\nII é falsa: C++ permite herança múltipla de classes, mas Java não; Java só permite implementar várias interfaces. III é falsa: Prolog é uma linguagem lógica, baseada em cláusulas de Horn e resolução, e não funcional. IV é falsa: PHP, Perl e Ruby são linguagens de script de propósito geral, em geral classificadas como de terceira geração; não existe uma \"sexta geração\" consolidada que as inclua.",
+      "keyConcern": ""
+    },
+    {
+      "key": "Q38",
+      "answer": "B",
+      "area": "Arquitetura de computadores",
+      "subject": "Comparação e salto condicional em montagem 8086",
+      "fragments": [
+        "9e6dea58abf20a5fa127307218a1ffb9758513f082d40060b62f1a56480bb308"
+      ],
+      "explanation": "CMP AL, BL calcula AL − BL só para ajustar os flags; nenhum registrador muda. JNZ salta se o resultado não foi zero, isto é, se os valores são diferentes.\n\nA alternativa B está correta. AL recebe 25 e BL recebe 10. CMP calcula 25 − 10 = 15 e zera ZF, porque o resultado não é zero; AL continua 25. JNZ salta para rot1, pulando MOV AL, 30 e MOV VAR, AL. No fim, AL = 25 e BL = 10.\n\nA e C supõem que CMP grava a diferença em AL, como SUB faria. E supõe que o salto não acontece e que MOV AL, 30 executa. C e D põem 30 em BL, que nenhuma instrução altera.",
+      "keyConcern": ""
+    },
+    {
+      "key": "Q39",
+      "answer": "E",
+      "area": "Arquitetura de computadores",
+      "subject": "Expressão booleana de um circuito com AND e OR",
+      "fragments": [
+        "1ac8eb12d211f5f42c96b08bc6d5e9b7d60c76dc27cc206714e439876653366b"
+      ],
+      "explanation": "Lendo o circuito da esquerda para a direita: a primeira porta AND recebe A e B; a porta OR recebe B e C; a AND de baixo recebe C e B; a AND do meio combina as saídas da OR e da AND de baixo; a OR final soma a primeira AND com a AND do meio.\n\nA alternativa E está correta. A AND do meio dá (B + C) · BC = BC, porque BC já implica B + C. A saída é Q = AB + BC = B(A + C).\n\nA, A + BC, valeria 1 com A = 1 e B = 0, mas o circuito dá 0. B, B(A + B + C), simplifica para B e daria 1 com A = C = 0, quando o circuito dá 0. C, C(A + B), daria 1 com A = C = 1 e B = 0, e D, A(B + C), também, mas sem B nenhuma porta produz 1.",
+      "keyConcern": ""
+    },
+    {
+      "key": "Q40",
+      "answer": "E",
+      "area": "Teoria da computação",
+      "subject": "Conjuntos enumeráveis",
+      "fragments": [
+        "83257ff566ecab894eb0815b4bb9278f9eb87a6bfb04a00afae1a9e3d30f04e2"
+      ],
+      "explanation": "Um conjunto é enumerável quando seus elementos podem ser listados em correspondência com os naturais, ou seja, quando é finito ou tem a cardinalidade de ℕ.\n\nA alternativa E é a falsa e, portanto, a resposta. O próprio ℕ é infinito e enumerável, assim como ℤ, ℚ e Σ*. Logo existe conjunto infinito enumerável.\n\nAs demais são verdadeiras. Cada máquina de Turing (A) e cada expressão regular (B) é descrita por uma cadeia finita sobre um alfabeto finito, e o conjunto dessas cadeias é enumerável. Toda linguagem regular (C) é subconjunto de Σ*, que é enumerável; ela também é recursivamente enumerável. Todo conjunto finito (D) é enumerável por definição.",
+      "keyConcern": ""
+    },
+    {
+      "key": "Q41",
+      "answer": "C",
+      "area": "Algoritmos",
+      "subject": "Propriedades de uma árvore rubro-negra",
+      "fragments": [
+        "9cbf2e9ffed98fb356541d8434fbd385305dfd47d6a2dc0b660f0c15dd3e1b3c"
+      ],
+      "explanation": "Uma árvore rubro-negra exige que todo nó seja vermelho ou preto, que a raiz e as folhas nulas sejam pretas, que um nó vermelho tenha filhos pretos e que todo caminho de um nó até as folhas descendentes tenha o mesmo número de nós pretos.\n\nA alternativa C está correta, pois é a única que não é propriedade. Um nó preto pode ter filhos pretos, vermelhos ou um de cada; não há restrição de cor sobre os filhos de um nó preto. Uma árvore só com nós pretos e perfeitamente balanceada é rubro-negra válida.\n\nA, B, D e E são as propriedades da definição. D é a que impede dois vermelhos seguidos, e E é a da altura preta, que garante altura O(log n).",
+      "keyConcern": ""
+    },
+    {
+      "key": "Q42",
+      "answer": "C",
+      "area": "Algoritmos",
+      "subject": "Tamanho de uma string codificada por Huffman",
+      "fragments": [
+        "42671c3c4e2c94643b66c89be448bc8c8a358699f5852adc6bfe559e6871d25b"
+      ],
+      "explanation": "Huffman junta sempre as duas menores frequências. O total de bits é a soma, para cada letra, de frequência vezes comprimento do código, que é igual à soma dos nós internos criados.\n\nA alternativa C está correta. Juntam-se 2 + 4 = 6, 5 + 6 = 11, 8 + 10 = 18, 11 + 18 = 29 e 20 + 29 = 49. A soma dos nós internos é 6 + 11 + 18 + 29 + 49 = 113. Pelos códigos, a tem 1 bit; b, c e d, 3 bits; e e f, 4 bits: 20 + 30 + 24 + 15 + 16 + 8 = 113.\n\n147 é o custo de um código fixo de 3 bits para os 49 caracteres, e 392 usa 8 bits por caractere. 108 é menor que o ótimo de Huffman, que nenhum código de prefixo supera. E não se aplica porque C confere.",
+      "keyConcern": ""
+    },
+    {
+      "key": "Q43",
+      "answer": "A",
+      "area": "Programação",
+      "subject": "Tipos primitivos, matrizes em memória e uniões",
+      "fragments": [
+        "b179c6ca8414c3e9b68d9769b32b7aa1d406d4dbd6665cf1a68e01334c18adab"
+      ],
+      "explanation": "As afirmativas tratam de como as linguagens representam dados: tipos primitivos, disposição de matrizes e o leiaute de union e record.\n\nA alternativa A está correta. Java tem oito tipos primitivos (byte, short, int, long, float, double, char e boolean), que não são objetos, então I é verdadeira.\n\nII é falsa: a matriz é guardada por linhas (como em C) ou por colunas (como em Fortran), e percorrê-la na ordem do armazenamento aproveita a cache; o desempenho depende dessa organização. III é falsa: num registro, os campos ocupam posições distintas e o tamanho é a soma deles, com alinhamento; numa união, todos compartilham o mesmo endereço e o tamanho é o do maior campo.",
+      "keyConcern": ""
+    },
+    {
+      "key": "Q44",
+      "answer": "C",
+      "area": "Programação",
+      "subject": "CAR e CDR em LISP",
+      "fragments": [
+        "4fba390dfeba1e187142fe352503d6adbe9fe49236659b709efe5f766423b3e8"
+      ],
+      "explanation": "CAR devolve o primeiro elemento de uma lista, e CDR devolve a lista sem o primeiro elemento. A expressão é avaliada de dentro para fora.\n\nA alternativa C está correta. (CDR '(A B C D E)) dá (B C D E). Outro CDR dá (C D E). O CAR dessa lista é C.\n\nA seria o CAR da lista original, sem nenhum CDR. B exige um único CDR, e D, três. nil (E) só apareceria aplicando CAR a uma lista vazia ou CDR a uma lista de um elemento, o que não acontece aqui.",
+      "keyConcern": ""
+    },
+    {
+      "key": "Q45",
+      "answer": "A",
+      "area": "Teoria da computação",
+      "subject": "Conversão de um AFN em AFD equivalente",
+      "fragments": [
+        "4497dcde1ef354a8dcb39b5690a005301b61c9252eba07bb74fcc3085313ee46"
+      ],
+      "explanation": "O AFN tem as transições A –b→ B, A –b→ C, B –a→ C, B –a→ D e C –a→ D. Os caminhos de A até D leem ba (por A–B–D ou A–C–D) ou baa (por A–B–C–D), então L = {ba, baa}.\n\nA alternativa A está correta. No AFD, o estado B representa {B, C} depois de b; C representa {C, D} depois de ba, e é de aceitação porque contém D; D representa {D} depois de baa. As transições A –b→ B, B –a→ C e C –a→ D aceitam exatamente ba e baa.\n\nB aceita ba, baa, baaa e assim por diante, por causa do laço d(C, a) = C. C aceita ba e bba, mas não baa. Como B e C falham, D também cai. E é falsa: todo AFN pode ser convertido em AFD pela construção de subconjuntos.",
+      "keyConcern": ""
+    },
+    {
+      "key": "Q46",
+      "answer": "D",
+      "area": "Programação",
+      "subject": "Atributo estático e de instância em Java",
+      "fragments": [
+        "f317c4b28e26875dcbbad5b1c2609bd059df3d7078681f5d8b0b08f704241ffd"
+      ],
+      "explanation": "v1 é static: há uma única cópia, compartilhada por todos os objetos, iniciada com 1 no bloco estático. v2 é de instância: cada objeto tem a sua, iniciada com 2 pelo bloco de inicialização.\n\nA alternativa D está correta. a e b nascem com v2 = 2. a.v2 = 5 altera só a. a.troca() faz v1 = v2 com o v2 de a, e v1, que é compartilhado, passa a 5. Imprime-se a.v1 = 5, a.v2 = 5, b.v1 = 5 (a mesma variável) e b.v2 = 2: \"5552\".\n\nA e C mostram a.v1 = 1, como se troca não tivesse alterado v1. B mostra b.v1 = 1, como se cada objeto tivesse o seu v1; é o erro de tratar o atributo estático como de instância. E não se aplica porque D confere.",
+      "keyConcern": ""
+    },
+    {
+      "key": "Q47",
+      "answer": "C",
+      "area": "Programação",
+      "subject": "Retrocesso em Prolog com duas cláusulas de parentesco",
+      "fragments": [
+        "25e31198ffbcc85d3030ab058c88e847f56fbe7cb0e94a15a08af6736a56144c"
+      ],
+      "explanation": "irmao(X, Y) busca um Z que seja parenteSimples de X e de Y, com X diferente de Y. parenteSimples tem duas cláusulas, pai e mae, e Prolog as tenta em ordem, voltando atrás a cada \";\".\n\nA alternativa C está correta. Pela cláusula pai, Z = abel: com X = bernardo, Y = bia; com X = bia, Y = bernardo. Ao esgotar pai para X, Prolog tenta a cláusula mae: Z = ana repete as duas respostas, X = bernardo, Y = bia e X = bia, Y = bernardo. Depois, false.\n\nA e D omitem as respostas da cláusula mae, que existem porque os dois irmãos têm o mesmo pai e a mesma mãe. B tem as quatro respostas, mas na ordem errada: o primeiro objetivo, parenteSimples(Z, X), esgota os filhos de abel, bernardo e bia, antes de passar à cláusula mae, por isso X alterna antes de as respostas se repetirem. E não se aplica porque C confere.",
+      "keyConcern": ""
+    },
+    {
+      "key": "Q48",
+      "answer": "E",
+      "area": "Arquitetura de computadores",
+      "subject": "Leitura de um multiplexador 4 × 1 com inversores",
+      "fragments": [
+        "3d87bc44af8dbc933bbabac2d1ba516bc25cd48431a266e8b502413ec048fc58"
+      ],
+      "explanation": "Cada entrada Dᵢ passa por uma porta AND que recebe também S1 ou sua negação e S2 ou sua negação. Pelo desenho, D0 recebe S1 e S2; D1 recebe ¬S1 e ¬S2; D2 recebe S1 e ¬S2; D3 recebe ¬S1 e S2. A porta OR junta as quatro.\n\nA alternativa E está correta. Com S1 = 0 e S2 = 0, só a porta de D1 pode dar 1, e X = D1, então I é verdadeira. Com S1 = 1 e S2 = 1, só a porta de D0 está habilitada, e X = D0, então III também é verdadeira.\n\nII é falsa: com S1 = 0 e S2 = 1, a porta habilitada é a de D3, que recebe ¬S1 e S2, e X = D3, e não D2. Por isso as alternativas que incluem II, ou que omitem I ou III, caem.",
+      "keyConcern": ""
+    },
+    {
+      "key": "Q50",
+      "answer": "E",
+      "area": "Programação",
+      "subject": "Escopo e passagem por referência e por valor em Pascal",
+      "fragments": [
+        "d75686a229a95126f5c8b0b5979617faff379b345ed56e261daf4eadbc2a496e"
+      ],
+      "explanation": "O programa tem globais v1 e v2. O procedimento a declara um v1 local; b recebe o primeiro parâmetro por referência (var) e o segundo por valor.\n\nA alternativa E está correta. Começa-se com v1 = 5 e v2 = 6. Em a, v1 := 1 altera só o v1 local, e v2 := 2 altera o global: v2 = 2. Em b(v2, v1), o parâmetro var v1 é um apelido para o v2 global, e o parâmetro v2 recebe uma cópia do v1 global, 5. v1 := 3 grava 3 no v2 global; v2 := 4 muda só a cópia. Imprime-se v1 = 5 e v2 = 3: \"5 3\".\n\nD ignora as duas chamadas. A e C supõem que v1 := 3 alcança o v1 global, mas o parâmetro var aponta para v2. B, \"4 3\", trata também o parâmetro por valor como referência.",
+      "keyConcern": ""
+    },
+    {
+      "key": "Q51",
+      "answer": "A",
+      "area": "Engenharia de software",
+      "subject": "Cobertura de comandos e complexidade ciclomática",
+      "fragments": [
+        "cf2d1747905e4662bd22f138122a8ccceae0ae18911f9b8a8f4225edcba6506d"
+      ],
+      "explanation": "O trecho tem quatro if independentes, um após o outro. Com cada condição composta num único nó, cada if é uma decisão binária, e a complexidade ciclomática é V(G) = 4 + 1 = 5.\n\nA alternativa A está correta. I é verdadeira: um único caso como a = b = c = 0 já torna verdadeiras as quatro condições e executa todos os comandos; com até 5 casos, também é possível.\n\nII é falsa: V(G) = 5 é o número de caminhos de uma base de caminhos independentes, então 4 não limita esse número por cima; se as condições compostas forem separadas, são 11 condições simples e V(G) = 12. III é falsa pelo mesmo motivo: num grafo planar, o número de regiões é igual a V(G), 5, e não 4.",
+      "keyConcern": ""
+    },
+    {
+      "key": "Q52",
+      "answer": "E",
+      "area": "Engenharia de software",
+      "subject": "Prototipação, RAD e a fase de Concepção do Processo Unificado",
+      "fragments": [
+        "73fea890affcf75644a5d04bdba8f6c2a399839e2713799ce0f3cd4e128f6704"
+      ],
+      "explanation": "As três afirmativas descrevem características conhecidas de modelos de processo apresentados em livros de engenharia de software, como o de Pressman.\n\nA alternativa E está correta. I: o protótipo serve para o cliente e a equipe entenderem e validarem os requisitos antes do desenvolvimento definitivo. II: o RAD divide o sistema em módulos desenvolvidos por várias equipes em paralelo, e um de seus problemas é reunir pessoal suficiente para montá-las. III: o caso de negócio, que justifica o projeto em termos econômicos, é um artefato da Concepção, ao lado da visão e dos riscos iniciais.\n\nComo as três afirmativas são verdadeiras, as alternativas que restringem o conjunto, de A a D, caem.",
+      "keyConcern": ""
+    },
+    {
+      "key": "Q53",
+      "answer": "B",
+      "area": "Engenharia de software",
+      "subject": "Requisitos funcionais e não funcionais",
+      "fragments": [
+        "e0f830478f623dca6edd0ff30664473779b60324b29b7500ce24edc851779bb3"
+      ],
+      "explanation": "Requisitos funcionais dizem o que o sistema faz; requisitos não funcionais dizem como ele deve fazê-lo ou que qualidades e restrições deve atender, como desempenho, segurança e usabilidade.\n\nA alternativa B está correta. II descreve requisitos funcionais, e III, os não funcionais; ambas são verdadeiras.\n\nI é falsa: requisitos não funcionais devem ser mensuráveis para que possam ser verificados. \"Responder em até 2 segundos para 95% das requisições\" e \"disponibilidade de 99,9%\" são exemplos mensuráveis. Um requisito não funcional vago, como \"o sistema deve ser rápido\", é um defeito de especificação, e não uma característica do tipo. Por isso A e E, que incluem I, e C e D, que excluem II, caem.",
+      "keyConcern": ""
+    },
+    {
+      "key": "Q54",
+      "answer": "E",
+      "area": "Sistemas distribuídos",
+      "subject": "Interação, estado e concorrência na arquitetura cliente-servidor",
+      "fragments": [
+        "7e3b2f4d906680ca103e7a3a8fe49985da533cf36e927adf87f304af8716d1b3"
+      ],
+      "explanation": "O rendezvous é o problema de dois processos independentes se encontrarem para se comunicar. A arquitetura cliente-servidor o resolve fixando papéis: o servidor espera, o cliente inicia.\n\nA alternativa E está correta. I descreve essa solução. II é verdadeira: num servidor sem estado, cada requisição precisa trazer tudo o que é necessário para ser atendida, então seu significado não pode depender de mensagens anteriores, que o servidor não guardou. III também: o cliente típico faz uma requisição, espera a resposta e segue, como um programa sequencial comum; quem precisa tratar concorrência é o servidor, que atende vários clientes.\n\nComo as três afirmativas são verdadeiras, as alternativas que deixam alguma de fora, de A a D, caem.",
+      "keyConcern": ""
+    },
+    {
+      "key": "Q55",
+      "answer": "A",
+      "area": "Compiladores",
+      "subject": "Base formal da análise léxica",
+      "fragments": [
+        "5e3d664b8babc2c274aff34d7c7d2121320953fbdbd4bfb8f4e95cbe53ed68ae"
+      ],
+      "explanation": "A análise léxica agrupa os caracteres do código-fonte em tokens, como identificadores, números, palavras-chave e operadores.\n\nA alternativa A está correta. Os padrões dos tokens são linguagens regulares, descritas por expressões regulares ou gramáticas regulares e reconhecidas por autômatos finitos, que é como ferramentas como lex e flex geram o analisador.\n\nA gramática livre de contexto (B) é a base da análise sintática, que precisa reconhecer estruturas aninhadas, como parênteses balanceados. Gramáticas sensíveis ao contexto (C) e irrestritas (D) são mais poderosas do que o necessário e caras de reconhecer. \"Gramática de pilha\" (E) não é uma classe da hierarquia de Chomsky; a pilha aparece no autômato que reconhece as livres de contexto.",
+      "keyConcern": ""
+    },
+    {
+      "key": "Q56",
+      "answer": "D",
+      "area": "Teoria da computação",
+      "subject": "Linguagem gerada por uma gramática livre de contexto",
+      "fragments": [
+        "66442305688b6573ea2339be362ff102cd2fbfcf05d3ba5e811ef28fed722bbb"
+      ],
+      "explanation": "S → ASb | c e A → a. Cada uso de S → ASb acrescenta um a à esquerda e um b à direita; S → c encerra a derivação.\n\nA alternativa D está correta. Aplicando S → ASb n vezes e depois S → c, obtém-se AⁿcBⁿ, isto é, aⁿcbⁿ depois de A → a. Por exemplo, S ⇒ ASb ⇒ AASbb ⇒ AAcbb ⇒ aacbb. Com n = 0, obtém-se c. A linguagem é {aⁿcbⁿ | n ∈ ℕ}.\n\nA fixa um único b, e B, um único a, mas a gramática sempre gera a e b em igual número. C repete c, mas só há um c por derivação. E não se aplica porque D confere.",
+      "keyConcern": ""
+    },
+    {
+      "key": "Q57",
+      "answer": "B",
+      "area": "Compiladores",
+      "subject": "Eliminação de recursividade à esquerda",
+      "fragments": [
+        "643e5b1c73b8f9cc1097f51d9085fc1cbd457c438c270446dd8153a559873e6e"
+      ],
+      "explanation": "Para uma produção L → Lα | β, em que β não começa com L, a regra padrão troca a recursão à esquerda por uma à direita: L → βR e R → αR | ε. Aqui α = a S e β = S.\n\nA alternativa B está correta. L → S R e R → a S R | ε geram S seguido de zero ou mais repetições de a S, exatamente como L → L a S | S: S, S a S, S a S a S e assim por diante.\n\nA e E começam por R, que pode gerar a S antes do primeiro S, como em a S S, palavras que a gramática original não gera. C repete S a, o que gera S S a. D exige pelo menos um a, perdendo a palavra S sozinha.",
+      "keyConcern": ""
+    },
+    {
+      "key": "Q58",
+      "answer": "A",
+      "area": "Computação gráfica",
+      "subject": "Normais sob transformações afins e outros conceitos de computação gráfica",
+      "fragments": [
+        "500a55daae6a9a15fcb540c1d370a00e8b7eb22edcbd87d6c835861ffe7b79ab"
+      ],
+      "explanation": "A questão pede a afirmativa incorreta.\n\nA alternativa A é a incorreta e, portanto, a resposta. Se a parte linear da transformação é M, os vetores normais se transformam pela inversa transposta, (M⁻¹)ᵀ, e não por M. Com uma escala não uniforme, aplicar M à normal deixa o vetor não perpendicular à superfície transformada. Só quando M é ortogonal, como numa rotação, as duas coincidem. Além disso, normal é vetor, e a translação não se aplica a ela.\n\nB é verdadeira: grandes áreas de cor constante comprimem bem, por exemplo com codificação por carreiras. C é verdadeira: modelos locais calculam cada ponto só com a luz e a superfície, sem saber se outro objeto bloqueia a luz, então sombras exigem técnicas adicionais. D é verdadeira: saturação e luminosidade são eixos independentes. E é verdadeira: transformações afins preservam segmentos e, por isso, a convexidade.",
+      "keyConcern": ""
+    },
+    {
+      "key": "Q59",
+      "answer": "A",
+      "area": "Computação gráfica",
+      "subject": "Definição de segmentação de imagens",
+      "fragments": [
+        "1e3af9b55a61dfdd4d77b42ace79eb0bd9c2d7ce088c613b4a83294d4174b474"
+      ],
+      "explanation": "Segmentar é dividir a imagem em partes significativas para a análise seguinte.\n\nA alternativa A está correta. A segmentação agrupa pixels em regiões homogêneas segundo uma ou mais características, como intensidade, cor ou textura. Pode ser feita por limiarização, crescimento de regiões ou a partir de bordas.\n\nB confunde segmentação com divisão em blocos regulares, mas as regiões segmentadas têm o tamanho e a forma que o conteúdo determina. C descreve reconhecimento de objetos, etapa que costuma vir depois da segmentação. D é falsa porque a detecção de bordas é apenas uma das técnicas que apoiam a segmentação, e não a própria segmentação. E não se aplica porque A confere.",
+      "keyConcern": ""
+    },
+    {
+      "key": "Q60",
+      "answer": "B",
+      "area": "Computação gráfica",
+      "subject": "Matriz homogênea de rotação seguida de translação",
+      "fragments": [
+        "9f4514e21e590709d6451d8de2ffcbfb9a2ab8db7b2c079e470ed74fcd3d03be"
+      ],
+      "explanation": "A figura da direita é a da esquerda girada 30° no sentido anti-horário em torno da origem e deslocada 2 unidades para cima. Com pontos em coluna e pré-multiplicação, primeiro gira-se e depois translada-se: T = Tr(0, 2) · R(30°).\n\nA alternativa B está correta. R(30°) tem cos 30 e −sen 30 na primeira linha e sen 30 e cos 30 na segunda. A translação (0, 2) entra na terceira coluna, na linha de y. O resultado é [[cos 30, −sen 30, 0], [sen 30, cos 30, 2], [0, 0, 1]].\n\nA é a transposta: serve para pontos em linha com pós-multiplicação, e não para a convenção pedida. D não tem o sinal negativo e por isso não é rotação. C e E misturam senos e cossenos e põem a translação na terceira linha, onde ela não atua sobre pontos em coluna.",
+      "keyConcern": ""
+    },
+    {
+      "key": "Q61",
+      "answer": "B",
+      "area": "Inteligência artificial",
+      "subject": "Nós podados pela busca alfa-beta",
+      "fragments": [
+        "81932ca1a832298b9d59fc4ab066e67b55bd93de13d9a684ad10a3a481af8eea"
+      ],
+      "explanation": "A árvore tem 33 nós. A poda alfa-beta, percorrendo da esquerda para a direita, deixa de visitar um nó quando já se sabe que ele não altera a decisão da raiz.\n\nA alternativa B está correta. No primeiro MIN, o MAX da esquerda vale 5 depois da folha 5–6; no MIN seguinte, a folha 4 já garante valor ≤ 4 < 5, e a folha 5 é podada (1). O MIN vale min(5, 3) = 3. No segundo, o MAX da esquerda vale 6; no MIN 6–9, a folha 6 já dá ≤ 6, e a folha 9 é podada (2). O MIN vale min(6, 7) = 6, e a raiz passa a α = 6. No terceiro MIN, o primeiro MAX vale 5 < 6, e todo o segundo MAX é podado: ele, dois MIN e três folhas, 6 nós. Total: 1 + 1 + 6 = 8. A raiz vale 6.\n\n5 conta só as folhas podadas, sem os nós internos da última subárvore. 9, 10 e 11 incluem nós que precisam ser visitados para fixar α e β.",
+      "keyConcern": ""
+    },
+    {
+      "key": "Q62",
+      "answer": "B",
+      "area": "Redes",
+      "subject": "Controle de congestionamento e controle de fluxo",
+      "fragments": [
+        "c630dabb3ae0f6e5dd671c665fa5871196c46bf402850425c356e4e06a820fc2"
+      ],
+      "explanation": "Os dois mecanismos ajustam a taxa de envio, mas por motivos diferentes: o controle de fluxo protege o receptor de ser inundado; o de congestionamento protege a rede.\n\nA alternativa B está correta. I é verdadeira: no TCP, a janela de congestionamento cresce enquanto não há perdas e diminui quando elas indicam congestionamento. III também: a janela anunciada pelo receptor limita quanto o transmissor pode enviar, e ela muda conforme o buffer do receptor se esvazia.\n\nII e IV são falsas porque nenhum dos dois mecanismos garante a entrega. Isso é papel da transferência confiável, com números de sequência, confirmações e retransmissões. Pode haver controle de fluxo ou de congestionamento sem garantia de entrega, e vice-versa. Por isso as alternativas que incluem II ou IV caem.",
+      "keyConcern": ""
+    },
+    {
+      "key": "Q63",
+      "answer": "C",
+      "area": "Redes",
+      "subject": "Endereçamento de processos com IP e portas",
+      "fragments": [
+        "301915d614dc3ebf3e9520afe1e5b021566b12e2d1af6617930bf8055831675d"
+      ],
+      "explanation": "Um processo na Internet é identificado pelo endereço IP da máquina e pela porta da camada de transporte.\n\nA alternativa C está correta. I é verdadeira no contexto da questão, que trata de comunicação entre processos: para chegar ao processo destino, o pacote precisa levar o IP de destino, no cabeçalho IP, e a porta de destino, no cabeçalho TCP ou UDP. III também: uma conexão TCP é identificada pela quádrupla IP de origem, porta de origem, IP de destino e porta de destino.\n\nII é falsa: o cabeçalho IP traz o endereço de origem, e o segmento TCP traz a porta de origem, que o destino usa para responder e para distinguir conexões. IV é falsa: o UDP não numera nem reordena os datagramas, que podem chegar fora de ordem. Por isso A, B, D e E caem.",
+      "keyConcern": ""
+    },
+    {
+      "key": "Q64",
+      "answer": "A",
+      "area": "Interação humano-computador",
+      "subject": "Estilos de interação em interfaces",
+      "fragments": [
+        "670a293fdf95844d4ad312c4f90633ff4ac0cc8f94a0a236c819192b8005e4f3"
+      ],
+      "explanation": "Estilos de interação são as formas pelas quais o usuário dialoga com o sistema. A classificação clássica de Shneiderman inclui linguagem de comandos, linguagem natural, seleção de menus, preenchimento de formulários e manipulação direta.\n\nA alternativa A está correta: linguagem de comandos, linguagem natural e seleção de menu são três estilos dessa lista.\n\nB mistura uma linguagem de consulta e \"interfaces gráficas\", que são um tipo de interface, e não um estilo, com \"navegação\", que é uma atividade. C lista ambientes e paradigmas de computação. D lista mídias ou modalidades. E lista dispositivos de entrada. Nenhuma dessas é composta só de estilos de interação.",
+      "keyConcern": ""
+    },
+    {
+      "key": "Q65",
+      "answer": "A",
+      "area": "Engenharia de software",
+      "subject": "Generalização de atores, include e extend em casos de uso",
+      "fragments": [
+        "0249a920d2473b5a30d14544aef8f1ea3257ba63cddef4d3c2852a10868625ae"
+      ],
+      "explanation": "No diagrama, a seta de generalização sai do Ator 2 e aponta para o Ator 1: o Ator 2 é uma especialização do Ator 1 e herda suas associações. O Ator 1 se liga ao caso A, e o Ator 2 ao caso B. A inclui D, B inclui D, e C estende A.\n\nA alternativa A é a falsa e, portanto, a resposta. A herança vai do geral para o específico: o Ator 2 herda o caso A do Ator 1, mas o Ator 1 não herda o caso B, que é exclusivo do Ator 2.\n\nB é verdadeira: o Ator 1 participa de A, que inclui D. C é verdadeira por herança. D é verdadeira pela associação direta. E é verdadeira: o Ator 2 participa de A, por herança, e C estende A, então pode entrar no fluxo de A em que o Ator 2 atua.",
+      "keyConcern": ""
+    },
+    {
+      "key": "Q66",
+      "answer": "E",
+      "area": "Engenharia de software",
+      "subject": "Multiplicidade e herança num diagrama de classes",
+      "fragments": [
+        "6d9f705502ae34da6e4e14eeeb3152b309519bce05034910352a8fb964a9bce8"
+      ],
+      "explanation": "A associação entre Funcionário e Departamento tem multiplicidade 1 do lado de Departamento e * do lado de Funcionário. Professor herda de Funcionário.\n\nA alternativa E é a falsa e, portanto, a resposta. A multiplicidade * significa zero ou mais: um departamento pode não ter nenhum funcionário associado. Para exigir ao menos um, o diagrama precisaria de 1..*.\n\nA e B são verdadeiras: cada funcionário está ligado a exatamente um departamento, e o professor, como funcionário, herda a associação. C e D são verdadeiras pelo mesmo * que torna E falsa: um departamento pode ter zero professores e zero funcionários.",
+      "keyConcern": ""
+    },
+    {
+      "key": "Q67",
+      "answer": "B",
+      "area": "Banco de dados",
+      "subject": "Segunda e terceira formas normais em uma decomposição",
+      "fragments": [
+        "dc0866d99b5619b5c42af7d2e4182cdc6cba03733e3be0e1540d25b5099ee84a"
+      ],
+      "explanation": "Uma relação está na 2FN quando nenhum atributo não chave depende de só parte de uma chave composta; está na 3FN quando, além disso, nenhum atributo não chave depende de outro atributo não chave.\n\nA alternativa B está correta. R1, R2 e R3 têm chave de um único atributo, sublinhado (CodEmp, CodDept e CodMaq), então não pode haver dependência parcial, e as três estão na 2FN.\n\nA é falsa: em Emp, a chave é (CodEmp, CodDept, CodMaq), e Nome depende só de CodEmp, NomeDept e Sala só de CodDept, NomeMáquina só de CodMaq; são dependências parciais. C exclui R2, que está na 2FN. D é falsa porque R2 também está na 3FN, já que NomeDept e Sala dependem só da chave, e R1 também. E não se aplica porque B é verdadeira.",
+      "keyConcern": ""
+    },
+    {
+      "key": "Q68",
+      "answer": "D",
+      "area": "Banco de dados",
+      "subject": "Operações da álgebra relacional",
+      "fragments": [
+        "7bb842eb2bf47d3ba1e1c8d4fb4438d28c4bdb4e2e81aa6eb383701e9f0e7c64"
+      ],
+      "explanation": "A questão pede a descrição errada.\n\nA alternativa D é a errada e, portanto, a resposta. Formar todos os pares possíveis de tuplas, uma de cada relação, é o produto cartesiano. A junção (JOIN) é o produto cartesiano seguido de uma seleção pela condição de junção; a junção natural, por exemplo, mantém só os pares que coincidem nos atributos comuns.\n\nAs demais estão certas. SELECT (A) escolhe tuplas por uma condição. UNION (B) junta as tuplas de duas relações compatíveis. PROJECT (C) escolhe atributos. DIFFERENCE (E) mantém as tuplas da primeira relação que não estão na segunda.",
+      "keyConcern": ""
+    },
+    {
+      "key": "Q69",
+      "answer": "E",
+      "area": "Banco de dados",
+      "subject": "Mapeamento de um relacionamento 1:N para tabelas",
+      "fragments": [
+        "1d7606b26420846c30bc1e8b9334fe8cec65f447b7640c584bb70f206059c7a0"
+      ],
+      "explanation": "No diagrama, cada Aluno estuda exatamente um Curso (traço duplo do lado de Curso), e um Curso tem zero ou mais Alunos (pé de galinha com círculo do lado de Aluno). As chaves são registroAcad e nomeCurso.\n\nA alternativa E está correta. Num relacionamento 1:N, basta pôr a chave do lado 1 como chave estrangeira na tabela do lado N: Aluno(registroAcad, nomeAluno, nomeCurso) e Curso(nomeCurso). São duas tabelas, as estritamente necessárias.\n\nD usa uma tabela Estuda, que é necessária só para N:N; aqui ela seria dispensável. C também cria a tabela extra e inventa os códigos codAluno e codCurso. B troca nomeCurso por nomeDept, que não existe no diagrama. A põe registroAcad em Curso, o que só permitiria um aluno por curso, invertendo a cardinalidade.",
+      "keyConcern": ""
+    },
+    {
+      "key": "Q70",
+      "answer": "C",
+      "area": "Banco de dados",
+      "subject": "Consulta SQL com subconsulta, junção e ordenação",
+      "fragments": [
+        "5cbe687ffa43f677fe6dcdb753f2be8935f07d3f76d2ec859cf334d2ab67fcd2"
+      ],
+      "explanation": "A subconsulta calcula a média dos descontos: (10 + 12 + 8 + 6 + 0) / 5 = 7,2. Ficam os compradores com desconto maior que 7,2: Lojas Cacique (10), Lojas Livres (12) e Mercado Fácil (8). CID = CLIENTE liga cada um aos seus produtos.\n\nA alternativa C está correta. PF = PRECO · (1 − DESCONTO/100): Pente 10 · 0,90 = 9; Escova 10 · 0,88 = 8,8; Barbeador 20 · 0,92 = 18,4; Caneta 1 · 0,92 = 0,92. Ordenando por NOME e depois CNOME, a ordem é Barbeador, Caneta, Escova e Pente.\n\nA tem as linhas e valores certos, mas na ordem dos códigos dos produtos, e não por NOME. B ignora o filtro da média e inclui todos os compradores. D tem a ordem certa, mas mostra o preço sem desconto. E não se aplica porque C confere.",
+      "keyConcern": ""
+    }
+  ]
+}

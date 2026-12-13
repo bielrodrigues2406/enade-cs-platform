@@ -141,10 +141,12 @@ const NUMBER_BOX_RISE = 3;
  * ao lado ou instruções de bloco. Com `padStopsAtNeighbours`, a margem também
  * para antes de qualquer palavra que ficou fora do recorte (cadernos de pouco
  * espaço entre questões); fica restrito ao formato para não mudar recortes já
- * revisados de outras edições.
+ * revisados de outras edições. Com `spanTextBlock`, a caixa vai pelo menos de
+ * margem a margem do bloco de texto da página, para cadernos cujas fórmulas não
+ * deixam texto extraível e por isso não entram na extensão das palavras.
  */
 export function cropBoxes(question, pages, graphicsByPage = new Map(),
-  { pad = 6, rulesByPage = new Map(), padStopsAtNeighbours = false } = {}) {
+  { pad = 6, rulesByPage = new Map(), padStopsAtNeighbours = false, spanTextBlock = false } = {}) {
   const merged = [];
   for (const r of question.regions) {
     const last = merged.at(-1);
@@ -193,14 +195,16 @@ export function cropBoxes(question, pages, graphicsByPage = new Map(),
       ...page.words.filter((w) => w.noise).map((w) => ({ x0: w.xMin, y0: w.yMin, x1: w.xMax, y1: w.yMax })),
       ...(rulesByPage.get(region.page) ?? []),
     ].filter((b) => b.x1 > region.x0 && b.x0 < region.x1);
+    const left = Math.min(...parts.map((b) => b.x0), ...(spanTextBlock ? all.map((w) => w.x0) : []));
+    const right = Math.max(...parts.map((b) => b.x1), ...(spanTextBlock ? all.map((w) => w.x1) : []));
     const outside = padStopsAtNeighbours ?
       all.filter((w) => !words.includes(w) && w.x1 > region.x0 && w.x0 < region.x1) : [];
     const box = {
       page: region.page,
-      x0: Math.max(0, Math.min(...parts.map((b) => b.x0)) - pad),
+      x0: Math.max(0, left - pad),
       y0: Math.max(0, top - pad, ...[...limits, ...outside].filter((b) => b.y1 <= top + 1)
         .map((b) => Math.min(top, b.y1))),
-      x1: Math.min(page.width, Math.max(...parts.map((b) => b.x1)) + pad),
+      x1: Math.min(page.width, right + pad),
       y1: Math.min(page.height, bottom + pad,
         ...limits.filter((b) => b.y0 >= bottom - 1).map((b) => Math.max(bottom, b.y0)),
         ...outside.filter((w) => w.y0 >= bottom - 1).map((w) => Math.max(bottom, w.y0 - NUMBER_BOX_RISE))),

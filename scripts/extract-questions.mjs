@@ -295,6 +295,8 @@ async function extract({ documents, poscompCatalog }, id, opts) {
     const { pages, extraction } = opts.ocr ? await ocrPages(examPath, nativePages, work, opts) :
       { pages: textPages, extraction: { method: "PDF_TEXT", ...(optionFonts ? { optionFonts } : {}),
         ...(textCopy ? { textCopy } : {}) } };
+    // Texto impresso em duplicata (POSCOMP 2009, p. 17) volta a uma palavra antes da segmentação.
+    if (format.repairWords) for (const set of new Set([nativePages, pages])) format.repairWords(set);
     // Ruído próprio do formato (cabeçalho e títulos de bloco do POSCOMP) sai da transcrição e dos recortes.
     if (format.markNoise) for (const set of new Set([nativePages, pages])) format.markNoise(set);
     const readKey = format.parseAnswerKey ?? parseAnswerKey;
@@ -378,7 +380,7 @@ async function extract({ documents, poscompCatalog }, id, opts) {
     );
     if (opts.crops)
       await renderCrops(doc, renderPath, questions, items, nativePages, pageGraphics, opts.crops, work,
-        renderCopy?.receipt, { padStopsAtNeighbours: format.cropPadStopsAtNeighbours === true });
+        renderCopy?.receipt, format.cropLayout ?? {});
     return { items, check };
   } finally {
     await rm(work, { recursive: true, force: true });
@@ -394,7 +396,7 @@ const escapeHtml = (value) => String(value).replace(/[&<>"]/g, (c) =>
  * uma folha de conferência para o agente revisor (CNT-V1).
  */
 async function renderCrops(doc, examPath, questions, items, pages, pageGraphics, root, work,
-  renderCopy = null, { padStopsAtNeighbours = false } = {}) {
+  renderCopy = null, cropLayout = {}) {
   const directory = join(root, doc.id);
   await rm(directory, { recursive: true, force: true });
   await mkdir(directory, { recursive: true });
@@ -419,8 +421,7 @@ async function renderCrops(doc, examPath, questions, items, pages, pageGraphics,
     const fragments = [];
     const override = overrides[question.key];
     for (const box of override?.boxes ??
-      cropBoxes(question, pages, pageGraphics.figures, { rulesByPage: pageGraphics.rules,
-        padStopsAtNeighbours })) {
+      cropBoxes(question, pages, pageGraphics.figures, { rulesByPage: pageGraphics.rules, ...cropLayout })) {
       if (!pages[box.page - 1] || box.x0 < 0 || box.y0 < 0 || box.x1 <= box.x0 || box.y1 <= box.y0 ||
         box.x1 > pages[box.page - 1].width + 1 || box.y1 > pages[box.page - 1].height + 1)
         throw new Error(`${doc.id} ${question.key}: caixa de recorte manual fora da página.`);
