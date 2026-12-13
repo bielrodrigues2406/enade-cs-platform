@@ -594,3 +594,20 @@ test("a régua pula lacunas e respeita a mudança para uma edição menor", asyn
   await expect(radio).toBeChecked();
   expect(requests).toBe(1);
 });
+
+test("a prévia da lista não substitui a questão em andamento", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto(ORIGIN + EDITION + "/q3");
+  await expect(page.getByRole("radio").first()).toBeVisible();
+  const marker = () => page.evaluate(() => localStorage.getItem("enade:resume:guest"));
+  const original = await marker();
+  expect(original).toContain(EDITION + "/q3");
+  await page.goto(ORIGIN + "/questoes");
+  const preview = page.getByRole("button", { name: /^Prévia:/ }).first();
+  await preview.click();
+  await expect(page.locator("app-catalog-preview app-question-content")).toBeVisible();
+  await expect(page.locator("app-study-reader")).toHaveCount(0);
+  expect(await marker()).toBe(original);
+  await page.getByRole("button", { name: /^Fechar prévia:/ }).click();
+  await expect(preview).toBeFocused();
+});

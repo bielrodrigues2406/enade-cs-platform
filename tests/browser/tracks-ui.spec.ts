@@ -506,3 +506,20 @@ test("estante pesquisa o catálogo inteiro e expande uma família por vez", asyn
   await search.clear();
   await expect(choices).toHaveCount(6);
 });
+
+test("a tinta fica neste navegador por família e pode voltar ao padrão", async ({ page }) => {
+  await page.route("**/api/tracks", route => route.fulfill({ json: { tracks: MOCK_TRACKS } }));
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/questoes");
+  const open = page.getByRole("button", { name: /^Prova aberta:/ });
+  const ink = page.getByRole("combobox", { name: /Cor · ENADE/ });
+  await open.click();
+  await ink.selectOption("Violeta");
+  await expect(page.locator("app-root")).toHaveAttribute("data-ink", "Violeta");
+  await expect(page.locator(".shelf-family[data-exam=poscomp]")).toHaveAttribute("data-ink", "");
+  await page.reload();
+  await open.click();
+  await expect(ink).toHaveValue("Violeta");
+  await ink.selectOption({ index: 0 });
+  await expect(page.locator("app-root")).toHaveAttribute("data-ink", "");
+});

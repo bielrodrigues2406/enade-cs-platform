@@ -91,9 +91,9 @@
   @if (!browsing() && current(); as active) {
     <label class="ink">
       <span>Cor · {{ active.family.name }} <small>{{ ink.temporary() ? 'Só nesta aba' : 'Neste navegador' }}</small></span>
-      <select #picker [value]="ink.get(active.family.id)" (change)="ink.set(active.family.id, picker.value)">
+      <select #picker (change)="ink.set(active.family.id, picker.value)">
         <option value="">Padrão</option>
-        @for (tone of ink.options; track tone) { <option [value]="tone">{{ tone }}</option> }
+        @for (tone of ink.options; track tone) { <option [value]="tone" [selected]="ink.get(active.family.id) === tone">{{ tone }}</option> }
       </select>
     </label>
   }
