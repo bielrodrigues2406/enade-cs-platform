@@ -30,6 +30,15 @@ A branch `codex/design-fichario` parte do #111 em `985e8e2`, que inclui #108–1
 | 9 · Conta, preferências, perfil, progresso, novidades e ajuda | Preservar histórico ao entrar e separar usuários ao sair. Dar controle de movimento e mascote. Evitar avisos competindo com a sessão. |
 | 10 · Curadoria, administração e páginas de serviço | Mesma tipografia, foco e estados. Proteger permissões. Conferir tarefas longas, erros, 404 e recuperação sem perder trabalho. |
 
+## Próxima entrega · Coleção para o Brasil
+
+Gabriel quer cobrir todos os cursos do ENADE no Brasil e incorporar outras provas. O acervo publicado hoje é parcial. Usar a API para distinguir família, curso, modalidade, ano e, quando houver, dia e caderno. Uma trilha pode ter vários cursos homônimos em outras famílias. Rótulos mudam, IDs identificam. Evitar uma cópia da tela para cada banca.
+
+- **Quem volta** chega ao curso ativo e à questão em um toque. **Quem chega** encontra o curso pelo nome, sem saber o ano nem a sigla da banca. Se só houver uma trilha, dispensar a escolha intermediária.
+- Comparar a Coleção de B e um índice alfabético com busca a 390 px. Cronometrar da abertura até a primeira questão correta do curso procurado. Registrar toques, trocas erradas e tempo de retorno. Separar medição automatizada de teste com alunos.
+- O #114 limita cartões renderizados. Hoje `/api/tracks` ainda entrega o catálogo e `/api/collection` carrega todas as edições ao folhear. Medir bytes e latência antes da expansão. Propor busca e paginação no servidor por família e curso. Preservar links públicos e a posição de volta.
+- Exercitar 1, 9 e 200+ trilhas, família sem arte, curso com nome comprido, duas modalidades no mesmo ano, busca vazia, indisponibilidade e falha de rede. Partir de `tests/browser/tracks-ui.spec.ts`. Nunca apresentar o catálogo sintético como oferta real.
+
 ## Como aceitar uma rodada
 
 1. Antes do Angular, comparar propostas e gravar o conceito. B já passou por essa etapa. Não ampliar o laboratório. Fazer a entrega seguinte em `apps/web` com a API.
