@@ -12,7 +12,16 @@ for (const width of [320, 390, 768, 1440]) {
     const menu = page.getByRole("navigation", { name: "Estudo", exact: true });
     await expect(menu).toBeVisible();
     await expect(menu.locator('[aria-current="page"]')).toHaveText("Banco de questões");
-    expect(await menu.evaluate((nav) => nav.scrollWidth <= nav.clientWidth)).toBe(true);
+    // O fim do leque pode caber mesmo quando uma pasta transborda durante a entrada.
+    const overflow = await menu.evaluate(async nav => {
+      let extra = 0;
+      do {
+        extra = Math.max(extra, nav.scrollWidth - nav.clientWidth);
+        await new Promise(requestAnimationFrame);
+      } while (nav.getAnimations({ subtree: true }).some(animation => animation.playState === "running"));
+      return Math.max(extra, nav.scrollWidth - nav.clientWidth);
+    });
+    expect(overflow).toBe(0);
     expect(await menu.getByRole("link").evaluateAll((links) => links.every((item) => item.offsetHeight >= 44))).toBe(true);
     await navigateTo(page, "Biblioteca");
     await expect(page).toHaveURL(/\/biblioteca$/);

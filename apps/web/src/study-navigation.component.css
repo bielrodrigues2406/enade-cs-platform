@@ -116,4 +116,4 @@ dialog section a:first-of-type, dialog .marker strong { font-size:1.7rem; }
   .marker:is(:hover,:focus-visible) img { transform:translateY(-5px) rotate(3deg); }
 }
 @keyframes lift { from { opacity:0; transform:translateY(21px); } }
-@keyframes file { from { opacity:0; transform:translateY(26px) rotate(2deg); } }
+@keyframes file { from { opacity:0; transform:translateY(26px) perspective(760px) rotateX(14deg); } }
