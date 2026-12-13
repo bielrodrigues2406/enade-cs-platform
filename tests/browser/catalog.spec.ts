@@ -189,6 +189,21 @@ test("area and year filters preserve explicit classification and recover from an
   await expect(page.locator(".question-list > li").first()).toBeVisible();
 });
 
+test("voltar ao banco recupera a linha e o foco de teclado", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto(catalogUrl());
+  await expectList(page, 20);
+  const solve = page.getByRole("button", { name: `Resolver: ${title(12)}`, exact: true });
+  await solve.focus();
+  const top = () => solve.evaluate(button => button.getBoundingClientRect().top);
+  const before = await top();
+  await solve.press("Enter");
+  await page.getByRole("button", { name: "Voltar ao banco", exact: true }).click();
+  await expect(solve).toBeFocused();
+  await expect.poll(async () => Math.abs(await top() - before)).toBeLessThan(2);
+  await expect(page.getByLabel("Buscar questão")).toHaveValue(marker);
+});
+
 test("saved answer returns to its page and next question crosses the page boundary", async ({ page }) => {
   await page.goto(catalogUrl());
   await expectList(page, 20);

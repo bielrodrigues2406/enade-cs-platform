@@ -1,3 +1,4 @@
+import { type CatalogAnchor, restoreCatalogAnchor } from "./catalog-return";
 import { CatalogPreviewComponent } from "./catalog-preview.component";
 import { FamilyInk } from "./family-ink.service";
 import { SavedQuestions } from "./saved-questions";
@@ -855,6 +856,13 @@ class App {
     this.leaveHomePath();
     window.scrollTo({ top: 0, behavior: "instant" });
   }
+  private catalogAnchor?: CatalogAnchor;
+
+  openFromCatalog(id: string, button: HTMLButtonElement) {
+    this.catalogAnchor = { id, top: button.getBoundingClientRect().top };
+    void this.open(id);
+  }
+
   async open(id: string, retry = false) {
     if (!this.leavePersonalDraft(() => void this.open(id, retry))) return;
     if (this.authBusy()) return;
@@ -908,6 +916,8 @@ class App {
   }
   back() {
     if (this.saving() || this.authBusy() || this.curationBusy() || this.practiceBusy() || !this.leaveExam(() => this.back())) return;
+    const anchor = this.catalogAnchor;
+    const currentId = this.question()?.id;
     this.beginSectionChange();
     this.swapView(() => {
       this.homeView.set(false);
@@ -925,8 +935,17 @@ class App {
     this.restoreFilterFields();
     this.setPath("/questoes");
     this.writeCatalogAddress("replace");
-    void this.loadCatalog(false, this.catalogOffset(), "replace", this.appliedFilters);
-    this.focusMain();
+    const request = this.loadCatalog(false, this.catalogOffset(), "replace", this.appliedFilters);
+    if (!anchor || !currentId) return this.focusMain();
+
+    const generation = this.requestNumber;
+    void request.then(catalog => {
+      afterNextRender(() => {
+        if (generation !== this.requestNumber) return;
+        if (catalog) restoreCatalogAnchor(anchor, currentId);
+        else document.getElementById("content")?.focus();
+      }, { injector: this.injector });
+    });
   }
   private setPath(path: string, mode: "push" | "replace" = "push") {
     if (location.pathname !== path) {
@@ -1619,6 +1638,7 @@ class App {
   // O callback roda um quadro depois: se a identidade ou a requisição mudaram
   // nesse intervalo, o estado antigo não é aplicado.
   private beginSectionChange() {
+    this.catalogAnchor = undefined;
     this.sessionError.set("");
     this.requestNumber++;
     this.sectionGeneration++;

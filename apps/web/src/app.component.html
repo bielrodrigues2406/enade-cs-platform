@@ -409,8 +409,8 @@
                       </button>
                     }
                     <button
-                      class="outline solve"
-                      (click)="open(row.id)"
+                      class="outline solve" #solve [id]="'solve-' + row.id"
+                      (click)="openFromCatalog(row.id, solve)"
                       [disabled]="loading()"
                       [attr.aria-label]="
                         (row.answered ? 'Revisar: ' : 'Resolver: ') + label.heading + (label.reference ? ', ' + label.reference : '')

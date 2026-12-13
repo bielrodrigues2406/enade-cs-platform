@@ -604,9 +604,13 @@ test("a prévia da lista não substitui a questão em andamento", async ({ page 
   expect(original).toContain(EDITION + "/q3");
   await page.goto(ORIGIN + "/questoes");
   const preview = page.getByRole("button", { name: /^Prévia:/ }).first();
+  const solve = page.locator(".question-list .solve").first();
+  const position = () => solve.evaluate(button => button.getBoundingClientRect().top + scrollY);
+  const before = await position();
   await preview.click();
   await expect(page.locator("app-catalog-preview app-question-content")).toBeVisible();
   await expect(page.locator("app-study-reader")).toHaveCount(0);
+  expect(Math.abs(await position() - before)).toBeLessThan(2);
   expect(await marker()).toBe(original);
   await page.getByRole("button", { name: /^Fechar prévia:/ }).click();
   await expect(preview).toBeFocused();
