@@ -1218,7 +1218,8 @@ class App {
   }
 
   private rememberEdition(question: Question, page: PublicQuestion) {
-    this.resume.record({ kind: "question", id: question.id, title: question.title, path: page.path, trackId: page.track.id, eventIds: this.studySession.events() });
+    this.resume.record({ kind: "question", id: question.id, title: question.title, path: page.path,
+      trackId: page.track.id, coverUrl: page.coverUrl, eventIds: this.studySession.events() });
   }
 
   /** Link de página pública seguido dentro da aplicação: vira uma entrada no histórico. */

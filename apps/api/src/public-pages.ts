@@ -186,7 +186,12 @@ export class PublicPagesController {
     const { track, edition } = await findEdition(trackId, segment);
     const index = NUMBER.test(number) ? edition.questions.findIndex((question) => question.number === Number(number)) : -1;
     const question = index < 0 ? null : await loadPublicQuestion(track, edition, index);
-    return question ? questionView(question) : notFound();
+    if (!question) return notFound();
+    // A leitura continua disponível mesmo se o pacote de capas estiver ausente.
+    const covers = await examCovers().catch(() => null);
+    const cover = covers?.byExam.get(edition.examSha256);
+    const coverUrl = cover?.titlePage ? cover.images[0]?.url ?? null : null;
+    return { ...questionView(question), coverUrl };
   }
 }
 

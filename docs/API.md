@@ -338,6 +338,7 @@ Leitura pública, sem sessão, como `GET /tracks`. Nenhuma das rotas cria sessã
 | GET /exam-covers/:sha256.webp | — | 200 `image/webp` da capa, com `Cache-Control: public, max-age=86400`; 404 "Capa não encontrada." se o nome não for de uma capa do manifesto ou se a edição dela não tiver página pública |
 | GET /search | `q` (até 80 caracteres e 8 termos), `track` e `resolved=1` opcionais | 200 `SearchResult`; 400 com a mensagem se a busca passar dos limites ou vier repetida; 404 "Trilha não encontrada." se `track` não for uma trilha do catálogo |
 
+- A resposta de questão inclui `coverUrl` para o marcador do Fichário. É a URL pública da miniatura da edição ou `null` quando a capa falta ou a página já contém questões.
 - **Segmento:** o ano, mais `-bacharelado` ou `-licenciatura` nessas modalidades. Caderno comum, docente, tecnologia e pós-graduação ficam só com o ano.
 - **`PublicEdition`:** `{path, segment, label, shortLabel, year, modality, area, exam:{title,url}, answerKey:{title,url,finality}, questionCount, pageTitle, track:{id,path,name}, family:{id,name,fullName,authorCredit}, editionId, fullExam, minutes, questions:[{number,path,canonicalPath,title,topic,excerpt}]}`, com as questões em ordem de número.
   - `label` é o nome completo ("ENADE Computação 2021 · Bacharelado"); `shortLabel`, o do caminho de navegação ("2021 · Bacharelado").

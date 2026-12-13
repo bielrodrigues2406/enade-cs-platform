@@ -57,6 +57,7 @@ export type PublicQuestionLink = { number: number; path: string; title: string }
  * (GET /api/questions/:versionId), a mesma do banco, que guarda a resposta.
  */
 export type PublicQuestion = {
+  coverUrl?: string | null;
   path: string;
   canonicalPath: string;
   pageTitle: string;

@@ -249,6 +249,8 @@ test("the public API reads editions and questions without a session and never re
   noSecrets(JSON.stringify([edition, question]), "API");
 
   const image = await json(`/api/tracks/enade-computacao/editions/${YEAR}-bacharelado/questions/3`);
+  assert.equal(image.coverUrl, `/api/exam-covers/${covers.published}.webp`);
+  assert.equal(question.coverUrl, null, "licenciatura sem capa própria não herda a de bacharelado");
   assert.equal(image.presentation, "IMAGE");
   assert.deepEqual(image.images.map((item: any) => item.url), [`/api/question-images/${images.published}.webp`]);
 

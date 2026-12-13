@@ -8,7 +8,7 @@ import type { ExamTrack } from "./exam-tracks";
 // treinos e provas em andamento já vêm do servidor ("Em andamento" no início).
 
 export type ResumePlace =
-  | { kind: "question"; id: string; title: string; at: number; path?: string; trackId?: string | null; eventIds?: string[] }
+  | { kind: "question"; id: string; title: string; at: number; path?: string; trackId?: string | null; eventIds?: string[]; coverUrl?: string | null }
   | { kind: "lesson"; slug: string; concept: string; title: string; area: string; at: number };
 type NewPlace = Omit<Extract<ResumePlace, { kind: "lesson" }>, "at">
   | (Omit<Extract<ResumePlace, { kind: "question" }>, "at"> &
@@ -52,7 +52,10 @@ export class ResumeService {
     if (!place || place.kind !== "question" || typeof place.path !== "string") return null;
     const address = parsePublicAddress([track], place.path);
     if (address?.kind !== "question") return null;
-    return { id: place.id, eventIds: place.eventIds, path: address.path, number: address.number, year: address.segment.slice(0, 4) };
+    // Nunca carregar um endereço arbitrário vindo do armazenamento do navegador.
+    const coverUrl = typeof place.coverUrl === "string" && /^\/api\/exam-covers\/[a-f0-9]{64}\.webp$/.test(place.coverUrl)
+      ? place.coverUrl : null;
+    return { id: place.id, coverUrl, eventIds: place.eventIds, path: address.path, number: address.number, year: address.segment.slice(0, 4) };
   }
 
   private read(key: string | null): ResumePlace | null {
