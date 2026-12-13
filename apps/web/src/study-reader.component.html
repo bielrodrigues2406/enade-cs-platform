@@ -30,7 +30,7 @@
   }
 </div>
 
-<div class="pages" #page>
+<div class="pages" #page [style.margin-bottom.px]="dockHeight()">
   <article [class.correcting]="!!result">
     @if (saved.error()) { <p role="alert">{{ saved.error() }}</p> }
     @if (error()) {
@@ -81,29 +81,28 @@
         <p class="note">Alternativas transcritas. Em caso de diferença, vale a prova original.</p>
       }
     }
-    @if (context(); as publicPage) {
-      <app-public-question [question]="publicPage" [answered]="!!result" (navigate)="navigate.emit($event)" />
-    }
   </article>
-</div>
-
-<div class="dock">
-  @if (result) {
-    <button class="text-button" (click)="retry.emit()">Refazer</button>
-    @if (nextTitle(); as next) {
-      <button class="action" [attr.aria-disabled]="loading()" (click)="advance.emit()" [attr.aria-label]="'Próxima questão: ' + next">
-        {{ loading() ? "Abrindo…" : "Próxima questão" }} <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h18m-8-8 8 8-8 8"/></svg>
-      </button>
-    } @else {
-      @if (canFinish()) {
-        <button class="action" [attr.aria-disabled]="loading()" (click)="finish.emit()">Ver resultado</button>
+  <div class="dock" #dock>
+    @if (result) {
+      <button class="text-button" (click)="retry.emit()">Refazer</button>
+      @if (nextTitle(); as next) {
+        <button class="action" [attr.aria-disabled]="loading()" (click)="advance.emit()" [attr.aria-label]="'Próxima questão: ' + next">
+          {{ loading() ? "Abrindo…" : "Próxima questão" }} <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h18m-8-8 8 8-8 8"/></svg>
+        </button>
       } @else {
-        <button class="action" (click)="exitReader.emit()">{{ review() ? "Ir ao caderno de erros" : context() ? "Todas as questões" : "Voltar à seleção" }}</button>
+        @if (canFinish()) {
+          <button class="action" [attr.aria-disabled]="loading()" (click)="finish.emit()">Ver resultado</button>
+        } @else {
+          <button class="action" (click)="exitReader.emit()">{{ review() ? "Ir ao caderno de erros" : context() ? "Todas as questões" : "Voltar à seleção" }}</button>
+        }
       }
+    } @else {
+      <button #confirm type="submit" form="respond" class="action" [attr.aria-disabled]="!selected() || saving() || loading()">
+        {{ saving() ? "Confirmando…" : "Confirmar resposta" }}
+      </button>
     }
-  } @else {
-    <button #confirm type="submit" form="respond" class="action" [attr.aria-disabled]="!selected() || saving() || loading()">
-      {{ saving() ? "Confirmando…" : "Confirmar resposta" }}
-    </button>
+  </div>
+  @if (context(); as publicPage) {
+    <app-public-question [question]="publicPage" [answered]="!!result" (navigate)="navigate.emit($event)" />
   }
 </div>

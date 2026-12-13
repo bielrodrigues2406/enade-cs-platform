@@ -136,6 +136,8 @@ export class QuestionContentComponent implements OnChanges {
   private gesture: { distance: number; scale: number } | null = null;
 
   openOriginal(dialog: HTMLDialogElement, viewport: HTMLElement, tap?: MouseEvent, index = 0) {
+    // O diálogo nativo devolve o foco ao elemento ativo antes de showModal().
+    if (tap?.currentTarget instanceof HTMLImageElement) tap.currentTarget.focus({ preventScroll: true });
     dialog.showModal();
     this.scale.set(viewport.clientWidth < 700 ? 200 : 125);
     this.view.detectChanges();

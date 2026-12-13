@@ -48,7 +48,7 @@
             [attr.loading]="i ? 'lazy' : null"
             decoding="async"
             [alt]="imageAlt(i)"
-            (click)="openOriginal(zoom, viewport, $event, i)"
+            tabindex="-1" (click)="openOriginal(zoom, viewport, $event, i)"
           />
         }
       }

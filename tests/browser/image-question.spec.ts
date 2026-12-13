@@ -210,6 +210,7 @@ test("a pinça amplia apenas o original e Esc devolve o foco", async ({ browser 
     await original.click({ position: { x: bounds!.width * .9, y: bounds!.height / 2 } });
     await expect.poll(() => page.locator(".zoom-body").evaluate(body => body.scrollLeft)).toBeGreaterThan(0);
     await page.keyboard.press("Escape");
+    await expect(original).toBeFocused();
     await open.click();
     await expect.poll(() => page.locator(".zoom-body").evaluate(body => body.scrollLeft)).toBe(0);
     const image = page.locator("dialog.zoom img").first();

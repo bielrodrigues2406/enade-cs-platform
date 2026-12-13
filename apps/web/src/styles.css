@@ -388,11 +388,12 @@ header {
   width: 32px;
   height: 32px;
 }
+/* O símbolo acompanha o favicon. Só as ações e a estante usam a tinta da prova. */
 .brand-cover {
-  fill: var(--color-action);
+  fill: var(--cobalt-600);
 }
 .brand-ribbon {
-  fill: var(--color-accent-tint);
+  fill: var(--cobalt-100);
 }
 /* Sobre a capa escura, o caderno fica claro. */
 .account-cover-mark .brand-cover {

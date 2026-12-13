@@ -374,7 +374,15 @@ test("a última alternativa fica acima da ação fixa, inclusive com movimento r
   for (const [width, height] of [[320, 568], [390, 844], [768, 1024], [1440, 960]]) {
     await page.setViewportSize({ width, height });
     const last = page.getByRole("radio").last();
+    await last.check();
     await last.focus();
+    await page.keyboard.press("Tab");
+    await expect(page.getByRole("button", { name: "Confirmar resposta" })).toBeFocused();
+    await page.keyboard.press("Tab");
+    await expect(page.locator(".pq-key summary")).toBeFocused();
+    await page.keyboard.press("Shift+Tab");
+    await page.keyboard.press("Shift+Tab");
+    await expect(last).toBeFocused();
     await last.scrollIntoViewIfNeeded();
     expect(await last.evaluate(el => el.getBoundingClientRect().bottom))
       .toBeLessThanOrEqual(await page.locator(".dock").evaluate(el => el.getBoundingClientRect().top));

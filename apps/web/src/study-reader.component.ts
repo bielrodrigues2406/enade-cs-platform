@@ -62,10 +62,22 @@ export class StudyReaderComponent {
     return q.provenance ? "Questão " + q.provenance.questionNumber : q.title;
   });
   private readonly page = viewChild.required<ElementRef<HTMLElement>>("page");
+  private readonly dock = viewChild.required<ElementRef<HTMLElement>>("dock");
+  readonly dockHeight = signal(0);
   private readonly confirm = viewChild<ElementRef<HTMLButtonElement>>("confirm");
 
   constructor() {
     afterNextRender(() => this.shown.emit());
+    // A ação precede os links da prova na ordem de Tab. Reserve sua altura real
+    // fora da rolagem, inclusive com texto ampliado ou área segura no celular.
+    afterRenderEffect(cleanup => {
+      const dock = this.dock().nativeElement;
+      const measure = () => this.dockHeight.set(dock.offsetHeight);
+      const observer = new ResizeObserver(measure);
+      observer.observe(dock);
+      measure();
+      cleanup(() => observer.disconnect());
+    });
     afterRenderEffect(onCleanup => {
       const page = this.page().nativeElement;
       const correction = this.answer();
