@@ -391,6 +391,9 @@ test("a última alternativa fica acima da ação fixa, inclusive com movimento r
     expect(await last.evaluate(el => el.getBoundingClientRect().bottom))
       .toBeLessThanOrEqual(await page.locator(".dock").evaluate(el => el.getBoundingClientRect().top));
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
+    expect(await page.evaluate(() => document.documentElement.scrollHeight)).toBeLessThanOrEqual(height);
+    await expect(page.locator("app-study-reader .toolbar")).toBeInViewport({ ratio: 1 });
+    await expect(page.locator("app-study-reader .dock")).toBeInViewport({ ratio: 1 });
   }
 });
 
