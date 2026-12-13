@@ -1,19 +1,22 @@
 <ng-template #links>
   @if (track(); as open) {
     <section class="open-notebook" [attr.data-exam]="open.family.slug" aria-labelledby="open-notebook-name">
-      <p class="open-notebook-label">Prova aberta</p>
+      <div class="spines" aria-hidden="true"><i></i><i></i><i></i></div>
       <p class="open-notebook-name" id="open-notebook-name">{{ open.family.name }} <span>{{ open.course.name }}</span></p>
       <p class="open-notebook-facts">{{ officialLabel(open) }} · {{ editionsLabel(open) }} · {{ open.family.authorCredit }}</p>
-      <button type="button" class="open-notebook-change" (click)="requestTrackChange()" [disabled]="disabled()" aria-haspopup="dialog">Trocar de prova</button>
+      <button type="button" class="open-notebook-change" (click)="requestTrackChange()" [disabled]="disabled()" aria-haspopup="dialog">Trocar de prova <span aria-hidden="true">⇄</span></button>
     </section>
   }
   <nav aria-label="Estudo">
-    <a href="/" (click)="select($event, 'inicio')" [attr.aria-current]="active() === 'inicio' ? 'page' : null" [attr.aria-disabled]="disabled()"><span>Início</span></a>
+    <a href="/" (click)="select($event, 'inicio')" [attr.aria-current]="active() === 'inicio' ? 'page' : null" [attr.aria-disabled]="disabled()"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10 12 3l9 7v11h-6v-7H9v7H3Z"/></svg>Início</a>
     @for (group of groups(); track group.name) {
       <section [attr.aria-labelledby]="'study-group-' + $index">
         <h2 [id]="'study-group-' + $index">{{ group.name }}</h2>
         @for (item of group.items; track item.id) {
-          <a [href]="paths[item.id]" (click)="select($event, item.id)" [attr.aria-current]="active() === item.id ? 'page' : null" [attr.aria-disabled]="disabled()"><span>{{ item.label }}</span></a>
+          <a [href]="paths[item.id]" (click)="select($event, item.id)" [attr.aria-current]="active() === item.id ? 'page' : null" [attr.aria-disabled]="disabled()">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path [attr.d]="icons[item.id]" /></svg>
+            {{ item.label }}
+          </a>
         }
       </section>
     }
@@ -27,7 +30,7 @@
   </nav>
 </ng-template>
 @if (drawerMode()) {
-  <dialog #drawer aria-labelledby="navigation-title" class="navigation-drawer">
+  <dialog #drawer closedby="any" aria-labelledby="navigation-title" class="navigation-drawer">
     <div class="drawer-head">
       <h2 id="navigation-title">Menu</h2>
       <button type="button" class="drawer-close" (click)="close()" aria-label="Fechar menu">

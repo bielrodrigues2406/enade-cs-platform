@@ -28,6 +28,17 @@ export class StudyNavigationComponent {
   readonly drawerMode = computed(() => this.mobile() || this.compact());
   readonly groups = computed(() => studyGroups(trackCapabilities(this.track())));
   readonly paths = SECTION_PATHS;
+  readonly icons: Partial<Record<Destination, string>> = {
+    biblioteca: "M3 4h4v16H3zM10 4v16M14 5l4-1 4 15-4 1z",
+    flashcards: "M6 7V3h15v13h-3M3 9h13v12H3zM7 15h5",
+    questoes: "M9 5h12M9 12h12M9 19h12M3 5h1M3 12h1M3 19h1",
+    treino: "M4 12a8 8 0 1 0 1-4M9 12a3 3 0 1 0 3-3M3 3l9 9M3 3v4h4V3Z",
+    provas: "M5 2h10l4 4v16H5zM14 2v5h5M9 11h6M9 15h4",
+    discursivas: "M3 20l1-5L17 2l4 4L8 19zM14 5l4 4M13 20h8",
+    gabarito: "M4 5h9M4 11h6M4 17h5M12 15l3 3 6-8",
+    caderno: "M6 6V2L2 6l4 4V6h8a7 7 0 1 1 0 14H6M10 11l5 5m0-5-5 5",
+    conquistas: "M4 20v-6m7 6V9m7 11V4",
+  };
   readonly officialLabel = officialCountLabel;
   readonly editionsLabel = editionsCountLabel;
   @ViewChild("drawer") private drawer?: ElementRef<HTMLDialogElement>;
