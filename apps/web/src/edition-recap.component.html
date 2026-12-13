@@ -4,7 +4,7 @@
       <p class="kicker">Continuar de onde parou</p>
       <h2 id="resume-title">{{ question()?.subject || question()?.topic || place().title }}</h2>
       @if (edition(); as book) {
-        <p class="reference">{{ book.shortLabel }} · Questão {{ question()?.number }}</p>
+        <p class="reference">{{ book.shortLabel }} · Q{{ question()?.number }} · {{ remaining() }}</p>
       }
     </div>
     @if (cover(); as image) {
@@ -14,6 +14,7 @@
     }
     @if (nearby().length > 1) {
       <nav aria-label="Questões próximas na prova">
+        <span class="reference">Questões publicadas nesta parte da prova</span>
         @for (item of nearby(); track item.versionId) {
           <button type="button" (click)="revisit(item.versionId)"
             [attr.aria-current]="item.versionId === place().id ? 'step' : null"

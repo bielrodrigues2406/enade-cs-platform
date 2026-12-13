@@ -168,7 +168,7 @@ for (const width of [390, 1440]) {
 
     await page.getByRole("radio", { name: "Alternativa C: TEST ONLY C" }).check();
     await page.getByRole("button", { name: "Confirmar resposta" }).click();
-    const feedback = page.getByRole("status");
+    const feedback = page.getByRole("region", { name: "Resultado da resposta" });
     await expect(feedback).toContainText("Você errou.");
     await expect(feedback).toContainText("Você marcou C. Gabarito B.");
     await expect(feedback).toContainText(
@@ -216,4 +216,17 @@ test("a pinça amplia apenas o original e Esc devolve o foco", async ({ browser 
   } finally {
     await page.close();
   }
+});
+
+test("uma falha no recorte oferece a transcrição e a fonte sem reservar espaço para a imagem", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.route("**/api/**", route => route.request().resourceType() === "image" ? route.abort() : route.continue());
+  await page.goto("/questoes");
+  await page.getByLabel("Buscar questão").fill(fixture.title);
+  await page.getByRole("button", { name: "Filtrar", exact: true }).click();
+  await page.getByRole("button", { name: "Resolver: " + fixture.title }).click();
+  await expect(page.locator(".question-images .missing")).toBeVisible();
+  await expect(page.locator(".question-images img")).toHaveCount(0);
+  await expect(page.getByRole("link", { name: /^Prova oficial:/ })).toBeVisible();
+  await expect(page.locator(".question-reading-prompt")).toBeVisible();
 });

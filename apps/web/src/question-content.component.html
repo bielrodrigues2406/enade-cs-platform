@@ -34,18 +34,23 @@
 
 @if (isImage()) {
   <figure class="question-sheet">
-    <div class="question-images">
+    <div class="question-images" #images>
       @for (image of q.images!; track image.url; let i = $index) {
-        <img
-          [src]="image.url"
-          [width]="image.width"
-          [height]="image.height"
-          [style.--image-width]="image.width"
-          [attr.loading]="i ? 'lazy' : null"
-          decoding="async"
-          [alt]="imageAlt(i)"
-          (click)="openOriginal(zoom, viewport)"
-        />
+        @if (failed().includes(image.url)) {
+          <p class="missing" role="alert">O recorte da página {{ image.page }} não carregou. Confira a prova oficial antes de responder.</p>
+        } @else {
+          <img
+            (error)="unavailable(image.url)"
+            [src]="image.url"
+            [width]="image.width"
+            [height]="image.height"
+            [style.--image-width]="image.width"
+            [attr.loading]="i ? 'lazy' : null"
+            decoding="async"
+            [alt]="imageAlt(i)"
+            (click)="openOriginal(zoom, viewport)"
+          />
+        }
       }
     </div>
     <figcaption>
@@ -56,16 +61,18 @@
       }
       <span class="question-tools">
         <button type="button" class="text-button" [attr.aria-expanded]="reading()" [attr.aria-controls]="'reading-' + q.id" (click)="toggleReading()">Ler em texto</button>
-        <button type="button" aria-haspopup="dialog" class="text-button" (click)="openOriginal(zoom, viewport)">Ampliar original</button>
+        @if (!failed().length) { <button type="button" aria-haspopup="dialog" class="text-button" (click)="openOriginal(zoom, viewport)">Ampliar original</button> }
       </span>
     </figcaption>
   </figure>
   <section class="question-reading" [id]="'reading-' + q.id" [hidden]="!reading()" aria-label="Enunciado em texto">
     <p class="question-reading-note">Transcrição automática do PDF oficial, conferida por agentes, sem revisão humana. Em caso de diferença, vale a imagem.</p>
     <p class="question-reading-prompt">{{ q.prompt || "Sem transcrição." }}</p>
-    @for (option of q.options; track option.id; let i = $index) {
-      @if (option.text) {
-        <p class="question-reading-option"><strong>{{ optionLetter(i) }}</strong> {{ option.text }}</p>
+    @if (!assistReading) {
+      @for (option of q.options; track option.id; let i = $index) {
+        @if (option.text) {
+          <p class="question-reading-option"><strong>{{ optionLetter(i) }}</strong> {{ option.text }}</p>
+        }
       }
     }
   </section>

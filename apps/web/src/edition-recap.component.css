@@ -36,7 +36,9 @@ small { display: block; font-size: var(--text-sm); font-weight: 400; color: var(
 
 /* Recorte do mapa na mesma ordem que as questões publicadas. */
 nav { grid-column: 1 / -1; position: relative; display: flex; justify-content: space-between; gap: var(--space-1); max-width: 26rem; }
-nav::before { content: ""; position: absolute; inset: 50% 1em auto; height: 1px; background: var(--color-border-decorative); }
+nav { flex-wrap: wrap; row-gap: var(--space-3); }
+nav .reference { flex: 1 0 100%; font-size: var(--text-sm); }
+nav::before { content: ""; position: absolute; inset: auto 1em 22px; height: 1px; background: var(--color-border-decorative); }
 nav button {
   position: relative; min-width: 44px; padding: var(--space-1);
   background: var(--color-bg); color: var(--color-text-muted);

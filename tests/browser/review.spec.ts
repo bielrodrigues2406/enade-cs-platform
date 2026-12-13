@@ -71,7 +71,7 @@ test("the error notebook supports retry, confirmed correction, filters, reload a
   await page
     .getByRole("button", { name: "Confirmar resposta", exact: true })
     .click();
-  await expect(page.getByRole("status")).toContainText(
+  await expect(page.getByRole("region", { name: "Resultado da resposta" })).toContainText(
     "Você errou.",
   );
   // A correct answer in another topic makes the filtered empty state meaningful.
@@ -169,7 +169,7 @@ test("the error notebook supports retry, confirmed correction, filters, reload a
   await page
     .getByRole("button", { name: "Confirmar resposta", exact: true })
     .click();
-  await expect(page.getByRole("status")).toContainText("Você acertou.");
+  await expect(page.getByRole("region", { name: "Resultado da resposta" })).toContainText("Você acertou.");
   await page
     .getByRole("button", { name: "Voltar ao caderno de erros" })
     .click();
@@ -253,7 +253,7 @@ test("a shrinking last page returns to an existing page after a confirmed correc
   await page
     .getByRole("button", { name: "Confirmar resposta", exact: true })
     .click();
-  await expect(page.getByRole("status")).toContainText("Você acertou.");
+  await expect(page.getByRole("region", { name: "Resultado da resposta" })).toContainText("Você acertou.");
   await page
     .getByRole("button", { name: "Voltar ao caderno de erros" })
     .click();

@@ -100,11 +100,6 @@ type PublicDocument = {
 };
 type Answer = {
   eventId?: string;
-  guide?: {
-    reviewed: boolean; excerpt: string; steps: string[];
-    comments?: { optionId: string; text: string }[];
-    region?: { page: number; x: number; y: number; width: number; height: number; description: string };
-  };
   optionId: string;
   revision: number;
   correct: boolean;
@@ -240,7 +235,10 @@ class App {
   }
 
   editAnswer() {
-    if (this.leavePersonalDraft(() => this.editAnswer())) this.editing.set(true);
+    if (!this.leavePersonalDraft(() => this.editAnswer())) return;
+    this.selected = "";
+    this.error.set("");
+    this.editing.set(true);
   }
   rows = signal<Summary[]>([]);
   catalogTopics = signal<string[]>([]);

@@ -213,3 +213,5 @@ dialog.zoom img {
 :host(.study) .question-sheet { margin-bottom: var(--space-2); }
 :host(.study) .question-tools { gap: var(--space-3); }
 :host(.study) figcaption { gap: var(--space-1); }
+.missing { padding: var(--space-3); color: var(--color-danger-text); background: var(--color-danger-bg); }
+:host(.study) .question-reading { border-color: var(--color-study); overflow-wrap: anywhere; }

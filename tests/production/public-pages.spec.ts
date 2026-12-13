@@ -191,7 +191,7 @@ test("question: the official key waits behind a summary, the answer replaces it,
   // Resposta errada de propósito: a correção mostra a certa e o gabarito sai da moldura.
   await page.getByRole("radio", { name: "TEST ONLY B" }).check();
   await page.getByRole("button", { name: "Confirmar resposta" }).click();
-  const feedback = page.getByRole("status", { name: "Resultado da resposta" });
+  const feedback = page.getByRole("region", { name: "Resultado da resposta" });
   await expect(feedback).toBeVisible();
   await expect(key).toHaveCount(0);
   await expect(page.getByRole("link", { name: /^Gabarito publicado:/ })).toBeVisible();
@@ -221,7 +221,7 @@ test("question: the official key waits behind a summary, the answer replaces it,
   // (que abre para quem já estudou) não cobre a questão.
   await page.goto(`${ORIGIN}${EDITION}/q1`, { waitUntil: "networkidle" });
   await expectApp(page);
-  await expect(page.getByRole("status", { name: "Resultado da resposta" })).toBeVisible();
+  await expect(page.getByRole("region", { name: "Resultado da resposta" })).toBeVisible();
   await expect(page.getByRole("button", { name: "Fechar aviso de novidades" })).toHaveCount(0);
   await expectNoOverflow(page, `${EDITION}/q1`);
   await page.setViewportSize({ width: 390, height: 844 });
@@ -355,27 +355,17 @@ test("a correção fica na tela até chegar a próxima questão e a edição sob
   await expect(page.getByRole("radio").first()).toBeFocused();
 });
 
-test("o trecho revisado é literal e o comentário acompanha a alternativa sem regravar", async ({ page }) => {
-  await page.route("**/api/questions/*/answer", async route => {
-    const response = await route.fetch();
-    const data = await response.json();
-    const guide = {
-      reviewed: true, excerpt: "enunciado da questão 2", steps: ["TEST ONLY <em>passo</em>"],
-      comments: [{ optionId: data.optionId, text: "TEST ONLY B comentada" }],
-    };
-    await route.fulfill({ response, json: { ...data, guide } });
-  });
+test("a correção mantém o original aberto e refazer começa sem seleção", async ({ page }) => {
   await page.goto(ORIGIN + EDITION + "/q2");
   await page.getByRole("radio").last().check();
   await page.keyboard.press("Enter");
-  const reason = page.locator(".reason");
-  await expect(reason.locator("mark")).toHaveText("enunciado da questão 2");
-  await expect(reason.locator("li")).toHaveText("TEST ONLY <em>passo</em>");
-  await expect(reason.locator("em")).toHaveCount(0);
-  await expect(reason).toContainText("TEST ONLY B comentada");
+  await expect(page.locator(".evidence .prompt")).toContainText("enunciado da questão 2");
+  await expect(page.locator(".compare mark")).toHaveText(["B", "A"]);
   await page.locator(".letters button").first().click();
-  await expect(reason).not.toContainText("TEST ONLY B comentada");
   await expect(page.locator("#comparison")).toContainText("Você marcou B");
+  await page.getByRole("button", { name: "Refazer", exact: true }).click();
+  await expect(page.locator('input[name="answer"]:checked')).toHaveCount(0);
+  await expect(page.getByRole("button", { name: "Confirmar resposta" })).toHaveAttribute("aria-disabled", "true");
 });
 
 test("a última alternativa fica acima da ação fixa, inclusive com movimento reduzido", async ({ page }) => {
@@ -416,7 +406,7 @@ test("um erro de resultado permite repetir e uma seleção retirada fica vazia",
   await page.route("**/api/study-results", route => route.fulfill({ json: { items: [] } }));
   await finish.click();
   await expect(page.locator("app-study-result")).toContainText("não estão mais disponíveis");
-  await page.getByRole("button", { name: "Voltar à seleção" }).click();
+  await page.getByRole("button", { name: "Voltar à prova" }).click();
   await expect(page).toHaveURL(ORIGIN + EDITION);
 });
 

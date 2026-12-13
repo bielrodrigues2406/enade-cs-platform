@@ -31,7 +31,7 @@
 </div>
 
 <div class="pages" #page>
-  <article>
+  <article [class.correcting]="!!result">
     @if (saved.error()) { <p role="alert">{{ saved.error() }}</p> }
     @if (error()) {
       <div class="notice" role="alert" tabindex="-1">
@@ -49,11 +49,9 @@
       }
     }
     @if (result) {
-      <app-correction [question]="q" [answer]="result" />
-      <details class="original" [open]="!text()">
-        <summary>Rever enunciado</summary>
+      <app-correction [question]="q" [answer]="result">
         <app-question-content class="study" [question]="q" />
-      </details>
+      </app-correction>
       <app-question-concepts [versionId]="q.id" (open)="library.emit($event)" />
       @if (!result.correct) {
         @defer (on immediate) {
@@ -62,7 +60,7 @@
       }
     } @else {
       <p class="subject">{{ q.subject || q.topic }}</p>
-      <app-question-content class="study" [question]="q" />
+      <app-question-content class="study" [question]="q" [assistReading]="true" />
       <form id="respond" (submit)="submit($event)">
         <fieldset [disabled]="saving()" [class.figures]="!text()">
           <legend>{{ text() ? "Selecione uma alternativa" : "Marque a alternativa da imagem" }}</legend>

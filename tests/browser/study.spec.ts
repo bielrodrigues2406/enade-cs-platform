@@ -76,17 +76,17 @@ test("filter, keyboard response, persistence, failure and retry", async ({
   );
   await page.unroute("**/api/questions/*/answer");
   await page.getByRole("button", { name: "Confirmar resposta" }).click();
-  await expect(page.getByRole("status")).toContainText("Você acertou.");
+  await expect(page.getByRole("region", { name: "Resultado da resposta" })).toContainText("Você acertou.");
   await page.reload();
   await page
     .getByRole("button", { name: "Revisar: Quando uma transação falha" })
     .click();
   await expect(page.locator(".compare .right")).toContainText("Atomicidade");
-  await expect(page.getByRole("status")).toContainText("Resposta salva no histórico.");
+  await expect(page.getByRole("region", { name: "Resultado da resposta" })).toContainText("Resposta salva no histórico.");
   await page.getByRole("button", { name: "Refazer" }).click();
   await page.getByRole("radio", { name: /Isolamento/ }).check();
   await page.getByRole("button", { name: "Confirmar resposta" }).click();
-  await expect(page.getByRole("status")).toContainText(
+  await expect(page.getByRole("region", { name: "Resultado da resposta" })).toContainText(
     "Você errou.",
   );
 });
@@ -116,7 +116,7 @@ for (const width of [320, 390, 768, 1440]) {
     ).toBeVisible();
     await page.getByRole("radio", { name: /^Alternativa [A-E]: TCP$/ }).check();
     await page.getByRole("button", { name: "Confirmar resposta" }).click();
-    await expect(page.getByRole("status")).toContainText("Você acertou.");
+    await expect(page.getByRole("region", { name: "Resultado da resposta" })).toContainText("Você acertou.");
     expect(
       await page.evaluate(
         () => document.documentElement.scrollWidth <= window.innerWidth,

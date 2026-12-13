@@ -24,6 +24,11 @@ export class EditionRecapComponent {
     const start = Math.max(0, Math.min(current - 2, questions.length - 5));
     return questions.slice(start, start + 5);
   });
+  readonly remaining = computed(() => {
+    const questions = this.edition()?.questions ?? [];
+    const left = questions.length - questions.findIndex(q => q.versionId === this.place().id) - 1;
+    return left === 0 ? "Última" : left === 1 ? "Falta 1" : "Faltam " + left;
+  });
   readonly cover = computed(() => {
     const cover = this.edition()?.cover;
     return cover?.titlePage ? cover.images[0] : null;

@@ -17,3 +17,22 @@ export function compareValues(left: string, right: string) {
   if (a.some(([name], i) => name !== b[i][0])) return null;
   return a.map(([name, value], i) => ({ name, value, key: b[i][1], different: value !== b[i][1] }));
 }
+
+/** Preserva os dois textos literais. Só marca diferenças entre trechos em comum. */
+export function compareWording(left: string, right: string) {
+  const a = left.split(/(\s+)/), b = right.split(/(\s+)/);
+  const limit = Math.min(a.length, b.length);
+  let start = 0, end = 0;
+  while (start < limit && a[start] === b[start]) start++;
+  while (end < limit - start && a.at(-1 - end) === b.at(-1 - end)) end++;
+  const split = (parts: string[]) => ({
+    before: parts.slice(0, start).join(""),
+    change: parts.slice(start, parts.length - end).join(""),
+    after: parts.slice(parts.length - end).join(""),
+  });
+  const l = split(a), r = split(b);
+  // Sem segmento comum ou se quase toda a alternativa mudaria de cor, apenas leia.
+  if (!(l.before + l.after).trim() || left === right ||
+      l.change.length + r.change.length > .75 * (left.length + right.length)) return null;
+  return { left: l, right: r };
+}

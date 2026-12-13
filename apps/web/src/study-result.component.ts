@@ -14,6 +14,7 @@ export class StudyResultComponent {
   readonly rows = input.required<ResultRow[]>();
   readonly repeat = output<string>();
   readonly leave = output<void>();
+  readonly recovered = computed(() => this.rows().filter(row => !row.first.correct && row.last.correct).length);
   readonly first = computed(() => this.rows().filter(row => row.first.correct).length);
   readonly last = computed(() => this.rows().filter(row => row.last.correct).length);
   private readonly title = viewChild.required<ElementRef<HTMLElement>>("title");
@@ -23,7 +24,7 @@ export class StudyResultComponent {
     try {
       const data = await requestJson<Collection>("/api/collection");
       const edition = data.tracks.flatMap(t => t.editions).find(e => e.path === this.editionPath());
-      this.cover.set(edition?.cover?.images[0]?.url ?? "");
+      this.cover.set(edition?.cover?.titlePage ? edition.cover.images[0]?.url ?? "" : "");
     } catch { /* A capa é decorativa. */ }
   }
 

@@ -42,32 +42,32 @@
               </article>
             </section>
           } @else {
-          <div class="cover-actions">
-            @if (active(); as attempt) {
-              <button class="cover-primary" (click)="resume.emit(attempt.id)" [attr.aria-label]="'Retomar: ' + activeLabel()">
-                {{ attempt.kind === "EDITION" ? "Retomar a prova" : attempt.kind === "FORMAT" ? "Retomar o simulado" : "Retomar o treino" }}
-                <span aria-hidden="true">→</span>
-              </button>
-            } @else if (nextQuestion(); as next) {
-              <button
-                class="cover-primary"
-                (click)="openQuestion.emit(next.id)"
-                [attr.aria-label]="
-                  (answeredCount() ? 'Continuar com: ' : 'Começar por: ') +
-                  next.title
-                "
-              >
-                {{
-                  answeredCount() ? "Continuar estudando" : "Começar a resolver"
-                }}
-                <span aria-hidden="true">→</span>
-              </button>
-            } @else {
-              <button class="cover-primary" (click)="browse.emit()">
-                Abrir o banco de questões <span aria-hidden="true">→</span>
-              </button>
-            }
-          </div>
+            <div class="cover-actions">
+              @if (active(); as attempt) {
+                <button class="cover-primary" (click)="resume.emit(attempt.id)" [attr.aria-label]="'Retomar: ' + activeLabel()">
+                  {{ attempt.kind === "EDITION" ? "Retomar a prova" : attempt.kind === "FORMAT" ? "Retomar o simulado" : "Retomar o treino" }}
+                  <span aria-hidden="true">→</span>
+                </button>
+              } @else if (nextQuestion(); as next) {
+                <button
+                  class="cover-primary"
+                  (click)="openQuestion.emit(next.id)"
+                  [attr.aria-label]="
+                    (answeredCount() ? 'Continuar com: ' : 'Começar por: ') +
+                    next.title
+                  "
+                >
+                  {{
+                    answeredCount() ? "Continuar estudando" : "Começar a resolver"
+                  }}
+                  <span aria-hidden="true">→</span>
+                </button>
+              } @else {
+                <button class="cover-primary" (click)="browse.emit()">
+                  Abrir o banco de questões <span aria-hidden="true">→</span>
+                </button>
+              }
+            </div>
           }
         </div>
         @if (weeks().length) {
@@ -102,7 +102,6 @@
       <section class="home-todo" aria-labelledby="home-todo-title">
         <div class="board-head">
           <h2 id="home-todo-title">Para você estudar</h2>
-
         </div>
         @if (catalogFailed()) {
           <p role="alert">Não foi possível atualizar suas questões.</p>

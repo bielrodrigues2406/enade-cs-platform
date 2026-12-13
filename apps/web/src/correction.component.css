@@ -27,11 +27,6 @@ small { font-size: var(--text-xs); line-height: 1.2; }
 .reason { max-width: 64ch; font: var(--text-reading)/1.55 var(--font-reading); }
 .reason p { white-space: pre-line; margin-block: 0 var(--space-4); }
 .credit { color: var(--color-text-muted); font: var(--text-sm)/1.55 var(--font-ui); }
-.detail { display: block; width: 100%; max-height: 42dvh; overflow: hidden; stroke: none; }
-@media (prefers-reduced-motion: no-preference) {
-  .detail { animation: ink 240ms var(--ease-out) backwards; }
-}
-blockquote { margin-inline: 0; }
 mark { background: linear-gradient(transparent 50%, var(--color-highlight) 50%); color: inherit; }
 @media (prefers-reduced-motion: no-preference) {
   .verdict { animation: rise 180ms var(--ease-out) both; }
@@ -56,4 +51,15 @@ td.changed { font-weight: 700; text-decoration: underline; text-underline-offset
 @media (prefers-reduced-motion: no-preference) {
   .matrix { animation: rise 240ms var(--ease-out) 180ms backwards; }
   td.changed { animation: ink 210ms var(--spring-snappy) backwards; }
+}
+.evidence, .explanation { min-width: 0; }
+.evidence { margin-bottom: var(--space-4); }
+.compare small { color: var(--color-text-muted); }
+@media (min-width: 1260px) {
+  .correction { display: grid; grid-template-columns: 1.12fr 1fr; column-gap: var(--space-8); align-items: start; }
+  .evidence { grid-row: 1/4; grid-column: 1; }
+  .verdict, .letters, .explanation { grid-column: 2; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .evidence { animation: rise 230ms 90ms var(--ease-out) backwards; }
 }

@@ -1,5 +1,5 @@
 import { optionLetter } from "./question-options";
-import { ChangeDetectorRef, Component, inject, Input, OnChanges, signal, type SimpleChanges } from "@angular/core";
+import { afterRenderEffect, ElementRef, viewChild, ChangeDetectorRef, Component, inject, Input, OnChanges, signal, type SimpleChanges } from "@angular/core";
 import { NgTemplateOutlet } from "@angular/common";
 import { modalityLabel } from "./exam-tracks";
 import { originLabel } from "./origin-label";
@@ -84,14 +84,45 @@ export class QuestionContentComponent implements OnChanges {
   @Input({ required: true }) question!: QuestionContent;
   @Input() variant: QuestionVariant = "page";
   /** Transcrição aberta ao lado do recorte ("Ler em texto"). */
+  @Input() assistReading = false;
   readonly reading = signal(false);
+  readonly failed = signal<string[]>([]);
+  private readonly images = viewChild<ElementRef<HTMLElement>>("images");
+  private manual = false;
+
+  constructor() {
+    afterRenderEffect(cleanup => {
+      const images = this.images()?.nativeElement;
+      if (!images || !this.assistReading) return;
+      const observer = new ResizeObserver(() => this.adjustReading(images));
+      observer.observe(images);
+      cleanup(() => observer.disconnect());
+    });
+  }
+
+  /** Quando o recorte cair abaixo de 35% da largura original, mostre o texto de apoio. */
+  private adjustReading(images: HTMLElement) {
+    if (this.manual || !this.question.prompt || this.failed().length) return;
+    this.reading.set(!!this.question.images?.some(image => images.clientWidth < .35 * image.width));
+  }
+
+  unavailable(url: string) {
+    this.failed.update(urls => [...urls, url]);
+    this.reading.set(true);
+  }
   readonly optionLetter = optionLetter;
   readonly creditLine = creditLine;
   readonly editionLine = editionLine;
   readonly examSourceLine = examSourceLine;
 
   ngOnChanges(changes: SimpleChanges) {
-    if (changes["question"]) this.reading.set(false);
+    if (changes["question"]) {
+      this.manual = false;
+      this.failed.set([]);
+      this.reading.set(false);
+      const images = this.images()?.nativeElement;
+      if (images && this.assistReading) this.adjustReading(images);
+    }
   }
 
   /** Enunciado em texto: trechos entre ``` são código e mantêm a fonte e a indentação. */
@@ -119,6 +150,7 @@ export class QuestionContentComponent implements OnChanges {
   }
 
   toggleReading() {
+    this.manual = true;
     this.reading.update((open) => !open);
   }
 

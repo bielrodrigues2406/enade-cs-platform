@@ -9,6 +9,9 @@
       <p>Última tentativa<strong>{{ last() }} <i>de</i> {{ rows().length }}</strong></p>
     </div>
     <p class="note">Acertos nas questões que você respondeu nesta seleção.</p>
+    @if (recovered(); as count) {
+      <p class="recovered">Você acertou ao refazer {{ count === 1 ? "uma questão" : count + " questões" }}.</p>
+    }
     <ol>
       @for (row of rows(); track row.id; let i = $index) {
         <li [style.animation-delay.ms]="180 + 30 * (i < 6 ? i : 6)">
@@ -27,4 +30,4 @@
     <p>As questões desta seleção não estão mais disponíveis.</p>
   }
 </section>
-<button class="back-to-list" (click)="leave.emit()">Voltar à seleção</button>
+<button class="back-to-list" (click)="leave.emit()">{{ editionPath() ? "Voltar à prova" : "Voltar à seleção" }}</button>

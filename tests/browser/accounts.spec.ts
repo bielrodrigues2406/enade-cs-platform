@@ -123,7 +123,7 @@ async function answerSQL(page: Page) {
     .click();
   await page.getByRole("radio", { name: /Atomicidade/ }).check();
   await page.getByRole("button", { name: "Confirmar resposta" }).click();
-  await expect(page.getByRole("status")).toContainText("Você acertou.");
+  await expect(page.getByRole("region", { name: "Resultado da resposta" })).toContainText("Você acertou.");
 }
 
 test("signup preserves guest answers; logout isolates; another browser resumes account without guest merge", async ({
@@ -202,7 +202,7 @@ test("signup preserves guest answers; logout isolates; another browser resumes a
       .click();
     await other.getByRole("radio", { name: /^Alternativa [A-E]: TCP$/ }).check();
     await other.getByRole("button", { name: "Confirmar resposta" }).click();
-    await expect(other.getByRole("status")).toContainText("Você acertou.");
+    await expect(other.getByRole("region", { name: "Resultado da resposta" })).toContainText("Você acertou.");
     await other.goto("/perfil");
     const login = other.locator("app-account form");
     await expect(login).toBeVisible();
