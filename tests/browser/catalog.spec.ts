@@ -160,6 +160,7 @@ test("catalog reaches beyond 50 and restores its selection through URL and brows
 test("area and year filters preserve explicit classification and recover from an empty selection", async ({ page }) => {
   await page.goto(catalogUrl());
   await expectList(page, 20);
+  await page.locator(".catalog-more-filters > summary").click();
   await page.getByLabel("Área", { exact: true }).selectOption("unclassified");
   await filter(page);
   await expectList(page, 1);
@@ -251,6 +252,7 @@ test("catalog filters and pagination reflow and remain keyboard operable", async
     await pager(page).getByRole("button", { name: "Anterior", exact: true }).focus();
     await page.keyboard.press("Enter");
     await expect(pager(page)).toContainText("Página 3 de 4");
+    await page.locator(".catalog-more-filters > summary").click();
     await page.getByLabel("Área", { exact: true }).focus();
     await expect(page.getByLabel("Área", { exact: true })).toBeFocused();
     // Native focus scrolls the viewport; reset it before a full-page capture

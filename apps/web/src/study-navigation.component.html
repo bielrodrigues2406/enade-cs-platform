@@ -37,7 +37,7 @@
     }
     @for (group of groups(); track group.name; let n = $index) {
       <section class="folder" [attr.aria-labelledby]="'study-group-' + n">
-        <h2 class="tab" [id]="'study-group-' + n"><span aria-hidden="true">0{{ n + 1 }} / </span>{{ group.name }}</h2>
+        <h2 class="tab" [id]="'study-group-' + n">{{ group.name }}</h2>
         @for (item of group.items; track item.id) {
           <a [href]="paths[item.id]" [title]="item.label" (click)="select($event, item.id)"
               [attr.aria-current]="active() === item.id ? 'page' : null" [attr.aria-disabled]="disabled()">

@@ -734,14 +734,6 @@ textarea::placeholder {
 .question-list li + li {
   border-top: var(--border-thin) solid var(--color-border);
 }
-.question-number {
-  align-self: flex-start;
-  font-family: var(--font-mono);
-  color: var(--color-text-muted);
-  font-size: var(--text-sm);
-  padding-top: 2px;
-  min-width: 2ch;
-}
 .question-summary {
   flex: 1;
   min-width: 0;
@@ -2054,26 +2046,6 @@ textarea {
   line-height: 1.6;
   margin: 0;
 }
-/* Supera .page-intro > p:last-child (texto de abertura) por especificidade e ordem. */
-.catalog-intro > p.catalog-progress {
-  display: flex;
-  align-items: center;
-  gap: var(--space-3);
-  margin: 0 0 var(--space-1);
-  max-width: 26ch;
-  font-size: var(--text-md);
-  line-height: 1.4;
-  color: var(--color-text-muted);
-}
-.catalog-progress strong {
-  font-family: var(--font-reading);
-  font-size: 2.75rem;
-  font-weight: 400;
-  line-height: 1;
-  letter-spacing: -0.03em;
-  color: var(--color-text);
-  font-variant-numeric: lining-nums tabular-nums;
-}
 p.source-note {
   display: block;
   border-block: 0;
@@ -2102,12 +2074,6 @@ p.source-note strong {
 }
 .question-list li:hover {
   background: color-mix(in srgb, var(--color-surface-sunken) 55%, transparent);
-}
-.question-list li:hover .question-number {
-  color: var(--color-accent);
-}
-.question-number {
-  transition: color var(--duration-fast) var(--ease-out);
 }
 .state {
   display: flex;

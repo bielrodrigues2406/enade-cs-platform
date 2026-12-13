@@ -216,7 +216,7 @@ class App {
     else if (action === "logout") void this.logout();
     else this.openStudy("conquistas");
   }
-  advancedFiltersActive() { return Number(!!this.topic) + Number(!!this.year); }
+  advancedFiltersActive() { return [this.origin, this.area, this.topic, this.year].filter(Boolean).length; }
   filtersToggled(event: Event) { this.extraFilters.set((event.target as HTMLDetailsElement).open); }
 
   readonly reflectionState = signal({ dirty: false, saving: false });
@@ -996,6 +996,7 @@ class App {
     this.area = this.appliedFilters.area;
     this.year = this.appliedFilters.year;
     this.origin = this.appliedFilters.origin;
+    this.extraFilters.set(this.advancedFiltersActive() > 0);
   }
   private readCatalogAddress() {
     const params = new URLSearchParams(location.search);
@@ -1073,6 +1074,7 @@ class App {
     this.topic = "";
     this.area = "";
     this.year = "";
+    this.origin = "";
     void this.loadCatalog();
   }
   accountEmail() {

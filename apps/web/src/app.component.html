@@ -278,15 +278,6 @@
                   <p>Questões geradas por IA para treinar cada área, separadas das provas oficiais. Cada uma explica a resposta e por que as outras estão erradas.</p>
                 }
               </div>
-              @if (catalogTotal()) {
-                <p class="catalog-progress">
-                  <strong>{{ catalogAnswered() }}</strong>
-                  <span>de {{ catalogTotal() }}
-                    {{ catalogTotal() === 1 ? "questão" : "questões" }}
-                    com resposta salva</span
-                  >
-                </p>
-              }
             </section>
             <form class="filters catalog-filters" (ngSubmit)="loadCatalog()">
               <div>
@@ -300,85 +291,81 @@
                   placeholder="Buscar no título ou enunciado"
                 />
               </div>
-              <div>
-                <label for="origin">Origem</label>
-                <select id="origin" name="origin" [(ngModel)]="origin">
-                  <option value="">Oficiais e autorais</option>
-                  <option value="generated">Geradas por IA</option>
-                </select>
-              </div>
-              <div>
-                <label for="area">Área</label>
-                <select id="area" name="area" [(ngModel)]="area">
-                  <option value="">Todas</option>
-                  @for (availableArea of catalogAreas(); track availableArea.name) {
-                    <option [value]="availableArea.name" [disabled]="availableArea.count === 0 && area !== availableArea.name">
-                      {{ availableArea.name }} ({{ availableArea.count }})
-                    </option>
-                  }
-                  @if (area && area !== 'unclassified' && !hasCatalogArea(area)) {
-                    <option [value]="area">{{ area }} (indisponível)</option>
-                  }
-                  @if (catalogUnclassified() || area === 'unclassified') {
-                    <option value="unclassified">Sem área classificada ({{ catalogUnclassified() }})</option>
-                  }
-                </select>
-              </div>
-              <details class="catalog-more-filters" [open]="extraFilters() || !!advancedFiltersActive()" (toggle)="filtersToggled($event)">
-                <summary>Mais filtros @if (advancedFiltersActive()) { <span>({{ advancedFiltersActive() }} {{ advancedFiltersActive() === 1 ? 'ativo' : 'ativos' }})</span> }</summary>
+              <details class="catalog-more-filters" [open]="extraFilters()" (toggle)="filtersToggled($event)">
+                <summary>Filtros @if (advancedFiltersActive()) { <span>({{ advancedFiltersActive() }} {{ advancedFiltersActive() === 1 ? 'ativo' : 'ativos' }})</span> }</summary>
                 <div class="catalog-extra-fields">
-              <div>
-                <label for="topic">Assunto</label
-                ><select id="topic" name="topic" [(ngModel)]="topic">
-                  <option value="">Todos os assuntos</option>
-                  @if (topic && !catalogTopics().includes(topic)) {
-                    <option [value]="topic">{{ topic }} (indisponível)</option>
-                  }
-                  @for (
-                    availableTopic of catalogTopics();
-                    track availableTopic
-                  ) {
-                    <option [value]="availableTopic">
-                      {{ availableTopic }}
-                    </option>
-                  }
-                </select>
-              </div>
-              <div>
-                <label for="year">Ano da prova</label>
-                <select id="year" name="year" [(ngModel)]="year">
-                  <option value="">Todos os anos</option>
-                  @if (year && !hasCatalogYear(year)) {
-                    <option [value]="year">{{ year }} (indisponível)</option>
-                  }
-                  @for (availableYear of catalogYears(); track availableYear) {
-                    <option [value]="availableYear">{{ availableYear }}</option>
-                  }
-                </select>
-              </div>
+                  <div>
+                    <label for="origin">Origem</label>
+                    <select id="origin" name="origin" [(ngModel)]="origin">
+                      <option value="">Oficiais e autorais</option>
+                      <option value="generated">Geradas por IA</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label for="area">Área</label>
+                    <select id="area" name="area" [(ngModel)]="area">
+                      <option value="">Todas</option>
+                      @for (availableArea of catalogAreas(); track availableArea.name) {
+                        <option [value]="availableArea.name" [disabled]="availableArea.count === 0 && area !== availableArea.name">
+                          {{ availableArea.name }} ({{ availableArea.count }})
+                        </option>
+                      }
+                      @if (area && area !== 'unclassified' && !hasCatalogArea(area)) {
+                        <option [value]="area">{{ area }} (indisponível)</option>
+                      }
+                      @if (catalogUnclassified() || area === 'unclassified') {
+                        <option value="unclassified">Sem área classificada ({{ catalogUnclassified() }})</option>
+                      }
+                    </select>
+                  </div>
+                  <div>
+                    <label for="topic">Assunto</label
+                    ><select id="topic" name="topic" [(ngModel)]="topic">
+                      <option value="">Todos os assuntos</option>
+                      @if (topic && !catalogTopics().includes(topic)) {
+                        <option [value]="topic">{{ topic }} (indisponível)</option>
+                      }
+                      @for (
+                        availableTopic of catalogTopics();
+                        track availableTopic
+                      ) {
+                        <option [value]="availableTopic">
+                          {{ availableTopic }}
+                        </option>
+                      }
+                    </select>
+                  </div>
+                  <div>
+                    <label for="year">Ano da prova</label>
+                    <select id="year" name="year" [(ngModel)]="year">
+                      <option value="">Todos os anos</option>
+                      @if (year && !hasCatalogYear(year)) {
+                        <option [value]="year">{{ year }} (indisponível)</option>
+                      }
+                      @for (availableYear of catalogYears(); track availableYear) {
+                        <option [value]="availableYear">{{ availableYear }}</option>
+                      }
+                    </select>
+                  </div>
                 </div>
               </details>
               <div class="catalog-filter-actions">
-              <button type="submit" [disabled]="loading()">Filtrar</button>
-              @if (search || topic || area || year) {
-                <button
-                  type="button"
-                  class="text-button"
-                  (click)="clearFilters()"
-                >
-                  Limpar
-                </button>
-              }
+                <button type="submit" [disabled]="loading()">Filtrar</button>
+                @if (search || advancedFiltersActive()) {
+                  <button type="button" class="text-button" (click)="clearFilters()">Limpar</button>
+                }
               </div>
             </form>
             <div class="list-heading">
-              <h2 id="catalog-results" tabindex="-1">Questões</h2>
-              <span aria-live="polite" aria-atomic="true">
-                {{ catalogTotal() }} {{ catalogTotal() === 1 ? "questão" : "questões" }} nesta seleção
+              <h2 id="catalog-results" class="catalog-progress" tabindex="-1" aria-live="polite" aria-atomic="true">
+                {{ catalogTotal() }} {{ catalogTotal() === 1 ? "questão" : "questões" }}
+                @if (catalogAnswered()) {
+                  · {{ catalogAnswered() }} {{ catalogAnswered() === 1 ? "respondida" : "respondidas" }}
+                }
                 @if (catalogTotal() > rows().length) {
                   · {{ catalogOffset() + 1 }}–{{ catalogOffset() + rows().length }} nesta página
                 }
-              </span>
+              </h2>
             </div>
             @if (loading()) {
               <app-mascot pose="boiando" [size]="64" motion="bob" />
@@ -398,12 +385,9 @@
               </div>
             } @else {
               <ol class="question-list">
-                @for (row of rows(); track row.id; let i = $index) {
+                @for (row of rows(); track row.id) {
                   @let previewing = previewId() === row.id;
                   <li [class.is-answered]="row.answered" [class.previewing]="previewing">
-                    <span class="question-number" aria-hidden="true">{{
-                      (row.questionNumber ?? catalogOffset() + i + 1).toString().padStart(2, "0")
-                    }}</span>
                     @let label = rowLabel(row);
                     <div class="question-summary">
                       <p class="metadata">
@@ -424,11 +408,6 @@
                         <svg viewBox="0 0 16 16" aria-hidden="true"><path d="m3 6 5 5 5-5"/></svg>
                       </button>
                     }
-                    @if (previewing) {
-                      @defer (on immediate) {
-                        <app-catalog-preview [id]="row.id" />
-                      } @placeholder { <p role="status">Abrindo prévia…</p> }
-                    }
                     <button
                       class="outline solve"
                       (click)="open(row.id)"
@@ -440,6 +419,11 @@
                       {{ row.answered ? "Revisar" : "Resolver" }}
                       <span aria-hidden="true">→</span>
                     </button>
+                    @if (previewing) {
+                      @defer (on immediate) {
+                        <app-catalog-preview [id]="row.id" />
+                      } @placeholder { <p role="status">Abrindo prévia…</p> }
+                    }
                   </li>
                 }
               </ol>

@@ -75,11 +75,7 @@ section:has([href="/caderno"]) { background:color-mix(in srgb,var(--teal-700) 14
 section:last-child { padding-bottom:12px; border-radius:0 16px 14px 14px; }
 section a { justify-content:flex-start; overflow-wrap:anywhere; }
 section a:first-of-type { font:520 1.44rem/1.16 var(--font-reading); letter-spacing:-.045em; }
-:host(:not(.folded)) section a:first-of-type svg { display:none; }
-section a::after {
-  content:""; flex:0 0 7px; height:7px; margin:0 5px 0 auto;
-  border:solid currentColor; border-width:1.4px 1.4px 0 0; transform:rotate(45deg);
-}
+:host(:not(.folded)) section a svg { display:none; }
 section a + a { border-top:1px solid rgb(16 35 70 / .1); border-radius:0; }
 section a:hover { background:rgb(16 35 70 / .055); }
 section a:focus-visible { outline-offset:0; }
@@ -87,7 +83,6 @@ section a:focus-visible { outline-offset:0; }
   dialog section:has([href="/questoes"]) { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:0 6px; }
   dialog section a:first-of-type, dialog section a:last-child:nth-child(even) { grid-column:1/-1; }
 
-  dialog section:has([href="/questoes"]) a + a::after { display:none; }
 }
 dialog section a:first-of-type, dialog .marker strong { font-size:1.7rem; }
 @media (max-width:860px) { :host { display:contents; } }
@@ -98,7 +93,7 @@ dialog section a:first-of-type, dialog .marker strong { font-size:1.7rem; }
 :host(.folded) .heading svg { transform:scaleX(-1); }
 :host(.folded) .heading h2, :host(.folded) .folder::before, :host(.folded) .tab,
 :host(.folded) button span, :host(.folded) .marker img, :host(.folded) strong,
-:host(.folded) app-family-landscape, :host(.folded) a::after { display:none; }
+:host(.folded) app-family-landscape { display:none; }
 :host(.folded) .folder, :host(.folded) .family { padding:0; margin-top:8px; min-height:44px; border-radius:11px; box-shadow:none; }
 :host(.folded) a, :host(.folded) nav button { display:flex; justify-content:center; align-items:center; padding:0; width:100%; border-radius:10px; }
 :host(.folded) a span { position:absolute; clip-path:inset(50%); width:1px; height:1px; overflow:hidden; }
