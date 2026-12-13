@@ -1,54 +1,87 @@
 <ng-template #links>
-  @if (track(); as open) {
-    <button type="button" class="open-notebook" aria-haspopup="dialog" aria-label="Trocar de prova" aria-describedby="open-notebook-name"
-        [attr.data-exam]="open.family.slug" [disabled]="disabled()" (click)="requestTrackChange()">
-      <app-family-landscape [family]="open.family.slug" />
-      <span id="open-notebook-name">
-        <strong>{{ open.family.name }}</strong>
-        {{ open.course.name }}
-      </span>
-      <span class="switch">Trocar de prova <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M2 6h15l-4-4M18 14H3l4 4"/></svg></span>
-    </button>
-    @if (marker(); as mark) {
-      <button class="return" type="button" [disabled]="disabled()" (click)="close(); resume.emit(mark.path)">
-        <svg viewBox="0 0 18 20" aria-hidden="true"><path d="M2 0h14v20l-7-5-7 5z"/></svg>
-        Continuar · {{ mark.year }} · Q{{ mark.number }}
-        <span aria-hidden="true">→</span>
-      </button>
-    }
-  }
   <nav aria-label="Estudo">
-    <a href="/" (click)="select($event, 'inicio')" [attr.aria-current]="active() === 'inicio' ? 'page' : null" [attr.aria-disabled]="disabled()"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10 12 3l9 7v11h-6v-7H9v7H3Z"/></svg>Início</a>
+    <div class="index">
+      <a href="/" title="Início" (click)="select($event, 'inicio')" [attr.aria-current]="active() === 'inicio' ? 'page' : null" [attr.aria-disabled]="disabled()">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10 12 3l9 7v11h-6v-7H9v7H3Z"/></svg>
+        <span>Início</span>
+      </a>
+      @if (marker() && track(); as open) {
+        <button type="button" title="Trocar de prova" aria-haspopup="dialog" aria-label="Trocar de prova" aria-describedby="open-notebook-name"
+            [disabled]="disabled()" (click)="requestTrackChange()">
+          <span id="open-notebook-name">{{ open.family.name }} · {{ open.course.name }}</span>
+          <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M2 6h15l-4-4M18 14H3l4 4"/></svg>
+        </button>
+      }
+    </div>
+    @if (track(); as open) {
+      @if (marker(); as mark) {
+        <button class="folder marker" type="button" [disabled]="disabled()" (click)="close(); resume.emit(mark.path)"
+            [attr.aria-label]="'Continuar · ' + mark.year + ' · Q' + mark.number" [title]="'Continuar · ' + mark.year + ' · Questão ' + mark.number">
+          <span class="tab">Em aberto</span>
+          <span class="year">{{ open.family.name }} {{ mark.year }}</span>
+          <strong>Questão {{ mark.number }}</strong>
+          <span class="action">Continuar <span aria-hidden="true">→</span></span>
+          @if (mark.coverUrl) {
+            <img #cover [src]="mark.coverUrl" alt="" (error)="cover.hidden = true" />
+          }
+          <svg class="ribbon" viewBox="0 0 18 24" aria-hidden="true"><path d="M1 0h16v23l-8-6-8 6z"/></svg>
+        </button>
+      } @else {
+        <button type="button" class="family" aria-label="Trocar de prova" title="Trocar de prova" aria-describedby="family-name" aria-haspopup="dialog" [disabled]="disabled()" (click)="requestTrackChange()">
+          <app-family-landscape [family]="open.family.slug" />
+          <span id="family-name"><strong>{{ open.family.name }}</strong>{{ open.course.name }}</span>
+          <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M2 6h15l-4-4M18 14H3l4 4"/></svg>
+          <span>Trocar de prova <span aria-hidden="true">→</span></span>
+        </button>
+      }
+    }
     @for (group of groups(); track group.name; let n = $index) {
-      <section [attr.aria-labelledby]="'study-group-' + $index">
-        <h2 [id]="'study-group-' + $index"><span aria-hidden="true">0{{ n + 1 }}</span>{{ group.name }}</h2>
+      <section class="folder" [attr.aria-labelledby]="'study-group-' + n">
+        <h2 class="tab" [id]="'study-group-' + n"><span aria-hidden="true">0{{ n + 1 }} / </span>{{ group.name }}</h2>
         @for (item of group.items; track item.id) {
-          <a [href]="paths[item.id]" (click)="select($event, item.id)" [attr.aria-current]="active() === item.id ? 'page' : null" [attr.aria-disabled]="disabled()">
+          <a [href]="paths[item.id]" [title]="item.label" (click)="select($event, item.id)"
+              [attr.aria-current]="active() === item.id ? 'page' : null" [attr.aria-disabled]="disabled()">
             <svg viewBox="0 0 24 24" aria-hidden="true"><path [attr.d]="icons[item.id]" /></svg>
-            {{ item.label }}
+            <span>{{ item.label }}</span>
           </a>
         }
       </section>
     }
     @if (curator() || admin()) {
-      <section aria-labelledby="study-group-admin">
-        <h2 id="study-group-admin">Gestão</h2>
-        @if (curator()) { <a href="/curadoria" (click)="select($event, 'curadoria')" [attr.aria-current]="active() === 'curadoria' ? 'page' : null" [attr.aria-disabled]="disabled()"><span>Curadoria</span></a> }
-        @if (admin()) { <a href="/administracao" (click)="select($event, 'administracao')" [attr.aria-current]="active() === 'administracao' ? 'page' : null" [attr.aria-disabled]="disabled()"><span>Administração</span></a> }
+      <section class="folder" aria-labelledby="study-group-admin">
+        <h2 class="tab" id="study-group-admin">Gestão</h2>
+        @if (curator()) {
+          <a href="/curadoria" title="Curadoria" (click)="select($event, 'curadoria')" [attr.aria-current]="active() === 'curadoria' ? 'page' : null" [attr.aria-disabled]="disabled()">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3h14v18H5zM8 12l3 3 5-6"/></svg><span>Curadoria</span>
+          </a>
+        }
+        @if (admin()) {
+          <a href="/administracao" title="Administração" (click)="select($event, 'administracao')" [attr.aria-current]="active() === 'administracao' ? 'page' : null" [attr.aria-disabled]="disabled()">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16M8 4v4M15 10v4M9 16v4"/></svg><span>Administração</span>
+          </a>
+        }
       </section>
     }
   </nav>
 </ng-template>
 @if (drawerMode()) {
   <dialog #drawer closedby="any" aria-labelledby="navigation-title" class="navigation-drawer">
-    <div class="drawer-head">
-      <h2 id="navigation-title" aria-label="Menu">Sumário</h2>
-      <button type="button" class="drawer-close" (click)="close()" aria-label="Fechar menu">
-        <svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M4 4l8 8M12 4l-8 8" /></svg>
+    <div class="heading">
+      <h2 id="navigation-title" aria-label="Menu">Meu estudo</h2>
+      <button type="button" (click)="close()" aria-label="Fechar menu">
+        <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8" /></svg>
       </button>
     </div>
     <ng-container [ngTemplateOutlet]="links" />
   </dialog>
 } @else {
-  <div class="study-sidebar"><ng-container [ngTemplateOutlet]="links" /></div>
+  <div class="study-sidebar">
+    <div class="heading">
+      <h2>Meu estudo</h2>
+      <button type="button" [title]="collapsed() ? 'Expandir menu' : 'Recolher menu'" [attr.aria-expanded]="!collapsed()" (click)="collapsed.set(!collapsed())">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h18v16H3zM9 4v16M16 9l-3 3 3 3" /></svg>
+      </button>
+    </div>
+    <ng-container [ngTemplateOutlet]="links" />
+  </div>
 }

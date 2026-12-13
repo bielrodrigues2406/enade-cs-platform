@@ -102,3 +102,29 @@ test("browser Back invalidates an earlier queued view transition", async ({ page
   await expect(page.getByRole("heading", { name: "Banco de questões", exact: true })).toBeVisible();
   await expect(page.locator("app-library")).toHaveCount(0);
 });
+
+test("Fichário mantém o destino e o teclado ao recolher, mudar de largura e reabrir", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto("/questoes");
+  const menu = page.getByRole("navigation", { name: "Estudo" });
+  const current = menu.getByRole("link", { name: "Banco de questões" });
+  const toggle = page.getByRole("button", { name: "Recolher menu" });
+  await toggle.focus();
+  await page.keyboard.press("Enter");
+  const expand = page.getByRole("button", { name: "Expandir menu" });
+  await expect(expand).toBeFocused();
+  await expect(expand).toHaveAttribute("aria-expanded", "false");
+  await expect(current).toHaveAttribute("aria-current", "page");
+  await expect(menu.getByRole("button", { name: "Trocar de prova" })).toBeVisible();
+  expect(await menu.evaluate(nav => nav.scrollWidth <= nav.clientWidth && nav.clientWidth < 80)).toBe(true);
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.getByRole("button", { name: "Menu", exact: true }).click();
+  await expect(menu.getByRole("heading", { name: "Praticar" })).toBeVisible();
+  await page.keyboard.press("Escape");
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await expand.focus();
+  await page.keyboard.press("Space");
+  await expect(toggle).toBeFocused();
+  await expect(current).toHaveAttribute("aria-current", "page");
+});

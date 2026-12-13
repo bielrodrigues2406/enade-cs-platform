@@ -11,6 +11,7 @@ import { trackCapabilities, type ExamTrack } from "./exam-tracks";
  */
 @Component({
   selector: "app-study-navigation",
+  host: { "[class.folded]": "collapsed() && !drawerMode()" },
   imports: [NgTemplateOutlet, FamilyLandscapeComponent],
   templateUrl: "./study-navigation.component.html",
   styleUrl: "./study-navigation.component.css",
@@ -32,6 +33,7 @@ export class StudyNavigationComponent {
     const track = this.track();
     return track ? this.history.edition(track) : null;
   });
+  readonly collapsed = signal(false);
   readonly mobile = signal(innerWidth <= 860);
   readonly drawerMode = computed(() => this.mobile() || this.compact());
   readonly groups = computed(() => studyGroups(trackCapabilities(this.track())));
