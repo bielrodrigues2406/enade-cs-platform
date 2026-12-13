@@ -3,8 +3,8 @@
   "scope": "REPOSITORY_FILES_ONLY; not a production inventory or proof of publication; no canonical deduplication or reviewed topic classification",
   "totals": {
     "documents": 63,
-    "withReports": 23,
-    "occurrences": 1290,
+    "withReports": 24,
+    "occurrences": 1360,
     "objectiveApprovedInFiles": 727,
     "discursiveApprovedInFiles": 39
   },
@@ -32,8 +32,8 @@
     },
     "POSCOMP": {
       "documents": 28,
-      "withReports": 9,
-      "occurrences": 630,
+      "withReports": 10,
+      "occurrences": 700,
       "objectiveApprovedInFiles": 481,
       "discursiveApprovedInFiles": 0
     }
@@ -1420,10 +1420,47 @@
       "officialUrl": "https://www.sbc.org.br/wp-content/uploads/2024/07/cadernodequestoes-ano2013.pdf",
       "sha256": "78a0e3b4d938bb7e0c1aac3a31cf00fc596ca580858f24352f8abe9ddb4d0f5f",
       "acquisitionStatusInCatalog": "DOWNLOADED_OFFICIAL",
-      "reportAvailable": false,
-      "extractionCompleteness": null,
+      "reportAvailable": true,
+      "extractionCompleteness": {
+        "missing": [],
+        "unexpected": []
+      },
       "officialMatrix": "NOT_ACQUIRED",
-      "components": null
+      "components": [
+        {
+          "kind": "OBJECTIVE",
+          "block": "Fundamentos de Computação",
+          "extracted": 30,
+          "outsideCC": 0,
+          "annulledInCC": 1,
+          "eligibleExtracted": 29,
+          "approvedInFiles": 0,
+          "analysisClassified": 0,
+          "topicIncidence": null
+        },
+        {
+          "kind": "OBJECTIVE",
+          "block": "Matemática",
+          "extracted": 20,
+          "outsideCC": 0,
+          "annulledInCC": 2,
+          "eligibleExtracted": 18,
+          "approvedInFiles": 0,
+          "analysisClassified": 0,
+          "topicIncidence": null
+        },
+        {
+          "kind": "OBJECTIVE",
+          "block": "Tecnologia da Computação",
+          "extracted": 20,
+          "outsideCC": 0,
+          "annulledInCC": 0,
+          "eligibleExtracted": 20,
+          "approvedInFiles": 0,
+          "analysisClassified": 0,
+          "topicIncidence": null
+        }
+      ]
     },
     {
       "document": "poscomp-2014-exam",
@@ -17957,6 +17994,1687 @@
       "textFingerprint": "c61a5ac1eefe337672489cb58562da113d88da3b54fab9a3cff3e12f53136ebf"
     },
     {
+      "id": "poscomp-2013-exam:Q1",
+      "document": "poscomp-2013-exam",
+      "key": "Q1",
+      "kind": "OBJECTIVE",
+      "block": "Matemática",
+      "pages": [
+        3
+      ],
+      "scope": "CC_DOCUMENT_SCOPE",
+      "annulled": false,
+      "extractionStatus": "rascunho",
+      "reviewStatus": "NO_ACTIVE_REVIEW",
+      "reviewFile": null,
+      "catalogArea": null,
+      "catalogSubject": null,
+      "analysis": {
+        "status": "PENDING",
+        "topic": null,
+        "skill": null,
+        "canonicalId": null
+      },
+      "textFingerprint": "312528e064633dab80199f3b60a76efba134d901278bdb95baa24a6310ae484a"
+    },
+    {
+      "id": "poscomp-2013-exam:Q10",
+      "document": "poscomp-2013-exam",
+      "key": "Q10",
+      "kind": "OBJECTIVE",
+      "block": "Matemática",
+      "pages": [
+        5
+      ],
+      "scope": "CC_DOCUMENT_SCOPE",
+      "annulled": false,
+      "extractionStatus": "revisao-manual",
+      "reviewStatus": "NO_ACTIVE_REVIEW",
+      "reviewFile": null,
+      "catalogArea": null,
+      "catalogSubject": null,
+      "analysis": {
+        "status": "PENDING",
+        "topic": null,
+        "skill": null,
+        "canonicalId": null
+      },
+      "textFingerprint": "139f009c73ff20ca9443992f2dc81b9fe3b11bd7d27d3b28cf486eded7afad7a"
+    },
+    {
+      "id": "poscomp-2013-exam:Q11",
+      "document": "poscomp-2013-exam",
+      "key": "Q11",
+      "kind": "OBJECTIVE",
+      "block": "Matemática",
+      "pages": [
+        6
+      ],
+      "scope": "CC_DOCUMENT_SCOPE",
+      "annulled": false,
+      "extractionStatus": "rascunho",
+      "reviewStatus": "NO_ACTIVE_REVIEW",
+      "reviewFile": null,
+      "catalogArea": null,
+      "catalogSubject": null,
+      "analysis": {
+        "status": "PENDING",
+        "topic": null,
+        "skill": null,
+        "canonicalId": null
+      },
+      "textFingerprint": "bc21ffdb9a25b94c940368394abba137171b86ded657a32cf66279a7353e2836"
+    },
+    {
+      "id": "poscomp-2013-exam:Q12",
+      "document": "poscomp-2013-exam",
+      "key": "Q12",
+      "kind": "OBJECTIVE",
+      "block": "Matemática",
+      "pages": [
+        6
+      ],
+      "scope": "CC_DOCUMENT_SCOPE",
+      "annulled": false,
+      "extractionStatus": "rascunho",
+      "reviewStatus": "NO_ACTIVE_REVIEW",
+      "reviewFile": null,
+      "catalogArea": null,
+      "catalogSubject": null,
+      "analysis": {
+        "status": "PENDING",
+        "topic": null,
+        "skill": null,
+        "canonicalId": null
+      },
+      "textFingerprint": "d8d0f240af964c3eefcbc57a1a9ef58c2ae77c4f29e3952daf73ee0dcda00aff"
+    },
+    {
+      "id": "poscomp-2013-exam:Q13",
+      "document": "poscomp-2013-exam",
+      "key": "Q13",
+      "kind": "OBJECTIVE",
+      "block": "Matemática",
+      "pages": [
+        6
+      ],
+      "scope": "CC_DOCUMENT_SCOPE",
+      "annulled": false,
+      "extractionStatus": "revisao-manual",
+      "reviewStatus": "NO_ACTIVE_REVIEW",
+      "reviewFile": null,
+      "catalogArea": null,
+      "catalogSubject": null,
+      "analysis": {
+        "status": "PENDING",
+        "topic": null,
+        "skill": null,
+        "canonicalId": null
+      },
+      "textFingerprint": "8a8011d77a03448d92db3ebcb17c884db23f7388650750496e3067d7b660611b"
+    },
+    {
+      "id": "poscomp-2013-exam:Q14",
+      "document": "poscomp-2013-exam",
+      "key": "Q14",
+      "kind": "OBJECTIVE",
+      "block": "Matemática",
+      "pages": [
+        7
+      ],
+      "scope": "CC_DOCUMENT_SCOPE",
+      "annulled": true,
+      "extractionStatus": "anulada",
+      "reviewStatus": "NO_ACTIVE_REVIEW",
+      "reviewFile": null,
+      "catalogArea": null,
+      "catalogSubject": null,
+      "analysis": {
+        "status": "PENDING",
+        "topic": null,
+        "skill": null,
+        "canonicalId": null
+      },
+      "textFingerprint": "950e12c7d7a26f27594c80ad4f8cf35d0eed2cb9352cbfde50527ed96bc15e2c"
+    },
+    {
+      "id": "poscomp-2013-exam:Q15",
+      "document": "poscomp-2013-exam",
+      "key": "Q15",
+      "kind": "OBJECTIVE",
+      "block": "Matemática",
+      "pages": [
+        7
+      ],
+      "scope": "CC_DOCUMENT_SCOPE",
+      "annulled": false,
+      "extractionStatus": "rascunho",
+      "reviewStatus": "NO_ACTIVE_REVIEW",
+      "reviewFile": null,
+      "catalogArea": null,
+      "catalogSubject": null,
+      "analysis": {
+        "status": "PENDING",
+        "topic": null,
+        "skill": null,
+        "canonicalId": null
+      },
+      "textFingerprint": "90bb09ab8359fbc095b9e3d4a69d218862bf8dbd439ccab60c1076e7021d7e3b"
+    },
+    {
+      "id": "poscomp-2013-exam:Q16",
+      "document": "poscomp-2013-exam",
+      "key": "Q16",
+      "kind": "OBJECTIVE",
+      "block": "Matemática",
+      "pages": [
+        7
+      ],
+      "scope": "CC_DOCUMENT_SCOPE",
+      "annulled": false,
+      "extractionStatus": "revisao-manual",
+      "reviewStatus": "NO_ACTIVE_REVIEW",
+      "reviewFile": null,
+      "catalogArea": null,
+      "catalogSubject": null,
+      "analysis": {
+        "status": "PENDING",
+        "topic": null,
+        "skill": null,
+        "canonicalId": null
+      },
+      "textFingerprint": "941f1779809ccff4159cf921ac472857114fdf4e2192846445fc00cc064c1c1a"
+    },
+    {
+      "id": "poscomp-2013-exam:Q17",
+      "document": "poscomp-2013-exam",
+      "key": "Q17",
+      "kind": "OBJECTIVE",
+      "block": "Matemática",
+      "pages": [
+        7
+      ],
+      "scope": "CC_DOCUMENT_SCOPE",
+      "annulled": false,
+      "extractionStatus": "rascunho",
+      "reviewStatus": "NO_ACTIVE_REVIEW",
+      "reviewFile": null,
+      "catalogArea": null,
+      "catalogSubject": null,
+      "analysis": {
+        "status": "PENDING",
+        "topic": null,
+        "skill": null,
+        "canonicalId": null
+      },
+      "textFingerprint": "7d8b2ecfed68839b97ab09907b073f34510121d530429b80c8a2587c7ac28a20"
+    },
+    {
+      "id": "poscomp-2013-exam:Q18",
+      "document": "poscomp-2013-exam",
+      "key": "Q18",
+      "kind": "OBJECTIVE",
+      "block": "Matemática",
+      "pages": [
+        8
+      ],
+      "scope": "CC_DOCUMENT_SCOPE",
+      "annulled": false,
+      "extractionStatus": "rascunho",
+      "reviewStatus": "NO_ACTIVE_REVIEW",
+      "reviewFile": null,
+      "catalogArea": null,
+      "catalogSubject": null,
+      "analysis": {
+        "status": "PENDING",
+        "topic": null,
+        "skill": null,
+        "canonicalId": null
+      },
+      "textFingerprint": "814831b85c3ccc6005de15f96a4c50073921d928a74b5d5b80ca0a8f4d642857"
+    },
+    {
+      "id": "poscomp-2013-exam:Q19",
+      "document": "poscomp-2013-exam",
+      "key": "Q19",
+      "kind": "OBJECTIVE",
+      "block": "Matemática",
+      "pages": [
+        8
+      ],
+      "scope": "CC_DOCUMENT_SCOPE",
+      "annulled": false,
+      "extractionStatus": "revisao-manual",
+      "reviewStatus": "NO_ACTIVE_REVIEW",
+      "reviewFile": null,
+      "catalogArea": null,
+      "catalogSubject": null,
+      "analysis": {
+        "status": "PENDING",
+        "topic": null,
+        "skill": null,
+        "canonicalId": null
+      },
+      "textFingerprint": "86150c327a0c15de28dc52554258408b0982e90fb5411f362aff56eff1995f6c"
+    },
+    {
+      "id": "poscomp-2013-exam:Q2",
+      "document": "poscomp-2013-exam",
+      "key": "Q2",
+      "kind": "OBJECTIVE",
+      "block": "Matemática",
+      "pages": [
+        3
+      ],
+      "scope": "CC_DOCUMENT_SCOPE",
+      "annulled": false,
+      "extractionStatus": "revisao-manual",
+      "reviewStatus": "NO_ACTIVE_REVIEW",
+      "reviewFile": null,
+      "catalogArea": null,
+      "catalogSubject": null,
+      "analysis": {
+        "status": "PENDING",
+        "topic": null,
+        "skill": null,
+        "canonicalId": null
+      },
+      "textFingerprint": "786fb95331920fcbf05589a375237b56f8635f3fd301b22c31af2c69887e9afb"
+    },
+    {
+      "id": "poscomp-2013-exam:Q20",
+      "document": "poscomp-2013-exam",
+      "key": "Q20",
+      "kind": "OBJECTIVE",
+      "block": "Matemática",
+      "pages": [
+        8
+      ],
+      "scope": "CC_DOCUMENT_SCOPE",
+      "annulled": false,
+      "extractionStatus": "revisao-manual",
+      "reviewStatus": "NO_ACTIVE_REVIEW",
+      "reviewFile": null,
+      "catalogArea": null,
+      "catalogSubject": null,
+      "analysis": {
+        "status": "PENDING",
+        "topic": null,
+        "skill": null,
+        "canonicalId": null
+      },
+      "textFingerprint": "61a5d106f977c0bd212d7dfc3a78e6fc9cc3a58c2a4cd8c8c8d4e697ff26dbce"
+    },
+    {
+      "id": "poscomp-2013-exam:Q21",
+      "document": "poscomp-2013-exam",
+      "key": "Q21",
+      "kind": "OBJECTIVE",
+      "block": "Fundamentos de Computação",
+      "pages": [
+        9
+      ],
+      "scope": "CC_DOCUMENT_SCOPE",
+      "annulled": false,
+      "extractionStatus": "revisao-manual",
+      "reviewStatus": "NO_ACTIVE_REVIEW",
+      "reviewFile": null,
+      "catalogArea": null,
+      "catalogSubject": null,
+      "analysis": {
+        "status": "PENDING",
+        "topic": null,
+        "skill": null,
+        "canonicalId": null
+      },
+      "textFingerprint": "16fee9dc5a7d11afcf4591153abc9f76efe1fe808efbd224e4d527fbfac318a3"
+    },
+    {
+      "id": "poscomp-2013-exam:Q22",
+      "document": "poscomp-2013-exam",
+      "key": "Q22",
+      "kind": "OBJECTIVE",
+      "block": "Fundamentos de Computação",
+      "pages": [
+        9
+      ],
+      "scope": "CC_DOCUMENT_SCOPE",
+      "annulled": false,
+      "extractionStatus": "rascunho",
+      "reviewStatus": "NO_ACTIVE_REVIEW",
+      "reviewFile": null,
+      "catalogArea": null,
+      "catalogSubject": null,
+      "analysis": {
+        "status": "PENDING",
+        "topic": null,
+        "skill": null,
+        "canonicalId": null
+      },
+      "textFingerprint": "69c40e0afaff9446c58d3eea03ad310bb5bf97a2c3cb9f179a326f2bf2c33b37"
+    },
+    {
+      "id": "poscomp-2013-exam:Q23",
+      "document": "poscomp-2013-exam",
+      "key": "Q23",
+      "kind": "OBJECTIVE",
+      "block": "Fundamentos de Computação",
+      "pages": [
+        10
+      ],
+      "scope": "CC_DOCUMENT_SCOPE",
+      "annulled": false,
+      "extractionStatus": "revisao-manual",
+      "reviewStatus": "NO_ACTIVE_REVIEW",
+      "reviewFile": null,
+      "catalogArea": null,
+      "catalogSubject": null,
+      "analysis": {
+        "status": "PENDING",
+        "topic": null,
+        "skill": null,
+        "canonicalId": null
+      },
+      "textFingerprint": "3780a5b0f16f409c96c2f9915b23251e161b5570080cde55326a3ec7563ef272"
+    },
+    {
+      "id": "poscomp-2013-exam:Q24",
+      "document": "poscomp-2013-exam",
+      "key": "Q24",
+      "kind": "OBJECTIVE",
+      "block": "Fundamentos de Computação",
+      "pages": [
+        10
+      ],
+      "scope": "CC_DOCUMENT_SCOPE",
+      "annulled": false,
+      "extractionStatus": "rascunho",
+      "reviewStatus": "NO_ACTIVE_REVIEW",
+      "reviewFile": null,
+      "catalogArea": null,
+      "catalogSubject": null,
+      "analysis": {
+        "status": "PENDING",
+        "topic": null,
+        "skill": null,
+        "canonicalId": null
+      },
+      "textFingerprint": "dda7fdee1469d602f19915c0bd8eefd0b544fbecc8af1a030dd023a676e625c0"
+    },
+    {
+      "id": "poscomp-2013-exam:Q25",
+      "document": "poscomp-2013-exam",
+      "key": "Q25",
+      "kind": "OBJECTIVE",
+      "block": "Fundamentos de Computação",
+      "pages": [
+        10
+      ],
+      "scope": "CC_DOCUMENT_SCOPE",
+      "annulled": false,
+      "extractionStatus": "rascunho",
+      "reviewStatus": "NO_ACTIVE_REVIEW",
+      "reviewFile": null,
+      "catalogArea": null,
+      "catalogSubject": null,
+      "analysis": {
+        "status": "PENDING",
+        "topic": null,
+        "skill": null,
+        "canonicalId": null
+      },
+      "textFingerprint": "47e823c8ae6f1fb97c55a2845d528d8d9c00d609985c6776b2170132bbd5bbe6"
+    },
+    {
+      "id": "poscomp-2013-exam:Q26",
+      "document": "poscomp-2013-exam",
+      "key": "Q26",
+      "kind": "OBJECTIVE",
+      "block": "Fundamentos de Computação",
+      "pages": [
+        11
+      ],
+      "scope": "CC_DOCUMENT_SCOPE",
+      "annulled": true,
+      "extractionStatus": "anulada",
+      "reviewStatus": "NO_ACTIVE_REVIEW",
+      "reviewFile": null,
+      "catalogArea": null,
+      "catalogSubject": null,
+      "analysis": {
+        "status": "PENDING",
+        "topic": null,
+        "skill": null,
+        "canonicalId": null
+      },
+      "textFingerprint": "6b884459fea2b8f4bab2396ff9a6ae9a9c9871dd3382145db7d1b585847dd308"
+    },
+    {
+      "id": "poscomp-2013-exam:Q27",
+      "document": "poscomp-2013-exam",
+      "key": "Q27",
+      "kind": "OBJECTIVE",
+      "block": "Fundamentos de Computação",
+      "pages": [
+        11
+      ],
+      "scope": "CC_DOCUMENT_SCOPE",
+      "annulled": false,
+      "extractionStatus": "rascunho",
+      "reviewStatus": "NO_ACTIVE_REVIEW",
+      "reviewFile": null,
+      "catalogArea": null,
+      "catalogSubject": null,
+      "analysis": {
+        "status": "PENDING",
+        "topic": null,
+        "skill": null,
+        "canonicalId": null
+      },
+      "textFingerprint": "090e0c6b2fae9828bc251af872aaf036c82797b5c5eea9ef576b6c48d592ea42"
+    },
+    {
+      "id": "poscomp-2013-exam:Q28",
+      "document": "poscomp-2013-exam",
+      "key": "Q28",
+      "kind": "OBJECTIVE",
+      "block": "Fundamentos de Computação",
+      "pages": [
+        11
+      ],
+      "scope": "CC_DOCUMENT_SCOPE",
+      "annulled": false,
+      "extractionStatus": "rascunho",
+      "reviewStatus": "NO_ACTIVE_REVIEW",
+      "reviewFile": null,
+      "catalogArea": null,
+      "catalogSubject": null,
+      "analysis": {
+        "status": "PENDING",
+        "topic": null,
+        "skill": null,
+        "canonicalId": null
+      },
+      "textFingerprint": "0d14dc10cdc7657770f2ad140632a444b77e87573fba1f9f334288a4c89ed343"
+    },
+    {
+      "id": "poscomp-2013-exam:Q29",
+      "document": "poscomp-2013-exam",
+      "key": "Q29",
+      "kind": "OBJECTIVE",
+      "block": "Fundamentos de Computação",
+      "pages": [
+        12
+      ],
+      "scope": "CC_DOCUMENT_SCOPE",
+      "annulled": false,
+      "extractionStatus": "rascunho",
+      "reviewStatus": "NO_ACTIVE_REVIEW",
+      "reviewFile": null,
+      "catalogArea": null,
+      "catalogSubject": null,
+      "analysis": {
+        "status": "PENDING",
+        "topic": null,
+        "skill": null,
+        "canonicalId": null
+      },
+      "textFingerprint": "cf90787e31349579c287ba6646e9215f79484b48b9be459cb8de10031f662e86"
+    },
+    {
+      "id": "poscomp-2013-exam:Q3",
+      "document": "poscomp-2013-exam",
+      "key": "Q3",
+      "kind": "OBJECTIVE",
+      "block": "Matemática",
+      "pages": [
+        3
+      ],
+      "scope": "CC_DOCUMENT_SCOPE",
+      "annulled": false,
+      "extractionStatus": "revisao-manual",
+      "reviewStatus": "NO_ACTIVE_REVIEW",
+      "reviewFile": null,
+      "catalogArea": null,
+      "catalogSubject": null,
+      "analysis": {
+        "status": "PENDING",
+        "topic": null,
+        "skill": null,
+        "canonicalId": null
+      },
+      "textFingerprint": "3ccf19b33b0bb75477ddccdfbfd82490fb78d70131a51597861587ab4c6dd674"
+    },
+    {
+      "id": "poscomp-2013-exam:Q30",
+      "document": "poscomp-2013-exam",
+      "key": "Q30",
+      "kind": "OBJECTIVE",
+      "block": "Fundamentos de Computação",
+      "pages": [
+        12
+      ],
+      "scope": "CC_DOCUMENT_SCOPE",
+      "annulled": false,
+      "extractionStatus": "revisao-manual",
+      "reviewStatus": "NO_ACTIVE_REVIEW",
+      "reviewFile": null,
+      "catalogArea": null,
+      "catalogSubject": null,
+      "analysis": {
+        "status": "PENDING",
+        "topic": null,
+        "skill": null,
+        "canonicalId": null
+      },
+      "textFingerprint": "a6b6f93f194a7132f71baf29554db410a91f6bb5e7fe1ad1441508a35f82b32b"
+    },
+    {
+      "id": "poscomp-2013-exam:Q31",
+      "document": "poscomp-2013-exam",
+      "key": "Q31",
+      "kind": "OBJECTIVE",
+      "block": "Fundamentos de Computação",
+      "pages": [
+        12
+      ],
+      "scope": "CC_DOCUMENT_SCOPE",
+      "annulled": false,
+      "extractionStatus": "revisao-manual",
+      "reviewStatus": "NO_ACTIVE_REVIEW",
+      "reviewFile": null,
+      "catalogArea": null,
+      "catalogSubject": null,
+      "analysis": {
+        "status": "PENDING",
+        "topic": null,
+        "skill": null,
+        "canonicalId": null
+      },
+      "textFingerprint": "22d4e5f6c6b19164a7ff9b932d7d360ac8718b31a107e2e421c0087d5e086f2c"
+    },
+    {
+      "id": "poscomp-2013-exam:Q32",
+      "document": "poscomp-2013-exam",
+      "key": "Q32",
+      "kind": "OBJECTIVE",
+      "block": "Fundamentos de Computação",
+      "pages": [
+        13
+      ],
+      "scope": "CC_DOCUMENT_SCOPE",
+      "annulled": false,
+      "extractionStatus": "revisao-manual",
+      "reviewStatus": "NO_ACTIVE_REVIEW",
+      "reviewFile": null,
+      "catalogArea": null,
+      "catalogSubject": null,
+      "analysis": {
+        "status": "PENDING",
+        "topic": null,
+        "skill": null,
+        "canonicalId": null
+      },
+      "textFingerprint": "1cb656fe6e9614dbe2c0f62ffc3b4179fb60f3a4e2fd57bf76d3f2be1e666ffe"
+    },
+    {
+      "id": "poscomp-2013-exam:Q33",
+      "document": "poscomp-2013-exam",
+      "key": "Q33",
+      "kind": "OBJECTIVE",
+      "block": "Fundamentos de Computação",
+      "pages": [
+        13
+      ],
+      "scope": "CC_DOCUMENT_SCOPE",
+      "annulled": false,
+      "extractionStatus": "rascunho",
+      "reviewStatus": "NO_ACTIVE_REVIEW",
+      "reviewFile": null,
+      "catalogArea": null,
+      "catalogSubject": null,
+      "analysis": {
+        "status": "PENDING",
+        "topic": null,
+        "skill": null,
+        "canonicalId": null
+      },
+      "textFingerprint": "f4ed4fac2162e167d72a470a83e2442f32323eb624245e3face7bf5f64916323"
+    },
+    {
+      "id": "poscomp-2013-exam:Q34",
+      "document": "poscomp-2013-exam",
+      "key": "Q34",
+      "kind": "OBJECTIVE",
+      "block": "Fundamentos de Computação",
+      "pages": [
+        14
+      ],
+      "scope": "CC_DOCUMENT_SCOPE",
+      "annulled": false,
+      "extractionStatus": "revisao-manual",
+      "reviewStatus": "NO_ACTIVE_REVIEW",
+      "reviewFile": null,
+      "catalogArea": null,
+      "catalogSubject": null,
+      "analysis": {
+        "status": "PENDING",
+        "topic": null,
+        "skill": null,
+        "canonicalId": null
+      },
+      "textFingerprint": "faebbbcd3b3307416b1277ae743428d6c8c1fc7700ff0be8a4201c82e8299848"
+    },
+    {
+      "id": "poscomp-2013-exam:Q35",
+      "document": "poscomp-2013-exam",
+      "key": "Q35",
+      "kind": "OBJECTIVE",
+      "block": "Fundamentos de Computação",
+      "pages": [
+        14
+      ],
+      "scope": "CC_DOCUMENT_SCOPE",
+      "annulled": false,
+      "extractionStatus": "rascunho",
+      "reviewStatus": "NO_ACTIVE_REVIEW",
+      "reviewFile": null,
+      "catalogArea": null,
+      "catalogSubject": null,
+      "analysis": {
+        "status": "PENDING",
+        "topic": null,
+        "skill": null,
+        "canonicalId": null
+      },
+      "textFingerprint": "835b0c7f400a3c96d78eb5125ec32ac27167a34ba7f25d6e1cb63121b28b4319"
+    },
+    {
+      "id": "poscomp-2013-exam:Q36",
+      "document": "poscomp-2013-exam",
+      "key": "Q36",
+      "kind": "OBJECTIVE",
+      "block": "Fundamentos de Computação",
+      "pages": [
+        14
+      ],
+      "scope": "CC_DOCUMENT_SCOPE",
+      "annulled": false,
+      "extractionStatus": "rascunho",
+      "reviewStatus": "NO_ACTIVE_REVIEW",
+      "reviewFile": null,
+      "catalogArea": null,
+      "catalogSubject": null,
+      "analysis": {
+        "status": "PENDING",
+        "topic": null,
+        "skill": null,
+        "canonicalId": null
+      },
+      "textFingerprint": "b24ba813ea3968cf9f52385bf171b80777ab68ccc8e01b760b306e70293364c6"
+    },
+    {
+      "id": "poscomp-2013-exam:Q37",
+      "document": "poscomp-2013-exam",
+      "key": "Q37",
+      "kind": "OBJECTIVE",
+      "block": "Fundamentos de Computação",
+      "pages": [
+        15
+      ],
+      "scope": "CC_DOCUMENT_SCOPE",
+      "annulled": false,
+      "extractionStatus": "revisao-manual",
+      "reviewStatus": "NO_ACTIVE_REVIEW",
+      "reviewFile": null,
+      "catalogArea": null,
+      "catalogSubject": null,
+      "analysis": {
+        "status": "PENDING",
+        "topic": null,
+        "skill": null,
+        "canonicalId": null
+      },
+      "textFingerprint": "9f5ed59b9e0f6514f689771525f0d79a28b17f501900b89230b3dfa1a1e50192"
+    },
+    {
+      "id": "poscomp-2013-exam:Q38",
+      "document": "poscomp-2013-exam",
+      "key": "Q38",
+      "kind": "OBJECTIVE",
+      "block": "Fundamentos de Computação",
+      "pages": [
+        15
+      ],
+      "scope": "CC_DOCUMENT_SCOPE",
+      "annulled": false,
+      "extractionStatus": "revisao-manual",
+      "reviewStatus": "NO_ACTIVE_REVIEW",
+      "reviewFile": null,
+      "catalogArea": null,
+      "catalogSubject": null,
+      "analysis": {
+        "status": "PENDING",
+        "topic": null,
+        "skill": null,
+        "canonicalId": null
+      },
+      "textFingerprint": "2f4ac89493c2801a72989e902a4fe117a5298e4598cb87c14dda7604dcc2bdd6"
+    },
+    {
+      "id": "poscomp-2013-exam:Q39",
+      "document": "poscomp-2013-exam",
+      "key": "Q39",
+      "kind": "OBJECTIVE",
+      "block": "Fundamentos de Computação",
+      "pages": [
+        15
+      ],
+      "scope": "CC_DOCUMENT_SCOPE",
+      "annulled": false,
+      "extractionStatus": "rascunho",
+      "reviewStatus": "NO_ACTIVE_REVIEW",
+      "reviewFile": null,
+      "catalogArea": null,
+      "catalogSubject": null,
+      "analysis": {
+        "status": "PENDING",
+        "topic": null,
+        "skill": null,
+        "canonicalId": null
+      },
+      "textFingerprint": "929f58b7b353894c5766fa3498d282fc36796b827c38af5d550c4ba138d5f152"
+    },
+    {
+      "id": "poscomp-2013-exam:Q4",
+      "document": "poscomp-2013-exam",
+      "key": "Q4",
+      "kind": "OBJECTIVE",
+      "block": "Matemática",
+      "pages": [
+        4
+      ],
+      "scope": "CC_DOCUMENT_SCOPE",
+      "annulled": true,
+      "extractionStatus": "anulada",
+      "reviewStatus": "NO_ACTIVE_REVIEW",
+      "reviewFile": null,
+      "catalogArea": null,
+      "catalogSubject": null,
+      "analysis": {
+        "status": "PENDING",
+        "topic": null,
+        "skill": null,
+        "canonicalId": null
+      },
+      "textFingerprint": "06a609786e45495cf09e0b269165b5320fb14ed6c71bf2d6cad139274e894f72"
+    },
+    {
+      "id": "poscomp-2013-exam:Q40",
+      "document": "poscomp-2013-exam",
+      "key": "Q40",
+      "kind": "OBJECTIVE",
+      "block": "Fundamentos de Computação",
+      "pages": [
+        16
+      ],
+      "scope": "CC_DOCUMENT_SCOPE",
+      "annulled": false,
+      "extractionStatus": "revisao-manual",
+      "reviewStatus": "NO_ACTIVE_REVIEW",
+      "reviewFile": null,
+      "catalogArea": null,
+      "catalogSubject": null,
+      "analysis": {
+        "status": "PENDING",
+        "topic": null,
+        "skill": null,
+        "canonicalId": null
+      },
+      "textFingerprint": "bfa662e52ad9ee607cc427966138286e8aa605f6d36d0ff18ba8a9126c5cea29"
+    },
+    {
+      "id": "poscomp-2013-exam:Q41",
+      "document": "poscomp-2013-exam",
+      "key": "Q41",
+      "kind": "OBJECTIVE",
+      "block": "Fundamentos de Computação",
+      "pages": [
+        16
+      ],
+      "scope": "CC_DOCUMENT_SCOPE",
+      "annulled": false,
+      "extractionStatus": "rascunho",
+      "reviewStatus": "NO_ACTIVE_REVIEW",
+      "reviewFile": null,
+      "catalogArea": null,
+      "catalogSubject": null,
+      "analysis": {
+        "status": "PENDING",
+        "topic": null,
+        "skill": null,
+        "canonicalId": null
+      },
+      "textFingerprint": "d901cd43cf5884df6f2e476fa35a44792bebb797b90b579888291a7014358c2a"
+    },
+    {
+      "id": "poscomp-2013-exam:Q42",
+      "document": "poscomp-2013-exam",
+      "key": "Q42",
+      "kind": "OBJECTIVE",
+      "block": "Fundamentos de Computação",
+      "pages": [
+        16
+      ],
+      "scope": "CC_DOCUMENT_SCOPE",
+      "annulled": false,
+      "extractionStatus": "rascunho",
+      "reviewStatus": "NO_ACTIVE_REVIEW",
+      "reviewFile": null,
+      "catalogArea": null,
+      "catalogSubject": null,
+      "analysis": {
+        "status": "PENDING",
+        "topic": null,
+        "skill": null,
+        "canonicalId": null
+      },
+      "textFingerprint": "733f99a34313f70e7e0086763f87b3c80cba18e9d4194e7e5e15a67b722667de"
+    },
+    {
+      "id": "poscomp-2013-exam:Q43",
+      "document": "poscomp-2013-exam",
+      "key": "Q43",
+      "kind": "OBJECTIVE",
+      "block": "Fundamentos de Computação",
+      "pages": [
+        16
+      ],
+      "scope": "CC_DOCUMENT_SCOPE",
+      "annulled": false,
+      "extractionStatus": "rascunho",
+      "reviewStatus": "NO_ACTIVE_REVIEW",
+      "reviewFile": null,
+      "catalogArea": null,
+      "catalogSubject": null,
+      "analysis": {
+        "status": "PENDING",
+        "topic": null,
+        "skill": null,
+        "canonicalId": null
+      },
+      "textFingerprint": "dc729c3c1d8cb4bd38c3e2cd66820306605f73524009f19ef0dd326ecb558c9e"
+    },
+    {
+      "id": "poscomp-2013-exam:Q44",
+      "document": "poscomp-2013-exam",
+      "key": "Q44",
+      "kind": "OBJECTIVE",
+      "block": "Fundamentos de Computação",
+      "pages": [
+        17
+      ],
+      "scope": "CC_DOCUMENT_SCOPE",
+      "annulled": false,
+      "extractionStatus": "revisao-manual",
+      "reviewStatus": "NO_ACTIVE_REVIEW",
+      "reviewFile": null,
+      "catalogArea": null,
+      "catalogSubject": null,
+      "analysis": {
+        "status": "PENDING",
+        "topic": null,
+        "skill": null,
+        "canonicalId": null
+      },
+      "textFingerprint": "78a405b5297540fe54ee9884c08494e749200cde5a606a453bbfabe4a53375af"
+    },
+    {
+      "id": "poscomp-2013-exam:Q45",
+      "document": "poscomp-2013-exam",
+      "key": "Q45",
+      "kind": "OBJECTIVE",
+      "block": "Fundamentos de Computação",
+      "pages": [
+        17
+      ],
+      "scope": "CC_DOCUMENT_SCOPE",
+      "annulled": false,
+      "extractionStatus": "rascunho",
+      "reviewStatus": "NO_ACTIVE_REVIEW",
+      "reviewFile": null,
+      "catalogArea": null,
+      "catalogSubject": null,
+      "analysis": {
+        "status": "PENDING",
+        "topic": null,
+        "skill": null,
+        "canonicalId": null
+      },
+      "textFingerprint": "d468a165cbde890711dec88db008d4f5f8e16783030dfaeeab53941fdeb9bfa9"
+    },
+    {
+      "id": "poscomp-2013-exam:Q46",
+      "document": "poscomp-2013-exam",
+      "key": "Q46",
+      "kind": "OBJECTIVE",
+      "block": "Fundamentos de Computação",
+      "pages": [
+        17
+      ],
+      "scope": "CC_DOCUMENT_SCOPE",
+      "annulled": false,
+      "extractionStatus": "rascunho",
+      "reviewStatus": "NO_ACTIVE_REVIEW",
+      "reviewFile": null,
+      "catalogArea": null,
+      "catalogSubject": null,
+      "analysis": {
+        "status": "PENDING",
+        "topic": null,
+        "skill": null,
+        "canonicalId": null
+      },
+      "textFingerprint": "a6a645b6fdea1eb8e2d5c819598254aad31919a528707f553da269574e20050e"
+    },
+    {
+      "id": "poscomp-2013-exam:Q47",
+      "document": "poscomp-2013-exam",
+      "key": "Q47",
+      "kind": "OBJECTIVE",
+      "block": "Fundamentos de Computação",
+      "pages": [
+        18
+      ],
+      "scope": "CC_DOCUMENT_SCOPE",
+      "annulled": false,
+      "extractionStatus": "revisao-manual",
+      "reviewStatus": "NO_ACTIVE_REVIEW",
+      "reviewFile": null,
+      "catalogArea": null,
+      "catalogSubject": null,
+      "analysis": {
+        "status": "PENDING",
+        "topic": null,
+        "skill": null,
+        "canonicalId": null
+      },
+      "textFingerprint": "cb22c7aae87c3f9f616997704655ab1ad5e4fb8ef05b81c3dac072a5ddcb103d"
+    },
+    {
+      "id": "poscomp-2013-exam:Q48",
+      "document": "poscomp-2013-exam",
+      "key": "Q48",
+      "kind": "OBJECTIVE",
+      "block": "Fundamentos de Computação",
+      "pages": [
+        18
+      ],
+      "scope": "CC_DOCUMENT_SCOPE",
+      "annulled": false,
+      "extractionStatus": "rascunho",
+      "reviewStatus": "NO_ACTIVE_REVIEW",
+      "reviewFile": null,
+      "catalogArea": null,
+      "catalogSubject": null,
+      "analysis": {
+        "status": "PENDING",
+        "topic": null,
+        "skill": null,
+        "canonicalId": null
+      },
+      "textFingerprint": "5a08ee3be96873e665017d9c6640bb5d10309ea80fcee8d79549f0011d5c2368"
+    },
+    {
+      "id": "poscomp-2013-exam:Q49",
+      "document": "poscomp-2013-exam",
+      "key": "Q49",
+      "kind": "OBJECTIVE",
+      "block": "Fundamentos de Computação",
+      "pages": [
+        18
+      ],
+      "scope": "CC_DOCUMENT_SCOPE",
+      "annulled": false,
+      "extractionStatus": "rascunho",
+      "reviewStatus": "NO_ACTIVE_REVIEW",
+      "reviewFile": null,
+      "catalogArea": null,
+      "catalogSubject": null,
+      "analysis": {
+        "status": "PENDING",
+        "topic": null,
+        "skill": null,
+        "canonicalId": null
+      },
+      "textFingerprint": "05b8cd50564369a73a49f256cf73ae0d2791473f87c5b9e2ae2a1e34ac7376f7"
+    },
+    {
+      "id": "poscomp-2013-exam:Q5",
+      "document": "poscomp-2013-exam",
+      "key": "Q5",
+      "kind": "OBJECTIVE",
+      "block": "Matemática",
+      "pages": [
+        4
+      ],
+      "scope": "CC_DOCUMENT_SCOPE",
+      "annulled": false,
+      "extractionStatus": "revisao-manual",
+      "reviewStatus": "NO_ACTIVE_REVIEW",
+      "reviewFile": null,
+      "catalogArea": null,
+      "catalogSubject": null,
+      "analysis": {
+        "status": "PENDING",
+        "topic": null,
+        "skill": null,
+        "canonicalId": null
+      },
+      "textFingerprint": "26cb1b19831ea3738fed38ff77911c35e8214cce9eefa1e638db50d78950777d"
+    },
+    {
+      "id": "poscomp-2013-exam:Q50",
+      "document": "poscomp-2013-exam",
+      "key": "Q50",
+      "kind": "OBJECTIVE",
+      "block": "Fundamentos de Computação",
+      "pages": [
+        19
+      ],
+      "scope": "CC_DOCUMENT_SCOPE",
+      "annulled": false,
+      "extractionStatus": "revisao-manual",
+      "reviewStatus": "NO_ACTIVE_REVIEW",
+      "reviewFile": null,
+      "catalogArea": null,
+      "catalogSubject": null,
+      "analysis": {
+        "status": "PENDING",
+        "topic": null,
+        "skill": null,
+        "canonicalId": null
+      },
+      "textFingerprint": "212f9c012e193c832752ab69043e6392404140cc8ea0bf9e9474483124564b3f"
+    },
+    {
+      "id": "poscomp-2013-exam:Q51",
+      "document": "poscomp-2013-exam",
+      "key": "Q51",
+      "kind": "OBJECTIVE",
+      "block": "Tecnologia da Computação",
+      "pages": [
+        20
+      ],
+      "scope": "CC_DOCUMENT_SCOPE",
+      "annulled": false,
+      "extractionStatus": "revisao-manual",
+      "reviewStatus": "NO_ACTIVE_REVIEW",
+      "reviewFile": null,
+      "catalogArea": null,
+      "catalogSubject": null,
+      "analysis": {
+        "status": "PENDING",
+        "topic": null,
+        "skill": null,
+        "canonicalId": null
+      },
+      "textFingerprint": "fb9e7a99548692b6a3fc0ba05fd43ef6025968bb37dbac729a7db6a8ee31ea44"
+    },
+    {
+      "id": "poscomp-2013-exam:Q52",
+      "document": "poscomp-2013-exam",
+      "key": "Q52",
+      "kind": "OBJECTIVE",
+      "block": "Tecnologia da Computação",
+      "pages": [
+        20
+      ],
+      "scope": "CC_DOCUMENT_SCOPE",
+      "annulled": false,
+      "extractionStatus": "rascunho",
+      "reviewStatus": "NO_ACTIVE_REVIEW",
+      "reviewFile": null,
+      "catalogArea": null,
+      "catalogSubject": null,
+      "analysis": {
+        "status": "PENDING",
+        "topic": null,
+        "skill": null,
+        "canonicalId": null
+      },
+      "textFingerprint": "31be6acc324d15b819c6227ac577ee3d90493ced28c8dc93121dd0513ec623db"
+    },
+    {
+      "id": "poscomp-2013-exam:Q53",
+      "document": "poscomp-2013-exam",
+      "key": "Q53",
+      "kind": "OBJECTIVE",
+      "block": "Tecnologia da Computação",
+      "pages": [
+        20,
+        21
+      ],
+      "scope": "CC_DOCUMENT_SCOPE",
+      "annulled": false,
+      "extractionStatus": "rascunho",
+      "reviewStatus": "NO_ACTIVE_REVIEW",
+      "reviewFile": null,
+      "catalogArea": null,
+      "catalogSubject": null,
+      "analysis": {
+        "status": "PENDING",
+        "topic": null,
+        "skill": null,
+        "canonicalId": null
+      },
+      "textFingerprint": "c3a372652843342e951573b17b854064dda18dc0bf3dbb5f7c7f936a7e4aad74"
+    },
+    {
+      "id": "poscomp-2013-exam:Q54",
+      "document": "poscomp-2013-exam",
+      "key": "Q54",
+      "kind": "OBJECTIVE",
+      "block": "Tecnologia da Computação",
+      "pages": [
+        21
+      ],
+      "scope": "CC_DOCUMENT_SCOPE",
+      "annulled": false,
+      "extractionStatus": "rascunho",
+      "reviewStatus": "NO_ACTIVE_REVIEW",
+      "reviewFile": null,
+      "catalogArea": null,
+      "catalogSubject": null,
+      "analysis": {
+        "status": "PENDING",
+        "topic": null,
+        "skill": null,
+        "canonicalId": null
+      },
+      "textFingerprint": "3de0ab685262edc06f13d180acda2a0c14644e63e345552b8baf19b8eb02035f"
+    },
+    {
+      "id": "poscomp-2013-exam:Q55",
+      "document": "poscomp-2013-exam",
+      "key": "Q55",
+      "kind": "OBJECTIVE",
+      "block": "Tecnologia da Computação",
+      "pages": [
+        21
+      ],
+      "scope": "CC_DOCUMENT_SCOPE",
+      "annulled": false,
+      "extractionStatus": "revisao-manual",
+      "reviewStatus": "NO_ACTIVE_REVIEW",
+      "reviewFile": null,
+      "catalogArea": null,
+      "catalogSubject": null,
+      "analysis": {
+        "status": "PENDING",
+        "topic": null,
+        "skill": null,
+        "canonicalId": null
+      },
+      "textFingerprint": "a0bf734d0ff9354909b2b71042bbcc20c8a1a369cfa633a4abdc1fca64479942"
+    },
+    {
+      "id": "poscomp-2013-exam:Q56",
+      "document": "poscomp-2013-exam",
+      "key": "Q56",
+      "kind": "OBJECTIVE",
+      "block": "Tecnologia da Computação",
+      "pages": [
+        22
+      ],
+      "scope": "CC_DOCUMENT_SCOPE",
+      "annulled": false,
+      "extractionStatus": "rascunho",
+      "reviewStatus": "NO_ACTIVE_REVIEW",
+      "reviewFile": null,
+      "catalogArea": null,
+      "catalogSubject": null,
+      "analysis": {
+        "status": "PENDING",
+        "topic": null,
+        "skill": null,
+        "canonicalId": null
+      },
+      "textFingerprint": "639bdcb3cef943a3ed88975bc387aa89f356bb0a34f1060ffe67d0e8e24080f6"
+    },
+    {
+      "id": "poscomp-2013-exam:Q57",
+      "document": "poscomp-2013-exam",
+      "key": "Q57",
+      "kind": "OBJECTIVE",
+      "block": "Tecnologia da Computação",
+      "pages": [
+        22
+      ],
+      "scope": "CC_DOCUMENT_SCOPE",
+      "annulled": false,
+      "extractionStatus": "revisao-manual",
+      "reviewStatus": "NO_ACTIVE_REVIEW",
+      "reviewFile": null,
+      "catalogArea": null,
+      "catalogSubject": null,
+      "analysis": {
+        "status": "PENDING",
+        "topic": null,
+        "skill": null,
+        "canonicalId": null
+      },
+      "textFingerprint": "9b7b59c077659fdde2502b8bee2b69acf13c2c4375e33f229a4bfac7c766115a"
+    },
+    {
+      "id": "poscomp-2013-exam:Q58",
+      "document": "poscomp-2013-exam",
+      "key": "Q58",
+      "kind": "OBJECTIVE",
+      "block": "Tecnologia da Computação",
+      "pages": [
+        22
+      ],
+      "scope": "CC_DOCUMENT_SCOPE",
+      "annulled": false,
+      "extractionStatus": "rascunho",
+      "reviewStatus": "NO_ACTIVE_REVIEW",
+      "reviewFile": null,
+      "catalogArea": null,
+      "catalogSubject": null,
+      "analysis": {
+        "status": "PENDING",
+        "topic": null,
+        "skill": null,
+        "canonicalId": null
+      },
+      "textFingerprint": "3ebe81e7a58d3082c0520c2e4994d31f7c80be22e2e534f9c74d72733873f8f8"
+    },
+    {
+      "id": "poscomp-2013-exam:Q59",
+      "document": "poscomp-2013-exam",
+      "key": "Q59",
+      "kind": "OBJECTIVE",
+      "block": "Tecnologia da Computação",
+      "pages": [
+        23
+      ],
+      "scope": "CC_DOCUMENT_SCOPE",
+      "annulled": false,
+      "extractionStatus": "revisao-manual",
+      "reviewStatus": "NO_ACTIVE_REVIEW",
+      "reviewFile": null,
+      "catalogArea": null,
+      "catalogSubject": null,
+      "analysis": {
+        "status": "PENDING",
+        "topic": null,
+        "skill": null,
+        "canonicalId": null
+      },
+      "textFingerprint": "206131f8e56a2d824e1d1d2261b2a08679bf0612e057d406f370c301bcbb885d"
+    },
+    {
+      "id": "poscomp-2013-exam:Q6",
+      "document": "poscomp-2013-exam",
+      "key": "Q6",
+      "kind": "OBJECTIVE",
+      "block": "Matemática",
+      "pages": [
+        4
+      ],
+      "scope": "CC_DOCUMENT_SCOPE",
+      "annulled": false,
+      "extractionStatus": "rascunho",
+      "reviewStatus": "NO_ACTIVE_REVIEW",
+      "reviewFile": null,
+      "catalogArea": null,
+      "catalogSubject": null,
+      "analysis": {
+        "status": "PENDING",
+        "topic": null,
+        "skill": null,
+        "canonicalId": null
+      },
+      "textFingerprint": "e43ba6970fdc3fead623a330c0c28f11e6caaca4d21bc05f36de02d4ec8935a6"
+    },
+    {
+      "id": "poscomp-2013-exam:Q60",
+      "document": "poscomp-2013-exam",
+      "key": "Q60",
+      "kind": "OBJECTIVE",
+      "block": "Tecnologia da Computação",
+      "pages": [
+        23
+      ],
+      "scope": "CC_DOCUMENT_SCOPE",
+      "annulled": false,
+      "extractionStatus": "rascunho",
+      "reviewStatus": "NO_ACTIVE_REVIEW",
+      "reviewFile": null,
+      "catalogArea": null,
+      "catalogSubject": null,
+      "analysis": {
+        "status": "PENDING",
+        "topic": null,
+        "skill": null,
+        "canonicalId": null
+      },
+      "textFingerprint": "2c9687fff9df312018b511b41bb00a3df49aefab03306695c32ccbddb9dbe052"
+    },
+    {
+      "id": "poscomp-2013-exam:Q61",
+      "document": "poscomp-2013-exam",
+      "key": "Q61",
+      "kind": "OBJECTIVE",
+      "block": "Tecnologia da Computação",
+      "pages": [
+        23
+      ],
+      "scope": "CC_DOCUMENT_SCOPE",
+      "annulled": false,
+      "extractionStatus": "rascunho",
+      "reviewStatus": "NO_ACTIVE_REVIEW",
+      "reviewFile": null,
+      "catalogArea": null,
+      "catalogSubject": null,
+      "analysis": {
+        "status": "PENDING",
+        "topic": null,
+        "skill": null,
+        "canonicalId": null
+      },
+      "textFingerprint": "1afc76d25d1e7a2d7c6bbe151f0d6695d26d9524b363f7738f941619f9e6b5e9"
+    },
+    {
+      "id": "poscomp-2013-exam:Q62",
+      "document": "poscomp-2013-exam",
+      "key": "Q62",
+      "kind": "OBJECTIVE",
+      "block": "Tecnologia da Computação",
+      "pages": [
+        24
+      ],
+      "scope": "CC_DOCUMENT_SCOPE",
+      "annulled": false,
+      "extractionStatus": "rascunho",
+      "reviewStatus": "NO_ACTIVE_REVIEW",
+      "reviewFile": null,
+      "catalogArea": null,
+      "catalogSubject": null,
+      "analysis": {
+        "status": "PENDING",
+        "topic": null,
+        "skill": null,
+        "canonicalId": null
+      },
+      "textFingerprint": "1123580e922dece76b728f3c44e1d1200b2bf8195583e4b0d1a4da7d82c797ab"
+    },
+    {
+      "id": "poscomp-2013-exam:Q63",
+      "document": "poscomp-2013-exam",
+      "key": "Q63",
+      "kind": "OBJECTIVE",
+      "block": "Tecnologia da Computação",
+      "pages": [
+        24
+      ],
+      "scope": "CC_DOCUMENT_SCOPE",
+      "annulled": false,
+      "extractionStatus": "rascunho",
+      "reviewStatus": "NO_ACTIVE_REVIEW",
+      "reviewFile": null,
+      "catalogArea": null,
+      "catalogSubject": null,
+      "analysis": {
+        "status": "PENDING",
+        "topic": null,
+        "skill": null,
+        "canonicalId": null
+      },
+      "textFingerprint": "25f9144b80ec79ec651d7aa46cd707ec87edc033f8ca713a8cd79e8d103227d1"
+    },
+    {
+      "id": "poscomp-2013-exam:Q64",
+      "document": "poscomp-2013-exam",
+      "key": "Q64",
+      "kind": "OBJECTIVE",
+      "block": "Tecnologia da Computação",
+      "pages": [
+        24
+      ],
+      "scope": "CC_DOCUMENT_SCOPE",
+      "annulled": false,
+      "extractionStatus": "rascunho",
+      "reviewStatus": "NO_ACTIVE_REVIEW",
+      "reviewFile": null,
+      "catalogArea": null,
+      "catalogSubject": null,
+      "analysis": {
+        "status": "PENDING",
+        "topic": null,
+        "skill": null,
+        "canonicalId": null
+      },
+      "textFingerprint": "6827db460365826dbcbddcbe3618cd49cf49c587b8d3bf3c95741b1ebb82a15d"
+    },
+    {
+      "id": "poscomp-2013-exam:Q65",
+      "document": "poscomp-2013-exam",
+      "key": "Q65",
+      "kind": "OBJECTIVE",
+      "block": "Tecnologia da Computação",
+      "pages": [
+        24
+      ],
+      "scope": "CC_DOCUMENT_SCOPE",
+      "annulled": false,
+      "extractionStatus": "rascunho",
+      "reviewStatus": "NO_ACTIVE_REVIEW",
+      "reviewFile": null,
+      "catalogArea": null,
+      "catalogSubject": null,
+      "analysis": {
+        "status": "PENDING",
+        "topic": null,
+        "skill": null,
+        "canonicalId": null
+      },
+      "textFingerprint": "b02e98d6d060fc8878e847b95b60275ab94350208bf0a97229146b6f821b6999"
+    },
+    {
+      "id": "poscomp-2013-exam:Q66",
+      "document": "poscomp-2013-exam",
+      "key": "Q66",
+      "kind": "OBJECTIVE",
+      "block": "Tecnologia da Computação",
+      "pages": [
+        25
+      ],
+      "scope": "CC_DOCUMENT_SCOPE",
+      "annulled": false,
+      "extractionStatus": "revisao-manual",
+      "reviewStatus": "NO_ACTIVE_REVIEW",
+      "reviewFile": null,
+      "catalogArea": null,
+      "catalogSubject": null,
+      "analysis": {
+        "status": "PENDING",
+        "topic": null,
+        "skill": null,
+        "canonicalId": null
+      },
+      "textFingerprint": "ebdcf467323da30cd4dd12ffc77e5b7150cc7a350b2bff5741dc7941fd81f37b"
+    },
+    {
+      "id": "poscomp-2013-exam:Q67",
+      "document": "poscomp-2013-exam",
+      "key": "Q67",
+      "kind": "OBJECTIVE",
+      "block": "Tecnologia da Computação",
+      "pages": [
+        25
+      ],
+      "scope": "CC_DOCUMENT_SCOPE",
+      "annulled": false,
+      "extractionStatus": "revisao-manual",
+      "reviewStatus": "NO_ACTIVE_REVIEW",
+      "reviewFile": null,
+      "catalogArea": null,
+      "catalogSubject": null,
+      "analysis": {
+        "status": "PENDING",
+        "topic": null,
+        "skill": null,
+        "canonicalId": null
+      },
+      "textFingerprint": "3784bf6fe3cda7c680b7cf1bd47f013a2c735813e94ba7dd1faaac04b4543ab1"
+    },
+    {
+      "id": "poscomp-2013-exam:Q68",
+      "document": "poscomp-2013-exam",
+      "key": "Q68",
+      "kind": "OBJECTIVE",
+      "block": "Tecnologia da Computação",
+      "pages": [
+        26
+      ],
+      "scope": "CC_DOCUMENT_SCOPE",
+      "annulled": false,
+      "extractionStatus": "rascunho",
+      "reviewStatus": "NO_ACTIVE_REVIEW",
+      "reviewFile": null,
+      "catalogArea": null,
+      "catalogSubject": null,
+      "analysis": {
+        "status": "PENDING",
+        "topic": null,
+        "skill": null,
+        "canonicalId": null
+      },
+      "textFingerprint": "c465a1cc324ceec0f88cdd6f0fa1da64ee7d6c894d3243e6eb02346ac9edca2b"
+    },
+    {
+      "id": "poscomp-2013-exam:Q69",
+      "document": "poscomp-2013-exam",
+      "key": "Q69",
+      "kind": "OBJECTIVE",
+      "block": "Tecnologia da Computação",
+      "pages": [
+        26
+      ],
+      "scope": "CC_DOCUMENT_SCOPE",
+      "annulled": false,
+      "extractionStatus": "rascunho",
+      "reviewStatus": "NO_ACTIVE_REVIEW",
+      "reviewFile": null,
+      "catalogArea": null,
+      "catalogSubject": null,
+      "analysis": {
+        "status": "PENDING",
+        "topic": null,
+        "skill": null,
+        "canonicalId": null
+      },
+      "textFingerprint": "84b93b09e149b0405d0c2bcc9ccb7ad26c32cfd28ee276d1c9d802e0ffca1f80"
+    },
+    {
+      "id": "poscomp-2013-exam:Q7",
+      "document": "poscomp-2013-exam",
+      "key": "Q7",
+      "kind": "OBJECTIVE",
+      "block": "Matemática",
+      "pages": [
+        4
+      ],
+      "scope": "CC_DOCUMENT_SCOPE",
+      "annulled": false,
+      "extractionStatus": "revisao-manual",
+      "reviewStatus": "NO_ACTIVE_REVIEW",
+      "reviewFile": null,
+      "catalogArea": null,
+      "catalogSubject": null,
+      "analysis": {
+        "status": "PENDING",
+        "topic": null,
+        "skill": null,
+        "canonicalId": null
+      },
+      "textFingerprint": "45eae505c3b54c90d449abc6f3407cbd46dcb87304a2601c7128d3b5bd223101"
+    },
+    {
+      "id": "poscomp-2013-exam:Q70",
+      "document": "poscomp-2013-exam",
+      "key": "Q70",
+      "kind": "OBJECTIVE",
+      "block": "Tecnologia da Computação",
+      "pages": [
+        26
+      ],
+      "scope": "CC_DOCUMENT_SCOPE",
+      "annulled": false,
+      "extractionStatus": "revisao-manual",
+      "reviewStatus": "NO_ACTIVE_REVIEW",
+      "reviewFile": null,
+      "catalogArea": null,
+      "catalogSubject": null,
+      "analysis": {
+        "status": "PENDING",
+        "topic": null,
+        "skill": null,
+        "canonicalId": null
+      },
+      "textFingerprint": "0d8bd06c911fbc7a3a0c5bfed50b5a99048f137b62f44cd2b448acc8685767ce"
+    },
+    {
+      "id": "poscomp-2013-exam:Q8",
+      "document": "poscomp-2013-exam",
+      "key": "Q8",
+      "kind": "OBJECTIVE",
+      "block": "Matemática",
+      "pages": [
+        5
+      ],
+      "scope": "CC_DOCUMENT_SCOPE",
+      "annulled": false,
+      "extractionStatus": "revisao-manual",
+      "reviewStatus": "NO_ACTIVE_REVIEW",
+      "reviewFile": null,
+      "catalogArea": null,
+      "catalogSubject": null,
+      "analysis": {
+        "status": "PENDING",
+        "topic": null,
+        "skill": null,
+        "canonicalId": null
+      },
+      "textFingerprint": "659fb2274e2f28aff9ec7aab82b45346a45a1bcb6e9177e4974eed99bbbe1854"
+    },
+    {
+      "id": "poscomp-2013-exam:Q9",
+      "document": "poscomp-2013-exam",
+      "key": "Q9",
+      "kind": "OBJECTIVE",
+      "block": "Matemática",
+      "pages": [
+        5
+      ],
+      "scope": "CC_DOCUMENT_SCOPE",
+      "annulled": false,
+      "extractionStatus": "revisao-manual",
+      "reviewStatus": "NO_ACTIVE_REVIEW",
+      "reviewFile": null,
+      "catalogArea": null,
+      "catalogSubject": null,
+      "analysis": {
+        "status": "PENDING",
+        "topic": null,
+        "skill": null,
+        "canonicalId": null
+      },
+      "textFingerprint": "beafec0ad83ff00befe819767e97873f9690b3a58dc9555b776cb53b69221656"
+    },
+    {
       "id": "poscomp-2015-exam:Q1",
       "document": "poscomp-2015-exam",
       "key": "Q1",
@@ -33859,7 +35577,7 @@
     },
     {
       "file": "data/poscomp-sources.json",
-      "sha256": "8100c30e071c56a6c43bcbcc616a0f2d2c5c4c1355e2528fb029dd1f2bf5558a"
+      "sha256": "ce3dbcdb9c6ec8145d93cf10f0426f8759f5ac88483d02a26a84ced8ce051dac"
     },
     {
       "file": "data/question-reports/enade-2005-comum-exam.json",
@@ -33916,6 +35634,10 @@
     {
       "file": "data/question-reports/enade-2023-engcomp-exam.json",
       "sha256": "1e566ce9d1b21fe362a64f3080a71ff1cbef80180a8e178e83321543fd360653"
+    },
+    {
+      "file": "data/question-reports/poscomp-2013-exam.json",
+      "sha256": "067858f0f8443b01d0e7717afe4cbb0e2461289cf9471219554d3586b3661f21"
     },
     {
       "file": "data/question-reports/poscomp-2015-exam.json",
