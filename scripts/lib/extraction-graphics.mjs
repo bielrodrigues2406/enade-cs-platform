@@ -131,13 +131,20 @@ function spanningBands(page, split, column) {
   return bands;
 }
 
+/** Quanto a caixa preta do número da questão sobe acima do texto (SBC 2011–2014), em pontos. */
+const NUMBER_BOX_RISE = 3;
+
 /**
  * Caixas de recorte de uma questão (CNT-C1, ADR-010), em pontos do PDF.
  * Junta regiões vizinhas da mesma coluna e aperta cada uma à extensão das
  * palavras e figuras que ela contém, sem margens, códigos de barras, a coluna
- * ao lado ou instruções de bloco.
+ * ao lado ou instruções de bloco. Com `padStopsAtNeighbours`, a margem também
+ * para antes de qualquer palavra que ficou fora do recorte (cadernos de pouco
+ * espaço entre questões); fica restrito ao formato para não mudar recortes já
+ * revisados de outras edições.
  */
-export function cropBoxes(question, pages, graphicsByPage = new Map(), { pad = 6, rulesByPage = new Map() } = {}) {
+export function cropBoxes(question, pages, graphicsByPage = new Map(),
+  { pad = 6, rulesByPage = new Map(), padStopsAtNeighbours = false } = {}) {
   const merged = [];
   for (const r of question.regions) {
     const last = merged.at(-1);
@@ -186,12 +193,17 @@ export function cropBoxes(question, pages, graphicsByPage = new Map(), { pad = 6
       ...page.words.filter((w) => w.noise).map((w) => ({ x0: w.xMin, y0: w.yMin, x1: w.xMax, y1: w.yMax })),
       ...(rulesByPage.get(region.page) ?? []),
     ].filter((b) => b.x1 > region.x0 && b.x0 < region.x1);
+    const outside = padStopsAtNeighbours ?
+      all.filter((w) => !words.includes(w) && w.x1 > region.x0 && w.x0 < region.x1) : [];
     const box = {
       page: region.page,
       x0: Math.max(0, Math.min(...parts.map((b) => b.x0)) - pad),
-      y0: Math.max(0, top - pad, ...limits.filter((b) => b.y1 <= top + 1).map((b) => Math.min(top, b.y1))),
+      y0: Math.max(0, top - pad, ...[...limits, ...outside].filter((b) => b.y1 <= top + 1)
+        .map((b) => Math.min(top, b.y1))),
       x1: Math.min(page.width, Math.max(...parts.map((b) => b.x1)) + pad),
-      y1: Math.min(page.height, bottom + pad, ...limits.filter((b) => b.y0 >= bottom - 1).map((b) => Math.max(bottom, b.y0))),
+      y1: Math.min(page.height, bottom + pad,
+        ...limits.filter((b) => b.y0 >= bottom - 1).map((b) => Math.max(bottom, b.y0)),
+        ...outside.filter((w) => w.y0 >= bottom - 1).map((w) => Math.max(bottom, w.y0 - NUMBER_BOX_RISE))),
     };
     if (!words.length && box.y1 - box.y0 < 80) return [];
     return [box];

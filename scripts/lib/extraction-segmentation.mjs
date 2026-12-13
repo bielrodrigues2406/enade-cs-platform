@@ -25,10 +25,10 @@ const symbolOptionMarker = (word) => (isOptionMarker(word) ? word.text : null);
  * (POSCOMP 2024, Q8 e Q9). Essa linha cruza a altura do cabeçalho e fica à
  * direita do rótulo, então pertence a ele e não à questão anterior.
  */
-function attachRaisedHeaderParts(lines) {
+function attachRaisedHeaderParts(lines, labelOf = lineHeader) {
   const out = [];
   for (const line of lines) {
-    const header = lineHeader(line);
+    const header = labelOf(line);
     const labelEnd = header ? line.words[header.size - 1].xMax : Infinity;
     const raised = (part) => part.xMin > labelEnd &&
       Math.min(part.yMax, line.yMax) - Math.max(part.yMin, line.yMin) >= 0.3 * (part.yMax - part.yMin);
@@ -46,19 +46,32 @@ function attachRaisedHeaderParts(lines) {
 }
 
 /**
+ * Linha que abre um enunciado comum a várias questões. O ENADE escreve
+ * "Texto para as questões 9 e 10"; o POSCOMP 2011–2014 escreve
+ * "Para responder às questões 21 e 22, considere…" ou
+ * "Considere o algoritmo… e responda às questões 21 e 22."
+ * O grupo 1 traz a lista ou o intervalo de números.
+ */
+const SHARED_CONTEXT_LABEL =
+  /^(?:Texto para (?:as )?|Para responder (?:[àa]s )?|Considere\b.*\bresponda (?:[àa]s )?)quest[õo]es\s+(?:de\s+)?([\d\s,ea–-]+)/i;
+
+/**
  * Percorre páginas → colunas → linhas e distribui as linhas pelas questões.
  * Cada questão guarda as regiões (página, coluna, faixa vertical) que ocupa,
  * usadas depois para atribuir figuras. `singleColumn` desliga a detecção de
  * colunas em cadernos de coluna única, onde uma figura centrada pode deixar o
  * meio da página sem palavras e parecer o vão entre duas colunas.
  * `questionHeader(line, previousNumber)` substitui o rótulo "QUESTÃO NN" nos
- * cadernos que numeram a questão de outro jeito.
+ * cadernos que numeram a questão de outro jeito; `questionLabel(line)`
+ * reconhece esse rótulo sem conferir a sequência, para juntar a ele as partes
+ * elevadas da mesma linha.
  */
 export function segmentQuestions(pages, {
   unnumberedDiscursive = false,
   optionMarker = symbolOptionMarker,
   singleColumn = false,
   questionHeader = null,
+  questionLabel = null,
 } = {}) {
   const questions = [];
   let current = null;
@@ -94,10 +107,10 @@ export function segmentQuestions(pages, {
           ...line, words: ws, xMin: ws[0].xMin,
           xMax: Math.max(...ws.map((w) => w.xMax)),
         }));
-      }));
+      }), questionLabel ?? lineHeader);
       for (const line of lines) {
         const rawText = lineText(line.words);
-        const sharedLabel = /^Texto para (?:as )?quest[õo]es\s+(?:de\s+)?([\d\s,ea–-]+)/i.exec(rawText);
+        const sharedLabel = SHARED_CONTEXT_LABEL.exec(rawText);
         if (sharedLabel) {
           const numbers = sharedLabel[1].match(/\d+/g)?.map(Number) ?? [];
           const targets = /\s+a\s+|[–-]/.test(sharedLabel[1]) && numbers.length === 2 ?

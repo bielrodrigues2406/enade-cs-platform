@@ -290,3 +290,27 @@ test("the 2010–2014 SBC booklet: bare number in the margin, lowercase options,
   assert.deepEqual([...key.answers], [["Q1", "D"], ["Q4", "ANULADA"], ["Q42", "C"]]);
   assert.equal(key.definitive, true);
 });
+
+test("SBC 2011: a raised numerator follows its margin label and the crop stops before the next label box", () => {
+  const sbc = format(2011);
+  const sheet = a4([
+    ...line("1 Calcule a soma.", 42.9, 82),
+    ...[..."abcde"].flatMap((letter, i) => line(`${letter}) opção ${i + 1}`, 56, 96 + i * 12.2)),
+    // Numerador da fração na linha do rótulo seguinte (2011, Q2): sobe acima dela.
+    ...line("x y", 465, 155.5, 10),
+    // Só 4 pt entre a última alternativa (até 157) e o rótulo seguinte (161).
+    ...line("2 Sejam a e b reais.", 42.9, 161),
+    ...[..."abcde"].flatMap((letter, i) => line(`${letter}) reta ${i + 1}`, 56, 176 + i * 12.2)),
+  ]);
+  const questions = segmentQuestions([sheet], sbc);
+  assert.deepEqual(questions.map((q) => q.key), ["Q1", "Q2"]);
+  assert.ok(!questions[0].lines.some((l: { text: string }) => l.text.includes("x y")));
+  assert.match(questions[1].lines[0].text, /^Sejam a e b reais\. x y$/);
+  // A margem de 6 pt para 3 pt antes do texto do rótulo, onde começa a caixa preta do número.
+  const crop = (q: unknown, padStopsAtNeighbours: boolean) =>
+    cropBoxes(q, [sheet], new Map(), { padStopsAtNeighbours })[0];
+  assert.equal(crop(questions[0], true).y1, 161 - 3);
+  assert.equal(crop(questions[0], false).y1, 157 + 6);
+  assert.equal(sbc.cropPadStopsAtNeighbours, true);
+  assert.equal(format(2024).cropPadStopsAtNeighbours, undefined);
+});
