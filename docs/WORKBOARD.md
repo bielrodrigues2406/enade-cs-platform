@@ -223,7 +223,8 @@ Pedido de Gabriel após o panorama: analisar Todas do ENEM e estudar referência
 | 038 | POS-IMP1 — `acquisition_method = 'MIRROR'` com `official_url` na página do POSCOMP na SBC, para documentos que a SBC não publicou (gabarito 2023, prova e gabarito 2025 e 2026) | Claude |
 | 039 | POS-HIST1 — formato do POSCOMP 2015–2019 (70 objetivas, A–E, bloco 3 "Tecnologia da Computação"), conferido no inventário e nos cadernos de 2015 a 2018 | Claude |
 | 040 | POS-HIST2 — formato do POSCOMP 2010–2014 (70 objetivas, A–E, bloco 2 "Fundamentos de Computação"), conferido nos cadernos de 2010 a 2014 | Claude |
-| 041 | próxima livre — conferir branches e reservar antes do primeiro commit | |
+| 041 | POS-HIST3 — formato do POSCOMP 2009 (70 objetivas, A–E, blocos 1–20, 21–50 e 51–70, bloco 2 "Fundamentos da Computação"), conferido no caderno de 2009; 2004–2008 têm outra divisão de blocos | Claude |
+| 042 | próxima livre — conferir branches e reservar antes do primeiro commit | |
 
 ## Decisões pendentes (Gabriel)
 

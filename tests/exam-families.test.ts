@@ -111,8 +111,11 @@ test("blueprints resolve by family, course, modality and year, with blocks in or
     ["poscomp-computacao-2010-2014", 70, 5, ["Matemática", "Fundamentos de Computação", "Tecnologia da Computação"]]);
   assert.equal((await blueprintForSource(await poscomp({ year: 2010 })))?.id, "poscomp-computacao-2010-2014");
   assert.equal((await blueprintForSource(await poscomp({ year: 2014 })))?.id, "poscomp-computacao-2010-2014");
-  // Antes de 2010 ainda não há formato: fica fora da prova completa e da publicação.
-  assert.equal(await blueprintForSource(await poscomp({ year: 2009 })), null);
+  // POSCOMP 2009 (migration 041): faixa de um ano, bloco 2 impresso como "da Computação".
+  assert.deepEqual((await blueprintForSource(await poscomp({ year: 2009 })))?.blocks.map((b) => [b.label, b.first, b.last]),
+    [["Matemática", 1, 20], ["Fundamentos da Computação", 21, 50], ["Tecnologia da Computação", 51, 70]]);
+  // Antes de 2009 ainda não há formato: fica fora da prova completa e da publicação.
+  assert.equal(await blueprintForSource(await poscomp({ year: 2008 })), null);
 
   const client = await db.connect();
   try {

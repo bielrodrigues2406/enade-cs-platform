@@ -6,7 +6,9 @@ import {
   letterParenMarker,
   lowerParenMarker,
   markPageNoise,
+  dottedQuestionHeader,
   marginNumberHeader,
+  mergeOverprintedWords,
   parsePoscompAnswerKey,
   poscompFormat,
 } from "../scripts/lib/poscomp-extraction.mjs";
@@ -60,7 +62,7 @@ test("the POSCOMP format follows the blueprints confirmed for each year", () => 
     assert.equal(sbc.optionMarker, lowerParenMarker);
   }
   // Sem faixa conferida não há formato: nada de herdar o de outra edição.
-  assert.throws(() => format(2009), /2009 ainda não conferido/);
+  assert.throws(() => format(2008), /2008 ainda não conferido/);
   assert.throws(() => format(2026, { optionCount: 5 }), /5 alternativas e o formato da edição, 4/);
   assert.throws(() => poscompFormat({ id: "test-only", year: 2024 }, { documents: [] }), /faixas de formato/);
 });
@@ -311,6 +313,41 @@ test("SBC 2011: a raised numerator follows its margin label and the crop stops b
     cropBoxes(q, [sheet], new Map(), { padStopsAtNeighbours })[0];
   assert.equal(crop(questions[0], true).y1, 161 - 3);
   assert.equal(crop(questions[0], false).y1, 157 + 6);
-  assert.equal(sbc.cropPadStopsAtNeighbours, true);
-  assert.equal(format(2024).cropPadStopsAtNeighbours, undefined);
+  assert.deepEqual(sbc.cropLayout, { padStopsAtNeighbours: true });
+  assert.equal(format(2024).cropLayout, undefined);
+});
+
+test("POSCOMP 2009: dotted labels, overprinted words, the annulled key entry and crops that span the text block", () => {
+  const word = (text: string, xMin: number, xMax: number, yMin = 73.9): Word =>
+    ({ text, xMin, yMin, xMax, yMax: yMin + 10.8 });
+  // P. 17 do caderno: cada trecho repete por cima a última letra do anterior.
+  const [page] = mergeOverprintedWords([a4([word("Ques", 85.1, 111.2), word("stão", 106.5, 127.2),
+    word("38.", 130.2, 145.2), word("[F", 155.9, 167.3), word("FUN]", 160, 188.6),
+    word("circuito", 158, 194.7, 434.6), word("c", 158, 163.4, 434.6),
+    // Índices de fórmula sobrepostos que não repetem letras continuam separados.
+    word("3", 300, 309, 200), word("4", 305, 312, 200)])]);
+  assert.deepEqual(page.words.map((w: Word) => w.text), ["Questão", "38.", "[FUN]", "circuito", "3", "4"]);
+  assert.equal(page.words[0].xMax, 127.2);
+  const header = (text: string, previous: number) => dottedQuestionHeader({ words: line(text, 85, 74) }, previous);
+  assert.deepEqual(header("Questão 38. [FUN]", 37), { kind: "Q", number: 38, size: 3, discursive: false });
+  assert.equal(header("Questão 38. [FUN]", 36), null);
+  assert.equal(header("Questão 38 [FUN]", 37), null);
+  // Gabarito de 2009: anulada escrita por extenso e nenhum rótulo de definitivo (regra D10).
+  const key = parsePoscompAnswerKey("POSCOMP 2009\nGabarito\nQuestão Resposta\n 23 C\n24   - anulada -\n25       D\n");
+  assert.deepEqual([...key.answers], [["Q23", "C"], ["Q24", "ANULADA"], ["Q25", "D"]]);
+  assert.equal(key.definitive, false);
+  // Recorte de margem a margem: a fórmula sem texto extraível depois de "Calcule" não fica de fora.
+  const y2009 = format(2009);
+  assert.deepEqual(y2009.cropLayout, { spanTextBlock: true });
+  const sheet = a4([...line("POSCOMP 2009", 85, 35), ...line("Questão 1. [MAT]", 85, 74),
+    ...line("Calcule o valor de", 97, 92), ...options("ABCDE", 140).map((w) => ({ ...w, xMin: w.xMin + 48, xMax: w.xMax + 48 })),
+    ...line("Questão 2. [MAT]", 85, 220), ...line("Uma linha de texto bem mais longa que vai até a margem direita.", 85, 238),
+    ...options("ABCDE", 260), ...line("Página 2 de 36", 440, 790)]);
+  y2009.markNoise([sheet]);
+  assert.ok(sheet.words.filter((w: Word) => w.noise).map((w: Word) => w.text).join(" ") === "POSCOMP 2009 Página 2 de 36");
+  const questions = segmentQuestions([sheet], y2009);
+  assert.deepEqual(questions.map((q) => q.key), ["Q1", "Q2"]);
+  const right = Math.max(...line("Uma linha de texto bem mais longa que vai até a margem direita.", 85, 238).map((w) => w.xMax));
+  assert.equal(cropBoxes(questions[0], [sheet], new Map(), y2009.cropLayout)[0].x1, right + 6);
+  assert.ok(cropBoxes(questions[0], [sheet], new Map())[0].x1 < right);
 });
