@@ -260,6 +260,8 @@ Pedido de Gabriel após o panorama: analisar Todas do ENEM e estudar referência
 
 Entradas mais novas no topo. Formato: data · agente · tarefa · branch@commit · estado · próximo passo.
 
+- **13/12/2026 · Codex · DESIGN-CAD · `codex/fichario-leitura` sobre #115 (`5e05c9b`).** [B1](reviews/leitura/B1.mp4) · [B2](reviews/leitura/B2.mp4) · [B3](reviews/leitura/B3.mp4). Estudos visuais temporários sobre o Angular local, mesma busca e Q34. B3 simula o recolhimento de filtros. Decisão de identidade pendente com Gabriel.
+
 - **13/12/2026 · Codex · DESIGN-CAD · `codex/acervo-papel@c73e090` · revisão após #114.** [Começar aqui, GPT‑6.3 Astra](../design/fichario/README.md) · [vídeos e testes](reviews/acervo/README.md) · [OAB e expansão](../design/fichario/EXPANSAO.md). Decisão final de Gabriel é fundo branco e lista vertical, sem listras decorativas. Priorizar Coleção nacional e as jornadas pendentes antes da produção de conteúdo em massa.
 
 - **13/12/2026 · Codex · DESIGN-CAD · `codex/design-fichario@297e6cc` · [PR #114](https://github.com/bielrodrigues2406/enade-cs-platform/pull/114) após #111.** Gabriel escolheu B com ordem e recolhimento do Índice. [Fichário em Angular, vídeos e validação](reviews/fichario/README.md). Próxima entrega é a Coleção para todos os cursos do ENADE e outras famílias. [Pranchas, vídeo e passagem para GPT‑6.3 Astra](../design/fichario/README.md). GPT/Codex implementa o design, Claude avalia e cuida do conteúdo.
