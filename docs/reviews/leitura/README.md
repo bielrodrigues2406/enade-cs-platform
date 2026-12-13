@@ -1,6 +1,6 @@
 # Fichário durante o estudo · 13/12/2026
 
-[390 × 844](https://raw.githubusercontent.com/bielrodrigues2406/enade-cs-platform/3d370a52ccee87ebb4bb15b94040b4348f1dacf3/docs/reviews/leitura/app-390.mp4) · [1440 × 960](https://raw.githubusercontent.com/bielrodrigues2406/enade-cs-platform/3d370a52ccee87ebb4bb15b94040b4348f1dacf3/docs/reviews/leitura/app-1440.mp4) · [B1 essencial](https://raw.githubusercontent.com/bielrodrigues2406/enade-cs-platform/3d370a52ccee87ebb4bb15b94040b4348f1dacf3/docs/reviews/leitura/B1.mp4) · [B2 editorial](https://raw.githubusercontent.com/bielrodrigues2406/enade-cs-platform/3d370a52ccee87ebb4bb15b94040b4348f1dacf3/docs/reviews/leitura/B2.mp4) · [B3 contextual](https://raw.githubusercontent.com/bielrodrigues2406/enade-cs-platform/3d370a52ccee87ebb4bb15b94040b4348f1dacf3/docs/reviews/leitura/B3.mp4)
+[390 × 844](https://raw.githubusercontent.com/bielrodrigues2406/enade-cs-platform/397d6f1fc9d459e3b64bd49a70097c501498c259/docs/reviews/leitura/app-390.mp4) · [1440 × 960](https://raw.githubusercontent.com/bielrodrigues2406/enade-cs-platform/397d6f1fc9d459e3b64bd49a70097c501498c259/docs/reviews/leitura/app-1440.mp4) · [B1 essencial](https://raw.githubusercontent.com/bielrodrigues2406/enade-cs-platform/397d6f1fc9d459e3b64bd49a70097c501498c259/docs/reviews/leitura/B1.mp4) · [B2 editorial](https://raw.githubusercontent.com/bielrodrigues2406/enade-cs-platform/397d6f1fc9d459e3b64bd49a70097c501498c259/docs/reviews/leitura/B2.mp4) · [B3 contextual](https://raw.githubusercontent.com/bielrodrigues2406/enade-cs-platform/397d6f1fc9d459e3b64bd49a70097c501498c259/docs/reviews/leitura/B3.mp4)
 
 [Antes e depois](antes-depois.webp) · [Matriz de telas](MATRIZ.md) · [Plano de expansão](../../../design/fichario/EXPANSAO.md) · [36 vídeos anteriores](../acervo/VIDEOS.md)
 
@@ -29,15 +29,15 @@ A indicação de erro segue textual e a imagem original continua próxima. A com
 
 ## Capturas do Angular
 
-| Largura | Menu | Estante | Banco | Prévia | Seleção | Correção | Volta | Edição | Mapa |
-|---|---|---|---|---|---|---|---|---|---|
-| 320 | [Ver](320menu.webp) | [Ver](320provas.webp) | [Ver](320banco.webp) | [Ver](320previa.webp) | [Ver](320questao.webp) | [Ver](320correcao.webp) | [Ver](320volta.webp) | [Ver](320ed.webp) | [Ver](320map.webp) |
-| 390 | [Ver](390menu.webp) | [Ver](390provas.webp) | [Ver](390banco.webp) | [Ver](390previa.webp) | [Ver](390questao.webp) | [Ver](390correcao.webp) | [Ver](390volta.webp) | [Ver](390ed.webp) | [Ver](390map.webp) |
-| 768 | [Ver](768menu.webp) | [Ver](768provas.webp) | [Ver](768banco.webp) | [Ver](768previa.webp) | [Ver](768questao.webp) | [Ver](768correcao.webp) | [Ver](768volta.webp) | [Ver](768ed.webp) | [Ver](768map.webp) |
-| 1440 | [Ver](1440menu.webp) | [Ver](1440provas.webp) | [Ver](1440banco.webp) | [Ver](1440previa.webp) | [Ver](1440questao.webp) | [Ver](1440correcao.webp) | [Ver](1440volta.webp) | [Ver](1440ed.webp) | [Ver](1440map.webp) |
-| 844 horizontal | [Ver](844menu.webp) | [Ver](844provas.webp) | [Ver](844banco.webp) | [Ver](844previa.webp) | [Ver](844questao.webp) | [Ver](844correcao.webp) | [Ver](844volta.webp) | — | — |
+| Largura | Menu | Estante | Banco | Prévia | Seleção | Correção | Explicação | Volta | Edição | Mapa |
+|---|---|---|---|---|---|---|---|---|---|---|
+| 320 | [Ver](320menu.webp) | [Ver](320provas.webp) | [Ver](320banco.webp) | [Ver](320previa.webp) | [Ver](320questao.webp) | [Ver](320correcao.webp) | [Ver](320explicacao.webp) | [Ver](320volta.webp) | [Ver](320ed.webp) | [Ver](320map.webp) |
+| 390 | [Ver](390menu.webp) | [Ver](390provas.webp) | [Ver](390banco.webp) | [Ver](390previa.webp) | [Ver](390questao.webp) | [Ver](390correcao.webp) | [Ver](390explicacao.webp) | [Ver](390volta.webp) | [Ver](390ed.webp) | [Ver](390map.webp) |
+| 768 | [Ver](768menu.webp) | [Ver](768provas.webp) | [Ver](768banco.webp) | [Ver](768previa.webp) | [Ver](768questao.webp) | [Ver](768correcao.webp) | [Ver](768explicacao.webp) | [Ver](768volta.webp) | [Ver](768ed.webp) | [Ver](768map.webp) |
+| 1440 | [Ver](1440menu.webp) | [Ver](1440provas.webp) | [Ver](1440banco.webp) | [Ver](1440previa.webp) | [Ver](1440questao.webp) | [Ver](1440correcao.webp) | [Ver](1440explicacao.webp) | [Ver](1440volta.webp) | [Ver](1440ed.webp) | [Ver](1440map.webp) |
+| 844 horizontal | [Ver](844menu.webp) | [Ver](844provas.webp) | [Ver](844banco.webp) | [Ver](844previa.webp) | [Ver](844questao.webp) | [Ver](844correcao.webp) | [Ver](844explicacao.webp) | [Ver](844volta.webp) | — | — |
 
-O vídeo seleciona o ENADE já aberto. Não demonstra a separação de históricos ao mudar de família. Busca → prévia → Q34 → B → gabarito C → voltar. O botão passa a Revisar. A âncora em memória é do retorno interno, não de uma recarga ou da abertura em outro aparelho. Se a linha não existir mais, o foco vai para a contagem. A última alteração da régua e do mapa está nas colunas próprias, posteriores ao vídeo. A régua distingue questões disponíveis do número impresso. Só usa o total oficial se informado pela API.
+O vídeo seleciona o ENADE já aberto. Não demonstra a separação de históricos ao mudar de família. Busca → prévia → Q34 → B → gabarito C → voltar. O botão passa a Revisar. A âncora em memória é do retorno interno, não de uma recarga ou da abertura em outro aparelho. Se a linha não existir mais, o foco vai para a contagem. As colunas Edição e Mapa documentam os ajustes fora do percurso gravado. A régua distingue questões disponíveis do número impresso. Só usa o total oficial se informado pela API.
 
 ## Situação do GitHub antes deste PR
 
@@ -47,9 +47,11 @@ Claude reavaliou #108 e #109 favoravelmente. #111 confirmou reprodução das cap
 
 ## Reprodução e validação
 
+No retorno, o estado de espera substitui temporariamente a contagem. Teste de regressão em 320 × 568 com resposta da API retida mede a posição do primeiro botão antes e durante a espera.
+
 Node 24.22.3, Angular 22, PostgreSQL 17.5 temporário, Chromium do sistema. Seguir HANDOFF e a CI, com banco descartável para migração, seed e testes. Para os vídeos, banco local separado com o conteúdo versionado via bootstrap:content, WEB_DIST apontando para dist/web/browser, sem publicação externa. Abrir /questoes?q=dijkstra como visitante. Os cinco MP4 em links absolutos foram baixados do GitHub e comparados byte a byte. Gravações Playwright convertidas para MP4 H.264 yuv420p com faststart.
 
-- Build inicial de 447,75 kB contra 450,83 kB no #115. 407 testes de unidade e API. O E2E de desenvolvimento já estava em curso quando entrou o novo teste de retorno, 140 passaram. Também rodamos isoladamente os 7 do banco e os 13 do mascote, incluindo as novas verificações.
+- Build inicial de 447,74 kB contra 450,83 kB no #115. 407 testes de unidade e API. O E2E de desenvolvimento já estava em curso quando entrou o novo teste de retorno, 140 passaram. Também rodamos isoladamente os 8 do banco e os 13 do mascote, incluindo as novas verificações.
 - Produção 33 de 33 após a correção do mapa. Antes, um teste media 43,99997 px durante a transição. O mínimo passou para 46 px e retiramos a cascata sem mudar a exigência do teste. As quatro larguras tiveram alvos reais entre 47,7 e 65,2 px de largura por 46 de altura.
 - axe-core 4.10.3 externo ao projeto, regras WCAG A/AA de 2.0, AA de 2.1 e AA de 2.2 em 320 px com movimento reduzido. Sem violações detectadas no banco, filtros, menu, estante, prévia, seleção e correção após a revisão. Texto raiz a 100%, 150% e 200% no banco sem transbordar. Cem ciclos rápidos do menu móvel com foco inicial no acionador e verificação do retorno do foco. Isso não mede a percepção de uso prolongado.
 - Faltam leitor de tela real, pinça física, rede limitada, aparelho modesto, revisão completa de papéis e avaliação de compreensão. Não há certificação WCAG ou aprovação de design implícita.
