@@ -25,7 +25,7 @@
 
   <div class="shelf-body" [hidden]="browsing() !== null">
     @for (group of families(); track group.family.id) {
-      <section class="shelf-family" [attr.data-exam]="group.family.slug" [attr.aria-labelledby]="'shelf-family-' + group.family.slug">
+      <section #section class="shelf-family" [attr.data-exam]="group.family.slug" [attr.aria-labelledby]="'shelf-family-' + group.family.slug">
         <h3 class="visually-hidden" [id]="'shelf-family-' + group.family.slug">{{ group.family.name }} · {{ group.family.fullName }}</h3>
         @for (track of group.tracks; track track.id; let first = $first) {
           @let currentTrack = track.id === current()?.id;
@@ -70,12 +70,18 @@
               }
             </div>
           } @else {
-            <div class="soon">
+            <div class="soon" tabindex="-1">
               @if (first) { <app-family-landscape [family]="group.family.slug" /> }
               <strong>{{ group.family.name }}</strong>
               <span>{{ track.course.name }} · Em preparação</span>
             </div>
           }
+        }
+        @if (group.tracks.length < group.total) {
+          <button type="button" class="more-courses" (click)="moreCourses(group.family.id, group.tracks.length, section)">
+            <span>Mais cursos de {{ group.family.name }}</span>
+            <span>{{ group.tracks.length }} de {{ group.total }}</span>
+          </button>
         }
       </section>
     } @empty {

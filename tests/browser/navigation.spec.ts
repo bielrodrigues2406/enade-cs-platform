@@ -116,7 +116,7 @@ test("Fichário mantém o destino e o teclado ao recolher, mudar de largura e re
   await expect(expand).toBeFocused();
   await expect(expand).toHaveAttribute("aria-expanded", "false");
   await expect(current).toHaveAttribute("aria-current", "page");
-  await expect(menu.getByRole("button", { name: "Trocar de prova" })).toBeVisible();
+  await expect(current.locator("svg")).toBeVisible();
   expect(await menu.evaluate(nav => nav.scrollWidth <= nav.clientWidth && nav.clientWidth < 80)).toBe(true);
   await page.setViewportSize({ width: 390, height: 844 });
   await page.getByRole("button", { name: "Menu", exact: true }).click();

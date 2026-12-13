@@ -104,3 +104,14 @@ app-family-landscape { z-index:-1; }
 .return { width:44px; padding:0; font-size:1.5rem; background:transparent; color:var(--color-text); border-color:var(--color-border); }
 .browse[aria-disabled=true] { cursor:progress; }
 .details [role=alert] { display:block; color:var(--color-text); }
+
+.shelf-search input { width:100%; min-height:44px; font-size:1rem; }
+.shelf-family { grid-template-columns:minmax(0,1fr); overflow-wrap:anywhere; }
+.cover.secondary .imprint, .cover.secondary .course { max-width:calc(100% - 76px); }
+.more-courses {
+  display:flex; justify-content:space-between; align-items:center; gap:12px; text-align:left;
+  border-radius:var(--radius-sm); padding:9px 12px; background:var(--color-paper);
+  border-color:var(--color-border-decorative); color:var(--color-family);
+}
+.more-courses span:last-child { flex:none; font:500 var(--text-xs) var(--font-mono); }
+.more-courses:hover:not(:disabled) { background:var(--color-family); color:var(--color-paper); }

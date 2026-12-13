@@ -8,6 +8,7 @@ import { editionsCountLabel, matchesShelfQuery, officialCountLabel, shelfFamilie
 
 /** A partir daqui a estante ganha busca: com poucas provas, a lista basta. */
 const SEARCH_FROM = 9;
+const COURSES_PER_PAGE = 6;
 
 @Component({
   imports: [FamilyLandscapeComponent, EditionBrowserComponent],
@@ -26,16 +27,27 @@ export class ShelfPanelComponent {
   readonly resume = output<string>();
   private readonly history = inject(ResumeService);
   readonly query = signal("");
-  readonly searchable = computed(() => this.tracks().filter((track) => track.available).length >= SEARCH_FROM);
+  readonly searchable = computed(() => this.tracks().length >= SEARCH_FROM);
+  private readonly limits = signal(new Map<string, number>());
+  private readonly groups = computed(() => shelfFamilies(this.tracks()));
   readonly families = computed(() => {
     const query = this.query();
-    return shelfFamilies(this.tracks())
-      .map((group) => ({
-        ...group,
-        tracks: group.tracks.filter(track => matchesShelfQuery(track, query))
-          .map(track => ({ ...track, marker: track.available ? this.history.edition(track) : null })),
-      }))
-      .filter((group) => group.tracks.length);
+    const active = this.current()?.id;
+    return this.groups().map(({ family, tracks }) => {
+      const matches = tracks.filter(track => matchesShelfQuery(track, query));
+      // O curso aberto continua acessível mesmo quando há centenas na família.
+      const index = matches.findIndex(track => track.id === active);
+      if (index > 0) matches.unshift(...matches.splice(index, 1));
+      const limit = this.limits().get(family.id) ?? COURSES_PER_PAGE;
+      return {
+        family,
+        total: matches.length,
+        // Só ler marcadores e montar cartões para a parte visível do catálogo.
+        tracks: matches.slice(0, limit).map(track => ({
+          ...track, marker: track.available ? this.history.edition(track) : null,
+        })),
+      };
+    }).filter(group => group.total);
   });
   @ViewChild("panel") private panel?: ElementRef<HTMLDialogElement>;
 
@@ -92,7 +104,19 @@ export class ShelfPanelComponent {
   closeOnBackdrop(event: MouseEvent) {
     if (event.target === this.panel?.nativeElement) this.close();
   }
-  search(event: Event) { this.query.set((event.target as HTMLInputElement).value); }
+  search(event: Event) {
+    this.query.set((event.target as HTMLInputElement).value);
+    this.limits.set(new Map());
+    this.panel?.nativeElement.querySelector(".shelf-body")?.scrollTo(0, 0);
+  }
+
+  moreCourses(familyId: string, count: number, section: HTMLElement) {
+    this.limits.update(previous => new Map(previous).set(familyId, count + COURSES_PER_PAGE));
+    afterNextRender(() => {
+      const first = section.querySelectorAll<HTMLElement>(".volume, .soon")[count];
+      (first?.querySelector("button") ?? first)?.focus();
+    }, { injector: this.injector });
+  }
 
   choose(track: ExamTrack) {
     if (this.disabled() || !track.available) return;
