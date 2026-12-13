@@ -10,6 +10,8 @@ test("answering fills today's goal, unlocks a medal and shows it in Conquistas",
   await page.getByRole("button", { name: /^Resolver:/ }).first().click();
   await page.getByRole("radio").first().check();
   await page.getByRole("button", { name: "Confirmar resposta" }).click();
+  await expect(page.locator("app-correction")).toBeVisible();
+  await page.getByRole("button", { name: "Voltar ao banco" }).click();
   await openAccountMenu(page);
   await expect(page.getByRole("button", { name: /^Meta do dia: 1 de 5 questões/ })).toBeVisible();
   await expect(page.getByText("Conquista desbloqueada")).toBeVisible();

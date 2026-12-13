@@ -233,14 +233,14 @@
                 } @else {
                   <app-question-content [question]="item.question" [variant]="inProgress ? 'exam' : 'review'" />
                 }
-                <fieldset class="practice-options" [class.answer-sheet]="isImage(item)" [disabled]="saving() || saveUncertain() || !inProgress || isWithdrawn(item)">
+                <fieldset class="practice-options" [class.answer-sheet]="!hasOptionText(item.question)" [disabled]="saving() || saveUncertain() || !inProgress || isWithdrawn(item)">
                   <legend>{{ isWithdrawn(item) ? 'Alternativas indisponíveis para este item' : isImage(item) ? 'Marque a alternativa da imagem' : 'Selecione uma alternativa' }}</legend>
                   @for (option of item.question.options; track option.id; let i = $index) {
                     <div class="option-row" [class.is-correct]="outcome(item, option.id) === 'correct'" [class.is-wrong]="outcome(item, option.id) === 'wrong'">
                       <label class="option" [class.selected]="draftOption() === option.id">
-                        <input type="radio" name="practice-answer" [value]="option.id" [checked]="draftOption() === option.id" (change)="selectOption(option.id)" [attr.aria-label]="isImage(item) || isWithdrawn(item) ? 'Alternativa ' + option.id : null" />
-                        <span class="letter" aria-hidden="true">{{ 'ABCDE'[i] }}</span>
-                        @if (!isImage(item) && !isWithdrawn(item)) { <span>{{ option.text }}</span> }
+                        <input type="radio" name="practice-answer" [value]="option.id" [checked]="draftOption() === option.id" (change)="selectOption(option.id)" [attr.aria-label]="'Alternativa ' + optionLetter(i) + (isWithdrawn(item) || !hasOptionText(item.question) ? '' : ': ' + option.text)" />
+                        <span class="letter" aria-hidden="true">{{ optionLetter(i) }}</span>
+                        @if (hasOptionText(item.question) && !isWithdrawn(item)) { <span>{{ option.text }}</span> }
                       </label>
                       @if (outcome(item, option.id); as state) {
                         <span class="option-tag">{{ state === 'correct' ? 'Alternativa correta' : 'Sua resposta' }}</span>
@@ -318,10 +318,94 @@
     } @else if (section === 'provas') {
       <!-- Provas completas: ensaio do dia da prova, uma edição por cartão. -->
       <section class="page-intro editions-intro">
-        <p class="edition-eyebrow">O ensaio mais próximo do dia da prova</p>
-        <h1 id="practice-setup-title" tabindex="-1">Provas completas</h1>
-        <p>As objetivas publicadas de cada edição, na ordem original, no tempo oficial da prova. Ao sair, a prova pausa e as respostas ficam salvas.</p>
+        <h1 id="practice-setup-title" tabindex="-1">Provas <i>completas</i></h1>
+        <p>Questões na ordem original, com o tempo oficial da prova. Ao sair, você pausa sem perder as respostas.</p>
       </section>
+      @if (availability(); as data) {
+        @if (data.active; as active) {
+          <section class="practice-active" aria-label="Treino em andamento">
+            <h2>{{ active.kind === 'EDITION' ? 'Continue sua prova' : active.kind === 'FORMAT' ? 'Continue seu simulado' : 'Continue seu treino' }}</h2>
+            <p>{{ active.answered }} de {{ active.size }} respondidas · {{ active.kind === 'EDITION' ? 'prova completa, pausada' : attemptLabel(active) }}</p>
+            <div class="practice-actions">
+              <button (click)="openAttempt(active.id)" [disabled]="saving()">{{ active.kind === 'EDITION' ? 'Retomar prova' : active.kind === 'FORMAT' ? 'Retomar simulado' : 'Retomar treino' }}</button>
+              <button class="text-button danger-text" (click)="cancelAttempt(active.id, active.kind === 'EDITION' ? 'prova' : 'treino')" [disabled]="saving()">{{ active.kind === 'EDITION' ? 'Cancelar prova' : 'Cancelar treino' }}</button>
+            </div>
+          </section>
+        }
+        @if (editions()?.editions?.length) {
+          <section class="practice-editions" aria-label="Edições disponíveis">
+            @if (data.active) {
+              <p id="editions-active-note" class="practice-blocked-note">
+                @if (blockedEdition(); as requested) {
+                  Você pediu a prova de {{ requested.year }}. Retome ou cancele a tentativa em andamento para começar outra.
+                } @else {
+                  Para começar outra prova, retome ou cancele a tentativa em andamento acima.
+                }
+              </p>
+            }
+            @if (editionModalities().length > 1) {
+              <div class="edition-filter" role="radiogroup" aria-label="Filtrar por curso">
+                <label><input type="radio" name="edition-filter" value="" [checked]="!editionFilter()" (change)="editionFilter.set('')" /> Todas</label>
+                @for (modality of editionModalities(); track modality) {
+                  <label><input type="radio" name="edition-filter" [value]="modality" [checked]="editionFilter() === modality" (change)="editionFilter.set(modality)" /> {{ modalityLabel(modality) }}</label>
+                }
+              </div>
+            }
+            <ol class="edition-grid">
+              @for (edition of visibleEditions(); track edition.id) {
+                <li class="edition-card" [class.is-chosen]="chosenEdition()?.id === edition.id" [class.is-done]="edition.lastResult">
+                  @if (edition.cover; as cover) {
+                    <img [src]="cover.url" alt="" [width]="cover.width" [height]="cover.height" loading="lazy" />
+                  }
+                  <p class="edition-modality">{{ modalityLabel(edition.modality) }}</p>
+                  <strong class="edition-year"><span class="edition-kicker">{{ edition.examFamily }} </span>{{ edition.year }}</strong>
+                  <p class="edition-stats">
+                    {{ edition.objectives }} objetivas@if (edition.discursive) { · {{ edition.discursive }} {{ edition.discursive === 1 ? 'discursiva' : 'discursivas' }} }@if (durationLabel(edition.minutes); as dur) { · {{ dur }} }
+                  </p>
+                  @if (edition.missing.length) {
+                    <p class="edition-missing">{{ missingLabel(edition) }}</p>
+                  }
+                  @if (edition.lastResult; as last) {
+                    <p class="edition-last">
+                      <span>Sua última: <strong>{{ last.correct }} de {{ last.total }}</strong> · {{ shortDate(last.finishedAt) }}</span>
+                      <button type="button" class="text-button" (click)="openAttempt(last.attemptId)" [disabled]="saving()">Ver resultado</button>
+                    </p>
+                  }
+                  <button [class.outline]="edition.lastResult" (click)="chosenEdition.set(edition); editionDialog.showModal()" [disabled]="saving() || !!data.active || chosenEdition()?.id === edition.id" [attr.aria-describedby]="data.active ? 'editions-active-note' : null">{{ edition.lastResult ? 'Refazer esta prova' : 'Fazer esta prova' }}</button>
+                </li>
+              }
+            </ol>
+            <dialog #editionDialog class="sheet-dialog" aria-labelledby="practice-edition-confirm-title" (close)="chosenEdition.set(null)">
+              @if (chosenEdition(); as edition) {
+                <div class="sheet-dialog-head"><div><p class="sheet-dialog-eyebrow">Prova completa · {{ edition.examFamily }} · {{ modalityLabel(edition.modality) }}</p><h2 id="practice-edition-confirm-title">Começar a prova de {{ edition.year }}?</h2></div><button type="button" class="sheet-close" (click)="editionDialog.close()" aria-label="Fechar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" /></svg></button></div>
+                <div class="sheet-dialog-body">
+                  <div class="sheet-dialog-content">
+                    <dl class="sheet-stats">
+                      <div><dt>Objetivas</dt><dd>{{ edition.objectives }}</dd></div>
+                      @if (edition.discursive) {
+                        <div><dt>Discursivas</dt><dd>{{ edition.discursive }}</dd></div>
+                      }
+                      @if (durationLabel(edition.minutes ?? editions()?.minutes); as dur) {
+                        <div><dt>Tempo</dt><dd>{{ dur }}</dd></div>
+                      }
+                    </dl>
+                    <p>Questões na ordem original. O cronômetro começa agora e você pode pausar quando precisar. Se o tempo acabar, a prova é finalizada com o que estiver salvo.</p>
+                    @if (edition.missing.length) {
+                      <p class="muted">{{ missingLabel(edition) }}</p>
+                    }
+                  </div>
+                  <div class="sheet-dialog-actions">
+                    <button class="outline" (click)="editionDialog.close()" [disabled]="saving()">Cancelar</button>
+                    <button (click)="startEdition(); editionDialog.close()" [disabled]="saving()">{{ saving() ? 'Preparando a prova…' : 'Começar agora' }}</button>
+                  </div>
+                </div>
+              }
+            </dialog>
+          </section>
+        } @else if (editions()) {
+          <p class="muted">Nenhuma edição tem objetivas publicadas suficientes para uma prova completa ainda.</p>
+        }
+      }
       @if (showEnade2026Format()) {
       <section class="format-offer" aria-labelledby="format-2026-title">
         <div>
@@ -356,92 +440,10 @@
         }
       </section>
       }
-      @if (availability(); as data) {
-        @if (data.active; as active) {
-          <section class="practice-active" aria-label="Treino em andamento">
-            <h2>{{ active.kind === 'EDITION' ? 'Continue sua prova' : active.kind === 'FORMAT' ? 'Continue seu simulado' : 'Continue seu treino' }}</h2>
-            <p>{{ active.answered }} de {{ active.size }} respondidas · {{ active.kind === 'EDITION' ? 'prova completa, pausada' : attemptLabel(active) }}</p>
-            <div class="practice-actions">
-              <button (click)="openAttempt(active.id)" [disabled]="saving()">{{ active.kind === 'EDITION' ? 'Retomar prova' : active.kind === 'FORMAT' ? 'Retomar simulado' : 'Retomar treino' }}</button>
-              <button class="text-button danger-text" (click)="cancelAttempt(active.id, active.kind === 'EDITION' ? 'prova' : 'treino')" [disabled]="saving()">{{ active.kind === 'EDITION' ? 'Cancelar prova' : 'Cancelar treino' }}</button>
-            </div>
-          </section>
-        }
-        @if (editions()?.editions?.length) {
-          <section class="practice-editions" aria-label="Edições disponíveis">
-            @if (data.active) {
-              <p id="editions-active-note" class="practice-blocked-note">
-                @if (blockedEdition(); as requested) {
-                  Você pediu a prova de {{ requested.year }}. Retome ou cancele a tentativa em andamento para começar outra.
-                } @else {
-                  Para começar outra prova, retome ou cancele a tentativa em andamento acima.
-                }
-              </p>
-            }
-            @if (editionModalities().length > 1) {
-              <div class="edition-filter" role="radiogroup" aria-label="Filtrar por curso">
-                <label><input type="radio" name="edition-filter" value="" [checked]="!editionFilter()" (change)="editionFilter.set('')" /> Todas</label>
-                @for (modality of editionModalities(); track modality) {
-                  <label><input type="radio" name="edition-filter" [value]="modality" [checked]="editionFilter() === modality" (change)="editionFilter.set(modality)" /> {{ modalityLabel(modality) }}</label>
-                }
-              </div>
-            }
-            <ol class="edition-grid">
-              @for (edition of visibleEditions(); track edition.id) {
-                <li class="edition-card" [class.is-chosen]="chosenEdition()?.id === edition.id" [class.is-done]="edition.lastResult">
-                  <p class="edition-modality">{{ modalityLabel(edition.modality) }}</p>
-                  <strong class="edition-year"><span class="edition-kicker">{{ edition.examFamily }} </span>{{ edition.year }}</strong>
-                  <p class="edition-stats">
-                    {{ edition.objectives }} objetivas@if (edition.discursive) { · {{ edition.discursive }} {{ edition.discursive === 1 ? 'discursiva' : 'discursivas' }} }@if (durationLabel(edition.minutes); as dur) { · {{ dur }} }
-                  </p>
-                  @if (edition.missing.length) {
-                    <p class="edition-missing" [attr.title]="'Anuladas na prova oficial ou ainda não publicadas aqui'">{{ capitalize(missingLabel(edition)) }}</p>
-                  }
-                  @if (edition.lastResult; as last) {
-                    <p class="edition-last">
-                      <span>Sua última: <strong>{{ last.correct }} de {{ last.total }}</strong> · {{ shortDate(last.finishedAt) }}</span>
-                      <button type="button" class="text-button" (click)="openAttempt(last.attemptId)" [disabled]="saving()">Ver resultado</button>
-                    </p>
-                  }
-                  <button [class.outline]="edition.lastResult" (click)="chosenEdition.set(edition); editionDialog.showModal()" [disabled]="saving() || !!data.active || chosenEdition()?.id === edition.id" [attr.aria-describedby]="data.active ? 'editions-active-note' : null">{{ edition.lastResult ? 'Refazer esta prova' : 'Fazer esta prova' }}</button>
-                </li>
-              }
-            </ol>
-            <dialog #editionDialog class="sheet-dialog" aria-labelledby="practice-edition-confirm-title" (close)="chosenEdition.set(null)">
-              @if (chosenEdition(); as edition) {
-                <div class="sheet-dialog-head"><div><p class="sheet-dialog-eyebrow">Prova completa · {{ edition.examFamily }} · {{ modalityLabel(edition.modality) }}</p><h2 id="practice-edition-confirm-title">Começar a prova de {{ edition.year }}?</h2></div><button type="button" class="sheet-close" (click)="editionDialog.close()" aria-label="Fechar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" /></svg></button></div>
-                <div class="sheet-dialog-body">
-                  <div class="sheet-dialog-content">
-                    <dl class="sheet-stats">
-                      <div><dt>Objetivas</dt><dd>{{ edition.objectives }}</dd></div>
-                      @if (edition.discursive) {
-                        <div><dt>Discursivas</dt><dd>{{ edition.discursive }}</dd></div>
-                      }
-                      @if (durationLabel(edition.minutes ?? editions()?.minutes); as dur) {
-                        <div><dt>Tempo</dt><dd>{{ dur }}</dd></div>
-                      }
-                    </dl>
-                    <p>Questões na ordem original. O cronômetro começa agora e você pode pausar quando precisar. Se o tempo acabar, a prova é finalizada com o que estiver salvo.</p>
-                    @if (edition.missing.length) {
-                      <p class="muted">Desta edição, {{ missingLabel(edition) }}: anuladas na prova oficial ou ainda não publicadas aqui.</p>
-                    }
-                  </div>
-                  <div class="sheet-dialog-actions">
-                    <button class="outline" (click)="editionDialog.close()" [disabled]="saving()">Cancelar</button>
-                    <button (click)="startEdition(); editionDialog.close()" [disabled]="saving()">{{ saving() ? 'Preparando a prova…' : 'Começar agora' }}</button>
-                  </div>
-                </div>
-              }
-            </dialog>
-          </section>
-        } @else if (editions()) {
-          <p class="muted">Nenhuma edição tem objetivas publicadas suficientes para uma prova completa ainda.</p>
-        }
-      }
     } @else {
       <section class="page-intro">
-        <h1 id="practice-setup-title" tabindex="-1">Treino parcial</h1>
-        <p>Escolha a área e a quantidade. As questões que você ainda não viu vêm primeiro, e dá para sair e retomar depois.</p>
+        <h1 id="practice-setup-title" tabindex="-1">Treino <i>parcial</i></h1>
+        <p>Questões novas primeiro. Você pode pausar e retomar depois.</p>
       </section>
       @if (availability(); as data) {
         @if (data.active; as active) {

@@ -1,0 +1,131 @@
+import { SavedQuestions } from "./saved-questions";
+import { Component, ElementRef, afterNextRender, afterRenderEffect, computed, inject, input, model, output, signal, viewChild } from "@angular/core";
+import type { Question } from "./main";
+import type { PublicQuestion } from "./public-pages";
+import { QuestionContentComponent } from "./question-content.component";
+import { AnswerReflectionComponent } from "./answer-reflection.component";
+import { QuestionConceptsComponent } from "./question-concepts.component";
+import { PublicQuestionComponent } from "./public-question.component";
+import { CorrectionComponent } from "./correction.component";
+import { optionLetter, hasOptionText } from "./question-options";
+
+@Component({
+  selector: "app-study-reader",
+  imports: [QuestionContentComponent, AnswerReflectionComponent, QuestionConceptsComponent, PublicQuestionComponent, CorrectionComponent],
+  templateUrl: "./study-reader.component.html",
+  styleUrl: "./study-reader.component.css",
+})
+export class StudyReaderComponent {
+  readonly saved = inject(SavedQuestions);
+  readonly question = input.required<Question>();
+  readonly context = input<PublicQuestion | null>(null);
+  readonly position = input<{ index: number; total: number } | null>();
+  readonly currentVersion = input<string | null>();
+  readonly review = input(false);
+  readonly editing = input(false);
+  readonly saving = input(false);
+  readonly loading = input(false);
+  readonly nextTitle = input<string>();
+  readonly error = input("");
+  readonly selected = model("");
+  readonly selectedLetter = computed(() => {
+    const index = this.question().options.findIndex(option => option.id === this.selected());
+    return index < 0 ? "" : optionLetter(index);
+  });
+  readonly confirmAnswer = output<void>();
+  readonly finish = output<void>();
+  readonly canFinish = input(false);
+  readonly exitReader = output<void>();
+  readonly retry = output<void>();
+  readonly advance = output<void>();
+  readonly reopen = output<void>();
+  readonly shown = output<void>();
+  readonly navigate = output<string>();
+  readonly library = output<string>();
+  readonly reflection = output<{ dirty: boolean; saving: boolean }>();
+  readonly letter = optionLetter;
+  readonly text = computed(() => hasOptionText(this.question()));
+  readonly answer = computed(() => this.editing() ? null : this.question().answer);
+  private readonly prior = signal<string | null>(null);
+  readonly retrySummary = signal("");
+  private summary() {
+    const answer = this.answer();
+    const before = this.prior();
+    if (!answer || !before) return "";
+    const letter = (id: string) => optionLetter(this.question().options.findIndex(option => option.id === id));
+    return "Antes, " + letter(before) + ". Agora, " + letter(answer.optionId) + ". " +
+      (answer.correct ? "Resposta correta." : "Gabarito " + letter(answer.correctOptionId) + ".");
+  }
+  readonly segments = computed(() => {
+    const count = this.position()?.total || 1;
+    return Array.from({length: count <= 12 ? count : 1});
+  });
+  readonly backLabel = computed(() => this.context() ? "Voltar à prova" : this.review() ? "Voltar ao caderno de erros" : "Voltar ao banco");
+  readonly title = computed(() => {
+    const q = this.question();
+    return q.provenance ? "Questão " + q.provenance.questionNumber : q.title;
+  });
+  private readonly page = viewChild.required<ElementRef<HTMLElement>>("page");
+  private readonly dock = viewChild.required<ElementRef<HTMLElement>>("dock");
+  readonly dockHeight = signal(0);
+  private readonly confirm = viewChild<ElementRef<HTMLButtonElement>>("confirm");
+
+  constructor() {
+    afterNextRender(() => this.shown.emit());
+    // A ação precede os links da prova na ordem de Tab. Reserve sua altura real
+    // fora da rolagem, inclusive com texto ampliado ou área segura no celular.
+    afterRenderEffect(cleanup => {
+      const dock = this.dock().nativeElement;
+      const measure = () => this.dockHeight.set(dock.offsetHeight);
+      const observer = new ResizeObserver(measure);
+      observer.observe(dock);
+      measure();
+      cleanup(() => observer.disconnect());
+    });
+    afterRenderEffect(onCleanup => {
+      const page = this.page().nativeElement;
+      const correction = this.answer();
+      const changing = this.editing();
+      const failure = this.error();
+      const target = failure ? "[role=alert]" : changing ? "input" : correction ? ".verdict" : "h1";
+      const focus = changing && !failure ? page.querySelector<HTMLElement>("input:checked") : null;
+      page.scrollTop = 0;
+      const element = focus ?? page.querySelector<HTMLElement>(target);
+      // Deixe o navegador publicar a nova árvore acessível antes de anunciar o
+      // veredito. Preserve a navegação se a pessoa já tiver movido o foco.
+      const before = document.activeElement;
+      const focusTarget = () => {
+        if (document.activeElement === before) element?.focus({ preventScroll: !changing && !failure });
+      };
+      if (correction && !failure) {
+        const timer = setTimeout(focusTarget, 180);
+        // Uma retomada também informa a mudança sem ler a tabela inteira.
+        const summary = this.summary();
+        const announcement = setTimeout(() => {
+          if (document.activeElement === element) this.retrySummary.set(summary);
+        }, 480);
+        onCleanup(() => {
+          clearTimeout(timer);
+          clearTimeout(announcement);
+        });
+      } else {
+        this.retrySummary.set("");
+        const frame = requestAnimationFrame(focusTarget);
+        onCleanup(() => cancelAnimationFrame(frame));
+      }
+    });
+  }
+
+  remaining(count: number) {
+    if (count === 0) return "Última";
+    return count === 1 ? "Falta 1" : "Faltam " + count;
+  }
+
+  submit(event: Event) {
+    event.preventDefault();
+    if (this.loading() || this.saving() || !this.selected() || this.answer()) return;
+    this.prior.set(this.question().answer?.optionId ?? null);
+    this.confirm()?.nativeElement.focus({ preventScroll: true });
+    this.confirmAnswer.emit();
+  }
+}

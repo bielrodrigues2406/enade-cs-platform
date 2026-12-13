@@ -65,12 +65,11 @@
 } @else {
   <section class="page-intro">
     <h1 id="flash-title" tabindex="-1">Flashcards</h1>
-    <p>Tente lembrar antes de virar o cartão. Os que você erra voltam logo; os que acerta somem por mais tempo, no ponto certo para não esquecer.</p>
+    <p>Tente lembrar antes de virar. O que você errar volta mais cedo.</p>
   </section>
   @if (error()) { <p class="notice" role="alert">{{ error() }}</p> }
   @if (decks(); as list) {
     @if (!totalDue()) {
-      <app-mascot pose="dormindo" [size]="80" motion="none" />
       <p>Nada vence hoje. Você pode descansar ou conhecer cartões novos.</p>
     }
     <div class="flash-summary">

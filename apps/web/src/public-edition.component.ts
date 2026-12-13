@@ -1,11 +1,13 @@
-import { Component, OnChanges, SimpleChanges, computed, input, output, signal } from "@angular/core";
+import { Component, OnChanges, SimpleChanges, computed, inject, input, output, signal } from "@angular/core";
 import { ApiRequestError, requestJson } from "./api-request";
-import { formatMinutesLabel, modalityLabel } from "./exam-tracks";
+import { formatMinutesLabel } from "./exam-tracks";
+import { examMap, questionNumber, type Collection, type CollectionEdition, type CollectionQuestion } from "./landing-collection";
 import { PublicMissingComponent } from "./public-missing.component";
 import {
   MISSING_PAGE_TITLE, editionEndpoint, isPlainClick, keyLabel, type PublicAddress, type PublicEdition,
 } from "./public-pages";
 import { PublicTrailComponent, type Crumb } from "./public-trail.component";
+import { SavedQuestions } from "./saved-questions";
 
 export type EditionAddress = Extract<PublicAddress, { kind: "edition" }>;
 type EditionState = "loading" | "ready" | "missing" | "error";
@@ -18,10 +20,10 @@ type EditionState = "loading" | "ready" | "missing" | "error";
   selector: "app-public-edition",
   imports: [PublicTrailComponent, PublicMissingComponent],
   templateUrl: "./public-edition.component.html",
-  // Cabeçalho, seções e colofão da edição (até o PORT-3); a lista de questões é desta página.
-  styleUrls: ["./public-edition-masthead.css", "./public-edition.component.css"],
+  styleUrl: "./public-edition.component.css",
 })
 export class PublicEditionComponent implements OnChanges {
+  readonly saved = inject(SavedQuestions);
   readonly address = input.required<EditionAddress>();
   /** Clique comum num link desta página: a aplicação navega sem recarregar. */
   readonly navigate = output<string>();
@@ -32,6 +34,14 @@ export class PublicEditionComponent implements OnChanges {
 
   readonly state = signal<EditionState>("loading");
   readonly edition = signal<PublicEdition | null>(null);
+  readonly index = signal<CollectionEdition | null>(null);
+  readonly slots = computed(() => {
+    const edition = this.index();
+    return edition ? examMap(edition) : [];
+  });
+  readonly hasResolution = computed(() => this.slots().some((item) => item.question?.hasResolution));
+  readonly hasKeyOnly = computed(() => this.slots().some((item) => item.question && !item.question.hasResolution));
+  readonly hasGaps = computed(() => this.slots().some((item) => !item.question));
   readonly error = signal("");
   private request = 0;
 
@@ -51,6 +61,8 @@ export class PublicEditionComponent implements OnChanges {
     const current = ++this.request;
     this.state.set("loading");
     this.error.set("");
+    this.index.set(null);
+    void this.loadMap(current);
     try {
       const edition = await requestJson<PublicEdition>(editionEndpoint(track.id, segment));
       if (current !== this.request) return;
@@ -69,6 +81,20 @@ export class PublicEditionComponent implements OnChanges {
     }
   }
 
+  /** Sem o acervo, a lista de enunciados continua disponível pela rota da edição. */
+  private async loadMap(request: number) {
+    const { track, path } = this.address();
+    const collection = await requestJson<Collection>("/api/collection").catch(() => null);
+    if (request !== this.request) return;
+    const editions = collection?.tracks.find((item) => item.id === track.id)?.editions;
+    this.index.set(editions?.find((item) => item.path === path) ?? null);
+  }
+
+  mapLabel(question: CollectionQuestion, marked: boolean): string {
+    const resolution = question.hasResolution ? "com resolução" : "só gabarito";
+    return `Questão ${question.number}, ${question.subject || question.topic}, ${resolution}${marked ? ", salva" : ""}`;
+  }
+
   follow(event: MouseEvent, path: string) {
     if (!isPlainClick(event)) return;
     event.preventDefault();
@@ -81,16 +107,6 @@ export class PublicEditionComponent implements OnChanges {
 
   keyLabel = keyLabel;
 
-  modality(value: string): string {
-    return modalityLabel(value);
-  }
-
-  duration(minutes: number | null): string | null {
-    return formatMinutesLabel(minutes);
-  }
-
-  /** Número da questão com dois dígitos, alinhado na coluna da lista. */
-  questionNumber(value: number): string {
-    return String(value).padStart(2, "0");
-  }
+  duration = formatMinutesLabel;
+  questionNumber = questionNumber;
 }

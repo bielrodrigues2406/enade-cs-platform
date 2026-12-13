@@ -63,6 +63,9 @@ export async function insertExam(client: Queryable, family: Family, year: number
 export type OfficialOptions = {
   /** Fica em rascunho, sem versão atual. */
   draft?: boolean;
+  /** Vazio para questão publicada só com gabarito (D11). */
+  explanation?: string;
+  subject?: string;
   /** Apresentação em imagem com este recorte (já gravado em question_asset). */
   imageSha?: string;
   /** Texto das alternativas A e B; publicadas, elas não mudam mais. */
@@ -81,11 +84,11 @@ export async function insertOfficial(client: Queryable, exam: OfficialExam, numb
   await client.query(
     `INSERT INTO question_version(id,question_id,version_number,title,topic,prompt,origin,editorial_status,explanation,
        correct_option_id,author_credit,explanation_credit,exam_source_id,key_source_id,source_page,source_question_number,key_page,
-       review_origin,assisted_extractor,assisted_reviewer,reviewed_at,presentation)
-     VALUES($1,$2,1,$3,$4,$5,'OFFICIAL','DRAFT','TEST ONLY explicação',$6,$7,'TEST ONLY comentário',$8,$9,1,$10,1,
-       'ASSISTED','test-only-extractor','test-only-reviewer',clock_timestamp(),$11)`,
+       review_origin,assisted_extractor,assisted_reviewer,reviewed_at,presentation,subject)
+     VALUES($1,$2,1,$3,$4,$5,'OFFICIAL','DRAFT',$12,$6,$7,'TEST ONLY comentário',$8,$9,1,$10,1,
+       'ASSISTED','test-only-extractor','test-only-reviewer',clock_timestamp(),$11,$13)`,
     [id, parent, `TEST ONLY questão ${number}`, topic, prompt, `${id}-A`, exam.credit, exam.id, exam.key, number,
-      options.imageSha ? "IMAGE" : "TEXT"]);
+      options.imageSha ? "IMAGE" : "TEXT", options.explanation ?? "TEST ONLY explicação", options.subject ?? null]);
   for (const [position, letter] of ["A", "B"].entries())
     await client.query("INSERT INTO question_option(question_id,id,text,position) VALUES($1,$2,$3,$4)",
       [id, `${id}-${letter}`, options.optionTexts?.[position] ?? `TEST ONLY ${letter}`, position]);

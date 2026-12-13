@@ -1,0 +1,12 @@
+:host { display: block; }
+.trigger { display: flex; align-items: center; gap: var(--space-2); padding-inline: 0; color: var(--color-study); }
+svg { width: 20px; stroke: currentColor; stroke-width: 1.7; fill: none; }
+dialog { width: min(560px, 94vw); max-height: 85dvh; padding: var(--space-5); background: var(--color-paper); color: var(--color-study-ink); border: none; border-radius: var(--radius-lg); }
+dialog::backdrop { background: var(--color-scrim); }
+.top, li { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); }
+h2 { margin: 0; font: 700 var(--text-2xl)/1.1 var(--font-ui); letter-spacing: -.04em; }
+ul { list-style: none; margin: 0; padding: 0; }
+li { border-top: 1px solid var(--color-border); padding-block: var(--space-3); }
+a { min-height: 44px; overflow-wrap: anywhere; font: var(--text-lg)/1.4 var(--font-reading); text-decoration: none; color: var(--color-study-ink); }
+a:hover { text-decoration: underline; }
+small, p { display: block; color: var(--color-text-muted); font: var(--text-md)/1.5 var(--font-ui); }

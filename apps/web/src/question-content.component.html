@@ -5,7 +5,7 @@
   <p class="ai-flag"><span class="ai-flag-tag">Gerada por IA</span> Questão de treino escrita e conferida por IA, sem revisão humana. Não é de prova oficial.</p>
 }
 
-@if (showsSubject()) {
+@if (showsSubject() && variant !== "page") {
   <p class="question-subject">
     <strong>{{ q.topic }}</strong>
     @if (subjectDetail(); as detail) { <span class="question-subject-detail">{{ detail }}</span> }
@@ -13,12 +13,12 @@
 }
 
 @if (variant === "page") {
-  <h1>{{ q.title }}</h1>
+
   <p class="question-source">
     <span>{{ creditLine(q) }}</span>
     @if (source) {
-      <span>{{ editionLine(source) }}</span>
-      <span>questão {{ source.questionNumber }}, página {{ source.page }} da
+      @if (!isImage()) { <span>{{ editionLine(source) }}</span> }
+      <span>Página {{ source.page }} da
         <a [href]="source.exam.officialUrl" target="_blank" rel="noopener noreferrer" [attr.aria-label]="'Prova oficial: ' + source.exam.title">prova oficial</a></span>
     }
     @if (q.versionNumber > 1) { <span>versão {{ q.versionNumber }}</span> }
@@ -36,47 +36,58 @@
   <figure class="question-sheet">
     <div class="question-images">
       @for (image of q.images!; track image.url; let i = $index) {
-        <img
-          [src]="image.url"
-          [width]="image.width"
-          [height]="image.height"
-          [style.--image-width]="image.width"
-          [attr.loading]="i ? 'lazy' : null"
-          decoding="async"
-          [alt]="imageAlt(i)"
-          (click)="zoom.showModal()"
-        />
+        @if (failed().includes(image.url)) {
+          <p class="missing" role="alert">O recorte da página {{ image.page }} não carregou. Abra a prova oficial ou use “Ler em texto” para consultar a transcrição automática.</p>
+        } @else {
+          <img
+            (error)="unavailable(image.url)"
+            [src]="image.url"
+            [width]="image.width"
+            [height]="image.height"
+            [style.--image-width]="image.width"
+            [attr.loading]="i ? 'lazy' : null"
+            decoding="async"
+            [alt]="imageAlt(i)"
+            tabindex="-1" (click)="openOriginal(zoom, viewport, $event, i)"
+          />
+        }
       }
     </div>
     <figcaption>
       @if (variant === "page") {
-        <span class="question-origin">Recorte da prova original{{ q.images!.length > 1 ? ", em " + q.images!.length + " partes" : "" }}</span>
+        <span class="visually-hidden">{{ source?.exam?.area }}</span>
       } @else {
         <ng-container [ngTemplateOutlet]="examSource" />
       }
       <span class="question-tools">
         <button type="button" class="text-button" [attr.aria-expanded]="reading()" [attr.aria-controls]="'reading-' + q.id" (click)="toggleReading()">Ler em texto</button>
-        <button type="button" class="text-button" (click)="zoom.showModal()">Ampliar</button>
+        @if (!failed().length) { <button type="button" aria-haspopup="dialog" class="text-button" (click)="openOriginal(zoom, viewport)">Ampliar original</button> }
       </span>
     </figcaption>
   </figure>
   <section class="question-reading" [id]="'reading-' + q.id" [hidden]="!reading()" aria-label="Enunciado em texto">
-    <p class="question-reading-note">Transcrição automática do PDF oficial, conferida por agentes, sem revisão humana. Em caso de diferença, vale a imagem.</p>
+    <p class="question-reading-note">Transcrição automática do PDF oficial, conferida por agentes, sem revisão humana. Pode haver erros em códigos, fórmulas e figuras. Confira o original.</p>
     <p class="question-reading-prompt">{{ q.prompt || "Sem transcrição." }}</p>
-    @for (option of q.options; track option.id) {
-      @if (option.text) {
-        <p class="question-reading-option"><strong>{{ option.id }}</strong> {{ option.text }}</p>
+    @if (!assistReading) {
+      @for (option of q.options; track option.id; let i = $index) {
+        @if (option.text) {
+          <p class="question-reading-option"><strong>{{ optionLetter(i) }}</strong> {{ option.text }}</p>
+        }
       }
     }
   </section>
   <dialog #zoom class="zoom" aria-label="Questão ampliada" (click)="$event.target === zoom && zoom.close()">
     <div class="zoom-bar">
-      <span>{{ q.title }}</span>
-      <button type="button" class="outline" (click)="zoom.close()">Fechar</button>
+      <button type="button" class="outline" aria-label="Reduzir original" (click)="adjust(viewport, scale() - 25)">−</button>
+      <button type="button" class="text-button" aria-label="Ajustar à largura" (click)="adjust(viewport, 100)">{{ scale() }}%</button>
+      <button type="button" class="outline" aria-label="Aumentar original" (click)="adjust(viewport, scale() + 25)">+</button>
+      <button type="button" class="text-button" autofocus (click)="zoom.close()">Fechar</button>
     </div>
-    <div class="zoom-body" (click)="$event.target === $event.currentTarget && zoom.close()">
+    <div #viewport class="zoom-body" tabindex="0" role="region" aria-label="Original ampliado. Use as setas para deslocar."
+      (touchstart)="startPinch($event)" (touchmove)="pinch($event, viewport)" (touchend)="startPinch($event)"
+      (touchcancel)="startPinch($event)" [style.--scale]="scale() / 100">
       @for (image of q.images!; track image.url) {
-        <img [src]="image.url" [width]="image.width" [height]="image.height" [style.--image-width]="image.width" alt="" />
+        <img [src]="image.url" [width]="image.width" [height]="image.height" alt="" />
       }
     </div>
   </dialog>

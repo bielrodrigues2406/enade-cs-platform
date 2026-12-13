@@ -12,7 +12,7 @@ import { errorCounts } from "./progress.js";
 import { eligible, PRACTICE_SOURCES, type PracticeSource } from "./practice-eligibility.js";
 import { formatDiscursiveSummary } from "./practice-discursive.js";
 import { blockOf, blueprintForSource, MAX_EDITION_QUESTIONS, type BlueprintBlock } from "./exam-blueprint.js";
-import { enabledFamilies } from "./exam-families.js";
+import { allowsExplanation, enabledFamilies } from "./exam-families.js";
 import type { ApiRequest } from "./http-request.js";
 
 /** Texto mostrado no lugar de uma questão cuja família foi desligada (ADR-017). */
@@ -265,6 +265,7 @@ function formatAttemptItem(row: Item, complete: boolean, resources: AttemptResou
   const exam = row.examSourceId ? resources.bySource.get(row.examSourceId) : null;
   const key = row.keySourceId ? resources.bySource.get(row.keySourceId) : null;
   const withdrawn = exam ? !enabled.includes(exam.examFamily) : false;
+  const comment = !withdrawn && allowsExplanation(exam?.examFamily);
   return {
     position: row.position,
     // Explicit projection prevents study answers and editorial keys from
@@ -285,8 +286,8 @@ function formatAttemptItem(row: Item, complete: boolean, resources: AttemptResou
     answer: { optionId: row.optionId, marked: row.marked, revision: row.revision },
     ...(complete ? { result: {
       correct: row.optionId === null ? null : row.optionId === row.correctOptionId,
-      correctOptionId: row.correctOptionId, explanation: withdrawn ? "" : row.explanation, reviewNote: withdrawn ? null : row.reviewNote,
-      explanationCredit: row.explanationCredit || row.authorCredit,
+      correctOptionId: row.correctOptionId, explanation: comment ? row.explanation : "", reviewNote: comment ? row.reviewNote : null,
+      explanationCredit: allowsExplanation(exam?.examFamily) ? row.explanationCredit || row.authorCredit : null,
       ...(key ? { answerKey: {
         id: key.id, title: key.title, officialUrl: key.officialUrl, sha256: key.sha256,
         page: row.keyPage, finality: key.finality,

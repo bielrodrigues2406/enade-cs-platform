@@ -1,3 +1,4 @@
+import { EditionRecapComponent, type EditionPlace } from "./edition-recap.component";
 import type { CoreAreaSummary } from "./core.types";
 import { libraryPath } from "./study-navigation";
 import { FormsModule } from "@angular/forms";
@@ -11,7 +12,6 @@ import { EngagementService } from "./engagement.service";
 import { NewsService } from "./news.service";
 import { ResumeService, type ResumePlace } from "./resume.service";
 import { originLabel } from "./origin-label";
-import { AnswerKeyPromoComponent } from "./answer-key-promo.component";
 import type { ReviewItem } from "./review.component";
 import { recallHomeSnapshot, rememberHomeSnapshot, type AreaProgress, type HomeCatalog, type Notebook, type Progress } from "./home-snapshot";
 
@@ -49,7 +49,7 @@ const monday = (date: Date) => {
  * na prova existem só no ENADE Computação. Usa somente dados reais da pessoa.
  */
 @Component({
-  imports: [MascotComponent, FormsModule, AnswerKeyPromoComponent],
+  imports: [EditionRecapComponent, MascotComponent, FormsModule],
   selector: "app-home",
   templateUrl: "./home.component.html",
   styleUrl: "./home.component.css",
@@ -65,6 +65,8 @@ export class HomeComponent implements OnChanges {
   @Output() answerKey = new EventEmitter<void>();
   @Output() review = new EventEmitter<void>();
   @Output() register = new EventEmitter<void>();
+  @Output() navigate = new EventEmitter<string>();
+  @Output() resumeEdition = new EventEmitter<string>();
   @Output() openQuestion = new EventEmitter<string>();
   @Output() retry = new EventEmitter<ReviewItem>();
   /** Novo treino: simulado de uma área ou os erros prontos. */
@@ -129,6 +131,9 @@ export class HomeComponent implements OnChanges {
   ngOnChanges(changes: SimpleChanges) {
     const change = changes["track"];
     if (change && !change.firstChange && change.previousValue?.id !== change.currentValue?.id) {
+      this.catalog.set(null);
+      this.notebook.set(null);
+      this.progress.set(null);
       this.format.set(null);
       this.studyArea.set(null);
       void this.load();
@@ -161,6 +166,20 @@ export class HomeComponent implements OnChanges {
     this.abort.abort();
   }
 
+  editionPlace(): EditionPlace | null {
+    const place = this.resumePlace.last();
+    if (this.active() || place?.kind !== "question" || !this.track || typeof place.path !== "string") return null;
+    if (!place.path.startsWith(this.track.path + "/")) return null;
+    return place as EditionPlace;
+  }
+
+  localPlace() {
+    const place = this.resumePlace.last();
+    if (this.active() || !place) return null;
+    if (place.kind === "lesson") return this.isEnadeComputing() ? place : null;
+    return place.path || (place.trackId && place.trackId !== this.trackId) ? null : place;
+  }
+
   answeredCount() {
     return this.catalog()?.summary.answered ?? 0;
   }
@@ -181,7 +200,7 @@ export class HomeComponent implements OnChanges {
   }
   // Erradas primeiro (as mais antigas, como no caderno), depois as novas.
   retryItems() {
-    return this.notebook()?.items.slice(0, 3) ?? [];
+    return this.notebook()?.items.filter(item => item.id !== this.editionPlace()?.id).slice(0, 3) ?? [];
   }
   pending() {
     return this.catalog()?.suggestions ?? [];
@@ -324,7 +343,12 @@ export class HomeComponent implements OnChanges {
       return { label, now: i === 0, exam: i === count - 1 };
     });
   }
-  private async load() {
+  readonly catalogFailed = signal(false);
+  loadNews() {
+    return this.news.state()?.items.filter(item => item.action?.destination !== "gabarito").slice(0, 2) ?? [];
+  }
+  async load() {
+    this.catalogFailed.set(false);
     const get = async <T>(path: string): Promise<T | null> => {
       try {
         const res = await fetch("/api/" + path, { signal: this.abort.signal });
@@ -344,6 +368,7 @@ export class HomeComponent implements OnChanges {
     this.format.set(dossier ? latestFormat(dossier.formats) : null);
     if (notebook) this.notebook.set(notebook);
     if (progress) this.progress.set(progress);
+    this.catalogFailed.set(!catalog);
     if (catalog) this.catalog.set(catalog);
     // Escolhe a pose com os dados resolvidos, antes do primeiro gesto.
     this.introPose.set(this.active() ? "relogio" : this.readyErrors() ? "lupa" : this.justAfterExam() ? "prova-entregue" : "contente");
@@ -369,7 +394,8 @@ export class HomeComponent implements OnChanges {
 
   /** Volta ao último lugar: a questão aberta ou a lição lida. */
   continueFrom(place: ResumePlace) {
-    if (place.kind === "question") this.openQuestion.emit(place.id);
+    if (place.kind === "question" && place.path) this.resumeEdition.emit(place.id);
+    else if (place.kind === "question") this.openQuestion.emit(place.id);
     else this.lesson.emit({ slug: place.slug, concept: place.concept });
   }
 }

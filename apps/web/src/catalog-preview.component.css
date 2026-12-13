@@ -1,0 +1,6 @@
+:host { display:block; padding:var(--space-4); background:var(--color-paper); border-radius:var(--radius-md); overflow-wrap:anywhere; }
+p { margin:0; }
+@media(prefers-reduced-motion:no-preference) {
+  app-question-content { animation:reveal 220ms var(--ease-out); }
+}
+@keyframes reveal { from { opacity:0; transform:translateY(-6px); } }

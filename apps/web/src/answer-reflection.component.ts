@@ -1,13 +1,12 @@
 import { requestJson } from "./api-request";
 import { Component, EventEmitter, HostListener, Input, Output, signal } from "@angular/core";
 import { FormsModule } from "@angular/forms";
-import { MascotComponent } from "./mascot.component";
 
 type Reflection = { text: string; revision: number };
 
 @Component({
   selector: "app-answer-reflection",
-  imports: [FormsModule, MascotComponent],
+  imports: [FormsModule],
   templateUrl: "./answer-reflection.component.html",
   styleUrl: "./answer-reflection.component.css",
 })

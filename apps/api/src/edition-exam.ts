@@ -1,3 +1,5 @@
+import { examCovers, type CoverImage } from "./exam-covers.js";
+import { publicCatalog } from "./public-catalog.js";
 import { randomUUID } from "node:crypto";
 import { Body, Controller, Get, Param, Post, Req } from "@nestjs/common";
 import { db } from "./database.js";
@@ -69,16 +71,33 @@ async function lastResults(owner: string): Promise<Map<string, LastResult>> {
   return new Map(rows.map(({ source, ...result }) => [source, result]));
 }
 
+/** Só a folha de rosto de edições públicas. Algumas provas começam na questão 1. */
+async function titlePages(track: string | null) {
+  const pages = new Map<string, CoverImage>();
+  const [catalog, covers] = await Promise.all([publicCatalog(), examCovers()]);
+  for (const course of catalog.tracks) {
+    if (track && track !== course.id) continue;
+    for (const exam of course.editions) {
+      const cover = covers.byExam.get(exam.examSha256);
+      if (cover?.titlePage && cover.images[0]) pages.set(exam.sourceId, cover.images[0]);
+    }
+  }
+  return pages;
+}
+
 @Controller("api/editions")
 export class EditionExamController {
   @Get() async list(@Req() req: ApiRequest) {
     const user = await requireIdentity(req);
     const track = await trackParam(req.query?.track);
-    const last = await lastResults(user.id);
+    const [last, available, pages] = await Promise.all([
+      lastResults(user.id), editions(track), titlePages(track).catch(() => null),
+    ]);
     return {
       minutes: EDITION_MINUTES,
-      editions: (await editions(track)).map(({ numbers, ...edition }) => ({
+      editions: available.map(({ numbers, ...edition }) => ({
         ...edition,
+        cover: pages?.get(edition.id) ?? null,
         // Caderno compartilhado tem questões de outros cursos: lacunas não dizem nada.
         missing: edition.modality === "COMUM" ? [] : missingNumbers(numbers),
         lastResult: last.get(edition.id) ?? null,

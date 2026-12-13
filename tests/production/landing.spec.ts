@@ -169,3 +169,26 @@ test("the page reflows from 320 to 1440 px without horizontal scrolling", async 
     await page.screenshot({ path: `test-results/production-landing-${width}.png`, fullPage: true });
   }
 });
+
+test("mapa respeita o tamanho oficial, mostra lacunas sem link e abre uma questão com Enter", async ({ page }) => {
+  const path = "/enade/computacao/2095-bacharelado";
+  const errors = watchErrors(page);
+  await page.goto(ORIGIN + path);
+  const map = page.getByRole("navigation", { name: "Mapa da prova" });
+  await expect(map.getByRole("listitem")).toHaveCount(45);
+  await expect(map.getByRole("link")).toHaveCount(3);
+  await expect(map.getByRole("listitem").last()).toContainText("45 indisponível");
+  const link = map.getByRole("link", { name: /^Questão 2, .*com resolução$/ });
+  await expect(link).toHaveAttribute("href", path + "/q2");
+  await expect(link).toHaveText("02");
+  for (const width of [320, 390, 768, 1440]) {
+    await page.setViewportSize({ width, height: 844 });
+    const size = await link.boundingBox();
+    expect(size?.height).toBeGreaterThanOrEqual(44);
+    expect(size?.width).toBeGreaterThanOrEqual(44);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+  }
+  await link.press("Enter");
+  await expect(page).toHaveURL(ORIGIN + path + "/q2");
+  expect(errors).toEqual([]);
+});

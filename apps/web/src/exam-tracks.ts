@@ -10,6 +10,7 @@ export type ExamFamilySummary = {
   slug: string;
   name: string;
   fullName: string;
+  category?: string;
   authorCredit: string;
 };
 
@@ -210,7 +211,7 @@ export function matchesShelfQuery(track: ExamTrack, query: string): boolean {
   const normalize = (text: string) => text.normalize("NFD").replace(/\p{Diacritic}/gu, "").toLowerCase();
   const terms = normalize(query).split(/\s+/).filter(Boolean);
   if (!terms.length) return true;
-  const haystack = normalize([track.name, track.family.name, track.family.fullName, track.family.authorCredit, track.course.name].join(" "));
+  const haystack = normalize([track.name, track.family.name, track.family.fullName, track.family.category, track.family.authorCredit, track.course.name].join(" "));
   return terms.every((term) => haystack.includes(term));
 }
 
