@@ -38,7 +38,7 @@ const SECRET_TEXTS = ["TEST ONLY explicação", "TEST ONLY comentário"];
 const sources: string[] = [];
 const images = { published: "", draft: "", disabled: "" };
 const covers = { published: "", disabled: "" };
-let withdrawnParent = "";
+let withdrawnParent = "", firstVersion = "";
 let app: Awaited<ReturnType<typeof createApp>>, base: string;
 
 const sha256 = (bytes: Buffer | string) => createHash("sha256").update(bytes).digest("hex");
@@ -80,8 +80,8 @@ before(async () => {
       return created;
     };
     const bach = await exam("ENADE"), lic = await exam("ENADE", "LICENCIATURA");
-    await insertOfficial(client, bach, 1, AREA, CODE_PROMPT);
-    await insertOfficial(client, bach, 2, AREA, REPEATED_PROMPT);
+    firstVersion = await insertOfficial(client, bach, 1, AREA, CODE_PROMPT, { subject: "TEST ONLY programação" });
+    await insertOfficial(client, bach, 2, AREA, REPEATED_PROMPT, { explanation: "" });
     await insertOfficial(client, bach, 3, AREA, "TEST ONLY PUBLIC recorte", { imageSha: images.published });
     await insertOfficial(client, bach, 4, AREA, "TEST ONLY PUBLIC rascunho", { draft: true, imageSha: images.draft });
     // A mesma questão, com caixa e espaços diferentes, na prova de licenciatura.
@@ -249,6 +249,8 @@ test("the public API reads editions and questions without a session and never re
   noSecrets(JSON.stringify([edition, question]), "API");
 
   const image = await json(`/api/tracks/enade-computacao/editions/${YEAR}-bacharelado/questions/3`);
+  assert.equal(image.coverUrl, `/api/exam-covers/${covers.published}.webp`);
+  assert.equal(question.coverUrl, null, "licenciatura sem capa própria não herda a de bacharelado");
   assert.equal(image.presentation, "IMAGE");
   assert.deepEqual(image.images.map((item: any) => item.url), [`/api/question-images/${images.published}.webp`]);
 
@@ -263,11 +265,15 @@ test("the collection lists each published official question by track and edition
   assert.equal(tracks.some((track: any) => track.id === "poscomp"), false, "família desligada fica de fora");
   const enade = tracks.find((track: any) => track.id === "enade-computacao");
   const bachelor = enade.editions.find((edition: any) => edition.path === BACH);
-  assert.deepEqual(Object.keys(bachelor).sort(), ["cover", "path", "questions", "shortLabel", "year"]);
+  assert.deepEqual(Object.keys(bachelor).sort(), ["cover", "path", "questionCount", "questions", "shortLabel", "year"]);
+  assert.equal(bachelor.questionCount, 45, "formato da prova, mesmo quando só parte está publicada");
   assert.deepEqual([bachelor.shortLabel, bachelor.year], [`${YEAR} · Bacharelado`, YEAR]);
   assert.deepEqual(bachelor.questions.map((question: any) => [question.number, question.path]),
     [1, 2, 3].map((n) => [n, `${BACH}/q${n}`]));
-  assert.deepEqual(Object.keys(bachelor.questions[0]).sort(), ["number", "path", "topic"]);
+  assert.deepEqual(Object.keys(bachelor.questions[0]).sort(), ["hasResolution", "number", "path", "subject", "topic", "versionId"]);
+  assert.deepEqual(bachelor.questions.map((q: any) => q.subject), ["TEST ONLY programação", null, null]);
+  assert.equal(bachelor.questions[0].versionId, firstVersion);
+  assert.deepEqual(bachelor.questions.map((q: any) => q.hasResolution), [true, false, true]);
   noSecrets(JSON.stringify(tracks), "coleção");
 });
 

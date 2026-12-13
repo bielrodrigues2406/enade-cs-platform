@@ -1,3 +1,5 @@
+import { ResumeService } from "./resume.service";
+import { SavedListComponent } from "./saved-list.component";
 import {
   Component,
   ElementRef,
@@ -28,15 +30,19 @@ import {
   fanPaths,
   hitsByEdition,
   leadText,
+  questionNumber,
+  searchRows,
   searchUrl,
   splitText,
   type Collection,
   type SearchResult,
 } from "./landing-collection";
 import { MascotService } from "./mascot.service";
+import { isPlainClick } from "./public-pages";
 
 /** Espera entre a última tecla e a busca no servidor. */
 const SEARCH_DEBOUNCE_MS = 140;
+const RESULT_PAGE_SIZE = 12;
 /** Id do campo de busca: o atalho "/" e o botão "Buscar um assunto" levam a ele. */
 export const LANDING_SEARCH_ID = "isso-ja-caiu-assunto";
 const HOME_ASK_LEAD = "Busque um assunto. As provas onde ele caiu se acendem, com o número de questões.";
@@ -60,7 +66,7 @@ let cachedCollection: Collection | null = null;
  */
 @Component({
   selector: "app-landing",
-  imports: [CourseExamComponent, CoverShelfComponent, ExamIndexComponent],
+  imports: [SavedListComponent, CourseExamComponent, CoverShelfComponent, ExamIndexComponent],
   templateUrl: "./landing.component.html",
   styleUrl: "./landing.component.css",
 })
@@ -74,6 +80,25 @@ export class LandingComponent implements OnInit, OnChanges, OnDestroy {
   readonly navigate = output<string>();
   /** "Abrir o banco de questões". */
   readonly start = output<void>();
+  readonly resume = output<string>();
+  private readonly history = inject(ResumeService);
+  readonly bookmark = computed(() => {
+    const last = this.history.last();
+    if (this.course() || last?.kind !== "question") return null;
+    if (!last.path) return { id: last.id, title: last.title, reference: "Banco de questões" };
+    for (const track of this.collection()?.tracks ?? []) {
+      for (const edition of track.editions) {
+        const at = edition.questions.findIndex(q => q.versionId === last.id && q.path === last.path);
+        if (at < 0) continue;
+        const q = edition.questions[at];
+        const left = edition.questions.length - at - 1;
+        const family = this.tracks().find(t => t.id === track.id)?.family.name ?? "";
+        const rest = left === 0 ? "Última" : left === 1 ? "Falta 1" : "Faltam " + left;
+        return { id: last.id, title: q.subject || q.topic, reference: `${family} ${edition.year} · Questão ${q.number} · ${rest}` };
+      }
+    }
+    return null;
+  });
   readonly register = output<void>();
   /** Área escolhida em "Como é a prova." (só na página de curso). */
   readonly area = output<string>();
@@ -81,6 +106,7 @@ export class LandingComponent implements OnInit, OnChanges, OnDestroy {
   readonly settled = output<string>();
 
   readonly mascot = inject(MascotService);
+  readonly questionNumber = questionNumber;
   readonly searchId = LANDING_SEARCH_ID;
   readonly splitText = splitText;
 
@@ -117,14 +143,24 @@ export class LandingComponent implements OnInit, OnChanges, OnDestroy {
 
   /** Texto digitado, escopo escolhido e o último resultado mostrado. */
   readonly query = signal("");
+  readonly resolved = signal(false);
+  readonly limit = signal(RESULT_PAGE_SIZE);
   readonly scope = signal<string | null>(null);
   private readonly result = signal<SearchResult | null>(null);
   /** Assunto da contagem: vazio enquanto a palavra mal começou e ainda não achou nada. */
   readonly shown = signal("");
+  readonly pending = signal(false);
   readonly suggestions = signal<SearchResult["suggestions"]>([]);
   readonly searchError = signal("");
   readonly count = computed(() => countLine(this.allShelves(), this.scope(), this.shown(), this.result()));
-  readonly hits = computed(() => (this.shown() ? hitsByEdition(this.result()) : null));
+  readonly hits = computed(() => (this.shown() && this.result() ? hitsByEdition(this.result()) : null));
+
+  readonly matches = computed(() => {
+    const collection = this.collection();
+    if (!collection || this.searchError() || (this.pending() && !this.result())) return [];
+    return searchRows(collection, this.tracks(), this.scope(), this.hits(), this.resolved());
+  });
+  readonly visibleRows = computed(() => this.matches().slice(0, this.limit()));
 
   private readonly page = viewChild.required<ElementRef<HTMLElement>>("page");
   private readonly pile = viewChild<ElementRef<HTMLElement>>("pile");
@@ -185,6 +221,32 @@ export class LandingComponent implements OnInit, OnChanges, OnDestroy {
     this.searchTimer = setTimeout(() => void this.search(true), SEARCH_DEBOUNCE_MS);
   }
 
+  toggleResolved(checked: boolean) {
+    this.resolved.set(checked);
+    this.result.set(null);
+    this.suggestions.set([]);
+    void this.search(false);
+  }
+
+  followQuestion(event: MouseEvent, path: string) {
+    if (!isPlainClick(event)) return;
+    event.preventDefault();
+    const url = new URL(location.href);
+    url.searchParams.set("q", this.query().trim());
+    if (this.resolved()) url.searchParams.set("resolved", "1");
+    else url.searchParams.delete("resolved");
+    if (this.scope()) url.searchParams.set("track", this.scope()!);
+    else url.searchParams.delete("track");
+    history.replaceState(history.state, "", url);
+    this.navigate.emit(path);
+  }
+
+  showMore() {
+    const first = this.limit();
+    this.limit.update((limit) => limit + RESULT_PAGE_SIZE);
+    this.afterRender(() => this.page().nativeElement.querySelectorAll<HTMLAnchorElement>(".in-results a")[first]?.focus());
+  }
+
   pickSuggestion(term: string) {
     this.query.set(term);
     void this.search(false);
@@ -199,7 +261,9 @@ export class LandingComponent implements OnInit, OnChanges, OnDestroy {
     if (this.course()) {
       if (scope === this.course()) return;
       const path = this.tracks().find((track) => track.id === scope)?.path ?? "/";
-      this.navigate.emit(scopePath(path, this.query()));
+      const url = scopePath(path, this.query());
+      const suffix = this.resolved() ? `${url.includes("?") ? "&" : "?"}resolved=1` : "";
+      this.navigate.emit(url + suffix);
       return;
     }
     this.scope.set(scope);
@@ -243,7 +307,11 @@ export class LandingComponent implements OnInit, OnChanges, OnDestroy {
     clearTimeout(this.searchTimer);
     this.courseTitle = null;
     this.scope.set(this.course());
-    this.query.set(new URLSearchParams(location.search).get("q") ?? "");
+    const params = new URLSearchParams(location.search);
+    const track = params.get("track");
+    if (!this.course() && this.tracks().some(t => t.id === track)) this.scope.set(track);
+    this.query.set(params.get("q") ?? "");
+    this.resolved.set(params.get("resolved") === "1");
     this.result.set(null);
     this.shown.set("");
     if (this.browsable()) void this.search(false);
@@ -268,7 +336,7 @@ export class LandingComponent implements OnInit, OnChanges, OnDestroy {
 
   /** Assunto no endereço leva à busca; "#todas-as-provas" (o "Provas" do topo, de outra página), ao sumário. */
   private revealAddressTarget() {
-    if (this.query()) {
+    if (this.query() || this.resolved()) {
       this.ask()?.nativeElement.scrollIntoView();
       this.searchInput()?.focus({ preventScroll: true });
       return;
@@ -289,24 +357,31 @@ export class LandingComponent implements OnInit, OnChanges, OnDestroy {
   }
 
   private async search(typing: boolean) {
+    clearTimeout(this.searchTimer);
     const typed = this.query().trim();
     const request = ++this.searchRequest;
     this.searchAbort?.abort();
     this.searchAbort = new AbortController();
+    this.pending.set(true);
     try {
-      const result = await requestJson<SearchResult>(searchUrl(typed, this.scope()), { signal: this.searchAbort.signal });
+      const result = await requestJson<SearchResult>(searchUrl(typed, this.scope(), this.resolved()), { signal: this.searchAbort.signal });
       if (request !== this.searchRequest) return;
       this.searchError.set("");
       this.suggestions.set(result.suggestions);
       // Enquanto a palavra começa ("ár" de "árvore"), fica o último resultado.
       const partial = typing && !result.total && result.partial;
       if (partial && this.result()?.total) return;
+      this.limit.set(RESULT_PAGE_SIZE);
       this.result.set(result);
       this.shown.set(partial ? "" : typed);
     } catch (error) {
       if (error instanceof Error && error.name === "AbortError") return;
       if (request !== this.searchRequest) return;
+      this.result.set(null);
+      this.shown.set("");
       this.searchError.set(error instanceof Error ? error.message : "Não foi possível buscar agora.");
+    } finally {
+      if (request === this.searchRequest) this.pending.set(false);
     }
   }
 
@@ -344,7 +419,8 @@ export class LandingComponent implements OnInit, OnChanges, OnDestroy {
     if (event.key === "ArrowDown" && target?.id === LANDING_SEARCH_ID) {
       event.preventDefault();
       const shelf = this.shelf()?.nativeElement as HTMLElement | undefined;
-      shelf?.querySelector<HTMLElement>(".vt-book.is-hit, .vt-shelf:not([hidden]) .vt-book")?.focus();
+      const first = this.hits() ? ".vt-shelf:not([hidden]) .vt-book.is-hit" : ".vt-shelf:not([hidden]) .vt-book";
+      shelf?.querySelector<HTMLElement>(first)?.focus();
     }
   };
 

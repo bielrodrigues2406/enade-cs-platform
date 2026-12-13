@@ -1,116 +1,114 @@
-
-    <section class="home-cover" aria-labelledby="home-title">
-      <div class="cover-head">
-        <div class="cover-text">
-          <p class="cover-date">{{ todayLabel }}</p>
-          <h1 id="home-title">
-            {{ greeting }}.
-            @if (daysLeft(); as days) {
-              {{ days.before }}<span class="cover-mark">{{ days.count }}</span
-              >{{ days.after }}
-            } @else {
-              Bons estudos para o próximo {{ examName() }}.
-            }
-          </h1>
-          <p class="cover-summary">{{ coverSummary() }}</p>
+    @if (editionPlace(); as place) {
+      <section class="return-home">
+        <p class="dateline">{{ examName() }} · {{ todayLabel }}</p>
+        <h1>{{ greeting }}<i>.</i></h1>
+        @defer (on immediate) {
+          <app-edition-recap [place]="place" [trackId]="track!.id" (resume)="continueFrom(place)" (navigate)="navigate.emit($event)" />
+        } @placeholder {
+          <p role="status">Abrindo {{ place.title }}…</p>
+        }
+        <div class="return-tools">
+          <button type="button" class="text-button" (click)="review.emit()">
+            Caderno de erros @if (incorrectCount()) { ({{ incorrectCount() }}) }
+          </button>
+          <button type="button" class="text-button" (click)="browse.emit()">Banco de questões</button>
         </div>
-        <div class="cover-actions">
-          @if (active(); as attempt) {
-            <button class="cover-primary" (click)="resume.emit(attempt.id)" [attr.aria-label]="'Retomar: ' + activeLabel()">
-              {{ attempt.kind === "EDITION" ? "Retomar a prova" : attempt.kind === "FORMAT" ? "Retomar o simulado" : "Retomar o treino" }}
-              <span aria-hidden="true">→</span>
-            </button>
-          } @else if (nextQuestion(); as next) {
-            <button
-              class="cover-primary"
-              (click)="openQuestion.emit(next.id)"
-              [attr.aria-label]="
-                (answeredCount() ? 'Continuar com: ' : 'Começar por: ') +
-                next.title
-              "
-            >
-              {{
-                answeredCount() ? "Continuar estudando" : "Começar a resolver"
-              }}
-              <span aria-hidden="true">→</span>
-            </button>
-          } @else {
-            <button class="cover-primary" (click)="browse.emit()">
-              Abrir o banco de questões <span aria-hidden="true">→</span>
-            </button>
-          }
-        </div>
-      </div>
-      @if (weeks().length) {
-        <ol class="cover-weeks" aria-label="Semanas até a prova">
-          @for (week of weeks(); track week.label; let i = $index) {
-            <li
-              [class.is-now]="week.now"
-              [class.is-exam]="week.exam"
-              [style.--i]="i"
-            >
-              <span class="week-label">{{ week.label }}</span>
-              @if (week.now) {
-                <span class="week-chip">
-                  <span class="week-chip-type">{{ todayChip }}</span>
-                  <span>Você está aqui</span>
-                </span>
+      </section>
+    } @else {
+      <section class="home-cover" aria-labelledby="home-title">
+        <div class="cover-head">
+          <div class="cover-text">
+            <p class="cover-date">{{ examName() }} · {{ todayLabel }}</p>
+            <h1 id="home-title">
+              {{ greeting }}.
+              @if (daysLeft(); as days) {
+                {{ days.before }}<span class="cover-mark">{{ days.count }}</span
+                >{{ days.after }}
+              } @else {
+                <i>Bons estudos para {{ examName() === "PND" ? "a próxima" : "o próximo" }} {{ examName() }}.</i>
               }
-              @if (week.exam) {
-                <span class="week-chip">
-                  <span class="week-chip-type">DOM 29 · PROVA</span>
-                  <span>ENADE 2026, 4 horas</span>
-                </span>
-              }
-            </li>
-          }
-        </ol>
-      }
-    </section>
-
-    @if (isEnadeComputing() && !daysLeft()) {
-      <app-answer-key-promo class="home-answer-key" (open)="answerKey.emit()" />
-    }
-
-    <p class="mascot-intro">
-      @if (mascot.enabled()) {
-        <span class="home-mascot-slot" aria-hidden="true">
-          @if (introPose(); as pose) {
-            <app-mascot [pose]="pose" [size]="64" [motion]="pose === 'contente' ? 'greet' : 'none'" />
-          }
-        </span>
-      }
-      <span>
-        @if (progress()?.active) { Seu treino está salvo. Retome quando estiver pronto. }
-        @else if (readyErrors()) { Há conceitos esperando uma nova tentativa no caderno. }
-        @else if (justAfterExam()) { A prova passou. Confira o gabarito extraoficial e veja quanto você acertou. }
-        @else if (engagement.state(); as goal) {
-          @if (goal.today < goal.goal) { Faltam {{ goal.goal - goal.today }} questões para sua meta de hoje. }
-          @else { Sua meta de hoje está feita. Volte quando quiser. }
-        } @else { Escolha uma área e tente lembrar antes de conferir. }
-      </span>
-    </p>
-    <div class="home-board">
-      <section class="home-todo" aria-labelledby="home-todo-title">
-        <div class="board-head">
-          <h2 id="home-todo-title">Para você estudar</h2>
-          <span>em ordem de prioridade</span>
-        </div>
-        @if (!catalog()) {
-          <p class="todo-loading" role="status">Carregando suas questões…</p>
-        } @else {
-          @if (!active() && resumePlace.last(); as place) {
+            </h1>
+            <p class="cover-summary">{{ coverSummary() }}</p>
+          </div>
+          @if (localPlace(); as place) {
             <section class="todo-group" aria-labelledby="home-continue">
               <h3 id="home-continue" class="group-title">Continuar de onde parou</h3>
-              <article class="todo-card">
+              <article class="local-bookmark">
                 <div class="todo-text">
                   <span class="todo-meta">{{ place.kind === "lesson" ? "Lição · " + place.area : "Questão" }}</span>
                   <strong>{{ place.title }}</strong>
                 </div>
-                <button (click)="continueFrom(place)">Continuar</button>
+                <button class="cover-primary" (click)="continueFrom(place)">Continuar <span aria-hidden="true">→</span></button>
               </article>
             </section>
+          } @else {
+            <div class="cover-actions">
+              @if (active(); as attempt) {
+                <button class="cover-primary" (click)="resume.emit(attempt.id)" [attr.aria-label]="'Retomar: ' + activeLabel()">
+                  {{ attempt.kind === "EDITION" ? "Retomar a prova" : attempt.kind === "FORMAT" ? "Retomar o simulado" : "Retomar o treino" }}
+                  <span aria-hidden="true">→</span>
+                </button>
+              } @else if (nextQuestion(); as next) {
+                <button
+                  class="cover-primary"
+                  (click)="openQuestion.emit(next.id)"
+                  [attr.aria-label]="
+                    (answeredCount() ? 'Continuar com: ' : 'Começar por: ') +
+                    next.title
+                  "
+                >
+                  {{
+                    answeredCount() ? "Continuar estudando" : "Começar a resolver"
+                  }}
+                  <span aria-hidden="true">→</span>
+                </button>
+              } @else {
+                <button class="cover-primary" (click)="browse.emit()">
+                  Abrir o banco de questões <span aria-hidden="true">→</span>
+                </button>
+              }
+            </div>
           }
+        </div>
+        @if (weeks().length) {
+          <ol class="cover-weeks" aria-label="Semanas até a prova">
+            @for (week of weeks(); track week.label; let i = $index) {
+              <li
+                [class.is-now]="week.now"
+                [class.is-exam]="week.exam"
+                [style.--i]="i"
+              >
+                <span class="week-label">{{ week.label }}</span>
+                @if (week.now) {
+                  <span class="week-chip">
+                    <span class="week-chip-type">{{ todayChip }}</span>
+                    <span>Você está aqui</span>
+                  </span>
+                }
+                @if (week.exam) {
+                  <span class="week-chip">
+                    <span class="week-chip-type">DOM 29 · PROVA</span>
+                    <span>ENADE 2026, 4 horas</span>
+                  </span>
+                }
+              </li>
+            }
+          </ol>
+        }
+      </section>
+
+    }
+    <div class="home-board">
+      <section class="home-todo" aria-labelledby="home-todo-title">
+        <div class="board-head">
+          <h2 id="home-todo-title">Para você estudar</h2>
+        </div>
+        @if (catalogFailed()) {
+          <p role="alert">Não foi possível atualizar suas questões.</p>
+          <button class="outline" (click)="load()">Tentar novamente</button>
+        } @else if (!catalog()) {
+          <p class="todo-loading" role="status">Carregando suas questões…</p>
+        } @else {
           @if (active(); as attempt) {
             <section class="todo-group" aria-labelledby="home-active">
               <h3 id="home-active" class="group-title">Em andamento</h3>
@@ -137,25 +135,9 @@
               </article>
             </section>
           }
-          @if (isEnadeComputing() && studyArea(); as a) {
-            <section class="todo-group" aria-labelledby="home-library">
-              <h3 id="home-library" class="group-title">Estudar na Biblioteca</h3>
-              <article class="todo-card">
-                <div class="todo-text">
-                  <span class="todo-meta">Área prioritária · {{ a.share }}% das questões específicas</span>
-                  <strong>{{ a.title }}</strong>
-                  <span class="todo-status">
-                    Peso na prova e sua confiança ({{ a.confidence.value }}%) colocam esta área na frente.
-                    @if (a.lessons) { {{ a.lessons }} lições, com exemplos conferidos e questões ligadas. } @else { Núcleo, pegadinhas e questões ligadas; lições em preparação. }
-                  </span>
-                </div>
-                <button (click)="openStudyArea(a)">{{ a.lessons ? "Ler as lições" : "Abrir a área" }}</button>
-              </article>
-            </section>
-          }
           @if (retryItems().length) {
             <section class="todo-group" aria-labelledby="home-retry">
-              <h3 id="home-retry" class="group-title is-danger">
+              <h3 id="home-retry" class="group-title">
                 Para retomar
               </h3>
               @for (item of retryItems(); track item.id; let i = $index) {
@@ -165,7 +147,7 @@
                       >{{ item.topic }} ·
                       {{ originLabel(item) }}</span
                     >
-                    <strong>{{ item.title }}</strong>
+                    <strong>{{ item.subject || item.title }}</strong>
                     <span class="todo-status is-danger"
                       >Errada na última resposta, em
                       {{ shortDate(item.answeredAt) }}</span
@@ -184,6 +166,21 @@
                   Ver as {{ notebook()!.total }} no caderno de erros
                 </button>
               }
+            </section>
+          }
+          @if (isEnadeComputing() && studyArea(); as a) {
+            <section class="todo-group" aria-labelledby="home-library">
+              <h3 id="home-library" class="group-title">Estudar na Biblioteca</h3>
+              <article class="todo-card">
+                <div class="todo-text">
+                  <span class="todo-meta">Área prioritária · {{ a.share }}% das questões específicas</span>
+                  <strong>{{ a.title }}</strong>
+                  <span class="todo-status">
+                    @if (a.lessons) { {{ a.lessons }} lições, com exemplos conferidos e questões ligadas. } @else { Núcleo, pegadinhas e questões ligadas; lições em preparação. }
+                  </span>
+                </div>
+                <button (click)="openStudyArea(a)">{{ a.lessons ? "Ler as lições" : "Abrir a área" }}</button>
+              </article>
             </section>
           }
           @if (pending().length) {
@@ -222,7 +219,7 @@
               }
             </section>
           }
-          @if (!retryItems().length && !pending().length) {
+          @if (!incorrectCount() && !pending().length && answeredCount()) {
             <p class="todo-done">
               Você respondeu todas as questões publicadas e acertou a última
               resposta de cada uma. Novas questões aparecem aqui assim que forem
@@ -323,12 +320,35 @@
           </section>
         }
 
-        @if (news.state()?.items?.length) {
+        @if (isEnadeComputing() && !daysLeft()) {
+          <a href="/gabarito-2026" class="home-answer-key" (click)="$event.preventDefault(); answerKey.emit()">
+            Gabarito do ENADE 2026 disponível · extraoficial <span aria-hidden="true">→</span>
+          </a>
+        }
+        @if (mascot.enabled()) {
+          <p class="mascot-intro">
+              <span class="home-mascot-slot" aria-hidden="true">
+                @if (introPose(); as pose) {
+                  <app-mascot [pose]="pose" [size]="64" [motion]="pose === 'contente' ? 'greet' : 'none'" />
+                }
+              </span>
+            <span>
+              @if (progress()?.active) { Seu treino está salvo. Retome quando estiver pronto. }
+              @else if (readyErrors()) { Há conceitos esperando uma nova tentativa no caderno. }
+              @else if (justAfterExam()) { Use o caderno de erros para rever suas respostas. }
+              @else if (engagement.state(); as goal) {
+                @if (goal.today < goal.goal) { Faltam {{ goal.goal - goal.today }} questões para sua meta de hoje. }
+                @else { Sua meta de hoje está feita. Volte quando quiser. }
+              } @else { Escolha uma área e tente lembrar antes de conferir. }
+            </span>
+          </p>
+        }
+        @if (loadNews().length) {
           <section class="panel home-news" aria-labelledby="home-news-title">
             <span class="panel-meta">O que mudou</span>
             <h2 id="home-news-title">Novidades</h2>
             <ul>
-              @for (item of news.state()!.items.slice(0, 3); track item.id) {
+              @for (item of loadNews(); track item.id) {
                 <li>@if (!item.seen) { <span class="news-badge">Novo</span> } {{ item.title }}</li>
               }
             </ul>

@@ -16,6 +16,9 @@ REST JSON, prefixo `/api`, sem CORS entre origens; a web usa proxy na mesma orig
 | GET /questions/:id | cookie | 200 `{id,title,topic,subject,prompt,origin,authorCredit,demonstration,versionNumber,options:[{id,text}],presentation,images,reviewOrigin,provenance,answer}`; gabarito/explicação ausentes até haver resposta desta sessão |
 | GET /question-images/:sha256.webp | cookie opcional | 200 `image/webp` do recorte. Sem sessão: só o recorte da versão atual de questão oficial publicada em imagem, de família servida (ADR-019), com `Cache-Control: public, max-age=86400`, para que uma retirada chegue aos caches em um dia. Com sessão: também os de outra versão publicada, de discursiva e, para a curadoria, de rascunho, com `private, max-age=31536000, immutable`, pois o nome é o hash. Sem sessão e sem ser público: 401. Bytes conferidos pelo SHA-256 a cada leitura (409 se divergirem) |
 | PUT /questions/:id/answer | cookie; `{optionId,baseRevision}` | 200 `{optionId,revision,correct,correctOptionId,explanation,explanationCredit,answerKey?}`; valida alternativa da versão, persiste antes de confirmar |
+| POST /study-results | cookie, `{eventIds: string[]}` (1 a 1000 IDs decimais) | 200 `{items:[{id,title,questionNumber,first,last}]}`. Tentativas `{letter,correct}` em ordem dos eventos de estudo da identidade, só versões publicadas e famílias ativas. |
+
+O cabeçalho opcional `X-Study-Event: 1` no PUT devolve também `eventId`. A tela envia os IDs da própria seleção. Não se incluem eventos reconstruídos do histórico.
 
 `answer` é `null` antes da resposta; depois possui o mesmo formato do retorno de PUT. O servidor deriva o dono do histórico do token: IDs de identidade enviados pelo cliente não concedem acesso a dados. Nenhum endpoint retorna respostas de outra sessão.
 
@@ -108,12 +111,12 @@ Retorno:
 
 ```ts
 {
-  summary: { answered, correct, incorrect, demonstration },
+  summary: { answered, correct, incorrect, demonstration, ready },
   topics: [{ topic, answered, incorrect }],
   total, offset, pageSize: 20,
   items: [{
-    id, questionId, title, topic, origin, demonstration,
-    versionNumber, answeredAt, currentVersionId
+    id, questionId, title, subject, topic, origin, authorCredit, demonstration,
+    versionNumber, answeredAt, currentVersionId, reviewAt, ready, reflection
   }]
 }
 ```
@@ -220,7 +223,7 @@ O cadastro aceita `name` (2–120) e `enrollment` (prontuário IFSP, ex.: `PE301
 
 | Método e caminho (prefixo /api) | Entrada | Retorno |
 | --- | --- | --- |
-| GET /editions | — | `{minutes, editions}`; cada edição tem `examFamily`, `minutes`, `questionCount` (null quando variou na faixa), `objectives`, `general`, `discursive` e `missing` (números sem objetiva publicada). O `minutes` do topo (240) fica por compatibilidade; use o da edição. Edição sem formato cadastrado não aparece |
+| GET /editions | — | `{minutes, editions}`; cada edição tem `cover` (miniatura pública da folha de rosto com url, width e height ou null), `examFamily`, `minutes`, `questionCount` (null quando variou na faixa), `objectives`, `general`, `discursive` e `missing` (números sem objetiva publicada). O `minutes` do topo (240) fica por compatibilidade; use o da edição. Edição sem formato cadastrado não aparece |
 | POST /editions/:source/attempts | `{requestId}` (UUID) | 201 com a tentativa (`kind: "EDITION"`, `deadlineAt` pelo `minutes` do formato, `edition`, `discursive`); repetir o `requestId` devolve a mesma; 409 se já houver treino em andamento, se a edição não tiver formato ou se tiver mais objetivas publicadas que o `questionCount` do formato (teto 200) |
 
 | POST /practice/:id/pause | `{}` | 200 com a tentativa pausada (`pausedAt`); gravação de resposta responde 409 enquanto pausada |
@@ -267,7 +270,7 @@ Uma **trilha** é o que o estudante escolhe estudar: uma família de provas ofer
 | GET /tracks | — | `{tracks: Track[]}` em ordem de `position` |
 | GET /tracks/:id | id da trilha | `TrackDossier`; 404 "Trilha não encontrada." se o id não tiver o formato de trilha, se não existir ou se a família estiver desligada |
 
-`Track` = `{id, path, name, description, family:{id,slug,name,fullName,authorCredit}, course:{slug,name}, counts, years, available}`.
+`Track` = `{id, path, name, description, family:{id,slug,name,fullName,category,authorCredit}, course:{slug,name}, counts, years, available}`.
 - `counts` = `{official, authored, generated, discursive, editions, fullExams}`:
   - `official`, `authored` e `generated` contam as objetivas que entram em treino (versão atual publicada e elegível);
   - `discursive` conta as discursivas publicadas;
@@ -331,10 +334,11 @@ Leitura pública, sem sessão, como `GET /tracks`. Nenhuma das rotas cria sessã
 |---|---|---|
 | GET /tracks/:trackId/editions/:segment | id da trilha; segmento `2021-bacharelado`, `2024`… | 200 `PublicEdition`; 404 "Página não encontrada." se o formato for inválido, a trilha estiver indisponível ou a edição não tiver página pública |
 | GET /tracks/:trackId/editions/:segment/questions/:number | número oficial, 1–999 | 200 `PublicQuestion`; 404 se a questão não for pública ou tiver saído do ar |
-| GET /collection | — | 200 `{tracks:[{id, editions:[{path, shortLabel, year, cover, questions:[{number, topic, path}]}]}]}`: todas as questões públicas, por trilha e edição, na ordem do catálogo |
+| GET /collection | — | 200 `{tracks:[{id, editions:[{path, shortLabel, year, questionCount, cover, questions:[{versionId, number, topic, subject, hasResolution, path}]}]}]}`: todas as questões públicas, por trilha e edição, na ordem do catálogo |
 | GET /exam-covers/:sha256.webp | — | 200 `image/webp` da capa, com `Cache-Control: public, max-age=86400`; 404 "Capa não encontrada." se o nome não for de uma capa do manifesto ou se a edição dela não tiver página pública |
-| GET /search | `q` (até 80 caracteres e 8 termos), `track` opcional | 200 `SearchResult`; 400 com a mensagem se a busca passar dos limites ou vier repetida; 404 "Trilha não encontrada." se `track` não for uma trilha do catálogo |
+| GET /search | `q` (até 80 caracteres e 8 termos), `track` e `resolved=1` opcionais | 200 `SearchResult`; 400 com a mensagem se a busca passar dos limites ou vier repetida; 404 "Trilha não encontrada." se `track` não for uma trilha do catálogo |
 
+- A resposta de questão inclui `coverUrl` para o marcador do Fichário. É a URL pública da miniatura da edição ou `null` quando a capa falta ou a página já contém questões.
 - **Segmento:** o ano, mais `-bacharelado` ou `-licenciatura` nessas modalidades. Caderno comum, docente, tecnologia e pós-graduação ficam só com o ano.
 - **`PublicEdition`:** `{path, segment, label, shortLabel, year, modality, area, exam:{title,url}, answerKey:{title,url,finality}, questionCount, pageTitle, track:{id,path,name}, family:{id,name,fullName,authorCredit}, editionId, fullExam, minutes, questions:[{number,path,canonicalPath,title,topic,excerpt}]}`, com as questões em ordem de número.
   - `label` é o nome completo ("ENADE Computação 2021 · Bacharelado"); `shortLabel`, o do caminho de navegação ("2021 · Bacharelado").
@@ -347,7 +351,7 @@ Leitura pública, sem sessão, como `GET /tracks`. Nenhuma das rotas cria sessã
 - **`canonicalPath`:** igual a `path`, salvo quando a mesma questão aparece antes em outra edição.
   - Mesma questão: enunciado e alternativas normalizados iguais, na mesma família e no mesmo ano. Enunciado com menos de 40 caracteres não é comparado.
   - A primeira é decidida pela trilha, depois pela modalidade e, por fim, pelo número.
-- **`/collection`:** o mapa do acervo da página inicial. Traz só número, área (`topic`) e endereço de cada questão, sem enunciado; as trilhas e edições são as mesmas das páginas públicas. Os nomes e contagens das trilhas vêm de `GET /tracks`.
+- **`/collection`:** o mapa do acervo da página inicial. O filtro `resolved=1` de `/search` usa o mesmo critério de `hasResolution` antes das contagens e sugestões. ENEM permanece sem resolução (D26). O mapa usa o total oficial quando disponível e preserva lacunas. Não há enunciado na coleção. As trilhas e edições são as mesmas das páginas públicas. Os nomes e contagens das trilhas vêm de `GET /tracks`.
 - **`cover`:** a página 1 do PDF oficial da prova, `{titlePage, images:[{url, width, height}]}` em 300 e 600 px de largura, ou `null` se a prova não tiver capa gerada.
   - `titlePage` falso quer dizer que a página 1 já é a questão 1 (POSCOMP 2026): a imagem existe, mas não serve de capa na frente do leque.
   - As capas ficam em `data/exam-covers`, com o manifesto, e são geradas por `npm run render:covers` a partir dos PDFs em `.local/sources` (ver docs/OFFICIAL-SOURCES.md). A capa é ligada à prova pelo SHA-256 do PDF; a API confere o hash de cada imagem ao ler o manifesto.

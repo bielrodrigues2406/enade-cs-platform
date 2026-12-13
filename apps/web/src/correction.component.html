@@ -1,0 +1,80 @@
+@let q = question();
+@let a = answer();
+<section class="correction" aria-label="Resultado da resposta">
+  @if (choice() < 0 || key() < 0) {
+    <h2 class="verdict" tabindex="-1">Não foi possível conferir as alternativas desta versão.</h2>
+  } @else {
+    <h2 class="verdict" tabindex="-1" [class.right]="a.correct" aria-describedby="comparison">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path [attr.d]="a.correct ? 'm4 12 5 5 11-11' : 'M5 5l14 14M5 19 19 5'"/></svg>
+      {{ a.correct ? "Você acertou." : "Você errou." }}
+    </h2>
+    <p id="comparison" class="visually-hidden">Você marcou {{ letter(choice()) }}. Gabarito {{ letter(key()) }}.</p>
+
+    <div class="letters" role="group" aria-label="Comparar alternativas com o gabarito">
+      @for (option of q.options; track option.id; let i = $index) {
+        <button type="button" [class.right]="i === key()" [class.wrong]="i === choice() && !a.correct"
+          [attr.aria-pressed]="comparing() === i" (click)="inspect(i)"
+          [style.animation-delay.ms]="55 + 35 * i">
+          <b>{{ letter(i) }}</b>
+          @if (i === key()) { <small>Gabarito</small> }
+          @else if (i === choice()) { <small>Marquei</small> }
+        </button>
+      }
+    </div>
+
+    <p class="visually-hidden" aria-live="polite">{{ announcement() }}</p>
+    <div class="evidence"><ng-content /></div>
+    <div class="explanation">
+      @if (values(); as columns) {
+        @let row = comparing() === key() ? choice() : comparing();
+        <div class="matrix">
+          <table>
+            <caption>{{ difference() }}</caption>
+            <thead><tr><td></td>@for (c of columns; track c.name) { <th scope="col">{{ c.name }}</th> }</tr></thead>
+            <tbody>
+              @if (row !== key()) {
+                <tr [class.inspecting]="comparing() === row">
+                  <th scope="row">{{ letter(row) }}</th>
+                  @for (c of columns; track c.name) { <td [class.changed]="c.different">{{ c.value }}</td> }
+                </tr>
+              }
+              <tr class="right" [class.inspecting]="comparing() === key()">
+                <th scope="row">{{ letter(key()) }}</th>
+                @for (c of columns; track c.name) { <td [class.changed]="c.different">{{ c.key }}</td> }
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      } @else if (text()) {
+        <div class="compare">
+          @let diff = wording();
+          @if (diff) { <small>O que muda no texto</small> }
+          @if (comparing() !== key()) {
+            <p [class.wrong]="comparing() === choice()"><b>{{ letter(comparing()) }}</b> <span>@if (diff) { {{ diff.left.before }}<mark>{{ diff.left.change }}</mark>{{ diff.left.after }} } @else { {{ q.options[comparing()].text }} }</span></p>
+          }
+          <p class="right"><b>{{ letter(key()) }}</b> <span>@if (diff) { {{ diff.right.before }}<mark>{{ diff.right.change }}</mark>{{ diff.right.after }} } @else { {{ q.options[key()].text }} }</span></p>
+        </div>
+      } @else {
+        <p>Compare as figuras no original acima.</p>
+      }
+
+      <div class="reason">
+        @if (published() && paragraphs().length) {
+          <h2>Por que é a {{ letter(key()) }}?</h2>
+          @for (paragraph of paragraphs(); track $index) { <p>{{ paragraph }}</p> }
+          @if (a.explanationCredit) { <p class="credit">{{ a.explanationCredit }}</p> }
+        } @else {
+          <p class="credit">Ainda não há explicação para esta questão.</p>
+        }
+        @if (a.reviewNote) { <p class="credit"><strong>Nota da conferência:</strong> {{ a.reviewNote }}</p> }
+        @if (a.answerKey; as source) {
+          <p class="credit"><a [href]="source.officialUrl" target="_blank" rel="noopener noreferrer">{{ keyLabel(source.finality) }}: {{ source.title }}</a> · página {{ source.page }}</p>
+          @if (source.finality === "ONLY_PUBLISHED") {
+            <p class="credit">Este gabarito não foi indicado como definitivo; é o único publicado para a edição.</p>
+          }
+        }
+        <p class="credit">Resposta salva no histórico.</p>
+      </div>
+    </div>
+  }
+</section>

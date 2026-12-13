@@ -97,6 +97,9 @@ test("Dudu celebrates once and immediately stops when reduced motion is enabled"
   await page.getByRole("radio", { name: /Atomicidade/ }).check();
   await page.getByRole("button", { name: "Confirmar resposta" }).click();
   const toast = page.locator(".toast");
+  await expect(page.locator("app-correction")).toBeVisible();
+  await expect(toast).toHaveCount(0);
+  await page.getByRole("button", { name: "Voltar ao banco" }).click();
   await expect(toast).toContainText("Primeiro passo");
   const image = toast.locator("app-mascot img");
   await expect.poll(() => image.evaluate(el => el.getAnimations().length)).toBeGreaterThan(0);
@@ -135,6 +138,9 @@ test("consecutive medals each get a gesture without losing the close button's ke
   await page.getByRole("radio", { name: /Atomicidade/ }).check();
   await page.getByRole("button", { name: "Confirmar resposta" }).click();
   const toast = page.locator(".toast");
+  await expect(page.locator("app-correction")).toBeVisible();
+  await expect(toast).toHaveCount(0);
+  await page.getByRole("button", { name: "Voltar ao banco" }).click();
   await expect(toast).toContainText("Meta do dia batida");
   const figure = toast.locator("app-dudu-figure");
   await expect(figure).toHaveClass(/ready/);

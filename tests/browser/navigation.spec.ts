@@ -7,6 +7,22 @@ for (const width of [320, 390, 768, 1440]) {
     await page.goto("/questoes?q=transa%C3%A7%C3%A3o&topic=Banco+de+dados");
     await expect(page.getByRole("heading", { name: "Banco de questões", exact: true })).toBeVisible();
     const selection = page.url();
+    const trigger = page.getByRole("button", { name: "Menu", exact: true });
+    if (await trigger.isVisible()) await trigger.click();
+    const menu = page.getByRole("navigation", { name: "Estudo", exact: true });
+    await expect(menu).toBeVisible();
+    await expect(menu.locator('[aria-current="page"]')).toHaveText("Banco de questões");
+    // O fim do leque pode caber mesmo quando uma pasta transborda durante a entrada.
+    const overflow = await menu.evaluate(async nav => {
+      let extra = 0;
+      do {
+        extra = Math.max(extra, nav.scrollWidth - nav.clientWidth);
+        await new Promise(requestAnimationFrame);
+      } while (nav.getAnimations({ subtree: true }).some(animation => animation.playState === "running"));
+      return Math.max(extra, nav.scrollWidth - nav.clientWidth);
+    });
+    expect(overflow).toBe(0);
+    expect(await menu.getByRole("link").evaluateAll((links) => links.every((item) => item.offsetHeight >= 44))).toBe(true);
     await navigateTo(page, "Biblioteca");
     await expect(page).toHaveURL(/\/biblioteca$/);
     await page.reload();
@@ -94,4 +110,30 @@ test("browser Back invalidates an earlier queued view transition", async ({ page
   await page.evaluate(() => (window as Window & { completeSectionTransition?: () => void }).completeSectionTransition?.());
   await expect(page.getByRole("heading", { name: "Banco de questões", exact: true })).toBeVisible();
   await expect(page.locator("app-library")).toHaveCount(0);
+});
+
+test("Fichário mantém o destino e o teclado ao recolher, mudar de largura e reabrir", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto("/questoes");
+  const menu = page.getByRole("navigation", { name: "Estudo" });
+  const current = menu.getByRole("link", { name: "Banco de questões" });
+  const toggle = page.getByRole("button", { name: "Recolher menu" });
+  await toggle.focus();
+  await page.keyboard.press("Enter");
+  const expand = page.getByRole("button", { name: "Expandir menu" });
+  await expect(expand).toBeFocused();
+  await expect(expand).toHaveAttribute("aria-expanded", "false");
+  await expect(current).toHaveAttribute("aria-current", "page");
+  await expect(current.locator("svg")).toBeVisible();
+  expect(await menu.evaluate(nav => nav.scrollWidth <= nav.clientWidth && nav.clientWidth < 80)).toBe(true);
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.getByRole("button", { name: "Menu", exact: true }).click();
+  await expect(menu.getByRole("heading", { name: "Praticar" })).toBeVisible();
+  await page.keyboard.press("Escape");
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await expand.focus();
+  await page.keyboard.press("Space");
+  await expect(toggle).toBeFocused();
+  await expect(current).toHaveAttribute("aria-current", "page");
 });

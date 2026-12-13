@@ -186,26 +186,32 @@ export class PublicPagesController {
     const { track, edition } = await findEdition(trackId, segment);
     const index = NUMBER.test(number) ? edition.questions.findIndex((question) => question.number === Number(number)) : -1;
     const question = index < 0 ? null : await loadPublicQuestion(track, edition, index);
-    return question ? questionView(question) : notFound();
+    if (!question) return notFound();
+    // A leitura continua disponível mesmo se o pacote de capas estiver ausente.
+    const covers = await examCovers().catch(() => null);
+    const cover = covers?.byExam.get(edition.examSha256);
+    const coverUrl = cover?.titlePage ? cover.images[0]?.url ?? null : null;
+    return { ...questionView(question), coverUrl };
   }
 }
 
 /**
  * Contrato de GET /api/collection (docs/API.md): todas as questões oficiais
- * publicadas, por trilha e edição, só com número, área e endereço, e a capa
- * de cada prova. É o mapa do acervo da página inicial; o texto da questão
- * fica na página dela.
+ * publicadas, por trilha e edição. O mapa indica o tamanho da prova e quais
+ * versões têm resolução, sem enviar enunciados nem comentários.
  */
 export function collectionView(catalog: PublicCatalog, covers: CoverStore) {
   return {
     tracks: catalog.tracks.map((track) => ({
       id: track.id,
-      editions: track.editions.map(({ path, shortLabel, year, examSha256, questions }) => ({
+      editions: track.editions.map(({ path, shortLabel, year, examSha256, questions, questionCount }) => ({
         path,
         shortLabel,
         year,
+        questionCount,
         cover: covers.byExam.get(examSha256) ?? null,
-        questions: questions.map(({ number, topic, path: questionPath }) => ({ number, topic, path: questionPath })),
+        questions: questions.map(({ number, topic, subject, path, versionId, hasResolution }) =>
+          ({ number, topic, subject, path, versionId, hasResolution })),
       })),
     })),
   };

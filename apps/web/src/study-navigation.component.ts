@@ -1,7 +1,8 @@
-import { Component, ElementRef, HostListener, ViewChild, computed, input, output, signal } from "@angular/core";
+import { ResumeService } from "./resume.service";
+import { inject, Component, ElementRef, HostListener, ViewChild, computed, input, output, signal } from "@angular/core";
 import { NgTemplateOutlet } from "@angular/common";
 import { Destination, SECTION_PATHS, studyGroups } from "./study-navigation";
-import { editionsCountLabel, officialCountLabel, trackCapabilities, type ExamTrack } from "./exam-tracks";
+import { trackCapabilities, type ExamTrack } from "./exam-tracks";
 
 /**
  * Menu de estudo: coluna fixa no computador e gaveta no celular. No topo, a
@@ -9,12 +10,13 @@ import { editionsCountLabel, officialCountLabel, trackCapabilities, type ExamTra
  */
 @Component({
   selector: "app-study-navigation",
+  host: { "[class.folded]": "collapsed() && !drawerMode()" },
   imports: [NgTemplateOutlet],
   templateUrl: "./study-navigation.component.html",
   styleUrl: "./study-navigation.component.css",
 })
 export class StudyNavigationComponent {
-  readonly active = input<Destination>("inicio");
+  readonly active = input<Destination | null>("inicio");
   readonly track = input<ExamTrack | null>(null);
   readonly disabled = input(false);
   readonly curator = input(false);
@@ -24,12 +26,28 @@ export class StudyNavigationComponent {
   readonly navigate = output<Destination>();
   /** Pede ao app para abrir a estante de provas. */
   readonly changeTrack = output<void>();
+  readonly resume = output<string>();
+  private readonly history = inject(ResumeService);
+  readonly marker = computed(() => {
+    const track = this.track();
+    return track ? this.history.edition(track) : null;
+  });
+  readonly collapsed = signal(false);
   readonly mobile = signal(innerWidth <= 860);
   readonly drawerMode = computed(() => this.mobile() || this.compact());
   readonly groups = computed(() => studyGroups(trackCapabilities(this.track())));
   readonly paths = SECTION_PATHS;
-  readonly officialLabel = officialCountLabel;
-  readonly editionsLabel = editionsCountLabel;
+  readonly icons: Partial<Record<Destination, string>> = {
+    biblioteca: "M3 4h4v16H3zM10 4v16M14 5l4-1 4 15-4 1z",
+    flashcards: "M6 7V3h15v13h-3M3 9h13v12H3zM7 15h5",
+    questoes: "M9 5h12M9 12h12M9 19h12M3 5h1M3 12h1M3 19h1",
+    treino: "M4 12a8 8 0 1 0 1-4M9 12a3 3 0 1 0 3-3M3 3l9 9M3 3v4h4V3Z",
+    provas: "M5 2h10l4 4v16H5zM14 2v5h5M9 11h6M9 15h4",
+    discursivas: "M3 20l1-5L17 2l4 4L8 19zM14 5l4 4M13 20h8",
+    gabarito: "M4 5h9M4 11h6M4 17h5M12 15l3 3 6-8",
+    caderno: "M6 6V2L2 6l4 4V6h8a7 7 0 1 1 0 14H6M10 11l5 5m0-5-5 5",
+    conquistas: "M4 20v-6m7 6V9m7 11V4",
+  };
   @ViewChild("drawer") private drawer?: ElementRef<HTMLDialogElement>;
 
   @HostListener("window:resize") onResize() {

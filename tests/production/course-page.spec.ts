@@ -179,3 +179,27 @@ test("the course page reflows from 320 to 1440 px and nothing flies with reduced
   }
   await context.close();
 });
+
+test("Com resolução usa a busca da API, acompanha a troca de curso e abre o item escolhido", async ({ page }) => {
+  const errors = watchErrors(page);
+  await page.goto(`${ORIGIN}/enade/computacao?q=${encodeURIComponent(TERM)}`);
+  const filter = page.getByRole("checkbox", { name: "Com resolução" });
+  const links = page.getByRole("list", { name: "Questões encontradas" }).getByRole("link");
+  await expect(links).toHaveCount(1);
+  const response = page.waitForResponse((res) => {
+    const url = new URL(res.url());
+    return url.pathname === "/api/search" && url.searchParams.get("q") === TERM && url.searchParams.get("resolved") === "1";
+  });
+  await filter.press("Space");
+  expect((await response).ok()).toBe(true);
+  await expect(filter).toBeChecked();
+  await page.getByLabel("Onde buscar").selectOption("");
+  await expect(page).toHaveURL(`${ORIGIN}/?q=%C3%A1rvore&resolved=1`);
+  await expect(filter).toBeChecked();
+  await expect(links).toHaveCount(2);
+  const poscomp = links.filter({ hasText: "POSCOMP" });
+  await expect(poscomp).toHaveAttribute("href", `/poscomp/${POSCOMP_YEAR}/q1`);
+  await poscomp.press("Enter");
+  await expect(page).toHaveURL(`${ORIGIN}/poscomp/${POSCOMP_YEAR}/q1`);
+  expect(errors).toEqual([]);
+});

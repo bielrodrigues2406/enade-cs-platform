@@ -65,6 +65,7 @@ test.afterAll(async () => {
     const owners = [...sessionOwners];
     if (owners.length) {
       await client.query("DELETE FROM browser_session WHERE identity_id=ANY($1::uuid[])", [owners]);
+      await client.query("DELETE FROM account WHERE identity_id=ANY($1::uuid[]) AND email LIKE 'recap-%@example.invalid'", [owners]);
       await client.query(
         "DELETE FROM study_identity WHERE id=ANY($1::uuid[]) AND NOT EXISTS(SELECT 1 FROM account a WHERE a.identity_id=study_identity.id)",
         [owners],
@@ -175,7 +176,7 @@ test("question: the official key waits behind a summary, the answer replaces it,
 
   await page.getByRole("link", { name: "Começar pela questão 1" }).click();
   await expect(page).toHaveURL(`${ORIGIN}${EDITION}/q1`);
-  await expect(page.getByRole("heading", { level: 1, name: "TEST ONLY questão 1" })).toBeVisible();
+  await expect(page.getByRole("heading", { level: 1, name: "Questão 1" })).toBeVisible();
   await expect(page).toHaveTitle(TITLES.question(1));
   await expect(page.getByText(`1 de ${TOPICS.length} nesta prova`)).toBeVisible();
 
@@ -190,7 +191,7 @@ test("question: the official key waits behind a summary, the answer replaces it,
   // Resposta errada de propósito: a correção mostra a certa e o gabarito sai da moldura.
   await page.getByRole("radio", { name: "TEST ONLY B" }).check();
   await page.getByRole("button", { name: "Confirmar resposta" }).click();
-  const feedback = page.getByRole("status", { name: "Resultado da resposta" });
+  const feedback = page.getByRole("region", { name: "Resultado da resposta" });
   await expect(feedback).toBeVisible();
   await expect(key).toHaveCount(0);
   await expect(page.getByRole("link", { name: /^Gabarito publicado:/ })).toBeVisible();
@@ -198,7 +199,7 @@ test("question: the official key waits behind a summary, the answer replaces it,
   // "Próxima questão" segue a prova, não o banco.
   await page.getByRole("button", { name: "Próxima questão: TEST ONLY questão 2" }).click();
   await expect(page).toHaveURL(`${ORIGIN}${EDITION}/q2`);
-  await expect(page.getByRole("heading", { level: 1, name: "TEST ONLY questão 2" })).toBeVisible();
+  await expect(page.getByRole("heading", { level: 1, name: "Questão 2" })).toBeVisible();
   await expect(page).toHaveTitle(TITLES.question(2));
   await expect(page.locator("details.pq-key")).toHaveCount(1);
 
@@ -209,7 +210,7 @@ test("question: the official key waits behind a summary, the answer replaces it,
   await expect(pager.getByRole("link", { name: /Questão 3/ })).toHaveCount(0);
   await page.goBack();
   await expect(page).toHaveURL(`${ORIGIN}${EDITION}/q2`);
-  await expect(page.getByRole("heading", { level: 1, name: "TEST ONLY questão 2" })).toBeVisible();
+  await expect(page.getByRole("heading", { level: 1, name: "Questão 2" })).toBeVisible();
   await page.getByRole("navigation", { name: "Você está em" }).getByRole("link", { name: `${YEAR} · Bacharelado` }).click();
   await expect(page).toHaveURL(ORIGIN + EDITION);
   await expect(page.getByRole("heading", { level: 1, name: LABEL })).toBeVisible();
@@ -220,7 +221,7 @@ test("question: the official key waits behind a summary, the answer replaces it,
   // (que abre para quem já estudou) não cobre a questão.
   await page.goto(`${ORIGIN}${EDITION}/q1`, { waitUntil: "networkidle" });
   await expectApp(page);
-  await expect(page.getByRole("status", { name: "Resultado da resposta" })).toBeVisible();
+  await expect(page.getByRole("region", { name: "Resultado da resposta" })).toBeVisible();
   await expect(page.getByRole("button", { name: "Fechar aviso de novidades" })).toHaveCount(0);
   await expectNoOverflow(page, `${EDITION}/q1`);
   await page.setViewportSize({ width: 390, height: 844 });
@@ -248,7 +249,7 @@ test("question opened directly: the preview carries the prompt and the key, neve
   await watchLayoutShift(page);
   await page.goto(`${ORIGIN}${EDITION}/q3`, { waitUntil: "networkidle" });
   await expectApp(page);
-  await expect(page.getByRole("heading", { level: 1, name: "TEST ONLY questão 3" })).toBeVisible();
+  await expect(page.getByRole("heading", { level: 1, name: "Questão 3" })).toBeVisible();
   await expect(page).toHaveTitle(TITLES.question(3));
   await expect(page.getByRole("navigation", { name: "Questões desta prova" }).getByRole("link", { name: /Questão 2/ })).toBeVisible();
   expect(await layoutShift(page), "CLS on a question page").toBeLessThan(0.1);
@@ -284,4 +285,335 @@ test("when the API cannot open a session, the server preview and its title stay"
   await expect(page.locator("#page-preview").getByRole("heading", { level: 1, name: LABEL })).toBeVisible();
   await expect(page.locator("app-root")).toBeHidden();
   await expect(page).toHaveTitle(TITLES.edition);
+});
+
+test("o resultado compara as tentativas da seleção e refaz a questão no endereço original", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto(ORIGIN + EDITION + "/q2");
+  const answer = async (index: number) => {
+    const choice = page.getByRole("radio").nth(index);
+    await choice.focus();
+    await page.keyboard.press("Space");
+    await page.keyboard.press("Enter");
+    await expect(page.locator(".verdict")).toBeFocused();
+  };
+  await answer(1);
+  await page.getByRole("button", { name: /Próxima questão/ }).click();
+  await answer(0);
+  await page.getByRole("button", { name: "Ver resultado" }).click();
+  const totals = page.locator(".totals strong");
+  await expect(totals).toHaveText(["1 de 2", "1 de 2"]);
+  await page.getByRole("button", { name: "Refazer a questão 2" }).click();
+  await expect(page).toHaveURL(ORIGIN + EDITION + "/q2");
+  await answer(0);
+  await expect(page.getByText("Antes, B. Agora, A. Resposta correta.")).toHaveCount(1);
+  await page.getByRole("button", { name: "Ver resultado" }).click();
+  await expect(totals).toHaveText(["1 de 2", "2 de 2"]);
+  await expect(page.locator("app-study-result li")).toHaveCount(2);
+});
+
+test("marcação por ID da versão sobrevive ao reload e pode ser removida nas salvas", async ({ page }) => {
+  await page.goto(ORIGIN + EDITION + "/q1");
+  const save = page.getByRole("button", { name: "Salvar questão" });
+  await save.click();
+  await expect(save).toHaveAttribute("aria-pressed", "true");
+  await page.reload();
+  await expect(save).toHaveAttribute("aria-pressed", "true");
+  await page.goto(ORIGIN + "/questoes");
+  await page.getByRole("button", { name: /Questões salvas/ }).click();
+  const dialog = page.getByRole("dialog", { name: "Questões salvas" });
+  await expect(dialog.getByRole("link")).toHaveAttribute("href", EDITION + "/q1");
+  await dialog.getByRole("button", { name: /Remover das salvas/ }).click();
+  await expect(dialog.getByRole("link")).toHaveCount(0);
+  await page.keyboard.press("Escape");
+  await expect(dialog).toBeHidden();
+});
+
+test("a correção fica na tela até chegar a próxima questão e a edição sobrevive à recarga", async ({ page }) => {
+  await page.goto(ORIGIN + EDITION + "/q2");
+  await page.getByRole("radio").last().check();
+  await page.keyboard.press("Enter");
+  let release!: () => void;
+  const ready = new Promise<void>(resolve => { release = resolve; });
+  await page.route("**/editions/*/questions/3", async route => {
+    await ready;
+    await route.continue();
+  }, { times: 1 });
+  await page.getByRole("button", { name: /Próxima questão/ }).click();
+  await expect(page.locator(".dock")).toContainText("Abrindo");
+  await expect(page.locator(".verdict")).toBeVisible();
+  await expect(page.locator(".public-placeholder")).toHaveCount(0);
+  release();
+  await expect(page.getByRole("heading", { name: "Questão 3", level: 1 })).toBeFocused();
+  await page.reload();
+  await page.getByRole("radio").first().check();
+  await page.keyboard.press("Enter");
+  await page.getByRole("button", { name: "Ver resultado" }).click();
+  await expect(page.locator(".totals strong")).toHaveText(["1 de 2", "1 de 2"]);
+  await page.getByRole("button", { name: "Refazer a questão 2" }).click();
+  await expect(page).toHaveURL(ORIGIN + EDITION + "/q2");
+  await expect(page.getByRole("radio").first()).toBeFocused();
+});
+
+test("a correção mantém o original aberto e refazer começa sem seleção", async ({ page }) => {
+  await page.goto(ORIGIN + EDITION + "/q2");
+  await page.getByRole("radio").last().check();
+  await page.keyboard.press("Enter");
+  await expect(page.locator(".evidence .prompt")).toContainText("enunciado da questão 2");
+  await expect(page.locator(".compare mark")).toHaveText(["B", "A"]);
+  await page.locator(".letters button").first().click();
+  await expect(page.locator("#comparison")).toContainText("Você marcou B");
+  await page.getByRole("button", { name: "Refazer", exact: true }).click();
+  await expect(page.locator('input[name="answer"]:checked')).toHaveCount(0);
+  await expect(page.getByRole("button", { name: "Confirmar resposta" })).toHaveAttribute("aria-disabled", "true");
+});
+
+test("a última alternativa fica acima da ação fixa, inclusive com movimento reduzido", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto(ORIGIN + EDITION + "/q1");
+  for (const [width, height] of [[320, 568], [390, 844], [768, 1024], [1440, 960]]) {
+    await page.setViewportSize({ width, height });
+    const last = page.getByRole("radio").last();
+    await last.check();
+    await last.focus();
+    await page.keyboard.press("Tab");
+    await expect(page.getByRole("button", { name: "Confirmar resposta" })).toBeFocused();
+    await page.keyboard.press("Tab");
+    await expect(page.locator(".pq-key summary")).toBeFocused();
+    await page.keyboard.press("Shift+Tab");
+    await page.keyboard.press("Shift+Tab");
+    await expect(last).toBeFocused();
+    await last.scrollIntoViewIfNeeded();
+    expect(await last.evaluate(el => el.getBoundingClientRect().bottom))
+      .toBeLessThanOrEqual(await page.locator(".dock").evaluate(el => el.getBoundingClientRect().top));
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
+  }
+});
+
+test("a busca de quem já respondeu permanece livre do aviso de novidades", async ({ page }) => {
+  await page.goto(ORIGIN + EDITION + "/q1");
+  await page.getByRole("radio").first().check();
+  await page.keyboard.press("Enter");
+  await expect(page.locator(".verdict")).toBeFocused();
+  const news = page.waitForResponse(r => r.url() === ORIGIN + "/api/news");
+  await page.goto(ORIGIN + "/?q=redes");
+  await news;
+  await expect(page.locator("#isso-ja-caiu-assunto")).toHaveValue("redes");
+  await expect(page.locator(".news-nudge")).toHaveCount(0);
+});
+
+test("um erro de resultado permite repetir e uma seleção retirada fica vazia", async ({ page }) => {
+  await page.goto(ORIGIN + EDITION + "/q3");
+  await page.getByRole("radio").first().check();
+  await page.keyboard.press("Enter");
+  const finish = page.getByRole("button", { name: "Ver resultado" });
+  await page.route("**/api/study-results", route => route.fulfill({ status: 503, json: {} }), { times: 1 });
+  await expect(page.locator("app-study-navigation [aria-current=page]")).toHaveCount(0);
+  await finish.click();
+  await expect(page.locator(".notice[role=alert]")).toContainText("Não foi possível carregar o resultado");
+  await expect(page.getByRole("button", { name: "Reabrir questão" })).toHaveCount(0);
+  await expect(page.locator(".verdict")).toBeVisible();
+  await page.route("**/api/study-results", route => route.fulfill({ json: { items: [] } }));
+  await finish.click();
+  await expect(page.locator("app-study-result")).toContainText("não estão mais disponíveis");
+  await page.getByRole("button", { name: "Voltar à prova" }).click();
+  await expect(page).toHaveURL(ORIGIN + EDITION);
+});
+
+test("o início retoma a edição, compara só a pedido e mantém a seleção ao trocar de questão", async ({ page }) => {
+  const errors = watchErrors(page);
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.request.post(ORIGIN + "/api/session", { data: {} });
+  const account = await page.request.post(ORIGIN + "/api/auth/register", {
+    data: { email: `recap-${randomUUID()}@example.invalid`, name: "Pessoa Teste", password: randomUUID() + "!Az" },
+  });
+  expect(account.status()).toBe(201);
+  await page.goto(ORIGIN + EDITION + "/q2");
+  for (const index of [1, 0]) {
+    if (index === 0) await page.getByRole("button", { name: "Refazer", exact: true }).click();
+    await page.getByRole("radio").nth(index).check();
+    await page.keyboard.press("Enter");
+    await expect(page.locator(".verdict")).toBeFocused();
+  }
+  await page.getByRole("button", { name: /Próxima questão/ }).click();
+  await expect(page).toHaveURL(ORIGIN + EDITION + "/q3");
+  await expect(page.getByRole("radio").first()).toBeVisible();
+
+  let calls = 0;
+  await page.route("**/api/study-results", route => ++calls === 1
+    ? route.fulfill({ status: 503, json: { message: "Teste" } })
+    : route.continue());
+  await page.goto(ORIGIN);
+  const recap = page.locator("app-edition-recap");
+  await expect(recap.locator("h2")).toContainText(TOPICS[2]);
+  await expect(recap.locator('[aria-current="step"]')).toHaveText("3");
+  await expect(page.locator(".news-nudge")).toHaveCount(0);
+  expect(calls).toBe(0);
+  await recap.locator("summary").focus();
+  await page.keyboard.press("Enter");
+  await expect(recap.getByRole("alert")).toBeVisible();
+  await recap.getByRole("button", { name: "Tentar novamente" }).click();
+  await expect(recap.locator("li")).toContainText("Acertou ao refazer");
+  await expect(recap.locator(".letters")).toContainText(/B.*A/);
+  for (const width of [320, 390, 768, 1440]) {
+    await page.setViewportSize({ width, height: 844 });
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+  }
+  await recap.locator("li button").click();
+  await expect(page).toHaveURL(ORIGIN + EDITION + "/q2");
+  await expect(page.locator(".verdict")).toBeVisible();
+  await page.goto(ORIGIN);
+  await recap.locator("summary").click();
+  await expect(recap.locator("li")).toContainText("Acertou ao refazer");
+  await recap.getByRole("button", { name: "Mapa da prova" }).click();
+  await expect(page).toHaveURL(ORIGIN + EDITION);
+  expect(errors).toEqual([]);
+});
+
+test("visitante que volta à entrada abre a última questão e recupera o resultado", async ({ page, context }) => {
+  await page.goto(ORIGIN + EDITION + "/q3");
+  await page.getByRole("radio").first().check();
+  await page.keyboard.press("Enter");
+  await expect(page.locator(".verdict")).toBeFocused();
+  const next = await context.newPage();
+  await page.close();
+  await next.goto(ORIGIN);
+  await expect(next.locator(".continue-reference")).toContainText("Questão 3 · Última");
+  await next.getByRole("button", { name: "Continuar", exact: true }).click();
+  await expect(next).toHaveURL(ORIGIN + EDITION + "/q3");
+  await next.getByRole("button", { name: "Ver resultado" }).click();
+  await expect(next.locator(".totals strong")).toHaveText(["1 de 1", "1 de 1"]);
+  await next.close();
+});
+
+test("o marcador da prova sobrevive à troca da última atividade e recupera a seleção", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto(ORIGIN + EDITION + "/q3");
+  await page.getByRole("radio").first().check();
+  await page.keyboard.press("Enter");
+  await expect(page.locator(".verdict")).toBeFocused();
+  // Outra atividade substituiu o atalho geral. A edição tem marcador próprio.
+  await page.evaluate(() => localStorage.removeItem("enade:resume:guest"));
+  await page.goto(ORIGIN + "/questoes");
+  await page.getByRole("button", { name: "Menu", exact: true }).click();
+  const marker = page.getByRole("button", { name: `Continuar · ${YEAR} · Q3`, exact: true });
+  await expect(marker).toContainText("Questão 3");
+  await expect(marker.locator("img")).toHaveCount(0);
+  await page.getByRole("button", { name: "Trocar de prova", exact: true }).click();
+  const shelf = page.getByRole("dialog", { name: "Escolha a prova" });
+  await shelf.getByRole("button", { name: `Continuar · ${YEAR} · Questão 3` }).click();
+  await expect(page).toHaveURL(ORIGIN + EDITION + "/q3");
+  await page.getByRole("button", { name: "Ver resultado" }).click();
+  await expect(page.locator(".totals strong")).toHaveText(["1 de 1", "1 de 1"]);
+});
+
+test("a régua abre o marcador real da edição e Esc volta por nível", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto(ORIGIN + EDITION + "/q2");
+  await expect(page.getByRole("radio").first()).toBeVisible();
+  await page.goto(ORIGIN + "/questoes");
+  const trigger = page.getByRole("button", { name: /^Prova aberta:/ });
+  await trigger.press("Enter");
+  const browse = page.getByRole("button", { name: /^Folhear .*ENADE/ });
+  await browse.click();
+  const dialog = page.getByRole("dialog", { name: TRACK.name });
+  const ruler = dialog.getByRole("slider", { name: "Folhear questões" });
+  await expect(dialog.getByRole("radio", { name: /2098.*Onde parou/ })).toBeChecked();
+  await expect(dialog.locator(".front > img")).toHaveCount(0);
+  await expect(dialog.getByRole("link", { name: "Abrir mapa da prova" })).toHaveAttribute("href", EDITION);
+  await expect(ruler).toHaveValue("1");
+  await page.setViewportSize({ width: 320, height: 568 });
+  await ruler.press("End");
+  await expect(dialog.getByRole("link", { name: /^Q3 / })).toBeInViewport({ ratio: 1 });
+  await expect(ruler).toHaveAttribute("aria-valuetext", /^Questão 3,/);
+  await page.keyboard.press("Escape");
+  await expect(browse).toBeFocused();
+  await page.keyboard.press("Escape");
+  await expect(trigger).toBeFocused();
+  await trigger.click();
+  await browse.click();
+  await ruler.press("Home");
+  await dialog.getByRole("link", { name: /^Q1 / }).click();
+  await expect(page).toHaveURL(ORIGIN + EDITION + "/q1");
+  await expect(page.getByRole("radio").first()).toBeVisible();
+});
+
+test("a estante tolera demora, falha e acervo vazio sem trocar a prova", async ({ page }) => {
+  await page.goto(ORIGIN + "/questoes");
+  await page.getByRole("button", { name: /^Prova aberta:/ }).click();
+  const browse = page.getByRole("button", { name: /^Folhear .*ENADE/ });
+  await page.route("**/api/collection", async route => {
+    await expect(page.getByText("Abrindo edições…")).toBeVisible();
+    await expect(page.getByRole("dialog", { name: "Escolha a prova" })).toBeVisible();
+    await route.fulfill({ status: 503, json: {} });
+  }, { times: 1 });
+  await browse.click();
+  await expect(page.getByRole("alert")).toContainText("Não foi possível carregar");
+  await page.route("**/api/collection", route => route.fulfill({ json: { tracks: [] } }), { times: 1 });
+  await page.getByRole("button", { name: "Tentar novamente" }).click();
+  await expect(page.getByText("Ainda não há edições com questões publicadas.")).toBeVisible();
+  await page.getByRole("button", { name: "Voltar às provas" }).click();
+  await expect(browse).toBeFocused();
+  await browse.click();
+  await page.getByRole("link", { name: "Abrir mapa da prova" }).click();
+  await expect(page).toHaveURL(ORIGIN + EDITION);
+});
+
+test("a régua pula lacunas e respeita a mudança para uma edição menor", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto(ORIGIN + "/questoes");
+  await page.getByRole("button", { name: /^Prova aberta:/ }).click();
+  let requests = 0;
+  await page.route("**/api/collection", async route => {
+    requests++;
+    const response = await route.fetch();
+    const data: import("../../apps/web/src/landing-collection").Collection = await response.json();
+    const track = data.tracks.find(t => t.editions.some(book => book.path === EDITION))!;
+    const book = track.editions.find(item => item.path === EDITION)!;
+    // Mesmo material TEST ONLY. A segunda edição omite o item 2 e começa sem folha de rosto.
+    track.editions = [book, {
+      ...book, path: EDITION + "-curta", year: YEAR - 1, shortLabel: String(YEAR - 1),
+      questionCount: book.questions.length,
+      questions: book.questions.filter(q => q.number !== 2),
+      cover: { titlePage: false, images: [{ width: 300, height: 400, url: "/nao-exibir.webp" }] },
+    }];
+    await route.fulfill({ response, json: data });
+  });
+  const browse = page.getByRole("button", { name: /^Folhear .*ENADE/ });
+  await browse.click();
+  const radio = page.getByRole("radio", { name: /2098/ });
+  const ruler = page.getByRole("slider", { name: "Folhear questões" });
+  await radio.press("ArrowRight");
+  await expect(page.getByRole("radio", { name: "2097" })).toBeChecked();
+  await expect(page.locator(".front > img")).toHaveCount(0);
+  await ruler.press("ArrowRight");
+  await expect(ruler).toHaveValue("1");
+  await expect(ruler).toHaveAttribute("aria-valuetext", /^Questão 3,/);
+  await expect(page.locator(".front .date")).toContainText(`${TOPICS.length - 1} de ${TOPICS.length} questões disponíveis`);
+  await expect(page.locator(".spread")).toHaveCSS("animation-name", "none");
+  await page.keyboard.press("Escape");
+  await browse.click();
+  await expect(radio).toBeChecked();
+  expect(requests).toBe(1);
+});
+
+test("a prévia da lista não substitui a questão em andamento", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto(ORIGIN + EDITION + "/q3");
+  await expect(page.getByRole("radio").first()).toBeVisible();
+  const marker = () => page.evaluate(() => localStorage.getItem("enade:resume:guest"));
+  const original = await marker();
+  expect(original).toContain(EDITION + "/q3");
+  await page.goto(ORIGIN + "/questoes");
+  const preview = page.getByRole("button", { name: /^Prévia:/ }).first();
+  const solve = page.locator(".question-list .solve").first();
+  const position = () => solve.evaluate(button => button.getBoundingClientRect().top + scrollY);
+  const before = await position();
+  await preview.click();
+  await expect(page.locator("app-catalog-preview app-question-content")).toBeVisible();
+  await expect(page.locator("app-study-reader")).toHaveCount(0);
+  expect(Math.abs(await position() - before)).toBeLessThan(2);
+  expect(await marker()).toBe(original);
+  await page.getByRole("button", { name: /^Fechar prévia:/ }).click();
+  await expect(preview).toBeFocused();
 });

@@ -186,3 +186,54 @@ test("foreign browser origins are rejected", async () => {
   });
   assert.equal(response.status, 403);
 });
+
+test("o resultado da seleção usa a primeira e a última tentativa da versão, isoladas por visitante", async () => {
+  const visitor = await session();
+  const other = await session();
+  async function save(id: string, choice: number, baseRevision: number) {
+    const response = await fetch(base + "/api/questions/" + id + "/answer", {
+      method: "PUT",
+      headers: { Cookie: visitor, "Content-Type": "application/json", "X-Study-Event": "1" },
+      body: JSON.stringify({ optionId: id + "-" + choice, baseRevision }),
+    });
+    assert.equal(response.status, 200);
+    const { eventId } = await response.json();
+    assert.match(eventId, /^[1-9]\d*$/);
+    return eventId;
+  }
+  await save("demo-sql-v1", 1, 0); // Histórico de outra seleção.
+  const first = await save("demo-sql-v1", 0, 1);
+  assert.equal(await save("demo-sql-v1", 0, 1), first); // Reenvio após perda da confirmação.
+  const single = await save("demo-network-v1", 3, 0);
+  await save("demo-sql-v1", 2, 2);
+  const last = await save("demo-sql-v1", 1, 3);
+  await save("demo-sql-v1", 0, 4); // Resposta posterior, fora da seleção.
+  const { answer } = await (await request("questions/demo-sql-v1", visitor)).json();
+  assert.equal(answer.eventId, undefined);
+  const backfill = await db.query(
+    `INSERT INTO answer_event(owner_id,version_id,option_id,correct,origin)
+     SELECT owner_id,version_id,option_id,correct,'BACKFILL' FROM answer_event WHERE id=$1 RETURNING id`,
+    [first],
+  );
+  const body = { eventIds: [last, single, first, first, backfill.rows[0].id] };
+  const results = await request("study-results", visitor, "POST", body);
+  assert.equal(results.status, 200);
+  assert.deepEqual(await results.json(), { items: [
+    { id: "demo-sql-v1", title: "Quando uma transação falha", questionNumber: null,
+      first: { letter: "A", correct: false }, last: { letter: "B", correct: true } },
+    { id: "demo-network-v1", title: "Entrega confiável de um fluxo", questionNumber: null,
+      first: { letter: "D", correct: true }, last: { letter: "D", correct: true } },
+  ] });
+  assert.deepEqual(await (await request("study-results", other, "POST", body)).json(), { items: [] });
+  assert.equal((await request("study-results", "", "POST", body)).status, 401);
+});
+
+test("o resultado valida a lista de IDs como bigints decimais positivos", async () => {
+  const visitor = await session();
+  const results = (eventIds: unknown) => request("study-results", visitor, "POST", { eventIds });
+  for (const invalid of [null, [], ["0"], [1], ["+1"], ["9223372036854775808"], Array(1001).fill("1")])
+    assert.equal((await results(invalid)).status, 400);
+  const limit = await results(Array(1000).fill("9223372036854775807"));
+  assert.equal(limit.status, 200);
+  assert.deepEqual(await limit.json(), { items: [] });
+});

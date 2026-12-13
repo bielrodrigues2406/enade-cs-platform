@@ -9,6 +9,7 @@ export type ReviewItem = {
   id: string;
   questionId: string;
   title: string;
+  subject?: string | null;
   topic: string;
   origin: string;
   authorCredit?: string | null;
@@ -42,6 +43,7 @@ export type ReviewPosition = { topic: string; offset: number };
   selector: "app-review",
   imports: [MascotComponent, FormsModule],
   templateUrl: "./review.component.html",
+  styleUrl: "./review.component.css",
 })
 export class ReviewComponent implements OnChanges {
   @Input() position: ReviewPosition = { topic: "", offset: 0 };

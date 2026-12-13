@@ -1,3 +1,4 @@
+import { optionLetter, hasOptionText } from "./question-options";
 import { QuestionConceptsComponent } from "./question-concepts.component";
 import { requestJson, ApiRequestError as PracticeError } from "./api-request";
 import { MascotComponent } from "./mascot.component";
@@ -24,7 +25,7 @@ const DEADLINE_GRACE_MS = 16000;
 const WARNING_MS = 15 * 60000;
 /** Acima desta largura a folha de respostas fica ao lado da questão; abaixo, vira folha de baixo. */
 const SIDE_SHEET_MIN_WIDTH = 1000;
-const LETTERS = "ABCDE";
+
 
 /** Tempo restante em h:mm:ss. */
 export function clock(ms: number) {
@@ -41,6 +42,8 @@ export function clock(ms: number) {
   styleUrl: "./exam.component.css",
 })
 export class ExamComponent {
+  readonly optionLetter = optionLetter;
+  readonly hasOptionText = hasOptionText;
   /** Treino parcial ou provas completas: muda só a tela de escolha. */
   @Input() section: "treino" | "provas" = "treino";
   @Input() trackId: string | null = null;
@@ -427,12 +430,12 @@ export class ExamComponent {
   missingLabel(edition: Edition) {
     const list = edition.missing;
     if (!list.length) return "";
-    if (list.length === 1) return `falta a ${list[0]}`;
-    // Lista longa polui o cartão: acima de três, só a quantidade.
-    if (list.length > 3) return `faltam ${list.length} questões`;
-    return `faltam ${list.slice(0, -1).join(", ")} e ${list.at(-1)}`;
+    if (list.length === 1) return `Questão ${list[0]} anulada ou ainda não publicada.`;
+    const names = list.length > 3
+      ? `${list.length} questões`
+      : `Questões ${list.slice(0, -1).join(", ")} e ${list.at(-1)}`;
+    return `${names} anuladas ou ainda não publicadas.`;
   }
-  capitalize(text: string) { return text.charAt(0).toUpperCase() + text.slice(1); }
   /** "20 out", para o cartão da edição. */
   shortDate(iso: string) {
     return new Intl.DateTimeFormat("pt-BR", { day: "numeric", month: "short" }).format(new Date(iso)).replace(".", "");
@@ -616,7 +619,7 @@ export class ExamComponent {
   /** Letra marcada na folha, pela ordem das alternativas da questão. */
   answerLetter(item: PracticeItem) {
     const index = item.question.options.findIndex((option) => option.id === item.answer.optionId);
-    return index >= 0 ? LETTERS[index] : "";
+    return index >= 0 ? optionLetter(index) : "";
   }
   sheetCellLabel(item: PracticeItem) {
     const letter = this.answerLetter(item);

@@ -58,7 +58,7 @@ async function start(page: Page, size = 10) {
   return view;
 }
 function radio(page: Page, item: any, option: string) {
-  return page.getByRole("radio", { name: item.question.presentation === "IMAGE" ? `Alternativa ${option}` : `TEST ONLY alternativa ${option}`, exact: true });
+  return page.getByRole("radio", { name: `Alternativa ${option}: TEST ONLY alternativa ${option}`, exact: true });
 }
 const correctOption = (item: any) => item.question.id === imageVersion ? "B" : "A";
 async function finish(page: Page) {
@@ -357,7 +357,7 @@ test("image practice reuses zoom and preserves keyboard and reflow across study 
     const sheet = page.getByRole("img", { name: /Questão 1 da prova ENADE 2021/ });
     await expect(sheet).toBeVisible();
     await expect.poll(() => sheet.evaluate((image: HTMLImageElement) => image.naturalWidth)).toBe(760);
-    const enlarge = page.getByRole("button", { name: "Ampliar", exact: true });
+    const enlarge = page.getByRole("button", { name: "Ampliar original", exact: true });
     await enlarge.focus(); await page.keyboard.press("Enter");
     await expect(page.getByRole("dialog", { name: "Questão ampliada", exact: true })).toBeVisible();
     await page.keyboard.press("Escape"); await expect(enlarge).toBeFocused();
@@ -365,7 +365,7 @@ test("image practice reuses zoom and preserves keyboard and reflow across study 
     await page.evaluate(() => window.scrollTo({ top: 0, behavior: "instant" }));
     await page.screenshot({ path: `test-results/practice-image-${width}.png`, fullPage: true });
   }
-  await saveAction(page, () => page.getByRole("radio", { name: "Alternativa B", exact: true }).check());
+  await saveAction(page, () => page.getByRole("radio", { name: "Alternativa B: TEST ONLY alternativa B", exact: true }).check());
   await finish(page);
   await page.getByRole("button", { name: "Rever respostas", exact: true }).click();
   await questionButton(page, image.position).click();

@@ -140,6 +140,7 @@ test("review isolates owners, counts distinct questions and removes corrected er
     ready: 0, // acabou de ver o gabarito: volta amanhã
   });
   assert.equal(data.items[0].id, q.id);
+  assert.equal(data.items[0].subject, null);
   assert.equal(data.items[0].ready, false);
   assert.ok(new Date(data.items[0].reviewAt).getTime() - Date.now() > 23 * 3600000);
   // Passado o intervalo, a questão fica pronta para revisar.

@@ -42,12 +42,11 @@
   </article>
 } @else {
   <section class="page-intro">
-    <app-mascot pose="lendo" [size]="72" motion="none" />
     <h1 id="library-title" tabindex="-1">Biblioteca</h1>
-    <p>O núcleo de cada área para saber o que estudar e cortar alternativas com segurança, e fichas de uma página para revisar um assunto antes de treinar.</p>
+    <p>Escolha uma lição ou vá direto às <a href="#fichas">fichas de uma página</a>.</p>
   </section>
   <app-core-map (open)="openCore($event)" />
-  <h2 class="library-sheets-title">Fichas de uma página</h2>
+  <h2 class="library-sheets-title" id="fichas" tabindex="-1">Fichas de uma página</h2>
   @if (!sheets() && !error()) {
     <p role="status">Carregando as fichas…</p>
   } @else if (sheets()) {
