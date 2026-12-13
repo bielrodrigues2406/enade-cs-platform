@@ -60,7 +60,7 @@ export class EditionRecapComponent {
     if (!question) return;
     this.history.record({
       kind: "question", id, title: question.subject || question.topic,
-      path: question.path, eventIds: this.session.events(),
+      path: question.path, trackId: this.trackId(), eventIds: this.session.events(),
     });
     this.navigate.emit(question.path);
   }

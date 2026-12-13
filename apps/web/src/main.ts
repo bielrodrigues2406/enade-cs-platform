@@ -886,7 +886,7 @@ class App {
       ) {
         if (answer.eventId) this.studySession.record(answer.eventId);
         const page = this.publicQuestion();
-        if (page) this.rememberEdition(q, page.path);
+        if (page) this.rememberEdition(q, page);
         this.question.set({ ...q, answer });
         this.editing.set(false);
         // Meta, sequência e conquistas mudam a cada resposta.
@@ -1217,8 +1217,8 @@ class App {
     else void this.open(id);
   }
 
-  private rememberEdition(question: Question, path: string) {
-    this.resume.record({ kind: "question", id: question.id, title: question.title, path, eventIds: this.studySession.events() });
+  private rememberEdition(question: Question, page: PublicQuestion) {
+    this.resume.record({ kind: "question", id: question.id, title: question.title, path: page.path, trackId: page.track.id, eventIds: this.studySession.events() });
   }
 
   /** Link de página pública seguido dentro da aplicação: vira uma entrada no histórico. */
@@ -1238,8 +1238,8 @@ class App {
       const context = await requestJson<PublicQuestion>(questionEndpoint(address.track.id, address.segment, address.number));
       const question = await this.api<Question>("questions/" + encodeURIComponent(context.versionId));
       if (this.publicPage() !== address) return;
-      const last = this.resume.last();
-      if (last?.kind === "question" && last.id === question.id && last.path === context.path) {
+      const last = this.resume.edition(address.track);
+      if (last?.id === question.id && last.path === context.path) {
         this.studySession.restore(last.eventIds);
       }
       this.question.set(question);
@@ -1247,7 +1247,7 @@ class App {
       this.selected = retry ? "" : question.answer?.optionId || "";
       this.editing.set(retry);
       this.publicQuestion.set(context);
-      this.rememberEdition(question, context.path);
+      this.rememberEdition(question, context);
     } catch (err) {
       if (this.publicPage() !== address) return;
       this.loading.set(false);
