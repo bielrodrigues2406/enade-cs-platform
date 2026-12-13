@@ -1,5 +1,11 @@
 # Instruções para colaboradores e agentes
 
+## Autoria dos commits de agentes
+
+Por decisão de Gabriel em 13/12/2026, todo novo commit feito por agentes neste projeto deve ter **Gabriel Rodrigues** como autor e committer. Isso vale para Claude Code, Codex, Antigravity e qualquer outro agente. Não inclua agentes como autores, coautores ou signatários, inclusive em linhas automáticas `Co-Authored-By`.
+
+Antes do primeiro commit em cada clone, siga a [configuração local e a verificação](docs/COLLABORATION.md#autoria-dos-commits). Mantenha a identificação do agente no diário de trabalho e nos registros de revisão e procedência. Preserve a autoria de contribuições humanas e o histórico já publicado.
+
 ## Trabalho paralelo (Claude Code × Codex)
 
 Siga docs/COLLABORATION.md e mantenha docs/WORKBOARD.md atualizado: pegue apenas tarefas da sua trilha, reserve número de migration antes de criar, registre handoff no diário e faça push antes de encerrar a sessão.

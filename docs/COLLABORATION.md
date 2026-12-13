@@ -8,6 +8,21 @@ Dois agentes trabalham em paralelo no mesmo repositório. Este documento define 
 
 Pedido de Gabriel em 28/10/2026: estudar questões como imagens e importação de prova + gabarito. A [proposta compartilhada](QUESTION-IMAGES-AND-IMPORT.md) reúne medição de peso, apresentação ao aluno, fluxo de revisão e divisão proposta CT-1/IMG-I1/IMG-U1/CAT-1. A [análise de produto](reviews/2026-10-28-product-perspectives.md) distingue perspectivas simuladas de agentes e validação humana. O handoff do PR #16 da trilha Claude (ADR-010, CNT-C1/CT-1b e CNT-T1/CNT-V1/PUB-A1) foi considerado, incluindo suas reservas 010/011; a entrega final foi integrada na main `42a45d6`. D8 transferiu imagens/publicação/catálogo ao Claude; Codex continua na conferência e corrige os achados de integridade no PR #18. Consulte o quadro antes de iniciar trabalho; upload/editor em lote continuam pendentes. Em 29/10, o pedido direto de Gabriel transferiu somente CAT-1 ao Codex (D12/WORKBOARD); publicação e imagens continuam com Claude.
 
+## Autoria dos commits
+
+Desde 13/12/2026, os agentes que trabalham para Gabriel usam a identidade Git de **Gabriel Rodrigues** nos novos commits do Caderno. A configuração é local a cada clone e usa o endereço privado vinculado à conta `bielrodrigues2406`.
+
+```sh
+git config --local user.name "Gabriel Rodrigues"
+git config --local user.email "102307122+bielrodrigues2406@users.noreply.github.com"
+git var GIT_AUTHOR_IDENT
+git var GIT_COMMITTER_IDENT
+```
+
+Confirme que os dois comandos finais mostram o nome e o endereço acima. Se o ambiente do agente sobrescrever algum campo, corrija a identidade efetiva antes de criar o commit. Desative créditos automáticos de IA na mensagem. Antes do push, confira autor, committer e mensagem de cada commit novo com `git log -1 --format=full`.
+
+A regra inclui commits de integração criados localmente por agentes. O GitHub pode identificar o próprio serviço como committer de uma integração feita pela plataforma. Preserve os commits anteriores e os créditos de colaboradores humanos. Registre a atuação de cada agente no WORKBOARD e mantenha a procedência editorial.
+
 ## 1. Papéis
 
 | Papel | Responsável | Decide |
