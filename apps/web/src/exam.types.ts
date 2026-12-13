@@ -1,3 +1,4 @@
+import type { CoverImage } from "./landing-collection";
 /** OFFICIAL: provas e autorais; GENERATED: só geradas por IA; MIXED: as duas. */
 export type PracticeSource = "OFFICIAL" | "GENERATED" | "MIXED";
 import type { QuestionContent } from "./question-content.component";
@@ -27,6 +28,7 @@ export type AttemptSummary = {
   track?: string | null;
 };
 export type Edition = {
+  cover?: CoverImage | null;
   id: string; year: number; modality: string; title: string; officialUrl: string;
   examFamily: string;
   track?: string | null;

@@ -318,44 +318,9 @@
     } @else if (section === 'provas') {
       <!-- Provas completas: ensaio do dia da prova, uma edição por cartão. -->
       <section class="page-intro editions-intro">
-        <p class="edition-eyebrow">O ensaio mais próximo do dia da prova</p>
-        <h1 id="practice-setup-title" tabindex="-1">Provas completas</h1>
-        <p>As objetivas publicadas de cada edição, na ordem original, no tempo oficial da prova. Ao sair, a prova pausa e as respostas ficam salvas.</p>
+        <h1 id="practice-setup-title" tabindex="-1">Provas <i>completas</i></h1>
+        <p>Questões na ordem original, com o tempo oficial da prova. Ao sair, você pausa sem perder as respostas.</p>
       </section>
-      @if (showEnade2026Format()) {
-      <section class="format-offer" aria-labelledby="format-2026-title">
-        <div>
-          <p class="metadata">Ciência da Computação · Bacharelado</p>
-          <h2 id="format-2026-title">Simulado no formato ENADE 2026</h2>
-          <p>Uma montagem autoral com questões revisadas de provas anteriores. Não é a prova oficial de 2026.</p>
-        </div>
-        <dl class="format-structure">
-          <div><dt>Formação Geral</dt><dd>15 objetivas</dd></div>
-          <div><dt>Específicas</dt><dd>30 objetivas + 1 discursiva</dd></div>
-          <div><dt>Tempo</dt><dd>4 horas, com pausa</dd></div>
-        </dl>
-        @if (formatLoading()) { <p role="status">Conferindo as questões disponíveis para o formato…</p> }
-        @else if (formatError()) {
-          <p role="alert">{{ formatError() }}</p>
-          <button type="button" class="outline" (click)="loadFormat()">Conferir disponibilidade novamente</button>
-        } @else if (formatAvailability(); as format) {
-          @if (!format.available) {
-            <p class="format-missing">Ainda não é possível montar o simulado completo. Faltam {{ format.missing.general }} de Formação Geral, {{ format.missing.specific }} específicas e {{ format.missing.discursive }} discursiva específica.</p>
-          }
-          <div class="practice-actions">
-            <button type="button" (click)="confirmFormat()" [disabled]="saving() || !!availability()?.active || !format.available" [attr.aria-describedby]="availability()?.active ? 'format-active-note' : null">Começar simulado no formato 2026</button>
-            @if (format.lastResult; as last) {
-              <button type="button" class="outline" (click)="openAttempt(last.attemptId)" [disabled]="saving()">Ver último resultado do formato 2026</button>
-            }
-          </div>
-          @if (availability()?.active; as active) {
-            <p id="format-active-note" class="practice-blocked-note">Você já tem {{ active.kind === 'EDITION' ? 'uma prova' : active.kind === 'FORMAT' ? 'um simulado' : 'um treino' }} em andamento. Retome ou cancele para começar outro.
-              <button type="button" class="text-button" (click)="openAttempt(active.id)" [disabled]="saving()">Retomar agora</button>
-            </p>
-          }
-        }
-      </section>
-      }
       @if (availability(); as data) {
         @if (data.active; as active) {
           <section class="practice-active" aria-label="Treino em andamento">
@@ -389,6 +354,9 @@
             <ol class="edition-grid">
               @for (edition of visibleEditions(); track edition.id) {
                 <li class="edition-card" [class.is-chosen]="chosenEdition()?.id === edition.id" [class.is-done]="edition.lastResult">
+                  @if (edition.cover; as cover) {
+                    <img [src]="cover.url" alt="" [width]="cover.width" [height]="cover.height" loading="lazy" />
+                  }
                   <p class="edition-modality">{{ modalityLabel(edition.modality) }}</p>
                   <strong class="edition-year"><span class="edition-kicker">{{ edition.examFamily }} </span>{{ edition.year }}</strong>
                   <p class="edition-stats">
@@ -438,10 +406,44 @@
           <p class="muted">Nenhuma edição tem objetivas publicadas suficientes para uma prova completa ainda.</p>
         }
       }
+      @if (showEnade2026Format()) {
+      <section class="format-offer" aria-labelledby="format-2026-title">
+        <div>
+          <p class="metadata">Ciência da Computação · Bacharelado</p>
+          <h2 id="format-2026-title">Simulado no formato ENADE 2026</h2>
+          <p>Uma montagem autoral com questões revisadas de provas anteriores. Não é a prova oficial de 2026.</p>
+        </div>
+        <dl class="format-structure">
+          <div><dt>Formação Geral</dt><dd>15 objetivas</dd></div>
+          <div><dt>Específicas</dt><dd>30 objetivas + 1 discursiva</dd></div>
+          <div><dt>Tempo</dt><dd>4 horas, com pausa</dd></div>
+        </dl>
+        @if (formatLoading()) { <p role="status">Conferindo as questões disponíveis para o formato…</p> }
+        @else if (formatError()) {
+          <p role="alert">{{ formatError() }}</p>
+          <button type="button" class="outline" (click)="loadFormat()">Conferir disponibilidade novamente</button>
+        } @else if (formatAvailability(); as format) {
+          @if (!format.available) {
+            <p class="format-missing">Ainda não é possível montar o simulado completo. Faltam {{ format.missing.general }} de Formação Geral, {{ format.missing.specific }} específicas e {{ format.missing.discursive }} discursiva específica.</p>
+          }
+          <div class="practice-actions">
+            <button type="button" (click)="confirmFormat()" [disabled]="saving() || !!availability()?.active || !format.available" [attr.aria-describedby]="availability()?.active ? 'format-active-note' : null">Começar simulado no formato 2026</button>
+            @if (format.lastResult; as last) {
+              <button type="button" class="outline" (click)="openAttempt(last.attemptId)" [disabled]="saving()">Ver último resultado do formato 2026</button>
+            }
+          </div>
+          @if (availability()?.active; as active) {
+            <p id="format-active-note" class="practice-blocked-note">Você já tem {{ active.kind === 'EDITION' ? 'uma prova' : active.kind === 'FORMAT' ? 'um simulado' : 'um treino' }} em andamento. Retome ou cancele para começar outro.
+              <button type="button" class="text-button" (click)="openAttempt(active.id)" [disabled]="saving()">Retomar agora</button>
+            </p>
+          }
+        }
+      </section>
+      }
     } @else {
       <section class="page-intro">
-        <h1 id="practice-setup-title" tabindex="-1">Treino parcial</h1>
-        <p>Escolha a área e a quantidade. As questões que você ainda não viu vêm primeiro, e dá para sair e retomar depois.</p>
+        <h1 id="practice-setup-title" tabindex="-1">Treino <i>parcial</i></h1>
+        <p>Questões novas primeiro. Você pode pausar e retomar depois.</p>
       </section>
       @if (availability(); as data) {
         @if (data.active; as active) {

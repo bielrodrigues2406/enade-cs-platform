@@ -223,7 +223,7 @@ O cadastro aceita `name` (2–120) e `enrollment` (prontuário IFSP, ex.: `PE301
 
 | Método e caminho (prefixo /api) | Entrada | Retorno |
 | --- | --- | --- |
-| GET /editions | — | `{minutes, editions}`; cada edição tem `examFamily`, `minutes`, `questionCount` (null quando variou na faixa), `objectives`, `general`, `discursive` e `missing` (números sem objetiva publicada). O `minutes` do topo (240) fica por compatibilidade; use o da edição. Edição sem formato cadastrado não aparece |
+| GET /editions | — | `{minutes, editions}`; cada edição tem `cover` (miniatura pública da folha de rosto com url, width e height ou null), `examFamily`, `minutes`, `questionCount` (null quando variou na faixa), `objectives`, `general`, `discursive` e `missing` (números sem objetiva publicada). O `minutes` do topo (240) fica por compatibilidade; use o da edição. Edição sem formato cadastrado não aparece |
 | POST /editions/:source/attempts | `{requestId}` (UUID) | 201 com a tentativa (`kind: "EDITION"`, `deadlineAt` pelo `minutes` do formato, `edition`, `discursive`); repetir o `requestId` devolve a mesma; 409 se já houver treino em andamento, se a edição não tiver formato ou se tiver mais objetivas publicadas que o `questionCount` do formato (teto 200) |
 
 | POST /practice/:id/pause | `{}` | 200 com a tentativa pausada (`pausedAt`); gravação de resposta responde 409 enquanto pausada |
