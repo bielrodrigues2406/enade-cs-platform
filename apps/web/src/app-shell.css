@@ -17,7 +17,7 @@
 .header-actions .account-menu .text-button { display: block; width: calc(100% + 2 * var(--space-2)); min-height: 44px; margin-inline: calc(-1 * var(--space-2)); padding: var(--space-2); text-align: left; color: var(--color-accent); }
 .account-menu app-goal-ring { display: block; margin-bottom: var(--space-3); }
 .layout { display: block; }
-.layout:has(app-study-navigation) { display: grid; grid-template-columns: 232px minmax(0, 1fr); }
+.layout:has(app-study-navigation) { display: grid; grid-template-columns: clamp(238px, 20vw, 292px) minmax(0, 1fr); }
 /* Prova com cronômetro correndo: a sala de prova ocupa a largura e o índice fica no Menu. */
 :host(.exam-focus) .study-menu-trigger { display: block; }
 :host(.exam-focus) .layout:has(app-study-navigation) { display: block; }
@@ -101,6 +101,8 @@
   min-width: 0;
 }
 :host(.reading) .site-footer { display: none; }
+:host(.reading) .layout:has(app-study-navigation) { display: block; }
+:host(.reading) .study-menu-trigger { display: block; }
 @media (max-width: 900px) {
   :host(.reading) { --header-height: 0px; }
   :host(.reading) header, :host(.reading) app-study-navigation { display: none; }

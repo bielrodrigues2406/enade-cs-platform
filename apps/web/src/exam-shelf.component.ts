@@ -1,5 +1,7 @@
-import { Component, ElementRef, ViewChild, computed, input, output, signal } from "@angular/core";
-import { editionsCountLabel, matchesShelfQuery, officialCountLabel, shelfFamilies, shelfMetaLabel, type ExamTrack } from "./exam-tracks";
+import { FamilyLandscapeComponent } from "./family-landscape.component";
+import { ResumeService } from "./resume.service";
+import { inject, Component, ElementRef, ViewChild, computed, input, output, signal } from "@angular/core";
+import { editionsCountLabel, matchesShelfQuery, officialCountLabel, shelfFamilies, yearsLabel, type ExamTrack } from "./exam-tracks";
 
 /** A partir daqui a estante ganha busca: com poucas provas, a lista basta. */
 const SEARCH_FROM = 9;
@@ -11,6 +13,7 @@ const SEARCH_FROM = 9;
  * página pública). O menu lateral abre a mesma estante por open().
  */
 @Component({
+  imports: [FamilyLandscapeComponent],
   selector: "app-exam-shelf",
   templateUrl: "./exam-shelf.component.html",
   styleUrl: "./exam-shelf.component.css",
@@ -22,12 +25,18 @@ export class ExamShelfComponent {
   readonly selectTrack = output<ExamTrack>();
   readonly openCourse = output<ExamTrack>();
 
+  readonly resume = output<string>();
+  private readonly history = inject(ResumeService);
   readonly query = signal("");
   readonly searchable = computed(() => this.tracks().filter((track) => track.available).length >= SEARCH_FROM);
   readonly families = computed(() => {
     const query = this.query();
     return shelfFamilies(this.tracks())
-      .map((group) => ({ ...group, tracks: group.tracks.filter((track) => matchesShelfQuery(track, query)) }))
+      .map((group) => ({
+        ...group,
+        tracks: group.tracks.filter(track => matchesShelfQuery(track, query))
+          .map(track => ({ ...track, marker: track.available ? this.history.edition(track) : null })),
+      }))
       .filter((group) => group.tracks.length);
   });
   readonly current = computed(() => this.active() ?? this.tracks().find((track) => track.available) ?? null);
@@ -65,5 +74,5 @@ export class ExamShelfComponent {
 
   readonly officialLabel = officialCountLabel;
   readonly editionsLabel = editionsCountLabel;
-  readonly metaLabel = shelfMetaLabel;
+  readonly years = yearsLabel;
 }

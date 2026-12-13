@@ -1,0 +1,7 @@
+@let slug = family();
+@if (slug === 'enade' || slug === 'poscomp' || slug === 'pnd') {
+  <img alt="" width="576" height="192" loading="lazy"
+    [src]="'/aberturas/' + slug + '-576.webp'"
+    [srcset]="'/aberturas/' + slug + '-576.webp 576w, /aberturas/' + slug + '-1152.webp 1152w'"
+    sizes="(max-width: 540px) 100vw, 490px" (error)="art.hidden = true" #art />
+}

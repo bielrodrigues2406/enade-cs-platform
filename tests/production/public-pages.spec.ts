@@ -477,3 +477,21 @@ test("visitante que volta à entrada abre a última questão e recupera o result
   await expect(next.locator(".totals strong")).toHaveText(["1 de 1", "1 de 1"]);
   await next.close();
 });
+
+test("o marcador da prova sobrevive à troca da última atividade e recupera a seleção", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto(ORIGIN + EDITION + "/q3");
+  await page.getByRole("radio").first().check();
+  await page.keyboard.press("Enter");
+  await expect(page.locator(".verdict")).toBeFocused();
+  // Outra atividade substituiu o atalho geral. A edição tem marcador próprio.
+  await page.evaluate(() => localStorage.removeItem("enade:resume:guest"));
+  await page.goto(ORIGIN + "/questoes");
+  await page.getByRole("button", { name: "Menu", exact: true }).click();
+  await page.getByRole("button", { name: "Trocar de prova", exact: true }).click();
+  const shelf = page.getByRole("dialog", { name: "Escolha a prova" });
+  await shelf.getByRole("button", { name: `Continuar · ${YEAR} · Questão 3` }).click();
+  await expect(page).toHaveURL(ORIGIN + EDITION + "/q3");
+  await page.getByRole("button", { name: "Ver resultado" }).click();
+  await expect(page.locator(".totals strong")).toHaveText(["1 de 1", "1 de 1"]);
+});

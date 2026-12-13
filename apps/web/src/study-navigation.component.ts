@@ -1,7 +1,9 @@
-import { Component, ElementRef, HostListener, ViewChild, computed, input, output, signal } from "@angular/core";
+import { FamilyLandscapeComponent } from "./family-landscape.component";
+import { ResumeService } from "./resume.service";
+import { inject, Component, ElementRef, HostListener, ViewChild, computed, input, output, signal } from "@angular/core";
 import { NgTemplateOutlet } from "@angular/common";
 import { Destination, SECTION_PATHS, studyGroups } from "./study-navigation";
-import { editionsCountLabel, officialCountLabel, trackCapabilities, type ExamTrack } from "./exam-tracks";
+import { trackCapabilities, type ExamTrack } from "./exam-tracks";
 
 /**
  * Menu de estudo: coluna fixa no computador e gaveta no celular. No topo, a
@@ -9,7 +11,7 @@ import { editionsCountLabel, officialCountLabel, trackCapabilities, type ExamTra
  */
 @Component({
   selector: "app-study-navigation",
-  imports: [NgTemplateOutlet],
+  imports: [NgTemplateOutlet, FamilyLandscapeComponent],
   templateUrl: "./study-navigation.component.html",
   styleUrl: "./study-navigation.component.css",
 })
@@ -24,6 +26,12 @@ export class StudyNavigationComponent {
   readonly navigate = output<Destination>();
   /** Pede ao app para abrir a estante de provas. */
   readonly changeTrack = output<void>();
+  readonly resume = output<string>();
+  private readonly history = inject(ResumeService);
+  readonly marker = computed(() => {
+    const track = this.track();
+    return track ? this.history.edition(track) : null;
+  });
   readonly mobile = signal(innerWidth <= 860);
   readonly drawerMode = computed(() => this.mobile() || this.compact());
   readonly groups = computed(() => studyGroups(trackCapabilities(this.track())));
@@ -39,8 +47,6 @@ export class StudyNavigationComponent {
     caderno: "M6 6V2L2 6l4 4V6h8a7 7 0 1 1 0 14H6M10 11l5 5m0-5-5 5",
     conquistas: "M4 20v-6m7 6V9m7 11V4",
   };
-  readonly officialLabel = officialCountLabel;
-  readonly editionsLabel = editionsCountLabel;
   @ViewChild("drawer") private drawer?: ElementRef<HTMLDialogElement>;
 
   @HostListener("window:resize") onResize() {
