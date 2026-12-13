@@ -5,7 +5,7 @@
   "status": "PENDING_INDEPENDENT_REVIEW",
   "packet": "poscomp-2013-exam",
   "document": "poscomp-2013-exam",
-  "cropsManifestSha256": "b0f072322e2716ab0e0f507ef1e5a040f1efaa6a784f37a3fbceedaa0dde016a",
+  "cropsManifestSha256": "d85ff169540ea430d6eae602ab0970d30ae323b9c8003f8276439aff418febe3",
   "extractor": "claude",
   "explainer": "claude-explain-19",
   "harness": {
@@ -19,7 +19,7 @@
       "area": "Matemática",
       "subject": "Comparação assintótica de tempos de execução",
       "fragments": [
-        "9259b51f47603c944f74adf5509f14e791771147bb1fd134dcb512d2d90e00b8"
+        "ef7ddb9b6164f6cea1739710f3f4f22111d7e7ee665d99fc900ec71d352d69f3"
       ],
       "explanation": "A questão cobra comparação de crescimento: um polinômio e uma exponencial tendem ambos ao infinito, mas em ritmos muito diferentes.\n\nA alternativa D está correta. T₂(n) − T₁(n) = 2ⁿ⁻¹ − n⁴ tende a ∞, porque a exponencial domina qualquer polinômio. Então existe N a partir do qual T₂(n) > T₁(n), isto é, P₁ responde em menos tempo que P₂. Para n = 10, ainda vale 2⁹ = 512 < 10⁴ = 10 000; para n = 20, já 2¹⁹ = 524 288 > 20⁴ = 160 000.\n\nA e B dividem e subtraem limites infinitos como se fossem números: ∞/∞ e ∞ − ∞ são indeterminações, e o quociente T₂/T₁ na verdade tende a ∞. C confunde \"ambos tendem a ∞\" com \"levam o mesmo tempo\". E tira a conclusão oposta do mesmo limite.",
       "keyConcern": ""
@@ -85,7 +85,7 @@
       "area": "Matemática",
       "subject": "Bases, ortogonalidade e Gram-Schmidt no plano",
       "fragments": [
-        "93253133f4644f45207d81006cb301c35a9051540d8ad5ab79fb4be49513d3e1"
+        "676aa6408050bdb516ddac7c50106b5179597a27d3252c4c7d52e2b368357ffa"
       ],
       "explanation": "A questão testa a definição de base e o processo de ortonormalização.\n\nA alternativa B está correta. Os vetores (1, 2) e (3, 4) são linearmente independentes, pois det [[1, 3], [2, 4]] = 4 − 6 = −2 ≠ 0; logo B é base do plano (I). Aplicando Gram-Schmidt, o primeiro vetor normalizado é (1, 2)/√5; o segundo, sem a projeção sobre o primeiro, fica (3, 4) − (11/5)(1, 2) = (4/5, −2/5), paralelo a (2, −1), que normalizado dá (2/√5, −1/√5). É exatamente o par da IV.\n\nA II é falsa: qualquer par de vetores linearmente independentes do plano é base, não só os de coordenadas 0 ou 1. A III é falsa porque o produto interno (1, 2)·(3, 4) = 3 + 8 = 11 ≠ 0.",
       "keyConcern": ""
@@ -96,7 +96,7 @@
       "area": "Matemática",
       "subject": "Posição relativa entre reta e plano",
       "fragments": [
-        "ddd033c44c700823c9cc50c201ba1b0050c2828701d4e9e715b0bb8cff31c2a8"
+        "6a1785d48a092ee1f6da33055b080a25f7c00737c38cbb6cb479879bf0a56100"
       ],
       "explanation": "A posição de uma reta em relação a um plano depende de o vetor diretor da reta estar ou não no subespaço gerado pelos vetores do plano.\n\nA alternativa A está correta. Se t, a e b são linearmente independentes, t não é combinação linear de a e b, ou seja, não é paralelo ao plano α. Uma reta cujo vetor diretor não é paralelo ao plano corta esse plano em exatamente um ponto: reta e plano são transversais.\n\nB e C exigiriam t no plano gerado por a e b (reta paralela ou contida), o que contradiz a independência. D afirma justamente essa combinação linear. E é falsa para qualquer t não nulo, porque −t = (−1)·t: um vetor e seu oposto são sempre linearmente dependentes.",
       "keyConcern": ""
@@ -184,7 +184,7 @@
       "area": "Matemática",
       "subject": "Probabilidade do evento complementar",
       "fragments": [
-        "f9e8950620efd04f7f851381f5554215f616703b505f0bb32c7da3a55a66f666"
+        "8430e473a67e96d2e8697715eab4802399ec5e641e0e72741ab212d479327fc3"
       ],
       "explanation": "\"Insucesso em obter um 2 ou um 5\" é o complemento do evento \"sair 2 ou 5\".\n\nA alternativa E está correta. Num dado honesto, P(2 ou 5) = 2/6 = 1/3, pois os eventos são disjuntos. O insucesso tem probabilidade 1 − 1/3 = 2/3; contando diretamente, são 4 faces favoráveis (1, 3, 4 e 6) em 6.\n\nD (1/3) é a probabilidade de sucesso, não a de insucesso. C (1/6) é a probabilidade de uma face específica. A (1/36) e B (1/12) envolvem dois lançamentos ou produtos de probabilidades, mas há um único lance do dado.",
       "keyConcern": ""
@@ -461,7 +461,7 @@
       "fragments": [
         "8aed708eabc594d84c8bbed290a4b0bdcb6c9a44d90438471cedd7ca60d32bac"
       ],
-      "explanation": "Basta escrever a expressão de cada circuito e simplificá-la.\n\nA alternativa D está correta. I: as portas AND dão ¬a·c e ¬b·c; o OR resulta em c(¬a + ¬b); o NAND final com c dá ¬(c(¬a + ¬b)) = ¬c + ab. II: as NAND dão ¬(¬a·c) = a + ¬c e ¬(¬b·c) = b + ¬c; o AND entre elas vale (a + ¬c)(b + ¬c) = ab + ¬c; o OR com ¬c mantém ab + ¬c. III: os OR dão a + ¬c e b + ¬c; o AND, ab + ¬c; o OR final com ¬c, ab + ¬c.\n\nIV é diferente: os OR dão a + c e b + c; o NAND, ¬((a + c)(b + c)) = ¬(ab + c); o OR com c resulta em ¬(ab) + c. Com a = b = 1 e c = 0, I, II e III dão 1 e IV dá 0.",
+      "explanation": "Basta escrever a expressão de cada circuito e simplificá-la.\n\nA alternativa D está correta. I: as portas AND dão ¬a·c e ¬b·c; o OR resulta em c(¬a + ¬b); o NAND final com c dá ¬(c(¬a + ¬b)) = ¬c + ab. II: as NAND dão ¬(¬a·c) = a + ¬c e ¬(¬b·c) = b + ¬c; o AND entre elas vale (a + ¬c)(b + ¬c) = ab + ¬c; o OR com ¬c mantém ab + ¬c. III: os OR dão a + ¬c e b + ¬c; o AND, ab + ¬c; o OR final com ¬c, ab + ¬c.\n\nIV é diferente: os OR dão a + c e b + c; a segunda porta tem corpo de OR com bolha na saída, isto é, um NOR, que dá ¬((a + c) + (b + c)) = ¬a·¬b·¬c; o OR final com c resulta em ¬a·¬b·¬c + c = ¬a·¬b + c. Com a = b = 1 e c = 0, I, II e III dão 1 e IV dá 0.",
       "keyConcern": ""
     },
     {
@@ -536,7 +536,7 @@
       "area": "Banco de dados",
       "subject": "Autojunção em SQL para encontrar homônimos",
       "fragments": [
-        "c80a9f7beb3c0f5bb1794f504865d1cf34d7a608492bed406b068081a1e74ac0"
+        "65ff62a289dc059b3ff697f8c809366adbfe033152fdb183062071e8c38eaa45"
       ],
       "explanation": "Para comparar médicos entre si, a tabela precisa ser juntada com ela mesma, sob dois apelidos.\n\nA alternativa B está correta. Ela junta M1 e M2 pelo nome e exige M1.crm > M2.crm, o que descarta o par de um médico com ele mesmo e evita listar o mesmo par duas vezes em ordem invertida; ORDER BY M1.nome ordena o resultado pelo nome.\n\nA e E usam colunas inexistentes (crm1 e crm2) e GROUP BY no lugar da ordenação; E ainda usa LIKE, que trata % e _ no nome como curingas. C seleciona M2.crm fora do escopo em que M2 existe, que é só a subconsulta. D usa NATURAL JOIN, que iguala todas as colunas de mesmo nome, inclusive crm; com crm igual, nenhuma linha satisfaz M1.crm > M2.crm.",
       "keyConcern": ""

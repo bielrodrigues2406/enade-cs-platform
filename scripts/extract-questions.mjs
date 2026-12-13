@@ -378,7 +378,7 @@ async function extract({ documents, poscompCatalog }, id, opts) {
     );
     if (opts.crops)
       await renderCrops(doc, renderPath, questions, items, nativePages, pageGraphics, opts.crops, work,
-        renderCopy?.receipt);
+        renderCopy?.receipt, { padStopsAtNeighbours: format.cropPadStopsAtNeighbours === true });
     return { items, check };
   } finally {
     await rm(work, { recursive: true, force: true });
@@ -394,7 +394,7 @@ const escapeHtml = (value) => String(value).replace(/[&<>"]/g, (c) =>
  * uma folha de conferência para o agente revisor (CNT-V1).
  */
 async function renderCrops(doc, examPath, questions, items, pages, pageGraphics, root, work,
-  renderCopy = null) {
+  renderCopy = null, { padStopsAtNeighbours = false } = {}) {
   const directory = join(root, doc.id);
   await rm(directory, { recursive: true, force: true });
   await mkdir(directory, { recursive: true });
@@ -419,7 +419,8 @@ async function renderCrops(doc, examPath, questions, items, pages, pageGraphics,
     const fragments = [];
     const override = overrides[question.key];
     for (const box of override?.boxes ??
-      cropBoxes(question, pages, pageGraphics.figures, { rulesByPage: pageGraphics.rules })) {
+      cropBoxes(question, pages, pageGraphics.figures, { rulesByPage: pageGraphics.rules,
+        padStopsAtNeighbours })) {
       if (!pages[box.page - 1] || box.x0 < 0 || box.y0 < 0 || box.x1 <= box.x0 || box.y1 <= box.y0 ||
         box.x1 > pages[box.page - 1].width + 1 || box.y1 > pages[box.page - 1].height + 1)
         throw new Error(`${doc.id} ${question.key}: caixa de recorte manual fora da página.`);

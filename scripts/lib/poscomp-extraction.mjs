@@ -44,16 +44,23 @@ const MARGIN_LABEL_MAX_X = 53;
 
 /**
  * Rótulo dos cadernos da SBC: o número sozinho na margem ("1", numa caixa
- * preta, de 2011 a 2014; "21)" em 2010). Números soltos também aparecem em
- * tabelas, matrizes e código, então só vale o seguinte ao da questão anterior.
+ * preta, de 2011 a 2014; "21)" em 2010), sem conferir a sequência.
  */
-export function marginNumberHeader(line, previousNumber) {
+export function marginNumberLabel(line) {
   const first = line.words[0];
   // Sem zero à esquerda: a grade "01 02 …" da folha de respostas, na capa, não é rótulo.
   const match = /^([1-9]\d?)\)?$/.exec(first?.text ?? "");
   if (!match || first.xMin > MARGIN_LABEL_MAX_X) return null;
-  const number = Number(match[1]);
-  return number === (previousNumber ?? 0) + 1 ? { kind: "Q", number, size: 1, discursive: false } : null;
+  return { kind: "Q", number: Number(match[1]), size: 1, discursive: false };
+}
+
+/**
+ * Cabeçalho de questão nos cadernos da SBC. Números soltos também aparecem em
+ * tabelas, matrizes e código, então só vale o seguinte ao da questão anterior.
+ */
+export function marginNumberHeader(line, previousNumber) {
+  const label = marginNumberLabel(line);
+  return label?.number === (previousNumber ?? 0) + 1 ? label : null;
 }
 
 /** Formato de extração de uma edição do POSCOMP; ano sem faixa conferida é erro. */
@@ -71,7 +78,11 @@ export function poscompFormat(doc, catalog) {
     expectedOptionLetters: "ABCDE".slice(0, blueprint.optionCount),
     lastObjective: blueprint.questionCount,
     optionMarker: isSbcLayout(doc.year) ? lowerParenMarker : letterParenMarker,
-    ...(isSbcLayout(doc.year) ? { questionHeader: marginNumberHeader } : {}),
+    // A SBC deixa poucos pontos entre uma questão e a seguinte: a margem do
+    // recorte para antes do cabeçalho seguinte, e o numerador de uma fração na
+    // linha do rótulo acompanha o rótulo.
+    ...(isSbcLayout(doc.year) ? { questionHeader: marginNumberHeader, questionLabel: marginNumberLabel,
+      cropPadStopsAtNeighbours: true } : {}),
     blockFor: (question) => blocks.find((b) => question.number >= b.first && question.number <= b.last)?.label ?? null,
     // O caderno imprime o rótulo do bloco em caixa alta entre as questões ("MATEMÁTICA").
     markNoise: (pages) => markPageNoise(pages, [
