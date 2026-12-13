@@ -452,6 +452,12 @@
             <ng-container *ngTemplateOutlet="resolution" />
           }
         }
+        <!-- Aviso de conquista: carregado quando a página fica ociosa, fora do pacote inicial. -->
+        @defer (on idle) {
+          @if (!adminView() && !curationView()) {
+            <app-achievement-toast [paused]="!!question() || practiceView() || publicPage()?.kind === 'question'" />
+          }
+        }
         @if (!accountView() && !booting()) {
           <footer class="site-footer">
             <div class="site-footer-brand">
@@ -492,12 +498,6 @@
         <app-choice-dialog />
         <!-- Novidades: o diálogo só entra no pacote quando a página fica ociosa. -->
         @defer (on idle) { <app-news-dialog (go)="followNews($event)" /> }
-        <!-- Aviso de conquista: carregado quando a página fica ociosa, fora do pacote inicial. -->
-        @defer (on idle) {
-          @if (!adminView() && !curationView()) {
-            <app-achievement-toast [paused]="!!question() || practiceView() || publicPage()?.kind === 'question'" />
-          }
-        }
       </main>
     </div>
     <!-- Resolução da questão: a mesma no banco, no caderno de erros e na página pública (ADR-019). -->

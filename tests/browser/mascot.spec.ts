@@ -72,6 +72,10 @@ for (const width of [320, 390, 768, 1440]) {
     await expect(toast).toHaveCount(0);
     await page.getByRole("button", { name: "Voltar ao banco" }).click();
     await expect(toast).toContainText("Primeiro passo");
+    const notice = page.locator(".toast-region");
+    await expect(notice).toHaveCSS("position", "static");
+    expect(await notice.evaluate(el => el.getBoundingClientRect().top >=
+      document.querySelector(".question-list")!.getBoundingClientRect().bottom)).toBe(true);
     await expect(toast.locator("app-mascot img")).toBeVisible();
     expect(await toast.locator("app-mascot img").evaluate(el => getComputedStyle(el).animationName)).toBe("none");
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
