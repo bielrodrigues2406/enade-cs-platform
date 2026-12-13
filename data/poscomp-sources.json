@@ -81,6 +81,35 @@
   },
   "historicalExtractionBlueprints": [
     {
+      "id": "poscomp-computacao-2010-2014",
+      "yearFrom": 2010,
+      "yearTo": 2014,
+      "minutes": 240,
+      "questionCount": 70,
+      "optionCount": 5,
+      "blocks": [
+        {
+          "position": 1,
+          "label": "Matemática",
+          "first": 1,
+          "last": 20
+        },
+        {
+          "position": 2,
+          "label": "Fundamentos de Computação",
+          "first": 21,
+          "last": 50
+        },
+        {
+          "position": 3,
+          "label": "Tecnologia da Computação",
+          "first": 51,
+          "last": 70
+        }
+      ],
+      "note": "Faixa conferida nos cadernos oficiais 2010–2014 (diagramados pela própria SBC: coluna única, alternativas \"a)\" em minúscula, rodapé \"1 / 24\"): 70 objetivas, 4 horas, blocos impressos como \"MATEMÁTICA\", \"FUNDAMENTOS DE COMPUTAÇÃO\" (com \"de\") e \"TECNOLOGIA DA COMPUTAÇÃO\", começando nas questões 1, 21 e 51; entra no banco pela migration 040."
+    },
+    {
       "id": "poscomp-computacao-2015-2019",
       "yearFrom": 2015,
       "yearTo": 2019,
@@ -811,13 +840,14 @@
       "title": "POSCOMP 2014 · Prova",
       "officialUrl": "https://www.sbc.org.br/wp-content/uploads/2024/07/cadernodequestoes-ano2014.pdf",
       "officialHttpStatus": 200,
-      "mirrorUrl": "https://raw.githubusercontent.com/amimaro/Provas-POSCOMP/d054d1578c8dfe064933175bf366be4ee7d8b86c/2014/caderno_2014.pdf",
+      "mirrorUrl": "https://raw.githubusercontent.com/amimaro/Provas-POSCOMP/d054d1578c8dfe064933175bf366be4ee7d8b86c/2014/caderno_2014_marcado.pdf",
       "sha256": "e53238faf0331cb2379027c392ba43fbca77e8b93e466ff57b333ddb6e72b615",
       "byteSize": 3016279,
       "pageCount": 23,
       "status": "DOWNLOADED_OFFICIAL",
       "textLayer": "TEXT",
-      "note": "ATENÇÃO: cópia em sbc.org.br (3,02 MB) coincide em tamanho com caderno_2014_marcado.pdf; versão limpa no espelho tem 9,64 MB (ainda < 10 MiB). Conferir visualmente antes de extrair."
+      "note": "Cópia da SBC (3,02 MB) idêntica a caderno_2014_marcado.pdf do espelho (mesmo SHA-256): a alternativa correta de cada questão vem pintada de vermelho. Os recortes saem de uma cópia de renderização sem a marcação (scripts/hide-answer-marks.py, answerMarks RED_FILL); texto e procedência vêm deste PDF.",
+      "answerMarks": "RED_FILL"
     },
     {
       "family": "POSCOMP",
@@ -832,13 +862,14 @@
       "title": "POSCOMP 2013 · Prova",
       "officialUrl": "https://www.sbc.org.br/wp-content/uploads/2024/07/cadernodequestoes-ano2013.pdf",
       "officialHttpStatus": 200,
-      "mirrorUrl": "https://raw.githubusercontent.com/amimaro/Provas-POSCOMP/d054d1578c8dfe064933175bf366be4ee7d8b86c/2013/caderno_2013.pdf",
+      "mirrorUrl": "https://raw.githubusercontent.com/amimaro/Provas-POSCOMP/d054d1578c8dfe064933175bf366be4ee7d8b86c/2013/caderno_2013_marcado.pdf",
       "sha256": "78a0e3b4d938bb7e0c1aac3a31cf00fc596ca580858f24352f8abe9ddb4d0f5f",
       "byteSize": 791417,
       "pageCount": 26,
       "status": "DOWNLOADED_OFFICIAL",
       "textLayer": "TEXT",
-      "note": "ATENÇÃO: cópia em sbc.org.br (791 KB) coincide em tamanho com caderno_2013_marcado.pdf; conferir se tem gabarito assinalado antes de extrair."
+      "note": "Cópia da SBC (791 KB) idêntica a caderno_2013_marcado.pdf do espelho (mesmo SHA-256): a alternativa correta de cada questão vem pintada de vermelho. Os recortes saem de uma cópia de renderização sem a marcação (scripts/hide-answer-marks.py, answerMarks RED_FILL); texto e procedência vêm deste PDF.",
+      "answerMarks": "RED_FILL"
     },
     {
       "family": "POSCOMP",
@@ -853,13 +884,14 @@
       "title": "POSCOMP 2012 · Prova",
       "officialUrl": "https://www.sbc.org.br/wp-content/uploads/2024/07/cadernodequestoes-ano2012.pdf",
       "officialHttpStatus": 200,
-      "mirrorUrl": "https://raw.githubusercontent.com/amimaro/Provas-POSCOMP/d054d1578c8dfe064933175bf366be4ee7d8b86c/2012/caderno_2012.pdf",
+      "mirrorUrl": "https://raw.githubusercontent.com/amimaro/Provas-POSCOMP/d054d1578c8dfe064933175bf366be4ee7d8b86c/2012/caderno_2012_marcado.pdf",
       "sha256": "9b878ca02cc1ebfc271b88d0ae813cfd2cb0c136bc55c2c89e8fff65aba5f875",
       "byteSize": 753904,
       "pageCount": 25,
       "status": "DOWNLOADED_OFFICIAL",
       "textLayer": "TEXT",
-      "note": "ATENÇÃO: cópia em sbc.org.br (754 KB) coincide em tamanho com caderno_2012_marcado.pdf; além disso o gabarito catalogado é PROVISÓRIO."
+      "note": "Cópia da SBC (754 KB) idêntica a caderno_2012_marcado.pdf do espelho (mesmo SHA-256): a alternativa correta de cada questão vem pintada de vermelho. Os recortes saem de uma cópia de renderização sem a marcação (scripts/hide-answer-marks.py, answerMarks RED_FILL); texto e procedência vêm deste PDF. O gabarito catalogado é PROVISÓRIO.",
+      "answerMarks": "RED_FILL"
     },
     {
       "family": "POSCOMP",
@@ -874,13 +906,14 @@
       "title": "POSCOMP 2011 · Prova",
       "officialUrl": "https://www.sbc.org.br/wp-content/uploads/2024/07/cadernodequestes-ano2011.pdf",
       "officialHttpStatus": 200,
-      "mirrorUrl": "https://raw.githubusercontent.com/amimaro/Provas-POSCOMP/d054d1578c8dfe064933175bf366be4ee7d8b86c/2011/caderno_2011.pdf",
+      "mirrorUrl": "https://raw.githubusercontent.com/amimaro/Provas-POSCOMP/d054d1578c8dfe064933175bf366be4ee7d8b86c/2011/caderno_2011_marcado.pdf",
       "sha256": "7c12c4b004e7b365985c421cd5984788600fca1128461745b067d1399e11a25a",
       "byteSize": 812499,
       "pageCount": 26,
       "status": "DOWNLOADED_OFFICIAL",
       "textLayer": "TEXT",
-      "note": "ATENÇÃO: cópia em sbc.org.br (812 KB) coincide em tamanho com caderno_2011_marcado.pdf; conferir se tem gabarito assinalado antes de extrair."
+      "note": "Cópia da SBC (812 KB) idêntica a caderno_2011_marcado.pdf do espelho (mesmo SHA-256): a alternativa correta de cada questão vem pintada de vermelho. Os recortes saem de uma cópia de renderização sem a marcação (scripts/hide-answer-marks.py, answerMarks RED_FILL); texto e procedência vêm deste PDF.",
+      "answerMarks": "RED_FILL"
     },
     {
       "family": "POSCOMP",

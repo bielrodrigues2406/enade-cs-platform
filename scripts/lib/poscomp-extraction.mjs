@@ -1,6 +1,7 @@
 // Regras do POSCOMP para a extração de questões (inventário POS-INV1,
 // docs/POSCOMP-INVENTORY.md §5). Valem para os cadernos e gabaritos da Fundatec
-// (2016 em diante) e para o caderno da UFG de 2015. A extração continua
+// (2016 em diante), para o caderno da UFG de 2015 e para os diagramados pela
+// própria SBC (2010–2014). A extração continua
 // conservadora: o que não for reconhecido vai para revisão, e nada aqui
 // publica ou grava no banco.
 
@@ -12,7 +13,7 @@ const expandLigatures = (text) => text.replace(/[ﬀ-ﬆ]/g, (c) => LIGATURES[c]
 /**
  * Faixas de formato conferidas nos editais e cadernos: as do banco
  * (migration 037, testadas em `tests/exam-families.test.ts`) somadas às faixas
- * históricas habilitadas apenas para extração (`2015–2019`).
+ * históricas habilitadas apenas para extração (`2010–2014` e `2015–2019`).
  */
 function confirmedBlueprints(catalog) {
   const blueprints = catalog.blueprintCorrectionsForMigration037?.confirmedBlueprints;
@@ -32,6 +33,29 @@ const UFG_YEAR = 2015;
 /** Marcador de alternativa no início da linha: "A)" na Fundatec, "(A)" na UFG (2015). */
 export const letterParenMarker = (word) => /^\(?([A-E])\)$/.exec(word.text)?.[1] ?? null;
 
+/** Cadernos diagramados pela SBC (2010–2014): coluna única, número solto e "a)". */
+const isSbcLayout = (year) => year >= 2010 && year <= 2014;
+
+/** Alternativa em minúscula ("a)") dos cadernos da SBC, devolvida em maiúscula. */
+export const lowerParenMarker = (word) => /^([a-e])\)$/.exec(word.text)?.[1].toUpperCase() ?? null;
+
+/** O número da questão fica na margem, à esquerda das alternativas (x ≈ 38–48 pt; "a)" começa em 56 pt). */
+const MARGIN_LABEL_MAX_X = 53;
+
+/**
+ * Rótulo dos cadernos da SBC: o número sozinho na margem ("1", numa caixa
+ * preta, de 2011 a 2014; "21)" em 2010). Números soltos também aparecem em
+ * tabelas, matrizes e código, então só vale o seguinte ao da questão anterior.
+ */
+export function marginNumberHeader(line, previousNumber) {
+  const first = line.words[0];
+  // Sem zero à esquerda: a grade "01 02 …" da folha de respostas, na capa, não é rótulo.
+  const match = /^([1-9]\d?)\)?$/.exec(first?.text ?? "");
+  if (!match || first.xMin > MARGIN_LABEL_MAX_X) return null;
+  const number = Number(match[1]);
+  return number === (previousNumber ?? 0) + 1 ? { kind: "Q", number, size: 1, discursive: false } : null;
+}
+
 /** Formato de extração de uma edição do POSCOMP; ano sem faixa conferida é erro. */
 export function poscompFormat(doc, catalog) {
   const blueprint = confirmedBlueprints(catalog).find((b) => doc.year >= b.yearFrom && doc.year <= b.yearTo);
@@ -41,12 +65,13 @@ export function poscompFormat(doc, catalog) {
     throw new Error(`${doc.id}: o catálogo indica ${doc.optionCount} alternativas e o formato da edição, ${blueprint.optionCount}.`);
   const blocks = blueprint.blocks.map(({ label, first, last }) => ({ label, first, last }));
   return {
-    // O caderno da UFG (2015) é de coluna única; os da Fundatec, de duas.
-    singleColumn: doc.year === UFG_YEAR,
+    // Os cadernos da UFG (2015) e da SBC (2010–2014) são de coluna única; os da Fundatec, de duas.
+    singleColumn: doc.year === UFG_YEAR || isSbcLayout(doc.year),
     expectedDiscursive: [],
     expectedOptionLetters: "ABCDE".slice(0, blueprint.optionCount),
     lastObjective: blueprint.questionCount,
-    optionMarker: letterParenMarker,
+    optionMarker: isSbcLayout(doc.year) ? lowerParenMarker : letterParenMarker,
+    ...(isSbcLayout(doc.year) ? { questionHeader: marginNumberHeader } : {}),
     blockFor: (question) => blocks.find((b) => question.number >= b.first && question.number <= b.last)?.label ?? null,
     // O caderno imprime o rótulo do bloco em caixa alta entre as questões ("MATEMÁTICA").
     markNoise: (pages) => markPageNoise(pages, [
@@ -60,9 +85,10 @@ export function poscompFormat(doc, catalog) {
 // Código do caderno no topo de cada página ("905_POSCOMP_NS_DM 6/9/2024…",
 // "518_EXAME_POSCOMP_NS_…", "421_EXAME POSCOMP_NS_…", "394_POSCOMP_V6_…" em 2016)
 // e as duas linhas do rodapé ("EXAME POSCOMP – 2016" leva travessão).
-// UFG (2015): "UFG/CS EXAME NACIONAL … 2015" no topo e "3/26" no rodapé.
+// UFG (2015): "UFG/CS EXAME NACIONAL … 2015" no topo e "3/26" no rodapé;
+// SBC (2010–2014): só o rodapé "1 / 24".
 const PAGE_HEADER = /^(?:\d{3,4}_(?:EXAME[_ ])?POSCOMP_(?:NS|V\d)|UFG\/CS EXAME NACIONAL)/;
-const PAGE_FOOTER = /^(?:Execução: Fundatec(?:\s+\d+)?|EXAME POSCOMP (?:– )?\d{4}|\d{1,2}\/\d{2})$/;
+const PAGE_FOOTER = /^(?:Execução: Fundatec(?:\s+\d+)?|EXAME POSCOMP (?:– )?\d{4}|\d{1,2} ?\/ ?\d{2})$/;
 // Fio que a UFG desenha em volta do rótulo ("▬ QUESTÃO 01 ▬▬▬", às vezes
 // "▬QUESTÃO 20"); o último traço do fio pode sair como caractere de substituição.
 const RULE_GLYPHS = /▬[▬\uFFFD]*/g;
@@ -141,7 +167,8 @@ function answersOf(section) {
  * Mesmo formato de retorno de parseAnswerKey.
  */
 export function parsePoscompAnswerKey(text) {
-  const plain = expandLigatures(text);
+  // A SBC (2010–2014) marca a anulada com o asterisco matemático "∗".
+  const plain = expandLigatures(text).replace(/\u2217/g, "*");
   const [main, ...copies] = plain.split(SELF_ASSESSMENT);
   const answers = answersOf(main);
   for (const copy of copies) {

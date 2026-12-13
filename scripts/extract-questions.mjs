@@ -27,6 +27,7 @@ import {
 import { assertCalibriTextDocument, assertTextCopyGeometry,
   createDerivedQuestionText } from "./lib/derived-question-text.mjs";
 import { poscompFormat } from "./lib/poscomp-extraction.mjs";
+import { createAnswerFreeRenderCopy, hasAnswerMarks } from "./lib/answer-free-render-copy.mjs";
 import { answerKeyFrom, loadKeyTranscription } from "./lib/answer-key-transcription.mjs";
 import { allCatalogDocuments, loadCatalog } from "./lib/source-catalogs.mjs";
 
@@ -81,8 +82,8 @@ function options(argv) {
     throw new Error("--repair-calibri não pode ser combinado com --ocr.");
   if (out.ocr && !out.tessdata)
     throw new Error("--ocr exige --tessdata-dir com por.traineddata local.");
-  if (pythonSpecified && !out.repairCalibri)
-    throw new Error("--python exige --repair-calibri.");
+  if (pythonSpecified && !out.repairCalibri && !out.crops)
+    throw new Error("--python exige --repair-calibri ou --crops.");
   return out;
 }
 
@@ -276,6 +277,11 @@ async function extract({ documents, poscompCatalog }, id, opts) {
       assertTextCopyGeometry(nativePages, textPages);
       textCopy = derived.receipt;
     }
+    // Provas com a resposta assinalada (POSCOMP 2011–2014): figuras e recortes
+    // saem de uma cópia sem a marcação; o texto continua vindo do original.
+    const renderCopy = hasAnswerMarks(doc) ? await createAnswerFreeRenderCopy({
+      document: doc, originalPath: examPath, workDirectory: work, python: opts.python }) : null;
+    const renderPath = renderCopy?.path ?? examPath;
     let optionFonts = null;
     if (doc.year <= 2011 && !opts.ocr) {
       const { stdout: xml } = await run("pdftohtml", ["-xml", "-i", "-hidden", "-stdout", examPath], {
@@ -302,7 +308,7 @@ async function extract({ documents, poscompCatalog }, id, opts) {
     // Gabaritos de 2008 explicitam "Discursiva" na mesma numeração Qn.
     for (const question of questions)
       if (answers.get(question.key) === "DISCURSIVA") question.kind = "DISCURSIVE";
-    const pageGraphics = await graphics(examPath, nativePages, work);
+    const pageGraphics = await graphics(renderPath, nativePages, work);
     const items = classify(questions, {
       answers,
       definitive,
@@ -371,7 +377,8 @@ async function extract({ documents, poscompCatalog }, id, opts) {
       markdown(doc, items, check),
     );
     if (opts.crops)
-      await renderCrops(doc, examPath, questions, items, nativePages, pageGraphics, opts.crops, work);
+      await renderCrops(doc, renderPath, questions, items, nativePages, pageGraphics, opts.crops, work,
+        renderCopy?.receipt);
     return { items, check };
   } finally {
     await rm(work, { recursive: true, force: true });
@@ -386,7 +393,8 @@ const escapeHtml = (value) => String(value).replace(/[&<>"]/g, (c) =>
  * sem metadados, com manifesto (página, caixa em pontos, SHA-256, dimensões) e
  * uma folha de conferência para o agente revisor (CNT-V1).
  */
-async function renderCrops(doc, examPath, questions, items, pages, pageGraphics, root, work) {
+async function renderCrops(doc, examPath, questions, items, pages, pageGraphics, root, work,
+  renderCopy = null) {
   const directory = join(root, doc.id);
   await rm(directory, { recursive: true, force: true });
   await mkdir(directory, { recursive: true });
@@ -450,7 +458,8 @@ async function renderCrops(doc, examPath, questions, items, pages, pageGraphics,
       ...(fragments.length ? {} : { warnings: ["sem recorte"] }),
       fragments });
   }
-  const manifest = { document: doc.id, examSha256: doc.sha256, renderer, items: entries };
+  const manifest = { document: doc.id, examSha256: doc.sha256, renderer,
+    ...(renderCopy ? { renderCopy } : {}), items: entries };
   await writeFile(join(root, `${doc.id}.crops.json`), JSON.stringify(manifest, null, 1) + "\n");
   // Folha de conferência: recorte, número, gabarito e transcrição lado a lado.
   const sheet = entries.map((entry) => {

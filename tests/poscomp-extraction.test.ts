@@ -4,7 +4,9 @@ import { readFileSync } from "node:fs";
 import { classify, cropBoxes, pageBands, segmentQuestions, selectAnswerKey } from "../scripts/lib/question-extraction.mjs";
 import {
   letterParenMarker,
+  lowerParenMarker,
   markPageNoise,
+  marginNumberHeader,
   parsePoscompAnswerKey,
   poscompFormat,
 } from "../scripts/lib/poscomp-extraction.mjs";
@@ -50,8 +52,15 @@ test("the POSCOMP format follows the blueprints confirmed for each year", () => 
     assert.equal(historic.singleColumn, year === 2015);
   }
   assert.equal(recent.singleColumn, false);
+  // 2010–2014, diagramados pela SBC: coluna única e bloco 2 impresso com "de".
+  for (const year of [2010, 2011, 2012, 2013, 2014]) {
+    const sbc = format(year);
+    assert.equal(sbc.singleColumn, true);
+    assert.equal(sbc.blockFor({ number: 21 }), "Fundamentos de Computação");
+    assert.equal(sbc.optionMarker, lowerParenMarker);
+  }
   // Sem faixa conferida não há formato: nada de herdar o de outra edição.
-  assert.throws(() => format(2014), /2014 ainda não conferido/);
+  assert.throws(() => format(2009), /2009 ainda não conferido/);
   assert.throws(() => format(2026, { optionCount: 5 }), /5 alternativas e o formato da edição, 4/);
   assert.throws(() => poscompFormat({ id: "test-only", year: 2024 }, { documents: [] }), /faixas de formato/);
 });
@@ -241,4 +250,43 @@ test("a formula raised above the next header belongs to that question, not to th
   // A região da Q8 começa no numerador; a da Q7 termina antes dele.
   assert.equal(questions[0].regions.at(-1).y1, 266.9);
   assert.equal(questions[1].regions[0].y0, 266.9);
+});
+
+test("the 2010–2014 SBC booklet: bare number in the margin, lowercase options, page footer", () => {
+  const sbc = format(2013);
+  const sheet = a4([
+    ...line("MATEMÁTICA", 44, 59),
+    ...line("1 Um serviço pode ser feito por dois programas.", 42.9, 82),
+    ...line("Com relação à matriz [2 1 0], considere:", 56, 96),
+    // Números soltos de matriz e de código, à direita da margem: não são rótulos.
+    ...line("1 0 2", 421, 110), ...line("(1) n = |C|", 70, 122),
+    ...[..."abcde"].flatMap((letter, i) => line(`${letter}) opção ${i + 1}`, 42.9, 140 + i * 12.2)),
+    // Fora de sequência (3 depois de 1) não abre questão.
+    ...line("3 linhas na tabela.", 42.9, 210),
+    ...line("2 Considere o sistema linear.", 42.9, 230),
+    ...[..."abcde"].flatMap((letter, i) => line(`${letter}) plano ${i + 1}`, 42.9, 246 + i * 12.2)),
+    ...line("1 / 24", 290, 800, 9.6),
+  ]);
+  sbc.markNoise([sheet]);
+  const kept = sheet.words.filter((w) => !w.noise).map((w) => w.text).join(" ");
+  assert.doesNotMatch(kept, /MATEMÁTICA|1 \/ 24/);
+  const questions = segmentQuestions([sheet], sbc);
+  assert.deepEqual(questions.map((q) => q.key), ["Q1", "Q2"]);
+  const items = classify(questions, { answers: new Map([["Q1", "D"], ["Q2", "E"]]), definitive: true,
+    graphicsByPage: new Map(), symbolPages: new Set(), keyAvailable: true, ...sbc });
+  assert.deepEqual(items.map((item: { options: { letter: string }[] }) => item.options.map((o) => o.letter).join("")),
+    ["ABCDE", "ABCDE"]);
+  // Rótulo: número sem zero à esquerda, na margem e seguinte ao anterior ("21)" em 2010).
+  const label = (text: string, xMin = 38) => marginNumberHeader({ words: [{ text, xMin, yMin: 0, xMax: xMin + 10, yMax: 12 }] }, 20);
+  assert.equal(label("21")?.number, 21);
+  assert.equal(label("21)")?.number, 21);
+  assert.equal(label("01"), null);
+  assert.equal(label("22"), null);
+  assert.equal(label("21", 70), null);
+  assert.equal(lowerParenMarker({ text: "c)", xMin: 0, yMin: 0, xMax: 10, yMax: 12 }), "C");
+  assert.equal(lowerParenMarker({ text: "C)", xMin: 0, yMin: 0, xMax: 10, yMax: 12 }), null);
+  // Gabarito da SBC: tabela "1 D" e anulada com o asterisco matemático "∗".
+  const key = parsePoscompAnswerKey("GABARITO OFICIAL DEFINITIVO\nQuestão Alternativa correta Assinalada\n 1 D\n 4 ∗\n42 C\n");
+  assert.deepEqual([...key.answers], [["Q1", "D"], ["Q4", "ANULADA"], ["Q42", "C"]]);
+  assert.equal(key.definitive, true);
 });

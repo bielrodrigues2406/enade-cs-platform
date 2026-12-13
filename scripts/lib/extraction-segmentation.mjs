@@ -51,11 +51,14 @@ function attachRaisedHeaderParts(lines) {
  * usadas depois para atribuir figuras. `singleColumn` desliga a detecção de
  * colunas em cadernos de coluna única, onde uma figura centrada pode deixar o
  * meio da página sem palavras e parecer o vão entre duas colunas.
+ * `questionHeader(line, previousNumber)` substitui o rótulo "QUESTÃO NN" nos
+ * cadernos que numeram a questão de outro jeito.
  */
 export function segmentQuestions(pages, {
   unnumberedDiscursive = false,
   optionMarker = symbolOptionMarker,
   singleColumn = false,
+  questionHeader = null,
 } = {}) {
   const questions = [];
   let current = null;
@@ -112,7 +115,9 @@ export function segmentQuestions(pages, {
           ended = true;
           break;
         }
-        const header = lineHeader(line) ?? (unnumberedDiscursive &&
+        // Formato com rótulo próprio (POSCOMP 2010–2014) recebe o número da questão anterior.
+        const header = (questionHeader ? questionHeader(line, questions.at(-1)?.number) : lineHeader(line)) ??
+          (unnumberedDiscursive &&
           /^QUEST[ÃA]O DISCURSIVA\s*$/i.test(rawText) ?
           { kind: "D", number: 1, size: line.words.length, unnumbered: true } : null);
         if (shared && !header) {
