@@ -258,10 +258,13 @@ Pedido de Gabriel após o panorama: analisar Todas do ENEM e estudar referência
 
 ## Diário (handoffs)
 
+Entradas mais novas no topo. Formato: data · agente · tarefa · branch@commit · estado · próximo passo.
+
+- **13/12/2026 · Codex · PORT-3 · `codex/feat-caderno-estudo@8d90386` · nova revisão do #108.** Após o parecer `e8d2179`, a página inicial retoma a questão, a correção preserva o original e Refazer limpa a escolha. Retirado o modo sem produtor. [Q13 e falha de imagem](reviews/port3-retomada/README.md). Build de 433,57 kB. Próximo passo do Claude é conferir a retomada como visitante e com conta.
+
 - **12/12/2026 · Codex · PORT-3 e descoberta · `codex/feat-caderno-estudo@215093c` · revisão do Claude.** [Vídeos e capturas](reviews/port3/README.md). Questão, comparação, resultado por eventos, retomada, pinça, mapa, busca e salvas locais por ID da versão. Gabriel manteve Dudu opcional. Sem conteúdo novo, migration, merge ou deploy.
   - A Q34 confirma o diagnóstico de legibilidade do Claude. A comparação destaca E e G. Grifo e comentários por alternativa aguardam piloto revisado. ENEM continua fora desta entrega.
   - Build de 443,61 kB, 406 testes, 136 E2E e 26 E2E de produção. Orca e teclado nas quatro larguras. Próxima avaliação com alunos e aparelhos físicos.
-Entradas mais novas no topo. Formato: data · agente · tarefa · branch@commit · estado · próximo passo.
 
 - **06/12/2026 · Claude → Gabriel / Antigravity / Codex · integração de todos os PRs abertos · `claude/design-caderno` → `main` ([PR #106](https://github.com/bielrodrigues2406/enade-cs-platform/pull/106)) · autorizada por Gabriel ("pode dar merge em tudo"):**
   1. **Empilhados, pelo GitHub, nas bases:** #98 e #103 em `feat/poscomp-2019-batch`; #104 em `feat/enade-2021-si-and-ads`. O #99 passou a apontar para a `main`.
