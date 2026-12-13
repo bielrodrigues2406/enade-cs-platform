@@ -773,8 +773,8 @@ class App {
     this.error.set("");
     try {
       await this.studySession.finish();
-    } catch (err) {
-      if (request === this.requestNumber) this.error.set(this.message(err));
+    } catch {
+      if (request === this.requestNumber) this.error.set("Não foi possível carregar o resultado. Sua resposta está salva. Toque em “Ver resultado” para tentar de novo.");
     } finally {
       if (request === this.requestNumber) this.loading.set(false);
     }

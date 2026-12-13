@@ -363,7 +363,7 @@
                     {{ edition.objectives }} objetivas@if (edition.discursive) { · {{ edition.discursive }} {{ edition.discursive === 1 ? 'discursiva' : 'discursivas' }} }@if (durationLabel(edition.minutes); as dur) { · {{ dur }} }
                   </p>
                   @if (edition.missing.length) {
-                    <p class="edition-missing" [attr.title]="'Anuladas na prova oficial ou ainda não publicadas aqui'">{{ capitalize(missingLabel(edition)) }}</p>
+                    <p class="edition-missing">{{ missingLabel(edition) }}</p>
                   }
                   @if (edition.lastResult; as last) {
                     <p class="edition-last">
@@ -391,7 +391,7 @@
                     </dl>
                     <p>Questões na ordem original. O cronômetro começa agora e você pode pausar quando precisar. Se o tempo acabar, a prova é finalizada com o que estiver salvo.</p>
                     @if (edition.missing.length) {
-                      <p class="muted">Desta edição, {{ missingLabel(edition) }}: anuladas na prova oficial ou ainda não publicadas aqui.</p>
+                      <p class="muted">{{ missingLabel(edition) }}</p>
                     }
                   </div>
                   <div class="sheet-dialog-actions">

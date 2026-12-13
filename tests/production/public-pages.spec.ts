@@ -400,8 +400,10 @@ test("um erro de resultado permite repetir e uma seleção retirada fica vazia",
   await page.keyboard.press("Enter");
   const finish = page.getByRole("button", { name: "Ver resultado" });
   await page.route("**/api/study-results", route => route.fulfill({ status: 503, json: {} }), { times: 1 });
+  await expect(page.locator("app-study-navigation [aria-current=page]")).toHaveCount(0);
   await finish.click();
-  await expect(page.locator(".notice[role=alert]")).toBeVisible();
+  await expect(page.locator(".notice[role=alert]")).toContainText("Não foi possível carregar o resultado");
+  await expect(page.getByRole("button", { name: "Reabrir questão" })).toHaveCount(0);
   await expect(page.locator(".verdict")).toBeVisible();
   await page.route("**/api/study-results", route => route.fulfill({ json: { items: [] } }));
   await finish.click();

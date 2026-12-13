@@ -14,7 +14,7 @@ import { editionsCountLabel, officialCountLabel, trackCapabilities, type ExamTra
   styleUrl: "./study-navigation.component.css",
 })
 export class StudyNavigationComponent {
-  readonly active = input<Destination>("inicio");
+  readonly active = input<Destination | null>("inicio");
   readonly track = input<ExamTrack | null>(null);
   readonly disabled = input(false);
   readonly curator = input(false);

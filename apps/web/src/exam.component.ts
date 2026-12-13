@@ -430,12 +430,12 @@ export class ExamComponent {
   missingLabel(edition: Edition) {
     const list = edition.missing;
     if (!list.length) return "";
-    if (list.length === 1) return `falta a ${list[0]}`;
-    // Lista longa polui o cartão: acima de três, só a quantidade.
-    if (list.length > 3) return `faltam ${list.length} questões`;
-    return `faltam ${list.slice(0, -1).join(", ")} e ${list.at(-1)}`;
+    if (list.length === 1) return `Questão ${list[0]} anulada ou ainda não publicada.`;
+    const names = list.length > 3
+      ? `${list.length} questões`
+      : `Questões ${list.slice(0, -1).join(", ")} e ${list.at(-1)}`;
+    return `${names} anuladas ou ainda não publicadas.`;
   }
-  capitalize(text: string) { return text.charAt(0).toUpperCase() + text.slice(1); }
   /** "20 out", para o cartão da edição. */
   shortDate(iso: string) {
     return new Intl.DateTimeFormat("pt-BR", { day: "numeric", month: "short" }).format(new Date(iso)).replace(".", "");

@@ -34,10 +34,10 @@
 
 @if (isImage()) {
   <figure class="question-sheet">
-    <div class="question-images" #images>
+    <div class="question-images">
       @for (image of q.images!; track image.url; let i = $index) {
         @if (failed().includes(image.url)) {
-          <p class="missing" role="alert">O recorte da página {{ image.page }} não carregou. Confira a prova oficial antes de responder.</p>
+          <p class="missing" role="alert">O recorte da página {{ image.page }} não carregou. Abra a prova oficial ou use “Ler em texto” para consultar a transcrição automática.</p>
         } @else {
           <img
             (error)="unavailable(image.url)"
@@ -66,7 +66,7 @@
     </figcaption>
   </figure>
   <section class="question-reading" [id]="'reading-' + q.id" [hidden]="!reading()" aria-label="Enunciado em texto">
-    <p class="question-reading-note">Transcrição automática do PDF oficial, conferida por agentes, sem revisão humana. Em caso de diferença, vale a imagem.</p>
+    <p class="question-reading-note">Transcrição automática do PDF oficial, conferida por agentes, sem revisão humana. Pode haver erros em códigos, fórmulas e figuras. Confira o original.</p>
     <p class="question-reading-prompt">{{ q.prompt || "Sem transcrição." }}</p>
     @if (!assistReading) {
       @for (option of q.options; track option.id; let i = $index) {

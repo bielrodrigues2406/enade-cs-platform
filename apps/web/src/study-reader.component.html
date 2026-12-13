@@ -36,8 +36,10 @@
     @if (error()) {
       <div class="notice" role="alert" tabindex="-1">
         <p>{{ error() }}</p>
-        <p>Sua seleção foi preservada. Tente novamente ou reabra a questão em caso de conflito.</p>
-        <button type="button" class="outline" (click)="reopen.emit()">Reabrir questão</button>
+        @if (!result) {
+          <p>Sua seleção foi preservada. Tente novamente ou reabra a questão em caso de conflito.</p>
+          <button type="button" class="outline" (click)="reopen.emit()">Reabrir questão</button>
+        }
       </div>
     }
     <p class="visually-hidden" aria-live="polite" aria-atomic="true">{{ retrySummary() }}</p>

@@ -199,6 +199,11 @@ test("a pinça amplia apenas o original e Esc devolve o foco", async ({ browser 
     await page.getByLabel("Buscar questão").fill(fixture.title);
     await page.getByRole("button", { name: "Filtrar", exact: true }).click();
     await page.getByRole("button", { name: "Resolver: " + fixture.title }).click();
+    // Mesmo abaixo de 35% da largura do recorte, o texto não foi solicitado.
+    await page.setViewportSize({ width: 280, height: 844 });
+    await expect(page.locator(".question-images img")).toBeVisible();
+    await expect(page.getByRole("button", { name: "Ler em texto" })).toHaveAttribute("aria-expanded", "false");
+    await page.setViewportSize({ width: 390, height: 844 });
     const open = page.getByRole("button", { name: "Ampliar original" });
     await open.click();
     const image = page.locator("dialog.zoom img").first();
@@ -228,5 +233,7 @@ test("uma falha no recorte oferece a transcrição e a fonte sem reservar espaç
   await expect(page.locator(".question-images .missing")).toBeVisible();
   await expect(page.locator(".question-images img")).toHaveCount(0);
   await expect(page.getByRole("link", { name: /^Prova oficial:/ })).toBeVisible();
+  await expect(page.locator(".question-reading-prompt")).toBeHidden();
+  await page.getByRole("button", { name: "Ler em texto" }).click();
   await expect(page.locator(".question-reading-prompt")).toBeVisible();
 });
