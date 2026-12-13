@@ -2,6 +2,12 @@
 
 Status: direção aprovada por Gabriel em 04/12/2026 (marca **Caderno**, papel editorial claro, bastão de design e `apps/web` com o Claude). Executada em etapas revisáveis (seção 7). Complementa [DESIGN-QUALITY.md](DESIGN-QUALITY.md) e [UX-DESIGN-SPEC.md](UX-DESIGN-SPEC.md); em conflito, este documento vale para marca, navegação e as telas citadas.
 
+## Critério de revisão para cada tela · 13/12/2026
+
+Antes de aprovar uma tela, leia os títulos, as ações e os rótulos em conjunto. Apague cada frase que apenas narra o que a pessoa já vê. Teste de novo sem cor, com teclado e com leitor de tela. Preserve a informação que ajuda a decidir, evita uma perda ou explica algo que a interface sozinha não comunica.
+
+Na [correção](reviews/correcao/README.md), “Marquei” e “Gabarito” junto às letras já identificam as respostas. A frase completa continua acessível pelo título. Quando a questão só tem imagem e não oferece esses controles, a frase assume a função dos rótulos.
+
 ## 1. Leitura do problema
 
 A interface nasceu para uma prova (ENADE Computação) e recebeu o POSCOMP por cima. Auditoria em Chromium em 04/12/2026, com ENADE e POSCOMP ligados, em 1440, 768 e 390 px:

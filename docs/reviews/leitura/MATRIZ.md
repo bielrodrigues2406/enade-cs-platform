@@ -17,7 +17,7 @@
 | /questoes e paginação | 17 app, [busca](320banco.webp) | P0. Filtros progressivos implementados. Ainda falta testar demanda por resolução, erro e inéditas antes de alterar o contrato. |
 | Prévia e salvas | [prévia](1440previa.webp), catalog-preview, saved-list | P1. A ação permanece próxima. Conferir o retorno após consultar uma figura longa e a distinção entre salvar questão e salvar resposta. |
 | Objetiva, seleção e ampliação | [Q34](390questao.webp), question-content, study-reader | P0. Preservar a imagem, página e transcrição assistida. Repetir com código, fórmula, pinça física, Esc e última alternativa. |
-| Correção, comentários e reflexão | [B/C](390correcao.webp), correction, answer-reflection, question-concepts | P0. A tabela da Q34 é exceção. Medir leitura de comentário simples e ausência de explicação. Não expor o rascunho. |
+| Correção, comentários e reflexão | [Q17 e nova tentativa](../correcao/README.md) · [Q34](390correcao.webp) | P0. Q17 com atalho e resultado único. Ausência de comentário em teste sintético. Verificar compreensão e leitura assistida em dispositivo. Reflexão e conceitos permanecem pendentes. |
 | Próxima, refazer e encerrar | study-result, study-reader | P0. Testar resposta vazia ao refazer, falha de rede ou troca de página. [Volta](390volta.webp) retorna ao botão do item. |
 | /biblioteca | 06 library, core-map | P1. Capas de caderno e contagens disputam espaço com os assuntos. Testar entrada pelo conceito errado. |
 | /biblioteca/:área e /:lição sob a área | core-area, core-lesson, lessons, class-dashboard | P1. Confirmar leitura longa, exercícios e distinção entre percurso privado e turma. |
