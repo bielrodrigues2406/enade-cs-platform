@@ -1,11 +1,7 @@
 <section class="core-map" aria-labelledby="core-map-title">
-  <div class="core-map-head">
+  <div class="visually-hidden">
     <div>
       <h2 id="core-map-title">O que você precisa saber, área por área</h2>
-      <p class="core-lede">
-        Os conceitos que mais caíram nas provas de 2005 a 2021, os fatos que cortam alternativas e as pegadinhas de cada área.
-        Marque o que você sabe: a confiança junta isso ao seu acerto nas questões e à memória dos flashcards.
-      </p>
     </div>
   </div>
 
@@ -17,7 +13,7 @@
     @if (withLessons().length) {
       <section class="core-featured" aria-labelledby="core-featured-title">
         <h3 id="core-featured-title" class="core-featured-title">Áreas com lições</h3>
-        <p class="core-featured-lede">Uma lição por conceito: explicação, exemplo resolvido e conferido, armadilhas, como caiu no ENADE e perguntas para fixar. As outras áreas ganham lições aos poucos.</p>
+        <p class="core-featured-lede">Exemplos resolvidos, erros comuns e questões do ENADE.</p>
         <ul class="core-featured-list">
           @for (area of withLessons(); track area.slug) {
             <li>
@@ -36,6 +32,8 @@
         </ul>
       </section>
     }
+    <h3>Por onde começar?</h3>
+    <p class="core-lede">O peso vem das provas de 2005 a 2021. A confiança combina sua autoavaliação, suas respostas e as revisões com flashcards.</p>
     @if (!started()) {
       <p class="core-start">As marcadas com "comece por aqui" são as que mais pesam na prova e onde você ainda tem menos confiança.</p>
     }
