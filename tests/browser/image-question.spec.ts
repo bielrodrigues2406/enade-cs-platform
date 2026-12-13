@@ -205,7 +205,13 @@ test("a pinça amplia apenas o original e Esc devolve o foco", async ({ browser 
     await expect(page.getByRole("button", { name: "Ler em texto" })).toHaveAttribute("aria-expanded", "false");
     await page.setViewportSize({ width: 390, height: 844 });
     const open = page.getByRole("button", { name: "Ampliar original" });
+    const original = page.locator(".question-images img").first();
+    const bounds = await original.boundingBox();
+    await original.click({ position: { x: bounds!.width * .9, y: bounds!.height / 2 } });
+    await expect.poll(() => page.locator(".zoom-body").evaluate(body => body.scrollLeft)).toBeGreaterThan(0);
+    await page.keyboard.press("Escape");
     await open.click();
+    await expect.poll(() => page.locator(".zoom-body").evaluate(body => body.scrollLeft)).toBe(0);
     const image = page.locator("dialog.zoom img").first();
     const width = await image.evaluate(el => el.clientWidth);
     const cdp = await page.context().newCDPSession(page);

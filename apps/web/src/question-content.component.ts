@@ -135,10 +135,21 @@ export class QuestionContentComponent implements OnChanges {
   private readonly view = inject(ChangeDetectorRef);
   private gesture: { distance: number; scale: number } | null = null;
 
-  openOriginal(dialog: HTMLDialogElement, viewport: HTMLElement) {
+  openOriginal(dialog: HTMLDialogElement, viewport: HTMLElement, tap?: MouseEvent, index = 0) {
     dialog.showModal();
     this.scale.set(viewport.clientWidth < 700 ? 200 : 125);
-    viewport.scrollTo(0, 0);
+    this.view.detectChanges();
+    const image = viewport.querySelectorAll("img")[index];
+    if (!image || !(tap?.currentTarget instanceof HTMLImageElement)) {
+      viewport.scrollTo(0, 0);
+      return;
+    }
+    // Transporte o ponto tocado para o recorte ampliado, inclusive em provas com várias páginas.
+    const original = tap.currentTarget.getBoundingClientRect();
+    const x = (tap.clientX - original.left) / original.width;
+    const y = (tap.clientY - original.top) / original.height;
+    const top = image.getBoundingClientRect().top - viewport.getBoundingClientRect().top + viewport.scrollTop;
+    viewport.scrollTo(x * image.width - viewport.clientWidth / 2, top + y * image.height - viewport.clientHeight / 2);
   }
 
   startPinch({ touches }: TouchEvent) {
