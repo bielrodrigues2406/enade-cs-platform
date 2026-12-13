@@ -1,11 +1,4 @@
-@if (state() === "loading") {
-  <p class="notice" role="status">Abrindo edições…</p>
-} @else if (state() === "error") {
-  <div class="notice">
-    <p role="alert">Não foi possível carregar as edições.</p>
-    <button type="button" (click)="load()">Tentar novamente</button>
-  </div>
-} @else if (current(); as book) {
+@if (current(); as book) {
   <div class="spread" [attr.data-exam]="track().family.slug">
     <section class="front" aria-label="Edição selecionada">
       <app-family-landscape [family]="track().family.slug" />

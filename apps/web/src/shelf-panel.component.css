@@ -102,4 +102,5 @@ app-family-landscape { z-index:-1; }
 .browsing h2 { flex:1; font-size:1.2rem; letter-spacing:-.025em; overflow-wrap:anywhere; }
 .return, .shelf-close { flex:none; }
 .return { width:44px; padding:0; font-size:1.5rem; background:transparent; color:var(--color-text); border-color:var(--color-border); }
-.wait { margin:32px; min-height:12rem; }
+.browse[aria-disabled=true] { cursor:progress; }
+.details [role=alert] { display:block; color:var(--color-text); }

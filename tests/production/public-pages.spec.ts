@@ -541,6 +541,7 @@ test("a estante tolera demora, falha e acervo vazio sem trocar a prova", async (
   const browse = page.getByRole("button", { name: /^Folhear .*ENADE/ });
   await page.route("**/api/collection", async route => {
     await expect(page.getByText("Abrindo edições…")).toBeVisible();
+    await expect(page.getByRole("dialog", { name: "Escolha a prova" })).toBeVisible();
     await route.fulfill({ status: 503, json: {} });
   }, { times: 1 });
   await browse.click();
@@ -553,4 +554,40 @@ test("a estante tolera demora, falha e acervo vazio sem trocar a prova", async (
   await browse.click();
   await page.getByRole("link", { name: "Abrir mapa da prova" }).click();
   await expect(page).toHaveURL(ORIGIN + EDITION);
+});
+
+test("a régua pula lacunas e respeita a mudança para uma edição menor", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto(ORIGIN + "/questoes");
+  await page.getByRole("button", { name: /^Prova aberta:/ }).click();
+  let requests = 0;
+  await page.route("**/api/collection", async route => {
+    requests++;
+    const response = await route.fetch();
+    const data: import("../../apps/web/src/landing-collection").Collection = await response.json();
+    const track = data.tracks.find(t => t.editions.some(book => book.path === EDITION))!;
+    const book = track.editions.find(item => item.path === EDITION)!;
+    // Mesmo material TEST ONLY. A segunda edição omite o item 2 e começa sem folha de rosto.
+    track.editions = [book, {
+      ...book, path: EDITION + "-curta", year: YEAR - 1, shortLabel: String(YEAR - 1),
+      questions: book.questions.filter(q => q.number !== 2),
+      cover: { titlePage: false, images: [{ width: 300, height: 400, url: "/nao-exibir.webp" }] },
+    }];
+    await route.fulfill({ response, json: data });
+  });
+  const browse = page.getByRole("button", { name: /^Folhear .*ENADE/ });
+  await browse.click();
+  const radio = page.getByRole("radio", { name: /2098/ });
+  const ruler = page.getByRole("slider", { name: "Folhear questões" });
+  await radio.press("ArrowRight");
+  await expect(page.getByRole("radio", { name: "2097" })).toBeChecked();
+  await expect(page.locator(".front > img")).toHaveCount(0);
+  await ruler.press("ArrowRight");
+  await expect(ruler).toHaveValue("1");
+  await expect(ruler).toHaveAttribute("aria-valuetext", /^Questão 3,/);
+  await expect(page.locator(".spread")).toHaveCSS("animation-name", "none");
+  await page.keyboard.press("Escape");
+  await browse.click();
+  await expect(radio).toBeChecked();
+  expect(requests).toBe(1);
 });

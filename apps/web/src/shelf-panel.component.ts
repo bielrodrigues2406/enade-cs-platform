@@ -1,3 +1,5 @@
+import { requestJson } from "./api-request";
+import type { Collection } from "./landing-collection";
 import { FamilyLandscapeComponent } from "./family-landscape.component";
 import { ResumeService } from "./resume.service";
 import { EditionBrowserComponent } from "./edition-browser.component";
@@ -41,7 +43,34 @@ export class ShelfPanelComponent {
   private readonly injector = inject(Injector);
   private trigger?: HTMLButtonElement;
 
-  browse(track: ExamTrack, trigger: HTMLButtonElement) {
+  readonly collection = signal<Collection | null>(null);
+  readonly loading = signal<string | null>(null);
+  readonly failed = signal<string | null>(null);
+  private request?: AbortController;
+
+  // A estante fica no lugar até a chegada dos dados. Reutilize o catálogo
+  // entre provas somente enquanto este diálogo estiver aberto.
+  async browse(track: ExamTrack, trigger: HTMLButtonElement) {
+    if (this.loading() === track.id || this.disabled()) return;
+    this.request?.abort();
+    this.failed.set(null);
+    this.loading.set(null);
+    const cached = this.collection()?.tracks.find(entry => entry.id === track.id);
+    if (!cached?.editions.some(book => book.questions.length)) {
+      this.request = new AbortController();
+      const { signal } = this.request;
+      this.loading.set(track.id);
+      try {
+        const data = await requestJson<Collection>("/api/collection", { signal });
+        if (signal.aborted) return;
+        this.collection.set(data);
+      } catch {
+        if (!signal.aborted) this.failed.set(track.id);
+        return;
+      } finally {
+        if (!signal.aborted) this.loading.set(null);
+      }
+    }
     this.trigger = trigger;
     this.browsing.set(track);
     afterNextRender(() => this.panel?.nativeElement.querySelector<HTMLElement>("h2")?.focus(),
@@ -56,6 +85,7 @@ export class ShelfPanelComponent {
   }
 
   ngAfterViewInit() { this.panel?.nativeElement.showModal(); }
+  ngOnDestroy() { this.request?.abort(); }
   close() { this.panel?.nativeElement.close(); }
 
   /** Toque fora da folha (no fundo escurecido) fecha a estante. */

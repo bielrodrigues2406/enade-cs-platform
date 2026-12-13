@@ -12,12 +12,8 @@
   </div>
 
   @if (browsing(); as track) {
-    @defer (on immediate) {
-      <app-edition-browser [track]="track" (navigate)="close(); resume.emit($event)" />
-    } @placeholder {
-      <p class="wait" role="status">Abrindo edições…</p>
-    } @error {
-      <p class="wait" role="alert">Não foi possível abrir as edições. Volte às provas e tente novamente.</p>
+    @if (collection(); as data) {
+      <app-edition-browser [track]="track" [collection]="data" (navigate)="close(); resume.emit($event)" />
     }
   }
   @if (!browsing() && searchable()) {
@@ -52,9 +48,17 @@
                 <div>
                   <span>{{ officialLabel(track) }}</span>
                   @if (track.counts.editions) {
+                    @let retry = failed() === track.id;
+                    @let pending = loading() === track.id;
+                    @if (retry) { <span role="alert">Não foi possível carregar as edições.</span> }
                     <button type="button" #browseButton class="browse" [disabled]="disabled()"
-                      [attr.aria-label]="'Folhear ' + editionsLabel(track) + ' de ' + track.name"
-                      (click)="browse(track, browseButton)">Folhear {{ editionsLabel(track) }} <span aria-hidden="true">→</span></button>
+                      [attr.aria-disabled]="pending"
+                      [attr.aria-label]="(retry ? 'Tentar novamente · ' : 'Folhear ' + editionsLabel(track) + ' de ') + track.name"
+                      (click)="browse(track, browseButton)">
+                      @if (pending) { <span role="status">Abrindo edições…</span> }
+                      @else if (retry) { Tentar novamente }
+                      @else { Folhear {{ editionsLabel(track) }} <span aria-hidden="true">→</span> }
+                    </button>
                   }
                 </div>
                 <a [href]="track.path" (click)="visitPage($event, track)" [attr.aria-label]="'Página da prova ' + track.name">Ver prova</a>
