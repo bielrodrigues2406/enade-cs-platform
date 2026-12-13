@@ -1,0 +1,65 @@
+@if (current(); as book) {
+  <div class="spread" [attr.data-exam]="track().family.slug">
+    <section class="front" aria-label="Edição selecionada">
+      <app-family-landscape [family]="track().family.slug" />
+      <div class="date">
+        <span>{{ track().family.authorCredit }} · {{ track().family.name }}</span>
+        <strong>{{ book.year }}</strong>
+        @if (degree(book.shortLabel); as course) { <em>{{ course }}</em> }
+        @if (book.questionCount && book.questionCount > book.questions.length) {
+          <span>{{ book.questions.length }} de {{ book.questionCount }} questões disponíveis</span>
+        } @else {
+          <span>{{ plural(book.questions.length, 'questão disponível', 'questões disponíveis') }}</span>
+        }
+      </div>
+      <!-- Recriar a imagem por edição também limpa o estado hidden de uma capa que falhou. -->
+      @for (edition of [book]; track edition.path) {
+        @if (edition.cover; as cover) {
+          @if (cover.titlePage && cover.images.length) {
+            <img #page alt="" [src]="cover.images[0].url"
+              [srcset]="cover.images[0].url + ' ' + cover.images[0].width + 'w, ' + cover.images[cover.images.length - 1].url + ' ' + cover.images[cover.images.length - 1].width + 'w'"
+              sizes="(min-width:881px) 200px, 120px" (error)="page.hidden = true" />
+          }
+        }
+      }
+    </section>
+
+    <div class="index">
+      <fieldset>
+        <legend>Escolha a edição</legend>
+        <div class="years">
+          @for (item of editions(); track item.path) {
+            <label>
+              <input type="radio" name="edition" [checked]="item.path === book.path" (change)="pick(item)" />
+              {{ item.year }}
+              @if (degree(item.shortLabel); as course) { <small>{{ course }}</small> }
+              @if (item === marked()) { <span class="visually-hidden">Onde parou</span><i aria-hidden="true"></i> }
+            </label>
+          }
+        </div>
+      </fieldset>
+      <a class="map" [href]="book.path" (click)="follow($event, book.path)">Abrir mapa da prova <span aria-hidden="true">→</span></a>
+    </div>
+
+    @if (question(); as q) {
+      <div class="ruler" #ruler>
+        <div class="ruler-heading">
+          <label for="leaf">Folhear questões</label>
+        </div>
+        @if (book.questions.length > 1) {
+          <input #leaf id="leaf" type="range" min="0" (focus)="ruler.scrollIntoView({ block: 'nearest' })"
+            [style.--at.%]="100 * position() / (book.questions.length - 1)" [max]="book.questions.length - 1"
+            [value]="position()" (input)="seek(leaf.valueAsNumber)"
+            [attr.aria-valuetext]="'Questão ' + q.number + ', ' + (q.subject || q.topic)" />
+        }
+        <a class="sample" [href]="q.path" (click)="follow($event, q.path)">
+          <span>Q{{ q.number }}</span>
+          <span>{{ q.subject || q.topic }} @if (q.path === marker()) { <small>Onde parou</small> }</span>
+          <span aria-hidden="true">→</span>
+        </a>
+      </div>
+    }
+  </div>
+} @else {
+  <p class="notice" role="status">Ainda não há edições com questões publicadas.</p>
+}

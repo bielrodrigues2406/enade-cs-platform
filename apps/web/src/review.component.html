@@ -1,99 +1,32 @@
-
-    <section class="page-intro">
-      @if (notebook()?.summary?.incorrect) { <app-mascot pose="lupa" [size]="64" motion="none" /> }
-      <h1>Caderno de erros</h1>
-      <p>Volte às questões cuja última resposta salva está incorreta.</p>
-    </section>
+    <div class="notebook-heading">
+      <h1>Caderno <i>de erros</i></h1>
+    </div>
     @if (notebook(); as data) {
-      <section class="review-summary" aria-label="Resumo das respostas salvas">
-        <p>
-          <strong>{{ data.summary.incorrect }}</strong>
-          {{
-            data.summary.incorrect === 1
-              ? "questão a retomar"
-              : "questões a retomar"
-          }}
-          <span
-            >de {{ data.summary.answered }}
-            {{
-              data.summary.answered === 1
-                ? "questão distinta respondida."
-                : "questões distintas respondidas."
-            }}</span
-          >
-        </p>
-        <p>
-          Acertos na última resposta: {{ data.summary.correct }} de
-          {{ data.summary.answered }}.
-        </p>
-        @if (data.summary.incorrect) {
-          <p class="review-ready">
-            <strong>{{ data.summary.ready }}</strong>
-            {{ data.summary.ready === 1 ? "pronta" : "prontas" }} para revisar hoje.
-            Cada erro volta um dia depois, para testar o raciocínio, não a
-            memória.
+      @if (data.summary.answered) {
+        <section class="balance" aria-label="Resumo das respostas salvas">
+          <p><strong>{{ data.summary.incorrect }}</strong>
+            {{ data.summary.incorrect === 1 ? "questão a retomar" : "questões a retomar" }}
+            de {{ data.summary.answered }} {{ data.summary.answered === 1 ? "questão distinta" : "questões distintas" }}.
           </p>
-          @if (data.summary.ready) {
-            <button type="button" (click)="practiceErrors.emit()">
-              Treinar os {{ data.summary.ready === 1 ? "1 erro pronto" : data.summary.ready + " erros prontos" }}
-            </button>
+          @if (data.summary.incorrect) {
+            <div class="timeline" aria-hidden="true">
+              <span [style.flex-grow]="data.summary.ready"></span>
+              <span [style.flex-grow]="data.summary.incorrect - data.summary.ready"></span>
+            </div>
+            <div class="key">
+              <span>Para hoje <b>{{ data.summary.ready }}</b></span>
+              <span>Em espera <b>{{ data.summary.incorrect - data.summary.ready }}</b></span>
+            </div>
+            @if (data.summary.ready) {
+              <button type="button" (click)="practiceErrors.emit()">
+                {{ data.summary.ready === 1 ? "Treinar o erro pronto" : "Treinar os " + data.summary.ready + " erros prontos" }}
+              </button>
+            }
           }
-        }
-        <p class="muted">
-          {{ data.summary.demonstration }}
-          {{
-            data.summary.demonstration === 1
-              ? "dessas questões é autoral demonstrativa."
-              : "dessas questões são autorais demonstrativas."
-          }}
-          Não estima nota do ENADE.
-        </p>
-      </section>
-    }
-    @if (notebook(); as data) {
-      @if (data.topics.length > 1) {
-        <section class="review-topics" aria-labelledby="review-topics-title">
-          <h2 id="review-topics-title">Por assunto</h2>
-          <table>
-            <caption class="visually-hidden">
-              Questões a retomar e respondidas por assunto, pela última resposta
-              salva
-            </caption>
-            <thead>
-              <tr>
-                <th scope="col">Assunto</th>
-                <th scope="col">A retomar</th>
-                <th scope="col">Respondidas</th>
-                <th scope="col"><span class="visually-hidden">Ação</span></th>
-              </tr>
-            </thead>
-            <tbody>
-              @for (row of data.topics; track row.topic) {
-                <tr [class.is-current]="row.topic === topic">
-                  <th scope="row">{{ row.topic }}</th>
-                  <td>{{ row.incorrect }}</td>
-                  <td>{{ row.answered }}</td>
-                  <td>
-                    @if (row.incorrect) {
-                      <button
-                        class="text-button"
-                        (click)="focusTopic(row.topic)"
-                        [disabled]="loading() || opening"
-                        [attr.aria-label]="'Retomar assunto: ' + row.topic"
-                      >
-                        Retomar
-                      </button>
-                    } @else {
-                      <span class="muted">Sem erros</span>
-                    }
-                  </td>
-                </tr>
-              }
-            </tbody>
-          </table>
         </section>
       }
     }
+    @if (notebook()?.summary?.incorrect) {
     <form class="review-filters" (ngSubmit)="load(0)">
       <div>
         <label for="review-topic">Assunto para retomar</label>
@@ -123,6 +56,7 @@
         Atualizar caderno
       </button>
     </form>
+    }
     @if (loading()) {
       <p role="status">Carregando seu caderno de erros…</p>
     } @else if (error()) {
@@ -175,26 +109,24 @@
             {{ data.total }}
           </p>
         </div>
-        <p class="review-order">
-          As mais antigas aparecem primeiro; as prontas para revisar vêm antes.
-        </p>
+        <p class="review-order">As prontas vêm primeiro. Cada questão entra na revisão um dia depois do erro.</p>
         <ol class="question-list review-list" [attr.start]="data.offset + 1">
           @for (row of data.items; track row.id) {
             <li>
               <div class="question-summary">
                 <p class="metadata">
-                  {{ row.topic }} · {{ origin(row) }} · Versão
-                  {{ row.versionNumber }}
+                  {{ row.subject ? row.title : row.topic }} · {{ origin(row) }}
+                  @if (row.versionNumber > 1) { · Versão {{ row.versionNumber }} }
                 </p>
-                <h3>{{ row.title }}</h3>
-                <p class="state">
-                  Última resposta incorreta salva em {{ date(row.answeredAt) }}.
-                </p>
+                <h3>{{ row.subject || row.title }}</h3>
+                @if (row.ready) {
+                  <p class="due">Para hoje · Última resposta em {{ date(row.answeredAt) }}</p>
+                }
                 @if (row.reflection) {
                   <p class="review-reflection"><strong>Seu raciocínio:</strong> {{ row.reflection }}</p>
                 }
                 @if (!row.ready) {
-                  <p class="review-wait">Volta para revisão em {{ date(row.reviewAt) }}. Você viu o gabarito há pouco.</p>
+                  <p class="review-wait">Revisão em {{ date(row.reviewAt) }}</p>
                 }
                 @if (row.currentVersionId && row.currentVersionId !== row.id) {
                   <p class="review-version">
@@ -216,7 +148,7 @@
           }
         </ol>
         <nav
-          class="review-pagination"
+          class="review-pagination" [class.single]="pages(data) === 1"
           aria-label="Paginação do caderno de erros"
         >
           <button
@@ -241,4 +173,48 @@
     }
     @if (opening) {
       <p role="status">Abrindo a questão para resolver novamente…</p>
+    }
+    @if (notebook(); as data) {
+      @if (data.topics.length > 1) {
+        <section class="review-topics" aria-labelledby="review-topics-title">
+          <h2 id="review-topics-title">Por assunto</h2>
+          <table>
+            <caption class="visually-hidden">
+              Questões a retomar e respondidas por assunto, pela última resposta
+              salva
+            </caption>
+            <thead>
+              <tr>
+                <th scope="col">Assunto</th>
+                <th scope="col">A retomar</th>
+                <th scope="col">Respondidas</th>
+                <th scope="col"><span class="visually-hidden">Ação</span></th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (row of data.topics; track row.topic) {
+                <tr [class.is-current]="row.topic === topic">
+                  <th scope="row">{{ row.topic }}</th>
+                  <td>{{ row.incorrect }}</td>
+                  <td>{{ row.answered }}</td>
+                  <td>
+                    @if (row.incorrect) {
+                      <button
+                        class="text-button"
+                        (click)="focusTopic(row.topic)"
+                        [disabled]="loading() || opening"
+                        [attr.aria-label]="'Retomar assunto: ' + row.topic"
+                      >
+                        Retomar
+                      </button>
+                    } @else {
+                      <span class="muted">Sem erros</span>
+                    }
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </section>
+      }
     }

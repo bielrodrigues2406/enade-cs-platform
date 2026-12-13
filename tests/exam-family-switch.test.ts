@@ -139,3 +139,16 @@ test("an attempt started before the switch keeps working without the exam conten
   assert.equal(finished.summary.correct, 1);
   assert.equal(finished.items[0].result.explanation, "");
 });
+
+test("o resultado da seleção deixa de mostrar eventos da família desligada", async () => {
+  const event = await db.query(
+    `INSERT INTO answer_event(owner_id,version_id,option_id,correct,origin)
+     VALUES($1,$2,$3,true,'STUDY') RETURNING id`, [owners[0], versions[0], versions[0] + "-A"],
+  );
+  const result = await fetch(base + "/api/study-results", {
+    method: "POST", headers: { Cookie: cookie, "Content-Type": "application/json" },
+    body: JSON.stringify({ eventIds: [event.rows[0].id] }),
+  });
+  assert.equal(result.status, 200);
+  assert.deepEqual(await result.json(), { items: [] });
+});

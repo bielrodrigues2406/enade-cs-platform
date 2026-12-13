@@ -37,7 +37,7 @@ for (const width of [390, 1440]) {
     await expect(page.getByRole("heading", { name: "Quando uma transação falha", exact: true })).toBeVisible();
     await expect(choice).toBeChecked();
     await expect(page.getByRole("button", { name: "Confirmar resposta" })).toBeEnabled();
-    await expect(page.getByText("RESPOSTA SALVA", { exact: true })).toHaveCount(0);
+    await expect(page.getByText("Resposta salva no histórico.", { exact: true })).toHaveCount(0);
   });
 }
 
@@ -71,23 +71,23 @@ test("filter, keyboard response, persistence, failure and retry", async ({
   await page.getByRole("button", { name: "Confirmar resposta" }).click();
   await expect(page.getByRole("alert")).toContainText("O Caderno está temporariamente indisponível.");
   await expect(correct).toBeChecked();
-  await expect(page.getByText("RESPOSTA SALVA", { exact: true })).toHaveCount(
+  await expect(page.getByText("Resposta salva no histórico.", { exact: true })).toHaveCount(
     0,
   );
   await page.unroute("**/api/questions/*/answer");
   await page.getByRole("button", { name: "Confirmar resposta" }).click();
-  await expect(page.getByRole("status")).toContainText("Você acertou.");
+  await expect(page.getByRole("region", { name: "Resultado da resposta" })).toContainText("Você acertou.");
   await page.reload();
   await page
     .getByRole("button", { name: "Revisar: Quando uma transação falha" })
     .click();
-  await expect(page.getByRole("radio", { name: /Atomicidade/ })).toBeChecked();
-  await expect(page.getByRole("status")).toContainText("RESPOSTA SALVA");
-  await page.getByRole("button", { name: "Alterar resposta" }).click();
+  await expect(page.locator(".compare .right")).toContainText("Atomicidade");
+  await expect(page.getByRole("region", { name: "Resultado da resposta" })).toContainText("Resposta salva no histórico.");
+  await page.getByRole("button", { name: "Refazer" }).click();
   await page.getByRole("radio", { name: /Isolamento/ }).check();
   await page.getByRole("button", { name: "Confirmar resposta" }).click();
-  await expect(page.getByRole("status")).toContainText(
-    "Vamos entender este conceito.",
+  await expect(page.getByRole("region", { name: "Resultado da resposta" })).toContainText(
+    "Você errou.",
   );
 });
 for (const width of [320, 390, 768, 1440]) {
@@ -114,9 +114,9 @@ for (const width of [320, 390, 768, 1440]) {
     await expect(
       page.getByRole("heading", { name: "Entrega confiável de um fluxo" }),
     ).toBeVisible();
-    await page.getByRole("radio", { name: "TCP", exact: true }).check();
+    await page.getByRole("radio", { name: /^Alternativa [A-E]: TCP$/ }).check();
     await page.getByRole("button", { name: "Confirmar resposta" }).click();
-    await expect(page.getByRole("status")).toContainText("Você acertou.");
+    await expect(page.getByRole("region", { name: "Resultado da resposta" })).toContainText("Você acertou.");
     expect(
       await page.evaluate(
         () => document.documentElement.scrollWidth <= window.innerWidth,
@@ -142,11 +142,11 @@ test("feedback leads to the next question of the current selection", async ({
     .getByRole("button", { name: `Resolver: ${first}`, exact: true })
     .click();
   await expect(
-    page.getByText(`Questão 1 de ${titles.length} nesta seleção`),
+    page.getByText(`1 de ${titles.length} nesta seleção`),
   ).toBeVisible();
   await page.getByRole("radio").first().check();
   await page.getByRole("button", { name: "Confirmar resposta" }).click();
-  await expect(page.locator(".feedback")).toContainText("RESPOSTA SALVA");
+  await expect(page.locator("app-correction")).toContainText("Resposta salva no histórico.");
   await page
     .getByRole("button", { name: `Próxima questão: ${second}`, exact: true })
     .click();
@@ -154,7 +154,7 @@ test("feedback leads to the next question of the current selection", async ({
     page.getByRole("heading", { name: second, exact: true }),
   ).toBeVisible();
   await expect(
-    page.getByText(`Questão 2 de ${titles.length} nesta seleção`),
+    page.getByText(`2 de ${titles.length} nesta seleção`),
   ).toBeVisible();
   await expect(page.getByRole("radio", { checked: true })).toHaveCount(0);
 });

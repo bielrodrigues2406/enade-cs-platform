@@ -403,18 +403,18 @@ test("authoring, independent rejection/publication, version replacement and hist
     await page
       .getByRole("button", { name: `Resolver: ${title}`, exact: true })
       .click();
-    const source = page.locator(".resolution .question-source");
+    const source = page.locator("app-study-reader .question-source");
     await expect(source).toContainText("Autoral");
     await expect(source).toContainText(input.authorCredit);
     await expect(source).not.toContainText("demonstrativa");
     expect(
       await page.evaluate(() => (window as any).editorialProbe),
     ).toBeUndefined();
-    await page.getByRole("radio", { name: "4", exact: true }).check();
+    await page.getByRole("radio", { name: /^Alternativa [A-E]: 4$/ }).check();
     await page
       .getByRole("button", { name: "Confirmar resposta", exact: true })
       .click();
-    await expect(page.locator(".feedback")).toContainText("Você acertou.");
+    await expect(page.locator("app-correction")).toContainText("Você acertou.");
 
     await openCuration(page);
     for (const width of [320, 390, 768, 1440]) {
@@ -466,11 +466,11 @@ test("authoring, independent rejection/publication, version replacement and hist
     await page
       .getByRole("button", { name: `Resolver: ${updatedTitle}`, exact: true })
       .click();
-    await expect(page.locator(".resolution .question-source")).toContainText(
+    await expect(page.locator("app-study-reader .question-source")).toContainText(
       "versão 2",
     );
     await expect(
-      page.getByRole("radio", { name: "4", exact: true }),
+      page.getByRole("radio", { name: /^Alternativa [A-E]: 4$/ }),
     ).not.toBeChecked();
     const historical = await context.request.get(`/api/questions/${first.id}`);
     expect(historical.status()).toBe(200);

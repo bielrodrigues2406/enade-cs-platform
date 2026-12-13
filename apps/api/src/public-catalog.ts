@@ -1,4 +1,5 @@
 import { db } from "./database.js";
+import { BLUEPRINT_KEY } from "./exam-blueprint.js";
 import type { ExamFamilyId } from "./exam-families.js";
 import { eligible } from "./practice-eligibility.js";
 import { ttlCache } from "./ttl-cache.js";
@@ -22,8 +23,9 @@ export type CatalogRow = {
   trackId: string; trackPath: string; trackName: string; trackPosition: number;
   familyId: ExamFamilyId; sourceId: string; year: number; modality: string; area: string;
   examTitle: string; examUrl: string; examSha256: string;
+  questionCount: number | null; hasResolution: boolean;
   keyTitle: string; keyUrl: string; keyFinality: string | null;
-  versionId: string; number: number; title: string; topic: string;
+  versionId: string; number: number; title: string; topic: string; subject: string | null;
   /** Início do enunciado como está no banco; summary() tira os marcadores e faz a linha da lista. */
   excerpt: string;
   /** md5 do enunciado e das alternativas normalizados. */
@@ -34,7 +36,8 @@ export type CatalogRow = {
 };
 
 export type PublicQuestionRef = {
-  versionId: string; number: number; title: string; topic: string; excerpt: string;
+  versionId: string; number: number; title: string; topic: string; subject: string | null; excerpt: string;
+  hasResolution: boolean;
   path: string;
   /** Igual a `path`, salvo quando a mesma questão aparece antes em outra edição. */
   canonicalPath: string;
@@ -50,6 +53,8 @@ export type PublicEdition = {
   /** Sem o nome da trilha ("2021 · Bacharelado"): o item da edição no caminho de navegação. */
   shortLabel: string;
   year: number; modality: string; area: string;
+  /** Quantidade de objetivas no formato oficial, mesmo quando só parte está publicada. */
+  questionCount: number | null;
   exam: { title: string; url: string };
   /** SHA-256 do PDF da prova: identifica a capa (exam-covers.ts). */
   examSha256: string;
@@ -91,8 +96,8 @@ export function buildCatalog(rows: readonly CatalogRow[]): PublicCatalog {
     const edition = editions.get(row.sourceId) ?? addEdition(row, tracks, editions);
     const path = `${edition.path}/q${row.number}`;
     const question: PublicQuestionRef = {
-      versionId: row.versionId, number: row.number, title: row.title, topic: row.topic, excerpt: row.excerpt,
-      path, canonicalPath: path, publishedAt: row.publishedAt, imageHashes: row.imageHashes,
+      versionId: row.versionId, number: row.number, title: row.title, topic: row.topic, subject: row.subject, excerpt: row.excerpt,
+      hasResolution: row.hasResolution, path, canonicalPath: path, publishedAt: row.publishedAt, imageHashes: row.imageHashes,
     };
     edition.questions.push(question);
     occurrences.push({ row, edition, question });
@@ -116,7 +121,7 @@ function addEdition(row: CatalogRow, tracks: Map<string, PublicTrack>, editions:
     segment, path: `${row.trackPath}/${segment}`,
     label: editionLabel(row.trackName, row.year, row.modality),
     shortLabel: editionShortLabel(row.year, row.modality),
-    year: row.year, modality: row.modality, area: row.area,
+    year: row.year, modality: row.modality, area: row.area, questionCount: row.questionCount,
     exam: { title: row.examTitle, url: row.examUrl },
     examSha256: row.examSha256,
     answerKey: { title: row.keyTitle, url: row.keyUrl, finality: row.keyFinality },
@@ -177,7 +182,10 @@ const CATALOG_SQL = `
     s.exam_family_id AS "familyId",s.id AS "sourceId",s.year,s.modality,s.area,
     s.title AS "examTitle",s.official_url AS "examUrl",s.sha256 AS "examSha256",
     k.title AS "keyTitle",k.official_url AS "keyUrl",k.key_finality AS "keyFinality",
-    q.id AS "versionId",q.source_question_number AS number,q.title,q.topic,
+    q.id AS "versionId",q.source_question_number AS number,q.title,q.topic,btrim(q.subject) AS subject,
+    b.question_count AS "questionCount",
+    -- D26: o ENEM continua sem resolução até a liberação editorial por área.
+    (s.exam_family_id <> 'ENEM' AND q.explanation ~ '[^[:space:]]') AS "hasResolution",
     -- Sem juntar as linhas: os marcadores de código e de figura ocupam linhas próprias.
     left(q.prompt, 600) AS excerpt,
     md5(normalized.prompt || '|' || normalized.options) AS fingerprint,
@@ -192,6 +200,7 @@ const CATALOG_SQL = `
   JOIN source_document s ON s.id=q.exam_source_id
   JOIN source_document k ON k.id=q.key_source_id
   JOIN exam_track t ON t.exam_family_id=s.exam_family_id AND t.course_slug=s.course_slug
+  LEFT JOIN LATERAL exam_blueprint_for(${BLUEPRINT_KEY}) b ON TRUE
   CROSS JOIN LATERAL (
     SELECT btrim(lower(regexp_replace(q.prompt, '\\s+', ' ', 'g'))) AS prompt,
       COALESCE((SELECT string_agg(btrim(lower(regexp_replace(o.text, '\\s+', ' ', 'g'))), '|' ORDER BY o.position)

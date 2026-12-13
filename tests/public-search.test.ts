@@ -31,12 +31,13 @@ before(async () => {
     };
     const enade = await exam("ENADE");
     await insertOfficial(client, enade, 1, AREA, `${PROMPT_MARK} Uma função xerbusiva chama a si mesma.\n[figura]\n\`\`\`c\nint x;\n\`\`\``);
-    await insertOfficial(client, enade, 2, AREA, `${PROMPT_MARK} As XERBUSÕES e as xarpas.`);
+    await insertOfficial(client, enade, 2, AREA, `${PROMPT_MARK} As XERBUSÕES e as xarpas.`, { explanation: "" });
     await insertOfficial(client, enade, 3, AREA, `${PROMPT_MARK} Os xerbusos não contam.`,
       { optionTexts: ["TEST ONLY A", "TEST ONLY quorvex ZQ"] });
     await insertOfficial(client, enade, 4, AREA, `${PROMPT_MARK} rascunho xerbusão`, { draft: true });
-    await insertOfficial(client, enade, 5, "TEST ONLY Xarpologia", `${PROMPT_MARK} sem o termo no enunciado`);
-    await insertOfficial(client, await exam("PND"), 1, AREA, `${PROMPT_MARK} Pilha xerbusiva na PND.`);
+    await insertOfficial(client, enade, 5, "TEST ONLY Xarpologia", `${PROMPT_MARK} sem o termo no enunciado`,
+      { subject: "TEST ONLY quorsubject" });
+    await insertOfficial(client, await exam("PND"), 1, AREA, `${PROMPT_MARK} Pilha xerbusiva na PND.`, { explanation: " \n" });
     // POSCOMP desligado neste processo: fica no banco e fora da busca.
     await insertOfficial(client, await exam("POSCOMP"), 1, AREA, `${PROMPT_MARK} xerbusão no POSCOMP`);
     await client.query("COMMIT");
@@ -80,6 +81,7 @@ test("a track narrows the result, and the count by track still covers the whole 
 
 test("the search reads the area and the options, requires every word and skips the figure marker", async () => {
   assert.equal((await search(q("XARPOLOGIA"))).total, 1, "área");
+  assert.deepEqual((await search(q("quorsubject"))).editions, [{ path: ENADE, numbers: [5] }], "assunto específico");
   assert.deepEqual((await search(q("quorvex"))).editions, [{ path: ENADE, numbers: [3] }], "alternativa");
   const acronym = await search(q("zq"));
   assert.deepEqual([acronym.total, acronym.partial], [1, true], "sigla de duas letras, palavra exata");
@@ -102,4 +104,18 @@ test("the search rejects long queries, repeated parameters and tracks out of the
   assert.equal((await search("q=a&q=b", 400)).message, "Busca inválida.");
   for (const track of ["poscomp", "nada", "ENADE-computacao"])
     assert.equal((await search(q("pilha", track), 404)).message, "Trilha não encontrada.", track);
+});
+
+test("Com resolução filtra antes de contar questões e trilhas, sem mandar o comentário", async () => {
+  const result = await search(q("xerbusão") + "&resolved=1");
+  assert.equal(result.total, 1);
+  assert.deepEqual(result.editions, [{ path: ENADE, numbers: [1] }]);
+  assert.deepEqual(result.tracks, [{ id: "enade-computacao", total: 1 }]);
+  assert.ok(!JSON.stringify(result).includes("TEST ONLY"));
+  const pnd = await search(q("xerbusão", "pnd-computacao") + "&resolved=1");
+  assert.equal(pnd.total, 0);
+  assert.deepEqual(pnd.tracks, result.tracks);
+  assert.equal((await search(q("xerbusão"))).total, 3);
+  for (const invalid of ["resolved=1&resolved=1", "resolved=sim", "resolved="])
+    assert.equal((await search(invalid, 400)).message, "Filtro de resolução inválido.");
 });

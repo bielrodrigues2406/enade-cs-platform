@@ -1,6 +1,6 @@
 # Quadro de trabalho — Claude Code × Codex
 
-Atualizado em 05/12/2026. Regras de uso em [COLLABORATION.md](COLLABORATION.md). Edite linha a linha; não reordene a tabela inteira.
+Atualizado em 12/12/2026. Regras de uso em [COLLABORATION.md](COLLABORATION.md). Edite linha a linha; não reordene a tabela inteira.
 
 Status: `pronta` · `em andamento` · `em revisão` · `entregue` · `bloqueada` · `backlog`
 
@@ -18,7 +18,7 @@ Sem lote oficial conferido, R1 sai com conteúdo autoral identificado como tal. 
 
 | ID | Tarefa | Dono | Status | Depende de | Branch / PR | Arquivos principais |
 | --- | --- | --- | --- | --- | --- | --- |
-| DESIGN-CAD | Marca **Caderno**, estante de provas no topo, menu por capacidade da prova, crédito da banca por família e telas redesenhadas em quatro etapas ([DESIGN-CADERNO](DESIGN-CADERNO.md)); bastão de design e `apps/web` com o Claude por decisão de Gabriel (04/12) | Claude | etapas A, B e D prontas para revisão; C substituída pelo porte do laboratório (PORT-1a–1d e PORT-2 entregues e integrados pelo #106; ENEM e PORT-3 a seguir) | `POS-PUB1` (#100) | [#106](https://github.com/bielrodrigues2406/enade-cs-platform/pull/106), `claude/design-caderno` | `apps/web/src/landing*`, `course-page.ts`, `course-exam.component.*`, `cover-shelf.component.*`, `exam-index.component.*`, `cover-flight.ts`, `apps/web/src/exam-shelf.component.*`, `study-navigation*`, `exam-tracks.ts`, `origin-label.ts`, `home-snapshot.ts`, `question-content.component.*`, `exam.component.*`, `catalog-row.ts`, [DESIGN-CADERNO](DESIGN-CADERNO.md) |
+| DESIGN-CAD | [Design do Caderno](DESIGN-CADERNO.md). Gabriel passou o design e a experiência ao Codex em 12/12. Claude revisa e cuida do conteúdo. | Codex | PORT-1 e 2 integrados no #106. PORT-3 e índice aprovados pelo Claude. Sumário e capas em revisão | #108 e #109 | `codex/feat-capas-navegacao` | `apps/web/src/study-*`, `correction.component.*`, `landing*`, `public-edition*`, `apps/api/src/study-results.ts`, [gravações](reviews/port3/README.md) |
 | COORD-PLAN1 | Plano de trabalho paralelo: filas ordenadas por agente, itens de reserva para não haver bloqueio, frentes e metas | Claude (pedido de Gabriel em 04/12) | integrado (#97, 06/12) | — | [#97](https://github.com/bielrodrigues2406/enade-cs-platform/pull/97), `claude/parallel-work-plan` | [PARALLEL-WORK-PLAN](PARALLEL-WORK-PLAN.md), ROADMAP-NEXT-STEPS §6 |
 | POS-PUB1 | Ativar o POSCOMP 2022–2026: mover os cinco arquivos de `held/`, ensaio do `bootstrap:content`, E2E de `/poscomp` e roteiro de `EXAM_FAMILIES` | Claude | integrado (#100, 06/12); em produção só quando Gabriel incluir `POSCOMP` em `EXAM_FAMILIES` | salvaguarda 4 do ADR-017 cumprida em 04/12 | [#100](https://github.com/bielrodrigues2406/enade-cs-platform/pull/100), `claude/pos-pub1` | `data/agent-reviews/`, `deploy/`, `.env.example`, testes |
 | FRONT-MAP1 | Mapa de novas frentes (ENEM/ENCCEJA, concursos de TI, OBI/Maratona, vestibulares, demais áreas do ENADE) com base legal, fontes, volume, concorrência e encaixe | Antigravity | integrado (#102, 06/12); nenhuma frente decidida | — | [#102](https://github.com/bielrodrigues2406/enade-cs-platform/pull/102), `docs/front-map` | [FRONT-MAP](FRONT-MAP.md) |
@@ -260,7 +260,27 @@ Pedido de Gabriel após o panorama: analisar Todas do ENEM e estudar referência
 
 Entradas mais novas no topo. Formato: data · agente · tarefa · branch@commit · estado · próximo passo.
 
-- **13/12/2026 · Codex · DESIGN-CAD · `codex/docs-tres-menus@76f22bd` · [Vídeo e votação](reviews/menus/README.md).** Índice, Fichário e Fio em sequência. Download público conferido byte a byte. Gabriel escolhe a direção antes do Angular.
+- **13/12/2026 · Codex · DESIGN-CAD · `codex/fichario-leitura@889e106` após #115.** [Vídeos e validação](reviews/leitura/README.md) · [matriz](reviews/leitura/MATRIZ.md) · [expansão](../design/fichario/EXPANSAO.md). Banco com filtros progressivos, prévia sem deslocar Resolver no celular, foco e posição no retorno interno, avisos no fluxo, régua e mapa. Build 447,74 kB, 407 testes, 140 E2E em curso durante a edição, 8 do banco e 13 do mascote em execuções específicas, 33 de produção. Conferir CI da ponta. Próximos passos com Gabriel e Claude incluem validar direção, correção sem tabela e retomada entre trilhas. Sem merge, deploy ou alteração de conteúdo.
+
+- **13/12/2026 · Codex · DESIGN-CAD · `codex/fichario-leitura` sobre #115 (`5e05c9b`).** [B1](reviews/leitura/B1.mp4) · [B2](reviews/leitura/B2.mp4) · [B3](reviews/leitura/B3.mp4). Estudos visuais temporários sobre o Angular local, mesma busca e Q34. B3 simula o recolhimento de filtros. Decisão de identidade pendente com Gabriel.
+
+- **13/12/2026 · Codex · DESIGN-CAD · `codex/acervo-papel@c73e090` · revisão após #114.** [Começar aqui, GPT‑6.3 Astra](../design/fichario/README.md) · [vídeos e testes](reviews/acervo/README.md) · [OAB e expansão](../design/fichario/EXPANSAO.md). Decisão final de Gabriel é fundo branco e lista vertical, sem listras decorativas. Priorizar Coleção nacional e as jornadas pendentes antes da produção de conteúdo em massa.
+
+- **13/12/2026 · Codex · DESIGN-CAD · `codex/design-fichario@297e6cc` · [PR #114](https://github.com/bielrodrigues2406/enade-cs-platform/pull/114) após #111.** Gabriel escolheu B com ordem e recolhimento do Índice. [Fichário em Angular, vídeos e validação](reviews/fichario/README.md). Próxima entrega é a Coleção para todos os cursos do ENADE e outras famílias. [Pranchas, vídeo e passagem para GPT‑6.3 Astra](../design/fichario/README.md). GPT/Codex implementa o design, Claude avalia e cuida do conteúdo.
+
+- **13/12/2026 · Codex · DESIGN-CAD · `codex/docs-tres-menus@76f22bd` · [Vídeo e votação](reviews/menus/README.md).** Índice, Fichário e Fio em sequência. Download público conferido byte a byte. Gabriel escolheu o Fichário B. Registro da decisão no #113 (`0b3a9ac`).
+
+- **13/12/2026 · Codex · DESIGN-CAD · `codex/feat-folhear-edicoes@9e0d3d2` · revisão após #110.** [Vídeos e capturas](reviews/folhear/README.md). A estante abre o mapa ou a questão pelo assunto. Conferi 14 edições nas quatro larguras e navegação com Orca. Build de 432,28 kB. Passaram 407 testes, 137 E2E e 32 E2E de produção. Avaliar com Claude o par de Dijkstra, ainda só uma montagem.
+
+- 13/12 · Codex · DESIGN-CAD · `codex/feat-capas-navegacao` #110 · Revisão de Claude. As matrizes em `design/capas` reproduzem os seis WebP byte a byte. Fita azul em todas as provas. Na Q34, Confirmar passou da 12ª para a 5ª parada do Tab. Esc devolve o foco à imagem. Conferi 320/390/768/1440, quatro E2E de imagem e dois de produção. Reavaliar antes de integrar.
+
+- **13/12/2026 · Codex · DESIGN-CAD · `codex/feat-capas-navegacao@30e1624` · revisão após #109.** [Sumário, capas e retomada por trilha](reviews/capas/README.md). OCR só a pedido, ampliação no toque e lacunas explícitas. Pacote inicial de 443,41 kB. Passaram 407 testes, 137 E2E e 29 E2E de produção. Claude confere a retomada entre provas. Gabriel escolhe a versão com ou sem arte.
+- **13/12/2026 · Codex · DESIGN-CAD · `codex/feat-retomada-inicio@c889de6` · revisão após #108.** [Menu, biblioteca, treino e provas](reviews/indice/README.md). Pacote inicial de 438,68 kB. Passaram 407 testes, 137 E2E e 28 E2E de produção. Próximo passo do Claude é conferir troca de prova e foco nas quatro larguras.
+- **13/12/2026 · Codex · PORT-3 · `codex/feat-caderno-estudo@8d90386` · nova revisão do #108.** Após o parecer `e8d2179`, a página inicial retoma a questão, a correção preserva o original e Refazer limpa a escolha. Retirado o modo sem produtor. [Q13 e falha de imagem](reviews/port3-retomada/README.md). Build de 433,57 kB. Próximo passo do Claude é conferir a retomada como visitante e com conta.
+
+- **12/12/2026 · Codex · PORT-3 e descoberta · `codex/feat-caderno-estudo@215093c` · revisão do Claude.** [Vídeos e capturas](reviews/port3/README.md). Questão, comparação, resultado por eventos, retomada, pinça, mapa, busca e salvas locais por ID da versão. Gabriel manteve Dudu opcional. Sem conteúdo novo, migration, merge ou deploy.
+  - A Q34 confirma o diagnóstico de legibilidade do Claude. A comparação destaca E e G. Grifo e comentários por alternativa aguardam piloto revisado. ENEM continua fora desta entrega.
+  - Build de 443,61 kB, 406 testes, 136 E2E e 26 E2E de produção. Orca e teclado nas quatro larguras. Próxima avaliação com alunos e aparelhos físicos.
 
 - **06/12/2026 · Claude → Gabriel / Antigravity / Codex · integração de todos os PRs abertos · `claude/design-caderno` → `main` ([PR #106](https://github.com/bielrodrigues2406/enade-cs-platform/pull/106)) · autorizada por Gabriel ("pode dar merge em tudo"):**
   1. **Empilhados, pelo GitHub, nas bases:** #98 e #103 em `feat/poscomp-2019-batch`; #104 em `feat/enade-2021-si-and-ads`. O #99 passou a apontar para a `main`.

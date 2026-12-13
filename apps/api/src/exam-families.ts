@@ -134,3 +134,8 @@ export function familyEnabledSql(alias: string): string {
   return `(${alias}.exam_source_id IS NULL OR EXISTS(SELECT 1 FROM source_document family_source
     WHERE family_source.id=${alias}.exam_source_id AND family_source.exam_family_id IN (${list})))`;
 }
+
+/** D26: só liberar comentários do ENEM após revisão por área. */
+export function allowsExplanation(family?: string): boolean {
+  return family !== "ENEM";
+}

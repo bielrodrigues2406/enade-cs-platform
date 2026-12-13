@@ -1,7 +1,14 @@
+import { type CatalogAnchor, restoreCatalogAnchor } from "./catalog-return";
+import { CatalogPreviewComponent } from "./catalog-preview.component";
+import { FamilyInk } from "./family-ink.service";
+import { SavedQuestions } from "./saved-questions";
+import { SavedListComponent } from "./saved-list.component";
+import { StudySession } from "./study-session";
+import { StudyResultComponent } from "./study-result.component";
+import { StudyReaderComponent } from "./study-reader.component";
 import { StudyNavigationComponent } from "./study-navigation.component";
 import { destinationAvailable, destinationFromPath, libraryPath, sectionPathOf, SECTION_PATHS, type Destination } from "./study-navigation";
 import { MascotService } from "./mascot.service";
-import { AnswerReflectionComponent } from "./answer-reflection.component";
 import { MascotComponent } from "./mascot.component";
 import { ApplicationRef, Component, ElementRef, HostListener, Injector, ViewChild, afterNextRender, computed, effect, inject, signal } from "@angular/core";
 import { IMAGE_CONFIG, NgTemplateOutlet } from "@angular/common";
@@ -13,7 +20,6 @@ import { forgetHomeSnapshot } from "./home-snapshot";
 import { LandingComponent } from "./landing.component";
 import { AdminComponent } from "./admin.component";
 import { DiscursiveComponent } from "./discursive.component";
-import { QuestionContentComponent } from "./question-content.component";
 import { ExamComponent } from "./exam.component";
 import { ProfileComponent } from "./profile.component";
 import { firstName, initials } from "./initials";
@@ -27,15 +33,13 @@ import { GoalRingComponent } from "./goal-ring.component";
 import { AchievementToastComponent } from "./achievement-toast.component";
 import { ProgressComponent } from "./progress.component";
 import { LibraryComponent } from "./library.component";
-import { QuestionConceptsComponent } from "./question-concepts.component";
 import { FlashcardsComponent } from "./flashcards.component";
 import { AnswerKey2026Component } from "./answer-key-2026.component";
 import { ExamShelfComponent } from "./exam-shelf.component";
 import { PublicEditionComponent } from "./public-edition.component";
 import { PublicMissingComponent } from "./public-missing.component";
-import { PublicQuestionComponent } from "./public-question.component";
 import {
-  DEFAULT_PAGE_TITLE, MISSING_PAGE_TITLE, isPlainClick, keyLabel, parsePublicAddress, questionEndpoint,
+  DEFAULT_PAGE_TITLE, MISSING_PAGE_TITLE, isPlainClick, parsePublicAddress, questionEndpoint,
   type KeyFinality, type PublicAddress, type PublicQuestion,
 } from "./public-pages";
 import { hasPagePreview, revealApp } from "./page-preview";
@@ -95,8 +99,10 @@ type PublicDocument = {
   area: string;
   modality: string;
   pageCount: number;
+  examFamily?: string;
 };
 type Answer = {
+  eventId?: string;
   optionId: string;
   revision: number;
   correct: boolean;
@@ -114,7 +120,7 @@ type Answer = {
   };
 };
 type QuestionImage = { url: string; width: number; height: number; page: number };
-type Question = Summary & {
+export type Question = Summary & {
   authorCredit: string;
   prompt: string;
   options: { id: string; text: string }[];
@@ -136,14 +142,19 @@ type Question = Summary & {
   // cronômetro de uma prova correndo, o índice recolhe para o botão Menu.
   host: {
     "[class.landing-mode]": "landingMode()",
+    "[class.reading]": "!!question() && !accountView()",
     "[class.exam-focus]": "examRunning()",
     "[class.account-mode]": "!!accountView()",
     "[attr.data-exam]": "tracks.examSlug()",
+    "[attr.data-ink]": "ink.get(tracks.activeTrack()?.family?.id)",
   },
   imports: [
+    CatalogPreviewComponent,
+    StudyReaderComponent,
+    SavedListComponent,
+    StudyResultComponent,
     ServiceNoticeComponent,
     StudyNavigationComponent,
-    AnswerReflectionComponent,
     MascotComponent,
     FormsModule,
     AccountComponent,
@@ -152,7 +163,6 @@ type Question = Summary & {
     LandingComponent,
     AdminComponent,
     DiscursiveComponent,
-    QuestionContentComponent,
     ExamComponent,
     ProfileComponent,
     ChoiceDialogComponent,
@@ -162,13 +172,11 @@ type Question = Summary & {
     NewsDialogComponent,
     ProgressComponent,
     LibraryComponent,
-    QuestionConceptsComponent,
     FlashcardsComponent,
     AnswerKey2026Component,
     ExamShelfComponent,
     PublicEditionComponent,
     PublicMissingComponent,
-    PublicQuestionComponent,
     NgTemplateOutlet,
   ],
   templateUrl: "./app.component.html",
@@ -177,6 +185,7 @@ type Question = Summary & {
 class App {
   readonly mascot = inject(MascotService);
   readonly tracks = inject(TrackService);
+  readonly ink = inject(FamilyInk);
   readonly destination = signal<Destination>(destinationFromPath(location.pathname));
   @ViewChild(StudyNavigationComponent) private navigation?: StudyNavigationComponent;
   @ViewChild("accountPopover") private accountPopover?: ElementRef<HTMLElement>;
@@ -208,7 +217,7 @@ class App {
     else if (action === "logout") void this.logout();
     else this.openStudy("conquistas");
   }
-  advancedFiltersActive() { return Number(!!this.topic) + Number(!!this.year); }
+  advancedFiltersActive() { return [this.origin, this.area, this.topic, this.year].filter(Boolean).length; }
   filtersToggled(event: Event) { this.extraFilters.set((event.target as HTMLDetailsElement).open); }
 
   readonly reflectionState = signal({ dirty: false, saving: false });
@@ -232,9 +241,13 @@ class App {
   }
 
   editAnswer() {
-    if (this.leavePersonalDraft(() => this.editAnswer())) this.editing.set(true);
+    if (!this.leavePersonalDraft(() => this.editAnswer())) return;
+    this.selected = "";
+    this.error.set("");
+    this.editing.set(true);
   }
   rows = signal<Summary[]>([]);
+  readonly previewId = signal<string | null>(null);
   catalogTopics = signal<string[]>([]);
   catalogAreas = signal<{ name: string; count: number }[]>([]);
   catalogYears = signal<number[]>([]);
@@ -258,6 +271,7 @@ class App {
   area = "";
   year = "";
   origin = "";
+  readonly studySession = new StudySession();
   selected = "";
   session = signal<SessionStatus>({ mode: "guest" });
   accountView = signal<AccountMode | null>(null);
@@ -311,11 +325,16 @@ class App {
   private choice = inject(ChoiceService);
   readonly engagement = inject(EngagementService);
   readonly news = inject(NewsService);
+  readonly saved = inject(SavedQuestions);
+  @HostListener("window:storage")
+  refreshBookmarks() { this.saved.reload(); }
   readonly resume = inject(ResumeService);
   /** "Continuar de onde parou" acompanha quem está na sessão: conta ou visitante deste navegador. */
   private readonly resumeOwner = effect(() => {
     const session = this.session();
-    this.resume.scope(session.mode === "account" ? `account:${session.email}` : "guest");
+    const owner = session.mode === "account" ? `account:${session.email}` : "guest";
+    this.resume.scope(owner);
+    this.saved.scope(owner);
   });
   private identityGeneration = 0;
   private identityTransition = 0;
@@ -351,6 +370,9 @@ class App {
           void this.refreshIdentity(true);
       };
     }
+    effect(() => {
+      if (this.news.nudge() && !this.calmMoment()) this.news.dismissNudge();
+    });
     void this.boot();
   }
   ngOnDestroy() {
@@ -359,7 +381,7 @@ class App {
   async api<T>(path: string, init?: RequestInit): Promise<T> {
     return requestJson<T>("/api/" + path, {
       ...init,
-      headers: { "Content-Type": "application/json" },
+      headers: { "Content-Type": "application/json", ...init?.headers },
     });
   }
   async boot() {
@@ -502,7 +524,9 @@ class App {
   }
   /** Momento em que um aviso não atrapalha: nem apresentação, nem questão, treino, prova ou áreas de gestão. */
   private calmMoment() {
-    return !this.landingMode() && !this.accountView() && !this.adminView() && !this.curationView()
+    // A resposta de /news pode chegar antes do fim do boot da apresentação.
+    const publicEntry = this.session().mode !== "account" && (this.homeView() || this.trackView() !== null);
+    return !publicEntry && !this.homeView() && !this.reviewView() && !this.accountView() && !this.adminView() && !this.curationView()
       && !this.question() && !this.practiceAttemptId() && !this.examRunning()
       // Prova ou questão aberta por uma página pública: quem chega da busca está lendo a prova.
       && !this.publicPage()
@@ -688,6 +712,7 @@ class App {
   ): Promise<Catalog | null> {
     if (this.authBusy() && !duringTransition) return null;
     const request = ++this.requestNumber;
+    this.previewId.set(null);
     this.lastCatalogRequest = { filters: { ...filters }, offset, navigation };
     this.loading.set(true);
     this.error.set("");
@@ -749,8 +774,36 @@ class App {
       setTimeout(() => document.getElementById("catalog-results")?.focus(), 0);
     }
   }
+  async finishSession() {
+    if (this.loading() || !this.leavePersonalDraft(() => void this.finishSession())) return;
+    const request = ++this.requestNumber;
+    this.loading.set(true);
+    this.error.set("");
+    try {
+      await this.studySession.finish();
+    } catch {
+      if (request === this.requestNumber) this.error.set("Não foi possível carregar o resultado. Sua resposta está salva. Toque em “Ver resultado” para tentar de novo.");
+    } finally {
+      if (request === this.requestNumber) this.loading.set(false);
+    }
+  }
+
+  repeatFromResult(id: string) {
+    const number = this.studySession.repeat(id);
+    const edition = this.publicQuestion()?.edition.path;
+    if (edition && number) this.openPublicPath(edition + "/q" + number);
+    else void this.open(id, true);
+  }
+
+  exitReader() {
+    const context = this.publicQuestion();
+    if (context) this.openPublicPath(context.edition.path);
+    else if (this.reviewReturn()) this.openReview();
+    else this.back();
+  }
   async openNext() {
     const publicNext = this.publicQuestion()?.next;
+    if (this.loading()) return;
     if (publicNext) {
       this.openPublicPath(publicNext.path);
       return;
@@ -795,13 +848,21 @@ class App {
       this.homeView.set(false);
       this.practiceView.set(false);
       this.studyView.set(null);
+      if (!this.question()) this.studySession.reset();
       this.question.set(q);
       this.selected = retry ? "" : q.answer?.optionId || "";
       this.editing.set(retry);
     }, () => request === this.requestNumber);
     this.leaveHomePath();
-    this.focusMain();
+    window.scrollTo({ top: 0, behavior: "instant" });
   }
+  private catalogAnchor?: CatalogAnchor;
+
+  openFromCatalog(id: string, button: HTMLButtonElement) {
+    this.catalogAnchor = { id, top: button.getBoundingClientRect().top };
+    void this.open(id);
+  }
+
   async open(id: string, retry = false) {
     if (!this.leavePersonalDraft(() => void this.open(id, retry))) return;
     if (this.authBusy()) return;
@@ -812,7 +873,7 @@ class App {
       const q = await this.api<Question>("questions/" + encodeURIComponent(id));
       if (request !== this.requestNumber) return;
       this.showQuestion(q, retry, request);
-      this.resume.record({ kind: "question", id: q.id, title: q.title });
+      this.resume.record({ kind: "question", id: q.id, title: q.title, trackId: this.tracks.activeTrackId() });
     } catch (err) {
       if (request === this.requestNumber) this.error.set(this.message(err));
     } finally {
@@ -821,13 +882,14 @@ class App {
   }
   async save() {
     const q = this.question();
-    if (!q || !this.selected || this.saving() || this.authBusy()) return;
+    if (!q || this.loading() || (q.answer && !this.editing()) || !this.selected || this.saving() || this.authBusy()) return;
     const identity = this.identityGeneration;
     this.saving.set(true);
     this.error.set("");
     try {
       const answer = await this.api<Answer>(`questions/${q.id}/answer`, {
         method: "PUT",
+        headers: { "X-Study-Event": "1" },
         body: JSON.stringify({
           optionId: this.selected,
           baseRevision: q.answer?.revision || 0,
@@ -837,6 +899,9 @@ class App {
         identity === this.identityGeneration &&
         this.question()?.id === q.id
       ) {
+        if (answer.eventId) this.studySession.record(answer.eventId);
+        const page = this.publicQuestion();
+        if (page) this.rememberEdition(q, page);
         this.question.set({ ...q, answer });
         this.editing.set(false);
         // Meta, sequência e conquistas mudam a cada resposta.
@@ -851,6 +916,8 @@ class App {
   }
   back() {
     if (this.saving() || this.authBusy() || this.curationBusy() || this.practiceBusy() || !this.leaveExam(() => this.back())) return;
+    const anchor = this.catalogAnchor;
+    const currentId = this.question()?.id;
     this.beginSectionChange();
     this.swapView(() => {
       this.homeView.set(false);
@@ -868,8 +935,17 @@ class App {
     this.restoreFilterFields();
     this.setPath("/questoes");
     this.writeCatalogAddress("replace");
-    void this.loadCatalog(false, this.catalogOffset(), "replace", this.appliedFilters);
-    this.focusMain();
+    const request = this.loadCatalog(false, this.catalogOffset(), "replace", this.appliedFilters);
+    if (!anchor || !currentId) return this.focusMain();
+
+    const generation = this.requestNumber;
+    void request.then(catalog => {
+      afterNextRender(() => {
+        if (generation !== this.requestNumber) return;
+        if (catalog) restoreCatalogAnchor(anchor, currentId);
+        else document.getElementById("content")?.focus();
+      }, { injector: this.injector });
+    });
   }
   private setPath(path: string, mode: "push" | "replace" = "push") {
     if (location.pathname !== path) {
@@ -939,6 +1015,7 @@ class App {
     this.area = this.appliedFilters.area;
     this.year = this.appliedFilters.year;
     this.origin = this.appliedFilters.origin;
+    this.extraFilters.set(this.advancedFiltersActive() > 0);
   }
   private readCatalogAddress() {
     const params = new URLSearchParams(location.search);
@@ -979,6 +1056,21 @@ class App {
       history.pushState(null, "", this.currentAddress);
       return;
     }
+    const previous = this.publicQuestion()?.edition.path;
+    const address = parsePublicAddress(this.tracks.tracks(), location.pathname);
+    if (previous && address?.kind === "question" && address.path.startsWith(previous + "/q")) {
+      // Mesma prova: a folha atual fica até a outra chegar, inclusive ao voltar.
+      this.beginSectionChange();
+      this.error.set("");
+      this.currentAddress = target;
+      this.studySession.results.set(null);
+      this.publicPage.set(address);
+      this.loading.set(true);
+      await this.loadPublicQuestion(address);
+      if (this.publicPage() === address) this.loading.set(false);
+      return;
+    }
+    this.studySession.reset();
     this.beginSectionChange();
     this.error.set("");
     this.question.set(null);
@@ -1001,6 +1093,7 @@ class App {
     this.topic = "";
     this.area = "";
     this.year = "";
+    this.origin = "";
     void this.loadCatalog();
   }
   accountEmail() {
@@ -1143,6 +1236,20 @@ class App {
     this.publicError.set("");
     this.settledTitle.set(null);
   }
+  resumeEdition(id: string) {
+    const last = this.resume.last();
+    if (last?.kind !== "question" || last.id !== id) return;
+    if (typeof last.path !== "string") return void this.open(id);
+    const address = parsePublicAddress(this.tracks.tracks(), last.path);
+    if (address?.kind === "question") this.openPublicPath(address.path);
+    else void this.open(id);
+  }
+
+  private rememberEdition(question: Question, page: PublicQuestion) {
+    this.resume.record({ kind: "question", id: question.id, title: question.title, path: page.path,
+      trackId: page.track.id, coverUrl: page.coverUrl, eventIds: this.studySession.events() });
+  }
+
   /** Link de página pública seguido dentro da aplicação: vira uma entrada no histórico. */
   openPublicPath(path: string) {
     if (this.navigationBusy() || !this.leaveExam(() => this.openPublicPath(path))) return;
@@ -1160,13 +1267,21 @@ class App {
       const context = await requestJson<PublicQuestion>(questionEndpoint(address.track.id, address.segment, address.number));
       const question = await this.api<Question>("questions/" + encodeURIComponent(context.versionId));
       if (this.publicPage() !== address) return;
+      const last = this.resume.edition(address.track);
+      if (last?.id === question.id && last.path === context.path) {
+        this.studySession.restore(last.eventIds);
+      }
       this.question.set(question);
-      this.selected = question.answer?.optionId || "";
-      this.editing.set(false);
+      const retry = this.studySession.repeating(question.id);
+      this.selected = retry ? "" : question.answer?.optionId || "";
+      this.editing.set(retry);
       this.publicQuestion.set(context);
-      this.resume.record({ kind: "question", id: question.id, title: question.title });
+      this.rememberEdition(question, context);
     } catch (err) {
       if (this.publicPage() !== address) return;
+      this.loading.set(false);
+      this.question.set(null);
+      this.publicQuestion.set(null);
       if (err instanceof ApiRequestError && err.status === 404) {
         this.publicPage.set({ kind: "missing", track: address.track, path: address.path });
       } else {
@@ -1319,6 +1434,7 @@ class App {
     this.session.set({ mode: "account", ...account });
   }
   private clearStudyState() {
+    this.studySession.reset();
     this.sessionError.set("");
     this.reflectionState.set({ dirty: false, saving: false });
     this.discursiveState.set({ dirty: false, saving: false });
@@ -1493,40 +1609,24 @@ class App {
   readonly rowLabel = catalogRowLabel;
   readonly rowMeta = catalogRowMeta;
   /** Gabarito definitivo ou o único publicado, sem atribuir a banca (vale para Inep, SBC e Fundatec). */
-  readonly keyLabel = keyLabel;
-  correctText() {
-    const q = this.question();
-    if (this.isImage()) return q?.answer?.correctOptionId ?? "";
-    return (
-      q?.options.find((o) => o.id === q.answer?.correctOptionId)?.text || ""
-    );
-  }
-  isImage() {
-    const q = this.question();
-    return q?.presentation === "IMAGE" && !!q.images?.length;
-  }
   // Posição só faz sentido quando a questão veio do catálogo atual.
   position() {
     const q = this.question();
     if (!q || this.reviewReturn()) return null;
+    const context = this.publicQuestion();
+    if (context) return {index: context.position - 1, total: context.total};
     const index = this.rows().findIndex((row) => row.id === q.id);
     return index < 0 ? null : { index: this.catalogOffset() + index, total: this.catalogTotal() };
   }
   nextQuestion() {
     const q = this.question();
-    if (!q || this.reviewReturn()) return null;
+    if (!q || this.reviewReturn() || this.studySession.repeating(q.id)) return null;
     // Na página pública, a próxima é a seguinte da prova (openNext segue o endereço dela).
     const context = this.publicQuestion();
     if (context) return context.next ? { id: "", title: context.next.title } : null;
     const index = this.rows().findIndex((row) => row.id === q.id);
     if (index < 0) return null;
     return this.rows()[index + 1] ?? (this.catalogOffset() + index + 1 < this.catalogTotal() ? { id: "", title: "da próxima página" } : null);
-  }
-  optionOutcome(optionId: string): "correct" | "wrong" | null {
-    const answer = this.question()?.answer;
-    if (!answer || this.editing()) return null;
-    if (optionId === answer.correctOptionId) return "correct";
-    return optionId === answer.optionId ? "wrong" : null;
   }
   private message(err: unknown) {
     return err instanceof Error
@@ -1538,6 +1638,7 @@ class App {
   // O callback roda um quadro depois: se a identidade ou a requisição mudaram
   // nesse intervalo, o estado antigo não é aplicado.
   private beginSectionChange() {
+    this.catalogAnchor = undefined;
     this.sessionError.set("");
     this.requestNumber++;
     this.sectionGeneration++;
@@ -1561,6 +1662,7 @@ class App {
       startViewTransition?: (callback: () => void) => unknown;
     };
     if (
+      !!this.question() ||
       !doc.startViewTransition ||
       matchMedia("(prefers-reduced-motion: reduce)").matches
     ) {

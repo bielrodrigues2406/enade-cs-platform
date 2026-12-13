@@ -37,7 +37,7 @@ test("a wrong answer keeps a personal reflection, protects its draft and shows i
   const text = page.getByRole("textbox", { name: "Seu raciocínio" });
   await expect(text).toBeEnabled();
   await text.fill("Confundi isolamento com desfazer uma transação incompleta.");
-  await page.getByRole("button", { name: "Alterar resposta", exact: true }).click();
+  await page.getByRole("button", { name: "Refazer", exact: true }).click();
   const dialog = page.getByRole("dialog", { name: "Sair sem guardar a reflexão?" });
   await expect(dialog).toBeVisible();
   await dialog.getByRole("button", { name: "Continuar escrevendo" }).click();
@@ -53,6 +53,7 @@ test("a wrong answer keeps a personal reflection, protects its draft and shows i
   await expect(text).toHaveValue("Confundi isolamento com desfazer uma transação incompleta.");
   await page.getByRole("button", { name: "Guardar reflexão" }).click();
   await expect(page.getByText("Reflexão guardada no caderno de erros.", { exact: true })).toBeVisible();
+  await page.getByRole("button", { name: "Voltar ao banco" }).click();
   await page.getByRole("button", { name: "Revisar o que errei", exact: true }).first().click();
   await expect(page.locator(".review-reflection")).toContainText("Confundi isolamento com desfazer uma transação incompleta.");
 });
@@ -67,7 +68,14 @@ for (const width of [320, 390, 768, 1440]) {
     await page.getByRole("radio", { name: /Atomicidade/ }).check();
     await page.getByRole("button", { name: "Confirmar resposta" }).click();
     const toast = page.locator(".toast");
+    await expect(page.locator("app-correction")).toBeVisible();
+    await expect(toast).toHaveCount(0);
+    await page.getByRole("button", { name: "Voltar ao banco" }).click();
     await expect(toast).toContainText("Primeiro passo");
+    const notice = page.locator(".toast-region");
+    await expect(notice).toHaveCSS("position", "static");
+    expect(await notice.evaluate(el => el.getBoundingClientRect().top >=
+      document.querySelector(".question-list")!.getBoundingClientRect().bottom)).toBe(true);
     await expect(toast.locator("app-mascot img")).toBeVisible();
     expect(await toast.locator("app-mascot img").evaluate(el => getComputedStyle(el).animationName)).toBe("none");
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);

@@ -19,6 +19,7 @@ import type { NestExpressApplication } from "@nestjs/platform-express";
 import { db, type Answer, type Question } from "./database.js";
 export { db } from "./database.js";
 import { fail } from "./api-error.js";
+import type { ApiRequest } from "./http-request.js";
 import { readServiceNotice, serviceNoticeRoute } from "./service-notice.js";
 import { webContentPolicy, webShell } from "./web-shell.js";
 import { appOrigin, availableTracks, seoRoutes } from "./seo.js";
@@ -34,6 +35,7 @@ import { requestLimiter } from "./request-limit.js";
 import { CurationController } from "./curation.js";
 import { QuestionImportsController } from "./question-imports.js";
 import { SourcesController } from "./sources.js";
+import { StudyResultsController } from "./study-results.js";
 import { ReviewController } from "./review.js";
 import { CatalogController } from "./catalog.js";
 import { RolesController } from "./roles.js";
@@ -61,7 +63,7 @@ import { existsSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { ExamFamiliesController } from "./exam-families-api.js";
 import { TracksController } from "./tracks-api.js";
-import { enabledFamilies, familyEnabledSql } from "./exam-families.js";
+import { allowsExplanation, enabledFamilies, familyEnabledSql } from "./exam-families.js";
 
 async function published(id: string) {
   if (id.length > 100) fail("Questão não encontrada.", 404);
@@ -83,8 +85,10 @@ async function published(id: string) {
 async function feedback(
   answer: { optionId: string; revision: number },
   q: Question,
+  eventId?: string,
 ) {
   const key = q.keySourceId ? await sourceById(q.keySourceId) : null;
+  const comment = allowsExplanation(key?.examFamily);
   // D10: diz se o gabarito se declara definitivo ou é o único publicado.
   const finality = key
     ? (
@@ -95,7 +99,8 @@ async function feedback(
       ).rows[0].finality
     : null;
   return {
-    explanationCredit: q.explanationCredit || q.authorCredit,
+    ...(eventId ? { eventId } : {}),
+    explanationCredit: comment ? q.explanationCredit || q.authorCredit : null,
     ...(key
       ? {
           answerKey: {
@@ -109,12 +114,12 @@ async function feedback(
         }
       : {}),
     // D15: ressalva de conteúdo da conferência, só depois da resposta.
-    reviewNote: q.reviewNote,
+    reviewNote: comment ? q.reviewNote : null,
     optionId: answer.optionId,
     revision: answer.revision,
     correct: answer.optionId === q.correctOptionId,
     correctOptionId: q.correctOptionId,
-    explanation: q.explanation,
+    explanation: comment ? q.explanation : "",
   };
 }
 @Controller("api")
@@ -184,7 +189,7 @@ class StudyController {
   }
 
   @Put("questions/:id/answer") async answer(
-    @Req() req: any,
+    @Req() req: ApiRequest,
     @Param("id") id: string,
     @Body() body: unknown,
   ) {
@@ -200,6 +205,7 @@ class StudyController {
       (baseRevision as number) > 1000000
     )
       fail("Alternativa ou revisão inválida.", 400);
+    const includeEvent = req.headers["x-study-event"] === "1";
     const client = await db.connect();
     try {
       await client.query("BEGIN");
@@ -221,8 +227,15 @@ class StudyController {
         previous.revision === (baseRevision as number) + 1 &&
         previous.optionId === optionId
       ) {
+        // A confirmação pode ter se perdido. Recupere o mesmo evento sem criar outra tentativa.
+        const event = includeEvent && (await client.query<{ id: string }>(
+          `SELECT id FROM answer_event
+           WHERE owner_id=$1 AND version_id=$2 AND option_id=$3 AND origin='STUDY'
+           ORDER BY id DESC LIMIT 1`,
+          [user.id, id, optionId],
+        )).rows[0];
         await client.query("COMMIT");
-        return feedback(previous, q);
+        return feedback(previous, q, event ? event.id : undefined);
       }
       if ((previous?.revision || 0) !== baseRevision)
         fail(
@@ -235,12 +248,12 @@ class StudyController {
           [user.id, id, optionId, (baseRevision as number) + 1],
         )
       ).rows[0];
-      await client.query(
-        "INSERT INTO answer_event(owner_id,version_id,option_id,correct,origin) VALUES($1,$2,$3,$4,'STUDY')",
+      const event = await client.query<{ id: string }>(
+        "INSERT INTO answer_event(owner_id,version_id,option_id,correct,origin) VALUES($1,$2,$3,$4,'STUDY') RETURNING id",
         [user.id, id, optionId, optionId === q.correctOptionId],
       );
       await client.query("COMMIT");
-      return feedback(result, q);
+      return feedback(result, q, includeEvent ? event.rows[0].id : undefined);
     } catch (error) {
       await client.query("ROLLBACK");
       throw error;
@@ -255,6 +268,7 @@ class StudyController {
     NewsController,
     ActivityController,
     StudyController,
+    StudyResultsController,
     CurationController,
     QuestionImportsController,
     SourcesController,
@@ -376,7 +390,7 @@ export async function createApp() {
   app.useBodyParser("json", {
     limit: "64kb",
     type: (req: any) =>
-      /^\/api\/curation(?:\/|$)/.test(req.url || "") &&
+      (/^\/api\/curation(?:\/|$)/.test(req.url || "") || req.path === "/api/study-results") &&
       !!req.is("application/json"),
   });
   app.useBodyParser("json", { limit: "16kb" });

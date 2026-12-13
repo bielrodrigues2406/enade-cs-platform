@@ -160,6 +160,7 @@ test("catalog reaches beyond 50 and restores its selection through URL and brows
 test("area and year filters preserve explicit classification and recover from an empty selection", async ({ page }) => {
   await page.goto(catalogUrl());
   await expectList(page, 20);
+  await page.locator(".catalog-more-filters > summary").click();
   await page.getByLabel("Área", { exact: true }).selectOption("unclassified");
   await filter(page);
   await expectList(page, 1);
@@ -188,14 +189,52 @@ test("area and year filters preserve explicit classification and recover from an
   await expect(page.locator(".question-list > li").first()).toBeVisible();
 });
 
+test("a espera pela API não desloca a primeira ação no celular", async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 568 });
+  await page.goto(catalogUrl());
+  await expectList(page, 20);
+  await page.evaluate(() => document.fonts.ready);
+  const top = () => page.locator(".solve").first().evaluate(button => button.getBoundingClientRect().top);
+  const before = await top();
+  let release!: () => void;
+  const pending = new Promise<void>(resolve => { release = resolve; });
+  await page.route("**/api/catalog?**", async route => {
+    await pending;
+    await route.continue();
+  }, { times: 1 });
+  try {
+    await filter(page);
+    await expect(page.locator("#catalog-results")).toHaveText("Carregando…");
+    expect(Math.abs(await top() - before)).toBeLessThan(2);
+  } finally {
+    release();
+  }
+  await expect(page.locator("#catalog-results")).toContainText("62");
+});
+
+test("voltar ao banco recupera a linha e o foco de teclado", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto(catalogUrl());
+  await expectList(page, 20);
+  const solve = page.getByRole("button", { name: `Resolver: ${title(12)}`, exact: true });
+  await solve.focus();
+  const top = () => solve.evaluate(button => button.getBoundingClientRect().top);
+  const before = await top();
+  await solve.press("Enter");
+  await page.getByRole("button", { name: "Voltar ao banco", exact: true }).click();
+  await expect(solve).toBeFocused();
+  await expect.poll(async () => Math.abs(await top() - before)).toBeLessThan(2);
+  await expect(page.getByLabel("Buscar questão")).toHaveValue(marker);
+});
+
 test("saved answer returns to its page and next question crosses the page boundary", async ({ page }) => {
   await page.goto(catalogUrl());
   await expectList(page, 20);
   await page.getByRole("button", { name: `Resolver: ${title(20)}`, exact: true }).click();
-  await expect(page.locator(".resolution-position")).toContainText("Questão 20 de 62");
-  await page.getByRole("radio", { name: "TEST ONLY alternativa A", exact: true }).check();
+  await expect(page.locator(".resolution-position")).toContainText("20 de 62");
+  await page.getByRole("radio", { name: /^Alternativa [A-E]: TEST ONLY alternativa A$/ }).check();
   await page.getByRole("button", { name: "Confirmar resposta", exact: true }).click();
-  await expect(page.locator(".feedback")).toContainText("RESPOSTA SALVA");
+  await expect(page.locator("app-correction")).toContainText("Resposta salva no histórico.");
   // A failed question request at the boundary must retain the previous page,
   // question and saved feedback, so a retry cannot silently skip an item.
   const nextQuestionRoute = `**/api/questions/${versions[20]}`;
@@ -206,14 +245,14 @@ test("saved answer returns to its page and next question crosses the page bounda
   await page.getByRole("button", { name: /Próxima questão/ }).click();
   await expect(page.getByRole("alert")).toContainText("O Caderno está temporariamente indisponível.");
   await expect(page.getByRole("heading", { name: title(20), exact: true })).toBeVisible();
-  await expect(page.locator(".resolution-position")).toContainText("Questão 20 de 62");
+  await expect(page.locator(".resolution-position")).toContainText("20 de 62");
   expect(new URL(page.url()).searchParams.has("page")).toBe(false);
   await page.unroute(nextQuestionRoute);
   await page.getByRole("button", { name: /Próxima questão/ }).click();
   await expect(page.getByRole("heading", { name: title(21), exact: true })).toBeVisible();
-  await expect(page.locator(".resolution-position")).toContainText("Questão 21 de 62");
+  await expect(page.locator(".resolution-position")).toContainText("21 de 62");
   expect(new URL(page.url()).searchParams.get("page")).toBe("2");
-  await page.getByRole("button", { name: "← Voltar ao banco", exact: true }).click();
+  await page.getByRole("button", { name: "Voltar ao banco", exact: true }).click();
   await expect(pager(page)).toContainText("Página 2 de 4");
   await expect(page.locator(".catalog-progress")).toContainText("1");
   await expect(page.locator(".catalog-progress")).toContainText("62");
@@ -221,7 +260,7 @@ test("saved answer returns to its page and next question crosses the page bounda
   await expect(pager(page)).toContainText("Página 2 de 4");
   await pager(page).getByRole("button", { name: "Anterior", exact: true }).click();
   await page.getByRole("button", { name: `Revisar: ${title(20)}`, exact: true }).click();
-  await expect(page.getByRole("radio", { name: "TEST ONLY alternativa A", exact: true })).toBeChecked();
+  await expect(page.locator("#comparison")).toContainText("Você marcou A.");
 });
 
 test("catalog failure can retry without dropping the applied filters or page", async ({ page }) => {
@@ -251,6 +290,7 @@ test("catalog filters and pagination reflow and remain keyboard operable", async
     await pager(page).getByRole("button", { name: "Anterior", exact: true }).focus();
     await page.keyboard.press("Enter");
     await expect(pager(page)).toContainText("Página 3 de 4");
+    await page.locator(".catalog-more-filters > summary").click();
     await page.getByLabel("Área", { exact: true }).focus();
     await expect(page.getByLabel("Área", { exact: true })).toBeFocused();
     // Native focus scrolls the viewport; reset it before a full-page capture
@@ -312,5 +352,5 @@ test("home counts the full collection and suggests an unanswered item beyond the
   await expect(pager(page)).toContainText("Página 2 de 3");
   await navigateTo(page, "Início");
   await page.getByRole("button", { name: `Continuar com: ${suggested[0].title}`, exact: true }).click();
-  await expect(page.getByRole("heading", { name: suggested[0].title, exact: true })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Questão 1", exact: true })).toBeVisible();
 });

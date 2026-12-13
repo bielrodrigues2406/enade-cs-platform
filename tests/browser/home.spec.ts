@@ -95,7 +95,7 @@ test("home is reachable by keyboard and shows saved progress", async ({
 
   await page.getByRole("radio").first().check();
   await page.getByRole("button", { name: "Confirmar resposta" }).click();
-  await expect(page.locator(".feedback")).toBeVisible();
+  await expect(page.locator("app-correction")).toBeVisible();
 
   await goHome(page);
   await expect(
@@ -105,7 +105,7 @@ test("home is reachable by keyboard and shows saved progress", async ({
     /Você respondeu 1 de \d+/,
   );
   await expect(
-    page.getByRole("button", { name: /^Continuar com: / }),
+    page.getByRole("button", { name: "Continuar", exact: true }),
   ).toBeVisible();
 });
 
@@ -116,9 +116,9 @@ test("a wrong answer appears first on the home page and can be retried", async (
   await page
     .getByRole("button", { name: "Resolver: Entrega confiável de um fluxo" })
     .click();
-  await page.getByRole("radio", { name: "UDP", exact: true }).check();
+  await page.getByRole("radio", { name: /^Alternativa [A-E]: UDP$/ }).check();
   await page.getByRole("button", { name: "Confirmar resposta" }).click();
-  await expect(page.locator(".feedback")).toBeVisible();
+  await expect(page.locator("app-correction")).toBeVisible();
 
   await goHome(page);
   await expect(
@@ -136,7 +136,7 @@ test("a wrong answer appears first on the home page and can be retried", async (
     page.getByRole("heading", { name: "Entrega confiável de um fluxo" }),
   ).toBeVisible();
   await expect(
-    page.getByRole("radio", { name: "UDP", exact: true }),
+    page.getByRole("radio", { name: /^Alternativa [A-E]: UDP$/ }),
   ).not.toBeChecked();
 });
 

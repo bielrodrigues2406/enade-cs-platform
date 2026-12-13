@@ -471,3 +471,55 @@ test("POSCOMP attempt displays blueprint blocks and dignified withdrawal notice"
   await expect(page.getByText("Conteúdo e explicação retirados desta instância", { exact: false })).toBeVisible();
   await expect(page.locator("fieldset.practice-options input[type='radio']").first()).toBeDisabled();
 });
+
+test("estante pesquisa o catálogo inteiro e expande uma família por vez", async ({ page }) => {
+  // O acervo sintético deste teste não faz parte da publicação.
+  const courses = Array.from({ length: 200 }, (_, i) => {
+    const name = i === 199 ? "Engenharia de Controle e Automação Industrial" : `Curso de teste ${i + 1}`;
+    const slug = `curso-${i + 1}`;
+    return { ...MOCK_TRACKS[0], id: `enade-${slug}`, path: `/enade/${slug}`, course: { slug, name }, name: `ENADE · ${name}` };
+  });
+  await page.route("**/api/tracks", route => route.fulfill({ json: { tracks: [...MOCK_TRACKS, ...courses] } }));
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto("/questoes");
+  await page.getByRole("button", { name: "Recolher menu" }).click();
+  const menu = page.getByRole("navigation", { name: "Estudo" });
+  await expect(menu.getByRole("button", { name: "Trocar de prova" }).locator("svg")).toBeVisible();
+  await page.setViewportSize({ width: 320, height: 568 });
+  await page.getByRole("button", { name: /^Prova aberta:/ }).click();
+  const shelf = page.getByRole("dialog", { name: "Escolha a prova" });
+  const choices = shelf.getByRole("button", { name: /^Estudar ENADE/ });
+  const search = shelf.getByRole("searchbox", { name: "Buscar prova" });
+  await expect(choices).toHaveCount(6);
+  await expect(shelf.getByRole("button", { name: /^Estudar POSCOMP/ })).toBeVisible();
+  await shelf.getByRole("button", { name: "Mais cursos de ENADE 6 de 201" }).press("Enter");
+  await expect(choices).toHaveCount(12);
+  await expect(choices.nth(6)).toBeFocused();
+  await search.fill("inep automacao");
+  await expect(choices).toHaveCount(1);
+  await expect(choices).toContainText("Engenharia de Controle e Automação Industrial");
+  await expect(choices).toBeInViewport();
+  const body = shelf.locator(".shelf-body");
+  expect(await body.evaluate(el => el.scrollWidth <= el.clientWidth)).toBe(true);
+  await search.fill("sem-resultado");
+  await expect(shelf.getByRole("status")).toContainText("Nenhuma prova encontrada");
+  await search.clear();
+  await expect(choices).toHaveCount(6);
+});
+
+test("a tinta fica neste navegador por família e pode voltar ao padrão", async ({ page }) => {
+  await page.route("**/api/tracks", route => route.fulfill({ json: { tracks: MOCK_TRACKS } }));
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/questoes");
+  const open = page.getByRole("button", { name: /^Prova aberta:/ });
+  const ink = page.getByRole("combobox", { name: /Cor · ENADE/ });
+  await open.click();
+  await ink.selectOption("Violeta");
+  await expect(page.locator("app-root")).toHaveAttribute("data-ink", "Violeta");
+  await expect(page.locator(".shelf-family[data-exam=poscomp]")).toHaveAttribute("data-ink", "");
+  await page.reload();
+  await open.click();
+  await expect(ink).toHaveValue("Violeta");
+  await ink.selectOption({ index: 0 });
+  await expect(page.locator("app-root")).toHaveAttribute("data-ink", "");
+});
