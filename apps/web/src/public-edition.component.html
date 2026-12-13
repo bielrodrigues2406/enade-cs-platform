@@ -56,8 +56,8 @@
                 @if (hasGaps()) { <span class="missing">Indisponível</span> }
               </p>
               <ol>
-                @for (slot of slots(); track slot.number; let i = $index) {
-                  <li [style.--order]="i % 10">
+                @for (slot of slots(); track slot.number) {
+                  <li>
                     @if (slot.question; as question) {
                       @let marked = saved.has(question.versionId);
                       <a [class.marked]="marked" [class.resolved]="question.hasResolution"

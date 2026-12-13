@@ -98,7 +98,7 @@
 .pe-map a, .pe-map li > span {
   display: grid;
   place-items: center;
-  min-height: 44px;
+  min-height: 46px;
   font: 650 var(--text-base)/1 var(--font-ui);
   font-variant-numeric: tabular-nums;
   border-radius: var(--radius-md);
@@ -157,11 +157,7 @@
 }
 @media (prefers-reduced-motion: no-preference) {
   .pe-map a:active { transform: scale(0.96); }
-  .pe-map li { animation: pe-in 240ms var(--ease-out) calc(var(--order) * 10ms) both; }
   .pe-map a { transition: transform 130ms var(--ease-out), background-color 130ms var(--ease-out); }
-}
-@keyframes pe-in {
-  from { opacity: 0; transform: translateY(6px); }
 }
 
 .pe-sources {
