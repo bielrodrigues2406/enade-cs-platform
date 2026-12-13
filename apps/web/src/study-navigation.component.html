@@ -28,7 +28,6 @@
         </button>
       } @else {
         <button type="button" class="family" aria-label="Trocar de prova" title="Trocar de prova" aria-describedby="family-name" aria-haspopup="dialog" [disabled]="disabled()" (click)="requestTrackChange()">
-          <app-family-landscape [family]="open.family.slug" />
           <span id="family-name"><strong>{{ open.family.name }}</strong>{{ open.course.name }}</span>
           <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M2 6h15l-4-4M18 14H3l4 4"/></svg>
           <span>Trocar de prova <span aria-hidden="true">→</span></span>

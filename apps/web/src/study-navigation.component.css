@@ -34,19 +34,19 @@ nav a { position:relative; }
 .index a { flex:none; }
 .family, .marker { display:block; width:100%; text-align:left; border:0; }
 .family {
-  position:relative; isolation:isolate; overflow:hidden; padding:13px 12px 41px 18px;
-  border-radius:13px 13px 0 0; box-shadow:0 3px 10px rgb(16 46 117 / .12);
+  padding:16px 18px 44px; background:var(--color-paper);
+  border-radius:13px 13px 0 0; color:var(--color-text); overflow-wrap:anywhere;
 }
-.family app-family-landscape { z-index:-1; }
 .family > svg { display:none; }
-.family > span { display:block; width:65%; color:var(--color-text); overflow-wrap:anywhere; }
-.family > span:last-child { margin-top:10px; width:fit-content; font-size:var(--text-sm); color:var(--color-action-hover); background:var(--color-paper); padding:6px 11px; border-radius:30px; }
+.family > span { display:block; }
+.family > span:last-child { margin-top:8px; font-size:var(--text-sm); color:var(--color-action-hover); }
+.family:hover > span:last-child { text-decoration:underline; }
 .family strong, .marker strong { display:block; font:530 1.68rem/1.14 var(--font-reading); letter-spacing:-.045em; }
 
 /* A aba ocupa a margem superior da pasta, sem pegar a área de toque da anterior. */
 .folder {
   position:relative; margin-top:29px; border-radius:0 16px 0 0; background:var(--color-paper);
-  padding:5px 10px 39px; box-shadow:0 -1px 1px rgb(15 48 101 / .08),0 -13px 24px -15px rgb(16 46 117 / .5);
+  padding:5px 10px 39px; box-shadow:0 -1px 1px rgb(15 48 101 / .08),0 -10px 20px -14px rgb(16 46 117 / .3);
 }
 .folder + .folder, .family + .folder { margin-top:0; }
 .folder::before {
@@ -54,7 +54,7 @@ nav a { position:relative; }
   clip-path:path("M0 28V13Q0 0 13 0H120C139 0 137 26 154 26H155V28Z");
 }
 .tab, .year { font:600 .69rem/1.25 var(--font-mono); text-transform:uppercase; letter-spacing:.07em; }
-.tab { position:absolute; left:19px; top:-17px; margin:0; color:inherit; }
+.tab { position:absolute; left:19px; bottom:100%; padding-bottom:3px; margin:0; color:inherit; }
 .marker {
   min-height:139px; padding:13px 34% 44px 19px; background:var(--color-study); color:var(--color-on-action);
   overflow-wrap:anywhere;
@@ -92,8 +92,7 @@ dialog section a:first-of-type, dialog .marker strong { font-size:1.7rem; }
 :host(.folded) .heading, :host(.folded) .index { flex-direction:column; }
 :host(.folded) .heading svg { transform:scaleX(-1); }
 :host(.folded) .heading h2, :host(.folded) .folder::before, :host(.folded) .tab,
-:host(.folded) button span, :host(.folded) .marker img, :host(.folded) strong,
-:host(.folded) app-family-landscape { display:none; }
+:host(.folded) button span, :host(.folded) .marker img, :host(.folded) strong { display:none; }
 :host(.folded) .folder, :host(.folded) .family { padding:0; margin-top:8px; min-height:44px; border-radius:11px; box-shadow:none; }
 :host(.folded) a, :host(.folded) nav button { display:flex; justify-content:center; align-items:center; padding:0; width:100%; border-radius:10px; }
 :host(.folded) a span { position:absolute; clip-path:inset(50%); width:1px; height:1px; overflow:hidden; }

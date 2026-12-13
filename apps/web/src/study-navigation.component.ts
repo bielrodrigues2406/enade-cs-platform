@@ -1,4 +1,3 @@
-import { FamilyLandscapeComponent } from "./family-landscape.component";
 import { ResumeService } from "./resume.service";
 import { inject, Component, ElementRef, HostListener, ViewChild, computed, input, output, signal } from "@angular/core";
 import { NgTemplateOutlet } from "@angular/common";
@@ -12,7 +11,7 @@ import { trackCapabilities, type ExamTrack } from "./exam-tracks";
 @Component({
   selector: "app-study-navigation",
   host: { "[class.folded]": "collapsed() && !drawerMode()" },
-  imports: [NgTemplateOutlet, FamilyLandscapeComponent],
+  imports: [NgTemplateOutlet],
   templateUrl: "./study-navigation.component.html",
   styleUrl: "./study-navigation.component.css",
 })
