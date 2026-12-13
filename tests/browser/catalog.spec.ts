@@ -189,6 +189,29 @@ test("area and year filters preserve explicit classification and recover from an
   await expect(page.locator(".question-list > li").first()).toBeVisible();
 });
 
+test("a espera pela API não desloca a primeira ação no celular", async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 568 });
+  await page.goto(catalogUrl());
+  await expectList(page, 20);
+  await page.evaluate(() => document.fonts.ready);
+  const top = () => page.locator(".solve").first().evaluate(button => button.getBoundingClientRect().top);
+  const before = await top();
+  let release!: () => void;
+  const pending = new Promise<void>(resolve => { release = resolve; });
+  await page.route("**/api/catalog?**", async route => {
+    await pending;
+    await route.continue();
+  }, { times: 1 });
+  try {
+    await filter(page);
+    await expect(page.locator("#catalog-results")).toHaveText("Carregando…");
+    expect(Math.abs(await top() - before)).toBeLessThan(2);
+  } finally {
+    release();
+  }
+  await expect(page.locator("#catalog-results")).toContainText("62");
+});
+
 test("voltar ao banco recupera a linha e o foco de teclado", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto(catalogUrl());

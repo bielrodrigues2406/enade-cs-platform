@@ -358,19 +358,19 @@
             </form>
             <div class="list-heading">
               <h2 id="catalog-results" class="catalog-progress" tabindex="-1" aria-live="polite" aria-atomic="true">
-                {{ catalogTotal() }} {{ catalogTotal() === 1 ? "questão" : "questões" }}
-                @if (catalogAnswered()) {
-                  · {{ catalogAnswered() }} {{ catalogAnswered() === 1 ? "respondida" : "respondidas" }}
-                }
-                @if (catalogTotal() > rows().length) {
-                  · {{ catalogOffset() + 1 }}–{{ catalogOffset() + rows().length }} nesta página
+                @if (loading()) {
+                  Carregando…
+                } @else {
+                  {{ catalogTotal() }} {{ catalogTotal() === 1 ? "questão" : "questões" }}
+                  @if (catalogAnswered()) {
+                    · {{ catalogAnswered() }} {{ catalogAnswered() === 1 ? "respondida" : "respondidas" }}
+                  }
+                  @if (catalogTotal() > rows().length) {
+                    · {{ catalogOffset() + 1 }}–{{ catalogOffset() + rows().length }} nesta página
+                  }
                 }
               </h2>
             </div>
-            @if (loading()) {
-              <app-mascot pose="boiando" [size]="64" motion="bob" />
-              <p role="status">Buscando questões…</p>
-            }
             @if (error()) {
               <div class="notice" role="alert">
                 <app-mascot pose="bug" [size]="64" motion="none" />
