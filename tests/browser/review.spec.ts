@@ -72,7 +72,7 @@ test("the error notebook supports retry, confirmed correction, filters, reload a
     .getByRole("button", { name: "Confirmar resposta", exact: true })
     .click();
   await expect(page.getByRole("region", { name: "Resultado da resposta" })).toContainText(
-    "Você errou.",
+    "Você marcou A. Gabarito B.",
   );
   // A correct answer in another topic makes the filtered empty state meaningful.
   expect(

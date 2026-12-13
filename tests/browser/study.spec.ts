@@ -77,6 +77,22 @@ test("filter, keyboard response, persistence, failure and retry", async ({
   await page.unroute("**/api/questions/*/answer");
   await page.getByRole("button", { name: "Confirmar resposta" }).click();
   await expect(page.getByRole("region", { name: "Resultado da resposta" })).toContainText("Você acertou.");
+  const verdict = page.locator(".verdict");
+  const toolbar = page.locator("app-study-reader .toolbar");
+  await expect(verdict).toBeFocused();
+  await page.keyboard.press("Tab");
+  await expect(page.getByRole("button", { name: "Por quê?" })).toBeFocused();
+  await page.keyboard.press("Enter");
+  const reason = page.getByRole("group", { name: "Explicação" });
+  await expect(reason).toBeFocused();
+  await expect(toolbar).toBeInViewport({ ratio: 1 });
+  await expect(reason.getByRole("heading")).toBeInViewport();
+  await page.keyboard.press("Tab");
+  await expect(page.getByRole("button", { name: "Voltar", exact: true })).toBeFocused();
+  await page.keyboard.press("Enter");
+  await expect(verdict).toBeFocused();
+  await expect(page.locator(".letters")).toBeInViewport();
+  expect(await page.locator("app-study-reader .pages").evaluate(el => el.scrollTop)).toBe(0);
   await page.reload();
   await page
     .getByRole("button", { name: "Revisar: Quando uma transação falha" })
@@ -87,7 +103,7 @@ test("filter, keyboard response, persistence, failure and retry", async ({
   await page.getByRole("radio", { name: /Isolamento/ }).check();
   await page.getByRole("button", { name: "Confirmar resposta" }).click();
   await expect(page.getByRole("region", { name: "Resultado da resposta" })).toContainText(
-    "Você errou.",
+    "Antes, B. Agora, A. Gabarito B.",
   );
 });
 for (const width of [320, 390, 768, 1440]) {

@@ -4,28 +4,41 @@
   @if (choice() < 0 || key() < 0) {
     <h2 class="verdict" tabindex="-1">Não foi possível conferir as alternativas desta versão.</h2>
   } @else {
-    <h2 class="verdict" tabindex="-1" [class.right]="a.correct" aria-describedby="comparison">
-      <svg viewBox="0 0 24 24" aria-hidden="true"><path [attr.d]="a.correct ? 'm4 12 5 5 11-11' : 'M5 5l14 14M5 19 19 5'"/></svg>
-      {{ a.correct ? "Você acertou." : "Você errou." }}
-    </h2>
-    <p id="comparison" class="visually-hidden">Você marcou {{ letter(choice()) }}. Gabarito {{ letter(key()) }}.</p>
-
-    <div class="letters" role="group" aria-label="Comparar alternativas com o gabarito">
-      @for (option of q.options; track option.id; let i = $index) {
-        <button type="button" [class.right]="i === key()" [class.wrong]="i === choice() && !a.correct"
-          [attr.aria-pressed]="comparing() === i" (click)="inspect(i)"
-          [style.animation-delay.ms]="55 + 35 * i">
-          <b>{{ letter(i) }}</b>
-          @if (i === key()) { <small>Gabarito</small> }
-          @else if (i === choice()) { <small>Marquei</small> }
-        </button>
+    <div class="summary">
+      <h2 #verdict id="comparison" class="verdict" [class.visually-hidden]="text()" tabindex="-1">
+        @if (previous() >= 0 && previous() !== choice()) {
+          Antes, {{ letter(previous()) }}. Agora, {{ letter(choice()) }}.
+          @if (a.correct) { <strong class="right">Você acertou.</strong> }
+          @else { <strong class="right">Gabarito {{ letter(key()) }}.</strong> }
+        } @else if (a.correct) {
+          <strong class="right">Você acertou.</strong> Gabarito {{ letter(key()) }}.
+        } @else {
+          Você marcou <strong class="wrong">{{ letter(choice()) }}</strong>. <strong class="right">Gabarito {{ letter(key()) }}.</strong>
+        }
+      </h2>
+      @if (paragraphs().length) {
+        <button type="button" class="text-button jump" (click)="navigate.emit({ target: reason, start: false })">Por quê? <span aria-hidden="true">↓</span></button>
+      }
+      @if (text()) {
+        <div class="letters" role="group" aria-label="Comparar alternativas com o gabarito">
+          @for (option of q.options; track option.id; let i = $index) {
+            <button type="button" [class.right]="i === key()" [class.wrong]="i === choice() && !a.correct"
+              [attr.aria-pressed]="comparing() === i" (click)="inspect(i)">
+              <b>{{ letter(i) }}</b>
+              @if (i === key()) { <small>{{ a.correct ? "Acertou" : "Gabarito" }}</small> }
+              @else if (i === choice()) { <small>Marquei</small> }
+              @if (i === previous() && i !== choice()) { <small>Antes</small> }
+            </button>
+          }
+        </div>
+        <p class="visually-hidden" aria-live="polite">{{ announcement() }}</p>
+      }
+      @if (!paragraphs().length) {
+        <p class="credit">Ainda não há explicação para esta questão.</p>
       }
     </div>
-
-    <p class="visually-hidden" aria-live="polite">{{ announcement() }}</p>
-    <div class="evidence"><ng-content /></div>
-    <div class="explanation">
-      @if (values(); as columns) {
+    <div class="comparison">
+      @if (text() && values(); as columns) {
         @let row = comparing() === key() ? choice() : comparing();
         <div class="matrix">
           <table>
@@ -54,17 +67,18 @@
           }
           <p class="right"><b>{{ letter(key()) }}</b> <span>@if (diff) { {{ diff.right.before }}<mark>{{ diff.right.change }}</mark>{{ diff.right.after }} } @else { {{ q.options[key()].text }} }</span></p>
         </div>
-      } @else {
-        <p>Compare as figuras no original acima.</p>
       }
-
-      <div class="reason">
-        @if (published() && paragraphs().length) {
-          <h2>Por que é a {{ letter(key()) }}?</h2>
+    </div>
+    <div class="evidence"><ng-content /></div>
+    <div class="explanation">
+      <div class="reason" #reason tabindex="-1" role="group" [attr.aria-label]="paragraphs().length ? 'Explicação' : 'Fonte da resposta'">
+        @if (paragraphs().length) {
+          <div class="reason-heading">
+            <h2>Explicação</h2>
+            <button type="button" class="text-button jump" (click)="navigate.emit({ target: verdict, start: true })">Voltar <span aria-hidden="true">↑</span></button>
+          </div>
           @for (paragraph of paragraphs(); track $index) { <p>{{ paragraph }}</p> }
           @if (a.explanationCredit) { <p class="credit">{{ a.explanationCredit }}</p> }
-        } @else {
-          <p class="credit">Ainda não há explicação para esta questão.</p>
         }
         @if (a.reviewNote) { <p class="credit"><strong>Nota da conferência:</strong> {{ a.reviewNote }}</p> }
         @if (a.answerKey; as source) {

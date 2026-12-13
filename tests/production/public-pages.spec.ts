@@ -306,7 +306,9 @@ test("o resultado compara as tentativas da seleção e refaz a questão no ender
   await page.getByRole("button", { name: "Refazer a questão 2" }).click();
   await expect(page).toHaveURL(ORIGIN + EDITION + "/q2");
   await answer(0);
-  await expect(page.getByText("Antes, B. Agora, A. Resposta correta.")).toHaveCount(1);
+  await expect(page.locator(".verdict")).toHaveText("Antes, B. Agora, A. Você acertou.");
+  await expect(page.locator(".letters small")).toHaveText(["Acertou", "Antes"]);
+  await expect(page.locator(".letters")).toBeInViewport();
   await page.getByRole("button", { name: "Ver resultado" }).click();
   await expect(totals).toHaveText(["1 de 2", "2 de 2"]);
   await expect(page.locator("app-study-result li")).toHaveCount(2);
@@ -361,6 +363,8 @@ test("a correção mantém o original aberto e refazer começa sem seleção", a
   await page.keyboard.press("Enter");
   await expect(page.locator(".evidence .prompt")).toContainText("enunciado da questão 2");
   await expect(page.locator(".compare mark")).toHaveText(["B", "A"]);
+  await expect(page.locator(".verdict")).toHaveClass(/visually-hidden/);
+  await expect(page.locator(".letters small")).toHaveText(["Gabarito", "Marquei"]);
   await page.locator(".letters button").first().click();
   await expect(page.locator("#comparison")).toContainText("Você marcou B");
   await page.getByRole("button", { name: "Refazer", exact: true }).click();
