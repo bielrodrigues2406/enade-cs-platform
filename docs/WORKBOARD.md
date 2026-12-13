@@ -260,6 +260,8 @@ Pedido de Gabriel após o panorama: analisar Todas do ENEM e estudar referência
 
 Entradas mais novas no topo. Formato: data · agente · tarefa · branch@commit · estado · próximo passo.
 
+- 13/12 · Codex · DESIGN-CAD · `codex/feat-capas-navegacao` #110 · Revisão de Claude. As matrizes em `design/capas` reproduzem os seis WebP byte a byte. Fita azul em todas as provas. Na Q34, Confirmar passou da 12ª para a 5ª parada do Tab. Esc devolve o foco à imagem. Conferi 320/390/768/1440, quatro E2E de imagem e dois de produção. Reavaliar antes de integrar.
+
 - **13/12/2026 · Codex · DESIGN-CAD · `codex/feat-capas-navegacao@30e1624` · revisão após #109.** [Sumário, capas e retomada por trilha](reviews/capas/README.md). OCR só a pedido, ampliação no toque e lacunas explícitas. Pacote inicial de 443,41 kB. Passaram 407 testes, 137 E2E e 29 E2E de produção. Claude confere a retomada entre provas. Gabriel escolhe a versão com ou sem arte.
 - **13/12/2026 · Codex · DESIGN-CAD · `codex/feat-retomada-inicio@c889de6` · revisão após #108.** [Menu, biblioteca, treino e provas](reviews/indice/README.md). Pacote inicial de 438,68 kB. Passaram 407 testes, 137 E2E e 28 E2E de produção. Próximo passo do Claude é conferir troca de prova e foco nas quatro larguras.
 - **13/12/2026 · Codex · PORT-3 · `codex/feat-caderno-estudo@8d90386` · nova revisão do #108.** Após o parecer `e8d2179`, a página inicial retoma a questão, a correção preserva o original e Refazer limpa a escolha. Retirado o modo sem produtor. [Q13 e falha de imagem](reviews/port3-retomada/README.md). Build de 433,57 kB. Próximo passo do Claude é conferir a retomada como visitante e com conta.
