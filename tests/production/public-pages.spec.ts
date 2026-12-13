@@ -503,3 +503,54 @@ test("o marcador da prova sobrevive à troca da última atividade e recupera a s
   await page.getByRole("button", { name: "Ver resultado" }).click();
   await expect(page.locator(".totals strong")).toHaveText(["1 de 1", "1 de 1"]);
 });
+
+test("a régua abre o marcador real da edição e Esc volta por nível", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto(ORIGIN + EDITION + "/q2");
+  await expect(page.getByRole("radio").first()).toBeVisible();
+  await page.goto(ORIGIN + "/questoes");
+  const trigger = page.getByRole("button", { name: /^Prova aberta:/ });
+  await trigger.press("Enter");
+  const browse = page.getByRole("button", { name: /^Folhear .*ENADE/ });
+  await browse.click();
+  const dialog = page.getByRole("dialog", { name: TRACK.name });
+  const ruler = dialog.getByRole("slider", { name: "Folhear questões" });
+  await expect(dialog.getByRole("radio", { name: /2098.*Onde parou/ })).toBeChecked();
+  await expect(dialog.locator(".front > img")).toHaveCount(0);
+  await expect(dialog.getByRole("link", { name: "Abrir mapa da prova" })).toHaveAttribute("href", EDITION);
+  await expect(ruler).toHaveValue("1");
+  await page.setViewportSize({ width: 320, height: 568 });
+  await ruler.press("End");
+  await expect(dialog.getByRole("link", { name: /^Q3 / })).toBeInViewport({ ratio: 1 });
+  await expect(ruler).toHaveAttribute("aria-valuetext", /^Questão 3,/);
+  await page.keyboard.press("Escape");
+  await expect(browse).toBeFocused();
+  await page.keyboard.press("Escape");
+  await expect(trigger).toBeFocused();
+  await trigger.click();
+  await browse.click();
+  await ruler.press("Home");
+  await dialog.getByRole("link", { name: /^Q1 / }).click();
+  await expect(page).toHaveURL(ORIGIN + EDITION + "/q1");
+  await expect(page.getByRole("radio").first()).toBeVisible();
+});
+
+test("a estante tolera demora, falha e acervo vazio sem trocar a prova", async ({ page }) => {
+  await page.goto(ORIGIN + "/questoes");
+  await page.getByRole("button", { name: /^Prova aberta:/ }).click();
+  const browse = page.getByRole("button", { name: /^Folhear .*ENADE/ });
+  await page.route("**/api/collection", async route => {
+    await expect(page.getByText("Abrindo edições…")).toBeVisible();
+    await route.fulfill({ status: 503, json: {} });
+  }, { times: 1 });
+  await browse.click();
+  await expect(page.getByRole("alert")).toContainText("Não foi possível carregar");
+  await page.route("**/api/collection", route => route.fulfill({ json: { tracks: [] } }), { times: 1 });
+  await page.getByRole("button", { name: "Tentar novamente" }).click();
+  await expect(page.getByText("Ainda não há edições com questões publicadas.")).toBeVisible();
+  await page.getByRole("button", { name: "Voltar às provas" }).click();
+  await expect(browse).toBeFocused();
+  await browse.click();
+  await page.getByRole("link", { name: "Abrir mapa da prova" }).click();
+  await expect(page).toHaveURL(ORIGIN + EDITION);
+});

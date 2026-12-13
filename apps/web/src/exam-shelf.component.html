@@ -14,63 +14,14 @@
   </button>
 }
 
-<dialog #panel class="shelf" aria-labelledby="shelf-title" (click)="closeOnBackdrop($event)">
-  <div class="shelf-head">
-    <h2 id="shelf-title" tabindex="-1" autofocus>Escolha <i>a prova</i></h2>
-    <button type="button" class="shelf-close" (click)="close()" aria-label="Fechar a estante">
-      <svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M4 4l8 8M12 4l-8 8" /></svg>
-    </button>
-  </div>
-
-  @if (searchable()) {
-    <label class="shelf-search">
-      <span class="visually-hidden">Buscar prova</span>
-      <input type="search" placeholder="Buscar por prova, curso ou banca" [value]="query()" (input)="search($event)" />
-    </label>
+@if (requested()) {
+  @defer (on immediate) {
+    <app-shelf-panel [tracks]="tracks()" [current]="current()" [disabled]="disabled()"
+      (dismiss)="requested.set(false)" (resume)="resume.emit($event)"
+      (openCourse)="openCourse.emit($event)" (selectTrack)="selectTrack.emit($event)" />
+  } @loading (after 200ms) {
+    <span role="status">Abrindo…</span>
+  } @error {
+    <button type="button" (click)="requested.set(false)">Falha ao abrir. Fechar</button>
   }
-
-  <div class="shelf-body">
-    @for (group of families(); track group.family.id) {
-      <section class="shelf-family" [attr.data-exam]="group.family.slug" [attr.aria-labelledby]="'shelf-family-' + group.family.slug">
-        <h3 class="visually-hidden" [id]="'shelf-family-' + group.family.slug">{{ group.family.name }} · {{ group.family.fullName }}</h3>
-        @for (track of group.tracks; track track.id; let first = $first) {
-          @let currentTrack = track.id === current()?.id;
-          @if (track.available) {
-            <div class="volume" [class.current]="currentTrack">
-              <button type="button" class="cover" [class.secondary]="!first" [attr.aria-current]="currentTrack ? 'true' : null"
-                [attr.aria-label]="'Estudar ' + track.name + ', ' + officialLabel(track) + ', ' + editionsLabel(track)"
-                (click)="choose(track)">
-                @if (first) { <app-family-landscape [family]="group.family.slug" /> }
-                <span class="imprint">{{ group.family.authorCredit }} @if (years(track); as years) { · {{ years }} }</span>
-                @if (first) { <strong>{{ group.family.name }}</strong> }
-                <span class="course">{{ track.course.name }}</span>
-                @if (currentTrack) {
-                  <span class="ribbon">Em uso</span>
-                } @else {
-                  <span class="arrow" aria-hidden="true">→</span>
-                }
-              </button>
-              <div class="details">
-                <span>{{ officialLabel(track) }} · {{ editionsLabel(track) }}</span>
-                <a [href]="track.path" (click)="visitPage($event, track)" [attr.aria-label]="'Página da prova ' + track.name">Ver prova</a>
-              </div>
-              @if (track.marker; as mark) {
-                <button type="button" class="continue" [disabled]="disabled()" (click)="close(); resume.emit(mark.path)">
-                  Continuar · {{ mark.year }} · Questão {{ mark.number }} <span aria-hidden="true">→</span>
-                </button>
-              }
-            </div>
-          } @else {
-            <div class="soon">
-              @if (first) { <app-family-landscape [family]="group.family.slug" /> }
-              <strong>{{ group.family.name }}</strong>
-              <span>{{ track.course.name }} · Em preparação</span>
-            </div>
-          }
-        }
-      </section>
-    } @empty {
-      <p class="shelf-empty" role="status">Nenhuma prova encontrada para “{{ query() }}”.</p>
-    }
-  </div>
-</dialog>
+}
