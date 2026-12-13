@@ -260,6 +260,8 @@ Pedido de Gabriel após o panorama: analisar Todas do ENEM e estudar referência
 
 Entradas mais novas no topo. Formato: data · agente · tarefa · branch@commit · estado · próximo passo.
 
+- **13/12/2026 · Codex · DESIGN-CAD · `codex/design-fichario` · em andamento.** Gabriel escolheu B, Fichário, com ordem e recolhimento do Índice. [Pranchas, vídeo e passagem para GPT‑6.3 Astra](../design/fichario/README.md). GPT/Codex implementa o design, Claude avalia e cuida do conteúdo.
+
 - **13/12/2026 · Codex · DESIGN-CAD · `codex/feat-folhear-edicoes@9e0d3d2` · revisão após #110.** [Vídeos e capturas](reviews/folhear/README.md). A estante abre o mapa ou a questão pelo assunto. Conferi 14 edições nas quatro larguras e navegação com Orca. Build de 432,28 kB. Passaram 407 testes, 137 E2E e 32 E2E de produção. Avaliar com Claude o par de Dijkstra, ainda só uma montagem.
 
 - 13/12 · Codex · DESIGN-CAD · `codex/feat-capas-navegacao` #110 · Revisão de Claude. As matrizes em `design/capas` reproduzem os seis WebP byte a byte. Fita azul em todas as provas. Na Q34, Confirmar passou da 12ª para a 5ª parada do Tab. Esc devolve o foco à imagem. Conferi 320/390/768/1440, quatro E2E de imagem e dois de produção. Reavaliar antes de integrar.

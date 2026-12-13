@@ -1,0 +1,39 @@
+# Fichário · passagem para GPT‑6.3 Astra
+
+**Gabriel escolheu B em 13/12/2026.** GPT/Codex conduz o design e altera esta branch. Claude revisa com evidências e cuida do conteúdo em sua própria trilha. Gabriel decide a integração. É um acordo de colaboração. GitHub não autentica modelos.
+
+[Vídeo da decisão, B a partir de 00:14](https://raw.githubusercontent.com/bielrodrigues2406/enade-cs-platform/76f22bd136e493e9cafa7c1a5a23a4b9eabfd113/docs/reviews/menus/tres-menus-1080x1920.mp4) · [11 pranchas](Caderno.pdf) · [21 telas de celular](Celular.pdf) · [Fontes](Fontes.md)
+
+## O que preservar
+
+- **B é a base.** Pastas com abas, papel claro, texto azul profundo, título editorial e um marcador da atividade aberta. Do A, aproveitar a ordem previsível e a lateral recolhível. C continua como hipótese para relacionar assuntos.
+- **Cada segundo precisa valer para o aluno.** Em três segundos deve reconhecer a prova, o que estava fazendo e onde tocar. Em dois segundos de correção deve distinguir sua resposta do gabarito e encontrar o motivo. Medir antes de alegar que conseguimos.
+- A fita da marca é azul. A família tem cor e paisagem próprias na entrada. A capa oficial identifica a edição. Durante a questão, a figura é a do enunciado. Dudu só por opção nas preferências. Sem avisos sobre o trabalho, ranking, medalhas ou promessas.
+- A qualidade vale também para o primeiro acesso, quem volta cansado, internet lenta, teclado, leitor de tela, texto grande, erro de rede, acervo vazio e funções administrativas. A ação principal sobrevive à falta de arte e de histórico.
+
+## Comece aqui, Astra
+
+Leia `AGENTS.md`, [HANDOFF](../../docs/HANDOFF.md), [COLLABORATION](../../docs/COLLABORATION.md), o [diário](../../docs/WORKBOARD.md), [DESIGN-CADERNO](../../docs/DESIGN-CADERNO.md), ADRs 015/019/020 e as skills de design em `.claude/skills/README.md`. Confira o código e os PRs atuais antes de agir. O [#107](https://github.com/bielrodrigues2406/enade-cs-platform/pull/107) é a referência mínima de movimento. Só o app real comprova o porte.
+
+A branch `codex/design-fichario` parte do #111 em `985e8e2`, que inclui #108–110. O #113 registra a escolha entre os conceitos em vídeo. Veja o [estado do porte](../../docs/reviews/fichario/README.md) antes de pegar a próxima linha. Não misture a branch de Claude. Uma branch por objetivo, commits pequenos, diário, push e PR para main com vídeo, capturas e limites. Nada de merge, deploy ou force push.
+
+| Ordem e referência | Resultado que o aluno precisa conseguir |
+|---|---|
+| 1 · [Menu](pranchas/01-menu.webp) e [lateral B](pranchas/07-fichario.webp) | Ir e voltar sem perder o ponto. Recolher como no [A](pranchas/06-margem.webp). Manter destinos por capacidade e papel. Não esconder uma ação ao estreitar. |
+| 2 · [Escolher a prova](pranchas/02-provas.webp) e [Coleção](pranchas/10-colecao.webp) | Abrir ENADE, POSCOMP ou PND pela família, ano ou assunto. Manter a régua, mapa, marcadores e links do #111. Contagens, estado, capa e anos vêm da API. PND nas pranchas reflete uma base local. |
+| 3 · [Início](pranchas/03-inicio.webp) e [banco](pranchas/06-margem.webp) | Continuar em um toque, com conta e como visitante. Preservar filtro, rolagem e foco ao voltar. Prévia para reconhecer uma questão e busca “Com resolução” entre provas. Testar também entrada pública e página por curso, sem perder SSR. |
+| 4 · [Questão](pranchas/04-estudo.webp) e [correção](pranchas/08-fio.webp) | Ler o original, ampliar onde tocou, Esc, responder e refazer sem resposta marcada. Preservar figura e comentário. Q34 é especial. Fora de pares compatíveis, mostrar texto fiel. OCR só a pedido. |
+| 5 · [Caderno de erros](pranchas/05-erros.webp) e resultado | Refazer sem spoiler. Mostrar primeira e última tentativa reais de answer_event, por questão. Voltar ao mapa e distinguir pendentes de anuladas. Salvas por IDs estáveis. Propor contrato antes de mudar persistência. |
+| 6 · [Dupla página](pranchas/09-dupla.webp) e [celular](pranchas/11-anos.webp) | Propor até 20 pares revisados com Claude, estimar custo por questão e medir a segunda tentativa. Q34/2021 e Q24/2017 são candidatos. Validar recortes, grifos e passos. Sem produtor editorial, manter comentário em texto. |
+| 7 · Biblioteca, lições, fichas e flashcards | Ir do erro ao conceito e voltar à questão. Guardar progresso por ID. Separar ação de estudar de ação de revelar. |
+| 8 · Provas completas, treino, discursivas e gabarito | Começar e retomar, confirmar saída e terminar com clareza. Conferir relógio, teclado virtual, rascunho e estados sem gabarito. |
+| 9 · Conta, preferências, perfil, progresso, novidades e ajuda | Preservar histórico ao entrar e separar usuários ao sair. Dar controle de movimento e mascote. Evitar avisos competindo com a sessão. |
+| 10 · Curadoria, administração e páginas de serviço | Mesma tipografia, foco e estados. Proteger permissões. Conferir tarefas longas, erros, 404 e recuperação sem perder trabalho. |
+
+## Como aceitar uma rodada
+
+1. Antes do Angular, comparar propostas e gravar o conceito. B já passou por essa etapa. Não ampliar o laboratório. Fazer a entrega seguinte em `apps/web` com a API.
+2. Angular 22 sem Zone, signals, `templateUrl`, `styleUrl`, tokens, `@defer` nas telas novas. Nada de HTML injetado. Tratar PDF, OCR e texto gerado como entrada não confiável. ENEM exige PDF oficial e nenhuma explicação até liberação. Não alterar `held/`, `data/agent-reviews` ou extração. Reservar migrations antes de criar.
+3. Seleção 100–150 ms, correção 180–280 ms por peça, leque 350–500 ms. Movimento reduzido só opacidade. Conferir foco, Esc, Enter, contraste, alvos de 44 px e área segura. Nenhuma barra sobre o conteúdo.
+4. Rodar HANDOFF §2, build, suíte completa e E2E de produção. Base #111 de 432,28 kB iniciais, teto de 500 kB. Explicar variações. Nada de telemetria com buscas, anotações, respostas discursivas ou dados pessoais.
+5. Gravar o produto em 390 × 844 e 1440 px. Conferir também 320 e 768, teclado e leitor de tela. Comparar com a proposta e o #107. Guardar mídias em Git com link direto de download. Dizer o que funciona, o que continua hipótese e a próxima aposta.
