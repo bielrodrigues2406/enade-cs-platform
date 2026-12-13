@@ -3,6 +3,7 @@
   --paper-0: #fff;
   --paper-25: #fff;
   --paper-50: #f9fbff;
+  --wine-700: #8b2950;
   --paper-100: #eff4fc;
   --paper-150: #e4edfc;
   --paper-200: #d9e2f1;
@@ -413,6 +414,10 @@ header {
 [data-exam="pnd"] {
   --color-family: var(--violet-700);
 }
+[data-ink="Azul"] { --color-family: var(--blue-700); }
+[data-ink="Verde"] { --color-family: var(--teal-700); }
+[data-ink="Violeta"] { --color-family: var(--violet-700); }
+[data-ink="Vinho"] { --color-family: var(--wine-700); }
 app-root[data-exam], .pe[data-exam] {
   --color-study: var(--color-family);
   --color-study-soft: color-mix(in srgb, var(--color-family) 8%, white);

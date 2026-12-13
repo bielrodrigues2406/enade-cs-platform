@@ -98,6 +98,9 @@
       }
     } @else {
       <button #confirm type="submit" form="respond" class="action" [attr.aria-disabled]="!selected() || saving() || loading()">
+        @if (selectedLetter(); as choice) {
+          <span class="choice" aria-hidden="true">{{ choice }}</span>
+        }
         {{ saving() ? "Confirmando…" : "Confirmar resposta" }}
       </button>
     }

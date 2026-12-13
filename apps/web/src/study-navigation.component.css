@@ -29,8 +29,7 @@ svg { width:19px; height:19px; flex:none; stroke:currentColor; fill:none; stroke
   background:rgb(255 255 255 / .7); color:var(--color-action-hover);
 }
 nav a[aria-disabled="true"] { cursor:wait; }
-nav a[aria-current] { color:var(--color-action-hover); font-weight:700; }
-nav a[aria-current]::before { content:""; width:4px; height:21px; background:var(--color-study); border-radius:4px; position:absolute; left:0; }
+nav a[aria-current] { color:var(--color-action-hover); font-weight:700; text-decoration:underline; text-underline-offset:4px; }
 nav a { position:relative; }
 .index a { flex:none; }
 .family, .marker { display:block; width:100%; text-align:left; border:0; }

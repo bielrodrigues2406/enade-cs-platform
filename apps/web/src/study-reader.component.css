@@ -118,3 +118,15 @@ app-public-question { margin-top: 0; padding-bottom: var(--space-5); }
   input:checked + span { transform: none; }
   label, input + span { transition: none; }
 }
+
+.toolbar strong { font:640 var(--text-sm)/1.3 var(--font-mono); letter-spacing:.035em; color:var(--color-study); overflow-wrap:anywhere; }
+.toolbar button { border:1px solid var(--color-border); background:var(--color-paper); }
+h1 { font:560 clamp(1.85rem,6vw,2.25rem)/1.1 var(--font-reading); }
+label { border-color:var(--color-border); background:var(--color-paper); margin-bottom:7px; }
+label.chosen { border-color:var(--color-study); box-shadow:inset 0 0 0 1px var(--color-study); }
+.dock { border-top:1px solid var(--color-border); background:var(--color-paper); }
+.dock .text-button { background:var(--color-study-soft); border-radius:14px; padding-inline:14px; }
+.choice { display:grid; place-items:center; width:26px; height:26px; border-radius:50%; background:var(--color-paper); color:var(--color-study); font-weight:700; }
+@media(prefers-reduced-motion:no-preference) {
+  .choice { animation:enter 130ms var(--ease-out); }
+}

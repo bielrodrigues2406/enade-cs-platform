@@ -19,13 +19,13 @@
   @if (!browsing() && searchable()) {
     <label class="shelf-search">
       <span class="visually-hidden">Buscar prova</span>
-      <input type="search" placeholder="Buscar por prova, curso ou banca" [value]="query()" (input)="search($event)" />
+      <input type="search" placeholder="Prova, curso, categoria ou banca" [value]="query()" (input)="search($event)" />
     </label>
   }
 
   <div class="shelf-body" [hidden]="browsing() !== null">
     @for (group of families(); track group.family.id) {
-      <section #section class="shelf-family" [attr.data-exam]="group.family.slug" [attr.aria-labelledby]="'shelf-family-' + group.family.slug">
+      <section #section class="shelf-family" [attr.data-exam]="group.family.slug" [attr.data-ink]="ink.get(group.family.id)" [attr.aria-labelledby]="'shelf-family-' + group.family.slug">
         <h3 class="visually-hidden" [id]="'shelf-family-' + group.family.slug">{{ group.family.name }} · {{ group.family.fullName }}</h3>
         @for (track of group.tracks; track track.id; let first = $first) {
           @let currentTrack = track.id === current()?.id;
@@ -35,9 +35,9 @@
                 [attr.aria-label]="'Estudar ' + track.name + ', ' + officialLabel(track) + ', ' + editionsLabel(track)"
                 (click)="choose(track)">
                 @if (first) { <app-family-landscape [family]="group.family.slug" /> }
-                <span class="imprint">{{ group.family.authorCredit }} @if (years(track); as years) { · {{ years }} }</span>
+                <span class="imprint">@if (group.family.category) { {{ group.family.category }} · } {{ group.family.authorCredit }}</span>
                 @if (first) { <strong>{{ group.family.name }}</strong> }
-                <span class="course">{{ track.course.name }}</span>
+                <span class="course">{{ track.course.name }} @if (years(track); as years) { · <time>{{ years }}</time> }</span>
                 @if (currentTrack) {
                   <span class="ribbon">Em uso</span>
                 } @else {
@@ -88,4 +88,13 @@
       <p class="shelf-empty" role="status">Nenhuma prova encontrada para “{{ query() }}”.</p>
     }
   </div>
+  @if (!browsing() && current(); as active) {
+    <label class="ink">
+      <span>Cor · {{ active.family.name }} <small>{{ ink.temporary() ? 'Só nesta aba' : 'Neste navegador' }}</small></span>
+      <select #picker [value]="ink.get(active.family.id)" (change)="ink.set(active.family.id, picker.value)">
+        <option value="">Padrão</option>
+        @for (tone of ink.options; track tone) { <option [value]="tone">{{ tone }}</option> }
+      </select>
+    </label>
+  }
 </dialog>

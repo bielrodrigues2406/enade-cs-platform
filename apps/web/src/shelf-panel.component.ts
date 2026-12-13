@@ -1,3 +1,4 @@
+import { FamilyInk } from "./family-ink.service";
 import { requestJson } from "./api-request";
 import type { Collection } from "./landing-collection";
 import { FamilyLandscapeComponent } from "./family-landscape.component";
@@ -27,6 +28,7 @@ export class ShelfPanelComponent {
   readonly resume = output<string>();
   private readonly history = inject(ResumeService);
   readonly query = signal("");
+  readonly ink = inject(FamilyInk);
   readonly searchable = computed(() => this.tracks().length >= SEARCH_FROM);
   private readonly limits = signal(new Map<string, number>());
   private readonly groups = computed(() => shelfFamilies(this.tracks()));

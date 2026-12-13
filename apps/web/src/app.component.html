@@ -269,6 +269,9 @@
           } @else if (!question()) {
             <section class="page-intro catalog-intro">
               <div>
+                @if (tracks.activeTrack(); as active) {
+                  <p class="catalog-source">{{ active.family.name }} / {{ active.course.name }}</p>
+                }
                 <h1>Banco <i>de questões</i></h1>
                 @defer (on immediate) { <app-saved-list (navigate)="openPublicPath($event)" /> }
                 @if (origin === "generated") {
@@ -287,27 +290,27 @@
             </section>
             <form class="filters catalog-filters" (ngSubmit)="loadCatalog()">
               <div>
-                <label for="search">Buscar questão</label
+                <label class="visually-hidden" for="search">Buscar questão</label
                 ><input
                   id="search"
                   type="search"
                   name="search"
                   [(ngModel)]="search"
                   maxlength="120"
-                  placeholder="Título ou trecho do enunciado"
+                  placeholder="Buscar no título ou enunciado"
                 />
               </div>
               <div>
                 <label for="origin">Origem</label>
                 <select id="origin" name="origin" [(ngModel)]="origin">
-                  <option value="">Provas oficiais e autorais</option>
+                  <option value="">Oficiais e autorais</option>
                   <option value="generated">Geradas por IA</option>
                 </select>
               </div>
               <div>
                 <label for="area">Área</label>
                 <select id="area" name="area" [(ngModel)]="area">
-                  <option value="">Todas as áreas</option>
+                  <option value="">Todas</option>
                   @for (availableArea of catalogAreas(); track availableArea.name) {
                     <option [value]="availableArea.name" [disabled]="availableArea.count === 0 && area !== availableArea.name">
                       {{ availableArea.name }} ({{ availableArea.count }})
@@ -396,9 +399,10 @@
             } @else {
               <ol class="question-list">
                 @for (row of rows(); track row.id; let i = $index) {
-                  <li [class.is-answered]="row.answered">
+                  @let previewing = previewId() === row.id;
+                  <li [class.is-answered]="row.answered" [class.previewing]="previewing">
                     <span class="question-number" aria-hidden="true">{{
-                      (catalogOffset() + i + 1).toString().padStart(2, "0")
+                      (row.questionNumber ?? catalogOffset() + i + 1).toString().padStart(2, "0")
                     }}</span>
                     @let label = rowLabel(row);
                     <div class="question-summary">
@@ -408,53 +412,25 @@
                         }
                       </p>
                       <h3>{{ label.heading }}</h3>
-                      <p class="state">
-                        @if (row.answered) {
-                          <svg
-                            class="status-icon"
-                            viewBox="0 0 16 16"
-                            aria-hidden="true"
-                          >
-                            <circle
-                              cx="8"
-                              cy="8"
-                              r="6.25"
-                              fill="none"
-                              stroke="currentColor"
-                              stroke-width="1.5"
-                            />
-                            <path
-                              d="M5.2 8.3l1.9 1.9 3.7-4.2"
-                              fill="none"
-                              stroke="currentColor"
-                              stroke-width="1.5"
-                              stroke-linecap="round"
-                              stroke-linejoin="round"
-                            />
-                          </svg>
-                          Resposta salva · você pode revisar
-                        } @else {
-                          <svg
-                            class="status-icon"
-                            viewBox="0 0 16 16"
-                            aria-hidden="true"
-                          >
-                            <circle
-                              cx="8"
-                              cy="8"
-                              r="6.25"
-                              fill="none"
-                              stroke="currentColor"
-                              stroke-width="1.5"
-                              stroke-dasharray="2.5 2.2"
-                            />
-                          </svg>
-                          Disponível para praticar
-                        }
-                      </p>
+                      @if (row.answered) {
+                        <p class="state">Resposta salva</p>
+                      }
                     </div>
+                    @if (row.origin === "OFFICIAL") {
+                      <button type="button" class="peek text-button" [attr.aria-expanded]="previewing"
+                        [attr.aria-label]="(previewing ? 'Fechar prévia: ' : 'Prévia: ') + label.heading"
+                        (click)="previewId.set(previewing ? null : row.id)">
+                        {{ previewing ? "Fechar prévia" : "Prévia" }}
+                        <svg viewBox="0 0 16 16" aria-hidden="true"><path d="m3 6 5 5 5-5"/></svg>
+                      </button>
+                    }
+                    @if (previewing) {
+                      @defer (on immediate) {
+                        <app-catalog-preview [id]="row.id" />
+                      } @placeholder { <p role="status">Abrindo prévia…</p> }
+                    }
                     <button
-                      class="outline"
+                      class="outline solve"
                       (click)="open(row.id)"
                       [disabled]="loading()"
                       [attr.aria-label]="

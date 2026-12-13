@@ -1,3 +1,5 @@
+import { CatalogPreviewComponent } from "./catalog-preview.component";
+import { FamilyInk } from "./family-ink.service";
 import { SavedQuestions } from "./saved-questions";
 import { SavedListComponent } from "./saved-list.component";
 import { StudySession } from "./study-session";
@@ -143,8 +145,10 @@ export type Question = Summary & {
     "[class.exam-focus]": "examRunning()",
     "[class.account-mode]": "!!accountView()",
     "[attr.data-exam]": "tracks.examSlug()",
+    "[attr.data-ink]": "ink.get(tracks.activeTrack()?.family?.id)",
   },
   imports: [
+    CatalogPreviewComponent,
     StudyReaderComponent,
     SavedListComponent,
     StudyResultComponent,
@@ -180,6 +184,7 @@ export type Question = Summary & {
 class App {
   readonly mascot = inject(MascotService);
   readonly tracks = inject(TrackService);
+  readonly ink = inject(FamilyInk);
   readonly destination = signal<Destination>(destinationFromPath(location.pathname));
   @ViewChild(StudyNavigationComponent) private navigation?: StudyNavigationComponent;
   @ViewChild("accountPopover") private accountPopover?: ElementRef<HTMLElement>;
@@ -241,6 +246,7 @@ class App {
     this.editing.set(true);
   }
   rows = signal<Summary[]>([]);
+  readonly previewId = signal<string | null>(null);
   catalogTopics = signal<string[]>([]);
   catalogAreas = signal<{ name: string; count: number }[]>([]);
   catalogYears = signal<number[]>([]);
@@ -705,6 +711,7 @@ class App {
   ): Promise<Catalog | null> {
     if (this.authBusy() && !duringTransition) return null;
     const request = ++this.requestNumber;
+    this.previewId.set(null);
     this.lastCatalogRequest = { filters: { ...filters }, offset, navigation };
     this.loading.set(true);
     this.error.set("");

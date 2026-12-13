@@ -28,6 +28,10 @@ export class StudyReaderComponent {
   readonly nextTitle = input<string>();
   readonly error = input("");
   readonly selected = model("");
+  readonly selectedLetter = computed(() => {
+    const index = this.question().options.findIndex(option => option.id === this.selected());
+    return index < 0 ? "" : optionLetter(index);
+  });
   readonly confirmAnswer = output<void>();
   readonly finish = output<void>();
   readonly canFinish = input(false);
