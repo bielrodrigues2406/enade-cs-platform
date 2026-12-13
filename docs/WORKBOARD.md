@@ -260,7 +260,7 @@ Pedido de Gabriel após o panorama: analisar Todas do ENEM e estudar referência
 
 Entradas mais novas no topo. Formato: data · agente · tarefa · branch@commit · estado · próximo passo.
 
-- **13/12/2026 · Codex · DESIGN-CAD · `codex/design-fichario@5dd0dd2` · [PR #114](https://github.com/bielrodrigues2406/enade-cs-platform/pull/114) após #111.** Gabriel escolheu B com ordem e recolhimento do Índice. [Fichário em Angular, vídeos e validação](reviews/fichario/README.md). Próxima entrega é a Coleção para todos os cursos do ENADE e outras famílias. [Pranchas, vídeo e passagem para GPT‑6.3 Astra](../design/fichario/README.md). GPT/Codex implementa o design, Claude avalia e cuida do conteúdo.
+- **13/12/2026 · Codex · DESIGN-CAD · `codex/design-fichario@297e6cc` · [PR #114](https://github.com/bielrodrigues2406/enade-cs-platform/pull/114) após #111.** Gabriel escolheu B com ordem e recolhimento do Índice. [Fichário em Angular, vídeos e validação](reviews/fichario/README.md). Próxima entrega é a Coleção para todos os cursos do ENADE e outras famílias. [Pranchas, vídeo e passagem para GPT‑6.3 Astra](../design/fichario/README.md). GPT/Codex implementa o design, Claude avalia e cuida do conteúdo.
 
 - **13/12/2026 · Codex · DESIGN-CAD · `codex/feat-folhear-edicoes@9e0d3d2` · revisão após #110.** [Vídeos e capturas](reviews/folhear/README.md). A estante abre o mapa ou a questão pelo assunto. Conferi 14 edições nas quatro larguras e navegação com Orca. Build de 432,28 kB. Passaram 407 testes, 137 E2E e 32 E2E de produção. Avaliar com Claude o par de Dijkstra, ainda só uma montagem.
 

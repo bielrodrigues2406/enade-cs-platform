@@ -10,4 +10,6 @@ No Chromium com API local, abra ENADE 2021, questão 34. No banco, abra o menu, 
 
 **O que falta.** A comparação mostra o produto à esquerda. A Coleção com lombadas e o acesso direto aos cursos do #107 continuam propostas. O banco ainda exige percorrer filtros até chegar à lista. [Próxima rodada e critérios para o GPT‑6.3 Astra](../../../design/fichario/README.md).
 
-**Conferência.** Build inicial de 437,52 kB (+5,24 kB sobre #111). 407 testes de unidade e API, 32 E2E de produção. Nas quatro larguras, conferi alvos do menu de pelo menos 44 px, largura sem transbordamento e navegação com Orca no Linux. Em 320 × 568, role dentro do menu para chegar a Revisar. Faltam VoiceOver e TalkBack em aparelhos físicos.
+**Conferência.** Build inicial de 437,54 kB (+5,26 kB sobre #111). 407 testes de unidade e API, 32 E2E de produção. Na suíte de desenvolvimento, 136 passaram e 2 detectaram transbordamento durante a abertura. Ajustei a rotação e medi a largura durante a animação. Os 13 casos de navegação e trilhas passaram na repetição, incluindo os dois anteriores e o novo teste de escala. A CI do PR reúne os 139 casos.
+
+Nas quatro larguras, conferi alvos do menu de pelo menos 44 px, largura sem transbordamento e navegação com Orca no Linux. Em 320 × 568, role dentro do menu para chegar a Revisar. Faltam VoiceOver e TalkBack em aparelhos físicos.
