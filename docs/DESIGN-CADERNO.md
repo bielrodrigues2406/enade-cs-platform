@@ -29,17 +29,17 @@ Plataforma pública e gratuita de estudo para provas oficiais brasileiras, come�
 ## 3. Marca
 
 - **Nome:** Caderno. Curto, editorial e independente de prova ou curso. O domínio continua `cadernocc.com.br`; o título da aba e o SEO usam "Caderno" (ADR-019 continua valendo para a estrutura dos títulos).
-- **Símbolo:** a capa de um caderno vista de frente, em tinta (`--color-cover`), com a fita marcadora em terracota (`--color-accent-bright`). É o único elemento de marca e aparece no cabeçalho, no favicon, nos ícones do aplicativo e no rodapé. (Até 12/2026 era a página com linha de margem e pautas sobre capa azul.)
+- Livro aberto com fita azul no cabeçalho e no favicon. Archivo para ações, Source Serif 4 para títulos de capítulos e JetBrains Mono para referências curtas como anos, siglas e números de questão.
 - **Assinatura:** "Caderno" em Archivo 760, sem subtítulo fixo. O curso e a prova não fazem parte da marca; eles são o **caderno aberto** (seção 4).
 - **Linha de margem:** fio vertical fino na cor de marca-texto atenuada, usado só na folha da questão. É assinatura, não estado.
 
 ## 4. Navegação multiexame: a estante
 
-Hoje há três trilhas (ENADE Computação, POSCOMP, PND sem conteúdo). O FRONT-MAP prevê dezenas: 17 áreas do ENADE 2027, outras famílias e cursos. Um dropdown com caixa não escala e não informa. Decisão:
+A API define as provas disponíveis. [Vídeos e comparação com a rodada anterior](reviews/capas/README.md).
 
 1. **O caderno aberto é o título da sessão.** No cabeçalho, depois do símbolo, a prova aberta aparece como texto: o nome da família em versalete mono com a cor da família, e o curso ao lado ("POSCOMP · Computação"). Sem caixa, sem barra; um chevron discreto e sublinhado no foco/hover. No celular, só o nome da família.
-2. **A estante** abre ao tocar no caderno aberto: painel grande no computador (popover ancorado, 720 px) e folha de baixo no celular (diálogo em tela cheia). Lista as famílias como seções; cada trilha é uma linha de índice com nome, crédito da banca (Inep, SBC), contagens reais (questões oficiais, edições, intervalo de anos) e dois destinos explícitos: **Estudar aqui** (troca a trilha) e **Página da prova** (página pública do curso). Trilhas sem conteúdo aparecem como "em preparação", sem link. Com mais de oito trilhas, aparece um campo de busca que filtra por família, curso e banca.
-3. **O menu lateral mostra o contexto.** No topo do menu, a ficha do caderno aberto (família, curso, banca, "Trocar") repete o contexto onde o estudante decide para onde ir; no celular é a primeira coisa do menu.
+2. A estante agrupa cursos por família. A capa troca de trilha, “Ver prova” abre a página do curso e “Continuar” retoma a última questão aberta pela edição. Com nove trilhas disponíveis, a busca aceita família, curso e banca.
+3. O sumário abre pela base no celular e fica à esquerda no computador. A leitura recolhe a coluna. As paisagens ficam na navegação e as provas mantêm as folhas de rosto oficiais.
 4. **Itens por capacidade, não por lista fixa.** Discursivas só aparecem em trilha com discursivas; o gabarito ENADE 2026 só na trilha ENADE Computação; Biblioteca e Flashcards nas trilhas do curso de Computação (o núcleo é de Computação). Grupos: Estudar (Biblioteca, Flashcards), Praticar (banco, treino, provas completas, discursivas, gabarito) e Revisar (caderno de erros, conquistas); Conquistas fica no menu porque o visitante sem conta também a usa. Nenhum grupo fica com um item só. Ao trocar para uma prova que não tem a tela aberta, o app volta ao banco de questões.
 5. **A página inicial deslogada é a própria estante** (seção 5.1).
 
@@ -69,9 +69,9 @@ Mesma composição atual (capa, para você estudar, lateral), mas **toda frase e
 
 ### 5.4 Estudo individual · PORT-3
 
-A [gravação e as medições](reviews/port3/README.md) usam a prova de 2021. O original abre a questão. As alternativas ficam em texto quando todas têm transcrição. A ação ocupa uma linha própria, fora da rolagem.
+A [gravação e as medições](reviews/port3/README.md) usam a prova de 2021. O original abre a questão. As alternativas ficam em texto quando todas têm transcrição. A ação ocupa uma linha própria, fora da rolagem. A transcrição do enunciado só abre a pedido. Tocar o original amplia a região escolhida.
 Ao confirmar, a escolha permanece marcada. Tocar outra letra muda só a comparação. Pares numéricos impressos com as mesmas chaves podem ser alinhados. O restante usa texto ou figura. Grifo, passos, região e comentários por alternativa dependem de revisão por versão.
-A sessão compara a primeira e a última resposta confirmada. Na edição, a retomada local inclui o endereço e IDs de eventos. Salvas usam IDs da versão por conta ou visitante neste navegador. Dudu continua opcional nas preferências e fica fora da leitura.
+A sessão compara a primeira e a última resposta confirmada. O marcador por trilha guarda no navegador o endereço, a versão e os IDs de eventos por visitante ou conta. A API valida o acesso aos eventos. Dudu continua opcional e fica fora da leitura.
 
 ## 6. Regras de implementação
 
