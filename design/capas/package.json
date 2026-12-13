@@ -1,0 +1,11 @@
+{
+  "name": "caderno-capas",
+  "private": true,
+  "scripts": {
+    "build": "node gerar.cjs --write",
+    "test": "node gerar.cjs"
+  },
+  "dependencies": {
+    "sharp": "0.35.5"
+  }
+}

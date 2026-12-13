@@ -17,8 +17,4 @@ A primeira alternativa da Q20 começa a 721 px do topo em 390 × 844. A [amplia�
 
 ## Origem das capas
 
-Arte original desta proposta. Codex desenhou as formas em SVG e gerou a textura por código com Sharp 0.35.5. Direção para cada cena abaixo, sem referência de marca, imagem externa ou cópia de documento. Uso sujeito aos termos da conta OpenAI, sem licença aberta atribuída. Aprovação visual pendente do Gabriel.
-
-- ENADE reúne um campus à beira d’água, arcos brancos, sol e ipê em azul e amarelo.
-- POSCOMP traz um observatório na serra e o céu noturno em verde e azul.
-- PND mostra uma escola entre árvores e morros em violeta.
+[Desenhos SVG, gerador, licença e verificação](../../../design/capas/README.md). Os seis WebP publicados foram reproduzidos byte a byte. As três paisagens foram desenhadas por código, sem modelo de imagem.
