@@ -559,3 +559,19 @@ button.in-pile:active:not(:disabled) { transform: none; }
 @keyframes in-enter {
   from { opacity: 0; transform: translateY(6px); }
 }
+.in-intro .continue-title {
+  font: 520 clamp(2rem, 5vw, 3.3rem)/1.08 var(--font-reading);
+  color: var(--color-study-ink);
+  letter-spacing: -.04em;
+  max-width: 22ch;
+  overflow-wrap: anywhere;
+}
+.continue-label {
+  font: var(--text-xs) var(--font-mono);
+  letter-spacing: .07em;
+  text-transform: uppercase;
+  color: var(--color-study);
+}
+.continue-reference { color: var(--color-text-muted); margin-block: var(--space-4); }
+.continue-study { min-height: 50px; width: min(100%, 21rem); font-size: var(--text-base); }
+.continue-study span { margin-left: var(--space-3); }

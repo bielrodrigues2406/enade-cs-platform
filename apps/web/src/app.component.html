@@ -209,15 +209,19 @@
               <p role="status">Carregando os treinos…</p>
             }
           } @else if (reviewView()) {
-            <app-review
-              [position]="reviewPosition"
-              [trackId]="tracks.activeTrackId()"
-              [opening]="loading()"
-              (positionChange)="reviewPosition = $event"
-              (resolve)="openReviewQuestion($event)"
-              (browse)="back()"
-              (practiceErrors)="startPractice({ area: null, focus: 'ERRORS' })"
-            />
+            @defer (on immediate) {
+              <app-review
+                [position]="reviewPosition"
+                [trackId]="tracks.activeTrackId()"
+                [opening]="loading()"
+                (positionChange)="reviewPosition = $event"
+                (resolve)="openReviewQuestion($event)"
+                (browse)="back()"
+                (practiceErrors)="startPractice({ area: null, focus: 'ERRORS' })"
+              />
+            } @placeholder {
+              <p role="status">Carregando seu caderno…</p>
+            }
             @if (error()) {
               <p class="notice" role="alert">{{ error() }}</p>
             }
@@ -227,6 +231,7 @@
               <app-landing
                 [tracks]="tracks.tracks()"
                 (navigate)="openPublicPath($event)"
+                (resume)="resumeEdition($event)"
                 (start)="back()"
                 (register)="openAccount('register')"
               />
@@ -244,6 +249,7 @@
                 (review)="openReview()"
                 (register)="openAccount('register')"
                 (openQuestion)="open($event)"
+                (navigate)="openPublicPath($event)"
                 (resumeEdition)="resumeEdition($event)"
                 (retry)="openReviewQuestion($event)"
                 (practice)="startPractice($event)"

@@ -1,33 +1,23 @@
-/*
- * Fundação visual (DS-1; paleta do laboratório Caderno desde 12/2026, ver
- * docs/DESIGN-CADERNO.md). Primitivos → semânticos; telas usam só os semânticos.
- * Metáfora: mesa de alabastro, folha de papel, tinta escura (ação), um acento
- * de terracota (links e destaques), caneta de correção (certo e errado) e
- * marca-texto (destaque raro). Valores em OKLCH. Contraste conferido sobre a
- * mesa: texto 16,8:1; secundário 7,7:1; terciário 4,8:1 (4,5:1 no rebaixo);
- * acento 6,1:1; borda de controle 3,8:1 (3,5:1 no rebaixo); foco 6,1:1. Sobre
- * a tinta: texto 17,2:1; secundário 10,2:1; sobre o acento, 6,3:1.
- */
+/* Papel claro, azul de estudo e sinais de correção. Cada família tem sua tinta. */
 :root {
-  /* Primitivos: papel, tinta, terracota, canetas e as cores das famílias */
-  --paper-0: #ffffff;
-  --paper-25: oklch(0.997 0.002 85);
-  --paper-50: oklch(0.982 0.004 85);
-  --paper-100: oklch(0.962 0.005 85);
-  --paper-150: oklch(0.935 0.007 80);
-  --paper-200: oklch(0.905 0.006 80);
-  --paper-300: oklch(0.83 0.008 80);
-  --ink-400: oklch(0.6 0.01 265);
-  --ink-500: oklch(0.54 0.01 265);
-  --ink-600: oklch(0.43 0.012 265);
-  --ink-800: oklch(0.3 0.012 265);
-  --ink-900: oklch(0.21 0.012 265);
-  --terracotta-50: oklch(0.955 0.022 45);
-  --terracotta-100: oklch(0.915 0.05 45);
-  --terracotta-500: oklch(0.62 0.165 40);
-  --terracotta-600: oklch(0.5 0.15 38);
-  --terracotta-700: oklch(0.44 0.14 38);
-  --terracotta-800: oklch(0.4 0.13 38);
+  --paper-0: #fff;
+  --paper-25: #fff;
+  --paper-50: #f9fbff;
+  --paper-100: #eff4fc;
+  --paper-150: #e4edfc;
+  --paper-200: #d9e2f1;
+  --paper-300: #c2cee3;
+  --ink-400: #74839e;
+  --ink-500: #556581;
+  --ink-600: #465673;
+  --ink-800: #203b6b;
+  --ink-900: #102346;
+  --cobalt-50: #ebf2ff;
+  --cobalt-100: #d3e2ff;
+  --cobalt-500: #3872ef;
+  --cobalt-600: #184ac2;
+  --cobalt-700: #123b9b;
+  --cobalt-800: #102e75;
   --green-50: oklch(0.955 0.035 155);
   --green-500: oklch(0.62 0.12 155);
   --green-700: oklch(0.5 0.12 155);
@@ -38,9 +28,9 @@
   --amber-500: #b77b29;
   --amber-800: #7f4e15;
   --marker-300: oklch(0.925 0.115 98);
-  --blue-700: oklch(0.42 0.09 255);
-  --teal-700: oklch(0.43 0.08 165);
-  --violet-700: oklch(0.43 0.09 305);
+  --blue-700: var(--cobalt-600);
+  --teal-700: #006961;
+  --violet-700: #6940ae;
 
   /* Semânticos: cor */
   --color-bg: var(--paper-50);
@@ -49,7 +39,7 @@
   --color-surface-selected: var(--paper-150);
   /* Fundo do recorte da prova: branco puro, igual à página do PDF. */
   --color-paper: var(--paper-0);
-  --color-cover: var(--ink-900);
+  --color-cover: var(--cobalt-800);
   --color-text: var(--ink-900);
   --color-text-muted: var(--ink-600);
   --color-text-subtle: var(--ink-500);
@@ -59,22 +49,22 @@
   --color-border-decorative: var(--paper-300);
   --color-border-control: var(--ink-400);
   --color-border-strong: var(--ink-900);
-  /* Ação principal: botão de tinta. */
-  --color-action: var(--ink-900);
-  --color-action-hover: var(--ink-800);
+  /* Ação principal: botão azul. */
+  --color-action: var(--cobalt-600);
+  --color-action-hover: var(--cobalt-700);
   --color-on-action: var(--paper-25);
   /* Acento: links, item atual, números em destaque. */
-  --color-accent: var(--terracotta-600);
-  --color-accent-hover: var(--terracotta-700);
-  --color-accent-pressed: var(--terracotta-800);
-  --color-accent-bright: var(--terracotta-500);
-  --color-accent-soft: var(--terracotta-50);
-  --color-accent-tint: var(--terracotta-100);
+  --color-accent: var(--cobalt-600);
+  --color-accent-hover: var(--cobalt-700);
+  --color-accent-pressed: var(--cobalt-800);
+  --color-accent-bright: var(--cobalt-500);
+  --color-accent-soft: var(--cobalt-50);
+  --color-accent-tint: var(--cobalt-100);
   --color-on-accent: var(--paper-25);
   --color-highlight: var(--marker-300);
-  --color-study: #1846b6;
-  --color-study-soft: #eef3ff;
-  --color-study-ink: #102346;
+  --color-study: var(--cobalt-600);
+  --color-study-soft: var(--cobalt-50);
+  --color-study-ink: var(--ink-900);
   --color-success-bg: var(--green-50);
   --color-success-border: var(--green-500);
   --color-success-text: var(--green-700);
@@ -84,7 +74,7 @@
   --color-warning-bg: var(--amber-50);
   --color-warning-border: var(--amber-500);
   --color-warning-text: var(--amber-800);
-  --color-focus: var(--terracotta-600);
+  --color-focus: var(--cobalt-600);
   --color-scrim: oklch(0.2 0.01 265 / 0.28);
   --shadow-cover:
     0 0 0 1px oklch(0.2 0.01 265 / 0.08), 0 1px 2px oklch(0.2 0.01 265 / 0.08),
@@ -392,17 +382,17 @@ header {
   line-height: 1;
   letter-spacing: -0.015em;
 }
-/* Símbolo: um caderno em tinta com a fita de marcar página em terracota. */
+/* Símbolo: folhas abertas e lombada da cor da prova. */
 .brand-mark {
   flex: none;
   width: 32px;
   height: 32px;
 }
 .brand-cover {
-  fill: var(--color-cover);
+  fill: var(--color-action);
 }
 .brand-ribbon {
-  fill: var(--color-accent-bright);
+  fill: var(--color-accent-tint);
 }
 /* Sobre a capa escura, o caderno fica claro. */
 .account-cover-mark .brand-cover {
@@ -421,6 +411,17 @@ header {
 }
 [data-exam="pnd"] {
   --color-family: var(--violet-700);
+}
+app-root[data-exam], .pe[data-exam] {
+  --color-study: var(--color-family);
+  --color-study-soft: color-mix(in srgb, var(--color-family) 8%, white);
+  --color-action: var(--color-study);
+  --color-action-hover: color-mix(in srgb, var(--color-study) 75%, var(--color-study-ink));
+  --color-accent: var(--color-study);
+  --color-accent-soft: var(--color-study-soft);
+  --color-accent-tint: color-mix(in srgb, var(--color-family) 17%, white);
+  --color-accent-hover: var(--color-action-hover);
+  --color-focus: var(--color-study);
 }
 .environment {
   font-family: var(--font-mono);
@@ -3650,4 +3651,20 @@ button.danger:hover {
   header, app-study-navigation, .layout > aside, .skip-link, .site-footer { display: none; }
   .layout, .layout:has(app-study-navigation) { display: block; }
   main { padding: 0; max-width: none; }
+}
+
+/* As aberturas são de interface. Enunciados e lições conservam a serifa de leitura. */
+.page-intro > h1, .catalog-intro h1 {
+  font: 740 clamp(2rem, 5vw, 3.15rem)/1.08 var(--font-ui);
+  letter-spacing: -.05em;
+  margin-block: 0 var(--space-3);
+}
+.page-intro h1 i { font: italic 470 1em/1.08 var(--font-reading); color: var(--color-study); }
+.page-intro > p:last-child { max-width: 60ch; font-size: var(--text-base); line-height: 1.5; }
+@media (prefers-reduced-motion: no-preference) {
+  .page-intro, .return-home, .notebook-heading { animation: opening 220ms var(--ease-out); }
+  @keyframes opening { from { opacity: 0; transform: translateY(6px); } }
+}
+@media (prefers-reduced-motion: reduce) {
+  button:active:not(:disabled) { transform: none; }
 }

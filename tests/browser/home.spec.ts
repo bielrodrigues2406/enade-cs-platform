@@ -105,7 +105,7 @@ test("home is reachable by keyboard and shows saved progress", async ({
     /Você respondeu 1 de \d+/,
   );
   await expect(
-    page.getByRole("button", { name: /^Continuar com: / }),
+    page.getByRole("button", { name: "Continuar", exact: true }),
   ).toBeVisible();
 });
 

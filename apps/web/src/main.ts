@@ -521,7 +521,7 @@ class App {
   private calmMoment() {
     // A resposta de /news pode chegar antes do fim do boot da apresentação.
     const publicEntry = this.session().mode !== "account" && (this.homeView() || this.trackView() !== null);
-    return !publicEntry && !this.accountView() && !this.adminView() && !this.curationView()
+    return !publicEntry && !this.homeView() && !this.reviewView() && !this.accountView() && !this.adminView() && !this.curationView()
       && !this.question() && !this.practiceAttemptId() && !this.examRunning()
       // Prova ou questão aberta por uma página pública: quem chega da busca está lendo a prova.
       && !this.publicPage()
@@ -860,7 +860,7 @@ class App {
       const q = await this.api<Question>("questions/" + encodeURIComponent(id));
       if (request !== this.requestNumber) return;
       this.showQuestion(q, retry, request);
-      this.resume.record({ kind: "question", id: q.id, title: q.title });
+      this.resume.record({ kind: "question", id: q.id, title: q.title, trackId: this.tracks.activeTrackId() });
     } catch (err) {
       if (request === this.requestNumber) this.error.set(this.message(err));
     } finally {
@@ -1212,7 +1212,8 @@ class App {
   }
   resumeEdition(id: string) {
     const last = this.resume.last();
-    if (last?.kind !== "question" || last.id !== id || typeof last.path !== "string") return;
+    if (last?.kind !== "question" || last.id !== id) return;
+    if (typeof last.path !== "string") return void this.open(id);
     const address = parsePublicAddress(this.tracks.tracks(), last.path);
     if (address?.kind === "question") this.openPublicPath(address.path);
     else void this.open(id);

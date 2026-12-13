@@ -65,6 +65,7 @@ test.afterAll(async () => {
     const owners = [...sessionOwners];
     if (owners.length) {
       await client.query("DELETE FROM browser_session WHERE identity_id=ANY($1::uuid[])", [owners]);
+      await client.query("DELETE FROM account WHERE identity_id=ANY($1::uuid[]) AND email LIKE 'recap-%@example.invalid'", [owners]);
       await client.query(
         "DELETE FROM study_identity WHERE id=ANY($1::uuid[]) AND NOT EXISTS(SELECT 1 FROM account a WHERE a.identity_id=study_identity.id)",
         [owners],
@@ -417,4 +418,70 @@ test("um erro de resultado permite repetir e uma seleção retirada fica vazia",
   await expect(page.locator("app-study-result")).toContainText("não estão mais disponíveis");
   await page.getByRole("button", { name: "Voltar à seleção" }).click();
   await expect(page).toHaveURL(ORIGIN + EDITION);
+});
+
+test("o início retoma a edição, compara só a pedido e mantém a seleção ao trocar de questão", async ({ page }) => {
+  const errors = watchErrors(page);
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.request.post(ORIGIN + "/api/session", { data: {} });
+  const account = await page.request.post(ORIGIN + "/api/auth/register", {
+    data: { email: `recap-${randomUUID()}@example.invalid`, name: "Pessoa Teste", password: randomUUID() + "!Az" },
+  });
+  expect(account.status()).toBe(201);
+  await page.goto(ORIGIN + EDITION + "/q2");
+  for (const index of [1, 0]) {
+    if (index === 0) await page.getByRole("button", { name: "Refazer", exact: true }).click();
+    await page.getByRole("radio").nth(index).check();
+    await page.keyboard.press("Enter");
+    await expect(page.locator(".verdict")).toBeFocused();
+  }
+  await page.getByRole("button", { name: /Próxima questão/ }).click();
+  await expect(page).toHaveURL(ORIGIN + EDITION + "/q3");
+  await expect(page.getByRole("radio").first()).toBeVisible();
+
+  let calls = 0;
+  await page.route("**/api/study-results", route => ++calls === 1
+    ? route.fulfill({ status: 503, json: { message: "Teste" } })
+    : route.continue());
+  await page.goto(ORIGIN);
+  const recap = page.locator("app-edition-recap");
+  await expect(recap.locator("h2")).toContainText(TOPICS[2]);
+  await expect(recap.locator('[aria-current="step"]')).toHaveText("3");
+  await expect(page.locator(".news-nudge")).toHaveCount(0);
+  expect(calls).toBe(0);
+  await recap.locator("summary").focus();
+  await page.keyboard.press("Enter");
+  await expect(recap.getByRole("alert")).toBeVisible();
+  await recap.getByRole("button", { name: "Tentar novamente" }).click();
+  await expect(recap.locator("li")).toContainText("Acertou ao refazer");
+  await expect(recap.locator(".letters")).toContainText(/B.*A/);
+  for (const width of [320, 390, 768, 1440]) {
+    await page.setViewportSize({ width, height: 844 });
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+  }
+  await recap.locator("li button").click();
+  await expect(page).toHaveURL(ORIGIN + EDITION + "/q2");
+  await expect(page.locator(".verdict")).toBeVisible();
+  await page.goto(ORIGIN);
+  await recap.locator("summary").click();
+  await expect(recap.locator("li")).toContainText("Acertou ao refazer");
+  await recap.getByRole("button", { name: "Mapa da prova" }).click();
+  await expect(page).toHaveURL(ORIGIN + EDITION);
+  expect(errors).toEqual([]);
+});
+
+test("visitante que volta à entrada abre a última questão e recupera o resultado", async ({ page, context }) => {
+  await page.goto(ORIGIN + EDITION + "/q3");
+  await page.getByRole("radio").first().check();
+  await page.keyboard.press("Enter");
+  await expect(page.locator(".verdict")).toBeFocused();
+  const next = await context.newPage();
+  await page.close();
+  await next.goto(ORIGIN);
+  await expect(next.locator(".continue-reference")).toContainText("Questão 3 · Última");
+  await next.getByRole("button", { name: "Continuar", exact: true }).click();
+  await expect(next).toHaveURL(ORIGIN + EDITION + "/q3");
+  await next.getByRole("button", { name: "Ver resultado" }).click();
+  await expect(next.locator(".totals strong")).toHaveText(["1 de 1", "1 de 1"]);
+  await next.close();
 });

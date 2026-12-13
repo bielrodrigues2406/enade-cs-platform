@@ -1,3 +1,4 @@
+import { ResumeService } from "./resume.service";
 import { SavedListComponent } from "./saved-list.component";
 import {
   Component,
@@ -79,6 +80,25 @@ export class LandingComponent implements OnInit, OnChanges, OnDestroy {
   readonly navigate = output<string>();
   /** "Abrir o banco de questões". */
   readonly start = output<void>();
+  readonly resume = output<string>();
+  private readonly history = inject(ResumeService);
+  readonly bookmark = computed(() => {
+    const last = this.history.last();
+    if (this.course() || last?.kind !== "question") return null;
+    if (!last.path) return { id: last.id, title: last.title, reference: "Banco de questões" };
+    for (const track of this.collection()?.tracks ?? []) {
+      for (const edition of track.editions) {
+        const at = edition.questions.findIndex(q => q.versionId === last.id && q.path === last.path);
+        if (at < 0) continue;
+        const q = edition.questions[at];
+        const left = edition.questions.length - at - 1;
+        const family = this.tracks().find(t => t.id === track.id)?.family.name ?? "";
+        const rest = left === 0 ? "Última" : left === 1 ? "Falta 1" : "Faltam " + left;
+        return { id: last.id, title: q.subject || q.topic, reference: `${family} ${edition.year} · Questão ${q.number} · ${rest}` };
+      }
+    }
+    return null;
+  });
   readonly register = output<void>();
   /** Área escolhida em "Como é a prova." (só na página de curso). */
   readonly area = output<string>();

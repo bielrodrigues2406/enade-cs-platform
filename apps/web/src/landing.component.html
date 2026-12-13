@@ -4,6 +4,12 @@
       @if (kicker(); as kicker) {
         <p class="in-kicker"><span>{{ kicker.family }}</span> {{ kicker.detail }}</p>
       }
+      @if (bookmark(); as last) {
+        <p class="continue-label">Continuar de onde parou</p>
+        <h1 class="continue-title" id="in-title">{{ last.title }}</h1>
+        <p class="continue-reference">{{ last.reference }}</p>
+        <button class="continue-study" (click)="resume.emit(last.id)">Continuar <span aria-hidden="true">→</span></button>
+      } @else {
       <h1 id="in-title">{{ heading() }}</h1>
       <p class="in-lead">{{ lead() }}</p>
       @if (browsable()) {
@@ -13,6 +19,7 @@
         </div>
       }
       <p class="in-terms">Grátis, sem anúncios e com a fonte oficial em cada questão.</p>
+      }
     </div>
     <div class="in-stage" [hidden]="state() !== 'loading' && !fan().length">
       @if (fan().length) {

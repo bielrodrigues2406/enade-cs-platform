@@ -111,12 +111,12 @@ Retorno:
 
 ```ts
 {
-  summary: { answered, correct, incorrect, demonstration },
+  summary: { answered, correct, incorrect, demonstration, ready },
   topics: [{ topic, answered, incorrect }],
   total, offset, pageSize: 20,
   items: [{
-    id, questionId, title, topic, origin, demonstration,
-    versionNumber, answeredAt, currentVersionId
+    id, questionId, title, subject, topic, origin, authorCredit, demonstration,
+    versionNumber, answeredAt, currentVersionId, reviewAt, ready, reflection
   }]
 }
 ```
