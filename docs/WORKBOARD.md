@@ -260,6 +260,8 @@ Pedido de Gabriel após o panorama: analisar Todas do ENEM e estudar referência
 
 Entradas mais novas no topo. Formato: data · agente · tarefa · branch@commit · estado · próximo passo.
 
+- **13/12/2026 · Codex · DESIGN-CAD · `codex/docs-tres-menus@76f22bd` · [Vídeo e votação](reviews/menus/README.md).** Índice, Fichário e Fio em sequência. Download público conferido byte a byte. Gabriel escolhe a direção antes do Angular.
+
 - **06/12/2026 · Claude → Gabriel / Antigravity / Codex · integração de todos os PRs abertos · `claude/design-caderno` → `main` ([PR #106](https://github.com/bielrodrigues2406/enade-cs-platform/pull/106)) · autorizada por Gabriel ("pode dar merge em tudo"):**
   1. **Empilhados, pelo GitHub, nas bases:** #98 e #103 em `feat/poscomp-2019-batch`; #104 em `feat/enade-2021-si-and-ads`. O #99 passou a apontar para a `main`.
   2. **Na branch de integração, com merge commit por PR:** #93, #99, #101 (com o #104), #97, #102 e #105; o #100 já estava nela. Commits preservados. Conflitos: diário e tabela deste quadro (os dois lados), `HANDOFF.md`, `data/study-analysis/inventory.json` (regenerado) e o comentário de `selectAnswerKey()` (variante do POSCOMP do #93 e área do ENADE do #101; o código não conflitou).
