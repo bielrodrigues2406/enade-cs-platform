@@ -573,6 +573,7 @@ test("a régua pula lacunas e respeita a mudança para uma edição menor", asyn
     // Mesmo material TEST ONLY. A segunda edição omite o item 2 e começa sem folha de rosto.
     track.editions = [book, {
       ...book, path: EDITION + "-curta", year: YEAR - 1, shortLabel: String(YEAR - 1),
+      questionCount: book.questions.length,
       questions: book.questions.filter(q => q.number !== 2),
       cover: { titlePage: false, images: [{ width: 300, height: 400, url: "/nao-exibir.webp" }] },
     }];
@@ -588,6 +589,7 @@ test("a régua pula lacunas e respeita a mudança para uma edição menor", asyn
   await ruler.press("ArrowRight");
   await expect(ruler).toHaveValue("1");
   await expect(ruler).toHaveAttribute("aria-valuetext", /^Questão 3,/);
+  await expect(page.locator(".front .date")).toContainText(`${TOPICS.length - 1} de ${TOPICS.length} questões disponíveis`);
   await expect(page.locator(".spread")).toHaveCSS("animation-name", "none");
   await page.keyboard.press("Escape");
   await browse.click();

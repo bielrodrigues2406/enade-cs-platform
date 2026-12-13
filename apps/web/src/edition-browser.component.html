@@ -6,8 +6,13 @@
         <span>{{ track().family.authorCredit }} · {{ track().family.name }}</span>
         <strong>{{ book.year }}</strong>
         @if (degree(book.shortLabel); as course) { <em>{{ course }}</em> }
-        <span>{{ plural(book.questions.length, 'questão', 'questões') }}</span>
+        @if (book.questionCount && book.questionCount > book.questions.length) {
+          <span>{{ book.questions.length }} de {{ book.questionCount }} questões disponíveis</span>
+        } @else {
+          <span>{{ plural(book.questions.length, 'questão disponível', 'questões disponíveis') }}</span>
+        }
       </div>
+      <!-- Recriar a imagem por edição também limpa o estado hidden de uma capa que falhou. -->
       @for (edition of [book]; track edition.path) {
         @if (edition.cover; as cover) {
           @if (cover.titlePage && cover.images.length) {
@@ -40,7 +45,6 @@
       <div class="ruler" #ruler>
         <div class="ruler-heading">
           <label for="leaf">Folhear questões</label>
-          <span>{{ position() + 1 }} de {{ book.questions.length }}</span>
         </div>
         @if (book.questions.length > 1) {
           <input #leaf id="leaf" type="range" min="0" (focus)="ruler.scrollIntoView({ block: 'nearest' })"

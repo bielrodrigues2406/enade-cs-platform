@@ -46,7 +46,6 @@ a { display:flex; align-items:center; gap:12px; font-weight:650; color:var(--col
 .map:hover { background:var(--color-text); }
 .ruler { scroll-margin-bottom:var(--space-2); grid-area:preview; padding-top:22px; }
 .ruler-heading { display:flex; align-items:baseline; justify-content:space-between; }
-.ruler-heading span { font:500 var(--text-sm)/1.5 var(--font-mono); color:var(--color-text-muted); }
 .ruler input[type=range] {
   appearance:none; display:block; cursor:pointer; margin:0; border:0; padding:0; accent-color:var(--color-family);
   background:linear-gradient(90deg,var(--color-family) var(--at),var(--color-border-control) var(--at)) center/100% 3px no-repeat,
