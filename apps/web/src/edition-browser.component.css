@@ -44,7 +44,7 @@ small { font:520 var(--text-xs)/1.45 var(--font-ui); overflow-wrap:anywhere; }
 a { display:flex; align-items:center; gap:12px; font-weight:650; color:var(--color-family); text-decoration:none; }
 .map { justify-content:center; padding:10px 16px; min-height:50px; border-radius:32px; background:var(--color-family); color:var(--color-paper); }
 .map:hover { background:var(--color-text); }
-.ruler { grid-area:preview; padding-top:22px; }
+.ruler { scroll-margin-bottom:var(--space-2); grid-area:preview; padding-top:22px; }
 .ruler-heading { display:flex; align-items:baseline; justify-content:space-between; }
 .ruler-heading span { font:500 var(--text-sm)/1.5 var(--font-mono); color:var(--color-text-muted); }
 .ruler input[type=range] {
