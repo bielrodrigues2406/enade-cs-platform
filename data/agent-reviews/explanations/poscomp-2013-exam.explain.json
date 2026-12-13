@@ -461,7 +461,7 @@
       "fragments": [
         "8aed708eabc594d84c8bbed290a4b0bdcb6c9a44d90438471cedd7ca60d32bac"
       ],
-      "explanation": "Basta escrever a expressão de cada circuito e simplificá-la.\n\nA alternativa D está correta. I: as portas AND dão ¬a·c e ¬b·c; o OR resulta em c(¬a + ¬b); o NAND final com c dá ¬(c(¬a + ¬b)) = ¬c + ab. II: as NAND dão ¬(¬a·c) = a + ¬c e ¬(¬b·c) = b + ¬c; o AND entre elas vale (a + ¬c)(b + ¬c) = ab + ¬c; o OR com ¬c mantém ab + ¬c. III: os OR dão a + ¬c e b + ¬c; o AND, ab + ¬c; o OR final com ¬c, ab + ¬c.\n\nIV é diferente: os OR dão a + c e b + c; o NAND, ¬((a + c)(b + c)) = ¬(ab + c); o OR com c resulta em ¬(ab) + c. Com a = b = 1 e c = 0, I, II e III dão 1 e IV dá 0.",
+      "explanation": "Basta escrever a expressão de cada circuito e simplificá-la.\n\nA alternativa D está correta. I: as portas AND dão ¬a·c e ¬b·c; o OR resulta em c(¬a + ¬b); o NAND final com c dá ¬(c(¬a + ¬b)) = ¬c + ab. II: as NAND dão ¬(¬a·c) = a + ¬c e ¬(¬b·c) = b + ¬c; o AND entre elas vale (a + ¬c)(b + ¬c) = ab + ¬c; o OR com ¬c mantém ab + ¬c. III: os OR dão a + ¬c e b + ¬c; o AND, ab + ¬c; o OR final com ¬c, ab + ¬c.\n\nIV é diferente: os OR dão a + c e b + c; a segunda porta tem corpo de OR com bolha na saída, isto é, um NOR, que dá ¬((a + c) + (b + c)) = ¬a·¬b·¬c; o OR final com c resulta em ¬a·¬b·¬c + c = ¬a·¬b + c. Com a = b = 1 e c = 0, I, II e III dão 1 e IV dá 0.",
       "keyConcern": ""
     },
     {
