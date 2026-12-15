@@ -15,7 +15,7 @@ Mapa operacional e estratégico consolidando **o que está pronto**, **o que fal
 | Frente | Estado atual | Quantidade medida | Onde está |
 | --- | --- | --- | --- |
 | **ENADE Ciência da Computação (`2005–2021`)** | **Em produção** | `246` objetivas + `39` discursivas oficiais publicadas | `main` (`data/agent-reviews/`) |
-| **ENADE 2026 extraoficial (`/gabarito-2026`)** | **Em produção** | `75` objetivas + `1` discursiva em 4 cadernos (`3101`, `3103`, `3104`, `3105`) | `main` (aguarda preliminar oficial do Inep até `11/12/2026`) |
+| **ENADE 2026 (`/gabarito-2026`)** | **Em produção; preliminar do Inep em revisão** | `75` objetivas + `1` discursiva em 5 cadernos (`3101` a `3105`) | `main`; letras do preliminar em `claude/enade-2026-gabarito-oficial` (definitivo até `30/04/2027`) |
 | **Arquitetura multiexame + trilhas + SEO por questão** | **Pronto p/ integração** | Migrations `035–037` na `main` (#75/#77); correções web no `#80`; `SEO-Q1` (API + Web + E2E) na branch do Claude (`c838788`) | `main` + `#80` + `claude/elegant-einstein-u5hxy5` |
 | **POSCOMP Piloto `2022–2026` (`343` válidas)** | **5/5 extraídos e explicados; 3/5 conferidos** | `2024` (`68`, conferido **68/68** pelo Claude); `2023` (`69`, conferido **69/69** no `#83`); `2025` (`69`, conferido **69/69** no `#84`); `2026` (`68`, em conferência com Claude — `18/68` feitos); `2022` (`69`, fila do Claude) | Retido fora do deploy em `data/agent-reviews/held/` |
 | **Salvaguardas legais/editoriais POSCOMP (ADR-017)** | **5 de 6 prontas; 1 pendente de Gabriel** | Editais `001/2023–001/2026` e capas `2022–2025` conferidos no `#86` (capa `2026` ausente no espelho); `EXAM_FAMILIES` desligável pronto; falta **encaminhamento de `direitos@cadernocc.com.br`** | [ADR-017](ADR-017-multi-exam-architecture.md) |
@@ -59,7 +59,7 @@ Sequência fechada, sem atalhos, preservando 100% das salvaguardas do [ADR-017](
 
 - **Gatilho de data fixa (Edital Inep nº 49/2026, Anexo IV):** divulgação dos cadernos e **gabaritos preliminares até `11/12/2026`** e dos **gabaritos finais até `30/04/2027`**.
 - **O que fazer imediatamente quando sair o preliminar (`<= 11/12/2026`):**
-  1. Comparar questão a questão com `/gabarito-2026` (Ciência da Computação, 4 cadernos), publicar o comparativo oficial × extraoficial e destacar divergências e anuladas.
+  1. **Feito em 15/12 (Ciência da Computação):** os 5 cadernos foram comparados com `/gabarito-2026`. 73 das 75 questões batem, não há anuladas e as 2 divergências aparecem na página. Ver [ENADE-2026-GABARITO](ENADE-2026-GABARITO.md#conferência-com-o-gabarito-preliminar-do-inep-15122026).
   2. Catalogar os PDFs oficiais de **todos os 6 cursos de Computação aplicados em 2026**: Ciência da Computação (`29`), Sistemas de Informação (`28`), Engenharia de Computação (`31`), ADS (`37`), GTI (`38`) e Redes de Computadores (`40`).
 
 ### 4.2 Onda 2A — ENADE de outros cursos de Computação (`2008–2023`) — **MELHOR ROI IMEDIATO**
@@ -96,7 +96,7 @@ Por que vem **antes** de cursos fora de Computação: (a) **57/57 PDFs oficiais 
 | **`CQ2-WEB1` / `ARCH-VIEW1`** (`apps/web/src/main.ts` 11 sinais → união `AppView`; `curation.component.ts:71` resíduo `"Inep"`; mapa de `styles.css`) | **Reservado ao Claude** | Executar após merge do `#80` e `SEO-Q1` |
 | **`CQ-2` documentação final** | **Pendente** | Atualizar `docs/ARCHITECTURE.md` e guia do mantenedor humano após fechar todos os lotes |
 | **`A11Y-FIG1`** (descrição de figura como campo próprio por recorte, proposta do Claude) | **Aguardando priorização** | Decisão de Gabriel: fazer antes ou depois do `POS-IMP1` |
-| **Gabarito 2026 oficial + exportação da folha** | **Aguardando Inep (`<= 11/12/2026`)** | Comparativo oficial × extraoficial em `/gabarito-2026` |
+| **Gabarito 2026 oficial + exportação da folha** | **Preliminar conferido em 15/12; falta o definitivo e a exportação** | Letras do Inep e divergências em `/gabarito-2026` |
 
 ---
 
