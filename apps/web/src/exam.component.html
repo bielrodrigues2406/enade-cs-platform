@@ -443,7 +443,6 @@
     } @else {
       <section class="page-intro">
         <h1 id="practice-setup-title" tabindex="-1">Treino <i>parcial</i></h1>
-        <p>Questões novas primeiro. Você pode pausar e retomar depois.</p>
       </section>
       @if (availability(); as data) {
         @if (data.active; as active) {
@@ -462,17 +461,25 @@
                 @for (option of sourceOptions; track option.value) {
                   <label [class.is-chosen]="source === option.value">
                     <input type="radio" name="source" [value]="option.value" [(ngModel)]="source" (ngModelChange)="source = $event; sourceChanged()" />
-                    <span><strong>{{ option.label }}</strong> <small>{{ countFor(null, 'count', option.value) }} questões</small><span class="practice-source-hint">{{ option.hint }}</span></span>
+                    <span><strong>{{ option.label }}</strong> <small>{{ countFor(null, 'count', option.value) }} questões</small></span>
                   </label>
                 }
               </div>
               @if (source !== 'OFFICIAL') {
-                <p class="practice-source-notice" role="note"><strong>{{ source === 'MIXED' ? 'Treino misturado.' : 'Treino só com questões geradas por IA.' }}</strong> As geradas por IA não são de prova oficial, foram escritas e conferidas por IA, sem revisão humana, e aparecem com o selo "Gerada por IA" em cada questão.</p>
+                <p class="practice-source-notice" role="note">
+                  Questões geradas por IA são identificadas e não têm revisão humana.
+                  @if (source === 'MIXED') { O resultado separa os acertos por origem. }
+                </p>
               }
             </fieldset>
             <div><label for="practice-area">Área do treino</label><select id="practice-area" name="area" [(ngModel)]="area" (ngModelChange)="area = $event; areaChanged()" [disabled]="saving()"><option value="">Assuntos mistos</option>@for (row of data.areas; track row.name) { <option [value]="row.name">{{ row.name }} ({{ countFor(row.name, 'count') }})</option> }</select></div>
             <fieldset [disabled]="saving()" aria-describedby="practice-availability"><legend>Quantidade de questões</legend><div class="practice-sizes">@for (option of sizeOptions(); track option.value) { <label><input type="radio" name="size" [value]="option.value" [(ngModel)]="size" [disabled]="eligibleCount() < option.value" /> {{ option.label }}</label> }</div></fieldset>
-            <p class="muted" id="practice-availability">{{ eligibleCount() }} questões disponíveis · {{ unseenCount() }} inéditas, que vêm primeiro.</p>
+            <p class="muted" id="practice-availability">
+              {{ eligibleCount() }} {{ eligibleCount() === 1 ? 'questão disponível' : 'questões disponíveis' }}
+              @if (unseenCount() && unseenCount() < eligibleCount()) {
+                · {{ unseenCount() }} {{ unseenCount() === 1 ? 'inédita primeiro' : 'inéditas primeiro' }}
+              }
+            </p>
             @if (eligibleCount() < size) { <p>Faltam {{ size - eligibleCount() }} questões para {{ size }}. Escolha um tamanho menor.</p> }
             <label class="practice-timed"><input type="checkbox" name="timed" [(ngModel)]="timed" [disabled]="saving()" /> Com cronômetro: {{ timedMinutes() }} minutos ({{ data.minutesPerQuestion }} por questão). Dá para pausar.</label>
             <button type="submit" [disabled]="saving() || eligibleCount() < size">{{ saving() ? 'Preparando treino…' : timed ? 'Começar simulado' : 'Começar treino' }}</button>

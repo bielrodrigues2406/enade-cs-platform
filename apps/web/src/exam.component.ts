@@ -99,10 +99,10 @@ export class ExamComponent {
   area = "";
   /** Origem das questões: oficiais (padrão), só geradas por IA ou misturadas. */
   source: PracticeSource = "OFFICIAL";
-  readonly sourceOptions: { value: PracticeSource; label: string; hint: string }[] = [
-    { value: "OFFICIAL", label: "Só oficiais", hint: "Questões das provas oficiais publicadas aqui." },
-    { value: "MIXED", label: "Oficiais + geradas por IA", hint: "Mistura as duas. Cada questão gerada vem marcada e o resultado separa os acertos." },
-    { value: "GENERATED", label: "Só geradas por IA", hint: "Questões novas de treino, escritas por IA. Não são de prova oficial." },
+  readonly sourceOptions: { value: PracticeSource; label: string }[] = [
+    { value: "OFFICIAL", label: "Só oficiais" },
+    { value: "MIXED", label: "Oficiais + geradas por IA" },
+    { value: "GENERATED", label: "Só geradas por IA" },
   ];
   /** Treino com tempo (minutos por questão vêm da API). */
   timed = false;

@@ -71,7 +71,7 @@ test("figures appear where the prompt marks them, with alt text and the AI capti
 test("practice can be set to generated questions only, with the AI notice and badge", async ({ page }) => {
   await page.goto("/treino");
   await page.getByRole("radio", { name: /Só geradas por IA/ }).check();
-  await expect(page.getByRole("note")).toContainText("Treino só com questões geradas por IA.");
+  await expect(page.getByRole("note")).toContainText("Questões geradas por IA são identificadas e não têm revisão humana.");
   await page.getByLabel("Área do treino").selectOption("Algoritmos");
   await page.getByRole("radio", { name: "5 questões" }).check();
   await page.getByRole("button", { name: "Começar treino" }).click();

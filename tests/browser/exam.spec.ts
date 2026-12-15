@@ -160,7 +160,7 @@ test("partial practice shows real availability and blocks sizes without enough p
   await page.reload();
   await expect(page.getByRole("heading", { name: "Caderno de erros", exact: true })).toBeVisible();
 });
-for (const size of [10, 20, 30]) {
+for (const size of [3, 10, 20, 30]) {
   test(`partial practice pins ${size} distinct items and finalizes with unanswered items`, async ({ page }) => {
     const view = await start(page, size);
     expect(view.items).toHaveLength(size);
