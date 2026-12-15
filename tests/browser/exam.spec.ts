@@ -152,7 +152,8 @@ test("partial practice shows real availability and blocks sizes without enough p
   // Área sem questões: nenhum tamanho é oferecido e não dá para começar.
   await expect(page.getByRole("group", { name: "Quantidade de questões" }).getByRole("radio")).toHaveCount(0);
   await expect(page.getByRole("button", { name: "Começar treino", exact: true })).toBeDisabled();
-  await expect(page.getByText(/^0 questões disponíveis/)).toBeVisible();
+  await expect(page.locator("#practice-availability")).toHaveText("Nenhuma questão disponível. Escolha outra área ou origem.");
+  await expect(page.getByText(/Escolha uma quantidade menor/)).toHaveCount(0);
   await page.getByLabel("Área do treino").selectOption(area);
   await expect(page.getByRole("radio", { name: "30 questões", exact: true })).toBeEnabled();
   await navigateTo(page, "Caderno de erros");
