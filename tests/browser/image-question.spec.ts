@@ -124,7 +124,7 @@ for (const width of [390, 1440]) {
     await page.setViewportSize({ width, height: 900 });
     await page.goto("/questoes");
     await page.getByLabel("Buscar questão").fill(fixture.title);
-    await page.getByRole("button", { name: "Filtrar", exact: true }).click();
+    await page.getByRole("button", { name: "Buscar", exact: true }).click();
     await page
       .getByRole("button", { name: `Resolver: ${fixture.title}` })
       .click();
@@ -197,7 +197,7 @@ test("a pinça amplia apenas o original e Esc devolve o foco", async ({ browser 
   try {
     await page.goto("http://localhost:4200/questoes");
     await page.getByLabel("Buscar questão").fill(fixture.title);
-    await page.getByRole("button", { name: "Filtrar", exact: true }).click();
+    await page.getByRole("button", { name: "Buscar", exact: true }).click();
     await page.getByRole("button", { name: "Resolver: " + fixture.title }).click();
     // Mesmo abaixo de 35% da largura do recorte, o texto não foi solicitado.
     await page.setViewportSize({ width: 280, height: 844 });
@@ -235,7 +235,7 @@ test("uma falha no recorte oferece a transcrição e a fonte sem reservar espaç
   await page.route("**/api/**", route => route.request().resourceType() === "image" ? route.abort() : route.continue());
   await page.goto("/questoes");
   await page.getByLabel("Buscar questão").fill(fixture.title);
-  await page.getByRole("button", { name: "Filtrar", exact: true }).click();
+  await page.getByRole("button", { name: "Buscar", exact: true }).click();
   await page.getByRole("button", { name: "Resolver: " + fixture.title }).click();
   await expect(page.locator(".question-images .missing")).toBeVisible();
   await expect(page.locator(".question-images img")).toHaveCount(0);

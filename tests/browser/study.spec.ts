@@ -7,7 +7,7 @@ for (const width of [390, 1440]) {
     if (!await page.getByLabel("Assunto", { exact: true }).isVisible()) await page.locator(".catalog-more-filters > summary").click();
     await page.getByLabel("Assunto", { exact: true }).selectOption("Banco de dados");
     await page.getByLabel("Buscar questão").fill("transação");
-    await page.getByRole("button", { name: "Filtrar", exact: true }).click();
+    await page.getByRole("button", { name: "Buscar", exact: true }).click();
     const question = page.getByRole("button", { name: "Resolver: Quando uma transação falha" });
     await expect(question).toBeVisible();
     // The SQL question is visible in both the full and filtered catalog.
@@ -49,7 +49,7 @@ test("filter, keyboard response, persistence, failure and retry", async ({
     page.getByRole("heading", { name: "Banco de questões" }),
   ).toBeVisible();
   await page.getByLabel("Buscar questão").fill("inexistente");
-  await page.getByRole("button", { name: "Filtrar", exact: true }).click();
+  await page.getByRole("button", { name: "Buscar", exact: true }).click();
   await expect(
     page.getByRole("heading", { name: "Nenhuma questão nesta seleção" }),
   ).toBeVisible();

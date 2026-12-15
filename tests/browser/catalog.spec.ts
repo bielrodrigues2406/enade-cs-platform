@@ -22,7 +22,7 @@ const catalogUrl = (extra: Record<string, string> = {}) =>
 const pager = (page: Page) =>
   page.getByRole("navigation", { name: "Paginação do banco de questões" });
 const filter = (page: Page) =>
-  page.getByRole("button", { name: "Filtrar", exact: true }).click();
+  page.getByRole("button", { name: "Buscar", exact: true }).click();
 const expectList = async (page: Page, count: number) =>
   expect(page.locator(".question-list > li")).toHaveCount(count);
 

@@ -451,7 +451,7 @@ test("a delayed logout blocks study actions until the guest catalog replaces acc
     );
     // The controls from the old account cannot dispatch new filters or question reads.
     await expect(
-      page.getByRole("button", { name: "Filtrar", exact: true }),
+      page.getByRole("button", { name: "Buscar", exact: true }),
     ).toHaveCount(0);
     await expect(
       page.getByRole("button", { name: /^(Resolver|Revisar):/ }),
