@@ -159,7 +159,7 @@
             }
           } @else if (studyView() === "conquistas") {
             @defer (on immediate) {
-              <app-progress [sessionMode]="session().mode" (study)="back()" (register)="openAccount('register')" />
+              <app-progress (study)="back()" />
             } @placeholder {
               <p role="status">Carregando as conquistas…</p>
             }

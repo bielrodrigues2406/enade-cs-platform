@@ -1,4 +1,3 @@
-import { MascotComponent } from "./mascot.component";
 import { CoreMapComponent } from "./core-map.component";
 import { CoreAreaComponent } from "./core-area.component";
 import { availableInArea, chooseAreaSimulation, type PracticeRequest } from "./practice-request";
@@ -16,7 +15,7 @@ type SheetSummary = { slug: string; area: string; title: string; summary: string
 type Sheet = SheetSummary & { sections: { title: string; points: string[] }[]; pitfalls: string[]; references: string[] };
 
 @Component({
-  imports: [MascotComponent, CoreMapComponent, CoreAreaComponent],
+  imports: [CoreMapComponent, CoreAreaComponent],
   selector: "app-library",
   templateUrl: "./library.component.html",
   styleUrl: "./library.component.css",

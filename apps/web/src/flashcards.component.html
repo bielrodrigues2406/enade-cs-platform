@@ -56,7 +56,7 @@
         </li>
       }
     </ul>
-    <p class="muted">Os cartões voltam no prazo de cada um: quem você achou fácil some por mais tempo; quem errou volta logo.</p>
+    <p class="muted">Os cartões que você errou voltam mais cedo.</p>
     <div class="flash-actions">
       <button type="button" (click)="leave()">Ver baralhos</button>
       @if (totalDue()) { <button type="button" class="outline" (click)="start(null)">Revisar o que ainda vence ({{ totalDue() }})</button> }
@@ -65,31 +65,34 @@
 } @else {
   <section class="page-intro">
     <h1 id="flash-title" tabindex="-1">Flashcards</h1>
-    <p>Tente lembrar antes de virar. O que você errar volta mais cedo.</p>
   </section>
   @if (error()) { <p class="notice" role="alert">{{ error() }}</p> }
   @if (decks(); as list) {
-    @if (!totalDue()) {
-      <p>Nada vence hoje. Você pode descansar ou conhecer cartões novos.</p>
-    }
     <div class="flash-summary">
-      <p><strong>{{ totalDue() }}</strong> {{ totalDue() === 1 ? "cartão vence" : "cartões vencem" }} hoje · {{ reviewedToday() }} {{ reviewedToday() === 1 ? "revisão feita" : "revisões feitas" }} hoje</p>
-      <button type="button" (click)="start(null)">{{ totalDue() ? "Revisar agora" : "Estudar cartões novos" }} <span aria-hidden="true">→</span></button>
+      @if (totalDue()) {
+        <button type="button" (click)="start(null)">Revisar agora ({{ totalDue() }})</button>
+      } @else if (hasNew()) {
+        <button type="button" (click)="start(null)">Estudar cartões novos</button>
+      } @else {
+        <p>Nenhum cartão para revisar agora.</p>
+      }
+      @if (reviewedToday()) { <p>{{ reviewedToday() }} {{ reviewedToday() === 1 ? "revisão" : "revisões" }} hoje</p> }
     </div>
     <ul class="deck-grid">
-      @for (deck of list; track deck.deck; let i = $index) {
-        <li class="deck" [style.--delay]="i">
-          <button type="button" class="deck-card" (click)="start(deck)">
+      @for (deck of list; track deck.deck) {
+        <li class="deck">
+          <button type="button" class="deck-card" (click)="start(deck)" [disabled]="!deck.due && !deck.fresh">
             <span class="deck-stack" aria-hidden="true"><i></i><i></i><i></i></span>
             <span class="deck-area">{{ deck.area }}</span>
             <strong>{{ deck.title }}</strong>
             <span class="deck-desc">{{ deck.description }}</span>
             <span class="flash-ai">Gerado por IA</span>
-            <span class="deck-bar" aria-hidden="true"><span [style.--value]="masteredRatio(deck)"></span></span>
+            @if (deck.mastered) { <span class="deck-bar" aria-hidden="true"><span [style.--value]="masteredRatio(deck)"></span></span> }
             <span class="deck-counts">
               @if (deck.due) { <em class="is-due">{{ deck.due }} para hoje</em> }
-              <span>{{ deck.fresh }} novos</span>
-              <span>{{ percent(deck.mastered, deck.total) }}% guardado</span>
+              @if (deck.fresh) { <span>{{ deck.fresh }} {{ deck.fresh === 1 ? "novo" : "novos" }}</span> }
+              @else if (!deck.due) { <span>Em dia</span> }
+              @if (deck.mastered) { <span>{{ percent(deck.mastered, deck.total) }}% guardado</span> }
             </span>
           </button>
         </li>

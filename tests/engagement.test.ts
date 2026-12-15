@@ -2,11 +2,11 @@ import { after, before, test } from "node:test";
 import assert from "node:assert/strict";
 import { createHash, randomUUID } from "node:crypto";
 import { createApp, db } from "../apps/api/src/main.js";
-import { addDays, currentStreak, rankingName } from "../apps/api/src/engagement.js";
+import { addDays, currentStreak } from "../apps/api/src/engagement.js";
 import { nextInterval, preview, retrievability, review } from "../apps/api/src/fsrs.js";
 import { parseDeck } from "../apps/api/src/study-content.js";
 
-// Meta diária, conquistas, ranking e flashcards (ENG-1, FLASH-1). Usa a
+// Meta diária, conquistas e flashcards (ENG-1, FLASH-1). Usa a
 // questão demonstrativa da base e contas TEST ONLY criadas aqui.
 
 let app: Awaited<ReturnType<typeof createApp>>;
@@ -63,8 +63,6 @@ test("streak counts days with the goal met and forgives one missed day per week"
   assert.equal(currentStreak(counts, 5, today).streak, 2);
   // Hoje ainda não bateu: a sequência vem de ontem.
   assert.equal(currentStreak(new Map([[addDays(today, -1), 5]]), 5, today).streak, 1);
-  assert.equal(rankingName("Maria da Silva Souza"), "Maria S.");
-  assert.equal(rankingName(null), "Estudante");
 });
 
 test("FSRS-5 grows intervals on recall, shrinks them on lapse and follows its retrievability curve", () => {
@@ -128,27 +126,20 @@ test("flashcards schedule each card per person and only accept known cards and g
   assert.equal((await call("sheets/nao-existe", cookie)).status, 404);
 });
 
-test("the constancy ranking lists only accounts that stay visible, by days studied", async () => {
+test("progress is private and ranking endpoints are no longer exposed", async () => {
   const cookie = await guest();
   const email = `ranking-${randomUUID()}@example.invalid`;
   const registered = await call("auth/register", cookie, "POST", { email, password: `test-only-${randomUUID()}`, name: "Ranqueada Teste" });
   assert.equal(registered.status, 201);
   const account = registered.headers.get("set-cookie")!.split(";")[0];
   await json("questions/demo-sql-v1/answer", account, "PUT", { optionId: "demo-sql-v1-1", baseRevision: 0 });
-  let ranking = await json("ranking", account);
-  // O banco de teste tem outras contas: confere pela posição da própria pessoa.
-  assert.ok(ranking.me.position >= 1 && ranking.me.days7 === 1);
-  const mine = ranking.top.find((row: any) => row.me);
-  if (mine) assert.equal(mine.name, "Ranqueada T.");
-  assert.equal(ranking.canJoin, true);
-  await json("me/ranking", account, "PUT", { visible: false });
-  ranking = await json("ranking", account);
-  assert.ok(!ranking.top.some((row: any) => row.me));
-  assert.deepEqual([ranking.visible, ranking.me.position], [false, null]);
-  // Visitante sem conta vê o ranking, mas não entra nele.
+  assert.equal((await json("me/engagement", account)).today, 1);
   const visitor = await guest();
-  assert.equal((await json("ranking", visitor)).canJoin, false);
-  assert.equal((await call("me/ranking", visitor, "PUT", { visible: true })).status, 403);
+  assert.equal((await json("me/engagement", visitor)).today, 0);
+  for (const session of [visitor, account]) {
+    assert.equal((await call("ranking", session)).status, 404);
+    assert.equal((await call("me/ranking", session, "PUT", { visible: true })).status, 404);
+  }
 });
 
 test("recall on cards falls with the time since the last review", async () => {

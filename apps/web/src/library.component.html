@@ -43,7 +43,7 @@
 } @else {
   <section class="page-intro">
     <h1 id="library-title" tabindex="-1">Biblioteca</h1>
-    <p>Escolha uma lição ou vá direto às <a href="#fichas">fichas de uma página</a>.</p>
+    <p><a href="#fichas">Ir às fichas de uma página</a></p>
   </section>
   <app-core-map (open)="openCore($event)" />
   <h2 class="library-sheets-title" id="fichas" tabindex="-1">Fichas de uma página</h2>
@@ -63,20 +63,4 @@
       }
     </ul>
   }
-  <section class="library-soon" aria-labelledby="soon-title">
-    <h2 id="soon-title">Em breve</h2>
-    <div class="soon-grid">
-      <div class="soon-card">
-        <span class="soon-badge">Em breve</span>
-        <app-mascot pose="em-obras" [size]="64" motion="none" />
-        <strong>Materiais por área</strong>
-        <p>PDFs, guias e links indicados pelos professores, organizados por área e ligados às questões.</p>
-      </div>
-      <div class="soon-card">
-        <span class="soon-badge">Em breve</span>
-        <strong>Plano até a prova</strong>
-        <p>Com as semanas que faltam e as suas áreas mais fracas, um roteiro do que estudar em cada semana.</p>
-      </div>
-    </div>
-  </section>
 }
