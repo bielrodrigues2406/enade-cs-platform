@@ -54,6 +54,7 @@
   color: var(--color-accent);
   font-variant-numeric: tabular-nums;
 }
+.folha { container-type: inline-size; }
 .folha-columns {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -192,6 +193,13 @@ tbody tr.is-wrong td { background: var(--color-danger-bg); color: var(--color-da
   .folha-columns { gap: 4px; }
   tbody button { font-size: 0.7rem; }
   tbody td { font-size: var(--text-xs); }
+}
+/* Texto ampliado pode deixar menos de três cabeçalhos legíveis na linha. */
+@container (width < 15rem) {
+  .folha-columns { grid-template-columns: minmax(0, 1fr); }
+  .item-long { display: inline; }
+  .item-short { display: none; }
+  thead th { overflow-wrap: anywhere; }
 }
 @media print {
   .folha { border: 0; padding: 0; box-shadow: none; }
