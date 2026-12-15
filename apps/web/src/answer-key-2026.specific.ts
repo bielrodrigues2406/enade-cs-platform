@@ -336,7 +336,7 @@ Programa principal
     },
     answer: "B",
     confidence: "media",
-    reasoning: "A acerta ao dizer que não existe examinador geral (indecidibilidade do problema da parada), e B acerta ao notar que isso não impede um examinador correto para um programa específico. Ressalva: com x, y, z e w reais, o programa de A não conseguiria enumerar todas as possibilidades (os reais não são enumeráveis). Por isso a questão pode ter outra leitura no gabarito oficial.",
+    reasoning: "O gabarito preliminar do Inep marca A: com x, y, z e w reais, o programa da estudante A não consegue percorrer todas as possibilidades, porque os reais não são enumeráveis, e a proposta do estudante B depende desse programa. A resolução do Caderno marcou B, lendo só a parte sobre o problema da parada: A acerta ao dizer que não existe examinador geral, e B acerta ao notar que isso não impede um examinador correto para um programa específico. Vale a letra do Inep até o gabarito definitivo.",
   },
   {
     number: 29,
@@ -560,7 +560,7 @@ Inst6: ADD R7, R8, R9   ; R7 = R8 + R9` },
     },
     answer: "D",
     confidence: "alta",
-    reasoning: "O modelo é t = 140 + 3,5x. Com inclinação positiva e x ≥ 0, o menor t do modelo é o intercepto, 140 ms, em x = 0. r = 0,82 indica correlação positiva forte, o que derruba A e C, e t aumenta (não diminui) 3,5 ms por unidade, o que derruba B.",
+    reasoning: "O gabarito preliminar do Inep marca B, mas o texto impresso não sustenta essa letra. O modelo é t = 140 + 3,5x: com β₁ = 3,5 positivo, t aumenta 3,5 ms por unidade de x, e B diz que diminui. Pela resolução do Caderno, a resposta é D: com x ≥ 0, o menor t do modelo é o intercepto, 140 ms, em x = 0. r = 0,82 indica correlação positiva forte, o que derruba A e C. A divergência fica registrada até o gabarito definitivo.",
   },
   {
     number: 38,

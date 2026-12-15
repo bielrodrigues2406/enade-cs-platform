@@ -284,7 +284,7 @@ class App {
   roles = signal<string[]>([]);
   adminView = signal(false);
   discursiveView = signal(false);
-  /** Gabarito extraoficial do ENADE 2026: página pública, aberta também a visitantes. */
+  /** Gabarito do ENADE 2026: página pública, aberta também a visitantes. */
   answerKeyView = signal(false);
   /** Página pública de uma trilha (/enade/computacao, /poscomp, /pnd/computacao…). */
   trackView = signal<string | null>(null);
@@ -495,7 +495,7 @@ class App {
     return (this.homeView() || this.trackView() !== null) && !this.accountView() && this.session().mode !== "account" && !this.booting();
   }
   /**
-   * O gabarito extraoficial de 2026 aparece no topo público quando o exame dele
+   * O gabarito de 2026 aparece no topo público quando o exame dele
    * é servido, mesmo antes de haver questões no banco: a página não depende delas.
    */
   readonly publicAnswerKey = computed(() => this.tracks.tracks().some((track) => supportsEnade2026Format(track.id)));

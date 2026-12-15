@@ -46,7 +46,7 @@ test("after studying, a non-blocking nudge offers the news once and they lead to
   await dialog.getByRole("button", { name: /^Ver o gabarito/ }).click();
   await expect(dialog).toBeHidden();
   await expect(page).toHaveURL(/\/gabarito-2026$/);
-  await expect(page.getByRole("heading", { level: 1 })).toContainText("Gabarito extraoficial");
+  await expect(page.getByRole("heading", { level: 1 })).toContainText("Gabarito ENADE 2026");
 
   await page.goto("/questoes");
   await expect(page.getByRole("button", { name: "Novidades", exact: true })).toBeVisible();

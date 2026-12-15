@@ -7,10 +7,11 @@
 
     <div class="ak-header-main">
       <div class="ak-header-copy">
-        <h1 id="ak-title">Gabarito extraoficial {{ exam.title }}</h1>
+        <h1 id="ak-title">Gabarito {{ exam.title }}</h1>
         <p class="ak-note" role="note">
-          <span class="ak-stamp">Extraoficial</span>
-          Resolução da equipe do Caderno, sem vínculo com o Inep. Quando o gabarito oficial sair, vale o oficial.
+          <span class="ak-stamp">Preliminar do Inep</span>
+          As letras são do <a [href]="official.pageUrl" target="_blank" rel="noopener noreferrer">gabarito preliminar publicado pelo Inep</a>.
+          Os comentários são resolução da equipe do Caderno. O gabarito definitivo sai até {{ official.finalExpectedBy }}.
         </p>
       </div>
       <div class="ak-header-art" aria-hidden="true">
@@ -102,7 +103,7 @@
           (openDiscursive)="openPeek({ kind: 'discursive' })"
         />
         <div class="ak-table-notes">
-          <p class="ak-legend"><span class="ak-legend-dot" aria-hidden="true"></span> Com ressalva: a resolução pede uma segunda leitura; confira com o gabarito oficial.</p>
+          <p class="ak-legend"><span class="ak-legend-dot" aria-hidden="true"></span> Com ressalva: a resolução pede uma segunda leitura ou diverge do gabarito do Inep; veja o comentário.</p>
           <p class="ak-booklet">
             <strong>Numeração do caderno {{ booklet().code }}.</strong>
             Os cadernos {{ bookletCodes }} trazem blocos de questões em ordens diferentes. Confira o número do seu
@@ -210,19 +211,19 @@
       <ul class="ak-colophon">
         <li>
           <h3>Transcrição e figuras</h3>
-          <p>Os enunciados foram transcritos das fotos dos cadernos {{ bookletCodes }}, de Ciência da Computação, com as marcações a lápis removidas. Os dois mapas foram recortados das fotos; os diagramas foram redesenhados e os gráficos viraram tabelas com os mesmos valores.</p>
+          <p>Os enunciados foram transcritos das fotos dos cadernos 3101, 3103, 3104 e 3105, de Ciência da Computação, com as marcações a lápis removidas, e conferidos com os PDFs do Inep. O 3102 usa as mesmas questões, na ordem do PDF oficial. Os dois mapas foram recortados das fotos; os diagramas foram redesenhados e os gráficos viraram tabelas com os mesmos valores.</p>
         </li>
         <li>
           <h3>Resolução e autoria</h3>
-          <p>As respostas e os comentários são resolução nossa, escrita com IA e ainda sem revisão de professor. Eles não são o gabarito nem o padrão de resposta do Inep.</p>
+          <p>Os comentários são resolução nossa, escrita com IA e ainda sem revisão de professor. Eles não são o padrão de resposta do Inep.</p>
         </li>
         <li>
           <h3>Questões com ressalva</h3>
           <p>As questões marcadas com ressalva são as que admitem outra leitura. Na questão do desmatamento (SQL), a tabela impressa repete o ano 2023 para Tocantins; pelo total da consulta, a linha deve ser de 2024.</p>
         </li>
         <li>
-          <h3>Conferência oficial</h3>
-          <p>Quando o Inep publicar o gabarito oficial, esta página será conferida e corrigida onde houver diferença.</p>
+          <h3>Conferência com o Inep</h3>
+          <p>Em {{ official.checkedOn }}, comparamos a nossa resolução com o gabarito preliminar: {{ poolSize - divergentCount }} das {{ poolSize }} questões batem. Nas {{ divergentCount }} restantes, a página usa a letra do Inep e o comentário explica a diferença. A discursiva só terá padrão de resposta com o gabarito definitivo.</p>
         </li>
       </ul>
     </section>

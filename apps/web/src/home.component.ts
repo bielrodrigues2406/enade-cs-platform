@@ -303,7 +303,7 @@ export class HomeComponent implements OnChanges {
     const date = new Date(iso);
     return `${String(date.getDate()).padStart(2, "0")}/${String(date.getMonth() + 1).padStart(2, "0")}`;
   }
-  /** Até duas semanas depois da prova o painel lembra do gabarito extraoficial. */
+  /** Até duas semanas depois da prova o painel lembra do gabarito de 2026. */
   justAfterExam() {
     if (!this.isEnadeComputing()) return false;
     const daysSince = Math.round((startOfDay(this.now).getTime() - EXAM_DATE.getTime()) / DAY);

@@ -1,18 +1,18 @@
 import { test, expect, type Page } from "@playwright/test";
 
-// Gabarito extraoficial do ENADE 2026 (GAB-26): página pública, sem conta,
+// Gabarito do ENADE 2026 (GAB-26): página pública, sem conta,
 // mesa unificada de conferência (folha Inep | cartão-resposta), painel rápido sem perder a rolagem,
 // caderno paginado, busca e abas de caderno.
 
 const noHorizontalScroll = (page: Page) =>
   page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth);
 
-test("the public page header links to the unofficial answer key", async ({ page }) => {
+test("the public page header links to the answer key", async ({ page }) => {
   await page.goto("/");
   await page.getByRole("navigation", { name: "Principal" }).getByRole("link", { name: "Gabarito ENADE 2026" }).click();
   await expect(page).toHaveURL(/\/gabarito-2026$/);
-  await expect(page.getByRole("heading", { level: 1 })).toContainText("Gabarito extraoficial");
-  await expect(page.getByRole("note")).toContainText("sem vínculo com o Inep");
+  await expect(page.getByRole("heading", { level: 1 })).toContainText("Gabarito ENADE 2026");
+  await expect(page.getByRole("note")).toContainText("gabarito preliminar publicado pelo Inep");
 });
 
 test("the answer sheet peeks questions without losing scroll and can jump into the notebook", async ({ page }) => {
@@ -28,7 +28,7 @@ test("the answer sheet peeks questions without losing scroll and can jump into t
   await q20Btn.click();
   const peek = page.locator("dialog.peek");
   await expect(peek).toBeVisible();
-  await expect(peek.getByRole("article", { name: "Questão 20" })).toContainText("Resposta: C");
+  await expect(peek.getByRole("article", { name: "Questão 20" })).toContainText("Gabarito do Inep: C");
   const scrollDuringPeek = await page.evaluate(() => Math.round(window.scrollY));
   expect(Math.abs(scrollDuringPeek - scrollBefore)).toBeLessThanOrEqual(2);
   await page.keyboard.press("Escape");
@@ -145,7 +145,7 @@ test("the notebook turns one leaf at a time, supports spoiler-free mode and two-
   const reveal = page.getByRole("button", { name: "Revelar gabarito" });
   await expect(reveal).toBeVisible();
   await reveal.click();
-  await expect(page.getByRole("article", { name: "Questão 02" })).toContainText("Resposta: A");
+  await expect(page.getByRole("article", { name: "Questão 02" })).toContainText("Gabarito do Inep: A");
   await page.getByLabel("Ocultar gabarito").uncheck();
 
   // Modo duas páginas no desktop largo.
@@ -215,8 +215,8 @@ test("caderno 3101 has a direct link, its own marks and a complete key", async (
   await expect(page.locator(".ak-score")).toContainText("1 de 1 marcada");
   await tab.focus();
   await page.keyboard.press("ArrowRight");
-  await expect(page.getByRole("tab", { name: "Caderno 3103" })).toBeFocused();
-  await expect(page).toHaveURL(/\/gabarito-2026$/);
+  await expect(page.getByRole("tab", { name: "Caderno 3102" })).toBeFocused();
+  await expect(page).toHaveURL(/caderno=3102/);
   await expect(page.locator(".ak-score")).toContainText("Nenhuma questão marcada ainda.");
   await page.keyboard.press("Home");
   await expect(tab).toBeFocused();
@@ -227,5 +227,16 @@ test("caderno 3101 has a direct link, its own marks and a complete key", async (
   // Link direto para folha específica do caderno 3101 (autômato da questão 17).
   await page.goto("/gabarito-2026?caderno=3101&q=17");
   await expect(page.getByRole("article", { name: "Questão 17" })).toContainText("Autômato");
+  expect(await noHorizontalScroll(page)).toBe(true);
+});
+
+test("a question where our resolution diverges shows the Inep letter and explains the difference", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/gabarito-2026?q=37");
+  const question = page.getByRole("article", { name: "Questão 37" });
+  await expect(question).toContainText("Gabarito do Inep: B");
+  await expect(question).toContainText("A resolução do Caderno marcou D.");
+  await expect(question.getByText("Alternativa B, resposta do gabarito do Inep")).toBeAttached();
+  await expect(page.getByRole("tab", { name: "Caderno 3102" })).toBeVisible();
   expect(await noHorizontalScroll(page)).toBe(true);
 });

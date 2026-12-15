@@ -1,9 +1,9 @@
-import { DEFAULT_BOOKLET } from "./answer-key-2026.booklets";
+import { DEFAULT_BOOKLET, type Booklet } from "./answer-key-2026.booklets";
 import { DISCURSIVE_QUESTION } from "./answer-key-2026.discursive";
 import { LETTERS, type ExamPart, type Letter, type ObjectiveQuestion } from "./answer-key-2026.types";
 
-// Ponto de entrada do gabarito extraoficial: dados da prova, cadernos
-// e as contas puras da página (placar, áreas e busca).
+// Ponto de entrada do gabarito do ENADE 2026: dados da prova, cadernos,
+// gabarito do Inep e as contas puras da página (placar, áreas e busca).
 
 export const ANSWER_KEY_EXAM = {
   title: "ENADE 2026",
@@ -14,6 +14,7 @@ export const ANSWER_KEY_EXAM = {
 } as const;
 
 export { BOOKLETS, DEFAULT_BOOKLET, bookletByCode, otherBookletNumbers, type Booklet } from "./answer-key-2026.booklets";
+export { OFFICIAL_KEY, OFFICIAL_BOOKLET_KEYS } from "./answer-key-2026.official";
 /** As 45 objetivas do caderno 3103, na ordem do caderno. */
 export const OBJECTIVE_QUESTIONS: readonly ObjectiveQuestion[] = DEFAULT_BOOKLET.questions;
 /** A discursiva é compartilhada entre os cadernos. */
@@ -23,6 +24,12 @@ export const PART_LABEL: Record<ExamPart, string> = {
   geral: "Formação Geral",
   especifico: "Componente específico",
 };
+
+/** Questões do acervo em que a resolução do Caderno difere do gabarito do Inep. */
+export function divergentQuestionIds(booklets: readonly Booklet[]): string[] {
+  const ids = booklets.flatMap((booklet) => booklet.questions.flatMap((q, i) => (q.ownAnswer ? [booklet.ids[i]] : [])));
+  return [...new Set(ids)];
+}
 
 /** Respostas marcadas por quem confere: número da questão → letra. */
 export type Marks = Readonly<Record<number, Letter>>;

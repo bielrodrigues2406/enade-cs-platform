@@ -4,7 +4,7 @@ import { MascotComponent } from "./mascot.component";
 import { SECTION_PATHS } from "./study-navigation";
 
 /**
- * Chamada para o gabarito extraoficial na página inicial. É um link de verdade
+ * Chamada para o gabarito de 2026 na página inicial. É um link de verdade
  * (abre em outra aba, pode ser copiado); o clique simples navega dentro do app.
  */
 @Component({

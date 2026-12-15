@@ -33,7 +33,7 @@ const FORMATS: Record<string, object[]> = {
 
 test("the home follows the open exam and keeps ENADE extras out of POSCOMP", async ({ page, context }) => {
   await signUp(context);
-  // Cinco dias depois do ENADE 2026: sem contagem regressiva e com o gabarito extraoficial.
+  // Cinco dias depois do ENADE 2026: sem contagem regressiva e com a chamada do gabarito.
   await page.clock.setFixedTime(new Date(2026, 11, 4, 20, 0));
   await page.route("**/api/tracks", (route) => route.fulfill({ json: { tracks: TRACKS } }));
   await page.route("**/api/tracks/*", (route) => {
