@@ -1,6 +1,6 @@
 import { Component, computed, input, output, signal } from "@angular/core";
 import { shelfFamilies, yearsLabel, type ExamTrack } from "./exam-tracks";
-import { joinNames, plural } from "./landing-collection";
+import { plural } from "./landing-collection";
 import { isPlainClick } from "./public-pages";
 
 /** Com mais trilhas que isso, o sumário ganha o filtro por exame, curso ou banca. */
@@ -36,13 +36,12 @@ export class ExamIndexComponent {
       .filter((group) => group.tracks.length);
   });
 
-  readonly summary = computed(() => {
-    const live = this.tracks().filter((track) => track.available).map((track) => track.name);
-    const soon = this.tracks().filter((track) => !track.available).map((track) => track.name);
-    const parts = [];
-    if (live.length) parts.push(`${joinNames(live)} já ${live.length === 1 ? "tem" : "têm"} questões.`);
-    if (soon.length) parts.push(`${joinNames(soon)} ${soon.length === 1 ? "está" : "estão"} em preparação, com as provas oficiais já publicadas.`);
-    return parts.join(" ");
+  /** Nota editorial independente. Sai assim que a família aparece no catálogo. */
+  readonly showOrderPreview = computed(() => {
+    if (this.families().some(({ family }) => family.id === "OAB" || family.slug === "oab")) return false;
+    const terms = fold(this.filter()).split(/\s+/).filter(Boolean);
+    const words = ["oab", "exame", "de", "ordem", "unificado", "primeira", "fase", "direito"];
+    return terms.every((term) => words.some((word) => word.startsWith(term)));
   });
 
   meta(track: ExamTrack): string {

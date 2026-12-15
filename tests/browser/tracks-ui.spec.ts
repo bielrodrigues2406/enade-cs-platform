@@ -285,9 +285,9 @@ test("exam shelf switches exam context, opens the /poscomp course page, and pres
   await page.locator("header").getByRole("button", { name: /^Prova aberta: POSCOMP\./ }).click();
   await dialog.getByRole("link", { name: "Página da prova POSCOMP" }).click();
   await expect(page).toHaveURL(/\/poscomp$/);
-  await expect(page.getByRole("heading", { name: "Estude pelas provas que já caíram.", level: 1 })).toBeVisible();
-  await expect(page.locator(".in-kicker")).toHaveText(/^POSCOMP Exame Nacional para Ingresso na Pós-Graduação em Computação/);
-  await expect(page.getByText("A prova oficial do POSCOMP, de 2024,")).toBeVisible();
+  await expect(page.getByRole("heading", { name: "POSCOMP", level: 1 })).toBeVisible();
+  await expect(page.locator(".in-kicker")).toHaveText(/^Exame Nacional para Ingresso na Pós-Graduação em Computação/);
+  await expect(page.getByText("A prova oficial de 2024,")).toBeVisible();
   const exam = page.getByRole("region", { name: "Como é a prova." });
   await expect(exam.getByRole("img", { name: /^Mapa da prova: 20 questões de Matemática, 30 questões de Fundamentos da Computação e 20 questões de Tecnologia de Computação\.$/ })).toBeVisible();
   await expect(exam).toContainText("2022–2025");

@@ -53,22 +53,22 @@ const enadeShelf: Shelf = {
   last: 2021,
 };
 
-test("the kicker names the course and its degrees, or the exam in full when it is a single course", () => {
-  assert.deepEqual(courseKicker(enade, enadeShelf), { family: "ENADE", detail: "Computação · Bacharelado e Licenciatura" });
-  // Antes de o acervo chegar, só o curso.
-  assert.deepEqual(courseKicker(enade, null), { family: "ENADE", detail: "Computação" });
-  assert.deepEqual(courseKicker(poscomp, null), { family: "POSCOMP", detail: "POSCOMP por extenso" });
+test("the subtitle adds degrees or the exam name in full without repeating the course", () => {
+  assert.deepEqual(courseKicker(enade, enadeShelf), "Bacharelado e Licenciatura");
+  // O título já identifica o curso.
+  assert.deepEqual(courseKicker(enade, null), "");
+  assert.deepEqual(courseKicker(poscomp, null), "POSCOMP por extenso");
 });
 
 test("the lead uses the track counts, with the right article, and says when the exams are on the way", () => {
   assert.equal(
     courseLead(enade),
-    "As 9 provas oficiais do ENADE Computação, de 2005 a 2021, questão por questão, com o gabarito do Inep. Resolva no navegador, confira cada resposta e volte ao que errou.",
+    "As 9 provas oficiais de 2005 a 2021, com o gabarito do Inep.",
   );
-  assert.match(courseLead(poscomp), /^A prova oficial do POSCOMP, de 2025, questão por questão, com o gabarito da SBC\./);
+  assert.match(courseLead(poscomp), /^A prova oficial de 2025, com o gabarito da SBC\./);
   assert.equal(
     courseLead(pnd),
-    "As questões oficiais da PND Computação estão em preparação. Elas entram aqui questão por questão, com o gabarito do Inep, assim que forem conferidas.",
+    "Questões oficiais em preparação.",
   );
   assert.equal(courseAskLead(pnd), "Busque um assunto. As provas da PND Computação onde ele caiu se acendem.");
 });

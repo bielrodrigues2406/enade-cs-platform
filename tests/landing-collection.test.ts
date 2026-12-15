@@ -122,9 +122,11 @@ test("the fan keeps the hand-picked covers first, only title pages and an odd co
 test("texts name the exams with the right article and keep numbers in pt-BR", () => {
   assert.equal(
     leadText([enade, poscomp, pnd]),
-    "As provas oficiais do ENADE Computação e do POSCOMP, questão por questão, com o gabarito da banca. Resolva no navegador, confira cada resposta e volte ao que errou.",
+    "Resolva questões do ENADE Computação e do POSCOMP com gabarito oficial.",
   );
-  assert.match(leadText([{ ...pnd, available: true }]), /^As provas oficiais da PND Computação,/);
+  assert.match(leadText([{ ...pnd, available: true }]), /^Resolva questões da PND Computação /);
+  const expanded = Array.from({ length: 200 }, (_, index) => ({ ...enade, name: `Curso ${index}` }));
+  assert.equal(leadText(expanded), "Resolva questões de provas anteriores com gabarito oficial.");
   const [enadeShelf, poscompShelf] = buildShelves([enade, poscomp], collection);
   assert.equal(shelfNote(enadeShelf), "4 provas, 2005–2021, gabarito do Inep");
   assert.equal(shelfNote(poscompShelf), "2 provas, 2025–2026, gabarito da SBC");

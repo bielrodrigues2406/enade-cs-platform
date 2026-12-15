@@ -1,24 +1,21 @@
 <div class="in" #page>
   <section class="in-hero" [class.is-bare]="state() !== 'loading' && !fan().length" aria-labelledby="in-title">
     <div class="in-intro">
-      @if (kicker(); as kicker) {
-        <p class="in-kicker"><span>{{ kicker.family }}</span> {{ kicker.detail }}</p>
-      }
       @if (bookmark(); as last) {
-        <p class="continue-label">Continuar de onde parou</p>
         <h1 class="continue-title" id="in-title">{{ last.title }}</h1>
         <p class="continue-reference">{{ last.reference }}</p>
         <button class="continue-study" (click)="resume.emit(last.id)">Continuar <span aria-hidden="true">→</span></button>
       } @else {
-      <h1 id="in-title">{{ heading() }}</h1>
-      <p class="in-lead">{{ lead() }}</p>
-      @if (browsable()) {
-        <div class="in-actions">
-          <button type="button" (click)="goToShelf()">Escolher uma prova</button>
-          <button type="button" class="outline" (click)="goToSearch()">Buscar um assunto</button>
-        </div>
-      }
-      <p class="in-terms">Grátis, sem anúncios e com a fonte oficial em cada questão.</p>
+        <h1 id="in-title">{{ heading() }}</h1>
+        @if (kicker(); as detail) { <p class="in-kicker">{{ detail }}</p> }
+        <p class="in-lead">{{ lead() }}</p>
+        @if (browsable()) {
+          <div class="in-actions">
+            <button type="button" (click)="goToShelf()">Escolher uma prova</button>
+            <button type="button" class="outline" (click)="goToSearch()">Buscar um assunto</button>
+          </div>
+          @if (!signedIn()) { <p class="in-terms">Grátis e sem anúncios. Comece sem cadastro.</p> }
+        }
       }
     </div>
     <div class="in-stage" [hidden]="state() !== 'loading' && !fan().length">
@@ -29,7 +26,9 @@
       }
       <p class="in-facts">
         @if (facts(); as facts) {
-          <b>{{ number(facts.editions) }}</b> cadernos oficiais · <b>{{ number(facts.questions) }}</b> questões · {{ facts.first }} a {{ facts.last }}
+          @if (!courseTrack()) { <b>{{ number(facts.editions) }}</b> cadernos oficiais · }
+          <b>{{ number(facts.questions) }}</b> {{ facts.questions === 1 ? 'questão' : 'questões' }}
+          @if (!courseTrack()) { · {{ facts.first }} a {{ facts.last }} }
         } @else if (state() === "loading") {
           Abrindo o acervo…
         }
@@ -86,15 +85,13 @@
               @if (count(); as line) {
                 @if (line.kind === "idle" && resolved()) {
                   <b>{{ number(matches().length) }}</b> {{ matches().length === 1 ? "questão" : "questões" }} com resolução.
-                } @else if (line.kind === "idle") {
-                  <b>{{ number(line.questions) }}</b> questões oficiais em {{ number(line.editions) }} provas. Digite um assunto.
                 } @else if (line.kind === "found") {
                   <b>{{ number(line.total) }}</b> {{ line.total === 1 ? "questão" : "questões" }} sobre <strong>“{{ line.query }}”</strong>
                   @if (line.split.length) {
                     <span class="in-split"> ({{ splitText(line.split) }})</span>
                   }
                   em {{ line.editions }}&nbsp;de&nbsp;{{ line.ofEditions }}&nbsp;{{ line.ofEditions === 1 ? "prova" : "provas" }}
-                } @else {
+                } @else if (line.kind === "none") {
                   Nada sobre <strong>“{{ line.query }}”</strong> {{ line.where }}.
                   @if (line.elsewhere.length) {
                     Caiu em
@@ -177,7 +174,7 @@
     <section class="in-close" [class.has-dudu]="mascot.enabled()" aria-labelledby="in-close-title">
       <div class="in-close-text">
         <h2 id="in-close-title">Seu caderno lembra o que você errou.</h2>
-        <p>Com uma conta grátis, suas respostas ficam guardadas em qualquer aparelho: você retoma a prova de onde parou e volta ao que errou no caderno de erros.</p>
+        <p>Com uma conta grátis, você continua a prova em qualquer aparelho.</p>
         <div class="in-actions">
           <button type="button" (click)="register.emit()">Criar conta grátis</button>
           <button type="button" class="outline" (click)="start.emit()">Abrir o banco de questões</button>

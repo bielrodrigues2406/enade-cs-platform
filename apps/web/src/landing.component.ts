@@ -45,11 +45,8 @@ const SEARCH_DEBOUNCE_MS = 140;
 const RESULT_PAGE_SIZE = 12;
 /** Id do campo de busca: o atalho "/" e o botão "Buscar um assunto" levam a ele. */
 export const LANDING_SEARCH_ID = "isso-ja-caiu-assunto";
-const HOME_ASK_LEAD = "Busque um assunto. As provas onde ele caiu se acendem, com o número de questões.";
+const HOME_ASK_LEAD = "Veja em quais provas o assunto apareceu.";
 const HEADING = "Estude pelas provas que já caíram.";
-/** Curso sem provas publicadas: o título não promete o que ainda não está aqui. */
-const PENDING_HEADING = "As provas estão a caminho.";
-
 type LoadState = "loading" | "ready" | "error";
 
 /** Acervo da última visita, enquanto a aba estiver aberta: voltar à página não pisca vazia. */
@@ -139,7 +136,7 @@ export class LandingComponent implements OnInit, OnChanges, OnDestroy {
   });
   /** Há provas para escolher: a página inicial e os cursos já publicados. */
   readonly browsable = computed(() => this.courseTrack()?.available ?? true);
-  readonly heading = computed(() => (this.browsable() ? HEADING : PENDING_HEADING));
+  readonly heading = computed(() => this.courseTrack()?.name ?? HEADING);
 
   /** Texto digitado, escopo escolhido e o último resultado mostrado. */
   readonly query = signal("");
