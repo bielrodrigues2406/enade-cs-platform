@@ -1,6 +1,19 @@
 REVISÃO INDEPENDENTE   /   QUAL PLATAFORMA VOCÊ REABRIRIA AMANHÃ?
 
+Imagine que você só possa deixar um dos dois sites aberto no celular de alguém que chega cansado às 22h, tem doze minutos e ontem errou uma questão que ainda não entendeu. Qual aba você fecha? Em que instante o outro produto ganhou? Se sua resposta mudar para quem está chegando pela primeira vez, mostre a razão. Trate a situação como hipótese, sem inventar a reação de uma pessoa.
+
 Faça uma crítica franca do Caderno e do OK Passei. Você pode concluir que qualquer um dos dois é melhor, inclusive por larga margem. Não tente agradar ao proprietário nem compensar cada crítica com um elogio. O investimento em uma animação, a sofisticação de uma capa e o tamanho de um catálogo não dão pontos por si sós. Declare sua preferência e sustente-a com o que o aluno vê, entende e consegue fazer. Não invente simetria. Separe gosto visual, hipótese sobre uso e efeito demonstrado.
+
+Quem pediu esta avaliação é dono de um dos produtos. Isso é um conflito de interesse. Não use a preferência dele, o parecer da equipe ou a fama de uma referência como evidência. Critique decisões de produto. Não infira competência, esforço, prazo ou uso de IA por quem desenhou uma tela.
+
+COMO ENTREGAR UMA ANÁLISE GRANDE SEM PERDER A PERGUNTA
+
+Faça quatro entregas numeradas dentro da mesma conversa. Avance sem aguardar aprovação entre elas, enquanto houver espaço. Se houver limite, indique a última página realmente vista e deixe uma linha de retomada com o próximo arquivo, questão pendente e fase. Preserve o parecer inicial para podermos ver onde você mudou de ideia.
+
+I. Primeira impressão e escolha pessoal. Até 180 palavras, antes dos pareceres da equipe.
+II. Provas visuais. Cubra as páginas 01–13, 14–25 e 26–37, depois os vídeos. Analise cada tarefa e reconstrua uma jornada inteira.
+III. Contestação. Consulte o inventário, fontes externas e código disponível. Procure o que derruba a leitura inicial. Só então compare com os pareceres anteriores.
+IV. Decisão de produto. Uma página para Gabriel, seguida dos anexos verificáveis. Aponte a mudança que mais reduziria a vontade de abandonar o estudo. Explique o que pode ser removido já e o que depende de dados, engenharia ou revisão editorial.
 
 ONDE ESTÁ CADA COISA
 
@@ -52,6 +65,31 @@ Imagine uma pessoa cansada às 22h. Em 01–05, o que ela vê primeiro, onde toc
 
 Analise identidade, tipografia em português, espaço, ilustrações, cores, profundidade e hierarquia. Aponte dois elementos reconhecíveis e dois vícios de composição, com consequências para a leitura. Separe gosto pessoal de problema funcional. Não atribua a origem das imagens a uma ferramenta pela aparência.
 
+ONDE O PRODUTO PERDE O ALUNO
+
+Procure o primeiro instante em que estudar vira trabalho de operar uma interface. Para cada jornada, descreva a intenção na linguagem do aluno, o que aparece, a escolha mais provável, o custo de uma escolha errada, a rota de volta e o sinal de que a tarefa terminou. Marque o trecho de fluxo ausente entre duas imagens. Não invente cliques ou reações.
+
+• “Tenho doze minutos.” Retomar uma tarefa, encontrar a primeira ação útil e sair com segurança. Compare a tarefa de ontem com uma recomendação nova. Se prova em curso, questão e lição disputam prioridade, escreva a regra de precedência e sua exceção.
+• “Quero a prova da minha universidade.” Distinguir ingresso, concurso e curso avaliado. Seguir até um item reconhecível. Mostrar o que fazer quando a universidade existe, mas a edição pedida não tem conteúdo publicado.
+• “Quero três questões, só originais.” Encontre qualquer lugar em que a seleção prometida possa divergir do conjunto entregue. Explique como o aluno confere antes de começar. Separe evidência visível e hipótese sobre o servidor.
+• “Não entendi por que errei.” Distinguir escolha, gabarito, evidência e próximo passo. Compare o melhor caso da demonstração à correção mais comum, inclusive sem explicação, sem figura e com uma explicação longa. Que parte preserva a dignidade de quem acabou de errar?
+• “Amanhã quero saber se aprendi.” Compare repetir a mesma pergunta, tentar uma variação e resolver uma questão oficial de outra edição. Desenhe um caminho que funcione quando não existir item equivalente revisado.
+• “Hoje troquei de prova e de aparelho.” Localizar o histórico certo, sem atravessar cursos ou contas. Identificar o que pertence à pessoa, à trilha, à sessão e ao navegador. Incluir perda de rede na confirmação, recarga e retorno após logout.
+
+Para cada jornada, identifique a decisão mais cansativa, o salto de contexto mais perigoso e o lugar exato em que o produto reconquista a confiança do aluno. Transforme a crítica mais importante em um teste que alguém consiga executar sem ouvir sua explicação.
+
+EXAMINE O QUE PARECE BOM DEMAIS PARA SER QUESTIONADO
+
+1. Troca de identidade. Imagine o conteúdo e a paleta de uma plataforma nas posições da outra, mantendo geometria e textos. Depois imagine ambas sem marca, capa, personagem ou animação. O que ainda tornaria uma mais fácil ou acolhedora? Diga o que é inferência. Não afirme que fez um teste cego. Mostre como verificar o efeito alterando uma variável de cada vez.
+
+2. Teste de subtração. Nas páginas 01, 04, 10, 16 e 18, faça uma versão com um terço a menos de elementos que exigem atenção. Liste cada remoção e seu destino. Depois reponha o primeiro elemento cuja falta realmente prejudicaria o aluno. Mostre uma tela na qual acrescentar informação é mais importante que limpar. Preserve nomes acessíveis, orientação, procedência e saída. Se a meta piorar a tarefa, rejeite-a.
+
+3. Auditoria de promessas. Para cada produto, selecione as três frases ou controles com maior risco de interpretação errada. Registre texto literal curto, expectativa criada, evidência do que acontece, exceção, consequência e menor correção possível. Inclua a opção de apagar o texto. Procure o caso em que a cópia parece ruim porque o comportamento é ambíguo. Corrija o comportamento primeiro.
+
+4. Leitura visual em três distâncias. Escolha um par de entradas, um de listas e um de leitura. Descreva a silhueta à distância, a ordem dos blocos em tamanho normal e o acabamento de uma linha ampliada. Confira corpo do texto, comprimento de linha, entrelinha, pesos, hierarquia de ações, largura útil, contraste do texto secundário, alinhamento de números, quebras em português e consistência dos controles. Compare dois exemplos do mesmo componente em páginas distintas. Só declare família tipográfica, pixels, contraste numérico ou nível WCAG com medição ou código. Não confunda resolução da prancha com a janela real.
+
+5. Desempenho na centésima visita. Julgue separadamente encantar, orientar, responder ao gesto e deixar ler. Aponte o que envelheceria primeiro. Qual detalhe vale manter mesmo sem economizar tempo? Qual detalhe parece premium na captura e perde valor quando a pessoa tem pressa? O que se tornaria cansativo em ambas as plataformas? Nunca use frequência de abertura como substituto de aprendizagem.
+
 DECISÕES DE DESIGN
 
 1. Em 02–04, escolha A, B ou uma alternativa concreta para conta nova, retorno interrompido e volta a uma lição. Diga o que fica acima da dobra de 320 px e onde reaparecem as funções removidas. O Fichário é a direção escolhida. Aponte atalhos redundantes, como trocar de objetivo e o que recolher ao começar a estudar.
@@ -82,9 +120,38 @@ DECISÕES DE DESIGN
 
 14. Em 36–37, diferencie as consequências de entrar, criar conta e continuar como visitante. Revise os campos, erros potenciais, ajuda de senha, contraste, botões e informação que falta. Proponha uma solução para a primeira visita sem respostas e para quem possui respostas de visitante. Aponte compromissos com o aluno que ainda exigem teste em outro navegador.
 
+MOVIMENTO E REFERÊNCIAS    /    SÓ DEPOIS DA PRIMEIRA LEITURA
+
+Volte aos oito vídeos atuais. Para cada um, indique duração realmente acessível e um instante decisivo. Para a mudança mais importante, cite o segundo antes, durante e depois. Descreva o que saiu, o que permaneceu como referência espacial, quando se pode ler e quando o controle responde. Vídeo não mede a latência do toque sem que o gesto e a resposta tenham sido registrados. Examine interrupção, rolagem inversa, imagem atrasada, movimento reduzido e repetição. Quando faltar filmagem, especifique o ensaio.
+
+Confronte o Angular com os cinco vídeos de laboratório do PR 107. Julgue o que sobreviveu à implementação, o que ficou pior, o que só parece bom numa sequência ensaiada e o que o produto real resolveu melhor. Localize o Fichário a partir de 00:14 na comparação dos três menus. Use os estudos B1, B2 e B3 para testar se a escolha continua defensável. As imagens e os exemplos experimentais desses vídeos são referências de design.
+
+https://raw.githubusercontent.com/bielrodrigues2406/enade-cs-platform/767f7f6f820280adcbaea99b99bf8bebe003f7f2/design/caderno-estudo/videos/00-retratos.mp4
+https://raw.githubusercontent.com/bielrodrigues2406/enade-cs-platform/767f7f6f820280adcbaea99b99bf8bebe003f7f2/design/caderno-estudo/videos/01-enade.mp4
+https://raw.githubusercontent.com/bielrodrigues2406/enade-cs-platform/767f7f6f820280adcbaea99b99bf8bebe003f7f2/design/caderno-estudo/videos/02-enem.mp4
+https://raw.githubusercontent.com/bielrodrigues2406/enade-cs-platform/767f7f6f820280adcbaea99b99bf8bebe003f7f2/design/caderno-estudo/videos/03-questoes.mp4
+https://raw.githubusercontent.com/bielrodrigues2406/enade-cs-platform/767f7f6f820280adcbaea99b99bf8bebe003f7f2/design/caderno-estudo/videos/04-concursos.mp4
+https://raw.githubusercontent.com/bielrodrigues2406/enade-cs-platform/76f22bd136e493e9cafa7c1a5a23a4b9eabfd113/docs/reviews/menus/tres-menus-1080x1920.mp4
+https://raw.githubusercontent.com/bielrodrigues2406/enade-cs-platform/01ff59881b48175a74cf4755716288e2ae215909/docs/reviews/leitura/B1.mp4
+https://raw.githubusercontent.com/bielrodrigues2406/enade-cs-platform/01ff59881b48175a74cf4755716288e2ae215909/docs/reviews/leitura/B2.mp4
+https://raw.githubusercontent.com/bielrodrigues2406/enade-cs-platform/01ff59881b48175a74cf4755716288e2ae215909/docs/reviews/leitura/B3.mp4
+Índice histórico de 36 vídeos, com sobreposição entre as listas
+https://raw.githubusercontent.com/bielrodrigues2406/enade-cs-platform/01ff59881b48175a74cf4755716288e2ae215909/docs/reviews/acervo/VIDEOS.md
+
+A RECONSTRUÇÃO QUE DECIDE A RODADA
+
+Escolha a tela com o maior prejuízo para o aluno. Assuma por um momento que o desenho atual precisa ser abandonado. Reconstrua a mesma tarefa de três maneiras, usando exatamente os mesmos dados, a mesma largura e uma hipótese diferente em cada caso. Uma opção deve mudar a estrutura de navegação, outra deve explorar uma relação mais humana sem acrescentar texto motivacional e a terceira deve resultar de uma ideia sua que a equipe não pediu. Não aceite três variações de cor, raio ou ilustração. Compare a vencedora com a solução original. Se a atual vencer, mostre por quê.
+
+Para a opção escolhida, desenhe um percurso de cinco momentos. Mostre entrada, escolha, leitura, erro e volta no dia seguinte. Entregue a composição em 390 × 844 e a adaptação para 1440. Especifique o que o usuário lê, em ordem, com textos finais em português, alvo principal, posição do foco, o que aparece acima da dobra, o que foi retirado e onde reaparece. Inclua a alternativa de 320 px, texto a 200%, orientação horizontal, teclado, leitor de tela e preferência por movimento reduzido. Se puder gerar uma prancha visual original na conversa, mostre o antes e a proposta lado a lado. Caso contrário, use diagramas de texto alinhados e dimensões propostas. Não invente enunciado oficial, comentário pedagógico, dado de progresso ou aprovação institucional.
+
+Faça uma segunda proposta em que nenhuma nova função possa ser lançada, nenhuma imagem seja gerada e nenhum serviço seja criado. Escolha uma mudança de ordem, uma de texto e uma de interação. Qual delas, sozinha, faria o Caderno parecer mais humano já na próxima visita?
+
 COBERTURA OBRIGATÓRIA
 
 Separe o relatório executivo do anexo técnico. No anexo, entregue pelo menos uma linha por página, da 01 à 37, identificando os quadros de fato vistos, tarefa, primeiro ponto de atenção, ação dominante, informação que sobra, informação que falta, mudança ou manutenção justificada e teste de aceitação. Arriscar uma hipótese com pouca evidência exige indicá-la como hipótese. Se uma página estiver inacessível, marque-a como pendência e especifique a captura necessária. No fim, conte páginas vistas, incompletas e não vistas. Use “não se aplica” quando couber. Não invente defeito para preencher a tabela.
+
+Use o caderno de revisão em branco, se disponível. Ele já lista os 99 códigos, 37 páginas, oito gravações e seis jornadas, sem opinião preenchida. Se não puder editar planilha, devolva tabelas em Markdown ou CSV com os mesmos identificadores. Não marque uma página como vista só por ter encontrado sua legenda. A repetição de 11b em 25b não conta como uma segunda confirmação.
+https://raw.githubusercontent.com/bielrodrigues2406/enade-cs-platform/codex/estudo-essencial/docs/reviews/essencial/comparativo/Revisao-independente.xlsx
 
 Para a segunda leitura, só depois de registrar seu julgamento visual, consulte Inventario-para-revisao.txt no link ou anexo indicado. Relacione cada estado de interface sem evidência a uma forma de verificar. Em particular, avalie conta e recuperação, rotação e texto ampliado, carregamento, erro de rede, teclado, leitor de tela, prova incompleta, tempo esgotado, troca de prova, exclusão, curadoria, importação, falha de correção e histórico entre dispositivos. Não interprete a planilha da equipe como parecer independente.
 
@@ -106,6 +173,12 @@ Faça uma avaliação individual de cada hipótese abaixo. O limite de três esc
 
 Em cada hipótese, dê um veredito entre fazer agora, experimentar, adiar ou abandonar. Informe a necessidade, melhor evidência, risco, alternativa menor, dependências, custo relativo, métrica de benefício, efeito adverso e critério objetivo de interrupção. Diga quais requisitos mudam com alunos menores de idade e quais precisam de avaliação jurídica. Preserve o acesso sem cadastro ao conteúdo público.
 
+A MELHOR DEFESA DO ADVERSÁRIO
+
+Escreva a defesa mais convincente do OK Passei usando evidências que enfraqueçam a tese de superioridade do Caderno. Faça depois o inverso. Se os dois tivessem o mesmo acervo, preço, desempenho e qualidade das explicações, qual escolheria? Se os dois tivessem a mesma interface, o que decidiria? Se amanhã o concorrente adotasse capas oficiais e um movimento igualmente bom, que motivo concreto sobraria para usar o Caderno?
+
+Desenhe uma experiência que só faz sentido porque conhecemos edição, caderno, questão, fonte e tentativa. Mostre o exemplo mínimo com dois registros conferidos ou assuma que os dados faltam. Descreva o que uma pessoa aprende que não aprenderia com uma lista filtrada. Estime o trabalho de curadoria e diga quando a ideia ficaria mais cara do que útil. Compare com a opção de simplesmente melhorar uma explicação já disponível.
+
 PARECER PARA DECIDIR
 
 • Retome as suas três preferências iniciais. Diga quais mudaram depois dos vídeos e por quê. Para descobrir, voltar, resolver, compreender um erro e estudar de novo, entregue um vencedor ou uma conclusão em aberto, sua confiança, um par de evidências e a principal ressalva. Não produza uma média artificial.
@@ -114,11 +187,12 @@ PARECER PARA DECIDIR
 • No resumo executivo, entregue uma tabela de até oito mudanças ordenadas por impacto, com quadro, evidência, mudança concreta, o que sai, risco, teste e critério de rejeição. Marque o que é necessário antes de ampliar o catálogo e o que pode esperar. Inclua os cortes de texto com redação final.
 • Após analisar todas as hipóteses, selecione no máximo três adições de produto, inclusive uma que não esteja em nenhuma captura, se houver mérito. Para cada ideia, diga quem se beneficia, onde ela entra, que elemento substitui, que dados ou revisão exige e como testar o benefício sem coletar textos pessoais. Se a equipe só puder implementar uma, qual?
 • Faça um esboço textual de até seis linhas para a primeira tela logada e outro para a busca por universidade. Mostre também o estado sem conteúdo publicado. Separe decisões de interface das hipóteses de banco de dados. Prints não provam que uma tabela ou serviço está faltando.
+• Escreva o que você faria com um dia, uma semana e um mês de equipe. Diferencie o que impede fechar o design, o que impede importar em volume e o que só precisa estar pronto antes de publicar. No fim, escolha entre liberar o refinamento, liberar com ressalvas ou reabrir uma jornada inteira. Diga a evidência que falta para mudar a decisão.
 • Termine indicando o melhor argumento contra sua própria recomendação, um teste com alunos que resolveria a dúvida e o que ainda não foi possível avaliar.
 
 CONTRADITÓRIO FINAL
 
-Após salvar a avaliação independente, abra parecer/Caderno-parecer-de-produto.pdf, parecer/Caderno-fechamento.xlsx e parecer/escala/Arquitetura-e-testes.md. O resumo em parecer/Gemini-parecer-e-limites.md documenta apenas a conversa anterior por texto. Para cada discordância que mudaria a prioridade do trabalho, diga qual é a tese da equipe, a sua, qual evidência decide e qual dúvida permanece. Evite ajustar seu diagnóstico só porque leu a solução sugerida.
+Após registrar a avaliação independente e antes da síntese para Gabriel, abra parecer/Caderno-parecer-de-produto.pdf, parecer/Caderno-fechamento.xlsx e parecer/escala/Arquitetura-e-testes.md. O resumo em parecer/Gemini-parecer-e-limites.md documenta apenas a conversa anterior por texto. Para cada discordância que mudaria a prioridade do trabalho, diga qual é a tese da equipe, a sua, qual evidência decide e qual dúvida permanece. Evite ajustar seu diagnóstico só porque leu a solução sugerida.
 
 Entregue a revisão nesta conversa. Não peça credenciais, crie contas, publique arquivos, faça commits ou copie conteúdo de provas. Use como fontes principais os arquivos da rodada. Se consultar fontes públicas, diferencie prática observada, regra oficial e opinião. Dê URL e data para cada afirmação externa. Se não puder verificar, escreva “não encontrado”. Para Professor Ferretto e Estuda.com, verifique descoberta, redação, prática e acompanhamento apenas com evidência específica. Para cada produto informe o caminho usado, o que observou e o que continuou inacessível. Não deduza o funcionamento de áreas restritas por páginas de venda.
 
