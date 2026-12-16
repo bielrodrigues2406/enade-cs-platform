@@ -243,6 +243,8 @@ test("a paused or reversed flight never paints over the mobile search", async ({
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto(ORIGIN + "/");
   await expect(page.locator(".in-card.has-cover").first()).toBeVisible();
+  // Em WebKit sem blur, a transparência deixava passar as ações da dobra.
+  await expect(page.locator("header").first()).toHaveCSS("background-color", "rgb(255, 255, 255)");
   for (const y of [240, 320, 240]) {
     await page.evaluate(y => scrollTo({ top: y, behavior: "instant" }), y);
     await expect.poll(() => page.evaluate(() => scrollY)).toBe(y);

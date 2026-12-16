@@ -65,8 +65,14 @@ A [revisão independente](https://github.com/bielrodrigues2406/enade-cs-platform
 ## Verificação local
 
 - `npm run db:migrate` em bancos locais existentes e novos. Nos novos, também `npm run db:seed`. Sem migração em produção.
-- `npm run build` com 449,56 kB iniciais e transferência estimada de 106,86 kB. `npm test` com 409 de 409. `npm run test:e2e:production` com 36 de 36.
+- `npm run build` com 449,46 kB iniciais e transferência estimada de 106,83 kB. `npm test` com 409 de 409. `npm run test:e2e:production` com 36 de 36.
 - `npm run test:e2e` durante o desenvolvimento levou a 139 de 143. Dois testes do início e um de retomada esperavam a hierarquia anterior. A revisão precisava recarregar os dados após gravar uma resposta diretamente pela API. Após os ajustes, 17 de 17 nos cinco arquivos de início, trilhas, Biblioteca, retomada e revisão, incluindo o novo teste de ampliação. Mais 4 de 4 em questões geradas e 14 de 14 em contas e mensagens de serviço. A CI deve repetir a suíte completa no mesmo SHA.
 - Nas 70 capturas da matriz, a largura do documento não excedeu a janela. A 320 px com fonte raiz a 200%, o excesso medido caiu de 18 para 0 px na Biblioteca e de 133 para 0 px em Algoritmos. A faixa de sugestões mantém rolagem interna. O teste automatizado em [core.spec.ts](../../../tests/browser/core.spec.ts) cobre a largura da página e a separação dos botões.
 - axe-core 4.10.3 em 390 px, com as regras WCAG A e AA disponíveis até 2.2. Sem violações automáticas nos 12 estados examinados (entrada, cadastro, questão, correção, retomada, erros, Biblioteca, área, treino, lista de discursivas, discursiva e ampliação). A verificação manual com tecnologia assistiva continua pendente.
 - Em desenvolvimento, o Angular ainda sinaliza carregamento tardio de algumas poses do Dudu e recriação de listas em determinados estados. Medir em rede limitada e confirmar o impacto antes de mudar o carregamento global.
+
+### Pausa e inversão no WebKit
+
+[Antes à esquerda, topo opaco à direita](webkit.webp). A 240 px de rolagem, o texto das ações da entrada aparecia atrás da marca e de “Entrar”. A última mudança posterior aos vídeos tornou o fundo opaco. O teste de produção da entrada agora verifica a cor final do cabeçalho.
+
+WebKit 27.2 do Playwright em Linux, viewport móvel 390 × 844, escala 2, toque habilitado. Após a correção, repetimos 25 vezes a sequência 240 → 320 → 240 → 0 px com movimento e mais 25 com movimento reduzido. Em cada posição, a largura do documento coube na janela. Nas pausas a 240 px, a busca e o título permaneceram à frente do voo, inclusive ao incluir a camada decorativa no teste de posição. Em ambos os modos, Esc devolveu o foco ao botão de ampliação da discursiva e a área de Algoritmos coube em 320 px com texto a 200%. A emulação não mede o desempenho de um iPhone físico.
