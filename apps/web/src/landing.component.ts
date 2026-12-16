@@ -1,3 +1,4 @@
+import { lessMotion } from "./reading-preferences";
 import { ResumeService } from "./resume.service";
 import { SavedListComponent } from "./saved-list.component";
 import {
@@ -462,4 +463,4 @@ export class LandingComponent implements OnInit, OnChanges, OnDestroy {
 }
 
 const scrollBehavior = (): ScrollBehavior =>
-  matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth";
+  lessMotion() ? "auto" : "smooth";

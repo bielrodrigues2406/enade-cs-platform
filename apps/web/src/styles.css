@@ -231,7 +231,7 @@
   accent-color: var(--color-accent);
   scrollbar-color: var(--color-border-control) transparent;
   font-family: var(--font-ui);
-  font-size: 16px;
+  font-size: 100%;
   line-height: var(--leading-ui);
   color: var(--color-text);
   background: var(--color-bg);
@@ -3635,4 +3635,22 @@ button.danger:hover {
 }
 @media (prefers-reduced-motion: reduce) {
   button:active:not(:disabled) { transform: none; }
+}
+
+/* Preferências de leitura cumulativas com as do navegador. */
+:root[data-type-size="112"] { font-size: 112%; }
+:root[data-type-size="125"] { font-size: 125%; }
+:root[data-contrast] {
+  --color-text-muted: var(--ink-900);
+  --color-text-subtle: var(--ink-900);
+  --color-border: var(--ink-500);
+  --color-border-control: var(--ink-500);
+}
+:root[data-still] *, :root[data-still] *::before, :root[data-still] *::after {
+  animation-duration: .01ms !important;
+  animation-iteration-count: 1 !important;
+  animation-delay: 0s !important;
+  transition-duration: 0s !important;
+  transition-delay: 0s !important;
+  scroll-behavior: auto !important;
 }

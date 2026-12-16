@@ -209,3 +209,17 @@ header { container: topbar / inline-size; }
   .study-menu-trigger { min-width: 44px; min-height: 44px; }
   .study-menu-trigger svg { display: block; margin: auto; width: 22px; height: 22px; stroke: currentColor; stroke-width: 2; }
 }
+.header-actions button.type-settings {
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0;
+  color: var(--color-text);
+  font: 600 1.17rem/1 var(--font-reading);
+  text-decoration: none;
+}
+@media (max-width: 460px) {
+  :host(.landing-mode) .header-actions { gap: 2px; }
+  :host(.landing-mode) .header-actions button { font-size: 14px; padding-inline: 8px; }
+  :host(.landing-mode) .header-actions button.type-settings { font-size: 18px; }
+  :host(.landing-mode) .brand-name { font-size: 19px; }
+}

@@ -62,6 +62,9 @@
       </section>
     }
   </nav>
+  <button type="button" class="text-button type-settings" aria-label="Leitura e acessibilidade" title="Leitura e acessibilidade (Alt+0)" aria-keyshortcuts="Alt+0" aria-haspopup="dialog" (click)="close(); reading.emit()">
+    <b aria-hidden="true">Aa</b> <span>Leitura e acessibilidade</span>
+  </button>
 </ng-template>
 @if (drawerMode()) {
   <dialog #drawer closedby="any" aria-labelledby="navigation-title" class="navigation-drawer">

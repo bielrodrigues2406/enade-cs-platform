@@ -332,3 +332,35 @@ test("folha indisponível mantém o mapa e permite tentar de novo", async ({ pag
   await page.getByRole("button", { name: "Voltar ao mapa" }).click();
   await expect(page.locator(".pe-map")).toBeVisible();
 });
+
+test("ajustes de leitura sem conta respeitam Esc, preferências locais e a redução do sistema", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto(ORIGIN + "/");
+  const open = page.getByRole("button", { name: "Leitura e acessibilidade" });
+  await open.focus();
+  await open.press("Enter");
+  const dialog = page.getByRole("dialog", { name: "Leitura" });
+  await expect(dialog).toBeVisible();
+  await dialog.getByRole("button", { name: "125%" }).click();
+  await dialog.getByLabel("Mais contraste").check();
+  await dialog.getByLabel("Reduzir movimento").check();
+  await expect(page.locator("html")).toHaveCSS("font-size", "20px");
+  await expect(page.locator(".vt-book.is-aloft")).toHaveCount(0);
+  await page.keyboard.press("Escape");
+  await expect(open).toBeFocused();
+  await page.reload();
+  await expect(open).toBeVisible();
+  await expect(page.locator("html")).toHaveAttribute("data-still", "");
+  await expect(page.locator("html")).toHaveAttribute("data-contrast", "");
+  for (const width of [320, 390, 768, 1440]) {
+    await page.setViewportSize({ width, height: 844 });
+    expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
+  }
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.keyboard.press("Alt+0");
+  await dialog.getByRole("button", { name: "Restaurar padrão" }).click();
+  await dialog.getByRole("button", { name: "Concluir" }).click();
+  await expect(dialog).toBeHidden();
+  await expect(page.locator("html")).toHaveCSS("font-size", "16px");
+  await expect(page.locator(".vt-book.is-aloft")).toHaveCount(0);
+});

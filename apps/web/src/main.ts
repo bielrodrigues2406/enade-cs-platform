@@ -1,3 +1,5 @@
+import { ReadingPanelComponent } from "./reading-panel.component";
+import { ReadingPreferences, lessMotion } from "./reading-preferences";
 import { type CatalogAnchor, restoreCatalogAnchor } from "./catalog-return";
 import { CatalogPreviewComponent } from "./catalog-preview.component";
 import { FamilyInk } from "./family-ink.service";
@@ -149,6 +151,7 @@ export type Question = Summary & {
     "[attr.data-ink]": "ink.get(tracks.activeTrack()?.family?.id)",
   },
   imports: [
+    ReadingPanelComponent,
     CatalogPreviewComponent,
     StudyReaderComponent,
     SavedListComponent,
@@ -183,6 +186,16 @@ export type Question = Summary & {
   styleUrl: "./app-shell.css",
 })
 class App {
+  readonly reading = inject(ReadingPreferences);
+  readonly readingOpen = signal(false);
+
+  @HostListener("document:keydown.alt.0", ["$event"])
+  readingShortcut(event: Event) {
+    if (document.querySelector("dialog[open], :popover-open")) return;
+    event.preventDefault();
+    this.readingOpen.set(true);
+  }
+
   readonly mascot = inject(MascotService);
   readonly tracks = inject(TrackService);
   readonly ink = inject(FamilyInk);
@@ -519,7 +532,7 @@ class App {
       if (location.pathname === "/") history.replaceState(null, "", `/#${id}`);
       return;
     }
-    target.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+    target.scrollIntoView({ behavior: lessMotion() ? "auto" : "smooth" });
     target.focus({ preventScroll: true });
   }
   /** Momento em que um aviso não atrapalha: nem apresentação, nem questão, treino, prova ou áreas de gestão. */
@@ -1665,7 +1678,7 @@ class App {
     if (
       !!this.question() ||
       !doc.startViewTransition ||
-      matchMedia("(prefers-reduced-motion: reduce)").matches
+      lessMotion()
     ) {
       apply();
       return;
