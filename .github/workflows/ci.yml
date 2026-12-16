@@ -18,8 +18,8 @@ jobs:
     timeout-minutes: 30
     services:
       db:
-        # Mesma imagem fixada em compose.yaml.
-        image: postgres:17.6-bookworm@sha256:f3bd19c606e442c3d7bdfa8002e03fe260a1023351e0ea4598032022b68dd6e3
+        # Mesmo digest do compose.yaml, pelo espelho público para evitar limites do Docker Hub nos runners.
+        image: mirror.gcr.io/library/postgres:17.6-bookworm@sha256:f3bd19c606e442c3d7bdfa8002e03fe260a1023351e0ea4598032022b68dd6e3
         env:
           POSTGRES_USER: enade
           POSTGRES_PASSWORD: ci-only-disposable
@@ -81,4 +81,4 @@ jobs:
         with:
           persist-credentials: false
       - name: Construir a imagem de produção
-        run: docker build --pull -t enade-cs-platform:ci .
+        run: docker build --pull --build-arg NODE_REGISTRY=mirror.gcr.io/library -t enade-cs-platform:ci .
