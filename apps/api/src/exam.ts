@@ -12,6 +12,7 @@ import { errorCounts } from "./progress.js";
 import { eligible, PRACTICE_SOURCES, type PracticeSource } from "./practice-eligibility.js";
 import { formatDiscursiveSummary } from "./practice-discursive.js";
 import { blockOf, blueprintForSource, MAX_EDITION_QUESTIONS, type BlueprintBlock } from "./exam-blueprint.js";
+import { publicExplanationCredit } from "./public-explanation-credit.js";
 import { allowsExplanation, enabledFamilies } from "./exam-families.js";
 import type { ApiRequest } from "./http-request.js";
 
@@ -287,7 +288,7 @@ function formatAttemptItem(row: Item, complete: boolean, resources: AttemptResou
     ...(complete ? { result: {
       correct: row.optionId === null ? null : row.optionId === row.correctOptionId,
       correctOptionId: row.correctOptionId, explanation: comment ? row.explanation : "", reviewNote: comment ? row.reviewNote : null,
-      explanationCredit: allowsExplanation(exam?.examFamily) ? row.explanationCredit || row.authorCredit : null,
+      explanationCredit: allowsExplanation(exam?.examFamily) ? publicExplanationCredit(row.explanationCredit || row.authorCredit) : null,
       ...(key ? { answerKey: {
         id: key.id, title: key.title, officialUrl: key.officialUrl, sha256: key.sha256,
         page: row.keyPage, finality: key.finality,
