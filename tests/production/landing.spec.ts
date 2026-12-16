@@ -287,3 +287,48 @@ test("a primeira visita distingue uma edição, um assunto e uma prova ausente",
   await page.goBack();
   await expect(search(page)).toHaveValue("computacao 2095");
 });
+
+test("folha de papel só confere marcas explícitas e conserva os erros ao rever a questão", async ({ page }) => {
+  const path = "/enade/computacao/2095-bacharelado";
+  await page.goto(ORIGIN + path);
+  const toggle = page.getByRole("button", { name: "Resolvi no papel" });
+  const writes: string[] = [];
+  page.on("request", request => {
+    if (request.method() === "POST" && request.url().includes("/api/")) writes.push(request.url());
+  });
+  await toggle.click();
+  const sheet = page.locator("app-paper-sheet");
+  await expect(sheet.locator("h2")).toBeFocused();
+  const check = sheet.getByRole("button", { name: /Conferir/ });
+  await expect(check).toHaveAttribute("aria-disabled", "true");
+  const one = sheet.getByRole("group", { name: "Questão 1", exact: true });
+  await expect(one.getByRole("button")).toHaveCount(2);
+  await one.getByRole("button", { name: "B" }).click();
+  await one.getByRole("button", { name: "B" }).click();
+  await expect(check).toHaveAttribute("aria-disabled", "true");
+  await one.getByRole("button", { name: "A" }).press("b");
+  await page.keyboard.press("a");
+  await check.click();
+  await expect(sheet.locator("h2")).toHaveText("1 acerto em 2");
+  await expect(sheet.getByText("1 em branco, fora da contagem.")).toBeVisible();
+  const error = sheet.getByRole("link", { name: /Questão 1, marquei B, gabarito A/ });
+  await expect(error).toHaveAttribute("href", path + "/q1");
+  await expect(error).toHaveAttribute("target", "_blank");
+  await sheet.getByRole("button", { name: "Editar respostas" }).click();
+  await expect(one.getByRole("button", { name: "B" })).toHaveAttribute("aria-pressed", "true");
+  await sheet.getByRole("button", { name: "Voltar à prova" }).click();
+  await expect(toggle).toBeFocused();
+  await expect(sheet).toBeHidden();
+  expect(writes).toEqual([]);
+});
+
+test("folha indisponível mantém o mapa e permite tentar de novo", async ({ page }) => {
+  await page.goto(ORIGIN + "/enade/computacao/2095-bacharelado");
+  await page.route("**/answer-sheet", route => route.fulfill({ status: 503 }), { times: 1 });
+  await page.getByRole("button", { name: "Resolvi no papel" }).click();
+  await expect(page.locator("app-paper-sheet [role=alert]")).toBeVisible();
+  await page.getByRole("button", { name: "Tentar de novo" }).click();
+  await expect(page.locator("app-paper-sheet .row")).toHaveCount(3);
+  await page.getByRole("button", { name: "Voltar ao mapa" }).click();
+  await expect(page.locator(".pe-map")).toBeVisible();
+});

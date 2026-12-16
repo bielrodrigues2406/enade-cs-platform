@@ -1,0 +1,54 @@
+<section aria-labelledby="paper-title">
+  <h2 #title id="paper-title" tabindex="-1">
+    @if (checked()) {
+      @let hits = marked().length - mistakes().length;
+      {{ hits }} {{ hits === 1 ? 'acerto' : 'acertos' }} em {{ marked().length }}
+    } @else {
+      Folha de respostas
+    }
+  </h2>
+  <p class="edition">{{ edition().label }}</p>
+  @if (failed()) {
+    <p role="alert">Não foi possível abrir a folha desta edição.</p>
+    <button type="button" (click)="load()">Tentar de novo</button>
+  } @else if (!items().length) {
+    <p role="status">Abrindo a folha…</p>
+  } @else if (!checked()) {
+    <p>Só as objetivas publicadas. Suas marcas ficam nesta página, fora do histórico.</p>
+    <div class="sheet">
+      @for (item of items(); track item.versionId) {
+        <div class="row" role="group" [attr.aria-label]="'Questão ' + item.number" (keydown)="type($event, item)">
+          <b aria-hidden="true">{{ questionNumber(item.number) }}</b>
+          @for (letter of item.letters; track letter) {
+            <button type="button" [attr.aria-pressed]="marks().get(item.versionId) === letter"
+              (click)="mark(item, letter)">{{ letter }}</button>
+          }
+        </div>
+      }
+      <div class="controls">
+        <button type="button" class="check" [attr.aria-disabled]="marks().size === 0" (click)="review(true)">
+          Conferir{{ marks().size ? ' (' + marks().size + ')' : '' }}
+        </button>
+      </div>
+    </div>
+  } @else {
+    @if (blanks()) {
+      <p>{{ blanks() }} em branco, fora da contagem.</p>
+    }
+    @if (mistakes().length) {
+      <h3>Para rever</h3>
+      <div class="columns" aria-hidden="true"><span>Questão</span><span>Marquei</span><span>Gabarito</span></div>
+      @for (item of mistakes(); track item.versionId) {
+        <a class="columns" [href]="item.path" rel="noopener noreferrer" target="_blank"
+          [attr.aria-label]="'Questão ' + item.number + ', marquei ' + marks().get(item.versionId) + ', gabarito ' + item.answer + '. Abrir em nova aba'">
+          <strong>{{ questionNumber(item.number) }}</strong>
+          <s>{{ marks().get(item.versionId) }}</s>
+          <b>{{ item.answer }}</b>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19 19 5M6 5h13v13"/></svg>
+        </a>
+      }
+    }
+    <button type="button" class="outline" (click)="review(false)">Editar respostas</button>
+  }
+  <button type="button" class="text-button" (click)="close.emit()">Voltar à prova</button>
+</section>

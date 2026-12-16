@@ -290,3 +290,12 @@
     transition: none;
   }
 }
+
+.pe-overview.on-paper { display: block; }
+.on-paper .pe-map, .pe [hidden] { display: none; }
+.pe-sources .text-button {
+  min-height: 44px;
+  color: var(--color-study);
+  padding-inline: 0;
+  font-size: var(--text-base);
+}

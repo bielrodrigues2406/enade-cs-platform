@@ -178,6 +178,31 @@ export class PublicPagesController {
     return editionView(track, edition, await trackEdition(track.id, edition.sourceId));
   }
 
+  /** A folha usa as mesmas letras públicas da questão. Nenhuma marcação sai do navegador. */
+  @Get("answer-sheet") async sheet(@Param("trackId") trackId: string, @Param("segment") segment: string) {
+    const { edition } = await findEdition(trackId, segment);
+    const ids = edition.questions.map(question => question.versionId);
+    // Não confiar apenas no cache do catálogo se uma versão saiu do ar.
+    const { rows } = await db.query<{ id: string; correct: string; options: string[] }>(
+      `SELECT q.id, q.correct_option_id AS correct, array_agg(o.id ORDER BY o.position) AS options
+       FROM question_version q
+       JOIN editorial_question c ON c.current_version_id=q.id
+       JOIN question_option o ON o.question_id=q.id
+       WHERE q.id=ANY($1) AND q.editorial_status='PUBLISHED' AND q.origin='OFFICIAL'
+         AND q.exam_source_id=$2 AND ${familyEnabledSql("q")}
+       GROUP BY q.id`, [ids, edition.sourceId],
+    );
+    const versions = new Map(rows.map(row => [row.id, row]));
+    const items = edition.questions.map(({ versionId, number, path }) => {
+      const row = versions.get(versionId);
+      if (!row || row.options.length > LETTERS.length || row.options.length < 2) return notFound();
+      const answer = LETTERS[row.options.indexOf(row.correct)];
+      if (!answer) return notFound();
+      return { versionId, number, path, letters: LETTERS.slice(0, row.options.length), answer };
+    });
+    return { editionId: edition.sourceId, items };
+  }
+
   @Get("questions/:number") async question(
     @Param("trackId") trackId: string,
     @Param("segment") segment: string,

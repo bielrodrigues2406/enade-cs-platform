@@ -476,3 +476,9 @@ Detalhes em [NEWS.md](NEWS.md). Rotas de quem está na sessão (visitante ou con
 | GET /news | — | `{items[]{id,date,title,summary,action{label,destination}\|null,seen},unseen,autoOpen}`; mais recentes primeiro; `autoOpen` só é `true` com novidade não vista e pelo menos uma resposta da identidade |
 | POST /news/seen | `{ids[]}` (1 a 50 ids existentes) | o mesmo de `GET /news`; repetir não muda nada; 400 para lista vazia ou id desconhecido |
 
+
+### Folha de respostas de uma edição
+
+`GET /api/tracks/:trackId/editions/:segment/answer-sheet` devolve `editionId` e `items` com `versionId`, `number`, `path`, `letters` e `answer`. É o mesmo gabarito público da página de cada questão. A ordem das opções determina as letras. Uma troca de versão durante a vida do cache ou a retirada de uma objetiva impede servir a folha antiga (404). O índice preserva a numeração original e as ausências.
+
+A conferência é local. Esta operação não recebe marcações, não cria tentativas e não alimenta estatísticas. A página da edição continua identificando o PDF e a condição do gabarito. O recurso depende de edição pública com itens oficiais. Não serve de autorização para novos exames ou publicação de gabaritos.

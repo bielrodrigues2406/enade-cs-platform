@@ -7,6 +7,7 @@ import {
   MISSING_PAGE_TITLE, editionEndpoint, isPlainClick, keyLabel, type PublicAddress, type PublicEdition,
 } from "./public-pages";
 import { PublicTrailComponent, type Crumb } from "./public-trail.component";
+import { PaperSheetComponent } from "./paper-sheet.component";
 import { SavedQuestions } from "./saved-questions";
 
 export type EditionAddress = Extract<PublicAddress, { kind: "edition" }>;
@@ -18,7 +19,7 @@ type EditionState = "loading" | "ready" | "missing" | "error";
  */
 @Component({
   selector: "app-public-edition",
-  imports: [PublicTrailComponent, PublicMissingComponent],
+  imports: [PublicTrailComponent, PublicMissingComponent, PaperSheetComponent],
   templateUrl: "./public-edition.component.html",
   styleUrl: "./public-edition.component.css",
 })
@@ -43,6 +44,7 @@ export class PublicEditionComponent implements OnChanges {
   readonly hasKeyOnly = computed(() => this.slots().some((item) => item.question && !item.question.hasResolution));
   readonly hasGaps = computed(() => this.slots().some((item) => !item.question));
   readonly error = signal("");
+  readonly paper = signal(false);
   private request = 0;
 
   readonly crumbs = computed<Crumb[]>(() => {
@@ -62,6 +64,7 @@ export class PublicEditionComponent implements OnChanges {
     this.state.set("loading");
     this.error.set("");
     this.index.set(null);
+    this.paper.set(false);
     void this.loadMap(current);
     try {
       const edition = await requestJson<PublicEdition>(editionEndpoint(track.id, segment));
