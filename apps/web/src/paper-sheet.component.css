@@ -48,6 +48,17 @@ button { min-height: 46px; scroll-margin-block: calc(var(--header-height) + var(
 .controls .outline { margin: 0; }
 .check { flex: 1 1 auto; }
 .check[aria-disabled="true"] { color: var(--color-text-muted); background: var(--color-bg); cursor: default; }
+.review-title {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0 var(--space-2);
+  max-width: 28rem;
+  margin-bottom: var(--space-2);
+}
+.review-title h3 { margin: 0; }
+.review-title button[aria-disabled="true"] { text-decoration: none; color: var(--color-text-muted); cursor: default; }
 .columns {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr)) 1.4rem;

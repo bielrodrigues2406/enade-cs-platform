@@ -30,6 +30,18 @@ export class SavedQuestions {
     const ids = new Set(this.ids());
     if (ids.has(versionId)) ids.delete(versionId);
     else ids.add(versionId);
+    this.persist(ids);
+  }
+
+  /** Uma só gravação. A folha pode incluir questões já salvas em outra aba. */
+  addAll(versionIds: string[]) {
+    if (!versionIds.length) return;
+    this.reload();
+    if (this.error()) return;
+    this.persist(new Set([...this.ids(), ...versionIds]));
+  }
+
+  private persist(ids: Set<string>) {
     try {
       localStorage.setItem(this.key, JSON.stringify([...ids]));
       this.versions.set(ids);

@@ -315,12 +315,45 @@ test("folha de papel só confere marcas explícitas e conserva os erros ao rever
   const error = sheet.getByRole("link", { name: /Questão 1, marquei B, gabarito A/ });
   await expect(error).toHaveAttribute("href", path + "/q1");
   await expect(error).toHaveAttribute("target", "_blank");
+  const readSaved = () => page.evaluate(() => localStorage.getItem("caderno:saved:v1:guest"));
+  expect(await readSaved()).toBeNull();
+  await sheet.getByRole("button", { name: "Salvar 1 questão" }).click();
+  await expect(sheet.getByRole("button", { name: "Salva neste navegador" })).toHaveAttribute("aria-disabled", "true");
+  const saved = await readSaved();
+  const { items } = await (await page.request.get(ORIGIN + "/api/tracks/enade-computacao/editions/2095-bacharelado/answer-sheet")).json();
+  expect(JSON.parse(saved!)).toEqual([items[0].versionId]);
   await sheet.getByRole("button", { name: "Editar respostas" }).click();
   await expect(one.getByRole("button", { name: "B" })).toHaveAttribute("aria-pressed", "true");
+  await sheet.getByRole("group", { name: "Questão 2" }).getByRole("button", { name: "B" }).click();
+  await check.click();
+  await sheet.getByRole("button", { name: "Salvar 1 questão" }).click();
+  expect(JSON.parse((await readSaved())!)).toEqual([items[0].versionId, items[1].versionId]);
+  await sheet.getByRole("button", { name: "Editar respostas" }).click();
   await sheet.getByRole("button", { name: "Voltar à prova" }).click();
   await expect(toggle).toBeFocused();
   await expect(sheet).toBeHidden();
   expect(writes).toEqual([]);
+  await page.goto(ORIGIN + "/");
+  await page.getByRole("button", { name: /Questões salvas.*2/ }).click();
+  await expect(page.getByRole("dialog").getByRole("link", { name: /Questão 1/ })).toHaveAttribute("href", path + "/q1");
+});
+
+test("sem armazenamento local, uma falha ao salvar preserva a conferência", async ({ page }) => {
+  await page.goto(ORIGIN + "/enade/computacao/2095-bacharelado");
+  await page.getByRole("button", { name: "Resolvi no papel" }).click();
+  const sheet = page.locator("app-paper-sheet");
+  await sheet.getByRole("button", { name: "B", exact: true }).first().click();
+  await sheet.getByRole("button", { name: /Conferir/ }).click();
+  await page.evaluate(() => {
+    const write = Storage.prototype.setItem;
+    Storage.prototype.setItem = function (key, value) {
+      if (key.startsWith("caderno:saved:")) throw new DOMException("quota", "QuotaExceededError");
+      write.call(this, key, value);
+    };
+  });
+  await sheet.getByRole("button", { name: "Salvar 1 questão" }).click();
+  await expect(sheet.getByRole("alert")).toContainText("não guardou");
+  await expect(sheet.getByRole("link", { name: /Questão 1, marquei B/ })).toBeVisible();
 });
 
 test("folha indisponível mantém o mapa e permite tentar de novo", async ({ page }) => {

@@ -50,7 +50,19 @@
       <p>{{ blanks() }} em branco, fora da contagem.</p>
     }
     @if (mistakes().length) {
-      <h3>Para rever</h3>
+      <div class="review-title">
+        <h3>Para rever</h3>
+        @let remaining = unsaved().length;
+        <button type="button" class="text-button" aria-live="polite"
+          [attr.aria-disabled]="remaining === 0" (click)="saved.addAll(unsaved())">
+          @if (remaining) {
+            Salvar {{ remaining }} {{ remaining === 1 ? 'questão' : 'questões' }}
+          } @else {
+            {{ mistakes().length === 1 ? 'Salva' : 'Salvas' }} neste navegador
+          }
+        </button>
+      </div>
+      @if (saved.error()) { <p role="alert">{{ saved.error() }}</p> }
       <div class="columns" aria-hidden="true"><span>Questão</span><span>Marquei</span><span>Gabarito</span></div>
       @for (item of mistakes(); track item.versionId) {
         <a class="columns" [href]="item.path" rel="noopener noreferrer" target="_blank"

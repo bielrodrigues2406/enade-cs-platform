@@ -5,6 +5,7 @@ import {
 import { requestJson } from "./api-request";
 import { editionEndpoint, type PublicEdition } from "./public-pages";
 import { questionNumber } from "./landing-collection";
+import { SavedQuestions } from "./saved-questions";
 
 type Item = { number: number; path: string; versionId: string; letters: string; answer: string };
 type Sheet = { editionId: string; items: Item[] };
@@ -36,6 +37,8 @@ export class PaperSheetComponent implements OnInit {
   readonly marks = signal<ReadonlyMap<string, string>>(new Map());
   readonly marked = computed(() => this.items().filter(item => this.marks().has(item.versionId)));
   readonly mistakes = computed(() => this.marked().filter(item => item.answer !== this.marks().get(item.versionId)));
+  readonly saved = inject(SavedQuestions);
+  readonly unsaved = computed(() => this.mistakes().map(item => item.versionId).filter(id => !this.saved.has(id)));
   readonly blanks = computed(() => this.items().length - this.marks().size);
   private readonly title = viewChild.required<ElementRef<HTMLElement>>("title");
   private readonly sheet = viewChild<ElementRef<HTMLElement>>("sheet");
