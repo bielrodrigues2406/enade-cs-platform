@@ -62,9 +62,9 @@ test("an admin adjusts a proposed box, classifies and publishes the question", a
 
   await page.getByLabel("Área").selectOption("Redes");
   await page.getByRole("button", { name: "Confirmar e seguir" }).click();
-  await expect(page.getByText(/1 confirmadas · 0 a conferir/)).toBeVisible();
-  await page.getByRole("button", { name: "Publicar 1 confirmadas" }).click();
-  await expect(page.getByRole("status")).toContainText("1 questões publicadas");
+  await expect(page.getByText(/1 confirmada · 0 a conferir/)).toBeVisible();
+  await page.getByRole("button", { name: "Publicar 1 questão" }).click();
+  await expect(page.getByRole("status")).toContainText("1 questão publicada.");
   const version = (await pool.query(
     "SELECT review_origin,correct_option_id,topic FROM question_version WHERE question_id=$1", [`official-${examSha.slice(0, 12)}-q1`],
   )).rows[0];
