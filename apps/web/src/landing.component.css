@@ -619,3 +619,4 @@ button.in-find {
   .in-choices a span:last-child { transition: transform 150ms var(--ease-out); }
   .in-choices a:is(:hover, :focus-visible) span:last-child { transform: translateX(4px); }
 }
+.in-hero .in-lead { text-wrap: balance; }

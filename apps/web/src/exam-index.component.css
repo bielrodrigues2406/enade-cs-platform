@@ -152,3 +152,4 @@
   .ix-id h3 { font-size: 2.125rem; }
   .ix-id p { max-width: none; margin-top: 8px; }
 }
+.ix-id h3 { scroll-margin-top: calc(var(--header-height) + var(--space-5)); }
