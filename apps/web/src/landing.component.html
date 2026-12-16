@@ -136,7 +136,10 @@
           @if (destinations().length) {
             <nav aria-label="Provas encontradas" class="in-direct">
               @for (item of destinations().slice(0, 6); track item.path) {
-                <a [href]="item.path" (click)="followQuestion($event, item.path)">{{ item.label }} <span aria-hidden="true">→</span></a>
+                <a [href]="item.path" (click)="followQuestion($event, item.path)">
+                  @if (item.cover) { <img width="40" height="57" [src]="item.cover" alt="" loading="lazy" /> }
+                  <strong>{{ item.label }}</strong> <span aria-hidden="true">→</span>
+                </a>
               }
               @if (destinations().length > 6) {
                 <a href="#todas-as-provas" (click)="choose($event, '#todas-as-provas')">Todas as provas</a>
@@ -179,7 +182,7 @@
                 <button type="button" class="outline in-more" (click)="showMore()">Ver mais questões</button>
               }
             }
-            <app-cover-shelf [shelves]="shelves()" [hits]="hits()" [query]="shown()" [scope]="scope()" [linkShelves]="!course()" (navigate)="navigate.emit($event)" />
+            <app-cover-shelf [hidden]="indexOnly()" [shelves]="shelves()" [hits]="hits()" [query]="shown()" [scope]="scope()" [linkShelves]="!course()" (navigate)="navigate.emit($event)" />
           } @else {
             <p class="in-status is-empty" role="status">Ainda não há provas publicadas. Elas aparecem aqui assim que entrarem no banco.</p>
           }

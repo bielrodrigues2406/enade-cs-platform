@@ -614,7 +614,10 @@ button.in-find {
   text-decoration: underline;
   text-underline-offset: .2em;
 }
-.in-direct a { font-weight: 600; }
+.in-direct a { align-items: center; flex-wrap: nowrap; }
+.in-direct strong { font-weight: 600; }
+.in-direct img { flex: none; box-shadow: var(--shadow-cover-lift); }
+app-cover-shelf[hidden] { display: none; }
 @media (prefers-reduced-motion: no-preference) {
   .in-choices a span:last-child { transition: transform 150ms var(--ease-out); }
   .in-choices a:is(:hover, :focus-visible) span:last-child { transform: translateX(4px); }

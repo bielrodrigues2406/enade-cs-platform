@@ -280,6 +280,7 @@ test("a primeira visita distingue uma edição, um assunto e uma prova ausente",
   await search(page).fill("computacao 2095");
   const direct = page.getByRole("navigation", { name: "Provas encontradas" }).getByRole("link").first();
   await expect(direct).toHaveAttribute("href", "/enade/computacao/2095-bacharelado");
+  await expect(page.locator(".vt-none:visible")).toHaveCount(0);
   await search(page).press("ArrowDown");
   await expect(direct).toBeFocused();
   await page.keyboard.press("Enter");

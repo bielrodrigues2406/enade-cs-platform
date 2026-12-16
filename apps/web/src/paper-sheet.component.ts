@@ -19,6 +19,18 @@ export class PaperSheetComponent implements OnInit {
   readonly close = output<void>();
   readonly questionNumber = questionNumber;
   readonly items = signal<Item[]>([]);
+  readonly block = signal(0);
+  readonly blocks = computed(() => {
+    // Numerar pelo original. Uma questão ausente nunca desloca a próxima dezena.
+    const groups = new Map<number, Item[]>();
+    for (const item of this.items()) {
+      const key = Math.floor((item.number - 1) / 10);
+      const group = groups.get(key) ?? [];
+      group.push(item);
+      groups.set(key, group);
+    }
+    return [...groups.values()];
+  });
   readonly failed = signal(false);
   readonly checked = signal(false);
   readonly marks = signal<ReadonlyMap<string, string>>(new Map());
@@ -26,6 +38,7 @@ export class PaperSheetComponent implements OnInit {
   readonly mistakes = computed(() => this.marked().filter(item => item.answer !== this.marks().get(item.versionId)));
   readonly blanks = computed(() => this.items().length - this.marks().size);
   private readonly title = viewChild.required<ElementRef<HTMLElement>>("title");
+  private readonly sheet = viewChild<ElementRef<HTMLElement>>("sheet");
   private readonly injector = inject(Injector);
   private readonly controller = new AbortController();
 
@@ -72,8 +85,22 @@ export class PaperSheetComponent implements OnInit {
     event.preventDefault();
     this.marks.set(new Map(this.marks()).set(item.versionId, letter));
     const row = event.currentTarget as HTMLElement;
-    const next = row.nextElementSibling?.querySelector("button");
-    next?.focus();
+    if (row.nextElementSibling?.classList.contains("row")) {
+      row.nextElementSibling.querySelector("button")?.focus();
+    } else if (this.block() + 1 < this.blocks().length) {
+      this.go(this.block() + 1);
+    } else {
+      this.sheet()?.nativeElement.querySelector<HTMLButtonElement>(".check")?.focus();
+    }
+  }
+
+  go(index: number) {
+    this.block.set(index);
+    afterNextRender(() => {
+      const first = this.sheet()?.nativeElement.querySelector<HTMLButtonElement>(".row button");
+      first?.scrollIntoView({ block: "start" });
+      first?.focus({ preventScroll: true });
+    }, { injector: this.injector });
   }
 
   review(checked: boolean) {

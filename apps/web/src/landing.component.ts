@@ -165,7 +165,8 @@ export class LandingComponent implements OnInit, OnChanges, OnDestroy {
     if (!collection || this.searchError() || (this.pending() && !this.result())) return [];
     return searchRows(collection, this.tracks(), this.scope(), this.hits(), this.resolved());
   });
-  readonly visibleRows = computed(() => this.matches().slice(0, this.limit()));
+  readonly indexOnly = computed(() => !!this.missing() || (this.destinations().length > 0 && this.count().kind !== "found"));
+  readonly visibleRows = computed(() => this.indexOnly() ? [] : this.matches().slice(0, this.limit()));
 
   private readonly page = viewChild.required<ElementRef<HTMLElement>>("page");
   private readonly pile = viewChild<ElementRef<HTMLElement>>("pile");

@@ -12,10 +12,10 @@ p { max-width: 52ch; margin-block: var(--space-2) var(--space-5); color: var(--c
 .sheet { display: grid; gap: 0 var(--space-8); }
 .row {
   display: grid;
-  grid-template-columns: minmax(2rem, 1fr) repeat(5, minmax(0, 1fr));
+  grid-template-columns: minmax(1.3rem, 1fr) repeat(5, minmax(0, 1fr));
   align-items: center;
   border-top: 1px solid var(--color-border);
-  min-height: 54px;
+  min-height: 50px;
   font-variant-numeric: tabular-nums;
 }
 .row button {
@@ -35,17 +35,18 @@ p { max-width: 52ch; margin-block: var(--space-2) var(--space-5); color: var(--c
 .row button:focus-visible:not(:disabled) { outline: 3px solid var(--color-focus); outline-offset: 1px; }
 button { min-height: 46px; scroll-margin-block: calc(var(--header-height) + var(--space-2)); }
 .columns svg { width: 1.1rem; stroke: currentColor; stroke-width: 2; fill: none; }
-.controls {
-  position: sticky;
-  bottom: 0;
-  grid-column: 1 / -1;
-  padding-block: .5rem max(.5rem, env(safe-area-inset-bottom));
-  background: var(--color-bg);
+.instructions, .controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+  margin-block: var(--space-3);
 }
-@media (max-height: 360px) {
-  .controls { position: static; }
-}
-.check { width: 100%; }
+.instructions p { flex: 1 1 11rem; margin: 0; font-size: var(--text-md); }
+.instructions select { width: auto; min-height: 44px; }
+.controls { grid-column: 1 / -1; }
+.controls .outline { margin: 0; }
+.check { flex: 1 1 auto; }
 .check[aria-disabled="true"] { color: var(--color-text-muted); background: var(--color-bg); cursor: default; }
 .columns {
   display: grid;
@@ -58,7 +59,7 @@ div.columns { font-size: var(--text-sm); color: var(--color-text-muted); }
 a.columns {
   text-decoration: none;
   font-variant-numeric: tabular-nums;
-  min-height: 54px;
+  min-height: 50px;
   border-bottom: 1px solid var(--color-border);
 }
 a.columns:hover { background: var(--color-study-soft); }

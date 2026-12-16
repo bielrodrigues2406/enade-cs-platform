@@ -132,7 +132,7 @@ test("a busca separa cursos e edições, respeita o escopo e não promete provas
   const shelves = buildShelves([enade, poscomp, pnd], collection);
   assert.deepEqual(destinations(shelves, "Computacao", null).map(d => d.path), [enade.path, poscomp.path]);
   assert.deepEqual(destinations(shelves, "ENADE 2021", null), [
-    { label: "ENADE Computação · 2021 · Bacharelado", path: "/enade/computacao/2021-bacharelado" },
+    { label: "ENADE Computação · 2021 · Bacharelado", path: "/enade/computacao/2021-bacharelado", cover: "/enade/computacao/2021-bacharelado/capa-300.webp" },
   ]);
   assert.deepEqual(destinations(shelves, "2021", poscomp.id), []);
   assert.deepEqual(destinations(shelves, "dijkstra", null), []);

@@ -14,9 +14,18 @@
   } @else if (!items().length) {
     <p role="status">Abrindo a folha…</p>
   } @else if (!checked()) {
-    <p>Só as objetivas publicadas. Suas marcas ficam nesta página, fora do histórico.</p>
-    <div class="sheet">
-      @for (item of items(); track item.versionId) {
+    <div class="instructions">
+      <p>Só as questões publicadas. As marcas ficam nesta página, fora do histórico.</p>
+      @if (blocks().length > 1) {
+        <select #jump aria-label="Ir para as questões" (change)="go(jump.selectedIndex)">
+          @for (group of blocks(); track group[0].versionId; let i = $index) {
+            <option [selected]="block() === i">{{ questionNumber(group[0].number) }}–{{ questionNumber(group[group.length - 1].number) }}</option>
+          }
+        </select>
+      }
+    </div>
+    <div class="sheet" #sheet>
+      @for (item of blocks()[block()]; track item.versionId) {
         <div class="row" role="group" [attr.aria-label]="'Questão ' + item.number" (keydown)="type($event, item)">
           <b aria-hidden="true">{{ questionNumber(item.number) }}</b>
           @for (letter of item.letters; track letter) {
@@ -26,6 +35,11 @@
         </div>
       }
       <div class="controls">
+        @if (blocks()[block() + 1]; as next) {
+          <button type="button" class="outline" (click)="go(block() + 1)">
+            {{ questionNumber(next[0].number) }}–{{ questionNumber(next[next.length - 1].number) }} <span aria-hidden="true">→</span>
+          </button>
+        }
         <button type="button" class="check" [attr.aria-disabled]="marks().size === 0" (click)="review(true)">
           Conferir{{ marks().size ? ' (' + marks().size + ')' : '' }}
         </button>

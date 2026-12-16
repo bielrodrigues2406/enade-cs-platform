@@ -299,3 +299,11 @@
   padding-inline: 0;
   font-size: var(--text-base);
 }
+
+.pe-colophon, .pe-topic, .pe-sources { overflow-wrap: anywhere; }
+.pe-copy { grid-template-columns: minmax(0, 1fr); }
+.pe-actions > * { flex-basis: 8.75rem; }
+@container (max-width: 12rem) {
+  .pe-intro img { display: none; }
+  .pe-map ol { grid-template-columns: repeat(auto-fit, minmax(1.8rem, 1fr)); }
+}

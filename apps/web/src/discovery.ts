@@ -13,7 +13,7 @@ export function entryChoices(tracks: readonly ExamTrack[]) {
     });
 }
 
-export type Destination = { label: string; path: string };
+export type Destination = { label: string; path: string; cover?: string };
 
 /** Os termos do índice e os de uma questão têm usos distintos. “ENADE 2021” pode levar a duas modalidades. */
 export function destinations(shelves: readonly Shelf[], query: string, scope: string | null): Destination[] {
@@ -25,7 +25,7 @@ export function destinations(shelves: readonly Shelf[], query: string, scope: st
     if ((scope && track.id !== scope) || !matchesShelfQuery(track, name)) return [];
     if (!years.length) return [{ label: track.name, path: track.path }];
     return books.filter(book => years.includes(String(book.year))).map(book => ({
-      label: [track.name, book.year, book.degree].filter(Boolean).join(" · "), path: book.path,
+      label: [track.name, book.year, book.degree].filter(Boolean).join(" · "), path: book.path, cover: book.cover?.small,
     }));
   });
 }
