@@ -44,7 +44,7 @@
               <button type="button" class="text-button" (click)="accountAction('profile')" [disabled]="navigationBusy()">Meu perfil</button>
               <button type="button" class="text-button" (click)="accountAction('logout')" [disabled]="navigationBusy()">Sair da conta</button>
             </div>
-          } @else {
+          } @else if (!accountView()) {
             <button class="text-button" (click)="openAccount('login')" [disabled]="navigationBusy()">Entrar</button>
             <button class="outline header-register" (click)="openAccount('register')" [disabled]="navigationBusy()">Criar conta</button>
           }
