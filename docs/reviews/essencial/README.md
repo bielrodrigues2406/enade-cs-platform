@@ -69,3 +69,15 @@ Complemento à [matriz de rotas e componentes](../leitura/MATRIZ.md). Os número
 [Comparação em 390 × 844 de cada lado](pausa.mp4). Aos 7 s, observar o que acontece se o aluno parar de rolar a 240 px da origem. À esquerda, o código do PR 120 em c1a534b. A capa se sobrepõe ao título e aos controles. O ponteiro atravessa a camada, mas o texto fica encoberto enquanto a posição se mantém. À direita, uma folha de estilo temporária no navegador local coloca contagens, cabeçalho de busca e cabeçalhos das estantes acima das cópias. Isso protege a leitura, mas esconde parte da trajetória. A versão B ainda não foi incorporada à aplicação.
 
 O clipe é uma sequência comparativa de capturas do Angular com as mesmas posições de rolagem, reproduzida a 30 quadros por segundo e com uma pausa deliberada. Usar os vídeos do início deste documento para o ritmo do produto. A seguir, encurtar a passagem atrás do campo e validar a pausa nos dois sentidos. Preservar a associação de cada capa com a posição de destino, os filtros e a preferência de movimento reduzido.
+
+## Rodapé e origem de cada questão
+
+[Vídeo no celular](https://raw.githubusercontent.com/bielrodrigues2406/enade-cs-platform/codex/estudo-essencial/docs/reviews/essencial/rodape/rodape-390.mp4) · [Vídeo no computador](https://raw.githubusercontent.com/bielrodrigues2406/enade-cs-platform/codex/estudo-essencial/docs/reviews/essencial/rodape/rodape-1440.mp4) · [Antes e depois a 390 px](rodape/antes-depois.png)
+
+A marca apresenta a proposta uma vez. O local para conferir o original é a própria questão. A indicação da página e o link do Inep continuam ao lado do enunciado. A referência à OAB pertence ao índice e continua sem destino até existir uma prova disponível. O aviso de IA, a independência institucional e o canal de retirada permanecem à vista.
+
+Na entrada pública com ENADE e POSCOMP, o rodapé passou de 765 para 614 px de altura em 390 × 844. A grade de links volta a uma coluna quando o texto precisa de mais espaço. Com fonte a 200%, as larguras mínimas anteriores faziam o rodapé exceder a área disponível em 216 px no desktop.
+
+[320](rodape/320.webp) · [390](rodape/390.webp) · [768](rodape/768.webp) · [844 na horizontal](rodape/844.webp) · [1440](rodape/1440.webp)
+
+Verificação em Chromium no build local de 79fc5b6. Nas cinco larguras, sem excesso horizontal a 100% e 200%, nem violações detectadas pelo axe no rodapé a 100%. Pelo teclado, “Todas as questões” abre o banco. Após abrir a primeira questão, o foco alcança o link da prova. O teste de produção cobre a navegação pelo contato com texto a 200%. Verificação em leitor de tela físico ainda pendente.
