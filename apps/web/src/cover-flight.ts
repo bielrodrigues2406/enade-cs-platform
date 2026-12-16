@@ -133,9 +133,13 @@ export class CoverFlight {
     card.style.setProperty("--d", `${depth * DEAL_MS}ms`);
     const img = document.createElement("img");
     // Só as cartas abertas no leque aparecem grandes; as de baixo voam já no tamanho da estante.
-    img.src = slot < this.angles.length ? book.large : book.small;
     img.alt = "";
+    if (slot === 0) img.fetchPriority = "high";
     img.decoding = "async";
+    img.src = slot < this.angles.length ? book.large : book.small;
+    // Papel e sombra só entram quando a capa já pode ser pintada.
+    // Uma imagem ausente não deve impedir a abertura das demais provas.
+    void img.decode().then(() => card.classList.add("has-cover"), () => card.remove());
     card.append(img);
     this.parts.layer.append(card);
     return card;

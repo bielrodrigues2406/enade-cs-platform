@@ -2991,6 +2991,7 @@ app-question-content { display: block; }
   object-fit: cover;
   object-position: top;
 }
+.in-card:not(.has-cover),
 .in-card.is-landed {
   visibility: hidden;
 }

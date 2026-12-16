@@ -269,14 +269,20 @@ export class LandingComponent implements OnInit, OnChanges, OnDestroy {
     this.afterRender(() => this.flight?.invalidate());
   }
 
-  /** "Escolher uma prova": desce até a estante. */
+  /** Com filtros ativos a busca explica por que algumas provas não aparecem. */
   goToShelf() {
-    this.ask()?.nativeElement.scrollIntoView({ behavior: scrollBehavior() });
+    const shelf = this.shelf()?.nativeElement as HTMLElement | undefined;
+    if (!shelf || this.query() || this.scope() !== this.course() || this.resolved()) {
+      this.goToSearch();
+      return;
+    }
+    shelf.scrollIntoView({ behavior: scrollBehavior() });
+    shelf.querySelector<HTMLAnchorElement>("a")?.focus({ preventScroll: true });
   }
 
   /** "Buscar um assunto": desce até a busca e põe o cursor nela. */
   goToSearch() {
-    this.goToShelf();
+    this.ask()?.nativeElement.scrollIntoView({ behavior: scrollBehavior() });
     this.searchInput()?.focus({ preventScroll: true });
   }
 

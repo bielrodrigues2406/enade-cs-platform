@@ -98,15 +98,40 @@ test("the covers fan out on the fold, land on the shelf and open their exam", as
   await expect(page.locator(".in-card")).toHaveCount(await page.locator(".vt-book").count());
   await expect(page.locator(".vt-book.is-aloft").first()).toBeAttached();
 
-  // Ao chegar na busca, todas as cópias pousaram e as capas de verdade aparecem.
+  await expect(page.locator(".vt-print")).toHaveCount(0);
+
+  // Ao chegar na estante, as cópias pousaram e o teclado já está no primeiro curso.
   await page.getByRole("button", { name: "Escolher uma prova" }).click();
   await expect(page.locator(".vt-book.is-aloft")).toHaveCount(0);
   await expect(book(page, 2095).locator("img")).toBeVisible();
+  await expect(page.locator("app-cover-shelf a").first()).toBeFocused();
+  await expect(page.locator(".vt-head").first()).toBeInViewport();
+  await expect(search(page)).not.toBeInViewport();
 
   await book(page, 2095).click();
   await expect(page).toHaveURL(`${ORIGIN}/enade/computacao/2095-bacharelado`);
   await expect(page.locator("app-landing")).toHaveCount(0);
   expect(errors).toEqual([]);
+});
+
+test("slow covers never display empty sheets and the shelf still responds to the keyboard", async ({ page }) => {
+  let release!: () => void;
+  const ready = new Promise<void>((resolve) => { release = resolve; });
+  await page.route("**/api/exam-covers/**", async (route) => {
+    await ready;
+    await route.continue();
+  });
+  try {
+    await page.goto(ORIGIN + "/", { waitUntil: "domcontentloaded" });
+    await expect(page.locator(".in-card").first()).toBeAttached();
+    await expect(page.locator(".in-card:visible")).toHaveCount(0);
+    await expect(page.getByRole("button", { name: "Escolher uma prova" })).toBeEnabled();
+  } finally {
+    release();
+  }
+  await expect(page.locator(".in-card:visible").first()).toBeVisible();
+  await page.locator(".in-pile").press("Enter");
+  await expect(page.locator("app-cover-shelf a").first()).toBeFocused();
 });
 
 test("Isso já caiu? lights the exams where the subject fell and the lit cover opens its first question", async ({ page }) => {
@@ -126,6 +151,8 @@ test("Isso já caiu? lights the exams where the subject fell and the lit cover o
   await expect(page.locator("#in-count")).toContainText(`sobre “${TERM}”`);
   await expect(page.locator(".vt-book.is-hit")).toHaveCount(2);
   await expect(book(page, 2094)).toHaveClass(/is-miss/);
+  await expect(book(page, 2094).locator(".vt-print")).toHaveCount(0);
+  await expect(book(page, 2095).locator(".vt-tick.on")).toHaveCount(1);
   await expect(book(page, 2095)).toHaveAttribute("href", "/enade/computacao/2095-bacharelado/q2");
   await expect(page.getByRole("button", { name: new RegExp(`^${TERM}, `) })).toHaveAttribute("aria-pressed", "true");
 

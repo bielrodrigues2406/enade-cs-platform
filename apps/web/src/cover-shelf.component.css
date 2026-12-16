@@ -1,6 +1,9 @@
 /* Estantes da página inicial: a mesma largura de capa em todas as prateleiras,
    nove por linha no computador e rolagem lateral no celular. */
-:host { display: block; }
+:host {
+  display: block;
+  scroll-margin-top: var(--header-height);
+}
 
 .vt {
   display: grid;
