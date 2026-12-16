@@ -85,7 +85,7 @@ test("the error notebook supports retry, confirmed correction, filters, reload a
       })
     ).status(),
   ).toBe(200);
-  await review(page);
+  await page.reload(); // A segunda resposta foi gravada pela API com a tela aberta.
   await expect(
     page.getByRole("region", { name: "Resumo das respostas salvas" }),
   ).toContainText("de 2 questões distintas");
