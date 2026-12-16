@@ -458,14 +458,14 @@
           <form class="practice-setup" (ngSubmit)="start()">
             <fieldset class="practice-source" [disabled]="saving()"><legend>Origem das questões</legend>
               <div class="practice-source-options">
-                @for (option of sourceOptions; track option.value) {
+                @for (option of sourceOptions(); track option.value) {
                   <label [class.is-chosen]="source === option.value">
                     <input type="radio" name="source" [value]="option.value" [(ngModel)]="source" (ngModelChange)="source = $event; sourceChanged()" />
-                    <span><strong>{{ option.label }}</strong> <small>{{ countFor(null, 'count', option.value) }} questões</small></span>
+                    <span><strong>{{ option.label }}</strong> <small>{{ countFor(null, 'count', option.value) }} {{ countFor(null, 'count', option.value) === 1 ? 'questão' : 'questões' }}</small></span>
                   </label>
                 }
               </div>
-              @if (source !== 'OFFICIAL') {
+              @if (source === 'GENERATED' || source === 'MIXED') {
                 <p class="practice-source-notice" role="note">
                   Questões geradas por IA são identificadas e não têm revisão humana.
                   @if (source === 'MIXED') { O resultado separa os acertos por origem. }
@@ -507,7 +507,7 @@
           }
           <section class="practice-areas" aria-labelledby="practice-areas-title">
             <h2 id="practice-areas-title">Simulado por área</h2>
-            <p class="muted">Até 30 questões da área{{ source === 'OFFICIAL' ? '' : source === 'MIXED' ? ', oficiais e geradas por IA' : ', só geradas por IA' }} (a origem escolhida acima vale aqui). Ao começar, você escolhe com ou sem cronômetro ({{ data.minutesPerQuestion }} min por questão).</p>
+            <p class="muted">Até 30 questões da origem escolhida acima. Ao começar, você escolhe com ou sem cronômetro ({{ data.minutesPerQuestion }} min por questão).</p>
             <ol>
               @for (row of data.areas; track row.name) {
                 @if (countFor(row.name, 'count')) {

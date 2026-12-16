@@ -66,7 +66,7 @@
         <button type="button" (click)="train()">Treinar {{ a.area }}</button>
       }
       @if (enade && a.generatedTotal) {
-        <button type="button" class="outline" (click)="train('MIXED')">Treino misturado: oficiais + IA</button>
+        <button type="button" class="outline" (click)="train('MIXED')">Treinar também com IA</button>
         <button type="button" class="outline" (click)="generated.emit(a.area)">Ver as {{ a.generatedTotal }} questões geradas</button>
       }
       @if (lessons().length) {

@@ -97,13 +97,20 @@ export class ExamComponent {
   readonly wide = signal(window.innerWidth > SIDE_SHEET_MIN_WIDTH);
   size = 20;
   area = "";
-  /** Origem das questões: oficiais (padrão), só geradas por IA ou misturadas. */
-  source: PracticeSource = "OFFICIAL";
-  readonly sourceOptions: { value: PracticeSource; label: string }[] = [
-    { value: "OFFICIAL", label: "Só oficiais" },
-    { value: "MIXED", label: "Oficiais + geradas por IA" },
-    { value: "GENERATED", label: "Só geradas por IA" },
-  ];
+  source: PracticeSource = "OFFICIAL_ONLY";
+  readonly sourceOptions = computed(() => {
+    const data = this.availability();
+    const options: { value: PracticeSource; label: string }[] = [];
+    if (data?.officialOnly?.total || !data?.total) options.push({ value: "OFFICIAL_ONLY", label: "Só oficiais" });
+    if (!data?.officialOnly || data.total > data.officialOnly.total) {
+      options.push({ value: "OFFICIAL", label: data?.officialOnly?.total === 0 ? "Autorais" : "Oficiais e autorais" });
+    }
+    if (data?.generated?.total) {
+      if (data.total) options.push({ value: "MIXED", label: "Todas, incluindo IA" });
+      options.push({ value: "GENERATED", label: "Só geradas por IA" });
+    }
+    return options;
+  });
   /** Treino com tempo (minutos por questão vêm da API). */
   timed = false;
   // Prova completa da edição (SIM-1).
@@ -233,6 +240,11 @@ export class ExamComponent {
     const data = this.availability();
     if (!data) return 0;
     const official = area ? data.areas.find((row) => row.name === area)?.[field] ?? 0 : field === "count" ? data.total : data.unseen;
+    if (source === "OFFICIAL_ONLY") {
+      const strict = data.officialOnly;
+      if (!strict) return 0;
+      return area ? strict.areas.find(row => row.name === area)?.[field] ?? 0 : field === "count" ? strict.total : strict.unseen;
+    }
     const gen = data.generated;
     const generated = !gen ? 0 : area ? gen.areas?.find((row) => row.name === area)?.[field] ?? 0 : field === "count" ? gen.total : gen.unseen;
     return source === "OFFICIAL" ? official : source === "GENERATED" ? generated : official + generated;
@@ -322,7 +334,11 @@ export class ExamComponent {
         this.api<EditionList>(withTrackParam("", this.trackId), {}, "/api/editions"),
       ]);
       if (this.alive(generation)) {
-        this.availability.set(data); this.editions.set(editions); this.chosenEdition.set(null);
+        this.availability.set(data);
+        if (!this.sourceOptions().some(option => option.value === this.source)) {
+          this.source = this.sourceOptions()[0]?.value ?? "OFFICIAL_ONLY";
+        }
+        this.editions.set(editions); this.chosenEdition.set(null);
         this.blockedEdition.set(null);
         this.loading.set(false);
         this.locationChange.emit({ attemptId: null, position: 1 });

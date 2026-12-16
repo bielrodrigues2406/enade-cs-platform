@@ -23,7 +23,7 @@ export function areaSimulation(area: string, count: number, timed = true, source
 
 /** Rótulo curto da origem; vazio para as oficiais, que são o padrão. */
 export function sourceLabel(source: PracticeSource | undefined) {
-  return source === "GENERATED" ? "geradas por IA" : source === "MIXED" ? "oficiais + geradas por IA" : "";
+  return source === "OFFICIAL_ONLY" ? "só oficiais" : source === "GENERATED" ? "geradas por IA" : source === "MIXED" ? "inclui IA" : "";
 }
 
 /**
@@ -57,8 +57,9 @@ export async function chooseAreaSimulation(
  */
 export async function availableInArea(area: string, source: PracticeSource = "OFFICIAL"): Promise<number> {
   type Row = { name: string; count: number };
-  const data = await requestJson<{ areas: Row[] | null; generated?: { areas: Row[] | null } }>("/api/practice");
+  const data = await requestJson<{ areas: Row[] | null; officialOnly?: { areas: Row[] }; generated?: { areas: Row[] | null } }>("/api/practice");
   const official = data.areas?.find((a) => a.name === area)?.count ?? 0;
+  if (source === "OFFICIAL_ONLY") return data.officialOnly?.areas.find(row => row.name === area)?.count ?? 0;
   const generated = data.generated?.areas?.find((a) => a.name === area)?.count ?? 0;
   return source === "OFFICIAL" ? official : source === "GENERATED" ? generated : official + generated;
 }
