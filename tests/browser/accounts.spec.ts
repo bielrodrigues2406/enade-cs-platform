@@ -207,7 +207,7 @@ test("signup preserves guest answers; logout isolates; another browser resumes a
     const login = other.locator("app-account form");
     await expect(login).toBeVisible();
     await expect(
-      other.getByText(/não passa para a conta ao entrar/),
+      other.getByText(/como visitante ficam fora do histórico desta conta/),
     ).toBeVisible();
     await login.getByLabel("E-mail", { exact: true }).fill(accountEmail);
     await login.getByLabel("Senha", { exact: true }).fill("Senha errada 2026!");
