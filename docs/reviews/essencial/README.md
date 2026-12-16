@@ -81,3 +81,11 @@ Na entrada pública com ENADE e POSCOMP, o rodapé passou de 765 para 614 px de 
 [320](rodape/320.webp) · [390](rodape/390.webp) · [768](rodape/768.webp) · [844 na horizontal](rodape/844.webp) · [1440](rodape/1440.webp)
 
 Verificação em Chromium no build local de 79fc5b6. Nas cinco larguras, sem excesso horizontal a 100% e 200%, nem violações detectadas pelo axe no rodapé a 100%. Pelo teclado, “Todas as questões” abre o banco. Após abrir a primeira questão, o foco alcança o link da prova. O teste de produção cobre a navegação pelo contato com texto a 200%. Verificação em leitor de tela físico ainda pendente.
+
+## Conta e histórico
+
+[Vídeo no celular](https://raw.githubusercontent.com/bielrodrigues2406/enade-cs-platform/codex/estudo-essencial/docs/reviews/essencial/conta/conta-390.mp4) · [Vídeo no computador](https://raw.githubusercontent.com/bielrodrigues2406/enade-cs-platform/codex/estudo-essencial/docs/reviews/essencial/conta/conta-1440.mp4) · [320](conta/320.webp) · [390](conta/390.webp) · [768](conta/768.webp) · [844 na horizontal](conta/844.webp) · [1440](conta/1440.webp)
+
+Na página pública, o benefício da conta é rever as respostas em outro aparelho. O cadastro preserva as respostas confirmadas do visitante. Entrar em uma conta existente mantém os históricos separados. A página de acesso também deixa de prometer uma explicação para toda alternativa. Os vídeos percorrem os formulários sem preenchê-los.
+
+O marcador da última questão avulsa ou lição segue neste navegador. Treinos em curso têm persistência própria no servidor. Antes de prometer retomada universal, validar a mesma ocorrência, versão e posição em um segundo navegador. Cobrir logout, troca de trilha e questões retiradas. Nenhuma mudança de persistência nesta revisão.
