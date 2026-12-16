@@ -25,7 +25,7 @@ h1 i { font: italic 470 1em var(--font-reading); color: var(--color-study); }
 .review-list .metadata { font-size: var(--text-sm); color: var(--color-text-muted); }
 .due, .review-wait { color: var(--color-text-muted); margin: 0; font-size: var(--text-md); }
 .due { color: var(--color-study); }
-.review-list button { min-height: 48px; }
+.review-list button { min-height: 48px; max-width: 100%; white-space: normal; overflow-wrap: anywhere; }
 .review-list button.outline { color: var(--color-study); border-color: var(--color-study); }
 .review-list button.outline:hover { background: var(--color-study-soft); }
 .review-topics { margin-top: var(--space-6); }

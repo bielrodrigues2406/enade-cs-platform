@@ -72,3 +72,8 @@
 }
 
 @media(max-width:600px) { .shelf-trigger-course { display:none; } }
+
+@container topbar (max-width: 17rem) {
+  .shelf-trigger { width: 44px; justify-content: center; }
+  .shelf-trigger-family, .shelf-trigger-course { display: none; }
+}

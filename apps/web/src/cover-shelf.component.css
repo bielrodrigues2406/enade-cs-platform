@@ -64,6 +64,8 @@
 
 .vt-book {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  overflow-wrap: anywhere;
   gap: 3px;
   border-radius: 4px;
   color: inherit;
@@ -227,7 +229,7 @@
   /* Três capas e a ponta da quarta: a prateleira mostra que continua de lado. */
   .vt-row {
     --gap: 14px;
-    grid-auto-columns: clamp(96px, calc((100% - 3 * var(--gap)) / 3.15), 124px);
+    grid-auto-columns: max(6rem, clamp(96px, calc((100% - 3 * var(--gap)) / 3.15), 124px));
     margin-inline: -16px;
     padding-inline: 16px;
     scroll-padding-inline: 16px;

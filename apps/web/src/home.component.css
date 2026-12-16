@@ -296,7 +296,7 @@
   .cover-actions, .cover-actions button { width: 100%; }
   .todo-group .todo-card { gap: 0; padding-bottom: var(--space-1); }
 }
-.todo-card { border: 0; border-top: 1px solid var(--color-border); padding: var(--space-4) 0; border-radius: 0; background: transparent; }
+.todo-card { animation: none; border: 0; border-top: 1px solid var(--color-border); padding: var(--space-4) 0; border-radius: 0; background: transparent; }
 .todo-text strong { color: var(--color-study-ink); font: 570 var(--text-lg)/1.35 var(--font-reading); }
 .home-board { margin-top: var(--space-5); }
 .home-answer-key { margin-top: 0; }

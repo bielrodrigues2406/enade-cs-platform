@@ -101,15 +101,15 @@ button.in-pile:active:not(:disabled) { transform: none; }
   outline-offset: 6px;
 }
 .in-facts {
-  position: relative;
-  z-index: 2;
-  background: var(--color-paper);
+  transition: opacity var(--duration-fast) var(--ease-out);
   min-height: 1.5em;
   margin: 0;
   font-size: var(--text-sm);
   color: var(--color-text-muted);
   font-variant-numeric: tabular-nums;
 }
+/* Enquanto as capas cruzam a legenda, reserve o espaço sem cortar o papel. */
+.in:has(.in-flight:not(.is-resting) .in-card) .in-facts { opacity: 0; }
 .in-facts b {
   font-weight: 700;
   color: var(--color-text);
@@ -409,9 +409,9 @@ button.in-pile:active:not(:disabled) { transform: none; }
   }
   .in-actions { margin-top: 20px; }
   .in-actions button {
-    /* Lado a lado enquanto cabem; numa tela estreita, um embaixo do outro, sem quebrar o rótulo. */
     flex: 1 1 auto;
-    white-space: nowrap;
+    max-width: 100%;
+    white-space: normal;
     min-height: 46px;
     padding: 0 14px;
     font-size: 0.9375rem;

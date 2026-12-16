@@ -9,10 +9,11 @@
   <strong>{{ source ? source.exam.examFamily + " " + source.exam.year : "Caderno" }}</strong>
   @if (at) {
     <span class="resolution-position">
-      @if (context() && at.index + 1 === at.total) {
-        Última<span class="visually-hidden"> questão desta prova</span>
+      @if (context()) {
+        <span class="visually-hidden">{{ at.index + 1 }} de {{ at.total }} nesta prova</span>
+        @if (at.index + 1 === at.total) { <span aria-hidden="true">Última</span> }
       } @else {
-        {{ at.index + 1 }} de {{ at.total }}<span class="visually-hidden">{{ context() ? " nesta prova" : " nesta seleção" }}</span>
+        {{ at.index + 1 }} de {{ at.total }}<span class="visually-hidden"> nesta seleção</span>
       }
     </span>
   }
