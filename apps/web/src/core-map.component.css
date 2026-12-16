@@ -2,7 +2,6 @@
 .core-map { margin: 0 0 var(--space-10); }
 .core-map h2 { margin: 0; font-size: clamp(1.6rem, 1.2rem + 1.4vw, 2.3rem); line-height: 1.1; letter-spacing: -0.02em; }
 .core-lede { max-width: 62ch; margin: var(--space-3) 0 var(--space-5); color: var(--color-text-muted); }
-.core-start { margin: 0 0 var(--space-3); font-size: var(--text-sm); font-weight: 600; }
 
 .core-list { margin: 0; padding: 0; list-style: none; border-top: 1px solid var(--color-border); }
 .core-row {

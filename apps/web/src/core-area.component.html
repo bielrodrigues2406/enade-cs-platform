@@ -19,7 +19,7 @@
     <div class="core-area-head">
       <div>
         <h1 id="core-area-title" tabindex="-1">{{ a.title }}</h1>
-        <p class="core-area-summary">{{ a.summary }}</p>
+        @if (enade) { <p class="core-area-summary">{{ a.summary }}</p> }
       </div>
     </div>
 

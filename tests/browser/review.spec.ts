@@ -74,6 +74,9 @@ test("the error notebook supports retry, confirmed correction, filters, reload a
   await expect(page.getByRole("region", { name: "Resultado da resposta" })).toContainText(
     "Você marcou A. Gabarito B.",
   );
+  await review(page);
+  await expect(page.locator(".review-list li")).toHaveCount(1);
+  await expect(page.locator(".balance, .review-pagination, #review-topic")).toHaveCount(0);
   // A correct answer in another topic makes the filtered empty state meaningful.
   expect(
     (
@@ -259,7 +262,7 @@ test("a shrinking last page returns to an existing page after a confirmed correc
     .click();
   await expect(
     page.getByRole("navigation", { name: "Paginação do caderno de erros" }),
-  ).toContainText("Página 1 de 1");
+  ).toHaveCount(0);
   await expect(page.getByLabel("Assunto para retomar")).toHaveValue(
     "Paginação sintética",
   );

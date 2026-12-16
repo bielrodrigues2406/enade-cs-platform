@@ -40,5 +40,3 @@ h1 i { font: italic 470 1em var(--font-reading); color: var(--color-study); }
 @keyframes draw { from { transform: scaleX(0); } }
 @keyframes row-in { from { opacity: 0; transform: translateY(6px); } }
 .review-list { border: 0; background: transparent; }
-.review-pagination.single { justify-content: center; }
-.single button { display: none; }

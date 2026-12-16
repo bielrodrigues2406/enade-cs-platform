@@ -288,7 +288,6 @@
 .cover-primary:hover:not(:disabled) { border-color: var(--color-action-hover); background: var(--color-action-hover); color: var(--color-on-action); }
 .home-cover .cover-weeks li { border-color: var(--color-border-control); }
 .home-answer-key { display: block; padding-block: var(--space-3); color: var(--color-study); font-size: var(--text-md); }
-.board-head h2 { font-size: var(--text-xl); letter-spacing: -.03em; }
 .todo-card button { padding: 0; color: var(--color-study); background: transparent; border-color: transparent; width: auto; align-self: flex-start; }
 .todo-card button:hover:not(:disabled) { background: transparent; border-color: transparent; text-decoration: underline; }
 .todo-card button::after { content: " →"; }

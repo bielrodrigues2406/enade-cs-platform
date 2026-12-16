@@ -5,7 +5,7 @@
  * abaixo da busca "Isso já caiu?". As cópias que voam (.in-card) nascem fora
  * do modelo e por isso ficam em styles.css.
  */
-:host { display: block; }
+:host { display: block; background: var(--color-paper); }
 
 .in {
   position: relative;

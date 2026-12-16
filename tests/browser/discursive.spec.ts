@@ -85,7 +85,7 @@ test("an admin confirms a discursive item; a student writes, submits and self-as
   await expect(original.getByRole("button", { name: "Ajustar à largura" })).toHaveText("225%");
   await student.keyboard.press("Escape");
   await expect(expand).toBeFocused();
-  await expect(student.locator(".disc-credit")).not.toContainText("claude-autoconferencia");
+  await expect(student.locator("app-discursive")).not.toContainText("claude-autoconferencia");
   await student.getByLabel(/Sua resposta para/).fill("TEST ONLY resposta com os dois itens.");
   await expect(student.getByText("Rascunho salvo")).toBeVisible();
   await student.getByRole("button", { name: "Enviar e ver o padrão de resposta" }).click();

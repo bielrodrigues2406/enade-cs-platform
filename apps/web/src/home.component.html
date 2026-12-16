@@ -24,7 +24,9 @@
                 {{ examName() }}
               }
             </h1>
-            @if (answeredCount() && !active() && !localPlace()) {
+            @if (active()) {
+              <p class="cover-summary">Respostas salvas. O cronômetro só corre com a tela aberta.</p>
+            } @else if (answeredCount() && !localPlace()) {
               <p class="cover-summary">{{ coverSummary() }}</p>
             } @else if (nextQuestion() && !active() && !localPlace() && !daysLeft()) {
               <p class="cover-summary">{{ nextQuestion()!.topic }} · {{ originLabel(nextQuestion()!) }}</p>
@@ -100,28 +102,13 @@
     }
     <div class="home-board">
       <section class="home-todo" aria-labelledby="home-todo-title">
-        <div class="board-head">
-          <h2 id="home-todo-title">Para você estudar</h2>
-        </div>
+        <h2 id="home-todo-title" class="visually-hidden">Para você estudar</h2>
         @if (catalogFailed()) {
           <p role="alert">Não foi possível atualizar suas questões.</p>
           <button class="outline" (click)="load()">Tentar novamente</button>
         } @else if (!catalog()) {
           <p class="todo-loading" role="status">Carregando suas questões…</p>
         } @else {
-          @if (active(); as attempt) {
-            <section class="todo-group" aria-labelledby="home-active">
-              <h3 id="home-active" class="group-title">Em andamento</h3>
-              <article class="todo-card">
-                <div class="todo-text">
-                  <span class="todo-meta">{{ attempt.kind === "EDITION" ? "Prova completa" : attempt.kind === "FORMAT" ? "Formato ENADE 2026" : "Treino" }}</span>
-                  <strong>{{ activeLabel() }}</strong>
-                  <span class="todo-status">Respostas salvas; o cronômetro só corre com a tela aberta.</span>
-                </div>
-                <button (click)="resume.emit(attempt.id)">Retomar</button>
-              </article>
-            </section>
-          }
           @if (readyErrors()) {
             <section class="todo-group" aria-labelledby="home-ready">
               <h3 id="home-ready" class="group-title is-danger">Revisar hoje</h3>
@@ -173,13 +160,11 @@
               <h3 id="home-library" class="group-title">Estudar na Biblioteca</h3>
               <article class="todo-card">
                 <div class="todo-text">
-                  <span class="todo-meta">Área prioritária · {{ a.share }}% das questões específicas</span>
+                  <span class="todo-meta">{{ a.share?.toLocaleString("pt-BR") }}% das específicas do ENADE</span>
                   <strong>{{ a.title }}</strong>
-                  <span class="todo-status">
-                    @if (a.lessons) { {{ a.lessons }} lições, com exemplos conferidos e questões ligadas. } @else { Núcleo, pegadinhas e questões ligadas; lições em preparação. }
-                  </span>
+
                 </div>
-                <button (click)="openStudyArea(a)">{{ a.lessons ? "Ler as lições" : "Abrir a área" }}</button>
+                <button (click)="openStudyArea(a)">{{ a.lessons ? "Ler as " + a.lessons + " lições" : "Abrir a área" }}</button>
               </article>
             </section>
           }

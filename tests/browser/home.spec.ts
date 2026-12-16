@@ -159,7 +159,8 @@ test("an area simulation starts from the home page and opens on its first questi
   await goHome(page);
   const leave = page.getByRole("dialog", { name: "Sair agora?" });
   await leave.getByRole("button", { name: "Pausar e sair" }).click();
-  await expect(page.getByRole("heading", { name: "Em andamento" })).toBeVisible();
+  await expect(page.locator(".cover-summary")).toContainText("Respostas salvas");
+  await expect(page.locator(".home-todo").getByText("Retomar", { exact: true })).toHaveCount(0);
   await page.getByRole("button", { name: /^Retomar: Treino de Redes/ }).click();
   await expect(page.getByRole("heading", { name: /^Questão 1 de \d+$/, level: 1 })).toBeVisible();
 });
@@ -210,9 +211,9 @@ test("home reflows without horizontal scrolling", async ({ page }) => {
 test("the library leads the menu and the home suggests where to study", async ({ page }) => {
   await page.goto("/");
   const card = page.locator(".todo-group").filter({ has: page.getByRole("heading", { name: "Estudar na Biblioteca" }) });
-  await expect(card).toContainText("Área prioritária");
+  await expect(card).toContainText("15,1% das específicas do ENADE");
   await expect(card).toContainText("Algoritmos");
-  await card.getByRole("button", { name: "Ler as lições" }).click();
+  await card.getByRole("button", { name: "Ler as 13 lições" }).click();
   await expect(page).toHaveURL(/\/biblioteca\/algoritmos$/);
   await expect(page.getByRole("heading", { name: "Algoritmos", level: 1 })).toBeVisible();
 

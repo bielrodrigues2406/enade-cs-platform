@@ -2,7 +2,7 @@
       <h1>Caderno <i>de erros</i></h1>
     </div>
     @if (notebook(); as data) {
-      @if (data.summary.answered) {
+      @if (data.summary.answered > 1 && data.summary.incorrect) {
         <section class="balance" aria-label="Resumo das respostas salvas">
           <p><strong>{{ data.summary.incorrect }}</strong>
             {{ data.summary.incorrect === 1 ? "questão a retomar" : "questões a retomar" }}
@@ -121,11 +121,12 @@
             </li>
           }
         </ol>
-        @if (data.summary.incorrect === 1 && !topic) {
+        @if (data.summary.incorrect === 1 && data.topics.length > 1 && !topic) {
           <ng-container [ngTemplateOutlet]="filters" />
         }
+        @if (pages(data) > 1) {
         <nav
-          class="review-pagination" [class.single]="pages(data) === 1"
+          class="review-pagination"
           aria-label="Paginação do caderno de erros"
         >
           <button
@@ -146,6 +147,7 @@
             Próxima
           </button>
         </nav>
+        }
       }
     }
     @if (opening) {

@@ -112,11 +112,6 @@ export class StudyReaderComponent {
     page.scrollTop = start ? 0 : page.scrollTop + target.getBoundingClientRect().top - page.getBoundingClientRect().top - padding;
   }
 
-  remaining(count: number) {
-    if (count === 0) return "Última";
-    return count === 1 ? "Falta 1" : "Faltam " + count;
-  }
-
   submit(event: Event) {
     event.preventDefault();
     if (this.loading() || this.saving() || !this.selected() || this.answer()) return;

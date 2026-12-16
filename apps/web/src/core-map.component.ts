@@ -51,11 +51,14 @@ export class CoreMapComponent {
   editionsWith(area: CoreAreaSummary) {
     return area.history.editions.filter((e) => e.count > 0).length;
   }
+  confidenceLabel(area: CoreAreaSummary) {
+    return area.confidence.value > 0 ? `, confiança ${area.confidence.value} de 100` : "";
+  }
   rowLabel(area: CoreAreaSummary) {
     if (!this.enade()) return area.lessons ? `${area.area}, ${area.lessons} lições` : area.area;
     const first = this.firstSlugs().has(area.slug) ? ", comece por aqui" : "";
     const lessons = area.lessons ? `; ${area.lessons} lições` : "";
-    return `${area.area}${first}: ${this.pct(area.share)}% das questões específicas, em ${this.editionsWith(area)} de 6 provas; confiança ${area.confidence.value} de 100${lessons}`;
+    return `${area.area}${first}: ${this.pct(area.share)}% das questões específicas, em ${this.editionsWith(area)} de 6 provas${this.confidenceLabel(area)}${lessons}`;
   }
   tone(value: number) {
     return value >= 70 ? "is-high" : value >= 40 ? "is-mid" : "is-low";

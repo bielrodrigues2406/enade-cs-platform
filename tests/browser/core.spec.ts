@@ -9,8 +9,8 @@ test("the library shows the confidence map and an area page updates confidence o
   await expect(map).toBeVisible();
   const rows = map.getByRole("list", { name: /Áreas do componente específico/ }).getByRole("button");
   await expect(rows).toHaveCount(16);
-  await expect(rows.first()).toHaveAccessibleName(/^Algoritmos, comece por aqui: 15,1% das questões específicas, em 6 de 6 provas; confiança 0 de 100; 13 lições$/);
-  await expect(map.getByRole("button", { name: /^Formação Geral, confiança 0 de 100$/ })).toBeVisible();
+  await expect(rows.first()).toHaveAccessibleName(/^Algoritmos, comece por aqui: 15,1% das questões específicas, em 6 de 6 provas; 13 lições$/);
+  await expect(map.getByRole("button", { name: /^Formação Geral$/ })).toBeVisible();
 
   await map.getByRole("button", { name: /^Sistemas operacionais/ }).click();
   await expect(page.getByRole("heading", { name: "Sistemas operacionais", level: 1 })).toBeFocused();
