@@ -1,8 +1,8 @@
 # Caderno · Descoberta e volta ao estudo
 
-[Celular · 390 × 844](https://raw.githubusercontent.com/bielrodrigues2406/enade-cs-platform/b392ed4bbec270fd6a94ae4bb8ed6bed53867561/docs/reviews/essencial/caderno-390.mp4) · [Computador · 1440 × 900](https://raw.githubusercontent.com/bielrodrigues2406/enade-cs-platform/b392ed4bbec270fd6a94ae4bb8ed6bed53867561/docs/reviews/essencial/caderno-1440.mp4) · [Antes e depois](antes-depois.webp) · [17 rotas](rotas.webp) · [Escala do acervo](ESCALA.md)
+[Celular · 390 × 844](https://raw.githubusercontent.com/bielrodrigues2406/enade-cs-platform/e1d59440cfe15fafbd99db22494ac2843e1ec3a5/docs/reviews/essencial/caderno-390.mp4) · [Computador · 1440 × 900](https://raw.githubusercontent.com/bielrodrigues2406/enade-cs-platform/e1d59440cfe15fafbd99db22494ac2843e1ec3a5/docs/reviews/essencial/caderno-1440.mp4) · [Antes e depois](antes-depois.webp) · [17 rotas](rotas.webp) · [Escala do acervo](ESCALA.md)
 
-Gravação de 15/12/2026. Angular otimizado, API local e acervo de 589 questões. Mesmo visitante dentro de cada gravação. Em cada vídeo, a seleção do curso, a edição e a questão 34 usam os controles reais. A volta à raiz simula outra visita no mesmo navegador. Depois da retomada, treino, flashcards, conquistas e índice são acessos diretos para comparar telas. A gravação não simula troca de dispositivo.
+Gravações de 15 e 16/12/2026. Angular otimizado, API local e acervo de 589 questões. Mesmo visitante dentro de cada gravação. Em cada vídeo, a seleção do curso, a edição e a questão 34 usam os controles reais. A volta à raiz simula outra visita no mesmo navegador. Depois da retomada, treino, flashcards, conquistas e índice são acessos diretos para comparar telas. A gravação não simula troca de dispositivo.
 
 | Largura | Entrada | Curso | Mapa | Retomada | Treino | Flashcards | Progresso | OAB |
 |---|---|---|---|---|---|---|---|---|
@@ -11,6 +11,16 @@ Gravação de 15/12/2026. Angular otimizado, API local e acervo de 589 questões
 | 768 × 1024 | [Ver](768-inicio.webp) | [Ver](768-curso.webp) | [Ver](768-edicao.webp) | [Ver](768-retomada.webp) | [Ver](768-treino.webp) | [Ver](768-cartoes.webp) | [Ver](768-progresso.webp) | [Ver](768-oab.webp) |
 | 844 × 390 | [Ver](844-inicio.webp) | [Ver](844-curso.webp) | [Ver](844-edicao.webp) | [Ver](844-retomada.webp) | [Ver](844-treino.webp) | [Ver](844-cartoes.webp) | [Ver](844-progresso.webp) | [Ver](844-oab.webp) |
 | 1440 × 900 | [Ver](1440-inicio.webp) | [Ver](1440-curso.webp) | [Ver](1440-edicao.webp) | [Ver](1440-retomada.webp) | [Ver](1440-treino.webp) | [Ver](1440-cartoes.webp) | [Ver](1440-progresso.webp) | [Ver](1440-oab.webp) |
+
+## Pouso das capas em 16/12
+
+[Antes e depois de escolher uma prova](estante-comparacao.webp) · [320](320-estante.webp) · [390](390-estante.webp) · [768](768-estante.webp) · [844](844-estante.webp) · [1440](1440-estante.webp)
+
+No celular, compare os primeiros cinco segundos com [a gravação anterior](https://raw.githubusercontent.com/bielrodrigues2406/enade-cs-platform/b392ed4bbec270fd6a94ae4bb8ed6bed53867561/docs/reviews/essencial/caderno-390.mp4). Uma folha branca projetava sombra antes da chegada da imagem. Agora cada cópia só aparece após decodificação. A capa central tem prioridade e as outras abrem independentemente. A estante continua sendo a navegação real.
+
+“Escolher uma prova” e o leque levam à primeira prateleira e passam o foco ao primeiro link. “Buscar um assunto” leva à pesquisa. Se houver consulta ou filtro ativo, a navegação preserva o contexto de busca. A faixa de posições só aparece nas provas com ocorrências da pesquisa. Testes em [landing.spec.ts](../../../tests/production/landing.spec.ts) seguram as imagens até a verificação do primeiro quadro, exercitam teclado e conferem a sinalização após busca.
+
+Falta verificar o início da carga em aparelho físico com conexão limitada. A tela inicial de preparação ainda aparece na gravação. O gesto de abrir a edição merece um teste de continuidade sem atrasar o mapa. Manter a transição curta na ida e devolver foco e posição na volta.
 
 ## O que muda para o aluno
 
@@ -49,7 +59,7 @@ Complemento à [matriz de rotas e componentes](../leitura/MATRIZ.md). Os número
 
 ## Como conferir
 
-1. Seguir [HANDOFF](../../HANDOFF.md) com bancos separados para teste e demonstração. Executar migrações, testes, build, Playwright de desenvolvimento e produção. A versão gravada é b645d12. O pacote inicial passou de 447,74 para 447,58 kB.
+1. Seguir [HANDOFF](../../HANDOFF.md) com bancos separados para teste e demonstração. Executar migrações, testes, build, Playwright de desenvolvimento e produção. As gravações atuais usam c1a534b. O pacote inicial passou de 447,74 para 447,60 kB.
 2. Conferir as rotas da prancha nas larguras da tabela. Em 390, repetir a 200% de texto e checar a largura do documento. Em 844, conferir a orientação horizontal. Em 390 × 844 com movimento reduzido, o axe não encontrou violações nas regras automáticas wcag2a, wcag2aa, wcag21aa e wcag22aa nas 17 visitas. O teste de largura não detectou transbordamento do documento. Isso não comprova conformidade AA completa, ordem de leitura nem ausência de sobreposição interna.
 3. Conferir o caminho ENADE Computação → 2021 Bacharelado → 34 → reabrir / → Continuar. Esperar /enade/computacao/2021-bacharelado/q34. Verificar também com outra conta e com POSCOMP antes de afirmar continuidade entre aparelhos.
 4. Para comparação com o laboratório, usar [o índice dos vídeos](../acervo/VIDEOS.md) e as [três hipóteses anteriores](../leitura/README.md). Esta entrega conserva o Fichário contextual e compara o produto com a base 7aa013c. A versão em produção pode diferir.
