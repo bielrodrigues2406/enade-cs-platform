@@ -244,3 +244,100 @@ test("uma falha no recorte oferece a transcrição e a fonte sem reservar espaç
   await page.getByRole("button", { name: "Ler em texto" }).click();
   await expect(page.locator(".question-reading-prompt")).toBeVisible();
 });
+
+test("o original ampliado permite escolher, consultar a transcrição e só depois confirmar", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/questoes");
+  await page.getByLabel("Buscar questão").fill(fixture.title);
+  await page.getByRole("button", { name: "Buscar", exact: true }).click();
+  await page.getByRole("button", { name: "Resolver: " + fixture.title }).click();
+  const enlarge = page.getByRole("button", { name: "Ampliar original" });
+  const zoom = page.getByRole("dialog", { name: "Questão ampliada" });
+  const answers = zoom.getByRole("button", { name: "Alternativas" });
+  const text = zoom.getByRole("button", { name: "Texto" });
+  const confirm = zoom.getByRole("button", { name: "Confirmar resposta" });
+  const chosen = zoom.getByRole("radio", { name: /Alternativa C/ });
+  const writes: string[] = [];
+  page.on("request", request => {
+    if (request.method() === "PUT" && request.url().endsWith("/answer")) writes.push(request.url());
+  });
+  await enlarge.click();
+  await answers.click();
+  await expect(confirm).toHaveAttribute("aria-disabled", "true");
+  await confirm.press("Enter");
+  await expect(zoom).toBeVisible();
+  await chosen.check();
+  await expect(confirm).toContainText("C");
+  await text.click();
+  await expect(zoom.getByText(/Transcrição automática/)).toBeVisible();
+  await expect(zoom.getByText("TEST ONLY: transcrição sintética.")).toBeVisible();
+  await expect(zoom.locator("img").first()).toBeVisible();
+  await expect(chosen).toHaveCount(0);
+  await answers.click();
+  await expect(chosen).toBeChecked();
+  await page.keyboard.press("Escape");
+  await expect(enlarge).toBeFocused();
+  await expect(page.locator("#respond input").nth(2)).toBeChecked();
+  expect(writes).toEqual([]);
+
+  await enlarge.press("Enter");
+  await expect(answers).toHaveAttribute("aria-expanded", "false");
+  await answers.click();
+  await expect(chosen).toBeChecked();
+  await confirm.press("Enter");
+  await expect(zoom).toBeHidden();
+  await expect(page.locator(".verdict")).toBeFocused();
+  expect(writes).toHaveLength(1);
+  await enlarge.click();
+  await zoom.getByRole("button", { name: "Resposta" }).click();
+  await expect(zoom.locator(".zoom-verdict")).toContainText(/Marquei C.*Gabarito B/);
+  await expect(zoom.getByRole("radio")).toHaveCount(0);
+  await page.keyboard.press("Escape");
+  await page.getByRole("button", { name: "Refazer", exact: true }).click();
+  await enlarge.click();
+  await answers.click();
+  await expect(zoom.getByRole("radio", { checked: true })).toHaveCount(0);
+  await expect(confirm).toHaveAttribute("aria-disabled", "true");
+});
+
+test("as ferramentas do original deixam imagem e alternativas acessíveis em cada orientação", async ({ page }) => {
+  await page.goto("/questoes");
+  await page.getByLabel("Buscar questão").fill(fixture.title);
+  await page.getByRole("button", { name: "Buscar", exact: true }).click();
+  await page.getByRole("button", { name: "Resolver: " + fixture.title }).click();
+  const zoom = page.locator("dialog.zoom");
+  for (const [width, height, size] of [[320, 568, 200], [390, 844, 100], [768, 1024, 100], [844, 390, 200], [1440, 900, 100]]) {
+    await page.setViewportSize({ width, height });
+    await page.locator("html").evaluate((html, value) => html.style.fontSize = value + "%", size);
+    await page.getByRole("button", { name: "Ampliar original" }).click();
+    await zoom.getByRole("button", { name: "Alternativas" }).click();
+    await expect(zoom.locator(".companion")).toBeVisible();
+    const layout = await zoom.evaluate(dialog => {
+      const rect = (selector: string) => dialog.querySelector(selector)!.getBoundingClientRect();
+      const frame = rect(".zoom-body");
+      const side = rect(".companion");
+      const close = rect("button[autofocus]");
+      const tools = rect(".switches");
+      return {
+        separate: frame.bottom <= side.top + 1 || frame.right <= side.left + 1,
+        unobstructed: close.bottom <= tools.top + 1 || tools.right <= close.left + 1,
+        fits: dialog.scrollWidth <= dialog.clientWidth && dialog.scrollHeight <= dialog.clientHeight,
+        usable: Math.min(frame.height, side.height) >= 90,
+      };
+    });
+    expect(layout, width + "px").toEqual({ separate: true, unobstructed: true, fits: true, usable: true });
+    await zoom.getByRole("radio").last().focus();
+    await expect(zoom.getByRole("radio").last()).toBeInViewport();
+    if (width === 320) {
+      const panel = zoom.locator(".companion");
+      const scroll = () => panel.evaluate(el => el.scrollTop);
+      const previous = await scroll();
+      expect(previous).toBeGreaterThan(0);
+      await zoom.getByRole("button", { name: "Texto", exact: true }).click();
+      expect(await scroll()).toBe(0);
+      await zoom.getByRole("button", { name: "Alternativas" }).click();
+      expect(await scroll()).toBe(previous);
+    }
+    await page.keyboard.press("Escape");
+  }
+});

@@ -1,3 +1,4 @@
+import { NgTemplateOutlet } from "@angular/common";
 import { SavedQuestions } from "./saved-questions";
 import { Component, ElementRef, afterNextRender, afterRenderEffect, computed, inject, input, model, output, signal, viewChild } from "@angular/core";
 import type { Question } from "./main";
@@ -11,7 +12,7 @@ import { optionLetter, hasOptionText } from "./question-options";
 
 @Component({
   selector: "app-study-reader",
-  imports: [QuestionContentComponent, AnswerReflectionComponent, QuestionConceptsComponent, PublicQuestionComponent, CorrectionComponent],
+  imports: [NgTemplateOutlet, QuestionContentComponent, AnswerReflectionComponent, QuestionConceptsComponent, PublicQuestionComponent, CorrectionComponent],
   templateUrl: "./study-reader.component.html",
   styleUrl: "./study-reader.component.css",
 })
@@ -117,6 +118,7 @@ export class StudyReaderComponent {
     if (this.loading() || this.saving() || !this.selected() || this.answer()) return;
     const { id, answer } = this.question();
     this.prior.set(answer ? { version: id, option: answer.optionId, revision: answer.revision } : null);
+    if (event.currentTarget instanceof HTMLFormElement) event.currentTarget.closest("dialog")?.close();
     this.confirm()?.nativeElement.focus({ preventScroll: true });
     this.confirmAnswer.emit();
   }
