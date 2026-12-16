@@ -1,3 +1,5 @@
+import { TrackService } from "./track.service";
+import { supportsEnade2026Format } from "./exam-tracks";
 import { CoreMapComponent } from "./core-map.component";
 import { CoreAreaComponent } from "./core-area.component";
 import { availableInArea, chooseAreaSimulation, type PracticeRequest } from "./practice-request";
@@ -30,6 +32,8 @@ export class LibraryComponent {
   @Output() question = new EventEmitter<string>();
   @Output() practice = new EventEmitter<PracticeRequest>();
   @Output() generated = new EventEmitter<string>();
+  private readonly tracks = inject(TrackService);
+  readonly enade = computed(() => supportsEnade2026Format(this.tracks.activeTrackId()));
   private place = computed<LibraryAddress>(() => parseLibraryPath(this.address()) ?? { area: null, lesson: null, sheet: null });
   /** Área do núcleo aberta e lição lida nela; a ficha aberta a partir da área volta para ela. */
   coreSlug = computed(() => this.place().area);

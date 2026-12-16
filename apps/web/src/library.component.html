@@ -2,7 +2,7 @@
   <div class="notice" role="alert"><p>{{ error() }}</p><button type="button" class="outline" (click)="retry()" [disabled]="busy()">Tentar novamente</button></div>
 }
 @if (coreSlug(); as slug) {
-  <app-core-area [slug]="slug" [lesson]="lessonId()" (lessonChange)="lessonChange($event)" (back)="closeCore()" (question)="question.emit($event)" (practice)="practice.emit($event)"
+  <app-core-area [enade]="enade()" [slug]="slug" [lesson]="lessonId()" (lessonChange)="lessonChange($event)" (back)="closeCore()" (question)="question.emit($event)" (practice)="practice.emit($event)"
     (generated)="generated.emit($event)" (flashcards)="flashcards.emit($event)" (sheet)="sheetFromCore($event)" />
 } @else if (open(); as sheet) {
   <article class="sheet" aria-labelledby="sheet-title">
@@ -45,7 +45,7 @@
     <h1 id="library-title" tabindex="-1">Biblioteca</h1>
     <p><a href="#fichas">Ir às fichas de uma página</a></p>
   </section>
-  <app-core-map (open)="openCore($event)" />
+  <app-core-map [enade]="enade()" (open)="openCore($event)" />
   <h2 class="library-sheets-title" id="fichas" tabindex="-1">Fichas de uma página</h2>
   @if (!sheets() && !error()) {
     <p role="status">Carregando as fichas…</p>

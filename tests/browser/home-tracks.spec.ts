@@ -70,4 +70,13 @@ test("the home follows the open exam and keeps ENADE extras out of POSCOMP", asy
   });
   expect(enadeOutsideNews).toBe(0);
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+
+  await page.goto("/biblioteca");
+  const map = page.locator("app-core-map");
+  await expect(map.getByRole("list", { name: "Áreas em ordem alfabética" })).toBeVisible();
+  await expect(map.locator(".core-row-weight, .core-first, .core-general")).toHaveCount(0);
+  await expect(map).not.toContainText(/ENADE|2005|2021/);
+  await map.getByRole("button", { name: /^Ler as 13 lições/ }).first().click();
+  await expect(page.locator(".core-lesson-link").first()).toBeVisible();
+  await expect(page.locator(".core-history, .core-confidence")).toHaveCount(0);
 });
