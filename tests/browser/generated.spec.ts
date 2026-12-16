@@ -32,6 +32,11 @@ test("the core links to generated practice, which opens labelled questions with 
   // A correção leva à lição do conceito cobrado (Biblioteca como centro do estudo).
   const concepts = page.getByRole("complementary", { name: "Conceito cobrado" });
   await expect(concepts).toContainText("Conceitos cobrados");
+  for (const width of [1440, 320, 390]) {
+    await page.setViewportSize({ width, height: 844 });
+    await expect(concepts).toBeVisible();
+    expect(await concepts.evaluate(el => getComputedStyle(el).position)).not.toBe("sticky");
+  }
   const item = concepts.getByRole("listitem").filter({ hasText: "Região crítica e exclusão mútua" });
   await item.getByRole("button", { name: /Ler a lição/ }).click();
   await expect(page).toHaveURL(/\/biblioteca\/sistemas-operacionais\/so-regiao-critica$/);

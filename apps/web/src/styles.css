@@ -443,7 +443,7 @@ app-root[data-exam], .pe[data-exam] {
   grid-template-columns: 248px minmax(0, 1fr);
   min-height: calc(100vh - var(--header-height));
 }
-aside {
+.layout > aside {
   position: sticky;
   top: var(--header-height);
   align-self: start;
@@ -1059,7 +1059,7 @@ fieldset:disabled .option:active {
   .layout {
     grid-template-columns: 208px minmax(0, 1fr);
   }
-  aside {
+  .layout > aside {
     padding-inline: var(--space-3);
   }
   .filters {
@@ -1083,7 +1083,7 @@ fieldset:disabled .option:active {
   .layout {
     display: block;
   }
-  aside {
+  .layout > aside {
     display: none;
   }
   main {
@@ -2223,7 +2223,7 @@ p.source-note strong {
 header {
   view-transition-name: app-header;
 }
-aside {
+.layout > aside {
   view-transition-name: app-aside;
 }
 main {
