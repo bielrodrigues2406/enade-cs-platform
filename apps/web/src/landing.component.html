@@ -108,7 +108,7 @@
                 {{ destinations().length === 1 ? 'Uma prova encontrada' : destinations().length + ' provas encontradas' }}
               } @else if (count(); as line) {
                 @if (line.kind === "idle" && resolved()) {
-                  <b>{{ number(matches().length) }}</b> {{ matches().length === 1 ? "questão" : "questões" }} com resolução.
+                  <b>{{ number(result()?.total ?? 0) }}</b> {{ result()?.total === 1 ? "questão" : "questões" }} com resolução.
                 } @else if (line.kind === "found") {
                   <b>{{ number(line.total) }}</b> {{ line.total === 1 ? "questão" : "questões" }} sobre <strong>“{{ line.query }}”</strong>
                   @if (line.split.length) {
@@ -178,8 +178,10 @@
                   </li>
                 }
               </ol>
-              @if (limit() < matches().length) {
-                <button type="button" class="outline in-more" (click)="showMore()">Ver mais questões</button>
+              @if (moreError()) {
+                <p class="in-status" role="alert">{{ moreError() }} <button type="button" class="in-link" (click)="retrySearch()">Atualizar busca</button></p>
+              } @else if (result()?.page?.next) {
+                <button type="button" class="outline in-more" [attr.aria-disabled]="pending()" (click)="showMore()">Ver mais questões</button>
               }
             }
             <app-cover-shelf [hidden]="indexOnly()" [shelves]="shelves()" [hits]="hits()" [query]="shown()" [scope]="scope()" [linkShelves]="!course()" (navigate)="navigate.emit($event)" />

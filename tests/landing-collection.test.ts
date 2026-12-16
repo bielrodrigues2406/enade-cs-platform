@@ -10,11 +10,12 @@ import {
   examMap,
   fanPaths,
   hitsByEdition,
-  searchRows,
+  editionMapUrl,
   searchUrl,
   shelfNote,
   splitText,
   type Collection,
+  type ShelfIndex,
   type CollectionEdition,
   type SearchResult,
 } from "../apps/web/src/landing-collection.js";
@@ -61,7 +62,7 @@ function edition(path: string, shortLabel: string, year: number, questions: numb
   };
 }
 
-const collection: Collection = {
+const full: Collection = {
   tracks: [
     {
       id: "enade-computacao",
@@ -83,6 +84,15 @@ const collection: Collection = {
     },
     { id: "pnd-computacao", editions: [edition("/pnd/computacao/2024", "2024", 2024, 3)] },
   ],
+};
+
+const collection: ShelfIndex = {
+  tracks: full.tracks.map(({ id, editions }) => ({
+    id,
+    editions: editions.map(({ questions, ...book }) => ({
+      ...book, numbers: questions.map(q => q.number), firstPath: questions[0]?.path ?? null,
+    })),
+  })),
 };
 
 test("shelves follow the track order and skip unavailable tracks and empty editions", () => {
@@ -191,8 +201,8 @@ test("hits are indexed by edition path and the search address carries the scope"
   const hits = hitsByEdition(result({ editions: [{ path: "/poscomp/2025", numbers: [7, 9] }] }));
   assert.deepEqual(hits.get("/poscomp/2025"), [7, 9]);
   assert.equal(hitsByEdition(null).size, 0);
-  assert.equal(searchUrl("árvore b", null), "/api/search?q=%C3%A1rvore+b");
-  assert.equal(searchUrl("", "poscomp"), "/api/search?q=&track=poscomp");
+  assert.equal(searchUrl("árvore b", null), "/api/search?q=%C3%A1rvore+b&page=1");
+  assert.equal(searchUrl("", "poscomp"), "/api/search?q=&track=poscomp&page=1");
 });
 
 test("a 90-slot map keeps gaps, including unpublished questions at the end", () => {
@@ -208,13 +218,15 @@ test("a 90-slot map keeps gaps, including unpublished questions at the end", () 
   assert.equal(examMap({ ...data, questionCount: 2 }).length, 3);
 });
 
-test("resolved-only applies to all editions and the links use the API paths", () => {
-  const tracks = [enade, poscomp, pnd];
-  assert.equal(searchUrl("árvore", "poscomp", true), "/api/search?q=%C3%A1rvore&track=poscomp&resolved=1");
-  assert.equal(searchRows(collection, tracks, null, null, false).length, 0);
-  assert.equal(searchRows(collection, tracks, "poscomp", null, true).length, 2);
-  const hits = new Map([["/poscomp/2025", [1, 4]], ["/enade/computacao/2005", [1]]]);
-  const resolved = searchRows(collection, tracks, null, hits, true);
-  assert.deepEqual(resolved.map((item) => item.question.path), ["/enade/computacao/2005/q1", "/poscomp/2025/q1"]);
-  assert.equal(searchRows(collection, tracks, null, hits, false).length, 3);
+test("busca paginada preserva o filtro e codifica o cursor opaco", () => {
+  assert.equal(searchUrl("árvore", "poscomp", true, "q+2&v=3"),
+    "/api/search?q=%C3%A1rvore&track=poscomp&resolved=1&page=1&after=q%2B2%26v%3D3");
+});
+
+test("o mapa recebe só o caminho da edição e recusa endereços externos ou dados de navegação", () => {
+  const path = "/enade/computacao/2021-bacharelado";
+  assert.equal(editionMapUrl(path + "/q34"), editionMapUrl(path));
+  assert.equal(editionMapUrl("/poscomp/2024/q1"), "/api/collection/edition?path=%2Fposcomp%2F2024");
+  for (const invalid of ["//exemplo.com/2024", "https://exemplo.com/2024", "/../2024", path + "?q=teste", path + "#q1"])
+    assert.throws(() => editionMapUrl(invalid));
 });

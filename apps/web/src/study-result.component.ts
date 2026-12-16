@@ -1,5 +1,5 @@
 import { requestJson } from "./api-request";
-import type { Collection } from "./landing-collection";
+import { editionMapUrl, type CollectionEdition } from "./landing-collection";
 import { Component, ElementRef, afterNextRender, computed, input, output, signal, viewChild } from "@angular/core";
 import type { ResultRow } from "./study-session";
 
@@ -20,10 +20,10 @@ export class StudyResultComponent {
   private readonly title = viewChild.required<ElementRef<HTMLElement>>("title");
 
   async ngOnInit() {
-    if (!this.editionPath()) return;
+    const path = this.editionPath();
+    if (!path) return;
     try {
-      const data = await requestJson<Collection>("/api/collection");
-      const edition = data.tracks.flatMap(t => t.editions).find(e => e.path === this.editionPath());
+      const edition = await requestJson<CollectionEdition>(editionMapUrl(path));
       this.cover.set(edition?.cover?.titlePage ? edition.cover.images[0]?.url ?? "" : "");
     } catch { /* A capa é decorativa. */ }
   }

@@ -187,7 +187,7 @@ test("with reduced motion nothing flies and the shelf survives a failed load", a
   const page = await context.newPage();
   const errors = watchErrors(page);
   let fail = true;
-  await page.route("**/api/collection", async (route) => {
+  await page.route("**/api/collection/index", async (route) => {
     if (fail) await route.fulfill({ status: 503, contentType: "application/json", body: JSON.stringify({ message: "fora do ar" }) });
     else await route.continue();
   });
@@ -422,4 +422,22 @@ test("ajustes de leitura sem conta respeitam Esc, preferências locais e a redu�
   await expect(dialog).toBeHidden();
   await expect(page.locator("html")).toHaveCSS("font-size", "16px");
   await expect(page.locator(".vt-book.is-aloft")).toHaveCount(0);
+});
+
+test("a primeira visita, a busca e a edição não baixam a coleção completa", async ({ page }) => {
+  const paths: URL[] = [];
+  page.on("request", request => paths.push(new URL(request.url())));
+  await page.goto(ORIGIN + "/");
+  await expect(book(page, 2095)).toBeAttached();
+  await search(page).fill(TERM);
+  const rows = page.locator(".in-results a");
+  await expect(rows.first()).toBeVisible();
+  expect(paths.some(u => u.pathname === "/api/collection/index")).toBe(true);
+  expect(paths.some(u => u.pathname === "/api/search" && u.searchParams.get("page") === "1" && u.searchParams.get("q") === TERM)).toBe(true);
+  const map = page.waitForResponse(response => new URL(response.url()).pathname === "/api/collection/edition");
+  await page.goto(ORIGIN + "/enade/computacao/2095-bacharelado");
+  const response = await map;
+  expect(response.status()).toBe(200);
+  expect(new URL(response.url()).searchParams.get("path")).toBe("/enade/computacao/2095-bacharelado");
+  expect(paths.filter(u => u.pathname === "/api/collection")).toHaveLength(0);
 });

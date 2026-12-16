@@ -1,7 +1,7 @@
 import { Component, OnChanges, SimpleChanges, computed, inject, input, output, signal } from "@angular/core";
 import { ApiRequestError, requestJson } from "./api-request";
 import { formatMinutesLabel } from "./exam-tracks";
-import { examMap, questionNumber, type Collection, type CollectionEdition, type CollectionQuestion } from "./landing-collection";
+import { examMap, questionNumber, editionMapUrl, type CollectionEdition, type CollectionQuestion } from "./landing-collection";
 import { PublicMissingComponent } from "./public-missing.component";
 import {
   MISSING_PAGE_TITLE, editionEndpoint, isPlainClick, keyLabel, type PublicAddress, type PublicEdition,
@@ -86,11 +86,9 @@ export class PublicEditionComponent implements OnChanges {
 
   /** Sem o acervo, a lista de enunciados continua disponível pela rota da edição. */
   private async loadMap(request: number) {
-    const { track, path } = this.address();
-    const collection = await requestJson<Collection>("/api/collection").catch(() => null);
-    if (request !== this.request) return;
-    const editions = collection?.tracks.find((item) => item.id === track.id)?.editions;
-    this.index.set(editions?.find((item) => item.path === path) ?? null);
+    const { path } = this.address();
+    const map = await requestJson<CollectionEdition>(editionMapUrl(path)).catch(() => null);
+    if (request === this.request) this.index.set(map);
   }
 
   mapLabel(question: CollectionQuestion, marked: boolean): string {
