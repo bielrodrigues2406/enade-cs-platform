@@ -142,12 +142,6 @@ export function fanPaths(shelves: readonly Shelf[], preferred: readonly string[]
   return picked.length % 2 ? picked : picked.slice(0, -1);
 }
 
-/** O catálogo completo fica no índice, mesmo quando há centenas de cursos. */
-export function leadText(tracks: readonly ExamTrack[]): string {
-  const live = tracks.filter((track) => track.available);
-  const names = live.length <= 2 ? joinNames(live.map(ofTrack)) : "";
-  return `Resolva questões ${names || "de provas anteriores"} com gabarito oficial.`;
-}
 
 /** "9 provas, 2005–2021, gabarito do Inep". */
 export function shelfNote(shelf: Shelf): string {

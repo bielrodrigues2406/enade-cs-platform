@@ -1,5 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
+import { entryChoices, destinations, missingFamily } from "../apps/web/src/discovery.js";
 import type { ExamTrack } from "../apps/web/src/exam-tracks.js";
 import {
   buildShelves,
@@ -9,7 +10,6 @@ import {
   examMap,
   fanPaths,
   hitsByEdition,
-  leadText,
   searchRows,
   searchUrl,
   shelfNote,
@@ -119,14 +119,29 @@ test("the fan keeps the hand-picked covers first, only title pages and an odd co
   assert.equal(fanPaths(four, []).length, 3);
 });
 
+test("a entrada só oferece famílias disponíveis e não escolhe um curso por quem ainda vai decidir", () => {
+  const many = Array.from({ length: 200 }, (_, n) => ({ ...enade, id: String(n), name: `Curso ${n}` }));
+  const choices = entryChoices([...many, pnd, poscomp]);
+  assert.deepEqual(choices.map(c => c.family.name), ["ENADE", "POSCOMP"]);
+  assert.equal(choices[0].only, null);
+  assert.equal(choices[0].detail, "200 cursos");
+  assert.equal(choices[1].only, poscomp);
+});
+
+test("a busca separa cursos e edições, respeita o escopo e não promete provas futuras", () => {
+  const shelves = buildShelves([enade, poscomp, pnd], collection);
+  assert.deepEqual(destinations(shelves, "Computacao", null).map(d => d.path), [enade.path, poscomp.path]);
+  assert.deepEqual(destinations(shelves, "ENADE 2021", null), [
+    { label: "ENADE Computação · 2021 · Bacharelado", path: "/enade/computacao/2021-bacharelado" },
+  ]);
+  assert.deepEqual(destinations(shelves, "2021", poscomp.id), []);
+  assert.deepEqual(destinations(shelves, "dijkstra", null), []);
+  assert.equal(missingFamily(shelves, "enem 2022"), "ENEM");
+  assert.equal(missingFamily(shelves, "OAB"), "OAB");
+  assert.equal(missingFamily(shelves, "enemigo"), null);
+});
+
 test("texts name the exams with the right article and keep numbers in pt-BR", () => {
-  assert.equal(
-    leadText([enade, poscomp, pnd]),
-    "Resolva questões do ENADE Computação e do POSCOMP com gabarito oficial.",
-  );
-  assert.match(leadText([{ ...pnd, available: true }]), /^Resolva questões da PND Computação /);
-  const expanded = Array.from({ length: 200 }, (_, index) => ({ ...enade, name: `Curso ${index}` }));
-  assert.equal(leadText(expanded), "Resolva questões de provas anteriores com gabarito oficial.");
   const [enadeShelf, poscompShelf] = buildShelves([enade, poscomp], collection);
   assert.equal(shelfNote(enadeShelf), "4 provas, 2005–2021, gabarito do Inep");
   assert.equal(shelfNote(poscompShelf), "2 provas, 2025–2026, gabarito da SBC");

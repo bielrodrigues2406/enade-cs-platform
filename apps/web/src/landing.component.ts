@@ -22,6 +22,7 @@ import { courseAskLead, courseFan, courseKicker, courseLead, scopePath } from ".
 import { CoverFlight, type FlightBook } from "./cover-flight";
 import { CoverShelfComponent } from "./cover-shelf.component";
 import { ExamIndexComponent } from "./exam-index.component";
+import { entryChoices, destinations, missingFamily } from "./discovery";
 import type { ExamTrack } from "./exam-tracks";
 import {
   buildShelves,
@@ -29,7 +30,6 @@ import {
   countLine,
   fanPaths,
   hitsByEdition,
-  leadText,
   questionNumber,
   searchRows,
   searchUrl,
@@ -45,8 +45,8 @@ const SEARCH_DEBOUNCE_MS = 140;
 const RESULT_PAGE_SIZE = 12;
 /** Id do campo de busca: o atalho "/" e o botão "Buscar um assunto" levam a ele. */
 export const LANDING_SEARCH_ID = "isso-ja-caiu-assunto";
-const HOME_ASK_LEAD = "Veja em quais provas o assunto apareceu.";
-const HEADING = "Estude pelas provas que já caíram.";
+
+const HEADING = "Qual prova você vai fazer?";
 type LoadState = "loading" | "ready" | "error";
 
 /** Acervo da última visita, enquanto a aba estiver aberta: voltar à página não pisca vazia. */
@@ -128,13 +128,18 @@ export class LandingComponent implements OnInit, OnChanges, OnDestroy {
     const track = this.courseTrack();
     return track ? courseKicker(track, this.shelves()[0] ?? null) : null;
   });
+  readonly choices = computed(() => entryChoices(this.tracks()));
+  readonly destinations = computed(() => this.resolved() || this.course() ? []
+    : destinations(this.shelves(), this.query(), this.scope()));
+  readonly missing = computed(() => !this.course() && !this.scope() ? missingFamily(this.shelves(), this.query()) : null);
+
   readonly lead = computed(() => {
     const track = this.courseTrack();
-    return track ? courseLead(track) : leadText(this.tracks());
+    return track ? courseLead(track) : "Questões oficiais com gabarito. Grátis, sem cadastro.";
   });
   readonly askLead = computed(() => {
     const track = this.courseTrack();
-    return track ? courseAskLead(track) : HOME_ASK_LEAD;
+    return track ? courseAskLead(track) : "";
   });
   /** Há provas para escolher: a página inicial e os cursos já publicados. */
   readonly browsable = computed(() => this.courseTrack()?.available ?? true);
@@ -269,6 +274,22 @@ export class LandingComponent implements OnInit, OnChanges, OnDestroy {
     void this.search(false);
     // As prateleiras escondidas mudam as vagas das capas.
     this.afterRender(() => this.flight?.invalidate());
+  }
+
+  choose(event: MouseEvent, path: string, trackId?: string) {
+    if (!isPlainClick(event)) return;
+    event.preventDefault();
+    if (!trackId) {
+      this.page().nativeElement.querySelector<HTMLElement>(path)?.focus();
+      return;
+    }
+    const title = document.getElementById("vt-" + trackId);
+    if (!title || this.query() || this.scope() || this.resolved()) {
+      this.navigate.emit(path);
+      return;
+    }
+    title.closest("section")?.scrollIntoView({ behavior: scrollBehavior() });
+    title.querySelector("a")?.focus({ preventScroll: true });
   }
 
   /** Com filtros ativos a busca explica por que algumas provas não aparecem. */
@@ -423,6 +444,8 @@ export class LandingComponent implements OnInit, OnChanges, OnDestroy {
     }
     if (event.key === "ArrowDown" && target?.id === LANDING_SEARCH_ID) {
       event.preventDefault();
+      const direct = this.page().nativeElement.querySelector<HTMLAnchorElement>(".in-direct a");
+      if (direct) return direct.focus();
       const shelf = this.shelf()?.nativeElement as HTMLElement | undefined;
       const first = this.hits() ? ".vt-shelf:not([hidden]) .vt-book.is-hit" : ".vt-shelf:not([hidden]) .vt-book";
       shelf?.querySelector<HTMLElement>(first)?.focus();

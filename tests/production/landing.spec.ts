@@ -110,7 +110,7 @@ test("o rodapé mantém os links acessíveis com texto a 200%", async ({ page })
 test("the covers fan out on the fold, land on the shelf and open their exam", async ({ page }) => {
   const errors = watchErrors(page);
   await page.goto(ORIGIN + "/");
-  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Estude pelas provas que já caíram.");
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Qual prova você vai fazer?");
   for (const year of YEARS) await expect(book(page, year).locator("img")).toHaveAttribute("src", /^\/api\/exam-covers\/[a-f0-9]{64}\.webp$/);
   // O leque abre com as capas que têm página de rosto; as cópias são decorativas.
   await expect(page.locator(".in-flight")).toHaveAttribute("aria-hidden", "true");
@@ -120,7 +120,7 @@ test("the covers fan out on the fold, land on the shelf and open their exam", as
   await expect(page.locator(".vt-print")).toHaveCount(0);
 
   // Ao chegar na estante, as cópias pousaram e o teclado já está no primeiro curso.
-  await page.getByRole("button", { name: "Escolher uma prova" }).click();
+  await page.getByRole("navigation", { name: "Provas disponíveis" }).getByRole("link", { name: /^ENADE Computação/ }).click();
   await expect(page.locator(".vt-book.is-aloft")).toHaveCount(0);
   await expect(book(page, 2095).locator("img")).toBeVisible();
   await expect(page.locator("app-cover-shelf a").first()).toBeFocused();
@@ -144,7 +144,7 @@ test("slow covers never display empty sheets and the shelf still responds to the
     await page.goto(ORIGIN + "/", { waitUntil: "domcontentloaded" });
     await expect(page.locator(".in-card").first()).toBeAttached();
     await expect(page.locator(".in-card:visible")).toHaveCount(0);
-    await expect(page.getByRole("button", { name: "Escolher uma prova" })).toBeEnabled();
+    await expect(page.getByRole("navigation", { name: "Provas disponíveis" }).getByRole("link", { name: /^ENADE Computação/ })).toBeVisible();
   } finally {
     release();
   }
@@ -164,7 +164,7 @@ test("Isso já caiu? lights the exams where the subject fell and the lit cover o
   await page.keyboard.press("Control+k");
   await expect(search(page)).toBeFocused();
   await search(page).blur();
-  await page.getByRole("button", { name: "Buscar um assunto" }).click();
+  await page.getByRole("button", { name: "Buscar por prova, ano ou assunto" }).click();
   await expect(search(page)).toBeFocused();
   await page.keyboard.type(TERM);
   await expect(page.locator("#in-count")).toContainText(`sobre “${TERM}”`);
@@ -267,4 +267,23 @@ test("a paused or reversed flight never paints over the mobile search", async ({
   await search(page).focus();
   await expect(search(page)).toBeFocused();
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(390);
+});
+
+test("a primeira visita distingue uma edição, um assunto e uma prova ausente", async ({ page }) => {
+  await page.goto(ORIGIN + "/");
+  const families = page.getByRole("navigation", { name: "Provas disponíveis" });
+  await expect(families.getByRole("link", { name: /^ENADE/ })).toBeInViewport();
+  await expect(families.getByRole("link", { name: /OAB|ENEM/ })).toHaveCount(0);
+  await page.getByRole("button", { name: "Buscar por prova, ano ou assunto" }).click();
+  await search(page).fill("ENEM");
+  await expect(page.locator("#in-count")).toContainText("ENEM ainda não está no acervo.");
+  await search(page).fill("computacao 2095");
+  const direct = page.getByRole("navigation", { name: "Provas encontradas" }).getByRole("link").first();
+  await expect(direct).toHaveAttribute("href", "/enade/computacao/2095-bacharelado");
+  await search(page).press("ArrowDown");
+  await expect(direct).toBeFocused();
+  await page.keyboard.press("Enter");
+  await expect(page.locator(".pe-intro h1")).toContainText("2095");
+  await page.goBack();
+  await expect(search(page)).toHaveValue("computacao 2095");
 });

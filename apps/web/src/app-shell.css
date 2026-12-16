@@ -58,8 +58,9 @@
   .catalog-intro > div p { font-size: var(--text-md); }
 }
 @media (max-width: 360px) {
-  /* Telas estreitas: na página inicial fica só "Criar conta"; "Entrar" continua na tela da conta. */
-  :host(.landing-mode) .header-actions .text-button { display: none; }
+  /* Mantenha as duas entradas em vez de esconder o login de quem voltou. */
+  :host(.landing-mode) .brand-name { display: none; }
+  :host(.landing-mode) .brand { min-width: 44px; min-height: 44px; }
 }
 @media (max-width: 480px) {
   :host:not(.landing-mode) .header-brand-group:has(app-exam-shelf) {
