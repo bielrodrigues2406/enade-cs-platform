@@ -18,7 +18,7 @@ test("home offers to continue the last question and the last lesson", async ({ p
   await expect(page.getByRole("heading", { name: title, level: 1 })).toBeVisible();
 
   await goHome(page);
-  const card = page.locator(".todo-group").filter({ has: page.getByRole("heading", { name: "Continuar de onde parou" }) });
+  const card = page.locator(".home-cover");
   await expect(card).toContainText(title);
   await card.getByRole("button", { name: "Continuar" }).click();
   await expect(page.getByRole("heading", { name: title, level: 1 })).toBeVisible();

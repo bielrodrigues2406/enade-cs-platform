@@ -10,12 +10,16 @@
       <section class="home-cover" aria-labelledby="home-title">
         <div class="cover-head">
           <div class="cover-text">
-            <p class="cover-date">{{ track?.name || examName() }}</p>
+            @if (localPlace(); as place) {
+              <p class="cover-date">{{ place.kind === "lesson" ? "Lição · " + place.area : "Banco de questões" }}</p>
+            } @else {
+              <p class="cover-date">{{ track?.name || examName() }}</p>
+            }
             <h1 id="home-title">
               @if (active()) {
                 {{ activeLabel() }}
-              } @else if (localPlace()) {
-                Meu estudo
+              } @else if (localPlace(); as place) {
+                {{ place.title }}
               } @else if (daysLeft(); as days) {
                 {{ days.before }}<span class="cover-mark">{{ days.count }}</span>{{ days.after }}
               } @else if (nextQuestion(); as next) {
@@ -33,16 +37,11 @@
             }
           </div>
           @if (localPlace(); as place) {
-            <section class="todo-group" aria-labelledby="home-continue">
-              <h3 id="home-continue" class="group-title">Continuar de onde parou</h3>
-              <article class="local-bookmark">
-                <div class="todo-text">
-                  <span class="todo-meta">{{ place.kind === "lesson" ? "Lição · " + place.area : "Questão" }}</span>
-                  <strong>{{ place.title }}</strong>
-                </div>
-                <button class="cover-primary" (click)="continueFrom(place)">Continuar <span aria-hidden="true">→</span></button>
-              </article>
-            </section>
+            <div class="cover-actions">
+              <button class="cover-primary" (click)="continueFrom(place)">
+                {{ place.kind === "question" && place.completed ? "Rever resposta" : "Continuar" }} <span aria-hidden="true">→</span>
+              </button>
+            </div>
           } @else {
             <div class="cover-actions">
               @if (active(); as attempt) {

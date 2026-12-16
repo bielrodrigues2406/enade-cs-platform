@@ -59,12 +59,15 @@ test("home shows the study board and leads to study and back", async ({
     page.getByRole("link", { name: "Início", exact: true }).first(),
   ).toHaveAttribute("aria-current", "page");
 
-  await page.getByRole("button", { name: /^Começar por: / }).click();
+  const first = page.getByRole("button", { name: /^Começar por: / });
+  const title = (await first.getAttribute("aria-label"))!.replace(/^Começar por: /, "");
+  await first.click();
   await expect(page.locator(".prompt")).toBeVisible();
   await expect(page).toHaveURL(/\/questoes$/);
 
   await goHome(page);
-  await expect(page.getByRole("heading", { level: 1 })).toContainText("ENADE");
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText(title);
+  await expect(page.locator(".home-cover .cover-primary")).toHaveAccessibleName("Continuar");
   await expect(page).toHaveURL(/\/$/);
 
   await navigateTo(page, "Banco de questões");
@@ -101,11 +104,10 @@ test("home is reachable by keyboard and shows saved progress", async ({
   await expect(
     page.getByRole("region", { name: "Seu andamento" }),
   ).toContainText(/1 de \d+/);
-  await expect(page.locator(".cover-summary")).toContainText(
-    /Você respondeu 1 de \d+/,
-  );
+  // A contagem fica em "Seu andamento". O topo só leva de volta à questão.
+  await expect(page.locator(".cover-summary")).toHaveCount(0);
   await expect(
-    page.getByRole("button", { name: "Continuar", exact: true }),
+    page.locator(".home-cover").getByRole("button", { name: /^(Continuar|Rever resposta)$/ }),
   ).toBeVisible();
 });
 

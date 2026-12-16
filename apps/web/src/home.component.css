@@ -301,7 +301,4 @@
 .home-board { margin-top: var(--space-5); }
 .home-answer-key { margin-top: 0; }
 .home-aside .mascot-intro { margin: 0; }
-.local-bookmark { display: grid; gap: var(--space-3); }
-.local-bookmark .todo-text { overflow-wrap: anywhere; }
-.cover-head .todo-group { margin: 0; flex: 1 1 20rem; }
 .home-cover h1 { overflow-wrap: anywhere; text-wrap: balance; }

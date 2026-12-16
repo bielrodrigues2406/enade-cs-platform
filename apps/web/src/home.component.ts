@@ -190,8 +190,9 @@ export class HomeComponent implements OnChanges {
   }
   pending() {
     const items = this.catalog()?.suggestions ?? [];
-    if (this.active() || this.localPlace() || this.daysLeft()) return items;
-    const displayed = this.editionPlace()?.id ?? this.nextQuestion()?.id;
+    const local = this.localPlace();
+    if (this.active() || local?.kind === "lesson") return items;
+    const displayed = local?.id ?? this.editionPlace()?.id ?? this.nextQuestion()?.id;
     return items.filter(item => item.id !== displayed);
   }
   coverSummary() {
