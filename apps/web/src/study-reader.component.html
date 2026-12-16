@@ -42,16 +42,16 @@
         }
       </div>
     }
-    <p class="visually-hidden" aria-live="polite" aria-atomic="true">{{ retrySummary() }}</p>
     <h1 tabindex="-1">{{ title() }}</h1>
     @if (review()) {
-      <p class="note">{{ result ? "Resposta confirmada. Volte ao caderno para conferir as questões a retomar." : "Resolva novamente. A resposta anterior só será substituída após confirmar." }}</p>
+      @if (!result) { <p class="note">A resposta anterior só será substituída após confirmar.</p> }
       @if (currentVersion() && currentVersion() !== q.id) {
         <p class="note">Existe uma versão publicada mais recente. O resultado desta resolução usa o gabarito da versão {{ q.versionNumber }}.</p>
       }
     }
     @if (result) {
-      <app-correction [question]="q" [answer]="result">
+      <app-correction [question]="q" [answer]="result" [previousOption]="previousOption()"
+        (navigate)="navigateCorrection($event.target, $event.start)">
         <app-question-content class="study" [question]="q" />
       </app-correction>
       <app-question-concepts [versionId]="q.id" (open)="library.emit($event)" />

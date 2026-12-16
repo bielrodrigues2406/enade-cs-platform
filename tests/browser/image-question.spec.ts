@@ -169,7 +169,7 @@ for (const width of [390, 1440]) {
     await page.getByRole("radio", { name: "Alternativa C: TEST ONLY C" }).check();
     await page.getByRole("button", { name: "Confirmar resposta" }).click();
     const feedback = page.getByRole("region", { name: "Resultado da resposta" });
-    await expect(feedback).toContainText("Você errou.");
+    await expect(feedback.getByRole("button", { name: "Por quê?" })).toHaveCount(0);
     await expect(feedback).toContainText("Você marcou C. Gabarito B.");
     await expect(feedback).toContainText(
       "Ainda não há explicação para esta questão.",
