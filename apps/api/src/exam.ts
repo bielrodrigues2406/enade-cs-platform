@@ -374,6 +374,18 @@ function parseStartPracticeBody(data: Record<string, unknown>, areaNames: string
   };
 }
 
+// Mesma regra para total, inéditas e simulado por área. As tabelas são CTEs fixas.
+function sourceCounts(table: "official_only" | "generated") {
+  return `json_build_object(
+          'total',(SELECT count(*)::integer FROM ${table}),
+          'unseen',(SELECT count(*)::integer FROM ${table} e WHERE NOT ${SEEN.replaceAll("$OWNER", "$1")}),
+          'areas',COALESCE((SELECT json_agg(json_build_object('name',a.name,'slug',a.slug,'count',
+            (SELECT count(*)::integer FROM ${table} e WHERE e.topic=a.name),'unseen',
+            (SELECT count(*)::integer FROM ${table} e WHERE e.topic=a.name AND NOT ${SEEN.replaceAll("$OWNER", "$1")}))
+            ORDER BY a.ordinality)
+            FROM unnest($2::text[],$4::text[]) WITH ORDINALITY a(name,slug,ordinality)),'[]'::json))`;
+}
+
 @Controller("api/practice")
 export class PracticeController {
   @Get()
@@ -382,7 +394,9 @@ export class PracticeController {
     const track = await trackParam(req.query?.track);
     const areas = await trackAreas(track);
     const data = (await db.query(
-      `WITH eligible AS (${eligible("OFFICIAL", "$3")}), generated AS (${eligible("GENERATED", "$3")}), owned AS (
+      `WITH eligible AS (${eligible("OFFICIAL", "$3")}),
+      official_only AS (SELECT * FROM eligible WHERE origin='OFFICIAL'),
+      generated AS (${eligible("GENERATED", "$3")}), owned AS (
         SELECT ${ATTEMPT_FIELDS} FROM practice_attempt p WHERE p.owner_id=$1
       )
       SELECT json_build_object(
@@ -395,15 +409,8 @@ export class PracticeController {
           (SELECT count(*)::integer FROM eligible e WHERE e.topic=a.name AND NOT ${SEEN.replaceAll("$OWNER", "$1")}))
           ORDER BY a.ordinality)
           FROM unnest($2::text[],$4::text[]) WITH ORDINALITY a(name,slug,ordinality)),'[]'::json),
-        -- Geradas por IA, para o treino só de IA ou misturado (o misturado soma as duas).
-        'generated',json_build_object(
-          'total',(SELECT count(*)::integer FROM generated),
-          'unseen',(SELECT count(*)::integer FROM generated e WHERE NOT ${SEEN.replaceAll("$OWNER", "$1")}),
-          'areas',COALESCE((SELECT json_agg(json_build_object('name',a.name,'slug',a.slug,'count',
-            (SELECT count(*)::integer FROM generated e WHERE e.topic=a.name),'unseen',
-            (SELECT count(*)::integer FROM generated e WHERE e.topic=a.name AND NOT ${SEEN.replaceAll("$OWNER", "$1")}))
-            ORDER BY a.ordinality)
-            FROM unnest($2::text[],$4::text[]) WITH ORDINALITY a(name,slug,ordinality)),'[]'::json)),
+        'officialOnly',${sourceCounts("official_only")},
+        'generated',${sourceCounts("generated")},
         'active',(SELECT row_to_json(a) FROM (SELECT id,state,size,area,kind,"formatYear",focus,source,track,"createdAt","finishedAt",answered FROM owned WHERE state='IN_PROGRESS') a),
         'recent',COALESCE((SELECT json_agg(a ORDER BY a."finishedAt" DESC,a.id DESC) FROM (
           SELECT id,state,size,area,kind,"formatYear",focus,source,track,"createdAt","finishedAt",answered FROM owned

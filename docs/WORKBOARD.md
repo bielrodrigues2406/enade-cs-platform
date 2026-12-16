@@ -222,7 +222,8 @@ Pedido de Gabriel após o panorama: analisar Todas do ENEM e estudar referência
 | 036 | MULTI-2 — trilhas: `exam_course`, `exam_track`, `question_area`, curso da questão, trilha do treino e `track_contains()` (ADR-018) | Claude |
 | 037 | MULTI-2 — formato do POSCOMP conferido no POS-INV1: 5 alternativas até 2025, 4 a partir de 2026, bloco "Tecnologia de Computação" | Claude |
 | 038 | POS-IMP1 — `acquisition_method = 'MIRROR'` com `official_url` na página do POSCOMP na SBC, para documentos que a SBC não publicou (gabarito 2023, prova e gabarito 2025 e 2026) | Claude |
-| 039 | próxima livre — conferir branches e reservar antes do primeiro commit | |
+| 039 | Origem estrita no treino parcial (codex/fechamento-leitura) | Codex |
+| 040 | próxima livre — conferir branches e reservar antes do primeiro commit | |
 
 ## Decisões pendentes (Gabriel)
 

@@ -351,6 +351,18 @@ test("practice reuses image/source presentation and reveals D10 key provenance o
   for(let i=0;i<9;i++) await fixture(300+i,{topic});
   const exam=await source("EXAM"), key=await source("ANSWER_KEY");
   const official=await fixture(400,{topic,exam,key,image:true});
+  // Na mesma área há nove autorais e uma oficial. O filtro estrito não completa com autorais.
+  const strictUser = await actor();
+  const availability = await json("practice", strictUser);
+  const strictArea = availability.officialOnly.areas.find((row: any) => row.name === topic);
+  assert.deepEqual([strictArea.count, strictArea.unseen], [1, 1]);
+  const strictRequest = { requestId: randomUUID(), size: 1, area: topic, source: "OFFICIAL_ONLY" };
+  assert.equal((await request("practice", strictUser, "POST", { ...strictRequest, size: 3 })).status, 409);
+  const strict = await json("practice", strictUser, "POST", strictRequest, 201);
+  assert.equal(strict.source, "OFFICIAL_ONLY");
+  assert.deepEqual(strict.items.map((i: any) => i.question.id), [official.id]);
+  assert.equal((await json("practice", strictUser, "POST", strictRequest, 201)).id, strict.id);
+  assert.equal((await request("practice", strictUser, "POST", { ...strictRequest, source: "OFFICIAL" })).status, 409);
   const user=await actor(), attempt=await start(user,10,topic);
   const item=attempt.items.find((i:any)=>i.question.id===official.id);
   assert.ok(item); secretFree(attempt);
