@@ -66,8 +66,7 @@
     </figcaption>
   </figure>
   <section class="question-reading" [id]="'reading-' + q.id" [hidden]="!reading()" aria-label="Enunciado em texto">
-    <p class="question-reading-note">Transcrição automática do PDF oficial, conferida por agentes, sem revisão humana. Pode haver erros em códigos, fórmulas e figuras. Confira o original.</p>
-    <p class="question-reading-prompt">{{ q.prompt || "Sem transcrição." }}</p>
+    <ng-container [ngTemplateOutlet]="transcript" />
     @if (!assistReading) {
       @for (option of q.options; track option.id; let i = $index) {
         @if (option.text) {
@@ -76,7 +75,12 @@
       }
     }
   </section>
-  <app-original-zoom #zoom [images]="q.images!" />
+  <ng-template #transcript>
+    <p class="question-reading-note">Transcrição automática, conferida por agentes, sem revisão humana. Confira códigos, fórmulas e figuras no original.</p>
+    <p class="question-reading-prompt">{{ q.prompt || "Sem transcrição." }}</p>
+  </ng-template>
+  <app-original-zoom #zoom [images]="q.images!" [transcript]="q.prompt ? transcript : null"
+    [action]="zoomAction()" [actionLabel]="zoomLabel()" />
 } @else {
   @for (block of promptBlocks(); track $index) {
     @if (block.figure && q.figure; as figure) {

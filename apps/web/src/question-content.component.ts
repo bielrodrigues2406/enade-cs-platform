@@ -1,6 +1,6 @@
 import { OriginalZoomComponent } from "./original-zoom.component";
 import { optionLetter } from "./question-options";
-import { Component, Input, OnChanges, signal, type SimpleChanges } from "@angular/core";
+import { Component, input, Input, OnChanges, signal, type TemplateRef, type SimpleChanges } from "@angular/core";
 import { NgTemplateOutlet } from "@angular/common";
 import { modalityLabel } from "./exam-tracks";
 import { originLabel } from "./origin-label";
@@ -86,6 +86,8 @@ export class QuestionContentComponent implements OnChanges {
   @Input() variant: QuestionVariant = "page";
   /** O leitor já exibe as alternativas depois do original. */
   @Input() assistReading = false;
+  readonly zoomAction = input<TemplateRef<unknown> | null>(null);
+  readonly zoomLabel = input("Alternativas");
   readonly reading = signal(false);
   readonly failed = signal<string[]>([]);
 

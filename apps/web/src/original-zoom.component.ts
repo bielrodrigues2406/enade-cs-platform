@@ -1,67 +1,103 @@
-import { ChangeDetectorRef, Component, ElementRef, inject, input, signal, viewChild } from "@angular/core";
+import { NgTemplateOutlet } from "@angular/common";
+import { ChangeDetectorRef, Component, ElementRef, TemplateRef, inject, input, signal, viewChild } from "@angular/core";
 
 type Fragment = { url: string; width: number; height: number };
+type Panel = "text" | "action";
+type Point = { x: number; y: number };
 
 @Component({
   selector: "app-original-zoom",
+  imports: [NgTemplateOutlet],
   templateUrl: "./original-zoom.component.html",
   styleUrl: "./original-zoom.component.css",
 })
 export class OriginalZoomComponent {
   readonly images = input.required<readonly Fragment[]>();
+  readonly transcript = input<TemplateRef<unknown> | null>(null);
+  readonly action = input<TemplateRef<unknown> | null>(null);
+  readonly actionLabel = input("Alternativas");
+  readonly panel = signal<Panel | null>(null);
+  readonly scale = signal(100);
   private readonly zoom = viewChild.required<ElementRef<HTMLDialogElement>>("zoom");
   private readonly viewport = viewChild.required<ElementRef<HTMLElement>>("viewport");
-  readonly scale = signal(100);
+  private readonly paper = viewChild.required<ElementRef<HTMLElement>>("paper");
+  private readonly companion = viewChild<ElementRef<HTMLElement>>("companion");
+  private offsets: Record<Panel, number> = { text: 0, action: 0 };
   private readonly view = inject(ChangeDetectorRef);
-  private gesture: { distance: number; scale: number } | null = null;
+  private gesture: { distance: number; scale: number; point: Point } | null = null;
 
   open(tap?: MouseEvent, index = 0) {
     const dialog = this.zoom().nativeElement;
     const viewport = this.viewport().nativeElement;
     this.gesture = null;
-    // O diálogo nativo devolve o foco ao elemento ativo antes de showModal().
+    this.offsets = { text: 0, action: 0 };
+    this.panel.set(null);
+    // O diálogo nativo devolve o foco a quem o abriu.
     if (tap?.currentTarget instanceof HTMLElement) tap.currentTarget.focus({ preventScroll: true });
     dialog.showModal();
-    this.scale.set(viewport.clientWidth < 700 ? 200 : 125);
+    // Um toque já aponta a região. Ao abrir pelo botão, priorizar a primeira linha.
+    const pointed = tap?.currentTarget instanceof HTMLImageElement;
+    this.scale.set(viewport.clientWidth < 700 ? (pointed ? 150 : 200) : 100);
     this.view.detectChanges();
-    const image = viewport.querySelectorAll("img")[index];
+    const image = this.paper().nativeElement.querySelectorAll("img")[index];
     if (!image || !(tap?.currentTarget instanceof HTMLImageElement)) {
       viewport.scrollTo(0, 0);
       return;
     }
-    // Transporte o ponto tocado para o recorte ampliado, inclusive em provas com várias páginas.
     const original = tap.currentTarget.getBoundingClientRect();
     const x = (tap.clientX - original.left) / original.width;
     const y = (tap.clientY - original.top) / original.height;
-    const top = image.getBoundingClientRect().top - viewport.getBoundingClientRect().top + viewport.scrollTop;
-    viewport.scrollTo(x * image.width - viewport.clientWidth / 2, top + y * image.height - viewport.clientHeight / 2);
+    const part = image.getBoundingClientRect();
+    this.align(this.locate(part.left + x * part.width, part.top + y * part.height));
+  }
+
+  toggle(next: Panel) {
+    const center = this.locate();
+    const current = this.panel();
+    if (current) this.offsets[current] = this.companion()?.nativeElement.scrollTop ?? 0;
+    this.panel.set(current === next ? null : next);
+    this.view.detectChanges();
+    this.companion()?.nativeElement.scrollTo(0, this.offsets[next]);
+    this.align(center);
+  }
+
+  // Fração do documento completo, inclusive quando o recorte é menor que a janela.
+  private locate(clientX?: number, clientY?: number): Point {
+    const rect = this.paper().nativeElement.getBoundingClientRect();
+    const frame = this.viewport().nativeElement.getBoundingClientRect();
+    return {
+      x: ((clientX ?? frame.left + frame.width / 2) - rect.left) / rect.width,
+      y: ((clientY ?? frame.top + frame.height / 2) - rect.top) / rect.height,
+    };
+  }
+
+  private align(point: Point, clientX?: number, clientY?: number) {
+    const viewport = this.viewport().nativeElement;
+    const frame = viewport.getBoundingClientRect();
+    const rect = this.paper().nativeElement.getBoundingClientRect();
+    viewport.scrollBy(rect.left + point.x * rect.width - (clientX ?? frame.left + frame.width / 2),
+      rect.top + point.y * rect.height - (clientY ?? frame.top + frame.height / 2));
   }
 
   startPinch({ touches }: TouchEvent) {
-    this.gesture = touches.length === 2
-      ? { distance: distance(touches), scale: this.scale() }
-      : null;
+    this.gesture = touches.length === 2 ? {
+      distance: distance(touches), scale: this.scale(),
+      point: this.locate((touches[0].clientX + touches[1].clientX) / 2, (touches[0].clientY + touches[1].clientY) / 2),
+    } : null;
   }
 
-  pinch(event: TouchEvent, viewport: HTMLElement) {
+  pinch(event: TouchEvent) {
     const touches = event.touches;
     if (!this.gesture?.distance || touches.length !== 2) return;
     if (event.cancelable) event.preventDefault();
-    const rect = viewport.getBoundingClientRect();
-    this.adjust(viewport, this.gesture.scale * distance(touches) / this.gesture.distance,
-      (touches[0].clientX + touches[1].clientX) / 2 - rect.left,
-      (touches[0].clientY + touches[1].clientY) / 2 - rect.top);
+    this.adjust(this.gesture.scale * distance(touches) / this.gesture.distance, this.gesture.point,
+      (touches[0].clientX + touches[1].clientX) / 2, (touches[0].clientY + touches[1].clientY) / 2);
   }
 
-  // Conservar o ponto sob os dedos, ou o centro da janela ao usar os botões.
-  adjust(viewport: HTMLElement, value: number, x = viewport.clientWidth / 2, y = viewport.clientHeight / 2) {
-    const next = Math.max(100, Math.min(500, Math.round(value)));
-    const factor = next / this.scale();
-    const left = (viewport.scrollLeft + x) * factor - x;
-    const top = (viewport.scrollTop + y) * factor - y;
-    this.scale.set(next);
+  adjust(value: number, point = this.locate(), x?: number, y?: number) {
+    this.scale.set(Math.max(100, Math.min(500, Math.round(value))));
     this.view.detectChanges();
-    viewport.scrollTo(left, top);
+    this.align(point, x, y);
   }
 }
 

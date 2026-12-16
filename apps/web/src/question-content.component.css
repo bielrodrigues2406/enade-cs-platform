@@ -103,7 +103,9 @@
 }
 .question-reading-note {
   margin: 0 0 var(--space-3);
-  font-size: var(--text-xs);
+  line-height: 1.5;
+  text-wrap: pretty;
+  font-size: var(--text-sm);
   color: var(--color-text-muted);
 }
 .question-reading-prompt,
@@ -111,6 +113,7 @@
   margin: 0 0 var(--space-3);
   font-family: var(--font-reading);
   font-size: var(--text-reading);
+  line-height: 1.55;
   white-space: pre-wrap;
   overflow-wrap: anywhere;
 }
