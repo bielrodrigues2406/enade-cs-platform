@@ -293,7 +293,12 @@ test("exam shelf switches exam context, opens the /poscomp course page, and pres
   await expect(exam).toContainText("2022–2025");
   await expect(exam).toContainText("70 questões · 4 h · 5 alternativas");
   await expect(exam.getByRole("button", { name: "Algoritmos 16 oficiais · 2 autorais" })).toBeVisible();
-  await expect(page.getByRole("link", { name: "direitos@cadernocc.com.br" }).first()).toBeAttached();
+  const footer = page.locator(".site-footer");
+  await expect(footer).toContainText("sem vínculo com o Inep, o MEC, a SBC ou a Fundatec");
+  await expect(footer).toContainText(/IA .*revisão humana/);
+  await expect(footer.getByRole("link", { name: "direitos@cadernocc.com.br" })).toHaveAttribute(
+    "href", "mailto:direitos@cadernocc.com.br",
+  );
 
   // Verify zero horizontal overflow and healthy header brand across all 5 breakpoints
   for (const width of [320, 390, 768, 1280, 1440]) {

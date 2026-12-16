@@ -98,6 +98,19 @@
   min-width: 0;
 }
 :host(.reading) .site-footer { display: none; }
+.site-footer { overflow-wrap: anywhere; }
+.site-footer :is(a, button) { scroll-margin-block-start: var(--header-height); }
+.site-footer-note .site-footer-title { margin-top: 0; }
+.site-footer-note p + p { margin-top: var(--space-2); }
+.site-footer-note a { display: inline-block; max-width: 100%; min-height: 24px; }
+@media (max-width: 600px) {
+  /* Os dois índices ficam lado a lado enquanto houver espaço para os rótulos. */
+  .site-footer {
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, max(8rem, 40%)), 1fr));
+    column-gap: var(--space-4);
+  }
+  .site-footer-brand, .site-footer-note { grid-column: 1 / -1; }
+}
 :host(.reading) .layout:has(app-study-navigation) { display: block; }
 :host(.reading) .study-menu-trigger { display: block; }
 @media (max-width: 900px) {

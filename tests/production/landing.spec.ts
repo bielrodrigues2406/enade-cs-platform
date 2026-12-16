@@ -88,6 +88,25 @@ function watchErrors(page: Page): string[] {
 const book = (page: Page, year: number) => page.locator(`.vt-book[data-path="/enade/computacao/${year}-bacharelado"]`);
 const search = (page: Page) => page.getByRole("searchbox", { name: "Assunto" });
 
+test("o rodapé mantém os links acessíveis com texto a 200%", async ({ page }) => {
+  await page.goto(ORIGIN + "/");
+  const footer = page.locator(".site-footer");
+  const contact = footer.getByRole("link", { name: "direitos@cadernocc.com.br" });
+  await expect(contact).toBeVisible();
+  await page.evaluate(() => {
+    document.documentElement.style.fontSize = "200%";
+  });
+  for (const width of [320, 390, 768, 1440]) {
+    await page.setViewportSize({ width, height: 844 });
+    const overflow = await footer.evaluate(el => el.scrollWidth - el.clientWidth);
+    expect(overflow, `rodapé em ${width}px`).toBeLessThanOrEqual(1);
+    await contact.focus();
+    await expect(contact).toBeInViewport({ ratio: 1 });
+    await page.keyboard.press("Tab");
+    await expect(footer.getByRole("button", { name: /Dudu/ })).toBeFocused();
+  }
+});
+
 test("the covers fan out on the fold, land on the shelf and open their exam", async ({ page }) => {
   const errors = watchErrors(page);
   await page.goto(ORIGIN + "/");

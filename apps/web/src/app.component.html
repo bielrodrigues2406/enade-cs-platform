@@ -464,7 +464,8 @@
               <ng-container *ngTemplateOutlet="brandMark" />
               <div>
                 <strong class="brand-name">Caderno</strong>
-                <p>Provas oficiais, questão por questão, com a página da prova de origem.</p>
+                <p>Estude com provas oficiais, questão por questão.</p>
+                <p>Gratuito e sem anúncios.</p>
               </div>
             </div>
             <nav class="site-footer-nav" aria-labelledby="footer-study-title">
@@ -487,12 +488,15 @@
             }
             <div class="site-footer-note">
               <p class="site-footer-title">Sobre o conteúdo</p>
-              <p>Questões e gabaritos oficiais sempre gratuitos, com a página da prova de origem. Explicações, classificação e questões extras são feitas por IA e sinalizadas, sem revisão humana; na dúvida, vale a prova original. Projeto independente, sem vínculo com o Inep, o MEC ou a SBC. Direitos e retirada: <a href="mailto:direitos@cadernocc.com.br">direitos&#64;cadernocc.com.br</a>.</p>
+              <p>O conteúdo gerado por IA vem sinalizado e não passou por revisão humana.</p>
+              <p>Direitos autorais e pedidos de retirada<br>
+                <a href="mailto:direitos@cadernocc.com.br">direitos&#64;cadernocc.com.br</a>
+              </p>
               @if (session().mode === 'guest') {
                 <button type="button" class="text-button" [attr.aria-pressed]="mascot.enabled()" (click)="mascot.set(!mascot.enabled())">{{ mascot.enabled() ? 'Ocultar Dudu' : 'Mostrar Dudu' }}</button>
               }
             </div>
-            <p class="site-footer-base">Caderno · projeto independente, gratuito e sem anúncios</p>
+            <p class="site-footer-base">Projeto independente, sem vínculo com o Inep, o MEC, a SBC ou a Fundatec.</p>
           </footer>
         }
         <app-choice-dialog />

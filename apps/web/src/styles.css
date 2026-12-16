@@ -3416,7 +3416,7 @@ button.danger:hover {
 /* Rodapé de todas as telas (a página pública tem o seu). */
 .site-footer {
   display: grid;
-  grid-template-columns: minmax(13rem, 1.1fr) minmax(9rem, 0.7fr) minmax(9rem, 0.7fr) minmax(14rem, 1.4fr);
+  grid-template-columns: 1.1fr 0.7fr 0.7fr 1.4fr;
   gap: var(--space-6) var(--space-8);
   margin-top: var(--space-16, 4rem);
   padding: var(--space-8) 0 var(--space-6);
@@ -3496,12 +3496,6 @@ button.danger:hover {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
-@media (max-width: 600px) {
-  .site-footer {
-    grid-template-columns: minmax(0, 1fr);
-  }
-}
-
 /* Ação destrutiva discreta (ex.: Cancelar treino ao lado de Retomar). */
 .text-button.danger-text {
   color: var(--color-danger-text);
