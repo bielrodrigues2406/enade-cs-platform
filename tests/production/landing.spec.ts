@@ -356,6 +356,31 @@ test("sem armazenamento local, uma falha ao salvar preserva a conferência", asy
   await expect(sheet.getByRole("link", { name: /Questão 1, marquei B/ })).toBeVisible();
 });
 
+test("o foco volta da folha aos PDFs abaixo do cabeçalho mesmo depois de ampliar o texto", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto(ORIGIN + "/enade/computacao/2095-bacharelado");
+  const toggle = page.getByRole("button", { name: "Resolvi no papel" });
+  await toggle.click();
+  const sheet = page.locator("app-paper-sheet");
+  await sheet.getByRole("button", { name: "B", exact: true }).first().click();
+  await sheet.getByRole("button", { name: /Conferir/ }).click();
+  const save = sheet.getByRole("button", { name: "Salvar 1 questão" });
+  const sources = page.locator(".pe-sources a, .pe-sources button");
+  for (const [width, size] of [[390, 100], [320, 200], [390, 100]]) {
+    await page.setViewportSize({ width, height: 700 });
+    await page.locator("html").evaluate((html, percent) => html.style.fontSize = percent + "%", size);
+    await sheet.locator("h2").evaluate(el => el.scrollIntoView({ block: "start" }));
+    await save.focus();
+    const bottom = await page.locator("header").first().evaluate(el => el.getBoundingClientRect().bottom);
+    for (const index of [2, 1, 0]) {
+      await page.keyboard.press("Shift+Tab");
+      const target = sources.nth(index);
+      await expect(target).toBeFocused();
+      await expect.poll(() => target.evaluate(el => el.getBoundingClientRect().top)).toBeGreaterThanOrEqual(bottom);
+    }
+  }
+});
+
 test("folha indisponível mantém o mapa e permite tentar de novo", async ({ page }) => {
   await page.goto(ORIGIN + "/enade/computacao/2095-bacharelado");
   await page.route("**/answer-sheet", route => route.fulfill({ status: 503 }), { times: 1 });
