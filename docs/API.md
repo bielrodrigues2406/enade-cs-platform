@@ -159,19 +159,30 @@ Todos os endpoints exigem cookie válido; escritas JSON e validação fechada de
 
 | Método | Entrada | Resposta |
 | --- | --- | --- |
-| GET /practice | sem query | `{sizes:[10,20,30],areaSizes:[5,10,20,30],minutesPerQuestion:4,defaultSize:20,total,unseen,areas:[{name,count,unseen}],errors:{total,ready},active:AttemptSummary|null,recent:AttemptSummary[]}`; 18 áreas fixas, recent até 5 concluídas; `errors` são os erros do estudo livre e os prontos para revisão (1 dia depois) |
-| POST /practice | `{requestId,size,area:null|string,timed?}` ou `{requestId,area:null,focus:"ERRORS"}` ou `{requestId,area:null,focus:"RETRY",retryOf}` | 201 `PracticeView`; mesma chave/configuração é retry; chave divergente ou outra ativa 409; conteúdo insuficiente 409 sem criar tentativa. Com área, o tamanho é 5/10/20/30 ou todas as da área; `timed` dá 4 min por questão. `ERRORS` monta o treino com os erros prontos (acertar tira a questão do caderno ao finalizar); `RETRY` com as erradas e em branco de `retryOf` finalizado; o tamanho vem da seleção (até 30) e seleção vazia é 409 |
+| GET /practice | `track?` | `{sizes:[3,10,20,30],areaSizes:[3,5,10,20,30],minutesPerQuestion:4,defaultSize:20,total,unseen,areas:[{name,slug,count,unseen}],officialOnly,generated,errors:{total,ready},active:AttemptSummary|null,recent:AttemptSummary[]}`; áreas da trilha e até 5 tentativas concluídas; `errors` são os erros do estudo livre e os prontos para revisão (1 dia depois) |
+| POST /practice | `{requestId,size,area:null|string,timed?,source?,track?}` ou `{requestId,area:null,focus:"ERRORS"}` ou `{requestId,area:null,focus:"RETRY",retryOf}` | 201 `PracticeView`; mesma chave/configuração é retry; chave divergente ou outra ativa 409; conteúdo insuficiente 409 sem criar tentativa. Com área, o tamanho é 3/5/10/20/30 ou todas as da área; `timed` dá 4 min por questão. `ERRORS` monta o treino com os erros prontos (acertar tira a questão do caderno ao finalizar); `RETRY` com as erradas e em branco de `retryOf` finalizado; o tamanho vem da seleção (até 30) e seleção vazia é 409 |
 | GET /practice/:id | UUID | 200 `PracticeView` somente da sessão |
 | PUT /practice/:id/items/:position | `{optionId:string|null,marked:boolean,baseRevision:number}` | 200 `{position,optionId,marked,revision}`; base inicial 0; retry idêntico retorna revisão já aplicada; conflito/finalizada 409 |
 | POST /practice/:id/finish | `{}` | 200 `PracticeView` finalizado; repetição/concorrência devolvem o mesmo resultado |
 
-`AttemptSummary` = `{id,state,size,area,kind,focus,createdAt,finishedAt,answered}` (o detalhe traz também `deadlineAt,pausedAt,remainingMs`). `PracticeView` acrescenta `{items,summary}`. Datas ISO; state IN_PROGRESS ou COMPLETED. Cada item = `{position,question:PracticeQuestion,answer:{optionId,marked,revision},result?:PracticeFeedback}`.
+`AttemptSummary` = `{id,state,size,area,kind,focus,source,track,createdAt,finishedAt,answered}` (o detalhe traz também `deadlineAt,pausedAt,remainingMs`). `PracticeView` acrescenta `{items,summary}`. Datas ISO; state IN_PROGRESS ou COMPLETED. Cada item = `{position,question:PracticeQuestion,answer:{optionId,marked,revision},result?:PracticeFeedback}`.
 
 `PracticeQuestion` = `{id,title,topic,subject,origin,authorCredit,demonstration,versionNumber,prompt,options:[{id,text}],presentation,images,reviewOrigin,provenance}`. Presentation/images/provenance usam o contrato de estudo existente. Nunca inclui answer do estudo livre, correctOptionId ou explanation.
 
 Somente após finalizar, `summary` contém `{total,correct,incorrect,unanswered,official,author,demonstration,byTopic:[{topic,total,correct,incorrect,unanswered}]}` e cada `result` = `{correct:boolean|null,correctOptionId,explanation,explanationCredit,answerKey?}`. `correct=null` indica não respondida. `answerKey` usa o contrato de estudo, inclusive finality e o aviso D10. Antes do final, summary=null e result ausente. Respostas do treino não alteram /review ou /questions/:id/answer.
 
-Seleção: uma versão atual por questão lógica, somente PUBLISHED de origem AUTHOR_CREATED/OFFICIAL, duas a cinco alternativas e gabarito pertencente à versão; apresentação IMAGE também exige recorte vinculado; tamanho exato sem repetição. area=null mistura assuntos; área deve pertencer à lista canônica de 18 áreas, por correspondência exata de topic. A disponibilidade e a seleção usam a mesma regra. Ordem escolhida aleatoriamente no início e preservada no banco. Uma tentativa ativa por proprietário e requestId por criação permitem retomada/retry sem duplicação. Ver ADR-007 para estado, locks e limites.
+O treino parcial sem foco aceita quatro valores de `source`. A origem integra a chave de repetição do pedido. Pedir outra origem com o mesmo `requestId` devolve 409. Com `focus`, deixe a origem fora do pedido.
+
+| Valor | Origens publicadas elegíveis | Contagem em GET /practice |
+| --- | --- | --- |
+| `OFFICIAL_ONLY` | `OFFICIAL` | `officialOnly` |
+| `OFFICIAL` ou omitido | `OFFICIAL` e `AUTHOR_CREATED` | raiz, para compatibilidade |
+| `GENERATED` | `AI_GENERATED` | `generated` |
+| `MIXED` | as três | raiz + `generated` |
+
+Cada conjunto informa `total`, `unseen` e `areas`. A interface pede `OFFICIAL_ONLY` para “Só oficiais”, inclusive por área. A migration 039 preserva os valores anteriores. Uma quantidade maior que o conjunto escolhido devolve 409, sem completar com outra origem.
+
+A seleção usa uma versão atual por questão lógica, somente PUBLISHED, duas a cinco alternativas e gabarito pertencente à versão; apresentação IMAGE também exige recorte vinculado; tamanho exato sem repetição. area=null mistura assuntos; área deve pertencer à lista canônica de 18 áreas, por correspondência exata de topic. A disponibilidade e a seleção usam a mesma regra. Ordem escolhida aleatoriamente no início e preservada no banco. Uma tentativa ativa por proprietário e requestId por criação permitem retomada/retry sem duplicação. Ver ADR-007 para estado, locks e limites.
 
 A web usa `/treino?attempt=UUID&item=2`, sem resposta ou identidade na URL. Navegação por item atualiza o endereço; reload recupera a tentativa pelo servidor. O componente preserva a gravação pendente após erro/409: edição, saída e finalização só são liberadas após ACK ou reabertura com descarte confirmado da seleção local. A folha de respostas é recolhível no mobile. O conjunto atual de três demos não habilita nenhum tamanho; conteúdo revisado ainda precisa ser publicado/ampliado.
 
