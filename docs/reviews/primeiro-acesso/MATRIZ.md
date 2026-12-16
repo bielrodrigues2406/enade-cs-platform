@@ -19,9 +19,9 @@ Os números seguem o [inventário da revisão independente](../essencial/compara
 | 11 | Banco | Atual na busca pública · [duas modalidades](telas/busca-390.webp) | P1 · Comparar o tempo para achar um item na busca pública e no banco interno. |
 | 12 | Filtros, salvas e erros | Atual · [quatro itens](telas/salvas-390.webp) | P1 · Distinguir querer rever de ter errado. Testar lista longa com diferentes provas. |
 | 13 | Prévia e retorno | Anterior · [catálogo](../../../tests/browser/catalog.spec.ts) | P1 · Recuperar posição, filtro e foco também após abrir uma figura e voltar pelo navegador. |
-| 14 | Original e figura | Atual · [original](telas/original-390.webp) | P0 · Fonte pequena. Comparar texto conferido e figura isolada com o documento. Nunca promover OCR não validado. |
-| 15 | Seleção e confirmação | Atual · [questão](telas/original-1440.webp) e [folha](telas/marcas-390.webp) | P0 · Testar leitura da letra em voz alta e desmarcação. Identificador da opção pode diferir da letra. |
-| 16 | Correção | Atual · [C e E](telas/correcao-390.webp) | P0 · Identificar escolha e gabarito sem a frase duplicada, inclusive sem cor. |
+| 14 | Original e figura | [Consulta no visor](../leitura-original/telas/texto-390.webp) e [cinco casos](../leitura-original/README.md) | P0 · Fonte pequena. Comparar texto conferido e figura isolada com o documento. Nunca promover OCR não validado. |
+| 15 | Seleção e confirmação | [Resposta junto à figura](../leitura-original/telas/alternativas-390.webp) e [folha](telas/marcas-390.webp) | P0 · Testar leitura da letra em voz alta e desmarcação. Identificador da opção pode diferir da letra. |
+| 16 | Correção | [B e C no visor](../leitura-original/telas/resposta-390.webp) e [C e E](telas/correcao-390.webp) | P0 · Identificar escolha e gabarito sem a frase duplicada, inclusive sem cor. |
 | 17 | Explicação | Anterior · [caso com conceito](../fechamento/telas/conceito-390.webp) | P1 · Medir distância até a justificativa. Separar comparação literal de uma explicação revisada. |
 | 18 | Comparação e evolução | Anterior · [comparação a pedido](../../../tests/production/public-pages.spec.ts) | P1 · Distinguir memorização de aplicar o fundamento em outra prova. |
 | 19 | Resultado e próxima | Atual para o papel · [conferência](telas/conferencia-390.webp) | P0 · Deixar claro o denominador quando há anuladas ou ausentes. Revalidar encerramento de sessão digital. |
@@ -47,4 +47,4 @@ Os números seguem o [inventário da revisão independente](../essencial/compara
 | 39 | Início após correção | Atual · [visitante](telas/volta-390.webp) | P0 · Verificar a prioridade de rever a resposta ou passar à próxima quando houver uma seguinte. |
 | 40 | Biblioteca em POSCOMP | Anterior · [áreas](../fechamento/telas/area-390.webp) | P1 · Conferir trilha ativa, fontes e ausência de pesos de outra prova a cada troca. |
 | 41 | Retomar lição | Anterior · [retomada](../../../tests/browser/resume.spec.ts) | P1 · Testar retorno ao ponto lido em lição longa. Abrir o título sozinho pode ser insuficiente. |
-| 42 | Após refazer | Anterior · [objetivas](../../../tests/browser/study.spec.ts) | P0 · Começar sem seleção e comparar com a primeira tentativa sem revelar a letra antes da confirmação. |
+| 42 | Após refazer | [Refazer sem seleção no visor](../../../tests/browser/image-question.spec.ts) | P0 · Medir se a comparação com a tentativa anterior é compreendida depois da confirmação. |
