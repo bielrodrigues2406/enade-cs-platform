@@ -1,3 +1,4 @@
+import { OriginalZoomComponent } from "./original-zoom.component";
 import { requestJson } from "./api-request";
 import { MascotComponent } from "./mascot.component";
 import { Component, EventEmitter, HostListener, Input, OnChanges, Output, SimpleChanges, computed, inject, signal } from "@angular/core";
@@ -41,7 +42,7 @@ export function points(value: number) {
 
 @Component({
   selector: "app-discursive",
-  imports: [MascotComponent, FormsModule],
+  imports: [MascotComponent, FormsModule, OriginalZoomComponent],
   templateUrl: "./discursive.component.html",
   styleUrl: "./discursive.component.css",
 })

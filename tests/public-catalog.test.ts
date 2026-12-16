@@ -109,3 +109,11 @@ test("page texts drop code and figure markers, cut on a word and escape markup",
     '<p class="pp-prompt">Antes &lt;b&gt;&amp;&lt;/b&gt;</p><pre class="pp-code"><code>if (a &lt; b) {}</code></pre><p class="pp-prompt">Depois</p>');
   assert.equal(promptHtml("[figura]"), "");
 });
+
+test("edition lists replace source URLs with a subject or title without changing the source", () => {
+  const source = row({ excerpt: "Disponível em: https://example.org/figura", subject: "Análise de gráficos" });
+  const edition = buildCatalog([source, row({ number: 2, excerpt: "www.example.org", title: "Referências" }),
+    row({ number: 3, excerpt: "Leia o texto a seguir." })]).tracks[0].editions[0];
+  assert.deepEqual(edition.questions.map(q => q.excerpt), ["Análise de gráficos", "Referências", "Leia o texto a seguir."]);
+  assert.equal(source.excerpt, "Disponível em: https://example.org/figura");
+});

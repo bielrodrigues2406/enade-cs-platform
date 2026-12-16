@@ -137,65 +137,9 @@
   color: var(--color-text-muted);
 }
 
-/* Ampliar: tela cheia; a barra fica parada e só a imagem rola, nos dois sentidos. */
-dialog.zoom {
-  width: 100vw;
-  max-width: none;
-  height: 100dvh;
-  max-height: none;
-  margin: 0;
-  padding: 0;
-  border: 0;
-  background: var(--color-bg);
-  overflow: hidden;
-}
-dialog.zoom[open] {
-  display: flex;
-  flex-direction: column;
-  transition: opacity var(--duration-base) var(--ease-out);
-}
-@starting-style {
-  dialog.zoom[open] {
-    opacity: 0;
-  }
-}
-dialog.zoom::backdrop {
-  background: color-mix(in srgb, var(--color-text) 40%, transparent);
-}
-.zoom-body {
-  flex: 1;
-  min-height: 0;
-  overflow: auto;
-  overscroll-behavior: contain;
-  padding-bottom: var(--space-8);
-}
-.zoom-bar {
-  display: flex;
-  align-items: center;
-  gap: var(--space-2);
-  padding: max(var(--space-2), env(safe-area-inset-top)) var(--space-3) var(--space-2);
-  border-bottom: 1px solid var(--color-border);
-  background: var(--color-paper);
-}
-.zoom-bar button { min-width: 44px; padding: var(--space-2); color: var(--color-study); }
-.zoom-bar button:last-child { margin-left: auto; }
-.zoom-body { touch-action: pan-x pan-y; }
-dialog.zoom img {
-  display: block;
-  width: calc(var(--scale) * 100%);
-  max-width: none;
-  height: auto;
-  background: var(--color-paper);
-}
 @media (max-width: 700px) {
   .question-reading {
     padding: var(--space-3) var(--space-4);
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  dialog.zoom[open] {
-    transition: none;
   }
 }
 

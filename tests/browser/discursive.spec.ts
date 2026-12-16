@@ -76,6 +76,16 @@ test("an admin confirms a discursive item; a student writes, submits and self-as
   await student.getByRole("button", { name: /ENADE 2097 · Discursiva 3/ }).click();
   await expect(student.getByRole("heading", { name: "ENADE 2097 · Discursiva 3", level: 1 })).toBeVisible();
   await expect(student.getByRole("heading", { name: "Padrão de resposta" })).toHaveCount(0);
+  const expand = student.getByRole("button", { name: "Ampliar original" });
+  await expand.focus();
+  await expand.press("Enter");
+  const original = student.getByRole("dialog", { name: "Questão ampliada" });
+  await expect(original).toBeVisible();
+  await original.getByRole("button", { name: "Aumentar original" }).click();
+  await expect(original.getByRole("button", { name: "Ajustar à largura" })).toHaveText("225%");
+  await student.keyboard.press("Escape");
+  await expect(expand).toBeFocused();
+  await expect(student.locator(".disc-credit")).not.toContainText("claude-autoconferencia");
   await student.getByLabel(/Sua resposta para/).fill("TEST ONLY resposta com os dois itens.");
   await expect(student.getByText("Rascunho salvo")).toBeVisible();
   await student.getByRole("button", { name: "Enviar e ver o padrão de resposta" }).click();
