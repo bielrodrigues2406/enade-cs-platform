@@ -1,0 +1,136 @@
+REVISÃO INDEPENDENTE   /   QUAL PLATAFORMA VOCÊ REABRIRIA AMANHÃ?
+
+Faça uma crítica franca do Caderno e do OK Passei. Você pode concluir que qualquer um dos dois é melhor, inclusive por larga margem. Não tente agradar ao proprietário nem compensar cada crítica com um elogio. O investimento em uma animação, a sofisticação de uma capa e o tamanho de um catálogo não dão pontos por si sós. Declare sua preferência e sustente-a com o que o aluno vê, entende e consegue fazer. Não invente simetria. Separe gosto visual, hipótese sobre uso e efeito demonstrado.
+
+ONDE ESTÁ CADA COISA
+
+Repositório https://github.com/bielrodrigues2406/enade-cs-platform
+Branch codex/estudo-essencial, pasta docs/reviews/essencial/comparativo/
+Os links abaixo estão fixados na revisão das evidências. A versão da main e o site publicado podem ser diferentes. Se tiver o repositório local, abra os arquivos na pasta indicada. Se receber anexos, prefira os arquivos de mesmo nome.
+
+1. Abra primeiro as 37 páginas, sem consultar opiniões anteriores.
+https://raw.githubusercontent.com/bielrodrigues2406/enade-cs-platform/191d720cd0b6b4c81885e15cfbfa8fd552ce47fe/docs/reviews/essencial/comparativo/Comparativo-Caderno-OK-Passei.pdf
+
+2. Se o PDF não mostrar os pixels, abra as imagens individuais. Os arquivos vão de telas/01.jpg a telas/37.jpg. As páginas 01, 04, 15 e 18 estão aqui para conferir acesso.
+https://github.com/bielrodrigues2406/enade-cs-platform/tree/191d720cd0b6b4c81885e15cfbfa8fd552ce47fe/docs/reviews/essencial/comparativo/telas
+https://raw.githubusercontent.com/bielrodrigues2406/enade-cs-platform/191d720cd0b6b4c81885e15cfbfa8fd552ce47fe/docs/reviews/essencial/comparativo/telas/01.jpg
+https://raw.githubusercontent.com/bielrodrigues2406/enade-cs-platform/191d720cd0b6b4c81885e15cfbfa8fd552ce47fe/docs/reviews/essencial/comparativo/telas/04.jpg
+https://raw.githubusercontent.com/bielrodrigues2406/enade-cs-platform/191d720cd0b6b4c81885e15cfbfa8fd552ce47fe/docs/reviews/essencial/comparativo/telas/15.jpg
+https://raw.githubusercontent.com/bielrodrigues2406/enade-cs-platform/191d720cd0b6b4c81885e15cfbfa8fd552ce47fe/docs/reviews/essencial/comparativo/telas/18.jpg
+
+3. Após a leitura estática, abra a lista de oito vídeos. Há links para os MP4 de cada revisão, inclusive os do PR 118. No pacote local, os arquivos ficam em videos/.
+https://raw.githubusercontent.com/bielrodrigues2406/enade-cs-platform/191d720cd0b6b4c81885e15cfbfa8fd552ce47fe/docs/reviews/essencial/comparativo/VIDEOS.md
+
+4. Somente depois de registrar suas primeiras conclusões, confronte-as com o inventário das 42 telas ou estados do Caderno e a cobertura do concorrente.
+https://raw.githubusercontent.com/bielrodrigues2406/enade-cs-platform/191d720cd0b6b4c81885e15cfbfa8fd552ce47fe/docs/reviews/essencial/comparativo/Inventario-para-revisao.txt
+
+5. A pasta parecer/ da branch contém o diagnóstico da equipe, o resumo de uma conversa anterior só de texto, a planilha e os ensaios de escala. Reserve tudo isso para o contraditório no final. Se algo não abrir, enumere exatamente os arquivos necessários. Não trate um link localizado, uma legenda ou um resultado de busca como uma imagem que você viu.
+
+PRIMEIRA IMPRESSÃO SEM A RESPOSTA DA EQUIPE
+
+Antes de ler o inventário ou os pareceres, escreva um veredito provisório em três frases. Qual produto é mais agradável de olhar? Qual torna mais óbvio começar ou retomar? Em qual você preferiria resolver a questão seguinte às 22h? Responda como avaliador. Só um teste com estudantes pode confirmar uma previsão de comportamento.
+
+Comece em 01a e 01b. Indique o primeiro, o segundo e o terceiro elemento que atraem seu olhar em cada quadro. Transcreva a ação que escolheria e diga o que espera que aconteça. Separe a força visual de cada botão da qualidade da informação sobre o que será retomado. Leve em conta o recorte do cabeçalho e a diferença entre uma prova e uma questão avulsa. Tente refutar sua escolha. Quantas decisões concorrentes restam na primeira dobra? Defina o que está contando e não some controles fora do quadro.
+
+Investigue a sensação de acolhimento com detalhes verificáveis. Considere linguagem, espaço entre ações, previsibilidade, cor, personagens, ritmo de leitura, peso tipográfico, reação ao erro e utilidade no retorno. Em que ponto a sobriedade vira frieza? Onde uma interface simpática se torna barulhenta? Qual qualidade atravessaria uma troca de paleta ou a retirada dos personagens e das capas? Distingua o tema sazonal de decisões permanentes. Para cada mecanismo proposto, descreva uma mudança isolada que permita testá-lo.
+
+Dê o melhor argumento a favor do produto que perdeu em cada tarefa. Procure pelo menos uma decisão cara do Caderno que você contestaria, mesmo se o proprietário gostar dela. Se decidir mantê-la, explique exatamente que problema ela resolve. Aceite “inconclusivo” quando as condições forem incomparáveis e peça o par de capturas ou a gravação que falta.
+
+Escreva em português brasileiro para Gabriel Rodrigues, proprietário do Caderno, uma plataforma aberta de estudos. Apresente propostas adequadas a um produto gratuito, sem anúncios e com consulta pública sem cadastro.
+
+EVIDÊNCIA
+
+Leia todo o Comparativo-Caderno-OK-Passei.pdf, com 37 páginas e 99 quadros, incluindo recortes, propostas e uma repetição identificada. A revisão deve cobrir cada página. Registre lado a lado o que cada produto permite concluir. Não atribua ao estudante falhas que a interface induz. Examine os pixels, amplie as capturas e leia as legendas de contexto. Na abertura, comprove a leitura dos pixels citando um detalhe de 01a e outro de 01b ausentes das legendas. Identifique os quadros que de fato conseguiu ler. Se só receber o texto extraído do PDF, diga isso e solicite os prints necessários. Não simule uma análise visual.
+
+Aponte cada achado por código do quadro, posição e palavra ou elemento observado. Compare tarefas semelhantes. Em uma resposta longa, divida por blocos numerados, indique onde parou e quais páginas e decisões ficaram em aberto. A conclusão final só vale quando todos os blocos tiverem cobertura registrada. Diferencie aplicação local, protótipo, área autenticada do concorrente e site publicado. Nos pares A/B, B é uma hipótese. Os quadros de OAB e ENEM têm estados de disponibilidade diferentes em cada produto. Os registros do concorrente são do computador. Seu fluxo móvel não foi observado. Ausência na captura não comprova ausência no produto.
+
+Se receber vídeos, cite segundos e descreva o movimento observado. caderno-390 e caderno-1440 registram o Caderno em teste. Q17-PR118 mostra uma revisão separada. Caderno-movimento-AB é uma reconstrução de posições de rolagem, sem valor para cronometrar o aplicativo. Só há prints do OK Passei. Não infira ausência de animação, desempenho, acessibilidade integral ou aprendizagem a partir de uma imagem.
+
+PRIMEIRA LEITURA
+
+Imagine uma pessoa cansada às 22h. Em 01–05, o que ela vê primeiro, onde tocaria e o que espera encontrar? Dê uma resposta para quem já estudou ontem e outra para quem nunca escolheu uma prova. Qual produto orienta melhor cada tarefa? Onde o Caderno está vazio demais? Em que ponto o OK Passei é mais útil? Se o material não permitir concluir, diga exatamente o que faltou.
+
+Analise identidade, tipografia em português, espaço, ilustrações, cores, profundidade e hierarquia. Aponte dois elementos reconhecíveis e dois vícios de composição, com consequências para a leitura. Separe gosto pessoal de problema funcional. Não atribua a origem das imagens a uma ferramenta pela aparência.
+
+DECISÕES DE DESIGN
+
+1. Em 02–04, escolha A, B ou uma alternativa concreta para conta nova, retorno interrompido e volta a uma lição. Diga o que fica acima da dobra de 320 px e onde reaparecem as funções removidas. O Fichário é a direção escolhida. Aponte atalhos redundantes, como trocar de objetivo e o que recolher ao começar a estudar.
+
+2. Em 05, 06 e 21, diferencie o papel das capas oficiais, das ilustrações de família e do mascote. O que reconheceríamos sem o logotipo? Se tiver os vídeos, avalie também a pausa e a inversão da rolagem perto da busca. Entre capas na frente, busca na frente ou outra solução, escolha uma para a primeira visita e para a centésima. Considere teclado, movimento reduzido e imagens atrasadas.
+
+3. Em 06–13 e 20, desenhe em texto o primeiro resultado para quem digita “USP”, “FUVEST”, “UERJ”, “OAB 1ª fase” e “ENADE Direito”. Distinga universidade, organizador, seleção para ingresso, contratação de servidores e prova de curso. Uma instituição pode ter várias formas de ingresso. Indique quando perguntar a intenção e quando abrir a edição diretamente. Mostre dois exemplos de rótulos reais, sem inventar acervo disponível.
+
+4. Confira as contagens de 06b, 07b, 08a, 09b, 11 e 13b. Diferencie total do catálogo, amostra analisada, origem e material sugerido. Como apresentar ENEM em mais de um caminho sem duplicar contagens ou histórico? O treino por vestibular deveria misturar outras provas por padrão, pedir uma escolha ou restringir-se à origem? Escreva a frase e a ação exatas. Como evidenciar cobertura parcial de anos, disciplinas e cadernos sem prometer completude?
+
+5. No caso da OAB, escolha entre manter “Em breve”, retirar a chamada ou oferecer uma página de acompanhamento. Diga o mínimo necessário para abrir a primeira fase e o que adiar. Considere tipo de caderno, anulação, gabaritos preliminar e definitivo, data da legislação, autoria e direitos. Examine em 08a como comunicar percentuais próximos ou iguais. Para a segunda fase, identifique a principal diferença entre peças, discursivas e espelhos. Não proponha importação agora.
+
+6. Em 10–17, percorra busca, seleção, leitura, erro, correção e nova tentativa. O que marcou, qual o gabarito e qual é o próximo passo? Identifique textos repetidos e informações ausentes. Diga o que fica visível sem depender de cor, o que pode ser anunciado só ao leitor de tela e quando o enunciado deve reaparecer. Separe a comparação de Dijkstra de uma questão sem dados estruturados. Compare “Revisar” com “Tentar novamente” e proponha um retorno em branco, sem pista da resposta.
+
+7. Em 17–19, escolha manter, remover ou reenquadrar a arte da Biblioteca, separando índice e página da área. Mostre o que a versão escolhida perde. Como ligar um erro à lição e a outra questão revisada sem fingir personalização? Use o exemplo de uma conta com uma única tentativa.
+
+8. Em 22, leia o rodapé em voz alta. Escreva em suas palavras o que o Caderno oferece. Qual frase merece ficar ao lado da marca, se alguma? Compare A e B. Marque cada trecho como manter, encurtar, mover ou retirar. Preserve transparência sobre IA, independência e contato para direitos. Julgue separadamente a procedência junto à questão e a necessidade de mencioná-la no rodapé. Dê uma versão final de até dez palavras para a marca.
+
+9. Em 23–25, não trate todas as buscas como iguais. Transcreva a primeira sugestão real de USP, FUVEST, UERJ e OAB. O que o aluno consegue prever que acontecerá? Separe nome da universidade, organizador, prova, curso e pesquisa no enunciado. Desenhe os estados sem resultado, com sigla ambígua e sem acervo autorizado. Defina quais atalhos são redundantes quando existe busca global.
+
+10. Nas páginas 01, 04, 06, 10, 23, 26–29 e 35, reconstrua a árvore atual dos dois menus com os rótulos visíveis. Faça uma tabela de destino atual, tarefa, frequência presumida, sobreposição, informação ausente, rótulo final, local proposto e custo de esconder. Cubra os 11 destinos principais do OK Passei, as seis abas do banco e os controles auxiliares. Inclua Fichário aberto, recolhido, móvel, sem histórico, com prova em curso e em leitura. Diga onde entram troca de curso, progresso, suporte, preferências e recursos de gestão. Não presuma acesso à área administrativa a partir de uma tela pública. Mostre o menu final com hierarquia, ordem e destino de cada item removido. Se o menu atual for melhor, defenda-o.
+
+11. Compare o mapa com a lista de 26. Qual opção usaria depois de um mês e por quê? Em 27–29, diga se um aluno diferencia banco, questionário, treino, prova na ordem oficial e simulado com tempo. Proponha a menor taxonomia possível. Compare os filtros de autoria, duração e quantidade. Diga se um simulado por banca representa uma edição. Indique o que a tela precisa dizer sobre item faltante, anulado ou sem comentário.
+
+12. Em 30–32, leia as instruções de acesso do topo e da parte inferior da tela, a cota e os dois exemplos completos até onde estiverem visíveis. Verifique a coerência. Copie apenas um pequeno exemplo de orientação útil e outro que possa incentivar uma estratégia superficial. Diferencie os textos demonstrativos de correções reais. Explique o que os números de validação declarados no quadro 32b permitem concluir, o que falta para confiar neles e se o limite está próximo o suficiente da estimativa. Compare a tarefa de escrever, revisar e reescrever com uma discursiva de outra prova.
+
+13. Em 33–35, identifique ações duplicadas no grupo vazio, verifique o que é compartilhado e esclareça o que só saberíamos após entrar. Decida se grupos, apostilas em preparação, envio de provas, apoio e preferências merecem espaço permanente. Compare o esforço para descobrir recursos de leitura. Verifique como uma família sem arte ou um estudante que desativou a mascote usa a interface.
+
+14. Em 36–37, diferencie as consequências de entrar, criar conta e continuar como visitante. Revise os campos, erros potenciais, ajuda de senha, contraste, botões e informação que falta. Proponha uma solução para a primeira visita sem respostas e para quem possui respostas de visitante. Aponte compromissos com o aluno que ainda exigem teste em outro navegador.
+
+COBERTURA OBRIGATÓRIA
+
+Separe o relatório executivo do anexo técnico. No anexo, entregue pelo menos uma linha por página, da 01 à 37, identificando os quadros de fato vistos, tarefa, primeiro ponto de atenção, ação dominante, informação que sobra, informação que falta, mudança ou manutenção justificada e teste de aceitação. Arriscar uma hipótese com pouca evidência exige indicá-la como hipótese. Se uma página estiver inacessível, marque-a como pendência e especifique a captura necessária. No fim, conte páginas vistas, incompletas e não vistas. Use “não se aplica” quando couber. Não invente defeito para preencher a tabela.
+
+Para a segunda leitura, só depois de registrar seu julgamento visual, consulte Inventario-para-revisao.txt no link ou anexo indicado. Relacione cada estado de interface sem evidência a uma forma de verificar. Em particular, avalie conta e recuperação, rotação e texto ampliado, carregamento, erro de rede, teclado, leitor de tela, prova incompleta, tempo esgotado, troca de prova, exclusão, curadoria, importação, falha de correção e histórico entre dispositivos. Não interprete a planilha da equipe como parecer independente.
+
+PESQUISA E NOVAS FUNÇÕES
+
+Faça uma avaliação individual de cada hipótese abaixo. O limite de três escolhas para execução vale só para a recomendação final. Para pesquisa externa, procure regulamentos, guias de correção e documentação dos responsáveis, publicações com método verificável e documentação pública das ferramentas. Priorize versões vigentes, indicando data, URL exata e limites de cada fonte. Diferencie divulgação comercial de fluxo usado. Se não tiver navegação, indique as lacunas e produza um plano de verificação. Não solicite dados pessoais.
+
+• Redação. Vale a pena começar pelo ENEM? Compare autoavaliação por critérios, retorno humano, IA assistiva e nota automatizada. Inclua tema, textos motivadores e direitos de uso, editor móvel, rascunho, retomada, trechos citados, devolutiva por competência, reescrita, versões, contestação e exclusão. Desenhe o primeiro retorno útil em até quatro linhas. Diga quando o modelo deve se abster. Diferencie ENEM, concurso, discursiva do ENADE e segunda fase da OAB.
+
+• Validação de IA. Proponha um teste com temas inéditos, prevenção de vazamento entre treino e teste, dois avaliadores independentes, divergência resolvida, erros por competência e faixa de nota, subgrupos, consistência entre versões, falsos diagnósticos e capacidade de dizer “não sei”. Verifique se a licença e o propósito da base citada pelo OK Passei sustentariam um uso próprio. Não replique a métrica nem a promessa do concorrente sem medir. Estime custo por 1.000 devolutivas com entrada, saída, repetição, revisão e contestação. Separe campos desconhecidos e premissas. Não invente preço.
+
+• Questões geradas. Avalie o que já aparece em 29 antes de recomendar outra função. Compare biblioteca editorial de itens revisados com geração individual ao vivo. Explique como testar uma variação de um erro real sem enviar respostas privadas. Detalhe autoria, distância de itens protegidos, gabarito único, distratores, figuras, revisão sem acesso à chave, versão, correção retroativa e retirada. Preserve a escolha de estudar só originais e a regra editorial do ENEM.
+
+• Grupos. Compare lista por link, dupla privada, grupo de turma com professor, grupo persistente e chat aberto. Explique o que pode continuar no WhatsApp ou no Discord e que tarefa só faz sentido dentro do Caderno. Para cada opção, descreva convite, saída, acesso, revogação, resposta privada, spoilers, moderação, custo e proteção de menores. O que um grupo permite aprender que um link em um mensageiro não permite? Defina o menor teste antes de criar comunidade ou uma nova entrada no menu.
+
+• Outras possibilidades. Examinar busca por universidade, provas equivalentes entre edições, erro recorrente, leitura lado a lado, trilha por edital, preparação offline, envio de fonte, acessibilidade e uma ideia original sua. Justifique descartar pelo menos uma ideia atraente. Relacione duas oportunidades novas ao hábito de voltar no dia seguinte. Não associe sequência de dias à aprendizagem sem evidência.
+
+• Arquitetura. Separe o que já existe do que exige contrato de dados ou decisão editorial. Verifique quais necessidades cabem em NestJS e PostgreSQL, quando seria necessário um processo assíncrono e quais medidas justificariam mudar de arquitetura. Examine identidade da questão e da ocorrência, cobertura por prova, rascunho privado, revisão, permissões, versões, prevenção de duplicatas e reversão. Não gere migration nem proponha serviço por intuição.
+
+Em cada hipótese, dê um veredito entre fazer agora, experimentar, adiar ou abandonar. Informe a necessidade, melhor evidência, risco, alternativa menor, dependências, custo relativo, métrica de benefício, efeito adverso e critério objetivo de interrupção. Diga quais requisitos mudam com alunos menores de idade e quais precisam de avaliação jurídica. Preserve o acesso sem cadastro ao conteúdo público.
+
+PARECER PARA DECIDIR
+
+• Retome as suas três preferências iniciais. Diga quais mudaram depois dos vídeos e por quê. Para descobrir, voltar, resolver, compreender um erro e estudar de novo, entregue um vencedor ou uma conclusão em aberto, sua confiança, um par de evidências e a principal ressalva. Não produza uma média artificial.
+• Escolha até duas decisões que realmente exigem Gabriel. Para cada uma, recomende uma opção e reconheça sua desvantagem. Se uma tela do Caderno estiver pior a ponto de exigir reconstrução, identifique-a, desenhe sua substituta em texto e mostre o que desaparece.
+• Para a tela inicial, apresente um teste de compreensão de três segundos e um ensaio de retomada. Use a mesma prova, posição, largura e tarefa nas duas condições. Inverta a ordem entre participantes. Separe preferência declarada, primeiro toque correto, tempo até a questão e continuidade após o erro. Defina o que faria você descartar sua própria proposta. Não simule participantes, cronômetros ou taxas.
+• No resumo executivo, entregue uma tabela de até oito mudanças ordenadas por impacto, com quadro, evidência, mudança concreta, o que sai, risco, teste e critério de rejeição. Marque o que é necessário antes de ampliar o catálogo e o que pode esperar. Inclua os cortes de texto com redação final.
+• Após analisar todas as hipóteses, selecione no máximo três adições de produto, inclusive uma que não esteja em nenhuma captura, se houver mérito. Para cada ideia, diga quem se beneficia, onde ela entra, que elemento substitui, que dados ou revisão exige e como testar o benefício sem coletar textos pessoais. Se a equipe só puder implementar uma, qual?
+• Faça um esboço textual de até seis linhas para a primeira tela logada e outro para a busca por universidade. Mostre também o estado sem conteúdo publicado. Separe decisões de interface das hipóteses de banco de dados. Prints não provam que uma tabela ou serviço está faltando.
+• Termine indicando o melhor argumento contra sua própria recomendação, um teste com alunos que resolveria a dúvida e o que ainda não foi possível avaliar.
+
+CONTRADITÓRIO FINAL
+
+Após salvar a avaliação independente, abra parecer/Caderno-parecer-de-produto.pdf, parecer/Caderno-fechamento.xlsx e parecer/escala/Arquitetura-e-testes.md. O resumo em parecer/Gemini-parecer-e-limites.md documenta apenas a conversa anterior por texto. Para cada discordância que mudaria a prioridade do trabalho, diga qual é a tese da equipe, a sua, qual evidência decide e qual dúvida permanece. Evite ajustar seu diagnóstico só porque leu a solução sugerida.
+
+Entregue a revisão nesta conversa. Não peça credenciais, crie contas, publique arquivos, faça commits ou copie conteúdo de provas. Use como fontes principais os arquivos da rodada. Se consultar fontes públicas, diferencie prática observada, regra oficial e opinião. Dê URL e data para cada afirmação externa. Se não puder verificar, escreva “não encontrado”. Para Professor Ferretto e Estuda.com, verifique descoberta, redação, prática e acompanhamento apenas com evidência específica. Para cada produto informe o caminho usado, o que observou e o que continuou inacessível. Não deduza o funcionamento de áreas restritas por páginas de venda.
+
+Referências para conferir versões
+https://cadernocc.com.br/
+https://okpassei.com/
+https://github.com/bielrodrigues2406/enade-cs-platform/pull/120
+https://github.com/bielrodrigues2406/enade-cs-platform/pull/118
+
+LINKS PARA O CONTRADITÓRIO
+https://raw.githubusercontent.com/bielrodrigues2406/enade-cs-platform/codex/estudo-essencial/docs/reviews/essencial/comparativo/parecer/Caderno-parecer-de-produto.pdf
+https://raw.githubusercontent.com/bielrodrigues2406/enade-cs-platform/codex/estudo-essencial/docs/reviews/essencial/comparativo/parecer/Caderno-fechamento.xlsx
+https://raw.githubusercontent.com/bielrodrigues2406/enade-cs-platform/codex/estudo-essencial/docs/reviews/essencial/comparativo/parecer/Decisoes.md
+https://raw.githubusercontent.com/bielrodrigues2406/enade-cs-platform/codex/estudo-essencial/docs/reviews/essencial/comparativo/parecer/escala/Arquitetura-e-testes.md
+https://raw.githubusercontent.com/bielrodrigues2406/enade-cs-platform/codex/estudo-essencial/docs/reviews/essencial/comparativo/parecer/Gemini-parecer-e-limites.md

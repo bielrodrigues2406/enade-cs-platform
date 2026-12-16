@@ -2,6 +2,8 @@
 
 [Celular · 390 × 844](https://raw.githubusercontent.com/bielrodrigues2406/enade-cs-platform/e1d59440cfe15fafbd99db22494ac2843e1ec3a5/docs/reviews/essencial/caderno-390.mp4) · [Computador · 1440 × 900](https://raw.githubusercontent.com/bielrodrigues2406/enade-cs-platform/e1d59440cfe15fafbd99db22494ac2843e1ec3a5/docs/reviews/essencial/caderno-1440.mp4) · [Antes e depois](antes-depois.webp) · [17 rotas](rotas.webp) · [Escala do acervo](ESCALA.md)
 
+[Comparativo com o OK Passei](comparativo/README.md) · [Prompt para revisão independente](comparativo/PROMPT-GEMINI.txt) · [37 pranchas](comparativo/telas/README.md) · [Mapa do menu e pendências](comparativo/parecer/Decisoes.md)
+
 Gravações de 15 e 16/12/2026. Angular otimizado, API local e acervo de 589 questões. Mesmo visitante dentro de cada gravação. Em cada vídeo, a seleção do curso, a edição e a questão 34 usam os controles reais. A volta à raiz simula outra visita no mesmo navegador. Depois da retomada, treino, flashcards, conquistas e índice são acessos diretos para comparar telas. A gravação não simula troca de dispositivo.
 
 | Largura | Entrada | Curso | Mapa | Retomada | Treino | Flashcards | Progresso | OAB |

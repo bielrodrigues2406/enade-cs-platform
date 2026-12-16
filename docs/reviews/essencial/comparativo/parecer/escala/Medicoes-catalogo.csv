@@ -1,0 +1,6 @@
+cenario;resposta;trilhas;edicoes;json_bytes;gzip_bytes;parse_p50_ms;parse_p95_ms
+local;completo;2;14;120666;19156;0.274;0.445
+local;indice;2;14;7823;1810;0.039;0.055
+sintetico;completo;200;2000;17505525;3881033;35.743;38.554
+sintetico;indice;200;2000;1144555;174087;2.980;3.405
+sintetico;pagina20;2;20;11457;2124;0.063;0.088
