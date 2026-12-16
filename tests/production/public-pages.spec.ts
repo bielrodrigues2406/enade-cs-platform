@@ -495,6 +495,19 @@ test("visitante que volta à entrada abre a última questão e recupera o result
   await next.close();
 });
 
+test("a resposta errada também dá acesso à correção na volta", async ({ page }) => {
+  await page.goto(ORIGIN + EDITION + "/q2");
+  await page.getByRole("radio").nth(1).check();
+  await page.keyboard.press("Enter");
+  await expect(page.locator(".verdict")).toBeFocused();
+  await page.goto(ORIGIN);
+  await page.getByRole("button", { name: "Rever resposta", exact: true }).click();
+  await expect(page).toHaveURL(ORIGIN + EDITION + "/q2");
+  await expect(page.locator(".verdict")).toBeVisible();
+  await page.goto(ORIGIN);
+  await expect(page.locator(".continue-study")).toContainText("Rever resposta");
+});
+
 test("o marcador da prova sobrevive à troca da última atividade e recupera a seleção", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto(ORIGIN + EDITION + "/q3");
