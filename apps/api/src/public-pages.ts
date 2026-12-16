@@ -1,4 +1,4 @@
-import { Controller, Get, Param } from "@nestjs/common";
+import { Controller, Get, Param, Query } from "@nestjs/common";
 import { db } from "./database.js";
 import { fail } from "./api-error.js";
 import { examCovers, type CoverStore } from "./exam-covers.js";
@@ -6,7 +6,7 @@ import { EXAM_FAMILIES, familyEnabledSql, type ExamFamilyId } from "./exam-famil
 import { pageTitles } from "./page-head.js";
 import { imageView, versionImages } from "./question-images.js";
 import {
-  publicCatalog, type PublicCatalog, type PublicEdition, type PublicQuestionRef, type PublicTrack,
+  collectionQuestion, publicCatalog, type PublicCatalog, type PublicEdition, type PublicQuestionRef, type PublicTrack,
 } from "./public-catalog.js";
 import { LIST_EXCERPT_LENGTH, summary } from "./public-page-html.js";
 import { trackEdition, type TrackEdition } from "./track-catalog.js";
@@ -226,20 +226,28 @@ export class PublicPagesController {
  * versões têm resolução, sem enviar enunciados nem comentários.
  */
 export function collectionView(catalog: PublicCatalog, covers: CoverStore) {
-  return {
-    tracks: catalog.tracks.map((track) => ({
-      id: track.id,
-      editions: track.editions.map(({ path, shortLabel, year, examSha256, questions, questionCount }) => ({
-        path,
-        shortLabel,
-        year,
-        questionCount,
-        cover: covers.byExam.get(examSha256) ?? null,
-        questions: questions.map(({ number, topic, subject, path, versionId, hasResolution }) =>
-          ({ number, topic, subject, path, versionId, hasResolution })),
-      })),
-    })),
-  };
+  return catalogView(catalog, edition => editionMap(edition, covers));
+}
+
+function catalogView<T>(catalog: PublicCatalog, project: (edition: PublicEdition) => T) {
+  return { tracks: catalog.tracks.map(track => ({ id: track.id, editions: track.editions.map(project) })) };
+}
+
+function book({ path, shortLabel, year, questionCount, examSha256 }: PublicEdition, covers: CoverStore) {
+  return { path, shortLabel, year, questionCount, cover: covers.byExam.get(examSha256) ?? null };
+}
+
+function editionMap(edition: PublicEdition, covers: CoverStore) {
+  return { ...book(edition, covers), questions: edition.questions.map(collectionQuestion) };
+}
+
+/** A estante precisa da numeração real, inclusive lacunas, mas só abre a primeira questão. */
+export function shelfIndex(catalog: PublicCatalog, covers: CoverStore) {
+  return catalogView(catalog, edition => ({
+    ...book(edition, covers),
+    firstPath: edition.questions[0]?.path ?? null,
+    numbers: edition.questions.map(question => question.number),
+  }));
 }
 
 /** Leitura pública, sem sessão, do mesmo catálogo das páginas públicas. */
@@ -247,5 +255,16 @@ export function collectionView(catalog: PublicCatalog, covers: CoverStore) {
 export class CollectionController {
   @Get() async collection() {
     return collectionView(await publicCatalog(), await examCovers());
+  }
+
+  @Get("index") async index() {
+    return shelfIndex(await publicCatalog(), await examCovers());
+  }
+
+  @Get("edition") async edition(@Query("path") path: unknown) {
+    if (typeof path !== "string") return notFound();
+    const edition = (await publicCatalog()).editionsByPath.get(path);
+    if (!edition) return notFound();
+    return { trackId: edition.trackId, ...editionMap(edition, await examCovers()) };
   }
 }

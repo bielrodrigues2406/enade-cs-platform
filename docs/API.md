@@ -345,9 +345,11 @@ Leitura pública, sem sessão, como `GET /tracks`. Nenhuma das rotas cria sessã
 |---|---|---|
 | GET /tracks/:trackId/editions/:segment | id da trilha; segmento `2021-bacharelado`, `2024`… | 200 `PublicEdition`; 404 "Página não encontrada." se o formato for inválido, a trilha estiver indisponível ou a edição não tiver página pública |
 | GET /tracks/:trackId/editions/:segment/questions/:number | número oficial, 1–999 | 200 `PublicQuestion`; 404 se a questão não for pública ou tiver saído do ar |
+| GET /collection/index | — | 200 `{tracks:[{id,editions:[{path, shortLabel, year, questionCount, cover, firstPath, numbers}]}]}` |
+| GET /collection/edition | `path` exato da edição pública | 200 `{trackId, path, shortLabel, year, questionCount, cover, questions}`, 404 se ausente, repetido ou fora do catálogo |
 | GET /collection | — | 200 `{tracks:[{id, editions:[{path, shortLabel, year, questionCount, cover, questions:[{versionId, number, topic, subject, hasResolution, path}]}]}]}`: todas as questões públicas, por trilha e edição, na ordem do catálogo |
 | GET /exam-covers/:sha256.webp | — | 200 `image/webp` da capa, com `Cache-Control: public, max-age=86400`; 404 "Capa não encontrada." se o nome não for de uma capa do manifesto ou se a edição dela não tiver página pública |
-| GET /search | `q` (até 80 caracteres e 8 termos), `track` e `resolved=1` opcionais | 200 `SearchResult`; 400 com a mensagem se a busca passar dos limites ou vier repetida; 404 "Trilha não encontrada." se `track` não for uma trilha do catálogo |
+| GET /search | `q` (até 80 caracteres e 8 termos), `track`, `resolved=1`, `page=1` e `after` opcionais | 200 `SearchResult`, 409 se o cursor saiu do resultado; 400 com a mensagem se a busca passar dos limites ou vier repetida; 404 "Trilha não encontrada." se `track` não for uma trilha do catálogo |
 
 - A resposta de questão inclui `coverUrl` para o marcador do Fichário. É a URL pública da miniatura da edição ou `null` quando a capa falta ou a página já contém questões.
 - **Segmento:** o ano, mais `-bacharelado` ou `-licenciatura` nessas modalidades. Caderno comum, docente, tecnologia e pós-graduação ficam só com o ano.
@@ -362,7 +364,9 @@ Leitura pública, sem sessão, como `GET /tracks`. Nenhuma das rotas cria sessã
 - **`canonicalPath`:** igual a `path`, salvo quando a mesma questão aparece antes em outra edição.
   - Mesma questão: enunciado e alternativas normalizados iguais, na mesma família e no mesmo ano. Enunciado com menos de 40 caracteres não é comparado.
   - A primeira é decidida pela trilha, depois pela modalidade e, por fim, pelo número.
-- **`/collection`:** o mapa do acervo da página inicial. O filtro `resolved=1` de `/search` usa o mesmo critério de `hasResolution` antes das contagens e sugestões. ENEM permanece sem resolução (D26). O mapa usa o total oficial quando disponível e preserva lacunas. Não há enunciado na coleção. As trilhas e edições são as mesmas das páginas públicas. Os nomes e contagens das trilhas vêm de `GET /tracks`.
+- **`/collection/index`** alimenta a estante pública. O vetor `numbers` preserva os números oficiais publicados e as lacunas. O primeiro caminho público é `firstPath`, ou `null` em uma edição vazia. A estante não baixa as versões nem os assuntos de todas as questões.
+- **`/collection/edition`** entrega uma única edição do catálogo e acrescenta `trackId`. A aplicação envia o caminho da edição, por exemplo `?path=%2Fenade%2Fcomputacao%2F2021-bacharelado`. O servidor consulta o índice de caminhos públicos e jamais busca um endereço externo. O navegador confere a versão e a rota da questão antes de oferecer a retomada.
+- **`/collection`** mantém o mapa completo para as telas que precisam cruzar várias edições. O filtro `resolved=1` de `/search` usa o mesmo critério de `hasResolution` antes das contagens e sugestões. ENEM permanece sem resolução (D26). O mapa usa o total oficial quando disponível e preserva lacunas. Não há enunciado na coleção. As trilhas e edições são as mesmas das páginas públicas. Os nomes e contagens das trilhas vêm de `GET /tracks`.
 - **`cover`:** a página 1 do PDF oficial da prova, `{titlePage, images:[{url, width, height}]}` em 300 e 600 px de largura, ou `null` se a prova não tiver capa gerada.
   - `titlePage` falso quer dizer que a página 1 já é a questão 1 (POSCOMP 2026): a imagem existe, mas não serve de capa na frente do leque.
   - As capas ficam em `data/exam-covers`, com o manifesto, e são geradas por `npm run render:covers` a partir dos PDFs em `.local/sources` (ver docs/OFFICIAL-SOURCES.md). A capa é ligada à prova pelo SHA-256 do PDF; a API confere o hash de cada imagem ao ler o manifesto.
@@ -372,7 +376,9 @@ Leitura pública, sem sessão, como `GET /tracks`. Nenhuma das rotas cria sessã
   - Cada termo vale no começo de uma palavra, e a questão precisa ter todos. Até duas letras, só a palavra exata (IP não acha "IPv6"). Terminado em "ão" ou "ões", com seis letras ou mais, acha também "-ivo" ("recursão" acha "recursiva", não "recursos"). Plural com cinco letras ou mais acha o singular.
   - `partial`: a última palavra tem até duas letras (uma sigla ou uma palavra ainda sendo digitada); a web mantém o resultado anterior em vez de mostrar "nada".
   - `total` e `editions` ficam no escopo de `track`; as edições seguem a ordem do catálogo, com os números em ordem. `tracks` conta o acervo inteiro, da trilha com mais questões para a com menos, para a web dizer onde mais o assunto caiu.
-  - `suggestions`: assuntos para testar, de Computação, só os que acham questão no escopo. A resposta sem `q` traz só elas.
+  - `suggestions`: assuntos para testar, de Computação, só os que acham questão no escopo. A resposta sem `q` traz só elas, exceto ao listar todas as questões com resolução em modo paginado.
+  - Com `page=1`, a resposta ganha `page: {items, next}`. Cada item tem `label` da edição e `question` com os mesmos seis campos públicos de `/collection`. Vêm até 12 itens. A numeração em `editions` e os totais cobrem todos os resultados. Sem termo e com `resolved=1&page=1`, o recorte contém todas as questões com resolução no escopo.
+  - Para continuar a mesma consulta, mantenha `page=1` e envie `after` com o valor opaco de `next` codificado na URL. O fim é `null`. A referência é a versão pública da última linha exibida. Se ela sair do conjunto, o servidor responde 409 e a interface oferece atualizar a busca. Referência vazia, repetida, acima de 512 caracteres ou desacompanhada de `page=1` resulta em 400. Não há sessão nem registro adicional da consulta.
   - Não há ordenação por relevância nem trecho do enunciado: a página inicial mostra onde caiu, e a questão abre na página dela.
 - **Cache:** o catálogo (edições, números e canonicais) fica 60 s em memória. O índice da busca é refeito junto com ele. A questão é lida do banco a cada pedido. Uma retirada vale na hora para a questão e em até um minuto para a lista.
 

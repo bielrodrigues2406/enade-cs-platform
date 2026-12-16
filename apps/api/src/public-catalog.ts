@@ -45,6 +45,11 @@ export type PublicQuestionRef = {
   imageHashes: string[];
 };
 
+/** Referência pública enxuta. Nunca enviar o texto do índice, excertos ou a chave. */
+export function collectionQuestion({ number, topic, subject, path, versionId, hasResolution }: PublicQuestionRef) {
+  return { number, topic, subject, path, versionId, hasResolution };
+}
+
 export type PublicEdition = {
   trackId: string; sourceId: string; familyId: ExamFamilyId;
   segment: string; path: string;
