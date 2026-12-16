@@ -1,3 +1,4 @@
+import { catalogRowLabel } from "./catalog-row";
 import { EditionRecapComponent, type EditionPlace } from "./edition-recap.component";
 import type { CoreAreaSummary } from "./core.types";
 import { libraryPath } from "./study-navigation";
@@ -61,6 +62,9 @@ export class HomeComponent implements OnChanges {
   @Input() sessionMode: "guest" | "account" = "guest";
   /** Prova aberta; sem trilhas carregadas, o painel é o do ENADE Computação. */
   @Input() track: ExamTrack | null = null;
+  @Input() canSwitch = false;
+  @Output() switchExam = new EventEmitter<void>();
+  readonly label = catalogRowLabel;
   @Output() browse = new EventEmitter<void>();
   @Output() answerKey = new EventEmitter<void>();
   @Output() review = new EventEmitter<void>();
@@ -196,20 +200,7 @@ export class HomeComponent implements OnChanges {
     return items.filter(item => item.id !== displayed);
   }
   coverSummary() {
-    if (!this.catalog()) return "";
-    const answered = this.answeredCount();
-    if (!answered)
-      return "Resolva, entenda cada alternativa e volte ao que errou.";
-    const total = this.catalog()!.summary.total;
-    const ready = this.readyErrors();
-    return (
-      `Você respondeu ${answered} de ${total} questões do banco · ` +
-      (ready === 0
-        ? "nenhum erro pronto para revisar hoje"
-        : ready === 1
-          ? "1 erro pronto para revisar hoje"
-          : `${ready} erros prontos para revisar hoje`)
-    );
+    return `Você respondeu ${this.answeredCount()} de ${this.catalog()?.summary.total} questões do banco.`;
   }
   progressNote() {
     const summary = this.notebook()?.summary;

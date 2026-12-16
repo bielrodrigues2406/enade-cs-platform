@@ -302,3 +302,12 @@
 .home-answer-key { margin-top: 0; }
 .home-aside .mascot-intro { margin: 0; }
 .home-cover h1 { overflow-wrap: anywhere; text-wrap: balance; }
+
+.cover-date { display: flex; align-items: center; gap: 0 var(--space-4); flex-wrap: wrap; }
+.cover-date .text-button { padding: 0; min-height: 44px; font: 530 var(--text-md) var(--font-ui); letter-spacing: 0; }
+.home-todo .todo-card { align-items: center; }
+.home-todo .todo-card button { min-height: 44px; align-self: center; }
+.home-todo .todo-text { flex-basis: 13rem; overflow-wrap: anywhere; }
+@media (max-width: 600px) {
+  .home-todo .todo-card button { width: auto; text-align: start; }
+}

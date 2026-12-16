@@ -247,6 +247,8 @@
             <!-- O início carrega logo depois do primeiro desenho, fora do pacote inicial. -->
             @defer (on immediate) {
               <app-home
+                [canSwitch]="tracks.availableTracks().length > 1"
+                (switchExam)="openShelf()"
                 [sessionMode]="session().mode"
                 [track]="tracks.activeTrack()"
                 (browse)="back()"

@@ -55,6 +55,10 @@ test("the home follows the open exam and keeps ENADE extras out of POSCOMP", asy
   await expect(page.getByText("45 questões · 4 h · 4 alternativas")).toBeVisible();
   await expect(page.getByRole("img", { name: "Mapa da prova: 15 questões de Formação Geral e 30 questões de Componente específico." })).toBeVisible();
 
+  const change = page.getByRole("button", { name: "Escolher outra prova", exact: true });
+  await change.click();
+  await expect(page.getByRole("dialog", { name: "Escolha a prova" })).toBeVisible();
+  await page.keyboard.press("Escape");
   await page.locator("header").getByRole("button", { name: /^Prova aberta: ENADE Computação\./ }).click();
   await page.getByRole("dialog", { name: "Escolha a prova" }).getByRole("button", { name: /^Estudar POSCOMP,/ }).click();
 
