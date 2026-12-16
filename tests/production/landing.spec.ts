@@ -238,3 +238,31 @@ test("mapa respeita o tamanho oficial, mostra lacunas sem link e abre uma quest�
   await expect(page).toHaveURL(ORIGIN + path + "/q2");
   expect(errors).toEqual([]);
 });
+
+test("a paused or reversed flight never paints over the mobile search", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto(ORIGIN + "/");
+  await expect(page.locator(".in-card.has-cover").first()).toBeVisible();
+  for (const y of [240, 320, 240]) {
+    await page.evaluate(y => scrollTo({ top: y, behavior: "instant" }), y);
+    await expect.poll(() => page.evaluate(() => scrollY)).toBe(y);
+    const covered = await page.evaluate(async () => {
+      await new Promise(requestAnimationFrame);
+      // Inclua a camada decorativa na verificação da ordem de pintura.
+      const flight = document.querySelector<HTMLElement>(".in-flight")!;
+      flight.style.pointerEvents = "auto";
+      try {
+        return ["#in-ask-title", ".in-search input"].filter(selector => {
+          const node = document.querySelector(selector)!;
+          const r = node.getBoundingClientRect();
+          const top = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
+          return !top || !node.contains(top);
+        });
+      } finally { flight.style.removeProperty("pointer-events"); }
+    });
+    expect(covered).toEqual([]);
+  }
+  await search(page).focus();
+  await expect(search(page)).toBeFocused();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(390);
+});

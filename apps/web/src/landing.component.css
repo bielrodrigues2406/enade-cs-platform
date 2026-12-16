@@ -101,6 +101,9 @@ button.in-pile:active:not(:disabled) { transform: none; }
   outline-offset: 6px;
 }
 .in-facts {
+  position: relative;
+  z-index: 2;
+  background: var(--color-paper);
   min-height: 1.5em;
   margin: 0;
   font-size: var(--text-sm);
@@ -130,7 +133,11 @@ button.in-pile:active:not(:disabled) { transform: none; }
   padding-bottom: 72px;
   scroll-margin-top: calc(var(--header-height) + 8px);
 }
+/* As capas passam por trás da busca, inclusive com o gesto interrompido. */
 .in-ask-head {
+  position: relative;
+  z-index: 2;
+  background: var(--color-paper);
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 580px);
   align-items: end;

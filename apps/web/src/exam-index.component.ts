@@ -36,12 +36,12 @@ export class ExamIndexComponent {
       .filter((group) => group.tracks.length);
   });
 
-  /** Nota editorial independente. Sai assim que a família aparece no catálogo. */
+  /** A nota só responde a uma busca explícita pela OAB, fora da vitrine inicial. */
   readonly showOrderPreview = computed(() => {
     if (this.families().some(({ family }) => family.id === "OAB" || family.slug === "oab")) return false;
     const terms = fold(this.filter()).split(/\s+/).filter(Boolean);
     const words = ["oab", "exame", "de", "ordem", "unificado", "primeira", "fase", "direito"];
-    return terms.every((term) => words.some((word) => word.startsWith(term)));
+    return terms.some(term => ["oab", "ordem", "exame"].includes(term)) && terms.every((term) => words.some((word) => word.startsWith(term)));
   });
 
   meta(track: ExamTrack): string {

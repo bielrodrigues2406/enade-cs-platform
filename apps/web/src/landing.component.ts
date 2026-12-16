@@ -88,10 +88,8 @@ export class LandingComponent implements OnInit, OnChanges, OnDestroy {
         const at = edition.questions.findIndex(q => q.versionId === last.id && q.path === last.path);
         if (at < 0) continue;
         const q = edition.questions[at];
-        const left = edition.questions.length - at - 1;
         const family = this.tracks().find(t => t.id === track.id)?.family.name ?? "";
-        const rest = left === 0 ? "Última" : left === 1 ? "Falta 1" : "Faltam " + left;
-        return { id: last.id, title: q.subject || q.topic, reference: `${family} ${edition.year} · Questão ${q.number} · ${rest}` };
+        return { id: last.id, title: q.subject || q.topic, reference: `${family} ${edition.year} · Questão ${q.number}${at === edition.questions.length - 1 ? " · Última" : ""}` };
       }
     }
     return null;
@@ -121,7 +119,11 @@ export class LandingComponent implements OnInit, OnChanges, OnDestroy {
     return course ? this.allShelves().filter((shelf) => shelf.track.id === course) : this.allShelves();
   });
   readonly facts = computed(() => collectionFacts(this.shelves()));
-  readonly fan = computed(() => (this.course() ? courseFan(this.shelves()[0] ?? null) : fanPaths(this.shelves())));
+  readonly fan = computed(() => {
+    // A volta de quem já está estudando leva direto à atividade.
+    if (this.bookmark() || this.signedIn()) return [];
+    return this.course() ? courseFan(this.shelves()[0] ?? null) : fanPaths(this.shelves());
+  });
   readonly kicker = computed(() => {
     const track = this.courseTrack();
     return track ? courseKicker(track, this.shelves()[0] ?? null) : null;

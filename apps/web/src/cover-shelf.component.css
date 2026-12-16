@@ -12,6 +12,9 @@
   padding-top: 24px;
 }
 .vt-head {
+  position: relative;
+  z-index: 2;
+  background: var(--color-paper);
   display: flex;
   flex-wrap: wrap;
   align-items: baseline;

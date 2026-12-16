@@ -134,7 +134,7 @@ export class CoverFlight {
     const img = document.createElement("img");
     // Só as cartas abertas no leque aparecem grandes; as de baixo voam já no tamanho da estante.
     img.alt = "";
-    if (slot === 0) img.fetchPriority = "high";
+    if (slot < this.angles.length) img.fetchPriority = "high";
     img.decoding = "async";
     img.src = slot < this.angles.length ? book.large : book.small;
     // Papel e sombra só entram quando a capa já pode ser pintada.
