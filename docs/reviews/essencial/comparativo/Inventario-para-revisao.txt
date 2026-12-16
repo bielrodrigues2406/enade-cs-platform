@@ -1,0 +1,92 @@
+INVENTÁRIO DA SEGUNDA LEITURA    /    CADERNO E OK PASSEI    /    DEZEMBRO DE 2026
+Use após registrar o diagnóstico visual. Cada item abaixo é uma frente a examinar, sem presunção de cobertura completa. Os relatos de navegação são da equipe. Não atribua a si mesmo um teste que não executou.
+
+CADERNO    /    42 TELAS OU ESTADOS
+01   Entrada    /    Visitante
+02   Entrada    /    Capas em pausa
+03   Entrada    /    Estante
+04   Entrada    /    Área do curso
+05   Entrada    /    Mapa
+06   Entrada    /    Retorno no mesmo aparelho
+07   Entrada    /    Conta e troca de aparelho
+08   Navegação    /    Fichário e foco
+09   Navegação    /    Índice e troca de prova
+10   Navegação    /    Cabeçalho e rodapé
+11   Estudo    /    Banco
+12   Estudo    /    Filtros, salvas e erros
+13   Estudo    /    Prévia e retorno
+14   Estudo    /    Original e figura
+15   Estudo    /    Seleção e confirmação
+16   Estudo    /    Correção
+17   Estudo    /    Explicação
+18   Estudo    /    Comparação e evolução
+19   Estudo    /    Resultado e próxima
+20   Aprender    /    Biblioteca, lição e ficha
+21   Aprender    /    Flashcards
+22   Aprender    /    Caderno de erros
+23   Aprender    /    Progresso e Dudu
+24   Simulado    /    Configuração e treino
+25   Simulado    /    Prova completa e tempo
+26   Simulado    /    Gabarito e folha
+27   Simulado    /    Discursivas
+28   Conta    /    Entrar e cadastrar
+29   Conta    /    Recuperação e perfil
+30   Conta    /    Preferências
+31   Sistema    /    Ajuda e novidades
+32   Sistema    /    Carregamento e rede
+33   Sistema    /    Manutenção e 404
+34   Operação    /    Administração
+35   Operação    /    Curadoria e importação
+36   Expansão    /    ENEM e OAB
+37   Entrada    /    Início logado sem histórico
+38   Entrada    /    Início com marcador
+39   Entrada    /    Início após correção
+40   Aprender    /    Biblioteca sob POSCOMP
+41   Aprender    /    Retomada de lição
+42   Estudo    /    Após refazer
+
+OK PASSEI    /    11 DESTINOS PRINCIPAIS E CONTROLES ADICIONAIS
+O domínio consultado foi https://okpassei.com/ na área autenticada de desktop. Uma única tentativa finalizada em sessão de avaliação. Nos exemplos de redação foi usada a opção de demonstração do site. Não houve envio de texto pessoal.
+01   Início    /    Meta, chamada de treino, quatro atalhos, matérias, sequência. A personalização exige oito respostas em uma matéria.    |    Limite da observação — Sem medir o dia a dia nem o estado após oito respostas.
+02   Minha trilha    /    26a–b. Alternância real entre mapa e lista. ENEM, FGV e FUVEST disponíveis na trilha. Escolha de percurso e cinco etapas na tela.    |    Limite da observação — Nenhuma sequência foi concluída. O tema sazonal limita a generalização.
+03   Concursos    /    06b–09a. OAB 1ª fase com 2.165 questões. A análise de incidência cita 1.211. ENEM também aparece dentro de Vestibular.    |    Limite da observação — Bases diferentes. Não afirmar que toda questão é classificada. Sem auditoria de provas completas, editais, anulações ou 2ª fase.
+04   Meu desempenho    /    Período, matéria, pontos fracos e histórico. Revisar erros abriu uma revisão cronometrada de 1 questão, 0 respostas.    |    Limite da observação — Revisão aberta sem salvar ou entregar por iniciativa do revisor. Não testei gráficos após várias semanas.
+05   Banco de questões    /    09b–11. Banco com seis abas. FUVEST e UERJ abertas separadamente, com 31 e 62 itens. Um resultado de Matemática observado em 15a–b.    |    Limite da observação — Uma lista não prova integralidade anual. A tentativa de teste não comprova a qualidade de outros gabaritos.
+06   Redação    /    30c–32b. Um dia de sete. Três correções semanais após sete dias seguidos. Exemplos criados pelo site com notas estimadas 880 e 220.    |    Limite da observação — Exemplos abertos. Nenhum texto pessoal enviado. O site declara erro médio de 98 pontos no ENEM. A validação não foi reproduzida.
+07   Apostilas    /    Tela informa que os materiais ainda estão em produção e oferece treino.    |    Limite da observação — Leitura e impressão indisponíveis nesse estado.
+08   Gerador de treinos    /    13b. Por vestibular, FUVEST indica 31 da origem e 733 de outras provas. A opção de incluir outras provas aparece marcada.    |    Limite da observação — Não salvei treino nem validei o algoritmo.
+09   Grupos de estudo    /    33a–b. Criar, procurar, entrar com código e compartilhar sequência. Estado sem grupos e formulário de convite verificados.    |    Limite da observação — Não houve ingresso, convite, criação ou acesso ao interior dos grupos.
+10   Envie sua prova    /    34b. Formulário com PDF de até 20 MB e gabarito opcional.    |    Limite da observação — Nenhum arquivo enviado. Não atesta extração, revisão nem licença.
+11   Apoie o projeto    /    Compartilhamento, envio, parceria e apoio voluntário.    |    Limite da observação — Sem pagamento, comunicação ou ação externa.
+12   Perfil    /    Histórico, sequência, conquistas e editar perfil.    |    Limite da observação — Sem editar dados ou verificar exclusão.
+13   Acessibilidade    /    35a. Tamanho do texto, contraste, sublinhado e redução de movimento.    |    Limite da observação — Painel aberto sem alterar as preferências.
+14   Pesquisa global    /    23–25. USP mostrou busca textual e Vestibular. FUVEST e UERJ oferecem Banca e Provas. OAB aparece como Exame e Banca.    |    Limite da observação — As sugestões são um recorte de desktop. Não comprovam relação entre todas as provas e instituições.
+
+SEIS ABAS DO BANCO    /    Explorar, Questões, Questionários, Provas, Simulados e Outros.
+OUTRAS PLATAFORMAS    /    Ferretto e Estuda.com não têm área autenticada documentada neste pacote. Distinguir fonte pública, comunicação comercial, observação, hipótese e lacuna.
+
+CONTEXTO TÉCNICO DO CADERNO    /    PR 120 em 01ff598
+Interface em Angular, API em NestJS, banco PostgreSQL. As referências abaixo apontam para uma revisão fixa. A correção de Q17 é do PR 118, separado. Verificar integração antes de inferir comportamento de produção.
+As telas de conta e do rodapé são as revisões mais recentes. Os outros quadros usam a revisão indicada no PDF. Não há dados pessoais de alunos para avaliar.
+Dados do ensaio de composição em 390 px, medidos pela posição vertical do início do alvo em pixels CSS. Para A e B, respectivamente, Continuar 424 e 249, Tentar novamente 609 e 277, primeira lição na área 1391 e 440. A e B modificam mais de uma variável. Não são tempos nem taxas de sucesso. Em 320 × 568, Tentar novamente estava em 633 e 306.
+O marcador de questão avulsa ou lição é do navegador. O histórico de respostas confirmadas é da conta. Treinos em andamento têm contrato próprio. A exposição de recomendações da Biblioteca no POSCOMP precisa de conferência por trilha.
+No banco de teste, o filtro de geradas por IA mostra 163 itens. A publicação de lote gerado já existe. O caso de treino com origem OFFICIAL aceita AUTHOR_CREATED e OFFICIAL. O banco usa a expressão “Oficiais e autorais”. Não concluir que toda trilha tem conteúdo das duas origens.
+Discursivas já têm rascunho, envio, padrão de resposta e autoavaliação. As classes institucionais estão fora da interface pública. Discuta reutilização somente após conferir semântica e permissão.
+ADR-020. Primeiro lote do ENEM com fonte e gabarito oficiais, sem explicação de IA. Explicação apenas após a conferência da área. Redação em contrato separado e fora do primeiro lote. Nenhum serviço novo de redação ou IA deve condicionar a consulta de material público. OAB exige avaliação jurídica antes da publicação.
+
+REFERÊNCIAS DO REPOSITÓRIO
+https://github.com/bielrodrigues2406/enade-cs-platform/blob/01ff59881b48175a74cf4755716288e2ae215909/apps/web/src/study-navigation.ts
+https://github.com/bielrodrigues2406/enade-cs-platform/blob/01ff59881b48175a74cf4755716288e2ae215909/apps/web/src/app.component.html
+https://github.com/bielrodrigues2406/enade-cs-platform/blob/01ff59881b48175a74cf4755716288e2ae215909/apps/web/src/resume.service.ts
+https://github.com/bielrodrigues2406/enade-cs-platform/blob/01ff59881b48175a74cf4755716288e2ae215909/apps/web/src/edition-recap.component.html
+https://github.com/bielrodrigues2406/enade-cs-platform/blob/01ff59881b48175a74cf4755716288e2ae215909/apps/web/src/discursive.component.html
+https://github.com/bielrodrigues2406/enade-cs-platform/blob/01ff59881b48175a74cf4755716288e2ae215909/apps/api/src/catalog.ts
+https://github.com/bielrodrigues2406/enade-cs-platform/blob/01ff59881b48175a74cf4755716288e2ae215909/apps/api/src/practice-eligibility.ts
+https://github.com/bielrodrigues2406/enade-cs-platform/blob/01ff59881b48175a74cf4755716288e2ae215909/apps/api/src/generated-publication.ts
+https://github.com/bielrodrigues2406/enade-cs-platform/blob/01ff59881b48175a74cf4755716288e2ae215909/tests/generated-questions.test.ts
+https://github.com/bielrodrigues2406/enade-cs-platform/blob/01ff59881b48175a74cf4755716288e2ae215909/tests/signup-progress.test.ts
+https://github.com/bielrodrigues2406/enade-cs-platform/blob/01ff59881b48175a74cf4755716288e2ae215909/docs/GENERATED-QUESTIONS.md
+https://github.com/bielrodrigues2406/enade-cs-platform/blob/01ff59881b48175a74cf4755716288e2ae215909/docs/ARCHITECTURE.md
+https://github.com/bielrodrigues2406/enade-cs-platform/blob/01ff59881b48175a74cf4755716288e2ae215909/docs/ADR-017-multi-exam-architecture.md
+https://github.com/bielrodrigues2406/enade-cs-platform/blob/01ff59881b48175a74cf4755716288e2ae215909/docs/ADR-020-enem-and-pnd-licenciaturas.md
+https://github.com/bielrodrigues2406/enade-cs-platform/blob/01ff59881b48175a74cf4755716288e2ae215909/docs/reviews/essencial/ESCALA.md
