@@ -18,16 +18,10 @@ export class EditionRecapComponent {
   readonly navigate = output<string>();
   readonly edition = signal<CollectionEdition | null>(null);
   readonly question = computed(() => this.edition()?.questions.find(q => q.versionId === this.place().id));
-  readonly nearby = computed(() => {
+  readonly next = computed(() => {
     const questions = this.edition()?.questions ?? [];
     const current = questions.findIndex(q => q.versionId === this.place().id);
-    const start = Math.max(0, Math.min(current - 2, questions.length - 5));
-    return questions.slice(start, start + 5);
-  });
-  readonly remaining = computed(() => {
-    const questions = this.edition()?.questions ?? [];
-    const left = questions.length - questions.findIndex(q => q.versionId === this.place().id) - 1;
-    return left === 0 ? "Última" : left === 1 ? "Falta 1" : "Faltam " + left;
+    return current >= 0 ? questions[current + 1] : undefined;
   });
   readonly cover = computed(() => {
     const cover = this.edition()?.cover;

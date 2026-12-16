@@ -1,34 +1,34 @@
     @if (editionPlace(); as place) {
       <section class="return-home">
-        <p class="dateline">{{ examName() }} · {{ todayLabel }}</p>
-        <h1>{{ greeting }}<i>.</i></h1>
         @defer (on immediate) {
           <app-edition-recap [place]="place" [trackId]="track!.id" (resume)="continueFrom(place)" (navigate)="navigate.emit($event)" />
         } @placeholder {
           <p role="status">Abrindo {{ place.title }}…</p>
         }
-        <div class="return-tools">
-          <button type="button" class="text-button" (click)="review.emit()">
-            Caderno de erros @if (incorrectCount()) { ({{ incorrectCount() }}) }
-          </button>
-          <button type="button" class="text-button" (click)="browse.emit()">Banco de questões</button>
-        </div>
       </section>
     } @else {
       <section class="home-cover" aria-labelledby="home-title">
         <div class="cover-head">
           <div class="cover-text">
-            <p class="cover-date">{{ examName() }} · {{ todayLabel }}</p>
+            <p class="cover-date">{{ track?.name || examName() }}</p>
             <h1 id="home-title">
-              {{ greeting }}.
-              @if (daysLeft(); as days) {
-                {{ days.before }}<span class="cover-mark">{{ days.count }}</span
-                >{{ days.after }}
+              @if (active()) {
+                {{ activeLabel() }}
+              } @else if (localPlace()) {
+                Meu estudo
+              } @else if (daysLeft(); as days) {
+                {{ days.before }}<span class="cover-mark">{{ days.count }}</span>{{ days.after }}
+              } @else if (nextQuestion(); as next) {
+                {{ next.title }}
               } @else {
-                <i>Bons estudos para {{ examName() === "PND" ? "a próxima" : "o próximo" }} {{ examName() }}.</i>
+                {{ examName() }}
               }
             </h1>
-            <p class="cover-summary">{{ coverSummary() }}</p>
+            @if (answeredCount() && !active() && !localPlace()) {
+              <p class="cover-summary">{{ coverSummary() }}</p>
+            } @else if (nextQuestion() && !active() && !localPlace() && !daysLeft()) {
+              <p class="cover-summary">{{ nextQuestion()!.topic }} · {{ originLabel(nextQuestion()!) }}</p>
+            }
           </div>
           @if (localPlace(); as place) {
             <section class="todo-group" aria-labelledby="home-continue">
@@ -129,7 +129,7 @@
                 <div class="todo-text">
                   <span class="todo-meta">Caderno de erros · revisão espaçada</span>
                   <strong>{{ readyErrors() === 1 ? "1 erro pronto" : readyErrors() + " erros prontos" }} para revisar</strong>
-                  <span class="todo-status">Errou há mais de um dia: agora a revisão testa o raciocínio, não a memória. Acertou, sai do caderno.</span>
+
                 </div>
                 <button (click)="practiceErrors()" [disabled]="!!active()" [attr.title]="active() ? 'Termine o treino em andamento primeiro' : null">Treinar meus erros</button>
               </article>
@@ -183,11 +183,11 @@
               </article>
             </section>
           }
-          @if (pending().length) {
+          @if (pending().length || (nextQuestion() && unansweredCount() > pending().length + 1)) {
             <section class="todo-group" aria-labelledby="home-pending">
               <h3 id="home-pending" class="group-title">
                 {{
-                  answeredCount() ? "Ainda não respondidas" : "Comece por aqui"
+                  answeredCount() ? "Ainda não respondidas" : "Outras questões"
                 }}
               </h3>
               @for (row of pending(); track row.id; let i = $index) {
@@ -201,7 +201,6 @@
                       {{ originLabel(row) }}</span
                     >
                     <strong>{{ row.title }}</strong>
-                    <span class="todo-status">Disponível para praticar</span>
                   </div>
                   <button
                     class="outline"
@@ -219,7 +218,7 @@
               }
             </section>
           }
-          @if (!incorrectCount() && !pending().length && answeredCount()) {
+          @if (!incorrectCount() && !nextQuestion() && answeredCount()) {
             <p class="todo-done">
               Você respondeu todas as questões publicadas e acertou a última
               resposta de cada uma. Novas questões aparecem aqui assim que forem
@@ -237,10 +236,12 @@
             <p class="goal-line"><strong>{{ g.today }}</strong> de {{ g.goal }} questões
               @if (g.today >= g.goal) { <span class="goal-done">✓ batida</span> }</p>
             <span class="goal-bar" aria-hidden="true"><span [style.--value]="g.today / g.goal"></span></span>
+            @if (g.streak > 0) {
             <p class="goal-week" [attr.aria-label]="'Sequência: ' + g.streak + (g.streak === 1 ? ' dia' : ' dias')">
               @for (d of g.days.slice(-7); track d.day) { <i [class.is-met]="d.met" [class.is-partial]="!d.met && d.count > 0"></i> }
               <span>{{ g.streak }} {{ g.streak === 1 ? "dia seguido" : "dias seguidos" }}</span>
             </p>
+            }
             <button type="button" class="text-button" (click)="progressHub.emit()">Ver conquistas <span aria-hidden="true">→</span></button>
           </section>
         }

@@ -34,7 +34,7 @@ test("home shows the study board and leads to study and back", async ({
   await expect(page.locator(".home-mascot-slot app-dudu-figure")).toHaveCount(0);
   await page.unroute("**/api/me/progress");
   await expect(page.getByRole("heading", { level: 1 })).toHaveText(
-    "Boa noite. Faltam 32 dias para o ENADE.",
+    "Faltam 32 dias para o ENADE.",
   );
   for (const name of [
     "Para você estudar",

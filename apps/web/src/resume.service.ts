@@ -8,7 +8,7 @@ import type { ExamTrack } from "./exam-tracks";
 // treinos e provas em andamento já vêm do servidor ("Em andamento" no início).
 
 export type ResumePlace =
-  | { kind: "question"; id: string; title: string; at: number; path?: string; trackId?: string | null; eventIds?: string[]; coverUrl?: string | null }
+  | { kind: "question"; id: string; title: string; at: number; completed?: boolean; path?: string; trackId?: string | null; eventIds?: string[]; coverUrl?: string | null }
   | { kind: "lesson"; slug: string; concept: string; title: string; area: string; at: number };
 type NewPlace = Omit<Extract<ResumePlace, { kind: "lesson" }>, "at">
   | (Omit<Extract<ResumePlace, { kind: "question" }>, "at"> &

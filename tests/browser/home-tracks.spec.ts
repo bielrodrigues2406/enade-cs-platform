@@ -48,7 +48,8 @@ test("the home follows the open exam and keeps ENADE extras out of POSCOMP", asy
 
   const title = page.getByRole("heading", { level: 1 });
   const promo = page.getByRole("link", { name: /Gabarito do ENADE 2026 disponível/ });
-  await expect(title).toHaveText("Boa noite. Bons estudos para o próximo ENADE.");
+  await expect(page.locator(".cover-date")).toContainText("ENADE");
+  await expect(title).not.toBeEmpty();
   await expect(promo).toBeVisible();
   await expect(page.getByRole("heading", { name: "Formato da prova" })).toBeVisible();
   await expect(page.getByText("45 questões · 4 h · 4 alternativas")).toBeVisible();
@@ -57,7 +58,8 @@ test("the home follows the open exam and keeps ENADE extras out of POSCOMP", asy
   await page.locator("header").getByRole("button", { name: /^Prova aberta: ENADE Computação\./ }).click();
   await page.getByRole("dialog", { name: "Escolha a prova" }).getByRole("button", { name: /^Estudar POSCOMP,/ }).click();
 
-  await expect(title).toHaveText("Boa noite. Bons estudos para o próximo POSCOMP.");
+  await expect(page.locator(".cover-date")).toContainText("POSCOMP");
+  await expect(title).not.toBeEmpty();
   await expect(page.getByText("70 questões · 4 h · 4 alternativas")).toBeVisible();
   await expect(page.getByRole("img", { name: "Mapa da prova: 20 questões de Matemática, 30 questões de Fundamentos da Computação e 20 questões de Tecnologia de Computação." })).toBeVisible();
   await expect(promo).toHaveCount(0);

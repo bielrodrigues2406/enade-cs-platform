@@ -452,8 +452,9 @@ test("o início retoma a edição, compara só a pedido e mantém a seleção ao
     : route.continue());
   await page.goto(ORIGIN);
   const recap = page.locator("app-edition-recap");
-  await expect(recap.locator("h2")).toContainText(TOPICS[2]);
-  await expect(recap.locator('[aria-current="step"]')).toHaveText("3");
+  await expect(recap.locator("h1")).toContainText(TOPICS[2]);
+  await expect(recap.locator(".reference")).toContainText("Questão 3");
+  await expect(recap.getByRole("button", { name: "Continuar" })).toBeVisible();
   await expect(page.locator(".news-nudge")).toHaveCount(0);
   expect(calls).toBe(0);
   await recap.locator("summary").focus();
@@ -486,7 +487,8 @@ test("visitante que volta à entrada abre a última questão e recupera o result
   await page.close();
   await next.goto(ORIGIN);
   await expect(next.locator(".continue-reference")).toContainText("Questão 3 · Última");
-  await next.getByRole("button", { name: "Continuar", exact: true }).click();
+  await expect(next.locator(".in-flight .in-card")).toHaveCount(0);
+  await next.getByRole("button", { name: "Rever resposta", exact: true }).click();
   await expect(next).toHaveURL(ORIGIN + EDITION + "/q3");
   await next.getByRole("button", { name: "Ver resultado" }).click();
   await expect(next.locator(".totals strong")).toHaveText(["1 de 1", "1 de 1"]);

@@ -4,7 +4,7 @@
       @if (bookmark(); as last) {
         <h1 class="continue-title" id="in-title">{{ last.title }}</h1>
         <p class="continue-reference">{{ last.reference }}</p>
-        <button class="continue-study" (click)="resume.emit(last.id)">Continuar <span aria-hidden="true">→</span></button>
+        <button class="continue-study" (click)="resume.emit(last.id)">{{ last.completed ? 'Rever resposta' : 'Continuar' }} <span aria-hidden="true">→</span></button>
       } @else {
         <h1 id="in-title">{{ heading() }}</h1>
         @if (kicker(); as detail) { <p class="in-kicker">{{ detail }}</p> }

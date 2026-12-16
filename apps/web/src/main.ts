@@ -901,7 +901,7 @@ class App {
       ) {
         if (answer.eventId) this.studySession.record(answer.eventId);
         const page = this.publicQuestion();
-        if (page) this.rememberEdition(q, page);
+        if (page) this.rememberEdition({ ...q, answer }, page);
         this.question.set({ ...q, answer });
         this.editing.set(false);
         // Meta, sequência e conquistas mudam a cada resposta.
@@ -1246,7 +1246,7 @@ class App {
   }
 
   private rememberEdition(question: Question, page: PublicQuestion) {
-    this.resume.record({ kind: "question", id: question.id, title: question.title, path: page.path,
+    this.resume.record({ kind: "question", id: question.id, title: question.title, path: page.path, completed: question.answer?.correct === true,
       trackId: page.track.id, coverUrl: page.coverUrl, eventIds: this.studySession.events() });
   }
 

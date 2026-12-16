@@ -82,14 +82,14 @@ export class LandingComponent implements OnInit, OnChanges, OnDestroy {
   readonly bookmark = computed(() => {
     const last = this.history.last();
     if (this.course() || last?.kind !== "question") return null;
-    if (!last.path) return { id: last.id, title: last.title, reference: "Banco de questões" };
+    if (!last.path) return { id: last.id, title: last.title, completed: last.completed, reference: "Banco de questões" };
     for (const track of this.collection()?.tracks ?? []) {
       for (const edition of track.editions) {
         const at = edition.questions.findIndex(q => q.versionId === last.id && q.path === last.path);
         if (at < 0) continue;
         const q = edition.questions[at];
         const family = this.tracks().find(t => t.id === track.id)?.family.name ?? "";
-        return { id: last.id, title: q.subject || q.topic, reference: `${family} ${edition.year} · Questão ${q.number}${at === edition.questions.length - 1 ? " · Última" : ""}` };
+        return { id: last.id, completed: last.completed, title: q.subject || q.topic, reference: `${family} ${edition.year} · Questão ${q.number}${at === edition.questions.length - 1 ? " · Última" : ""}` };
       }
     }
     return null;
