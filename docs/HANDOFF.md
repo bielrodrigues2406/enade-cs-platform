@@ -1,8 +1,12 @@
-# Passagem para o próximo agente (05/12/2026)
+# Passagem para o próximo agente (17/12/2026)
 
 Leia antes: `AGENTS.md`, `docs/WORKBOARD.md` (diário no topo/fim, reservas de migration), `docs/ADR-017-multi-exam-architecture.md`, `docs/ENGINEERING-AND-DELIVERY.md` §1.3 (manutenção humana) e `docs/UX-DESIGN-SPEC.md`. Responda a Gabriel sempre em pt-BR.
 
 ## 1. Estado atual
+
+- **17/12/2026 · PRs de produto em revisão.** A sequência é #120 → #122 → #123 → [#124](reviews/leitura-original/README.md) → [#125](reviews/indice-da-entrada/README.md) → [#126](reviews/salvas/README.md). O #122 já incorpora a correção do #118. A revisão independente #121 parte do #120. Não reaplicar a correção nem confundir a documentação de avaliação com o aplicativo. Os checks de imagem e validação passaram em `10472f3` e `ec53a6c`. Para o #126, confira o SHA atual no GitHub. Os vídeos são do Angular local. Não houve publicação em produção nesta rodada.
+- **Revisão visual pendente.** Comece por [Jornadas.pdf](reviews/salvas/Jornadas.pdf), [Leitura.pdf](reviews/leitura-original/Leitura.pdf) e pelo [pedido de avaliação do Gemini](reviews/salvas/GEMINI.md). Identifique os arquivos efetivamente abertos. O parecer textual sobre o #123 não substitui a análise dos anexos. Acompanhe os [42 estados](reviews/primeiro-acesso/MATRIZ.md). Os próximos riscos envolvem consentimento ao entrar em conta existente, texto conferido e figuras em telefone físico, leitura assistiva e escala do índice sem expor os IDs privados de Salvas. A expansão do acervo segue a ADR-020.
+- **Autoria de todos os agentes.** Use Gabriel Rodrigues como autor dos novos commits, sem assinatura ou coautoria de agentes. Preserve a autoria histórica.
 
 - **16/12/2026 · PR 123 em revisão, sobre o PR 122.** [Primeiro acesso](reviews/primeiro-acesso/README.md), [matriz de 42 estados](reviews/primeiro-acesso/MATRIZ.md) e [instruções para a próxima revisão visual](reviews/primeiro-acesso/PROMPT-GEMINI.md). O Gemini recebeu o fluxo em texto e não conseguiu inspecionar as imagens. Os vídeos atualizados incluem a opção de salvar apenas IDs na conferência do papel. Conferir a CI e as bases atuais antes de integrar. A correção do PR 118 já está no código do PR 122.
 
