@@ -253,8 +253,13 @@ export function shelfIndex(catalog: PublicCatalog, covers: CoverStore) {
 /** Leitura pública, sem sessão, do mesmo catálogo das páginas públicas. */
 @Controller("api/collection")
 export class CollectionController {
-  @Get() async collection() {
-    return collectionView(await publicCatalog(), await examCovers());
+  @Get() async collection(@Query("track") trackId?: unknown) {
+    const catalog = await publicCatalog();
+    if (trackId === undefined) return collectionView(catalog, await examCovers());
+    if (typeof trackId !== "string" || !TRACK_ID.test(trackId)) return notFound();
+    const track = catalog.tracks.find(t => t.id === trackId);
+    if (!track) return notFound();
+    return collectionView({ ...catalog, tracks: [track] }, await examCovers());
   }
 
   @Get("index") async index() {

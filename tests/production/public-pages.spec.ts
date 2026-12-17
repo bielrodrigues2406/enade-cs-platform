@@ -564,14 +564,14 @@ test("a estante tolera demora, falha e acervo vazio sem trocar a prova", async (
   await page.goto(ORIGIN + "/questoes");
   await page.getByRole("button", { name: /^Prova aberta:/ }).click();
   const browse = page.getByRole("button", { name: /^Folhear .*ENADE/ });
-  await page.route("**/api/collection", async route => {
+  await page.route("**/api/collection?track=enade-computacao", async route => {
     await expect(page.getByText("Abrindo edições…")).toBeVisible();
     await expect(page.getByRole("dialog", { name: "Escolha a prova" })).toBeVisible();
     await route.fulfill({ status: 503, json: {} });
   }, { times: 1 });
   await browse.click();
   await expect(page.getByRole("alert")).toContainText("Não foi possível carregar");
-  await page.route("**/api/collection", route => route.fulfill({ json: { tracks: [] } }), { times: 1 });
+  await page.route("**/api/collection?track=enade-computacao", route => route.fulfill({ json: { tracks: [] } }), { times: 1 });
   await page.getByRole("button", { name: "Tentar novamente" }).click();
   await expect(page.getByText("Ainda não há edições com questões publicadas.")).toBeVisible();
   await page.getByRole("button", { name: "Voltar às provas" }).click();
@@ -586,7 +586,7 @@ test("a régua pula lacunas e respeita a mudança para uma edição menor", asyn
   await page.goto(ORIGIN + "/questoes");
   await page.getByRole("button", { name: /^Prova aberta:/ }).click();
   let requests = 0;
-  await page.route("**/api/collection", async route => {
+  await page.route("**/api/collection?track=enade-computacao", async route => {
     requests++;
     const response = await route.fetch();
     const data: import("../../apps/web/src/landing-collection").Collection = await response.json();

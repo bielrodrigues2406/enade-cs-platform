@@ -150,3 +150,17 @@ test("índice, mapa e página da busca concordam com as versões oficiais ativas
   for (const suffix of ["", "?path=/poscomp/2093", "?path=//example.org", "?path=" + ENADE + "&path=" + PND])
     assert.equal((await fetch(base + "/api/collection/edition" + suffix)).status, 404);
 });
+
+test("Folhear recebe só os mapas da trilha pública escolhida", async () => {
+  const collection = base + "/api/collection";
+  const full = await (await fetch(collection)).json();
+  const response = await fetch(collection + "?track=enade-computacao");
+  assert.equal(response.status, 200);
+  assert.equal(response.headers.get("set-cookie"), null);
+  const one = await response.json();
+  assert.deepEqual(one.tracks.map((t: any) => t.id), ["enade-computacao"]);
+  assert.deepEqual(one.tracks[0], full.tracks.find((t: any) => t.id === "enade-computacao"));
+  for (const value of ["", "poscomp", "inexistente", "enade-computacao&track=pnd-computacao"]) {
+    assert.equal((await fetch(collection + "?track=" + value)).status, 404);
+  }
+});
