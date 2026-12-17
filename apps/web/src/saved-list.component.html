@@ -2,15 +2,14 @@
   <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3h14v18l-7-5-7 5z"/></svg>Questões salvas
   @if (saved.ids().size) { ({{ saved.ids().size }}) }
 </button>
-<dialog #list aria-labelledby="saved-title">
+<dialog #list aria-labelledby="saved-title" (close)="reset()">
   <div class="top">
     <h2 id="saved-title">Questões salvas</h2>
     <button class="text-button" autofocus (click)="list.close()">Fechar</button>
   </div>
-  <p>As marcações ficam neste navegador.</p>
   @if (saved.error()) { <p role="alert">{{ saved.error() }}</p> }
-  @if (!saved.ids().size) {
-    <p>Use o marcador no alto de uma questão oficial para voltar a ela aqui.</p>
+  @if (!saved.ids().size && !removed()) {
+    @if (!saved.error()) { <p>Use o marcador na questão para guardá-la neste navegador.</p> }
   } @else if (failed()) {
     <p role="alert">Não foi possível consultar o acervo.</p>
     <button (click)="open(list)">Tentar novamente</button>
@@ -19,15 +18,30 @@
   } @else {
     <ul>
       @for (row of items(); track row.id) {
-        <li>
-          @if (row.item; as item) {
-            <a [href]="item.path" (click)="follow($event, item.path, list)"><small>{{ item.reference }}</small>{{ item.title }}</a>
-          } @else {
-            <span>Versão indisponível no acervo atual</span>
-          }
-          <button class="text-button" (click)="saved.toggle(row.id)" [attr.aria-label]="'Remover das salvas: ' + (row.item?.reference || 'versão indisponível')">Remover</button>
+        <li #entry>
+          @if (row.heading) { <h3>{{ row.item?.label }}</h3> }
+          <div class="line">
+            @if (row.pending) {
+              <span role="status">{{ row.item ? 'Questão ' + row.item.number : 'Marcação' }} removida.</span>
+              <button type="button" class="text-button" (click)="change(row.id, entry)">Desfazer</button>
+            } @else {
+              @if (row.item; as item) {
+                <a [href]="item.path" (click)="follow($event, item.path, list)"
+                   [attr.aria-label]="'Questão ' + item.number + ', ' + item.title + ', ' + item.label">
+                  <b>{{ number(item.number) }}</b><span>{{ item.title }}</span>
+                </a>
+              } @else {
+                <span>Versão indisponível no acervo atual</span>
+              }
+              <button type="button" class="text-button mark" (click)="change(row.id, entry)" title="Remover das salvas"
+                [attr.aria-label]="'Remover das salvas: ' + (row.item ? row.item.label + ', questão ' + row.item.number : 'versão indisponível')">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3h14v18l-7-5-7 5z"/></svg>
+              </button>
+            }
+          </div>
         </li>
       }
     </ul>
+    <p>As marcações ficam neste navegador.</p>
   }
 </dialog>

@@ -33,6 +33,29 @@ export class SavedQuestions {
     this.persist(ids);
   }
 
+  /** Desfazer só nesta identidade e sem substituir alterações feitas em outra aba. */
+  remove(versionId: string): (() => boolean) | null {
+    const owner = this.key;
+    this.reload();
+    if (this.error() || !this.has(versionId)) return null;
+    const list = [...this.ids()];
+    const index = list.indexOf(versionId);
+    const next = list[index + 1];
+    this.toggle(versionId);
+    if (this.error()) return null;
+    return () => {
+      if (owner !== this.key) return false;
+      this.reload();
+      if (this.error()) return false;
+      if (this.has(versionId)) return true;
+      const current = [...this.ids()];
+      const at = current.indexOf(next);
+      current.splice(at < 0 ? index : at, 0, versionId);
+      this.persist(new Set(current));
+      return !this.error();
+    };
+  }
+
   /** Uma só gravação. A folha pode incluir questões já salvas em outra aba. */
   addAll(versionIds: string[]) {
     if (!versionIds.length) return;

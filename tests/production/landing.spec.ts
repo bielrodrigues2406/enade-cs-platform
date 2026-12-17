@@ -475,3 +475,50 @@ test("a continuação preserva as linhas já lidas e põe o foco no primeiro lin
   await expect(links.nth(1)).not.toHaveAttribute("href", first!);
   await expect(more).toHaveCount(0);
 });
+
+test("Salvas mantém a ordem, identifica cada edição uma vez e permite desfazer sem perder o foco", async ({ page }) => {
+  const path = "/enade/computacao/2095-bacharelado";
+  const map = await (await page.request.get(ORIGIN + "/api/collection/edition?path=" + path)).json();
+  const other = await (await page.request.get(ORIGIN + "/api/collection/edition?path=" + path.replace("2095", "2094"))).json();
+  const ids = [other.questions[0].versionId, map.questions[0].versionId, map.questions[1].versionId];
+  const key = "caderno:saved:v1:guest";
+  await page.goto(ORIGIN + "/");
+  await page.evaluate(({ key, ids }) => localStorage.setItem(key, JSON.stringify(ids)), { key, ids });
+  const trigger = page.getByRole("button", { name: /Questões salvas/ });
+  await trigger.click();
+  const list = page.getByRole("dialog", { name: "Questões salvas" });
+  const links = list.getByRole("link");
+  await expect(links).toHaveCount(3);
+  await expect(list.locator("h3")).toHaveCount(2);
+  await expect(links.nth(0)).toHaveAttribute("href", path + "/q2");
+  await expect(links.nth(1)).toHaveAttribute("href", path + "/q1");
+  await expect(links.nth(2)).toHaveAttribute("href", path.replace("2095", "2094") + "/q1");
+  await page.setViewportSize({ width: 320, height: 568 });
+  await page.evaluate(() => document.documentElement.style.fontSize = "200%");
+  expect(await list.evaluate(el => el.scrollWidth - el.clientWidth)).toBeLessThanOrEqual(1);
+  // Os dois dígitos da referência devem continuar juntos com o texto a 200%.
+  for (const number of await links.locator("b").all()) {
+    expect(await number.evaluate(el => {
+      const range = document.createRange();
+      range.selectNodeContents(el);
+      return range.getClientRects().length;
+    })).toBe(1);
+  }
+  const remove = list.getByRole("button", { name: /Remover das salvas/ });
+  await remove.nth(1).press("Enter");
+  const undo = list.getByRole("button", { name: "Desfazer" });
+  await expect(undo).toBeFocused();
+  await expect(undo).toBeInViewport();
+  await expect(links).toHaveCount(2);
+  const extra = other.questions[1].versionId;
+  // Outra aba acrescentou uma marcação entre remover e desfazer.
+  await page.evaluate(({ key, extra }) => localStorage.setItem(key, JSON.stringify([...JSON.parse(localStorage.getItem(key)!), extra])), { key, extra });
+  await undo.press("Enter");
+  await expect(links).toHaveCount(4);
+  await expect(remove.nth(2)).toBeFocused();
+  await expect(remove.nth(2)).toBeInViewport();
+  await expect(links.nth(2)).toHaveAttribute("href", path + "/q1");
+  expect(await page.evaluate(key => JSON.parse(localStorage.getItem(key)!), key)).toEqual([...ids, extra]);
+  await page.keyboard.press("Escape");
+  await expect(trigger).toBeFocused();
+});
