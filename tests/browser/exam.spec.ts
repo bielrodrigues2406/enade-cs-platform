@@ -58,8 +58,9 @@ async function start(page: Page, size = 10) {
   await expect(page.locator("#practice-position")).toBeFocused();
   return view;
 }
-function radio(page: Page, item: any, option: string) {
-  return page.getByRole("radio", { name: `Alternativa ${option}: TEST ONLY alternativa ${option}`, exact: true });
+function radio(page: Page, item: { question: { id: string } }, option: string) {
+  const label = item.question.id === imageVersion ? "" : `: TEST ONLY alternativa ${option}`;
+  return page.getByRole("radio", { name: `Alternativa ${option}${label}`, exact: true });
 }
 const correctOption = (item: any) => item.question.id === imageVersion ? "B" : "A";
 async function finish(page: Page) {
@@ -344,6 +345,10 @@ test("image practice reuses zoom and preserves keyboard and reflow across study 
   const image = view.items.find((item: any) => item.question.id === imageVersion);
   expect(image).toBeTruthy();
   await questionButton(page, image.position).click();
+  for (const letter of ["A", "B", "C", "D"]) {
+    await expect(radio(page, image, letter)).toBeVisible();
+  }
+  await expect(page.locator(".practice-options")).not.toContainText("TEST ONLY alternativa");
   for (const width of [320, 390, 768, 1440]) {
     await page.setViewportSize({ width, height: 900 });
     if (width === 320) {
