@@ -4,8 +4,9 @@
 | --- | --- | --- |
 | Remover, desfazer e abrir a questão | [390 × 844 · 7 s](https://raw.githubusercontent.com/bielrodrigues2406/enade-cs-platform/79ac93d06f1717a356920e7bb8c629d4302d9ef6/docs/reviews/salvas/390.mp4) | [1440 × 900 · 7 s](https://raw.githubusercontent.com/bielrodrigues2406/enade-cs-platform/79ac93d06f1717a356920e7bb8c629d4302d9ef6/docs/reviews/salvas/1440.mp4) |
 | Folhear ENADE, POSCOMP e ENADE de novo | [390 × 844 · 13 s](https://raw.githubusercontent.com/bielrodrigues2406/enade-cs-platform/79ac93d06f1717a356920e7bb8c629d4302d9ef6/docs/reviews/salvas/folhear-390.mp4) | [1440 × 900 · 14 s](https://raw.githubusercontent.com/bielrodrigues2406/enade-cs-platform/79ac93d06f1717a356920e7bb8c629d4302d9ef6/docs/reviews/salvas/folhear-1440.mp4) |
+| Entre duas edições em uma lista longa | [390 × 844 · 13 s](https://raw.githubusercontent.com/bielrodrigues2406/enade-cs-platform/86f23994e7ba6fdc1b9b772043e57928be6765fc/docs/reviews/salvas/rolagem-390.mp4) | [1440 × 900 · 12 s](https://raw.githubusercontent.com/bielrodrigues2406/enade-cs-platform/86f23994e7ba6fdc1b9b772043e57928be6765fc/docs/reviews/salvas/rolagem-1440.mp4) |
 
-[11 pranchas da primeira visita à retomada](https://raw.githubusercontent.com/bielrodrigues2406/enade-cs-platform/79ac93d06f1717a356920e7bb8c629d4302d9ef6/docs/reviews/salvas/Jornadas.pdf) · [Leitor e correção](../leitura-original/README.md) · [Revisão independente para Gemini](GEMINI.md) · [42 estados](../primeiro-acesso/MATRIZ.md)
+[12 pranchas da primeira visita à retomada](https://raw.githubusercontent.com/bielrodrigues2406/enade-cs-platform/86f23994e7ba6fdc1b9b772043e57928be6765fc/docs/reviews/salvas/Jornadas.pdf) · [Leitor e correção](../leitura-original/README.md) · [Revisão independente para Gemini](GEMINI.md) · [42 estados](../primeiro-acesso/MATRIZ.md)
 
 ![A mesma prova antes e depois, seguida da retirada da questão 3](comparacao.webp)
 
@@ -57,4 +58,12 @@ A simulação de uma alteração no armazenamento não cobria a primeira marcaç
 
 O teste de duas abas usa uma questão de demonstração. A primeira consulta recebe um 503 e a segunda carrega os dados. A primeira remoção falha por falta de espaço simulada e uma segunda tentativa funciona. Outra aba repõe a questão, que pode ser removida e restaurada de novo. Foram dois pedidos ao mapa em todo esse percurso. A versão intermediária fez sete. A lista vazia continua sem pedir o acervo.
 
-Os 47 testes de produção passaram com a nova cobertura. O build inicial continua em 454,80 kB. Repetimos o percurso no Chromium nas cinco janelas e no WebKit móvel emulado. As 16 capturas PNG de Salvas, remoção, questão e texto ampliado do novo build coincidiram byte a byte com as fontes das imagens publicadas. A captura de Folhear durante a animação varia entre execuções.
+Os 47 testes de produção passaram com a nova cobertura. O build inicial continua em 454,80 kB. Repetimos o percurso no Chromium nas cinco janelas e no WebKit móvel emulado. Antes do ajuste em listas longas, as 16 capturas PNG de Salvas, remoção, questão e texto ampliado do novo build coincidiram byte a byte com as fontes das imagens publicadas. A captura de Folhear durante a animação varia entre execuções.
+
+### Ao chegar ao meio de uma lista longa
+
+![Posição 286 antes e depois e última questão da lista](lista-longa.webp)
+
+Um ensaio local marcou as 589 questões públicas das 14 edições no navegador de teste. O conteúdo é real, a seleção é simulada. No meio da lista, o número e o assunto ainda apareciam, mas era preciso voltar ao topo para descobrir a edição ou fechar a janela no celular. Em `86fb519`, o título e Fechar ficam separados da rolagem. Cada edição tem seu próprio cabeçalho. Quando a largura disponível cai abaixo de 16 rem, por exemplo em 320 px com texto a 200%, o cabeçalho da edição rola junto com o assunto para preservar a leitura.
+
+Em 390 × 844, o Chromium e o WebKit emulado com movimento reduzido completaram 50 pares de remover e desfazer na última linha, com um único pedido ao mapa em cada navegador. Conferimos os 589 IDs na ordem original, o foco no controle a cada passo e a ausência de rolagem horizontal. Repetimos os 47 testes de produção, incluindo a nova verificação da posição do ano em uma janela de 390 × 280. Os filmes de rolagem usam deslocamento suave automatizado. A gravação original com quatro itens antecede esse ajuste. As capturas de Salvas e a prancha 12 já mostram a revisão. Falta medir o custo de uma lista grande em aparelho modesto e observar a identificação da edição com estudantes.
