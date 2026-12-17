@@ -4,6 +4,8 @@ Leia antes: `AGENTS.md`, `docs/WORKBOARD.md` (diário no topo/fim, reservas de m
 
 ## 1. Estado atual
 
+- [Decisão posterior a R2 e auditoria](reviews/int-1/AUDITORIA.md). No estudo livre, mostrar o resultado nas letras e anunciar pelo foco. A consulta da resposta não inicia outra tentativa. Revisão em branco pelo Caderno de erros quando a API indicar que chegou a hora.
+
 - **17/12 · [INT-1](reviews/int-1/README.md)** é a integração para revisão de Claude no navegador. Substitui a sequência de PRs #120, #122, #123, #124, #125 e #126 sem incorporar suas mídias. O #118 já está incluído no #122. Não reaplique esses patches. Os registros históricos em `docs/reviews` apontam para a versão arquivada.
 - A migration `042_official_only_practice.sql` preserva o valor histórico `OFFICIAL`. As posições 039 a 041 são do POSCOMP. Não apague registros de bancos locais que já aplicaram a numeração antiga.
 - Gabriel retirou TEST-1 e as rodadas de avaliação por IA. Depois do merge do INT-1, iniciar RED-1 (entrada e edição) em nova branch da main atualizada. MOV-1 só após RED-1. A regra de autoria dos novos commits é Gabriel Rodrigues, sem coautoria de agentes.

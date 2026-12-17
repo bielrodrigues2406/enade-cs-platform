@@ -267,6 +267,7 @@ Pedido de Gabriel após o panorama: analisar Todas do ENEM e estudar referência
 
 ## Diário (handoffs)
 
+- **17/12/2026 · INT-1 · [auditoria das jornadas](reviews/int-1/AUDITORIA.md)**. Gabriel substituiu o veredito visual e “Antes/Agora” de R2 pela marcação nas letras. Foco acessível no grupo. Resultado reabre a correção. O Início deixa de sugerir repetição imediata e o Caderno de erros usa o intervalo já existente no servidor. RED-1 e MOV-1 seguem separados. Sem merge.
 - **17/12/2026 · INT-1 · [integração limpa](reviews/int-1/README.md)**. Base `7aa013c`. O #122 aplicou integralmente o patch de produto e testes do #118 em `abf871a`. Migration de treino em 042. Gabriel dispensou TEST-1 e as rodadas externas de IA. Revisão de Claude no navegador antes do merge. D30 ainda sem destino definido. As branches preservam a mídia. Após a revisão do #127, R2 concentra o resultado no veredito e a marcação nas letras. R4 retira a transcrição das alternativas em imagem. RED-1 precede MOV-1 em PRs separados.
 
 
