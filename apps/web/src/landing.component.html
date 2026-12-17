@@ -9,7 +9,27 @@
         <h1 id="in-title">{{ heading() }}</h1>
         @if (kicker(); as detail) { <p class="in-kicker">{{ detail }}</p> }
         <p class="in-lead">{{ lead() }}</p>
-        @if (browsable()) {
+        @if (!course()) {
+          <nav class="in-choices" aria-label="Provas disponíveis">
+            @for (choice of choices().slice(0, 4); track choice.family.id) {
+              @let path = choice.only?.path ?? '#ix-' + choice.family.slug;
+              <a [href]="path" (click)="choose($event, path, choice.only?.id)">
+                <strong>{{ choice.family.name }}</strong>
+                <span>{{ choice.detail }}</span>
+                <span aria-hidden="true">→</span>
+              </a>
+            }
+            @if (choices().length > 4) {
+              <a href="#todas-as-provas" (click)="choose($event, '#todas-as-provas')">Todas as provas</a>
+            }
+          </nav>
+          @if (choices().length) {
+            <button type="button" class="in-find" (click)="goToSearch()">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg>
+              Buscar por prova, ano ou assunto
+            </button>
+          }
+        } @else if (browsable()) {
           <div class="in-actions">
             <button type="button" (click)="goToShelf()">Escolher uma prova</button>
             <button type="button" class="outline" (click)="goToSearch()">Buscar um assunto</button>
@@ -42,12 +62,12 @@
         <div>
           <h2 id="in-ask-title">Isso já caiu?</h2>
           <app-saved-list (navigate)="navigate.emit($event)" />
-          <p class="in-ask-lead">{{ askLead() }}</p>
+          @if (course()) { <p class="in-ask-lead">{{ askLead() }}</p> }
         </div>
         <div class="in-ask-fields" [hidden]="state() === 'ready' && !shelves().length">
           <div class="in-search">
             <svg class="in-search-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="11" cy="11" r="6.5" /><path d="m16 16 4.5 4.5" /></svg>
-            <label class="visually-hidden" [for]="searchId">Assunto</label>
+            <label class="visually-hidden" [for]="searchId">{{ course() ? 'Assunto' : 'Assunto, prova, curso ou ano' }}</label>
             <input
               type="search"
               [id]="searchId"
@@ -57,7 +77,7 @@
               autocomplete="off"
               spellcheck="false"
               enterkeyhint="search"
-              placeholder="recursão, árvore, TCP…"
+              [placeholder]="course() ? 'recursão, árvore, TCP…' : 'Prova, curso, ano ou assunto'"
               aria-describedby="in-count"
             />
             @if (allShelves().length > 1) {
@@ -82,9 +102,13 @@
             } @else if (pending() && !visibleRows().length) {
               Buscando…
             } @else if (state() === "ready") {
-              @if (count(); as line) {
+              @if (missing(); as family) {
+                {{ family }} ainda não está no acervo.
+              } @else if (destinations().length && count().kind !== 'found') {
+                {{ destinations().length === 1 ? 'Uma prova encontrada' : destinations().length + ' provas encontradas' }}
+              } @else if (count(); as line) {
                 @if (line.kind === "idle" && resolved()) {
-                  <b>{{ number(matches().length) }}</b> {{ matches().length === 1 ? "questão" : "questões" }} com resolução.
+                  <b>{{ number(result()?.total ?? 0) }}</b> {{ result()?.total === 1 ? "questão" : "questões" }} com resolução.
                 } @else if (line.kind === "found") {
                   <b>{{ number(line.total) }}</b> {{ line.total === 1 ? "questão" : "questões" }} sobre <strong>“{{ line.query }}”</strong>
                   @if (line.split.length) {
@@ -109,7 +133,19 @@
               }
             }
           </p>
-          @if (suggestions().length) {
+          @if (destinations().length) {
+            <nav aria-label="Provas encontradas" class="in-direct">
+              @for (item of destinations().slice(0, 6); track item.path) {
+                <a [href]="item.path" (click)="followQuestion($event, item.path)">
+                  @if (item.cover) { <img width="40" height="57" [src]="item.cover" alt="" loading="lazy" /> }
+                  <strong>{{ item.label }}</strong> <span aria-hidden="true">→</span>
+                </a>
+              }
+              @if (destinations().length > 6) {
+                <a href="#todas-as-provas" (click)="choose($event, '#todas-as-provas')">Todas as provas</a>
+              }
+            </nav>
+          } @else if (suggestions().length && !missing()) {
             <div class="in-tries" role="group" aria-label="Assuntos para testar">
               @for (suggestion of suggestions(); track suggestion.term) {
                 <button type="button" class="in-chip" [attr.aria-pressed]="suggestion.term === query().trim()" [attr.aria-label]="chipLabel(suggestion)" (click)="pickSuggestion(suggestion.term)">
@@ -142,11 +178,13 @@
                   </li>
                 }
               </ol>
-              @if (limit() < matches().length) {
-                <button type="button" class="outline in-more" (click)="showMore()">Ver mais questões</button>
+              @if (moreError()) {
+                <p class="in-status" role="alert">{{ moreError() }} <button type="button" class="in-link" (click)="retrySearch()">Atualizar busca</button></p>
+              } @else if (result()?.page?.next) {
+                <button type="button" class="outline in-more" [attr.aria-disabled]="pending()" (click)="showMore()">Ver mais questões</button>
               }
             }
-            <app-cover-shelf [shelves]="shelves()" [hits]="hits()" [query]="shown()" [scope]="scope()" [linkShelves]="!course()" (navigate)="navigate.emit($event)" />
+            <app-cover-shelf [hidden]="indexOnly()" [shelves]="shelves()" [hits]="hits()" [query]="shown()" [scope]="scope()" [linkShelves]="!course()" (navigate)="navigate.emit($event)" />
           } @else {
             <p class="in-status is-empty" role="status">Ainda não há provas publicadas. Elas aparecem aqui assim que entrarem no banco.</p>
           }

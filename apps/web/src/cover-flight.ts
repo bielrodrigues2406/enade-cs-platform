@@ -1,3 +1,4 @@
+import { lessMotion, MOTION_EVENT } from "./reading-preferences";
 // Leque de cadernos na dobra da página inicial, que pousa na estante conforme a
 // página rola (porte do laboratório, design/lab/site/js/cover-flight.js).
 // As capas do leque são cópias decorativas (a camada é aria-hidden); as capas
@@ -87,6 +88,7 @@ export class CoverFlight {
   start() {
     addEventListener("scroll", this.schedule, { passive: true });
     for (const row of this.rows) row.addEventListener("scroll", this.invalidate, { passive: true });
+    addEventListener(MOTION_EVENT, this.invalidate);
     this.reduced.addEventListener("change", this.invalidate);
     this.observer.observe(this.parts.page);
     void document.fonts?.ready.then(this.invalidate);
@@ -96,7 +98,7 @@ export class CoverFlight {
     pile.addEventListener("focus", this.open);
     pile.addEventListener("blur", this.close);
     const deal = () => { this.ready = true; this.spread = 1; this.schedule(); };
-    if (this.reduced.matches) { deal(); return; }
+    if (lessMotion()) { deal(); return; }
     this.frame();
     requestAnimationFrame(() => requestAnimationFrame(deal));
   }
@@ -104,6 +106,7 @@ export class CoverFlight {
   destroy() {
     removeEventListener("scroll", this.schedule);
     for (const row of this.rows) row.removeEventListener("scroll", this.invalidate);
+    removeEventListener(MOTION_EVENT, this.invalidate);
     this.reduced.removeEventListener("change", this.invalidate);
     const { pile } = this.parts;
     pile.removeEventListener("pointerenter", this.open);
@@ -147,7 +150,7 @@ export class CoverFlight {
 
   private fanOut(open: boolean) {
     if (!this.ready) return;
-    this.spread = open && !this.reduced.matches ? HOVER_SPREAD : 1;
+    this.spread = open && !lessMotion() ? HOVER_SPREAD : 1;
     this.schedule();
   }
 
@@ -184,7 +187,7 @@ export class CoverFlight {
     // O pouso termina quando a seção da busca chega ao topo (menos a margem de
     // rolagem, que desconta o cabeçalho fixo).
     this.end = Math.max(1, targetTop - parseFloat(getComputedStyle(target).scrollMarginTop || "0") - 1);
-    this.still = this.reduced.matches || shelfTop < innerHeight * SHELF_IN_FOLD;
+    this.still = lessMotion() || shelfTop < innerHeight * SHELF_IN_FOLD;
   }
 
   private frame() {

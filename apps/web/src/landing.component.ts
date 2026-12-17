@@ -1,3 +1,4 @@
+import { lessMotion } from "./reading-preferences";
 import { ResumeService } from "./resume.service";
 import { SavedListComponent } from "./saved-list.component";
 import {
@@ -13,6 +14,7 @@ import {
   inject,
   input,
   output,
+  resource,
   signal,
   viewChild,
 } from "@angular/core";
@@ -22,6 +24,7 @@ import { courseAskLead, courseFan, courseKicker, courseLead, scopePath } from ".
 import { CoverFlight, type FlightBook } from "./cover-flight";
 import { CoverShelfComponent } from "./cover-shelf.component";
 import { ExamIndexComponent } from "./exam-index.component";
+import { entryChoices, destinations, missingFamily } from "./discovery";
 import type { ExamTrack } from "./exam-tracks";
 import {
   buildShelves,
@@ -29,28 +32,28 @@ import {
   countLine,
   fanPaths,
   hitsByEdition,
-  leadText,
   questionNumber,
-  searchRows,
+  editionMapUrl,
   searchUrl,
   splitText,
-  type Collection,
+  type CollectionEdition,
+  type SearchPage,
+  type ShelfIndex,
   type SearchResult,
 } from "./landing-collection";
 import { MascotService } from "./mascot.service";
-import { isPlainClick } from "./public-pages";
+import { isPlainClick, parsePublicAddress } from "./public-pages";
 
 /** Espera entre a última tecla e a busca no servidor. */
 const SEARCH_DEBOUNCE_MS = 140;
-const RESULT_PAGE_SIZE = 12;
 /** Id do campo de busca: o atalho "/" e o botão "Buscar um assunto" levam a ele. */
 export const LANDING_SEARCH_ID = "isso-ja-caiu-assunto";
-const HOME_ASK_LEAD = "Veja em quais provas o assunto apareceu.";
-const HEADING = "Estude pelas provas que já caíram.";
+
+const HEADING = "Qual prova você vai fazer?";
 type LoadState = "loading" | "ready" | "error";
 
 /** Acervo da última visita, enquanto a aba estiver aberta: voltar à página não pisca vazia. */
-let cachedCollection: Collection | null = null;
+let cachedCollection: ShelfIndex | null = null;
 
 /**
  * Apresentação do Caderno (porte do laboratório): a dobra diz o que é, com os
@@ -58,7 +61,7 @@ let cachedCollection: Collection | null = null;
  * "Isso já caiu?". Serve à página inicial (PORT-1d), com o acervo inteiro e
  * "Todas as provas", e à página de cada curso (PORT-2, `course`), com o
  * acervo da trilha e "Como é a prova.". Só dados reais: estantes de
- * GET /api/collection, nomes e contagens de GET /api/tracks e a busca de
+ * GET /api/collection/index, nomes e contagens de GET /api/tracks e a busca de
  * GET /api/search.
  */
 @Component({
@@ -79,20 +82,28 @@ export class LandingComponent implements OnInit, OnChanges, OnDestroy {
   readonly start = output<void>();
   readonly resume = output<string>();
   private readonly history = inject(ResumeService);
+  private readonly lastEdition = resource({
+    params: () => {
+      const last = this.history.last();
+      if (this.course() || last?.kind !== "question" || typeof last.path !== "string") return undefined;
+      const address = parsePublicAddress(this.tracks(), last.path);
+      return address?.kind === "question" ? address.path : undefined;
+    },
+    loader: ({ params, abortSignal }) => requestJson<CollectionEdition>(editionMapUrl(params), { signal: abortSignal }),
+  });
   readonly bookmark = computed(() => {
     const last = this.history.last();
     if (this.course() || last?.kind !== "question") return null;
     if (!last.path) return { id: last.id, title: last.title, completed: last.completed, reference: "Banco de questões" };
-    for (const track of this.collection()?.tracks ?? []) {
-      for (const edition of track.editions) {
-        const at = edition.questions.findIndex(q => q.versionId === last.id && q.path === last.path);
-        if (at < 0) continue;
-        const q = edition.questions[at];
-        const family = this.tracks().find(t => t.id === track.id)?.family.name ?? "";
-        return { id: last.id, completed: last.completed, title: q.subject || q.topic, reference: `${family} ${edition.year} · Questão ${q.number}${at === edition.questions.length - 1 ? " · Última" : ""}` };
-      }
-    }
-    return null;
+    if (!this.lastEdition.hasValue()) return null;
+    const edition = this.lastEdition.value();
+    const at = edition.questions.findIndex(q => q.versionId === last.id && q.path === last.path);
+    if (at < 0) return null;
+    const q = edition.questions[at];
+    const address = parsePublicAddress(this.tracks(), q.path);
+    if (address?.kind !== "question") return null;
+    const reference = `${address.track.family.name} ${edition.year} · Questão ${q.number}${at === edition.questions.length - 1 ? " · Última" : ""}`;
+    return { id: last.id, completed: last.completed, title: q.subject || q.topic, reference };
   });
   readonly register = output<void>();
   /** Área escolhida em "Como é a prova." (só na página de curso). */
@@ -106,7 +117,7 @@ export class LandingComponent implements OnInit, OnChanges, OnDestroy {
   readonly splitText = splitText;
 
   readonly state = signal<LoadState>(cachedCollection ? "ready" : "loading");
-  private readonly collection = signal<Collection | null>(cachedCollection);
+  private readonly collection = signal<ShelfIndex | null>(cachedCollection);
   /** Uma estante por trilha do acervo; a busca e o escopo usam todas. */
   readonly allShelves = computed(() => {
     const collection = this.collection();
@@ -128,13 +139,18 @@ export class LandingComponent implements OnInit, OnChanges, OnDestroy {
     const track = this.courseTrack();
     return track ? courseKicker(track, this.shelves()[0] ?? null) : null;
   });
+  readonly choices = computed(() => entryChoices(this.tracks()));
+  readonly destinations = computed(() => this.resolved() || this.course() ? []
+    : destinations(this.shelves(), this.query(), this.scope()));
+  readonly missing = computed(() => !this.course() && !this.scope() ? missingFamily(this.shelves(), this.query()) : null);
+
   readonly lead = computed(() => {
     const track = this.courseTrack();
-    return track ? courseLead(track) : leadText(this.tracks());
+    return track ? courseLead(track) : "Questões oficiais com gabarito. Grátis, sem cadastro.";
   });
   readonly askLead = computed(() => {
     const track = this.courseTrack();
-    return track ? courseAskLead(track) : HOME_ASK_LEAD;
+    return track ? courseAskLead(track) : "";
   });
   /** Há provas para escolher: a página inicial e os cursos já publicados. */
   readonly browsable = computed(() => this.courseTrack()?.available ?? true);
@@ -143,9 +159,9 @@ export class LandingComponent implements OnInit, OnChanges, OnDestroy {
   /** Texto digitado, escopo escolhido e o último resultado mostrado. */
   readonly query = signal("");
   readonly resolved = signal(false);
-  readonly limit = signal(RESULT_PAGE_SIZE);
+  readonly moreError = signal("");
   readonly scope = signal<string | null>(null);
-  private readonly result = signal<SearchResult | null>(null);
+  readonly result = signal<SearchPage | null>(null);
   /** Assunto da contagem: vazio enquanto a palavra mal começou e ainda não achou nada. */
   readonly shown = signal("");
   readonly pending = signal(false);
@@ -154,12 +170,8 @@ export class LandingComponent implements OnInit, OnChanges, OnDestroy {
   readonly count = computed(() => countLine(this.allShelves(), this.scope(), this.shown(), this.result()));
   readonly hits = computed(() => (this.shown() && this.result() ? hitsByEdition(this.result()) : null));
 
-  readonly matches = computed(() => {
-    const collection = this.collection();
-    if (!collection || this.searchError() || (this.pending() && !this.result())) return [];
-    return searchRows(collection, this.tracks(), this.scope(), this.hits(), this.resolved());
-  });
-  readonly visibleRows = computed(() => this.matches().slice(0, this.limit()));
+  readonly indexOnly = computed(() => !!this.missing() || (this.destinations().length > 0 && this.count().kind !== "found"));
+  readonly visibleRows = computed(() => this.indexOnly() ? [] : this.result()?.page.items ?? []);
 
   private readonly page = viewChild.required<ElementRef<HTMLElement>>("page");
   private readonly pile = viewChild<ElementRef<HTMLElement>>("pile");
@@ -201,7 +213,7 @@ export class LandingComponent implements OnInit, OnChanges, OnDestroy {
   async load() {
     this.state.set(this.collection() ? "ready" : "loading");
     try {
-      const collection = await requestJson<Collection>("/api/collection", { signal: this.loadAbort.signal });
+      const collection = await requestJson<ShelfIndex>("/api/collection/index", { signal: this.loadAbort.signal });
       const first = !this.collection();
       cachedCollection = collection;
       this.collection.set(collection);
@@ -241,9 +253,13 @@ export class LandingComponent implements OnInit, OnChanges, OnDestroy {
   }
 
   showMore() {
-    const first = this.limit();
-    this.limit.update((limit) => limit + RESULT_PAGE_SIZE);
-    this.afterRender(() => this.page().nativeElement.querySelectorAll<HTMLAnchorElement>(".in-results a")[first]?.focus());
+    const previous = this.result();
+    if (!previous?.page.next || this.pending()) return;
+    if (previous.query !== this.query().trim() || previous.track !== this.scope()) {
+      void this.search(false);
+      return;
+    }
+    void this.search(false, previous);
   }
 
   pickSuggestion(term: string) {
@@ -269,6 +285,22 @@ export class LandingComponent implements OnInit, OnChanges, OnDestroy {
     void this.search(false);
     // As prateleiras escondidas mudam as vagas das capas.
     this.afterRender(() => this.flight?.invalidate());
+  }
+
+  choose(event: MouseEvent, path: string, trackId?: string) {
+    if (!isPlainClick(event)) return;
+    event.preventDefault();
+    if (!trackId) {
+      this.page().nativeElement.querySelector<HTMLElement>(path)?.focus();
+      return;
+    }
+    const title = document.getElementById("vt-" + trackId);
+    if (!title || this.query() || this.scope() || this.resolved()) {
+      this.navigate.emit(path);
+      return;
+    }
+    title.closest("section")?.scrollIntoView({ behavior: scrollBehavior() });
+    title.querySelector("a")?.focus({ preventScroll: true });
   }
 
   /** Com filtros ativos a busca explica por que algumas provas não aparecem. */
@@ -361,27 +393,37 @@ export class LandingComponent implements OnInit, OnChanges, OnDestroy {
     this.revealWhenShown();
   }
 
-  private async search(typing: boolean) {
+  private async search(typing: boolean, previous?: SearchPage) {
     clearTimeout(this.searchTimer);
     const typed = this.query().trim();
     const request = ++this.searchRequest;
     this.searchAbort?.abort();
     this.searchAbort = new AbortController();
     this.pending.set(true);
+    this.moreError.set("");
     try {
-      const result = await requestJson<SearchResult>(searchUrl(typed, this.scope(), this.resolved()), { signal: this.searchAbort.signal });
+      const url = searchUrl(typed, this.scope(), this.resolved(), previous?.page.next ?? undefined);
+      const result = await requestJson<SearchPage>(url, { signal: this.searchAbort.signal });
       if (request !== this.searchRequest) return;
       this.searchError.set("");
       this.suggestions.set(result.suggestions);
       // Enquanto a palavra começa ("ár" de "árvore"), fica o último resultado.
       const partial = typing && !result.total && result.partial;
       if (partial && this.result()?.total) return;
-      this.limit.set(RESULT_PAGE_SIZE);
+      if (previous) {
+        const first = previous.page.items.length;
+        result.page.items = [...previous.page.items, ...result.page.items];
+        this.afterRender(() => this.page().nativeElement.querySelectorAll<HTMLAnchorElement>(".in-results a")[first]?.focus());
+      }
       this.result.set(result);
       this.shown.set(partial ? "" : typed);
     } catch (error) {
       if (error instanceof Error && error.name === "AbortError") return;
       if (request !== this.searchRequest) return;
+      if (previous) {
+        this.moreError.set("Não foi possível continuar esta lista.");
+        return;
+      }
       this.result.set(null);
       this.shown.set("");
       this.searchError.set(error instanceof Error ? error.message : "Não foi possível buscar agora.");
@@ -423,6 +465,8 @@ export class LandingComponent implements OnInit, OnChanges, OnDestroy {
     }
     if (event.key === "ArrowDown" && target?.id === LANDING_SEARCH_ID) {
       event.preventDefault();
+      const direct = this.page().nativeElement.querySelector<HTMLAnchorElement>(".in-direct a");
+      if (direct) return direct.focus();
       const shelf = this.shelf()?.nativeElement as HTMLElement | undefined;
       const first = this.hits() ? ".vt-shelf:not([hidden]) .vt-book.is-hit" : ".vt-shelf:not([hidden]) .vt-book";
       shelf?.querySelector<HTMLElement>(first)?.focus();
@@ -439,4 +483,4 @@ export class LandingComponent implements OnInit, OnChanges, OnDestroy {
 }
 
 const scrollBehavior = (): ScrollBehavior =>
-  matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth";
+  lessMotion() ? "auto" : "smooth";

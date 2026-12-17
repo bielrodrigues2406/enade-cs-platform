@@ -12,7 +12,7 @@ const search = (page: Page) => page.getByRole("searchbox", { name: "Assunto" });
 
 test("the public page is the presentation, without the study sidebar or the exam switcher", async ({ page }) => {
   await page.goto("/");
-  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Estude pelas provas que já caíram.");
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Qual prova você vai fazer?");
   await expect(page.getByRole("heading", { name: "Isso já caiu?", level: 2 })).toBeVisible();
   await expect(page.getByRole("heading", { name: "Todas as provas", level: 2 })).toBeAttached();
   await expect(page.getByRole("heading", { name: "Seu caderno lembra o que você errou.", level: 2 })).toBeAttached();

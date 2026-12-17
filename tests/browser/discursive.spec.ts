@@ -64,8 +64,8 @@ test("an admin confirms a discursive item; a student writes, submits and self-as
   await expect(page.getByText("total 10 de 10 pontos")).toBeVisible();
   await page.getByLabel("Área").selectOption("Teoria da computação");
   await page.getByRole("button", { name: "Confirmar e seguir" }).click();
-  await page.getByRole("button", { name: "Publicar 1 confirmadas" }).click();
-  await expect(page.getByRole("status")).toContainText("1 questões publicadas");
+  await page.getByRole("button", { name: "Publicar 1 questão" }).click();
+  await expect(page.getByRole("status")).toContainText("1 questão publicada.");
 
   // Aluno (visitante): rascunho salvo sozinho, envio, padrão e autoavaliação.
   const studentContext = await browser.newContext();

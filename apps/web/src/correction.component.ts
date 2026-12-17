@@ -1,3 +1,5 @@
+import { NgTemplateOutlet } from "@angular/common";
+import { QuestionContentComponent } from "./question-content.component";
 import { Component, computed, input, linkedSignal, output, signal } from "@angular/core";
 import type { Question } from "./main";
 import { keyLabel } from "./public-pages";
@@ -7,6 +9,7 @@ type ConfirmedAnswer = NonNullable<Question["answer"]>;
 
 @Component({
   selector: "app-correction",
+  imports: [NgTemplateOutlet, QuestionContentComponent],
   templateUrl: "./correction.component.html",
   styleUrl: "./correction.component.css",
 })

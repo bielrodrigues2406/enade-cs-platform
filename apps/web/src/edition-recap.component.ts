@@ -1,6 +1,6 @@
 import { Component, computed, inject, input, output, signal } from "@angular/core";
 import { requestJson } from "./api-request";
-import type { Collection, CollectionEdition } from "./landing-collection";
+import { editionMapUrl, type CollectionEdition } from "./landing-collection";
 import { ResumeService, type ResumePlace } from "./resume.service";
 import { StudySession } from "./study-session";
 
@@ -43,9 +43,9 @@ export class EditionRecapComponent {
     const place = this.place();
     this.session.restore(place.eventIds);
     try {
-      const { tracks } = await requestJson<Collection>("/api/collection");
-      const track = tracks.find(t => t.id === this.trackId());
-      this.edition.set(track?.editions.find(e => e.questions.some(q => q.path === place.path && q.versionId === place.id)) ?? null);
+      const edition = await requestJson<CollectionEdition & { trackId: string }>(editionMapUrl(place.path));
+      const matches = edition.trackId === this.trackId() && edition.questions.some(q => q.path === place.path && q.versionId === place.id);
+      this.edition.set(matches ? edition : null);
     } catch { /* O atalho funciona mesmo quando a capa não chega. */ }
   }
 

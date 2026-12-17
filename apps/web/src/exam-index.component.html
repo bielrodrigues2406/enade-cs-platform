@@ -11,7 +11,7 @@
   @for (group of shown(); track group.family.id) {
     <section class="ix-exam" [attr.aria-labelledby]="'ix-' + group.family.slug">
       <div class="ix-id">
-        <h3 [id]="'ix-' + group.family.slug">{{ group.family.name }}</h3>
+        <h3 tabindex="-1" [id]="'ix-' + group.family.slug">{{ group.family.name }}</h3>
         <p>{{ group.family.fullName }}<span>{{ group.family.authorCredit }}</span></p>
       </div>
       <ul class="ix-items">

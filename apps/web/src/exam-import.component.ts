@@ -262,7 +262,10 @@ export class ExamImportComponent {
     if (!batch) return;
     await this.attempt(async () => {
       const result = await this.request<{ published: number; alreadyPublished: number }>(`imports/${batch.id}/publish`, {});
-      this.notice.set(`${result.published} questões publicadas.` + (result.alreadyPublished ? ` ${result.alreadyPublished} já estavam publicadas.` : ""));
+      const { published, alreadyPublished } = result;
+      const summary = published === 1 ? "1 questão publicada." : `${published} questões publicadas.`;
+      const previous = alreadyPublished === 1 ? "1 já estava publicada." : `${alreadyPublished} já estavam publicadas.`;
+      this.notice.set(alreadyPublished ? `${summary} ${previous}` : summary);
       await this.open(batch.id);
     });
   }

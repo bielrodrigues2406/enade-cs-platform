@@ -1,5 +1,4 @@
 :host { display: contents; }
-/* Ampliar: tela cheia; a barra fica parada e só a imagem rola, nos dois sentidos. */
 dialog.zoom {
   width: 100vw;
   max-width: none;
@@ -8,50 +7,120 @@ dialog.zoom {
   margin: 0;
   padding: 0;
   border: 0;
-  background: var(--color-bg);
+  color: var(--color-text);
+  background: var(--color-paper);
   overflow: hidden;
 }
 dialog.zoom[open] {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto auto;
+  grid-template-columns: minmax(0, 1fr);
+}
+.zoom-head { display: contents; }
+.zoom-body {
+  grid-row: 2;
   display: flex;
   flex-direction: column;
-  transition: opacity var(--duration-base) var(--ease-out);
-}
-@starting-style {
-  dialog.zoom[open] {
-    opacity: 0;
-  }
-}
-dialog.zoom::backdrop {
-  background: color-mix(in srgb, var(--color-text) 40%, transparent);
-}
-.zoom-body {
-  flex: 1;
   min-height: 0;
+  min-width: 0;
   overflow: auto;
   overscroll-behavior: contain;
-  padding-bottom: var(--space-8);
+  touch-action: pan-x pan-y;
+  overflow-anchor: none;
 }
-.zoom-bar {
+.paper { flex: none; margin-block: auto; }
+.paper img { display: block; width: 100%; max-width: none; height: auto; }
+.zoom-bar, .switches {
   display: flex;
   align-items: center;
+  gap: var(--space-1);
+  background: var(--color-paper);
+}
+.zoom-bar {
   flex-wrap: wrap;
-  gap: var(--space-2);
-  padding: max(var(--space-2), env(safe-area-inset-top)) var(--space-3) var(--space-2);
+  padding: max(6px, env(safe-area-inset-top)) 10px 6px;
   border-bottom: 1px solid var(--color-border);
-  background: var(--color-paper);
 }
-.zoom-bar button { min-width: 44px; padding: var(--space-2); color: var(--color-study); }
+.zoom-bar button {
+  min-width: 44px;
+  min-height: 44px;
+  padding: 4px;
+  color: var(--color-study);
+  font-size: var(--text-md);
+  font-variant-numeric: tabular-nums;
+}
+.zoom-bar .outline { font-size: 1.25rem; border: 1px solid var(--color-border); background: var(--color-paper); }
+.zoom-bar .text-button { text-decoration: none; }
 .zoom-bar button:last-child { margin-left: auto; }
-.zoom-body { touch-action: pan-x pan-y; }
-dialog.zoom img {
-  display: block;
-  width: calc(var(--scale) * 100%);
-  max-width: none;
-  height: auto;
-  background: var(--color-paper);
+.zoom-bar button[aria-disabled="true"] { color: var(--color-text-muted); cursor: default; }
+.switches {
+  grid-row: 3;
+  border-top: 1px solid var(--color-border);
+  padding-bottom: env(safe-area-inset-bottom);
 }
-@media (prefers-reduced-motion: reduce) {
+.switches button {
+  position: relative;
+  flex: 1 1 auto;
+  background: transparent;
+  color: var(--color-study);
+  border: none;
+  border-radius: 0;
+  font-size: var(--text-md);
+  min-width: 0;
+  min-height: 48px;
+  padding: 6px 4px;
+  overflow-wrap: anywhere;
+}
+.switches button::after {
+  content: "";
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  margin-left: 7px;
+  vertical-align: middle;
+  border-block-start: 2px solid;
+  border-inline-start: 2px solid;
+  transform: rotate(45deg);
+}
+.switches button[aria-expanded="true"]::after { transform: rotate(225deg) translate(2px, 2px); }
+.switches button[aria-expanded="true"] { box-shadow: inset 0 2px currentColor; }
+.split .switches { padding-bottom: 0; }
+.companion {
+  grid-row: 4;
+  min-height: 0;
+  max-height: min(47dvh, 32rem);
+  overflow: auto;
+  overscroll-behavior: contain;
+  overflow-wrap: anywhere;
+  padding: var(--space-2) var(--space-4) max(var(--space-4), env(safe-area-inset-bottom));
+}
+.zoom-body:focus-visible, .companion:focus-visible, .switches button:focus-visible { outline-offset: -3px; }
+@media (min-width: 860px), (min-width: 640px) and (orientation: landscape) {
   dialog.zoom[open] {
-    transition: none;
+    grid-template-rows: auto minmax(0, 1fr);
+    grid-template-columns: minmax(0, 1fr) min(42vw, 32rem);
   }
+  .zoom-head {
+    display: flex;
+    align-items: center;
+    grid-column: 1 / -1;
+    gap: var(--space-2);
+    padding: max(6px, env(safe-area-inset-top)) max(12px, env(safe-area-inset-right)) 6px max(12px, env(safe-area-inset-left));
+    border-bottom: 1px solid var(--color-border);
+  }
+  .zoom-bar { display: contents; }
+  .zoom-bar button:last-child { order: 1; margin-left: 0; }
+  .zoom-bar button:nth-child(3) { margin-right: auto; }
+  .zoom-body { grid-area: 2 / 1 / 3 / -1; }
+  .split .zoom-body { grid-column-end: 2; }
+  .switches { border-top: none; padding: 0; gap: var(--space-2); }
+  .switches button { padding-inline: var(--space-2); }
+  .companion { max-height: none; grid-area: 2 / 2; border-left: 1px solid var(--color-border); padding-top: var(--space-5); }
 }
+@media (prefers-reduced-motion: no-preference) {
+  .zoom[open] { animation: appear 130ms var(--ease-out); }
+  .companion { animation: reveal 180ms var(--ease-out); }
+  .switches button::after { transition: transform 150ms var(--ease-out); }
+}
+@keyframes appear { from { opacity: .55; } }
+@keyframes reveal { from { opacity: .45; } }

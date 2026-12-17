@@ -9,6 +9,7 @@ import type { ReviewItem } from "./review.component";
 export type CatalogRow = {
   id: string;
   title: string;
+  subject?: string | null;
   topic: string;
   origin: string;
   authorCredit?: string | null;

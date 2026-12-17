@@ -235,3 +235,4 @@
     scroll-padding-inline: 16px;
   }
 }
+.vt-shelf { scroll-margin-top: calc(var(--header-height) + var(--space-5)); }

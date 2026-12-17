@@ -23,6 +23,7 @@ export class StudyNavigationComponent {
   readonly admin = input(false);
   /** Prova com cronômetro correndo: o índice vira gaveta também no computador. */
   readonly compact = input(false);
+  readonly reading = output<void>();
   readonly navigate = output<Destination>();
   /** Pede ao app para abrir a estante de provas. */
   readonly changeTrack = output<void>();

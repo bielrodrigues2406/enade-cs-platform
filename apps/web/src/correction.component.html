@@ -37,39 +37,55 @@
         <p class="credit">Ainda não há explicação para esta questão.</p>
       }
     </div>
-    <div class="comparison">
-      @if (text() && values(); as columns) {
-        @let row = comparing() === key() ? choice() : comparing();
-        <div class="matrix">
-          <table>
-            <caption>{{ difference() }}</caption>
-            <thead><tr><td></td>@for (c of columns; track c.name) { <th scope="col">{{ c.name }}</th> }</tr></thead>
-            <tbody>
-              @if (row !== key()) {
-                <tr [class.inspecting]="comparing() === row">
-                  <th scope="row">{{ letter(row) }}</th>
-                  @for (c of columns; track c.name) { <td [class.changed]="c.different">{{ c.value }}</td> }
+    <ng-template #comparison>
+      <div class="comparison">
+        @if (text() && values(); as columns) {
+          @let row = comparing() === key() ? choice() : comparing();
+          <div class="matrix">
+            <table>
+              <caption>{{ difference() }}</caption>
+              <thead><tr><td></td>@for (c of columns; track c.name) { <th scope="col">{{ c.name }}</th> }</tr></thead>
+              <tbody>
+                @if (row !== key()) {
+                  <tr [class.inspecting]="comparing() === row">
+                    <th scope="row">{{ letter(row) }}</th>
+                    @for (c of columns; track c.name) { <td [class.changed]="c.different">{{ c.value }}</td> }
+                  </tr>
+                }
+                <tr class="right" [class.inspecting]="comparing() === key()">
+                  <th scope="row">{{ letter(key()) }}</th>
+                  @for (c of columns; track c.name) { <td [class.changed]="c.different">{{ c.key }}</td> }
                 </tr>
-              }
-              <tr class="right" [class.inspecting]="comparing() === key()">
-                <th scope="row">{{ letter(key()) }}</th>
-                @for (c of columns; track c.name) { <td [class.changed]="c.different">{{ c.key }}</td> }
-              </tr>
-            </tbody>
-          </table>
-        </div>
-      } @else if (text()) {
-        <div class="compare">
-          @let diff = wording();
-          @if (diff) { <small>O que muda no texto</small> }
-          @if (comparing() !== key()) {
-            <p [class.wrong]="comparing() === choice()"><b>{{ letter(comparing()) }}</b> <span>@if (diff) { {{ diff.left.before }}<mark>{{ diff.left.change }}</mark>{{ diff.left.after }} } @else { {{ q.options[comparing()].text }} }</span></p>
-          }
-          <p class="right"><b>{{ letter(key()) }}</b> <span>@if (diff) { {{ diff.right.before }}<mark>{{ diff.right.change }}</mark>{{ diff.right.after }} } @else { {{ q.options[key()].text }} }</span></p>
-        </div>
-      }
+              </tbody>
+            </table>
+          </div>
+        } @else if (text()) {
+          <div class="compare">
+            @let diff = wording();
+            @if (diff) { <small>O que muda no texto</small> }
+            @if (comparing() !== key()) {
+              <p [class.wrong]="comparing() === choice()"><b>{{ letter(comparing()) }}</b> <span>@if (diff) { {{ diff.left.before }}<mark>{{ diff.left.change }}</mark>{{ diff.left.after }} } @else { {{ q.options[comparing()].text }} }</span></p>
+            }
+            <p class="right"><b>{{ letter(key()) }}</b> <span>@if (diff) { {{ diff.right.before }}<mark>{{ diff.right.change }}</mark>{{ diff.right.after }} } @else { {{ q.options[key()].text }} }</span></p>
+          </div>
+        }
+      </div>
+    </ng-template>
+    <ng-container [ngTemplateOutlet]="comparison" />
+    <ng-template #summary>
+      <div class="zoom-verdict">
+        @if (comparing() !== choice() && comparing() !== key()) {
+          <span>Comparando <b>{{ letter(comparing()) }}</b></span>
+        } @else if (!a.correct) {
+          <span>Marquei <b class="wrong">{{ letter(choice()) }}</b></span>
+        }
+        <span>Gabarito <b class="right">{{ letter(key()) }}</b></span>
+      </div>
+      <ng-container [ngTemplateOutlet]="comparison" />
+    </ng-template>
+    <div class="evidence">
+      <app-question-content class="study" [question]="q" [zoomAction]="summary" zoomLabel="Resposta" />
     </div>
-    <div class="evidence"><ng-content /></div>
     <div class="explanation">
       <div class="reason" #reason tabindex="-1" role="group" [attr.aria-label]="paragraphs().length ? 'Explicação' : 'Fonte da resposta'">
         @if (paragraphs().length) {

@@ -1,12 +1,13 @@
 import { Component, OnChanges, SimpleChanges, computed, inject, input, output, signal } from "@angular/core";
 import { ApiRequestError, requestJson } from "./api-request";
 import { formatMinutesLabel } from "./exam-tracks";
-import { examMap, questionNumber, type Collection, type CollectionEdition, type CollectionQuestion } from "./landing-collection";
+import { examMap, questionNumber, editionMapUrl, type CollectionEdition, type CollectionQuestion } from "./landing-collection";
 import { PublicMissingComponent } from "./public-missing.component";
 import {
   MISSING_PAGE_TITLE, editionEndpoint, isPlainClick, keyLabel, type PublicAddress, type PublicEdition,
 } from "./public-pages";
 import { PublicTrailComponent, type Crumb } from "./public-trail.component";
+import { PaperSheetComponent } from "./paper-sheet.component";
 import { SavedQuestions } from "./saved-questions";
 
 export type EditionAddress = Extract<PublicAddress, { kind: "edition" }>;
@@ -18,7 +19,7 @@ type EditionState = "loading" | "ready" | "missing" | "error";
  */
 @Component({
   selector: "app-public-edition",
-  imports: [PublicTrailComponent, PublicMissingComponent],
+  imports: [PublicTrailComponent, PublicMissingComponent, PaperSheetComponent],
   templateUrl: "./public-edition.component.html",
   styleUrl: "./public-edition.component.css",
 })
@@ -43,6 +44,7 @@ export class PublicEditionComponent implements OnChanges {
   readonly hasKeyOnly = computed(() => this.slots().some((item) => item.question && !item.question.hasResolution));
   readonly hasGaps = computed(() => this.slots().some((item) => !item.question));
   readonly error = signal("");
+  readonly paper = signal(false);
   private request = 0;
 
   readonly crumbs = computed<Crumb[]>(() => {
@@ -62,6 +64,7 @@ export class PublicEditionComponent implements OnChanges {
     this.state.set("loading");
     this.error.set("");
     this.index.set(null);
+    this.paper.set(false);
     void this.loadMap(current);
     try {
       const edition = await requestJson<PublicEdition>(editionEndpoint(track.id, segment));
@@ -83,11 +86,9 @@ export class PublicEditionComponent implements OnChanges {
 
   /** Sem o acervo, a lista de enunciados continua disponível pela rota da edição. */
   private async loadMap(request: number) {
-    const { track, path } = this.address();
-    const collection = await requestJson<Collection>("/api/collection").catch(() => null);
-    if (request !== this.request) return;
-    const editions = collection?.tracks.find((item) => item.id === track.id)?.editions;
-    this.index.set(editions?.find((item) => item.path === path) ?? null);
+    const { path } = this.address();
+    const map = await requestJson<CollectionEdition>(editionMapUrl(path)).catch(() => null);
+    if (request === this.request) this.index.set(map);
   }
 
   mapLabel(question: CollectionQuestion, marked: boolean): string {

@@ -1,7 +1,7 @@
 <section aria-labelledby="resume-title">
   <div class="spread">
     <div>
-      <p class="kicker">{{ place().completed ? "Última resposta" : "Continuar de onde parou" }}</p>
+      @if (place().completed) { <p class="kicker">Última resposta</p> }
       <h1 id="resume-title">{{ question()?.subject || question()?.topic || place().title }}</h1>
       @if (edition(); as book) {
         <p class="reference">{{ book.shortLabel }} · Questão {{ question()?.number }}</p>
