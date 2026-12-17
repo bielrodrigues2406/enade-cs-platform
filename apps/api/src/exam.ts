@@ -12,6 +12,7 @@ import { errorCounts } from "./progress.js";
 import { eligible, PRACTICE_SOURCES, type PracticeSource } from "./practice-eligibility.js";
 import { formatDiscursiveSummary } from "./practice-discursive.js";
 import { blockOf, blueprintForSource, MAX_EDITION_QUESTIONS, type BlueprintBlock } from "./exam-blueprint.js";
+import { publicExplanationCredit } from "./public-explanation-credit.js";
 import { allowsExplanation, enabledFamilies } from "./exam-families.js";
 import type { ApiRequest } from "./http-request.js";
 
@@ -19,9 +20,9 @@ import type { ApiRequest } from "./http-request.js";
 export const WITHDRAWN_PROMPT = "Questão retirada do acervo. A tentativa e as respostas continuam registradas.";
 
 const UUID = /^[a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12}$/i;
-const SIZES = [10, 20, 30];
+const SIZES = [3, 10, 20, 30];
 /** Treino de uma área: também 5 questões ou todas as publicadas dela (até 30). */
-const AREA_SIZES = [5, 10, 20, 30];
+const AREA_SIZES = [3, 5, 10, 20, 30];
 /** Treino cronometrado: tempo médio por objetiva numa prova de 4 h. */
 const MINUTES_PER_QUESTION = 4;
 // Questão já vista pela pessoa: respondida no estudo ou aplicada em treino/prova.
@@ -287,7 +288,7 @@ function formatAttemptItem(row: Item, complete: boolean, resources: AttemptResou
     ...(complete ? { result: {
       correct: row.optionId === null ? null : row.optionId === row.correctOptionId,
       correctOptionId: row.correctOptionId, explanation: comment ? row.explanation : "", reviewNote: comment ? row.reviewNote : null,
-      explanationCredit: allowsExplanation(exam?.examFamily) ? row.explanationCredit || row.authorCredit : null,
+      explanationCredit: allowsExplanation(exam?.examFamily) ? publicExplanationCredit(row.explanationCredit || row.authorCredit) : null,
       ...(key ? { answerKey: {
         id: key.id, title: key.title, officialUrl: key.officialUrl, sha256: key.sha256,
         page: row.keyPage, finality: key.finality,
@@ -362,7 +363,7 @@ function parseStartPracticeBody(data: Record<string, unknown>, areaNames: string
     || !(data.timed === undefined || typeof data.timed === "boolean")
     || !(data.area === null || typeof data.area === "string" && areaNames.includes(data.area))
     || (data.area === null && !focus && !SIZES.includes(rawSize)))
-    return fail("Escolha 10, 20 ou 30 questões, ou uma área com a quantidade disponível.", 400);
+    return fail("Escolha 3, 10, 20 ou 30 questões, ou uma área com a quantidade disponível.", 400);
   return {
     requestId: data.requestId,
     size: rawSize,
@@ -374,6 +375,18 @@ function parseStartPracticeBody(data: Record<string, unknown>, areaNames: string
   };
 }
 
+// Mesma regra para total, inéditas e simulado por área. As tabelas são CTEs fixas.
+function sourceCounts(table: "official_only" | "generated") {
+  return `json_build_object(
+          'total',(SELECT count(*)::integer FROM ${table}),
+          'unseen',(SELECT count(*)::integer FROM ${table} e WHERE NOT ${SEEN.replaceAll("$OWNER", "$1")}),
+          'areas',COALESCE((SELECT json_agg(json_build_object('name',a.name,'slug',a.slug,'count',
+            (SELECT count(*)::integer FROM ${table} e WHERE e.topic=a.name),'unseen',
+            (SELECT count(*)::integer FROM ${table} e WHERE e.topic=a.name AND NOT ${SEEN.replaceAll("$OWNER", "$1")}))
+            ORDER BY a.ordinality)
+            FROM unnest($2::text[],$4::text[]) WITH ORDINALITY a(name,slug,ordinality)),'[]'::json))`;
+}
+
 @Controller("api/practice")
 export class PracticeController {
   @Get()
@@ -382,11 +395,13 @@ export class PracticeController {
     const track = await trackParam(req.query?.track);
     const areas = await trackAreas(track);
     const data = (await db.query(
-      `WITH eligible AS (${eligible("OFFICIAL", "$3")}), generated AS (${eligible("GENERATED", "$3")}), owned AS (
+      `WITH eligible AS (${eligible("OFFICIAL", "$3")}),
+      official_only AS (SELECT * FROM eligible WHERE origin='OFFICIAL'),
+      generated AS (${eligible("GENERATED", "$3")}), owned AS (
         SELECT ${ATTEMPT_FIELDS} FROM practice_attempt p WHERE p.owner_id=$1
       )
       SELECT json_build_object(
-        'sizes',json_build_array(10,20,30),'areaSizes',json_build_array(5,10,20,30),'defaultSize',20,
+        'sizes',json_build_array(${SIZES.join(",")}),'areaSizes',json_build_array(${AREA_SIZES.join(",")}),'defaultSize',20,
         'minutesPerQuestion',${MINUTES_PER_QUESTION},
         'total',(SELECT count(*)::integer FROM eligible),
         'unseen',(SELECT count(*)::integer FROM eligible e WHERE NOT ${SEEN.replaceAll("$OWNER", "$1")}),
@@ -395,15 +410,8 @@ export class PracticeController {
           (SELECT count(*)::integer FROM eligible e WHERE e.topic=a.name AND NOT ${SEEN.replaceAll("$OWNER", "$1")}))
           ORDER BY a.ordinality)
           FROM unnest($2::text[],$4::text[]) WITH ORDINALITY a(name,slug,ordinality)),'[]'::json),
-        -- Geradas por IA, para o treino só de IA ou misturado (o misturado soma as duas).
-        'generated',json_build_object(
-          'total',(SELECT count(*)::integer FROM generated),
-          'unseen',(SELECT count(*)::integer FROM generated e WHERE NOT ${SEEN.replaceAll("$OWNER", "$1")}),
-          'areas',COALESCE((SELECT json_agg(json_build_object('name',a.name,'slug',a.slug,'count',
-            (SELECT count(*)::integer FROM generated e WHERE e.topic=a.name),'unseen',
-            (SELECT count(*)::integer FROM generated e WHERE e.topic=a.name AND NOT ${SEEN.replaceAll("$OWNER", "$1")}))
-            ORDER BY a.ordinality)
-            FROM unnest($2::text[],$4::text[]) WITH ORDINALITY a(name,slug,ordinality)),'[]'::json)),
+        'officialOnly',${sourceCounts("official_only")},
+        'generated',${sourceCounts("generated")},
         'active',(SELECT row_to_json(a) FROM (SELECT id,state,size,area,kind,"formatYear",focus,source,track,"createdAt","finishedAt",answered FROM owned WHERE state='IN_PROGRESS') a),
         'recent',COALESCE((SELECT json_agg(a ORDER BY a."finishedAt" DESC,a.id DESC) FROM (
           SELECT id,state,size,area,kind,"formatYear",focus,source,track,"createdAt","finishedAt",answered FROM owned
@@ -443,11 +451,11 @@ export class PracticeController {
         fail("Você já tem um treino em andamento. Retome-o antes de iniciar outro.", 409);
       let targetSize = input.size;
       if (!input.focus && input.area !== null && !AREA_SIZES.includes(targetSize)) {
-        // Fora de 5/10/20/30, só vale "todas da área": o tamanho é o total publicado dela.
+        // Fora de 3/5/10/20/30, só vale "todas da área": o tamanho é o total publicado dela.
         const available = (await client.query(
           `WITH eligible AS (${eligible(input.source, "$2")}) SELECT count(*)::integer AS n FROM eligible WHERE topic=$1`,
           [input.area, track])).rows[0].n;
-        if (targetSize !== available) fail("Escolha 5, 10, 20, 30 ou todas as questões da área.", 400);
+        if (targetSize !== available) fail("Escolha 3, 5, 10, 20, 30 ou todas as questões da área.", 400);
       }
       // Inéditas para a pessoa primeiro; depois as já vistas, em ordem aleatória.
       const selected = input.focus ? await focusSelection(client, user.id, input.focus, input.retryOf, track) : (await client.query<{ id: string; question_id: string }>(

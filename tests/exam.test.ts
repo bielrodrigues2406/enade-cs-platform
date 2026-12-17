@@ -136,7 +136,7 @@ test("practice validates all boundaries and excludes pending or incomplete conte
   assert.equal((await request("practice")).status, 401);
   const user = await actor();
   const available = await json("practice", user);
-  assert.deepEqual(available.sizes, [10,20,30]); assert.equal(available.defaultSize, 20);
+  assert.deepEqual(available.sizes, [3,10,20,30]); assert.equal(available.defaultSize, 20);
   assert.deepEqual(available.areas.map((a: any) => a.name), [...COMPUTACAO_AREAS]);
   assert.equal(available.areas.find((a: any) => a.name === noContentArea).count, 0);
   assert.equal(available.active, null); assert.deepEqual(available.recent, []);
@@ -153,7 +153,7 @@ test("practice validates all boundaries and excludes pending or incomplete conte
 });
 
 test("practice creates exact 10/20/30 distinct current versions and idempotent retries", async () => {
-  for (const size of [10,20,30]) {
+  for (const size of [3,10,20,30]) {
     const user = await actor(), key = randomUUID();
     const attempt = await start(user, size, area, key);
     assert.equal(attempt.size, size); assert.equal(attempt.items.length, size); assert.equal(attempt.state, "IN_PROGRESS");
@@ -351,6 +351,18 @@ test("practice reuses image/source presentation and reveals D10 key provenance o
   for(let i=0;i<9;i++) await fixture(300+i,{topic});
   const exam=await source("EXAM"), key=await source("ANSWER_KEY");
   const official=await fixture(400,{topic,exam,key,image:true});
+  // Na mesma área há nove autorais e uma oficial. O filtro estrito não completa com autorais.
+  const strictUser = await actor();
+  const availability = await json("practice", strictUser);
+  const strictArea = availability.officialOnly.areas.find((row: any) => row.name === topic);
+  assert.deepEqual([strictArea.count, strictArea.unseen], [1, 1]);
+  const strictRequest = { requestId: randomUUID(), size: 1, area: topic, source: "OFFICIAL_ONLY" };
+  assert.equal((await request("practice", strictUser, "POST", { ...strictRequest, size: 3 })).status, 409);
+  const strict = await json("practice", strictUser, "POST", strictRequest, 201);
+  assert.equal(strict.source, "OFFICIAL_ONLY");
+  assert.deepEqual(strict.items.map((i: any) => i.question.id), [official.id]);
+  assert.equal((await json("practice", strictUser, "POST", strictRequest, 201)).id, strict.id);
+  assert.equal((await request("practice", strictUser, "POST", { ...strictRequest, source: "OFFICIAL" })).status, 409);
   const user=await actor(), attempt=await start(user,10,topic);
   const item=attempt.items.find((i:any)=>i.question.id===official.id);
   assert.ok(item); secretFree(attempt);

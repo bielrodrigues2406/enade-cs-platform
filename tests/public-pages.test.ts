@@ -260,6 +260,20 @@ test("the public API reads editions and questions without a session and never re
   for (const path of missing) assert.equal((await fetch(`${base}/api/tracks/${path}`)).status, 404, path);
 });
 
+test("a folha pública respeita versão, ordem e lacunas da própria edição", async () => {
+  const path = `/api/tracks/enade-computacao/editions/${YEAR}-licenciatura/answer-sheet`;
+  const sheet = await json(path);
+  assert.equal(sheet.editionId, sources[2]);
+  assert.deepEqual(sheet.items.map((item: any) => item.number), [2, 7, 8]);
+  for (const item of sheet.items) {
+    const q = await json(path.replace("answer-sheet", `questions/${item.number}`));
+    assert.deepEqual(item, { versionId: q.versionId, number: q.number, path: q.path,
+      letters: q.options.map((option: any) => option.letter).join(""), answer: q.officialAnswer.letter });
+  }
+  noSecrets(JSON.stringify(sheet), "folha");
+  assert.equal((await fetch(base + path.replace("licenciatura", "inexistente"))).status, 404);
+});
+
 test("the collection lists each published official question by track and edition, without its text", async () => {
   const { tracks } = await json("/api/collection");
   assert.equal(tracks.some((track: any) => track.id === "poscomp"), false, "família desligada fica de fora");
@@ -330,4 +344,5 @@ test("a question withdrawn after the catalog was cached stops being served", asy
   const html = await page(`${LIC}/q8`, 404);
   assert.ok(html.includes('<meta name="robots" content="noindex" />'));
   assert.equal((await fetch(`${base}/api/tracks/enade-computacao/editions/${YEAR}-licenciatura/questions/8`)).status, 404);
+  assert.equal((await fetch(`${base}/api/tracks/enade-computacao/editions/${YEAR}-licenciatura/answer-sheet`)).status, 404);
 });

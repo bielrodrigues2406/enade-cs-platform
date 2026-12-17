@@ -1,4 +1,4 @@
-import { Controller, Get, Param } from "@nestjs/common";
+import { Controller, Get, Param, Query } from "@nestjs/common";
 import { db } from "./database.js";
 import { fail } from "./api-error.js";
 import { examCovers, type CoverStore } from "./exam-covers.js";
@@ -6,7 +6,7 @@ import { EXAM_FAMILIES, familyEnabledSql, type ExamFamilyId } from "./exam-famil
 import { pageTitles } from "./page-head.js";
 import { imageView, versionImages } from "./question-images.js";
 import {
-  publicCatalog, type PublicCatalog, type PublicEdition, type PublicQuestionRef, type PublicTrack,
+  collectionQuestion, publicCatalog, type PublicCatalog, type PublicEdition, type PublicQuestionRef, type PublicTrack,
 } from "./public-catalog.js";
 import { LIST_EXCERPT_LENGTH, summary } from "./public-page-html.js";
 import { trackEdition, type TrackEdition } from "./track-catalog.js";
@@ -178,6 +178,31 @@ export class PublicPagesController {
     return editionView(track, edition, await trackEdition(track.id, edition.sourceId));
   }
 
+  /** A folha usa as mesmas letras públicas da questão. Nenhuma marcação sai do navegador. */
+  @Get("answer-sheet") async sheet(@Param("trackId") trackId: string, @Param("segment") segment: string) {
+    const { edition } = await findEdition(trackId, segment);
+    const ids = edition.questions.map(question => question.versionId);
+    // Não confiar apenas no cache do catálogo se uma versão saiu do ar.
+    const { rows } = await db.query<{ id: string; correct: string; options: string[] }>(
+      `SELECT q.id, q.correct_option_id AS correct, array_agg(o.id ORDER BY o.position) AS options
+       FROM question_version q
+       JOIN editorial_question c ON c.current_version_id=q.id
+       JOIN question_option o ON o.question_id=q.id
+       WHERE q.id=ANY($1) AND q.editorial_status='PUBLISHED' AND q.origin='OFFICIAL'
+         AND q.exam_source_id=$2 AND ${familyEnabledSql("q")}
+       GROUP BY q.id`, [ids, edition.sourceId],
+    );
+    const versions = new Map(rows.map(row => [row.id, row]));
+    const items = edition.questions.map(({ versionId, number, path }) => {
+      const row = versions.get(versionId);
+      if (!row || row.options.length > LETTERS.length || row.options.length < 2) return notFound();
+      const answer = LETTERS[row.options.indexOf(row.correct)];
+      if (!answer) return notFound();
+      return { versionId, number, path, letters: LETTERS.slice(0, row.options.length), answer };
+    });
+    return { editionId: edition.sourceId, items };
+  }
+
   @Get("questions/:number") async question(
     @Param("trackId") trackId: string,
     @Param("segment") segment: string,
@@ -201,26 +226,50 @@ export class PublicPagesController {
  * versões têm resolução, sem enviar enunciados nem comentários.
  */
 export function collectionView(catalog: PublicCatalog, covers: CoverStore) {
-  return {
-    tracks: catalog.tracks.map((track) => ({
-      id: track.id,
-      editions: track.editions.map(({ path, shortLabel, year, examSha256, questions, questionCount }) => ({
-        path,
-        shortLabel,
-        year,
-        questionCount,
-        cover: covers.byExam.get(examSha256) ?? null,
-        questions: questions.map(({ number, topic, subject, path, versionId, hasResolution }) =>
-          ({ number, topic, subject, path, versionId, hasResolution })),
-      })),
-    })),
-  };
+  return catalogView(catalog, edition => editionMap(edition, covers));
+}
+
+function catalogView<T>(catalog: PublicCatalog, project: (edition: PublicEdition) => T) {
+  return { tracks: catalog.tracks.map(track => ({ id: track.id, editions: track.editions.map(project) })) };
+}
+
+function book({ path, shortLabel, year, questionCount, examSha256 }: PublicEdition, covers: CoverStore) {
+  return { path, shortLabel, year, questionCount, cover: covers.byExam.get(examSha256) ?? null };
+}
+
+function editionMap(edition: PublicEdition, covers: CoverStore) {
+  return { ...book(edition, covers), questions: edition.questions.map(collectionQuestion) };
+}
+
+/** A estante precisa da numeração real, inclusive lacunas, mas só abre a primeira questão. */
+export function shelfIndex(catalog: PublicCatalog, covers: CoverStore) {
+  return catalogView(catalog, edition => ({
+    ...book(edition, covers),
+    firstPath: edition.questions[0]?.path ?? null,
+    numbers: edition.questions.map(question => question.number),
+  }));
 }
 
 /** Leitura pública, sem sessão, do mesmo catálogo das páginas públicas. */
 @Controller("api/collection")
 export class CollectionController {
-  @Get() async collection() {
-    return collectionView(await publicCatalog(), await examCovers());
+  @Get() async collection(@Query("track") trackId?: unknown) {
+    const catalog = await publicCatalog();
+    if (trackId === undefined) return collectionView(catalog, await examCovers());
+    if (typeof trackId !== "string" || !TRACK_ID.test(trackId)) return notFound();
+    const track = catalog.tracks.find(t => t.id === trackId);
+    if (!track) return notFound();
+    return collectionView({ ...catalog, tracks: [track] }, await examCovers());
+  }
+
+  @Get("index") async index() {
+    return shelfIndex(await publicCatalog(), await examCovers());
+  }
+
+  @Get("edition") async edition(@Query("path") path: unknown) {
+    if (typeof path !== "string") return notFound();
+    const edition = (await publicCatalog()).editionsByPath.get(path);
+    if (!edition) return notFound();
+    return { trackId: edition.trackId, ...editionMap(edition, await examCovers()) };
   }
 }

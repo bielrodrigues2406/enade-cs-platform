@@ -5,8 +5,8 @@ import { requireIdentity } from "./session.js";
 import { evaluateAchievements, type AchievementView } from "./achievements.js";
 import { asRecord, type ApiRequest } from "./http-request.js";
 
-// Engajamento (ENG-1): meta diária de questões, sequência de dias, conquistas
-// e ranking de constância. Os dias seguem o horário de Brasília. Conta cada
+// Engajamento (ENG-1): meta diária de questões, sequência e conquistas.
+// Os dias seguem o horário de Brasília. Conta cada
 // questão uma vez por dia, no estudo livre ou em treino/prova.
 
 export const TIME_ZONE = "America/Sao_Paulo";
@@ -100,13 +100,6 @@ export async function engagement(owner: string): Promise<Engagement> {
   return { goal, today: counts.get(today) ?? 0, streak, best, days, achievements };
 }
 
-/** Nome do ranking: primeiro nome e inicial do último ("Maria S."). */
-export function rankingName(name: string | null) {
-  const parts = (name ?? "").trim().split(/\s+/).filter(Boolean);
-  if (!parts.length) return "Estudante";
-  return parts.length > 1 ? `${parts[0]} ${parts.at(-1)!.charAt(0).toUpperCase()}.` : parts[0];
-}
-
 @Controller("api")
 export class EngagementController {
   @Get("me/engagement") async get(@Req() req: ApiRequest) {
@@ -130,50 +123,5 @@ export class EngagementController {
     const user = await requireIdentity(req);
     await db.query("UPDATE achievement_unlock SET seen_at=clock_timestamp() WHERE identity_id=$1 AND seen_at IS NULL", [user.id]);
     return { status: "SEEN" };
-  }
-
-  /**
-   * Ranking de constância: dias com estudo (questão ou flashcard) nos últimos
-   * 7 e 30 dias. Só contas que não saíram do ranking; nunca mostra acerto.
-   */
-  @Get("ranking") async ranking(@Req() req: ApiRequest) {
-    const user = await requireIdentity(req);
-    const rows = (await db.query<{ id: string; name: string | null; days7: number; days30: number; visible: boolean }>(
-      `WITH activity AS (
-         SELECT e.owner_id AS id,(e.answered_at AT TIME ZONE '${TIME_ZONE}')::date AS day FROM answer_event e
-         WHERE e.origin='STUDY' AND e.answered_at > now() - interval '31 days'
-         UNION SELECT p.owner_id,(i.updated_at AT TIME ZONE '${TIME_ZONE}')::date FROM practice_item i
-         JOIN practice_attempt p ON p.id=i.attempt_id WHERE i.option_id IS NOT NULL AND i.updated_at > now() - interval '31 days'
-         UNION SELECT r.identity_id,(r.reviewed_at AT TIME ZONE '${TIME_ZONE}')::date FROM flashcard_review r
-         WHERE r.reviewed_at > now() - interval '31 days'),
-       today AS (SELECT (now() AT TIME ZONE '${TIME_ZONE}')::date AS d)
-       SELECT a.identity_id AS id,a.display_name AS name,a.ranking_visible AS visible,
-         count(DISTINCT x.day) FILTER (WHERE x.day > (SELECT d FROM today) - 7)::int AS days7,
-         count(DISTINCT x.day) FILTER (WHERE x.day > (SELECT d FROM today) - 30)::int AS days30
-       FROM account a JOIN activity x ON x.id=a.identity_id
-       GROUP BY a.identity_id
-       ORDER BY days7 DESC,days30 DESC,a.display_name`,
-    )).rows;
-    const listed = rows.filter((row) => row.visible);
-    const position = (row: (typeof rows)[number]) => listed.indexOf(row) + 1;
-    const me = rows.find((row) => row.id === user.id);
-    const visible = user.email ? (await db.query<{ ranking_visible: boolean }>(
-      "SELECT ranking_visible FROM account WHERE identity_id=$1", [user.id])).rows[0]?.ranking_visible ?? true : false;
-    return {
-      top: listed.slice(0, 20).map((row) => ({
-        position: position(row), name: rankingName(row.name), days7: row.days7, days30: row.days30, me: row.id === user.id,
-      })),
-      me: me ? { position: me.visible ? position(me) : null, days7: me.days7, days30: me.days30 } : null,
-      visible, canJoin: Boolean(user.email),
-    };
-  }
-
-  @Put("me/ranking") async setRanking(@Req() req: ApiRequest, @Body() body: unknown) {
-    const user = await requireIdentity(req);
-    if (!user.email) fail("Crie uma conta para aparecer no ranking.", 403);
-    const visible = asRecord(body).visible;
-    if (typeof visible !== "boolean") fail("Informe se quer aparecer no ranking.", 400);
-    await db.query("UPDATE account SET ranking_visible=$2 WHERE identity_id=$1", [user.id, visible]);
-    return { visible };
   }
 }

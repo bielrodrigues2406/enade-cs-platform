@@ -38,7 +38,12 @@ test("a term matches the start of a word, with a simple stem", () => {
 });
 
 const question = (trackId: string, editionPath: string, number: number, text: string, hasResolution = true) =>
-  ({ trackId, editionPath, number, text: fold(text), hasResolution });
+  ({
+    trackId, editionPath, text: fold(text),
+    row: { label: trackId, question: {
+      versionId: trackId + number, path: editionPath + "/q" + number, number, topic: "Busca", subject: null, hasResolution,
+    } },
+  });
 
 function index(): SearchIndex {
   return {
@@ -57,7 +62,7 @@ function index(): SearchIndex {
 
 test("the search requires every term", () => {
   const found = findQuestions(index(), searchTerms("pilha fila"), null);
-  assert.deepEqual(found.map((item) => item.number), [3, 2]);
+  assert.deepEqual(found.map((item) => item.row.question.number), [3, 2]);
   assert.deepEqual(findQuestions(index(), [], null), [], "sem termos, nenhuma questão");
 });
 
@@ -92,4 +97,25 @@ test("as sugestões com resolução têm contagens próprias no cache", () => {
   assert.deepEqual(resolved.suggestions, [{ term: "árvore", total: 1 }, { term: "pilha", total: 1 }]);
   assert.equal(all.suggestions.find(({ term }) => term === "pilha")?.total, 2);
   assert.deepEqual(searchView(searchIndex, "", "enade-computacao"), all);
+});
+
+test("a página traz 12 referências e continua pela versão mesmo se a ordem mudar", () => {
+  const data = index();
+  data.questions = Array.from({ length: 25 }, (_, i) => question("poscomp", "/poscomp/2024", i + 1, "árvore", i % 2 === 0));
+  const first = searchView(data, "árvore", null, false, null);
+  assert.equal(first.page!.items.length, 12);
+  assert.equal(first.total, 25);
+  assert.equal(first.editions[0].numbers.length, 25);
+  assert.equal(first.page!.next, "poscomp12");
+  data.questions.unshift(question("poscomp", "/poscomp/2025", 99, "árvore", false));
+  const second = searchView(data, "árvore", null, false, first.page!.next);
+  assert.equal(second.page!.items[0].question.number, 13);
+  const last = searchView(data, "árvore", null, false, second.page!.next);
+  assert.deepEqual(last.page!.items.map(i => i.question.number), [25]);
+  assert.equal(last.page!.next, null);
+  const resolved = searchView(data, "", null, true, null);
+  assert.equal(resolved.total, 13);
+  assert.ok(resolved.page!.items.every(item => item.question.hasResolution));
+  assert.equal(searchView(data, "", null, true).total, 0);
+  assert.throws(() => searchView(data, "árvore", null, true, first.page!.next), /lista mudou/);
 });

@@ -45,6 +45,11 @@ export type PublicQuestionRef = {
   imageHashes: string[];
 };
 
+/** Referência pública enxuta. Nunca enviar o texto do índice, excertos ou a chave. */
+export function collectionQuestion({ number, topic, subject, path, versionId, hasResolution }: PublicQuestionRef) {
+  return { number, topic, subject, path, versionId, hasResolution };
+}
+
 export type PublicEdition = {
   trackId: string; sourceId: string; familyId: ExamFamilyId;
   segment: string; path: string;
@@ -96,7 +101,10 @@ export function buildCatalog(rows: readonly CatalogRow[]): PublicCatalog {
     const edition = editions.get(row.sourceId) ?? addEdition(row, tracks, editions);
     const path = `${edition.path}/q${row.number}`;
     const question: PublicQuestionRef = {
-      versionId: row.versionId, number: row.number, title: row.title, topic: row.topic, subject: row.subject, excerpt: row.excerpt,
+      versionId: row.versionId, number: row.number, title: row.title, topic: row.topic, subject: row.subject,
+      // Uma referência bibliográfica solta não identifica a questão no índice.
+      // O enunciado original permanece intacto. SSR e Angular recebem o mesmo trecho.
+      excerpt: /https?:\/\/|www\./i.test(row.excerpt) ? row.subject || row.title : row.excerpt,
       hasResolution: row.hasResolution, path, canonicalPath: path, publishedAt: row.publishedAt, imageHashes: row.imageHashes,
     };
     edition.questions.push(question);

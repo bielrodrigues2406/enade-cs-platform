@@ -63,6 +63,7 @@ import { existsSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { ExamFamiliesController } from "./exam-families-api.js";
 import { TracksController } from "./tracks-api.js";
+import { publicExplanationCredit } from "./public-explanation-credit.js";
 import { allowsExplanation, enabledFamilies, familyEnabledSql } from "./exam-families.js";
 
 async function published(id: string) {
@@ -100,7 +101,7 @@ async function feedback(
     : null;
   return {
     ...(eventId ? { eventId } : {}),
-    explanationCredit: comment ? q.explanationCredit || q.authorCredit : null,
+    explanationCredit: comment ? publicExplanationCredit(q.explanationCredit || q.authorCredit) : null,
     ...(key
       ? {
           answerKey: {

@@ -119,3 +119,48 @@ test("Com resolução filtra antes de contar questões e trilhas, sem mandar o c
   for (const invalid of ["resolved=1&resolved=1", "resolved=sim", "resolved="])
     assert.equal((await search(invalid, 400)).message, "Filtro de resolução inválido.");
 });
+
+test("índice, mapa e página da busca concordam com as versões oficiais ativas", async () => {
+  const index = await fetch(base + "/api/collection/index");
+  assert.equal(index.status, 200);
+  assert.equal(index.headers.get("set-cookie"), null);
+  const { tracks } = await index.json();
+  const shelf = tracks.find((t: any) => t.id === "enade-computacao").editions.find((e: any) => e.path === ENADE);
+  assert.ok(!("questions" in shelf));
+  assert.ok(!JSON.stringify(tracks).includes("versionId"));
+  const map = await fetch(base + "/api/collection/edition?path=" + encodeURIComponent(ENADE));
+  assert.equal(map.status, 200);
+  assert.equal(map.headers.get("set-cookie"), null);
+  const edition = await map.json();
+  assert.deepEqual(shelf.numbers, edition.questions.map((item: any) => item.number));
+  assert.equal(shelf.firstPath, edition.questions[0].path);
+  assert.deepEqual(shelf.cover, edition.cover);
+  const term = q("xerbusão", "enade-computacao");
+  const old = await search(term);
+  assert.ok(!("page" in old));
+  const { page, ...summary } = await search(term + "&page=1");
+  assert.deepEqual(summary, old);
+  assert.deepEqual(page.items.map((item: any) => item.question), edition.questions.slice(0, 2));
+  assert.equal(page.next, null);
+  assert.ok(!JSON.stringify(page).includes(PROMPT_MARK));
+  const tail = await search(term + "&page=1&after=" + encodeURIComponent(page.items[0].question.versionId));
+  assert.deepEqual(tail.page.items, [page.items[1]]);
+  await search(term + "&page=1&after=obsoleta", 409);
+  for (const invalid of ["page=2", "after=1", "page=1&after=", "page=1&after=1&after=2"]) await search(invalid, 400);
+  for (const suffix of ["", "?path=/poscomp/2093", "?path=//example.org", "?path=" + ENADE + "&path=" + PND])
+    assert.equal((await fetch(base + "/api/collection/edition" + suffix)).status, 404);
+});
+
+test("Folhear recebe só os mapas da trilha pública escolhida", async () => {
+  const collection = base + "/api/collection";
+  const full = await (await fetch(collection)).json();
+  const response = await fetch(collection + "?track=enade-computacao");
+  assert.equal(response.status, 200);
+  assert.equal(response.headers.get("set-cookie"), null);
+  const one = await response.json();
+  assert.deepEqual(one.tracks.map((t: any) => t.id), ["enade-computacao"]);
+  assert.deepEqual(one.tracks[0], full.tracks.find((t: any) => t.id === "enade-computacao"));
+  for (const value of ["", "poscomp", "inexistente", "enade-computacao&track=pnd-computacao"]) {
+    assert.equal((await fetch(collection + "?track=" + value)).status, 404);
+  }
+});
