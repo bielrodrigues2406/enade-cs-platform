@@ -32,6 +32,11 @@ test("the core links to generated practice, which opens labelled questions with 
   // A correção leva à lição do conceito cobrado (Biblioteca como centro do estudo).
   const concepts = page.getByRole("complementary", { name: "Conceito cobrado" });
   await expect(concepts).toContainText("Conceitos cobrados");
+  for (const width of [1440, 320, 390]) {
+    await page.setViewportSize({ width, height: 844 });
+    await expect(concepts).toBeVisible();
+    expect(await concepts.evaluate(el => getComputedStyle(el).position)).not.toBe("sticky");
+  }
   const item = concepts.getByRole("listitem").filter({ hasText: "Região crítica e exclusão mútua" });
   await item.getByRole("button", { name: /Ler a lição/ }).click();
   await expect(page).toHaveURL(/\/biblioteca\/sistemas-operacionais\/so-regiao-critica$/);
@@ -71,7 +76,7 @@ test("figures appear where the prompt marks them, with alt text and the AI capti
 test("practice can be set to generated questions only, with the AI notice and badge", async ({ page }) => {
   await page.goto("/treino");
   await page.getByRole("radio", { name: /Só geradas por IA/ }).check();
-  await expect(page.getByRole("note")).toContainText("Treino só com questões geradas por IA.");
+  await expect(page.getByRole("note")).toContainText("Questões geradas por IA são identificadas e não têm revisão humana.");
   await page.getByLabel("Área do treino").selectOption("Algoritmos");
   await page.getByRole("radio", { name: "5 questões" }).check();
   await page.getByRole("button", { name: "Começar treino" }).click();

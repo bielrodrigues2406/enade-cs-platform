@@ -27,11 +27,12 @@ test("answering fills today's goal, unlocks a medal and shows it in Conquistas",
   await expect(medals.getByRole("listitem")).toHaveCount(14);
   await medals.getByRole("button", { name: "Mostrar menos medalhas", exact: true }).click();
   await expect(medals.getByRole("listitem")).toHaveCount(3);
-  // Meta menor: a de hoje fica batida na hora.
+  // A meta reflete a resposta já registrada.
   await page.getByRole("radiogroup", { name: "Meta de questões por dia" }).getByText("3", { exact: true }).click();
   await page.getByRole("radiogroup", { name: "Meta de questões por dia" }).getByText("3", { exact: true }).click();
   await expect(page.getByText(/Faltam 2 questões/)).toBeVisible();
-  await expect(page.getByRole("region", { name: "Ranking de constância" })).toContainText("você");
+  await expect(page.getByRole("region", { name: "Ranking de constância" })).toHaveCount(0);
+  await expect(page.getByRole("heading", { name: "Últimas quatro semanas" })).toBeVisible();
 });
 
 test("a flashcard session flips cards, schedules them and ends with a summary", async ({ page, context }) => {
@@ -56,16 +57,16 @@ test("a flashcard session flips cards, schedules them and ends with a summary", 
   await page.getByRole("button", { name: /^Fácil/ }).click();
   await expect(page.getByRole("heading", { name: "9 revisões" })).toBeVisible();
   await page.getByRole("button", { name: "Ver baralhos" }).click();
-  await expect(page.getByRole("button", { name: /Compiladores/ })).toContainText("0 novos");
+  await expect(page.getByRole("button", { name: /Compiladores/ })).toContainText("Em dia");
 });
 
-test("the library opens a one-page sheet and announces what is coming", async ({ page, context }) => {
+test("the library links directly to the sheets and opens one", async ({ page, context }) => {
   await signUp(context);
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("/");
   await navigateTo(page, "Biblioteca");
   await expect(page.getByRole("heading", { name: "Biblioteca", level: 1 })).toBeVisible();
-  await expect(page.getByText("Plano até a prova")).toBeVisible();
+  await expect(page.getByRole("link", { name: "Ir às fichas de uma página" })).toHaveAttribute("href", "#fichas");
   await expect(page.getByRole("list", { name: "Fichas por assunto", exact: true }).getByRole("listitem")).toHaveCount(12);
   await page.getByRole("button", { name: /Grafos e seus algoritmos/ }).click();
   await expect(page.getByRole("heading", { name: "Grafos e seus algoritmos", level: 1 })).toBeVisible();

@@ -45,6 +45,7 @@ async function start(page: Page, size = 10) {
   await page.goto("/treino");
   await expect(page.getByRole("heading", { name: "Treino parcial", exact: true })).toBeVisible();
   await expect(page.getByLabel("Área do treino")).toBeVisible();
+  await page.getByRole("radio", { name: /Oficiais e autorais/ }).check();
   await page.getByLabel("Área do treino").selectOption(area);
   await page.getByRole("radio", { name: `${size} questões`, exact: true }).check();
   const started = page.waitForResponse((response) => new URL(response.url()).pathname === "/api/practice" && response.request().method() === "POST");
@@ -152,7 +153,13 @@ test("partial practice shows real availability and blocks sizes without enough p
   // Área sem questões: nenhum tamanho é oferecido e não dá para começar.
   await expect(page.getByRole("group", { name: "Quantidade de questões" }).getByRole("radio")).toHaveCount(0);
   await expect(page.getByRole("button", { name: "Começar treino", exact: true })).toBeDisabled();
-  await expect(page.getByText(/^0 questões disponíveis/)).toBeVisible();
+  await expect(page.locator("#practice-availability")).toHaveText("Nenhuma questão disponível. Escolha outra área ou origem.");
+  await expect(page.getByText(/Escolha uma quantidade menor/)).toHaveCount(0);
+  await expect(page.getByRole("radio", { name: /Só oficiais/ })).toBeChecked();
+  await page.getByLabel("Área do treino").selectOption(area);
+  await expect(page.locator("#practice-availability")).toContainText("1 questão disponível");
+  await expect(page.locator(".practice-source-notice")).toHaveCount(0);
+  await page.getByRole("radio", { name: /Oficiais e autorais/ }).check();
   await page.getByLabel("Área do treino").selectOption(area);
   await expect(page.getByRole("radio", { name: "30 questões", exact: true })).toBeEnabled();
   await navigateTo(page, "Caderno de erros");
@@ -160,7 +167,7 @@ test("partial practice shows real availability and blocks sizes without enough p
   await page.reload();
   await expect(page.getByRole("heading", { name: "Caderno de erros", exact: true })).toBeVisible();
 });
-for (const size of [10, 20, 30]) {
+for (const size of [3, 10, 20, 30]) {
   test(`partial practice pins ${size} distinct items and finalizes with unanswered items`, async ({ page }) => {
     const view = await start(page, size);
     expect(view.items).toHaveLength(size);
@@ -238,6 +245,7 @@ test("the result rebuilds a practice with the misses, and areas offer a timed si
 test("the rhythm prompt waits six active minutes and marks before advancing, once per question", async ({ page }) => {
   await page.clock.install();
   await page.goto("/treino");
+  await page.getByRole("radio", { name: /Oficiais e autorais/ }).check();
   await page.getByLabel("Área do treino").selectOption(area);
   await page.getByRole("radio", { name: "10 questões", exact: true }).check();
   await page.getByRole("checkbox", { name: /Com cronômetro:/ }).check();

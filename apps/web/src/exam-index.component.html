@@ -1,9 +1,6 @@
 <section class="ix" id="todas-as-provas" tabindex="-1" aria-labelledby="ix-title">
   <div class="ix-head">
-    <div>
-      <h2 id="ix-title">Todas as provas</h2>
-      <p>{{ summary() }}</p>
-    </div>
+    <h2 id="ix-title">Todas as provas</h2>
     @if (filterable()) {
       <label class="ix-filter">
         <span class="visually-hidden">Filtrar exames e cursos</span>
@@ -34,6 +31,13 @@
       </ul>
     </section>
   } @empty {
-    <p class="ix-empty">Nada com “{{ filter().trim() }}”.</p>
+    @if (!showOrderPreview()) { <p class="ix-empty">Nenhuma prova para “{{ filter().trim() }}”.</p> }
+  }
+  @if (showOrderPreview()) {
+    <section class="ix-preview" aria-labelledby="order-title">
+      <h3 id="order-title">OAB</h3>
+      <p>Exame de Ordem <span>1ª fase</span></p>
+      <strong>Em breve</strong>
+    </section>
   }
 </section>

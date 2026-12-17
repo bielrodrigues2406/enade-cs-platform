@@ -397,7 +397,7 @@ test("authoring, independent rejection/publication, version replacement and hist
     const topicFilter = page.getByLabel("Assunto", { exact: true });
     await expect(topicFilter).toContainText("Matemática discreta");
     await topicFilter.selectOption({ label: "Matemática discreta" });
-    await page.getByRole("button", { name: "Filtrar", exact: true }).click();
+    await page.getByRole("button", { name: "Buscar", exact: true }).click();
     await expect(page.locator(".question-list > li")).toHaveCount(1);
     await expect(topicFilter).toContainText("Algoritmos");
     await page

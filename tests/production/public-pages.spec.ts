@@ -271,7 +271,7 @@ test("an address under the track that is not a page answers 404 and leads back t
   await markWindow(page);
   await page.getByRole("link", { name: `Ver as provas de ${TRACK.name}` }).click();
   await expect(page).toHaveURL(ORIGIN + TRACK.path);
-  await expect(page.locator(".in-kicker")).toHaveText(new RegExp(`^${TRACK.name} · `));
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText(TRACK.name);
   expect(await windowKept(page)).toBe(true);
   expect(errors).toEqual([]);
 });
@@ -306,7 +306,9 @@ test("o resultado compara as tentativas da seleção e refaz a questão no ender
   await page.getByRole("button", { name: "Refazer a questão 2" }).click();
   await expect(page).toHaveURL(ORIGIN + EDITION + "/q2");
   await answer(0);
-  await expect(page.getByText("Antes, B. Agora, A. Resposta correta.")).toHaveCount(1);
+  await expect(page.locator(".verdict")).toHaveText("Antes, B. Agora, A. Você acertou.");
+  await expect(page.locator(".letters small")).toHaveText(["Acertou", "Antes"]);
+  await expect(page.locator(".letters")).toBeInViewport();
   await page.getByRole("button", { name: "Ver resultado" }).click();
   await expect(totals).toHaveText(["1 de 2", "2 de 2"]);
   await expect(page.locator("app-study-result li")).toHaveCount(2);
@@ -361,6 +363,8 @@ test("a correção mantém o original aberto e refazer começa sem seleção", a
   await page.keyboard.press("Enter");
   await expect(page.locator(".evidence .prompt")).toContainText("enunciado da questão 2");
   await expect(page.locator(".compare mark")).toHaveText(["B", "A"]);
+  await expect(page.locator(".verdict")).toHaveClass(/visually-hidden/);
+  await expect(page.locator(".letters small")).toHaveText(["Gabarito", "Marquei"]);
   await page.locator(".letters button").first().click();
   await expect(page.locator("#comparison")).toContainText("Você marcou B");
   await page.getByRole("button", { name: "Refazer", exact: true }).click();
@@ -387,6 +391,9 @@ test("a última alternativa fica acima da ação fixa, inclusive com movimento r
     expect(await last.evaluate(el => el.getBoundingClientRect().bottom))
       .toBeLessThanOrEqual(await page.locator(".dock").evaluate(el => el.getBoundingClientRect().top));
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
+    expect(await page.evaluate(() => document.documentElement.scrollHeight)).toBeLessThanOrEqual(height);
+    await expect(page.locator("app-study-reader .toolbar")).toBeInViewport({ ratio: 1 });
+    await expect(page.locator("app-study-reader .dock")).toBeInViewport({ ratio: 1 });
   }
 });
 
@@ -445,8 +452,9 @@ test("o início retoma a edição, compara só a pedido e mantém a seleção ao
     : route.continue());
   await page.goto(ORIGIN);
   const recap = page.locator("app-edition-recap");
-  await expect(recap.locator("h2")).toContainText(TOPICS[2]);
-  await expect(recap.locator('[aria-current="step"]')).toHaveText("3");
+  await expect(recap.locator("h1")).toContainText(TOPICS[2]);
+  await expect(recap.locator(".reference")).toContainText("Questão 3");
+  await expect(recap.getByRole("button", { name: "Continuar" })).toBeVisible();
   await expect(page.locator(".news-nudge")).toHaveCount(0);
   expect(calls).toBe(0);
   await recap.locator("summary").focus();
@@ -479,7 +487,8 @@ test("visitante que volta à entrada abre a última questão e recupera o result
   await page.close();
   await next.goto(ORIGIN);
   await expect(next.locator(".continue-reference")).toContainText("Questão 3 · Última");
-  await next.getByRole("button", { name: "Continuar", exact: true }).click();
+  await expect(next.locator(".in-flight .in-card")).toHaveCount(0);
+  await next.getByRole("button", { name: "Rever resposta", exact: true }).click();
   await expect(next).toHaveURL(ORIGIN + EDITION + "/q3");
   await next.getByRole("button", { name: "Ver resultado" }).click();
   await expect(next.locator(".totals strong")).toHaveText(["1 de 1", "1 de 1"]);

@@ -45,11 +45,8 @@ const SEARCH_DEBOUNCE_MS = 140;
 const RESULT_PAGE_SIZE = 12;
 /** Id do campo de busca: o atalho "/" e o botão "Buscar um assunto" levam a ele. */
 export const LANDING_SEARCH_ID = "isso-ja-caiu-assunto";
-const HOME_ASK_LEAD = "Busque um assunto. As provas onde ele caiu se acendem, com o número de questões.";
+const HOME_ASK_LEAD = "Veja em quais provas o assunto apareceu.";
 const HEADING = "Estude pelas provas que já caíram.";
-/** Curso sem provas publicadas: o título não promete o que ainda não está aqui. */
-const PENDING_HEADING = "As provas estão a caminho.";
-
 type LoadState = "loading" | "ready" | "error";
 
 /** Acervo da última visita, enquanto a aba estiver aberta: voltar à página não pisca vazia. */
@@ -85,16 +82,14 @@ export class LandingComponent implements OnInit, OnChanges, OnDestroy {
   readonly bookmark = computed(() => {
     const last = this.history.last();
     if (this.course() || last?.kind !== "question") return null;
-    if (!last.path) return { id: last.id, title: last.title, reference: "Banco de questões" };
+    if (!last.path) return { id: last.id, title: last.title, completed: last.completed, reference: "Banco de questões" };
     for (const track of this.collection()?.tracks ?? []) {
       for (const edition of track.editions) {
         const at = edition.questions.findIndex(q => q.versionId === last.id && q.path === last.path);
         if (at < 0) continue;
         const q = edition.questions[at];
-        const left = edition.questions.length - at - 1;
         const family = this.tracks().find(t => t.id === track.id)?.family.name ?? "";
-        const rest = left === 0 ? "Última" : left === 1 ? "Falta 1" : "Faltam " + left;
-        return { id: last.id, title: q.subject || q.topic, reference: `${family} ${edition.year} · Questão ${q.number} · ${rest}` };
+        return { id: last.id, completed: last.completed, title: q.subject || q.topic, reference: `${family} ${edition.year} · Questão ${q.number}${at === edition.questions.length - 1 ? " · Última" : ""}` };
       }
     }
     return null;
@@ -124,7 +119,11 @@ export class LandingComponent implements OnInit, OnChanges, OnDestroy {
     return course ? this.allShelves().filter((shelf) => shelf.track.id === course) : this.allShelves();
   });
   readonly facts = computed(() => collectionFacts(this.shelves()));
-  readonly fan = computed(() => (this.course() ? courseFan(this.shelves()[0] ?? null) : fanPaths(this.shelves())));
+  readonly fan = computed(() => {
+    // A volta de quem já está estudando leva direto à atividade.
+    if (this.bookmark() || this.signedIn()) return [];
+    return this.course() ? courseFan(this.shelves()[0] ?? null) : fanPaths(this.shelves());
+  });
   readonly kicker = computed(() => {
     const track = this.courseTrack();
     return track ? courseKicker(track, this.shelves()[0] ?? null) : null;
@@ -139,7 +138,7 @@ export class LandingComponent implements OnInit, OnChanges, OnDestroy {
   });
   /** Há provas para escolher: a página inicial e os cursos já publicados. */
   readonly browsable = computed(() => this.courseTrack()?.available ?? true);
-  readonly heading = computed(() => (this.browsable() ? HEADING : PENDING_HEADING));
+  readonly heading = computed(() => this.courseTrack()?.name ?? HEADING);
 
   /** Texto digitado, escopo escolhido e o último resultado mostrado. */
   readonly query = signal("");
@@ -272,14 +271,20 @@ export class LandingComponent implements OnInit, OnChanges, OnDestroy {
     this.afterRender(() => this.flight?.invalidate());
   }
 
-  /** "Escolher uma prova": desce até a estante. */
+  /** Com filtros ativos a busca explica por que algumas provas não aparecem. */
   goToShelf() {
-    this.ask()?.nativeElement.scrollIntoView({ behavior: scrollBehavior() });
+    const shelf = this.shelf()?.nativeElement as HTMLElement | undefined;
+    if (!shelf || this.query() || this.scope() !== this.course() || this.resolved()) {
+      this.goToSearch();
+      return;
+    }
+    shelf.scrollIntoView({ behavior: scrollBehavior() });
+    shelf.querySelector<HTMLAnchorElement>("a")?.focus({ preventScroll: true });
   }
 
   /** "Buscar um assunto": desce até a busca e põe o cursor nela. */
   goToSearch() {
-    this.goToShelf();
+    this.ask()?.nativeElement.scrollIntoView({ behavior: scrollBehavior() });
     this.searchInput()?.focus({ preventScroll: true });
   }
 

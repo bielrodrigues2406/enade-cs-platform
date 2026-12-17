@@ -34,7 +34,7 @@ test("home shows the study board and leads to study and back", async ({
   await expect(page.locator(".home-mascot-slot app-dudu-figure")).toHaveCount(0);
   await page.unroute("**/api/me/progress");
   await expect(page.getByRole("heading", { level: 1 })).toHaveText(
-    "Boa noite. Faltam 32 dias para o ENADE.",
+    "Faltam 32 dias para o ENADE.",
   );
   for (const name of [
     "Para você estudar",
@@ -59,12 +59,15 @@ test("home shows the study board and leads to study and back", async ({
     page.getByRole("link", { name: "Início", exact: true }).first(),
   ).toHaveAttribute("aria-current", "page");
 
-  await page.getByRole("button", { name: /^Começar por: / }).click();
+  const first = page.getByRole("button", { name: /^Começar por: / });
+  const title = (await first.getAttribute("aria-label"))!.replace(/^Começar por: /, "");
+  await first.click();
   await expect(page.locator(".prompt")).toBeVisible();
   await expect(page).toHaveURL(/\/questoes$/);
 
   await goHome(page);
-  await expect(page.getByRole("heading", { level: 1 })).toContainText("ENADE");
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText(title);
+  await expect(page.locator(".home-cover .cover-primary")).toHaveAccessibleName("Continuar");
   await expect(page).toHaveURL(/\/$/);
 
   await navigateTo(page, "Banco de questões");
@@ -101,11 +104,10 @@ test("home is reachable by keyboard and shows saved progress", async ({
   await expect(
     page.getByRole("region", { name: "Seu andamento" }),
   ).toContainText(/1 de \d+/);
-  await expect(page.locator(".cover-summary")).toContainText(
-    /Você respondeu 1 de \d+/,
-  );
+  // A contagem fica em "Seu andamento". O topo só leva de volta à questão.
+  await expect(page.locator(".cover-summary")).toHaveCount(0);
   await expect(
-    page.getByRole("button", { name: "Continuar", exact: true }),
+    page.locator(".home-cover").getByRole("button", { name: /^(Continuar|Rever resposta)$/ }),
   ).toBeVisible();
 });
 
@@ -159,7 +161,8 @@ test("an area simulation starts from the home page and opens on its first questi
   await goHome(page);
   const leave = page.getByRole("dialog", { name: "Sair agora?" });
   await leave.getByRole("button", { name: "Pausar e sair" }).click();
-  await expect(page.getByRole("heading", { name: "Em andamento" })).toBeVisible();
+  await expect(page.locator(".cover-summary")).toContainText("Respostas salvas");
+  await expect(page.locator(".home-todo").getByText("Retomar", { exact: true })).toHaveCount(0);
   await page.getByRole("button", { name: /^Retomar: Treino de Redes/ }).click();
   await expect(page.getByRole("heading", { name: /^Questão 1 de \d+$/, level: 1 })).toBeVisible();
 });
@@ -210,9 +213,9 @@ test("home reflows without horizontal scrolling", async ({ page }) => {
 test("the library leads the menu and the home suggests where to study", async ({ page }) => {
   await page.goto("/");
   const card = page.locator(".todo-group").filter({ has: page.getByRole("heading", { name: "Estudar na Biblioteca" }) });
-  await expect(card).toContainText("Área prioritária");
+  await expect(card).toContainText("15,1% das específicas do ENADE");
   await expect(card).toContainText("Algoritmos");
-  await card.getByRole("button", { name: "Ler as lições" }).click();
+  await card.getByRole("button", { name: "Ler as 13 lições" }).click();
   await expect(page).toHaveURL(/\/biblioteca\/algoritmos$/);
   await expect(page.getByRole("heading", { name: "Algoritmos", level: 1 })).toBeVisible();
 

@@ -2,10 +2,8 @@
 .core-map { margin: 0 0 var(--space-10); }
 .core-map h2 { margin: 0; font-size: clamp(1.6rem, 1.2rem + 1.4vw, 2.3rem); line-height: 1.1; letter-spacing: -0.02em; }
 .core-lede { max-width: 62ch; margin: var(--space-3) 0 var(--space-5); color: var(--color-text-muted); }
-.core-start { margin: 0 0 var(--space-3); font-size: var(--text-sm); font-weight: 600; }
 
 .core-list { margin: 0; padding: 0; list-style: none; border-top: 1px solid var(--color-border); }
-.core-list li { animation: core-rise 420ms cubic-bezier(0.22, 1, 0.36, 1) both; animation-delay: calc(var(--delay, 0) * 28ms); }
 .core-row {
   display: grid;
   grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr) auto;
@@ -74,38 +72,31 @@
 .core-general strong { font-family: var(--font-reading); font-size: 1.25rem; font-weight: 400; }
 .core-general-text { font-size: var(--text-sm); color: var(--color-text-muted); }
 .core-general-meta { font-size: var(--text-xs); font-weight: 600; color: var(--color-accent); }
-.core-note { margin: var(--space-3) 0 0; font-size: var(--text-xs); color: var(--color-text-muted); }
 
-@keyframes core-rise { from { opacity: 0; transform: translateY(6px); } }
 @media (max-width: 640px) {
   .core-row { grid-template-columns: minmax(0, 1fr) auto; row-gap: var(--space-2); }
   .core-row-weight { grid-column: 1 / -1; grid-row: 2; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .core-list li { animation: none; }
   .core-weight-bar span { transition: none; }
 }
-
-/* Áreas com lições em destaque (07/11): capa inteira, sem corte, e um caminho direto. */
-.core-featured { margin: 0 0 var(--space-8); }
-.core-featured-title { margin: 0; font-family: var(--font-mono); font-size: var(--text-xs); font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase; color: var(--color-text-muted); }
-.core-featured-lede { max-width: 62ch; margin: var(--space-2) 0 var(--space-4); color: var(--color-text-muted); font-size: var(--text-sm); }
-.core-featured-list { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr)); gap: var(--space-4); margin: 0; padding: 0; list-style: none; }
-.core-featured-card { display: flex; flex-direction: column; height: 100%; overflow: hidden; border: 1px solid var(--color-border); border-radius: 14px; background: var(--color-surface); }
-.core-featured-card img { display: block; width: 100%; height: auto; aspect-ratio: 3 / 2; border-bottom: 1px solid var(--color-border); }
-.core-featured-body { display: flex; flex: 1; flex-direction: column; align-items: flex-start; gap: var(--space-2); padding: var(--space-4); }
-.core-featured-meta { margin: 0; font-family: var(--font-mono); font-size: var(--text-xs); letter-spacing: 0.06em; color: var(--color-accent); }
-.core-featured-body h4 { margin: 0 0 var(--space-2); font-family: var(--font-reading); font-size: 1.35rem; line-height: 1.2; }
-.core-featured-body button { margin-top: auto; }
-.core-has-lessons { padding: 1px var(--space-2); border: 1px solid var(--color-accent); border-radius: 999px; font-size: var(--text-xs); font-style: normal; font-weight: 600; color: var(--color-accent); }
-.core-featured-card h4 { letter-spacing: -.025em; }
-@media (max-width: 530px) {
-  .core-featured-card { display: grid; grid-template-columns: 31% minmax(0,1fr); }
-  .core-featured-card img { height: 100%; object-fit: cover; object-position: 72%; border: 0; }
-  .core-featured-body { padding: var(--space-3); }
-  .core-featured-body button { font-size: var(--text-sm); }
+.core-featured { margin-bottom: var(--space-8); }
+.core-featured-list { list-style: none; margin: var(--space-3) 0 0; padding: 0; }
+.core-featured-list li { border-bottom: 1px solid var(--color-border); }
+.core-index-link {
+  width: 100%;
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: var(--space-1) var(--space-4);
+  text-align: start;
+  padding: var(--space-4) 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  color: var(--color-text);
+  font: 500 1.45rem/1.25 var(--font-reading);
 }
-@media (prefers-reduced-motion: no-preference) {
-  .core-featured-card img { transition: transform 240ms var(--ease-out); }
-  .core-featured-card:is(:focus-within,:hover) img { transform: scale(1.04); }
-}
+.core-index-link small, .core-has-lessons { font: 500 var(--text-sm)/1.4 var(--font-ui); color: var(--color-study); }
+.core-index-link:hover:not(:disabled) { color: var(--color-study); background: transparent; text-decoration: underline; }

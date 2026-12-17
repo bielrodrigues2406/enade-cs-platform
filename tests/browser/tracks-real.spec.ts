@@ -103,8 +103,7 @@ test("real API serves the /enade/computacao course page with the family base fir
   await page.setViewportSize({ width: 1280, height: 900 });
   await page.goto("/enade/computacao");
 
-  await expect(page.getByRole("heading", { name: "Estude pelas provas que já caíram.", level: 1 })).toBeVisible();
-  await expect(page.locator(".in-kicker")).toHaveText(/^ENADE Computação/);
+  await expect(page.getByRole("heading", { name: "ENADE Computação", level: 1 })).toBeVisible();
   const exam = page.getByRole("region", { name: "Como é a prova." });
   // Formação Geral é da família (ENADE) e abre a lista; Redes é do curso.
   await expect(exam.locator(".cx-areas button").first()).toHaveText(/^Formação Geral/);
@@ -126,8 +125,7 @@ test("real API serves the /poscomp course page and an area opens the filtered ba
   await page.setViewportSize({ width: 1280, height: 900 });
   await page.goto("/poscomp");
 
-  await expect(page.getByRole("heading", { name: "Estude pelas provas que já caíram.", level: 1 })).toBeVisible();
-  await expect(page.locator(".in-kicker")).toHaveText(/^POSCOMP/);
+  await expect(page.getByRole("heading", { name: "POSCOMP", level: 1 })).toBeVisible();
   const exam = page.getByRole("region", { name: "Como é a prova." });
   await expect(exam.getByText("Tecnologia de Computação").first()).toBeVisible();
 

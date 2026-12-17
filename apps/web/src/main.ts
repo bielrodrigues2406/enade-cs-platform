@@ -873,7 +873,7 @@ class App {
       const q = await this.api<Question>("questions/" + encodeURIComponent(id));
       if (request !== this.requestNumber) return;
       this.showQuestion(q, retry, request);
-      this.resume.record({ kind: "question", id: q.id, title: q.title, trackId: this.tracks.activeTrackId() });
+      this.resume.record({ kind: "question", id: q.id, title: q.title, completed: !retry && !!q.answer?.correct, trackId: this.tracks.activeTrackId() });
     } catch (err) {
       if (request === this.requestNumber) this.error.set(this.message(err));
     } finally {
@@ -901,7 +901,8 @@ class App {
       ) {
         if (answer.eventId) this.studySession.record(answer.eventId);
         const page = this.publicQuestion();
-        if (page) this.rememberEdition(q, page);
+        if (page) this.rememberEdition({ ...q, answer }, page);
+        else this.resume.record({ kind: "question", id: q.id, title: q.title, completed: answer.correct, trackId: this.tracks.activeTrackId() });
         this.question.set({ ...q, answer });
         this.editing.set(false);
         // Meta, sequência e conquistas mudam a cada resposta.
@@ -1246,7 +1247,7 @@ class App {
   }
 
   private rememberEdition(question: Question, page: PublicQuestion) {
-    this.resume.record({ kind: "question", id: question.id, title: question.title, path: page.path,
+    this.resume.record({ kind: "question", id: question.id, title: question.title, path: page.path, completed: question.answer?.correct === true,
       trackId: page.track.id, coverUrl: page.coverUrl, eventIds: this.studySession.events() });
   }
 

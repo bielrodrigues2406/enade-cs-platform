@@ -106,14 +106,14 @@
   scroll-margin-block: calc(var(--header-height) + var(--space-2)) var(--space-5);
 }
 .pe-map a, .pe-legend span::before {
-  background: var(--color-study-soft);
-  color: var(--color-study-ink);
+  background: var(--color-paper);
+  color: var(--color-text);
   border: 1px solid var(--color-border-control);
 }
 .pe-map a.resolved, .pe-legend span.resolved::before {
-  border-color: transparent;
-  background: var(--color-study);
-  color: var(--color-paper);
+  border-color: var(--color-border-control);
+  background: var(--color-study-soft);
+  color: var(--color-study-ink);
 }
 .pe-map li .missing, .pe-legend span.missing::before {
   border: 1px dashed var(--color-border-control);
@@ -131,7 +131,7 @@
   background: var(--color-study-ink);
   clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 73%, 0 100%);
 }
-.pe-map a.marked:is(.resolved, :hover, :focus-visible)::after { background: var(--color-highlight); }
+.pe-map a.marked:is(:hover, :focus-visible)::after { background: var(--color-highlight); }
 .pe-map a:is(:hover, :focus-visible) {
   text-decoration: underline;
   text-underline-offset: 3px;

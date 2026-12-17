@@ -52,6 +52,7 @@ export class FlashcardsComponent {
   private reviewed = new Set<string>();
 
   readonly current = computed(() => this.queue()[0] ?? null);
+  readonly hasNew = computed(() => this.decks()?.some((deck) => deck.fresh > 0));
   readonly totalDue = computed(() => (this.decks() ?? []).reduce((sum, d) => sum + d.due, 0));
   readonly progress = computed(() => {
     const left = this.queue().length;

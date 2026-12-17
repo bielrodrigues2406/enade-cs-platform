@@ -18,6 +18,8 @@ test("the public page is the presentation, without the study sidebar or the exam
   await expect(page.getByRole("heading", { name: "Seu caderno lembra o que você errou.", level: 2 })).toBeAttached();
   await expect(page.getByRole("complementary", { name: "Sobre este caderno" })).toBeHidden();
   await expect(page.locator("header app-exam-shelf")).toHaveCount(0);
+  const preview = page.getByRole("region", { name: "OAB", exact: true });
+  await expect(preview).toHaveCount(0);
   // Com o acervo vazio, a página diz isso em vez de mostrar uma busca sem provas.
   const collection = (await (await page.request.get("/api/collection")).json()) as { tracks: { editions: unknown[] }[] };
   if (!collection.tracks.some((track) => track.editions.length)) {

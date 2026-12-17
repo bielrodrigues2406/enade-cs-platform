@@ -88,6 +88,25 @@ function watchErrors(page: Page): string[] {
 const book = (page: Page, year: number) => page.locator(`.vt-book[data-path="/enade/computacao/${year}-bacharelado"]`);
 const search = (page: Page) => page.getByRole("searchbox", { name: "Assunto" });
 
+test("o rodapé mantém os links acessíveis com texto a 200%", async ({ page }) => {
+  await page.goto(ORIGIN + "/");
+  const footer = page.locator(".site-footer");
+  const contact = footer.getByRole("link", { name: "direitos@cadernocc.com.br" });
+  await expect(contact).toBeVisible();
+  await page.evaluate(() => {
+    document.documentElement.style.fontSize = "200%";
+  });
+  for (const width of [320, 390, 768, 1440]) {
+    await page.setViewportSize({ width, height: 844 });
+    const overflow = await footer.evaluate(el => el.scrollWidth - el.clientWidth);
+    expect(overflow, `rodapé em ${width}px`).toBeLessThanOrEqual(1);
+    await contact.focus();
+    await expect(contact).toBeInViewport({ ratio: 1 });
+    await page.keyboard.press("Tab");
+    await expect(footer.getByRole("button", { name: /Dudu/ })).toBeFocused();
+  }
+});
+
 test("the covers fan out on the fold, land on the shelf and open their exam", async ({ page }) => {
   const errors = watchErrors(page);
   await page.goto(ORIGIN + "/");
@@ -98,15 +117,40 @@ test("the covers fan out on the fold, land on the shelf and open their exam", as
   await expect(page.locator(".in-card")).toHaveCount(await page.locator(".vt-book").count());
   await expect(page.locator(".vt-book.is-aloft").first()).toBeAttached();
 
-  // Ao chegar na busca, todas as cópias pousaram e as capas de verdade aparecem.
+  await expect(page.locator(".vt-print")).toHaveCount(0);
+
+  // Ao chegar na estante, as cópias pousaram e o teclado já está no primeiro curso.
   await page.getByRole("button", { name: "Escolher uma prova" }).click();
   await expect(page.locator(".vt-book.is-aloft")).toHaveCount(0);
   await expect(book(page, 2095).locator("img")).toBeVisible();
+  await expect(page.locator("app-cover-shelf a").first()).toBeFocused();
+  await expect(page.locator(".vt-head").first()).toBeInViewport();
+  await expect(search(page)).not.toBeInViewport();
 
   await book(page, 2095).click();
   await expect(page).toHaveURL(`${ORIGIN}/enade/computacao/2095-bacharelado`);
   await expect(page.locator("app-landing")).toHaveCount(0);
   expect(errors).toEqual([]);
+});
+
+test("slow covers never display empty sheets and the shelf still responds to the keyboard", async ({ page }) => {
+  let release!: () => void;
+  const ready = new Promise<void>((resolve) => { release = resolve; });
+  await page.route("**/api/exam-covers/**", async (route) => {
+    await ready;
+    await route.continue();
+  });
+  try {
+    await page.goto(ORIGIN + "/", { waitUntil: "domcontentloaded" });
+    await expect(page.locator(".in-card").first()).toBeAttached();
+    await expect(page.locator(".in-card:visible")).toHaveCount(0);
+    await expect(page.getByRole("button", { name: "Escolher uma prova" })).toBeEnabled();
+  } finally {
+    release();
+  }
+  await expect(page.locator(".in-card:visible").first()).toBeVisible();
+  await page.locator(".in-pile").press("Enter");
+  await expect(page.locator("app-cover-shelf a").first()).toBeFocused();
 });
 
 test("Isso já caiu? lights the exams where the subject fell and the lit cover opens its first question", async ({ page }) => {
@@ -126,6 +170,8 @@ test("Isso já caiu? lights the exams where the subject fell and the lit cover o
   await expect(page.locator("#in-count")).toContainText(`sobre “${TERM}”`);
   await expect(page.locator(".vt-book.is-hit")).toHaveCount(2);
   await expect(book(page, 2094)).toHaveClass(/is-miss/);
+  await expect(book(page, 2094).locator(".vt-print")).toHaveCount(0);
+  await expect(book(page, 2095).locator(".vt-tick.on")).toHaveCount(1);
   await expect(book(page, 2095)).toHaveAttribute("href", "/enade/computacao/2095-bacharelado/q2");
   await expect(page.getByRole("button", { name: new RegExp(`^${TERM}, `) })).toHaveAttribute("aria-pressed", "true");
 
@@ -191,4 +237,34 @@ test("mapa respeita o tamanho oficial, mostra lacunas sem link e abre uma quest�
   await link.press("Enter");
   await expect(page).toHaveURL(ORIGIN + path + "/q2");
   expect(errors).toEqual([]);
+});
+
+test("a paused or reversed flight never paints over the mobile search", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto(ORIGIN + "/");
+  await expect(page.locator(".in-card.has-cover").first()).toBeVisible();
+  // Em WebKit sem blur, a transparência deixava passar as ações da dobra.
+  await expect(page.locator("header").first()).toHaveCSS("background-color", "rgb(255, 255, 255)");
+  for (const y of [240, 320, 240]) {
+    await page.evaluate(y => scrollTo({ top: y, behavior: "instant" }), y);
+    await expect.poll(() => page.evaluate(() => scrollY)).toBe(y);
+    const covered = await page.evaluate(async () => {
+      await new Promise(requestAnimationFrame);
+      // Inclua a camada decorativa na verificação da ordem de pintura.
+      const flight = document.querySelector<HTMLElement>(".in-flight")!;
+      flight.style.pointerEvents = "auto";
+      try {
+        return ["#in-ask-title", ".in-search input"].filter(selector => {
+          const node = document.querySelector(selector)!;
+          const r = node.getBoundingClientRect();
+          const top = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
+          return !top || !node.contains(top);
+        });
+      } finally { flight.style.removeProperty("pointer-events"); }
+    });
+    expect(covered).toEqual([]);
+  }
+  await search(page).focus();
+  await expect(search(page)).toBeFocused();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(390);
 });

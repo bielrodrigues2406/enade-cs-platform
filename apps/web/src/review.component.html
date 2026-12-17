@@ -2,13 +2,13 @@
       <h1>Caderno <i>de erros</i></h1>
     </div>
     @if (notebook(); as data) {
-      @if (data.summary.answered) {
+      @if (data.summary.answered > 1 && data.summary.incorrect) {
         <section class="balance" aria-label="Resumo das respostas salvas">
           <p><strong>{{ data.summary.incorrect }}</strong>
             {{ data.summary.incorrect === 1 ? "questão a retomar" : "questões a retomar" }}
             de {{ data.summary.answered }} {{ data.summary.answered === 1 ? "questão distinta" : "questões distintas" }}.
           </p>
-          @if (data.summary.incorrect) {
+          @if (data.summary.incorrect > 1) {
             <div class="timeline" aria-hidden="true">
               <span [style.flex-grow]="data.summary.ready"></span>
               <span [style.flex-grow]="data.summary.incorrect - data.summary.ready"></span>
@@ -26,36 +26,8 @@
         </section>
       }
     }
-    @if (notebook()?.summary?.incorrect) {
-    <form class="review-filters" (ngSubmit)="load(0)">
-      <div>
-        <label for="review-topic">Assunto para retomar</label>
-        <select
-          id="review-topic"
-          name="topic"
-          [(ngModel)]="topic"
-          [disabled]="loading() || opening"
-        >
-          <option value="">Todos os assuntos</option>
-          @for (row of notebook()?.topics || []; track row.topic) {
-            <option [value]="row.topic">
-              {{ row.topic }} · {{ row.incorrect }} a retomar
-            </option>
-          }
-        </select>
-      </div>
-      <button type="submit" [disabled]="loading() || opening">
-        Filtrar erros
-      </button>
-      <button
-        class="text-button"
-        type="button"
-        (click)="load()"
-        [disabled]="loading() || opening"
-      >
-        Atualizar caderno
-      </button>
-    </form>
+    @if ((notebook()?.summary?.incorrect ?? 0) > 1 || topic) {
+      <ng-container [ngTemplateOutlet]="filters" />
     }
     @if (loading()) {
       <p role="status">Carregando seu caderno de erros…</p>
@@ -102,6 +74,7 @@
           }
         </section>
       } @else {
+        @if (data.summary.incorrect > 1) {
         <div class="results-heading">
           <h2>Questões a retomar</h2>
           <p>
@@ -110,6 +83,7 @@
           </p>
         </div>
         <p class="review-order">As prontas vêm primeiro. Cada questão entra na revisão um dia depois do erro.</p>
+        }
         <ol class="question-list review-list" [attr.start]="data.offset + 1">
           @for (row of data.items; track row.id) {
             <li>
@@ -147,8 +121,12 @@
             </li>
           }
         </ol>
+        @if (data.summary.incorrect === 1 && data.topics.length > 1 && !topic) {
+          <ng-container [ngTemplateOutlet]="filters" />
+        }
+        @if (pages(data) > 1) {
         <nav
-          class="review-pagination" [class.single]="pages(data) === 1"
+          class="review-pagination"
           aria-label="Paginação do caderno de erros"
         >
           <button
@@ -169,6 +147,7 @@
             Próxima
           </button>
         </nav>
+        }
       }
     }
     @if (opening) {
@@ -218,3 +197,35 @@
         </section>
       }
     }
+
+<ng-template #filters>
+    <form class="review-filters" (ngSubmit)="load(0)">
+      <div>
+        <label for="review-topic">Assunto para retomar</label>
+        <select
+          id="review-topic"
+          name="topic"
+          [(ngModel)]="topic"
+          [disabled]="loading() || opening"
+        >
+          <option value="">Todos os assuntos</option>
+          @for (row of notebook()?.topics || []; track row.topic) {
+            <option [value]="row.topic">
+              {{ row.topic }} · {{ row.incorrect }} a retomar
+            </option>
+          }
+        </select>
+      </div>
+      <button type="submit" [disabled]="loading() || opening">
+        Filtrar erros
+      </button>
+      <button
+        class="text-button"
+        type="button"
+        (click)="load()"
+        [disabled]="loading() || opening"
+      >
+        Atualizar caderno
+      </button>
+    </form>
+</ng-template>

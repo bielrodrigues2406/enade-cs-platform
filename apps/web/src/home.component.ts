@@ -42,7 +42,7 @@ const monday = (date: Date) => {
 };
 
 /**
- * Painel de quem já entrou, sempre da prova aberta: capa com saudação; o que
+ * Painel de quem já entrou, sempre da prova aberta: atividade em destaque; o que
  * fazer agora (treino em andamento, erros prontos, questões a retomar e
  * novas); desempenho por área com simulado de cada uma; andamento e formato
  * da prova ao lado. Contagem regressiva, gabarito 2026 e Biblioteca por peso
@@ -86,12 +86,6 @@ export class HomeComponent implements OnChanges {
   @Output() editionsHub = new EventEmitter<void>();
 
   private readonly now = new Date();
-  readonly greeting =
-    this.now.getHours() < 5 || this.now.getHours() >= 18
-      ? "Boa noite"
-      : this.now.getHours() < 12
-        ? "Bom dia"
-        : "Boa tarde";
   readonly todayChip =
     "HOJE · " +
     new Intl.DateTimeFormat("pt-BR", { weekday: "short", day: "numeric" })
@@ -99,14 +93,6 @@ export class HomeComponent implements OnChanges {
       .replace(".", "")
       .replace(",", "")
       .toUpperCase();
-  readonly todayLabel = new Intl.DateTimeFormat("pt-BR", {
-    weekday: "long",
-    day: "numeric",
-    month: "long",
-  })
-    .format(this.now)
-    .replace("-feira", "")
-    .toUpperCase();
   private readonly weeksToEnade = this.weeksUntilExam();
   /** Formato vigente da prova aberta (GET /api/tracks/:id). */
   readonly format = signal<TrackFormat | null>(null);
@@ -203,7 +189,11 @@ export class HomeComponent implements OnChanges {
     return this.notebook()?.items.filter(item => item.id !== this.editionPlace()?.id).slice(0, 3) ?? [];
   }
   pending() {
-    return this.catalog()?.suggestions ?? [];
+    const items = this.catalog()?.suggestions ?? [];
+    const local = this.localPlace();
+    if (this.active() || local?.kind === "lesson") return items;
+    const displayed = local?.id ?? this.editionPlace()?.id ?? this.nextQuestion()?.id;
+    return items.filter(item => item.id !== displayed);
   }
   coverSummary() {
     if (!this.catalog()) return "";

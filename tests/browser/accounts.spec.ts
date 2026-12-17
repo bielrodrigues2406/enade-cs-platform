@@ -207,7 +207,7 @@ test("signup preserves guest answers; logout isolates; another browser resumes a
     const login = other.locator("app-account form");
     await expect(login).toBeVisible();
     await expect(
-      other.getByText(/não passa para a conta ao entrar/),
+      other.getByText(/como visitante ficam fora do histórico desta conta/),
     ).toBeVisible();
     await login.getByLabel("E-mail", { exact: true }).fill(accountEmail);
     await login.getByLabel("Senha", { exact: true }).fill("Senha errada 2026!");
@@ -451,7 +451,7 @@ test("a delayed logout blocks study actions until the guest catalog replaces acc
     );
     // The controls from the old account cannot dispatch new filters or question reads.
     await expect(
-      page.getByRole("button", { name: "Filtrar", exact: true }),
+      page.getByRole("button", { name: "Buscar", exact: true }),
     ).toHaveCount(0);
     await expect(
       page.getByRole("button", { name: /^(Resolver|Revisar):/ }),

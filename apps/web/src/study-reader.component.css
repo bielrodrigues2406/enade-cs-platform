@@ -46,6 +46,8 @@ svg { width: 22px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-l
 .progress span { flex: 1; background: var(--color-border); }
 .progress i { display: block; height: 3px; background: var(--color-accent); transform-origin: left; transform: scaleX(var(--progress)); }
 .pages { overflow: auto; overscroll-behavior-y: contain; scroll-padding-block: var(--space-4); }
+/* Contenha os textos acessíveis na folha sem mover a barra de ações. */
+article, app-public-question { position: relative; }
 article { padding-block: var(--space-5) var(--space-8); overflow-wrap: anywhere; }
 h1 {
   font: 700 clamp(1.65rem, 5vw, 2rem)/1.12 var(--font-ui);

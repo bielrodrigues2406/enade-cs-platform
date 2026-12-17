@@ -9,8 +9,8 @@ test("the library shows the confidence map and an area page updates confidence o
   await expect(map).toBeVisible();
   const rows = map.getByRole("list", { name: /Áreas do componente específico/ }).getByRole("button");
   await expect(rows).toHaveCount(16);
-  await expect(rows.first()).toHaveAccessibleName(/^Algoritmos, comece por aqui: 15,1% das questões específicas, em 6 de 6 provas; confiança 0 de 100; 13 lições$/);
-  await expect(map.getByRole("button", { name: /^Formação Geral, confiança 0 de 100$/ })).toBeVisible();
+  await expect(rows.first()).toHaveAccessibleName(/^Algoritmos, comece por aqui: 15,1% das questões específicas, em 6 de 6 provas; 13 lições$/);
+  await expect(map.getByRole("button", { name: /^Formação Geral$/ })).toBeVisible();
 
   await map.getByRole("button", { name: /^Sistemas operacionais/ }).click();
   await expect(page.getByRole("heading", { name: "Sistemas operacionais", level: 1 })).toBeFocused();
@@ -69,4 +69,24 @@ test("self-assessment follows the radio group pattern: arrows move and select, o
   // Teclas rápidas não perdem a escolha: o servidor fica com o último nível.
   await expect.poll(async () => (await (await page.request.get("/api/core/sistemas-operacionais")).json())
     .concepts.find((c: { id: string }) => c.id === "so-deadlock").level).toBe(0);
+});
+
+test("a 200% e 320px, o cabeçalho, as fichas e a área cabem na tela", async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 640 });
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/biblioteca");
+  const first = page.locator(".core-index-link").first();
+  await expect(first).toBeVisible();
+  await page.evaluate(() => { document.documentElement.style.fontSize = "200%"; });
+  const width = () => page.evaluate(() => document.documentElement.scrollWidth);
+  expect(await width()).toBe(320);
+  const buttons = page.locator("header").getByRole("button");
+  const boxes = await buttons.evaluateAll(nodes => nodes.map(node => node.getBoundingClientRect().toJSON()));
+  for (const [i, box] of boxes.entries()) {
+    expect(box.right).toBeLessThanOrEqual(320);
+    if (i) expect(box.left).toBeGreaterThanOrEqual(boxes[i - 1].right);
+  }
+  await first.click();
+  await expect(page.locator(".core-lesson-link").first()).toBeVisible();
+  expect(await width()).toBe(320);
 });

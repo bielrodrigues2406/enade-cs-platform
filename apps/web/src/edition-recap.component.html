@@ -1,10 +1,10 @@
 <section aria-labelledby="resume-title">
   <div class="spread">
     <div>
-      <p class="kicker">Continuar de onde parou</p>
-      <h2 id="resume-title">{{ question()?.subject || question()?.topic || place().title }}</h2>
+      <p class="kicker">{{ place().completed ? "Última resposta" : "Continuar de onde parou" }}</p>
+      <h1 id="resume-title">{{ question()?.subject || question()?.topic || place().title }}</h1>
       @if (edition(); as book) {
-        <p class="reference">{{ book.shortLabel }} · Q{{ question()?.number }} · {{ remaining() }}</p>
+        <p class="reference">{{ book.shortLabel }} · Questão {{ question()?.number }}</p>
       }
     </div>
     @if (cover(); as image) {
@@ -12,20 +12,15 @@
         <img [src]="image.url" [width]="image.width" [height]="image.height" alt="" />
       </div>
     }
-    @if (nearby().length > 1) {
-      <nav aria-label="Questões próximas na prova">
-        <span class="reference">Questões publicadas nesta parte da prova</span>
-        @for (item of nearby(); track item.versionId) {
-          <button type="button" (click)="revisit(item.versionId)"
-            [attr.aria-current]="item.versionId === place().id ? 'step' : null"
-            [attr.aria-label]="'Questão ' + item.number + ', ' + (item.subject || item.topic)">
-            {{ item.number }}
-          </button>
-        }
-      </nav>
-    }
     <div class="actions">
-      <button class="primary" (click)="resume.emit()">Continuar <span aria-hidden="true">→</span></button>
+      @if (place().completed) {
+        @if (next(); as item) {
+          <button class="primary" (click)="revisit(item.versionId)">Questão {{ item.number }} <span aria-hidden="true">→</span></button>
+        }
+        <button type="button" [class]="next() ? 'text-button' : 'primary'" (click)="resume.emit()">Rever resposta</button>
+      } @else {
+        <button class="primary" (click)="resume.emit()">Continuar <span aria-hidden="true">→</span></button>
+      }
       @if (edition(); as book) {
         <button class="text-button" (click)="navigate.emit(book.path)">Mapa da prova</button>
       }

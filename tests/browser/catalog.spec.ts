@@ -22,7 +22,7 @@ const catalogUrl = (extra: Record<string, string> = {}) =>
 const pager = (page: Page) =>
   page.getByRole("navigation", { name: "Paginação do banco de questões" });
 const filter = (page: Page) =>
-  page.getByRole("button", { name: "Filtrar", exact: true }).click();
+  page.getByRole("button", { name: "Buscar", exact: true }).click();
 const expectList = async (page: Page, count: number) =>
   expect(page.locator(".question-list > li")).toHaveCount(count);
 
@@ -260,7 +260,7 @@ test("saved answer returns to its page and next question crosses the page bounda
   await expect(pager(page)).toContainText("Página 2 de 4");
   await pager(page).getByRole("button", { name: "Anterior", exact: true }).click();
   await page.getByRole("button", { name: `Revisar: ${title(20)}`, exact: true }).click();
-  await expect(page.locator("#comparison")).toContainText("Você marcou A.");
+  await expect(page.locator("#comparison")).toContainText("Você acertou. Gabarito A.");
 });
 
 test("catalog failure can retry without dropping the applied filters or page", async ({ page }) => {
@@ -340,7 +340,8 @@ test("home counts the full collection and suggests an unanswered item beyond the
   await expect(page.locator(".cover-summary")).toContainText(`Você respondeu 20 de ${before.total} questões`);
   await expect(page.getByRole("region", { name: "Seu andamento" }).locator(".bar-row").first()).toContainText(`20 de ${before.total}`);
   await expect(page.getByRole("button", { name: `Continuar com: ${suggested[0].title}`, exact: true })).toBeVisible();
-  await expect(page.getByRole("button", { name: `Resolver: ${suggested[0].title}`, exact: true })).toBeVisible();
+  // A sugestão em destaque aparece uma vez, sem uma segunda ação idêntica na lista.
+  await expect(page.getByRole("button", { name: `Resolver: ${suggested[0].title}`, exact: true })).toHaveCount(0);
 
   await navigateTo(page, "Banco de questões");
   await expect(page).toHaveURL(selectionUrl);

@@ -1,4 +1,4 @@
-import { Component, computed, input, linkedSignal, signal } from "@angular/core";
+import { Component, computed, input, linkedSignal, output, signal } from "@angular/core";
 import type { Question } from "./main";
 import { keyLabel } from "./public-pages";
 import { compareWording, compareValues, optionLetter, hasOptionText } from "./question-options";
@@ -13,6 +13,11 @@ type ConfirmedAnswer = NonNullable<Question["answer"]>;
 export class CorrectionComponent {
   readonly question = input.required<Question>();
   readonly answer = input.required<ConfirmedAnswer>();
+  readonly previousOption = input<string | null>(null);
+  readonly previous = computed(() => {
+    const id = this.previousOption();
+    return id === null ? -1 : this.index(id);
+  });
   readonly keyLabel = keyLabel;
   readonly letter = optionLetter;
   readonly text = computed(() => hasOptionText(this.question()));
@@ -21,9 +26,15 @@ export class CorrectionComponent {
   readonly comparing = linkedSignal(this.choice);
   readonly announcement = signal("");
 
+  readonly navigate = output<{ target: HTMLElement; start: boolean }>();
+
   inspect(index: number) {
     this.comparing.set(index);
-    this.announcement.set("Comparando " + optionLetter(index) + " com o gabarito " + optionLetter(this.key()) + ". Sua resposta continua " + optionLetter(this.choice()) + ".");
+    const key = optionLetter(this.key());
+    const message = index === this.key()
+      ? `Gabarito ${key}.`
+      : `Comparando ${optionLetter(index)} com o gabarito ${key}.`;
+    this.announcement.set(`${message} Sua resposta continua ${optionLetter(this.choice())}.`);
   }
   readonly values = computed(() => {
     const options = this.question().options;
@@ -36,8 +47,10 @@ export class CorrectionComponent {
     const list = new Intl.ListFormat("pt-BR").format(names);
     return names.length === 1 ? "Só " + list + " muda" : "O que muda? " + list;
   });
-  readonly published = computed(() => this.question().provenance?.exam.examFamily !== "ENEM");
-  readonly paragraphs = computed(() => (this.answer().explanation || "").split(/\n\s*\n/).filter(Boolean));
+  readonly paragraphs = computed(() => {
+    if (this.question().provenance?.exam.examFamily === "ENEM") return [];
+    return (this.answer().explanation ?? "").split(/\n\s*\n/).filter(text => text.trim());
+  });
   readonly wording = computed(() => {
     const options = this.question().options;
     const left = options[this.comparing()], right = options[this.key()];
