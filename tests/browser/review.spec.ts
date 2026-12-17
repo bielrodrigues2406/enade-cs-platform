@@ -84,13 +84,9 @@ test("the error notebook supports retry, confirmed correction, filters, reload a
     ).status(),
   ).toBe(200);
   await page.reload(); // A segunda resposta foi gravada pela API com a tela aberta.
-  await expect(
-    page.getByRole("region", { name: "Resumo das respostas salvas" }),
-  ).toContainText("de 2 questões distintas");
+  await expect(page.locator(".review-list li")).toHaveCount(1);
+  await expect(page.locator(".balance, .review-pagination")).toHaveCount(0);
   await page.getByLabel("Assunto para retomar").selectOption("Algoritmos");
-  await page
-    .getByRole("button", { name: "Filtrar erros", exact: true })
-    .click();
   await expect(
     page.getByRole("heading", {
       name: "Nenhuma questão a retomar neste assunto",
@@ -234,12 +230,7 @@ test("a shrinking last page returns to an existing page after a confirmed correc
     client.release();
   }
   await review(page);
-  await page
-    .getByLabel("Assunto para retomar")
-    .selectOption("Paginação sintética");
-  await page
-    .getByRole("button", { name: "Filtrar erros", exact: true })
-    .click();
+  await expect(page.locator("#review-topic")).toHaveCount(0);
   await expect(
     page.getByRole("navigation", { name: "Paginação do caderno de erros" }),
   ).toContainText("Página 1 de 2");
@@ -263,9 +254,7 @@ test("a shrinking last page returns to an existing page after a confirmed correc
   await expect(
     page.getByRole("navigation", { name: "Paginação do caderno de erros" }),
   ).toHaveCount(0);
-  await expect(page.getByLabel("Assunto para retomar")).toHaveValue(
-    "Paginação sintética",
-  );
+  await expect(page.locator(".review-list li")).toHaveCount(20);
   await expect(
     page.getByRole("button", {
       name: /^Revisar agora: Fixture\ caderno\ 21$/,
@@ -368,9 +357,11 @@ test("the topic table filters the notebook to one topic with honest counts", asy
     ).toBe(200);
   await review(page);
   const table = page.getByRole("table", { name: /por assunto/ });
+  await expect(table).toHaveCount(0);
+  await page.getByText("Desempenho por assunto", { exact: true }).click();
   await expect(table.getByRole("row", { name: /Redes/ })).toContainText("1");
   await table
-    .getByRole("button", { name: "Retomar assunto: Redes", exact: true })
+    .getByRole("button", { name: "Filtrar assunto: Redes", exact: true })
     .click();
   await expect(page.getByLabel("Assunto para retomar")).toHaveValue("Redes");
   await expect(page.locator(".review-list > li")).toHaveCount(1);

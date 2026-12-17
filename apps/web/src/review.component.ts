@@ -1,4 +1,3 @@
-import { NgTemplateOutlet } from "@angular/common";
 import { requestJson } from "./api-request";
 import { MascotComponent } from "./mascot.component";
 import { Component, EventEmitter, Input, OnChanges, Output, SimpleChanges, signal } from "@angular/core";
@@ -42,7 +41,7 @@ export type ReviewPosition = { topic: string; offset: number };
 
 @Component({
   selector: "app-review",
-  imports: [NgTemplateOutlet, MascotComponent, FormsModule],
+  imports: [MascotComponent, FormsModule],
   templateUrl: "./review.component.html",
   styleUrl: "./review.component.css",
 })

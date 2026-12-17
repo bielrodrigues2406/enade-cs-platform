@@ -2,32 +2,19 @@
       <h1>Caderno <i>de erros</i></h1>
     </div>
     @if (notebook(); as data) {
-      @if (data.summary.answered > 1 && data.summary.incorrect) {
-        <section class="balance" aria-label="Resumo das respostas salvas">
-          <p><strong>{{ data.summary.incorrect }}</strong>
-            {{ data.summary.incorrect === 1 ? "questão a retomar" : "questões a retomar" }}
-            de {{ data.summary.answered }} {{ data.summary.answered === 1 ? "questão distinta" : "questões distintas" }}.
-          </p>
-          @if (data.summary.incorrect > 1) {
-            <div class="timeline" aria-hidden="true">
-              <span [style.flex-grow]="data.summary.ready"></span>
-              <span [style.flex-grow]="data.summary.incorrect - data.summary.ready"></span>
-            </div>
-            <div class="key">
-              <span>Para hoje <b>{{ data.summary.ready }}</b></span>
-              <span>Em espera <b>{{ data.summary.incorrect - data.summary.ready }}</b></span>
-            </div>
-            @if (data.summary.ready) {
-              <button type="button" (click)="practiceErrors.emit()">
-                {{ data.summary.ready === 1 ? "Revisar uma questão" : "Revisar " + data.summary.ready + " questões" }}
-              </button>
-            }
-          }
-        </section>
+      @if (data.topics.length > 1 && (data.summary.incorrect || topic)) {
+        <div class="review-filters">
+          <div>
+            <label class="visually-hidden" for="review-topic">Assunto para retomar</label>
+            <select id="review-topic" [ngModel]="topic" (ngModelChange)="focusTopic($event)" [disabled]="opening">
+              <option value="">Todos os assuntos</option>
+              @for (row of data.topics; track row.topic) {
+                <option [value]="row.topic">{{ row.topic }} · {{ row.incorrect }} a retomar</option>
+              }
+            </select>
+          </div>
+        </div>
       }
-    }
-    @if ((notebook()?.summary?.incorrect ?? 0) > 1 || topic) {
-      <ng-container [ngTemplateOutlet]="filters" />
     }
     @if (loading()) {
       <p role="status">Carregando seu caderno de erros…</p>
@@ -74,15 +61,10 @@
           }
         </section>
       } @else {
-        @if (data.summary.incorrect > 1) {
-        <div class="results-heading">
-          <h2>Questões a retomar</h2>
-          <p>
-            {{ data.offset + 1 }}–{{ data.offset + data.items.length }} de
-            {{ data.total }}
-          </p>
-        </div>
-        <p class="review-order">As prontas vêm primeiro. Cada questão entra na revisão um dia depois do erro.</p>
+        @if (!topic && data.summary.ready > 1) {
+          <button class="review-all" type="button" (click)="practiceErrors.emit()">
+            Revisar {{ data.summary.ready }} questões
+          </button>
         }
         <ol class="question-list review-list" [attr.start]="data.offset + 1">
           @for (row of data.items; track row.id) {
@@ -92,9 +74,9 @@
                   {{ row.subject ? row.title : row.topic }} · {{ origin(row) }}
                   @if (row.versionNumber > 1) { · Versão {{ row.versionNumber }} }
                 </p>
-                <h3>{{ row.subject || row.title }}</h3>
+                <h2>{{ row.subject || row.title }}</h2>
                 @if (row.ready) {
-                  <p class="due">Para hoje · Última resposta em {{ date(row.answeredAt) }}</p>
+                  <p class="due">Última resposta em {{ date(row.answeredAt) }}</p>
                 }
                 @if (row.reflection) {
                   <p class="review-reflection"><strong>Seu raciocínio:</strong> {{ row.reflection }}</p>
@@ -121,8 +103,8 @@
             </li>
           }
         </ol>
-        @if (data.summary.incorrect === 1 && data.topics.length > 1 && !topic) {
-          <ng-container [ngTemplateOutlet]="filters" />
+        @if (data.summary.ready < data.summary.incorrect) {
+          <button class="text-button" type="button" (click)="load()" [disabled]="opening">Atualizar caderno</button>
         }
         @if (pages(data) > 1) {
         <nav
@@ -155,8 +137,8 @@
     }
     @if (notebook(); as data) {
       @if (data.topics.length > 1) {
-        <section class="review-topics" aria-labelledby="review-topics-title">
-          <h2 id="review-topics-title">Por assunto</h2>
+        <details class="review-topics" #topics>
+          <summary>Desempenho por assunto</summary>
           <table>
             <caption class="visually-hidden">
               Questões a retomar e respondidas por assunto, pela última resposta
@@ -180,11 +162,11 @@
                     @if (row.incorrect) {
                       <button
                         class="text-button"
-                        (click)="focusTopic(row.topic)"
+                        (click)="topics.open = false; focusTopic(row.topic)"
                         [disabled]="loading() || opening"
-                        [attr.aria-label]="'Retomar assunto: ' + row.topic"
+                        [attr.aria-label]="'Filtrar assunto: ' + row.topic"
                       >
-                        Retomar
+                        Filtrar
                       </button>
                     } @else {
                       <span class="muted">Sem erros</span>
@@ -194,38 +176,6 @@
               }
             </tbody>
           </table>
-        </section>
+        </details>
       }
     }
-
-<ng-template #filters>
-    <form class="review-filters" (ngSubmit)="load(0)">
-      <div>
-        <label for="review-topic">Assunto para retomar</label>
-        <select
-          id="review-topic"
-          name="topic"
-          [(ngModel)]="topic"
-          [disabled]="loading() || opening"
-        >
-          <option value="">Todos os assuntos</option>
-          @for (row of notebook()?.topics || []; track row.topic) {
-            <option [value]="row.topic">
-              {{ row.topic }} · {{ row.incorrect }} a retomar
-            </option>
-          }
-        </select>
-      </div>
-      <button type="submit" [disabled]="loading() || opening">
-        Filtrar erros
-      </button>
-      <button
-        class="text-button"
-        type="button"
-        (click)="load()"
-        [disabled]="loading() || opening"
-      >
-        Atualizar caderno
-      </button>
-    </form>
-</ng-template>

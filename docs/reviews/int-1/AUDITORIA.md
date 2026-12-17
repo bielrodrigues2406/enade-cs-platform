@@ -14,6 +14,7 @@ O problema mais caro é sugerir uma ação só porque o sistema consegue execut�
 | Após erro | “Minha reflexão” abre o campo a pedido. Manter privacidade, rascunho e proteção ao sair. O botão principal avança, encerra ou volta ao contexto. | Abrir por teclado, digitar e voltar. Cancelar a saída deve recuperar o rascunho. |
 | Resultado | Um total de acertos e linhas que abrem a correção. Não há dois placares para uma tentativa. A retomada só mostra mudança de letra se houve mudança. | Rever uma linha, voltar ao resultado, conferir que o placar permaneceu idêntico. |
 | Volta | Removida a lista do Início que convidava a repetir até erros recém-cometidos. O Caderno de erros abre a correção durante a espera. O campo `ready` da API libera a revisão em branco depois do intervalo existente de um dia. | Conferir o mesmo item recente e depois de 25 horas. Não confundir com o treino de prova, que tem regras próprias. |
+| Caderno de erros | A data fica no item. Sai a barra que repetia as quantidades. O filtro aparece para vários assuntos e aplica a seleção diretamente. Desempenho por assunto abre a pedido. | Conferir um único assunto, uma lista de duas questões em espera e a redução de 21 para 20 itens após uma revisão. |
 
 A captura de ENADE Computação 2011 Q10 a 390 × 844 com A marcada mostra o ganho. A fração E, antes fora da área de leitura inicial, aparece inteira. Isso depende da altura e do conteúdo. Não é uma garantia para qualquer prova.
 

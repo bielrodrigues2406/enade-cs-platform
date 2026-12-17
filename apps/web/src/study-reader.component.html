@@ -67,7 +67,7 @@
       <p class="subject">{{ q.subject || q.topic }}</p>
       <ng-template #choices let-compact>
         <fieldset [disabled]="saving()" [class.figures]="!text()">
-          <legend [class.visually-hidden]="compact">{{ text() ? "Selecione uma alternativa" : "Marque a alternativa da imagem" }}</legend>
+          <legend [class.visually-hidden]="compact || !text()">{{ text() ? "Selecione uma alternativa" : "Marque a alternativa da imagem" }}</legend>
           @for (option of q.options; track option.id; let i = $index) {
             <label [class.chosen]="selected() === option.id">
               <input type="radio" name="answer" [value]="option.id" [checked]="selected() === option.id"
