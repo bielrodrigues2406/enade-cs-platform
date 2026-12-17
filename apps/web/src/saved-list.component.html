@@ -10,10 +10,10 @@
   @if (saved.error()) { <p role="alert">{{ saved.error() }}</p> }
   @if (!saved.ids().size && !removed()) {
     @if (!saved.error()) { <p>Use o marcador na questão para guardá-la neste navegador.</p> }
-  } @else if (failed()) {
+  } @else if (collection.error()) {
     <p role="alert">Não foi possível consultar o acervo.</p>
-    <button (click)="open(list)">Tentar novamente</button>
-  } @else if (!collection()) {
+    <button (click)="collection.reload()">Tentar novamente</button>
+  } @else if (!collection.hasValue()) {
     <p role="status">Conferindo o acervo…</p>
   } @else {
     <ul>

@@ -522,3 +522,57 @@ test("Salvas mantém a ordem, identifica cada edição uma vez e permite desfaze
   await page.keyboard.press("Escape");
   await expect(trigger).toBeFocused();
 });
+
+test("a primeira marcação de outra aba chega à lista aberta e uma falha de gravação permite nova tentativa", async ({ page, context }) => {
+  const path = "/enade/computacao/2095-bacharelado/q1";
+  const requests: string[] = [];
+  await page.route("**/api/collection", async route => {
+    requests.push(route.request().url());
+    if (requests.length === 1) return route.fulfill({ status: 503, json: {} });
+    return route.continue();
+  });
+  await page.goto(ORIGIN + "/");
+  await page.getByRole("button", { name: /Questões salvas/ }).click();
+  const list = page.getByRole("dialog", { name: "Questões salvas" });
+  await expect(list.getByText(/Use o marcador/)).toBeVisible();
+  expect(requests).toEqual([]);
+
+  const other = await context.newPage();
+  await other.goto(ORIGIN + path);
+  const mark = other.getByRole("button", { name: "Salvar questão", exact: true });
+  await mark.click();
+  await expect(list.getByRole("alert")).toContainText("Não foi possível consultar");
+  await list.getByRole("button", { name: "Tentar novamente" }).click();
+  const link = list.getByRole("link");
+  await expect(link).toHaveAttribute("href", path);
+
+  // Só uma gravação falha. A lista preserva a questão e a próxima tentativa funciona.
+  await page.evaluate(() => {
+    const write = Storage.prototype.setItem;
+    Storage.prototype.setItem = function (key, value) {
+      if (key.startsWith("caderno:saved:")) {
+        Storage.prototype.setItem = write;
+        throw new DOMException("quota", "QuotaExceededError");
+      }
+      write.call(this, key, value);
+    };
+  });
+  const remove = list.getByRole("button", { name: /Remover das salvas/ });
+  await remove.click();
+  await expect(list.getByRole("alert")).toContainText("não guardou");
+  await expect(link).toBeVisible();
+  await remove.click();
+  const undo = list.getByRole("button", { name: "Desfazer" });
+  await expect(undo).toBeFocused();
+  await expect(mark).toHaveAttribute("aria-pressed", "false");
+
+  await mark.click();
+  await expect(link).toHaveAttribute("href", path);
+  await expect(undo).toHaveCount(0);
+  await remove.click();
+  await undo.click();
+  await expect(link).toHaveAttribute("href", path);
+  await expect(list.getByRole("alert")).toHaveCount(0);
+  expect(requests).toHaveLength(2);
+  await other.close();
+});

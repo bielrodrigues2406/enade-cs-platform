@@ -10,11 +10,11 @@ export class SavedQuestions {
 
   scope(owner: string) {
     this.key = "caderno:saved:v1:" + owner;
-    this.error.set("");
     this.reload();
   }
 
   reload() {
+    this.error.set("");
     try {
       const ids: unknown = JSON.parse(localStorage.getItem(this.key) ?? "[]");
       this.versions.set(new Set(Array.isArray(ids) ? ids.filter(id => typeof id === "string" && !!id) : []));
