@@ -1,8 +1,13 @@
-# Passagem para o próximo agente (05/12/2026)
+# Passagem para o próximo agente (17/12/2026)
 
 Leia antes: `AGENTS.md`, `docs/WORKBOARD.md` (diário no topo/fim, reservas de migration), `docs/ADR-017-multi-exam-architecture.md`, `docs/ENGINEERING-AND-DELIVERY.md` §1.3 (manutenção humana) e `docs/UX-DESIGN-SPEC.md`. Responda a Gabriel sempre em pt-BR.
 
 ## 1. Estado atual
+
+- **17/12 · [INT-1](reviews/int-1/README.md)** é a integração para revisão de Claude no navegador. Substitui a sequência de PRs #120, #122, #123, #124, #125 e #126 sem incorporar suas mídias. O #118 já está incluído no #122. Não reaplique esses patches. Os registros históricos em `docs/reviews` apontam para a versão arquivada.
+- A migration `042_official_only_practice.sql` preserva o valor histórico `OFFICIAL`. As posições 039 a 041 são do POSCOMP. Não apague registros de bancos locais que já aplicaram a numeração antiga.
+- Gabriel retirou TEST-1 e as rodadas de avaliação por IA. Depois do merge do INT-1, iniciar MOV-1 em nova branch da main atualizada. A regra de autoria dos novos commits é Gabriel Rodrigues, sem coautoria de agentes.
+
 
 - **Redesign do laboratório (06/12, Claude, `claude/design-caderno`):** decisão de Gabriel: as telas do laboratório de design (`design/lab`, PR #105) **substituem** as antigas; recolorir tela velha não conta como redesign. A página inicial deslogada já é a do laboratório (PORT-1d: leque de capas oficiais, "Isso já caiu?", estantes, todas as provas); a "Preparação ENADE" saiu. A página de cada curso também (PORT-2: a mesma apresentação só com o acervo do curso e "Como é a prova."); o dossiê antigo saiu e a prova completa começa pela página da edição. Seguem a página do ENEM, PORT-3 (prova e questão), PORT-4 (shell e início logado) e as telas de estudo. Etapas e mapa do código em [DESIGN-CADERNO](DESIGN-CADERNO.md#porte-do-laboratório-122026).
 - **ENEM e PND das licenciaturas (05/12 — D25–D28, [ADR-020](ADR-020-enem-and-pnd-licenciaturas.md)):** Gabriel aprovou o ENEM objetivo 2009–2025 e a PND de todas as licenciaturas em paralelo, o ENEM sem explicação por IA na estreia (liberada por área), o domínio atual e a conta opcional para menores. Os microdados do Inep foram conferidos de 2009 a 2025: resolvem os cadernos coloridos pelo item e permitem o percentual nacional por alternativa. Nada foi implementado ainda; tarefas `ENEM-*` e `PND-LIC1` no quadro.

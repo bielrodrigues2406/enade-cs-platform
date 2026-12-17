@@ -20,8 +20,9 @@ Autorizadas por Gabriel em 06/11/2026: "pode criar. … quero várias. Por área
 - A origem é `AI_GENERATED`, e o rótulo "Gerada por IA" aparece na questão e na autoria.
 - **O banco padrão não mostra as geradas.** Elas aparecem com o filtro "Origem: Geradas por IA" (`/questoes?origin=generated`).
 - O núcleo leva a elas pelo botão "Praticar questões geradas (N)" de cada área e pela lista de geradas em cada conceito.
+- **Treino parcial** oferece geradas com aviso, sozinhas (`GENERATED`) ou misturadas (`MIXED`). “Só oficiais” pede `OFFICIAL_ONLY` (migration 042), inclusive para o simulado por área. O valor histórico `OFFICIAL` inclui autorais e continua aceito em pedidos antigos. A API informa as contagens estritas em `officialOnly`.
 - **Ficam fora:**
-  - do treino e das provas (`ELIGIBLE` aceita só `OFFICIAL` e `AUTHOR_CREATED`);
+  - das provas de edição e do conjunto padrão `ELIGIBLE`;
   - do "Meu desempenho" e da confiança do núcleo, que contam só as reais;
   - das estatísticas oficiais.
 - **Contam:** na meta diária e no caderno de erros, porque são estudo.
