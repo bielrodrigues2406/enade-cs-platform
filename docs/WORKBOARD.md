@@ -1,6 +1,6 @@
 # Quadro de trabalho — Claude Code × Codex
 
-Atualizado em 05/12/2026. Regras de uso em [COLLABORATION.md](COLLABORATION.md). Edite linha a linha; não reordene a tabela inteira.
+Atualizado em 17/12/2026. Regras de uso em [COLLABORATION.md](COLLABORATION.md). Edite linha a linha; não reordene a tabela inteira.
 
 Status: `pronta` · `em andamento` · `em revisão` · `entregue` · `bloqueada` · `backlog`
 
@@ -19,6 +19,14 @@ Sem lote oficial conferido, R1 sai com conteúdo autoral identificado como tal. 
 | ID | Tarefa | Dono | Status | Depende de | Branch / PR | Arquivos principais |
 | --- | --- | --- | --- | --- | --- | --- |
 | DESIGN-CAD | Marca **Caderno**, estante de provas no topo, menu por capacidade da prova, crédito da banca por família e telas redesenhadas em quatro etapas ([DESIGN-CADERNO](DESIGN-CADERNO.md)); bastão de design e `apps/web` com o Claude por decisão de Gabriel (04/12); **desde 12/12, o design passa ao Codex (GPT) e o Claude avalia** | Codex (design) · Claude (avaliação) | etapas A, B e D prontas para revisão; C substituída pelo porte do laboratório (PORT-1a–1d e PORT-2 integrados pelo #106; PORT-3 em andamento: questão e correção no celular no patamar dos vídeos do #107, em revisão; ENEM a seguir) | `POS-PUB1` (#100) | [#106](https://github.com/bielrodrigues2406/enade-cs-platform/pull/106), `claude/design-caderno`; PORT-3 em `claude/elegant-einstein-u5hxy5` | `apps/web/src/landing*`, `course-page.ts`, `course-exam.component.*`, `cover-shelf.component.*`, `exam-index.component.*`, `cover-flight.ts`, `apps/web/src/exam-shelf.component.*`, `study-navigation*`, `exam-tracks.ts`, `origin-label.ts`, `home-snapshot.ts`, `question-content.component.*`, `answer-feedback.component.*`, `answer-dock.component.*`, `question-options.ts`, `exam.component.*`, `catalog-row.ts`, `styles.css` (paleta), [DESIGN-CADERNO](DESIGN-CADERNO.md) |
+| INT-1 | Fechamento do design: integrar a pilha #120, #122–#126 numa branch nova a partir da `main`, só com código, testes e textos (sem binários); renumerar `039_official_only_practice` para 042; desfazer as regressões R1 (mapa com aparência de desativado), R2 (veredito invisível em 516 de 520 oficiais) e R3 ("Explicação" no lugar de "Por que é a X?") ([DESIGN-CLOSE-PLAN](DESIGN-CLOSE-PLAN.md) §4) | Codex · revisão: Claude | pronta após D29/D30 | D29, D30 | `codex/fechamento-integracao` (sugestão) | `public-edition.component.css`, `correction.component.html`, `migrations/042_official_only_practice.sql` |
+| MOV-1 | Portar o movimento do laboratório: riscar alternativa, atalhos A–E/Shift/Enter/←→ com opção no "Aa", gesto horizontal no celular, troca de questão sem quadro vazio, transição capa → prova, entrada da correção; movimento reduzido e CLS ≤ 0,02 na troca ([DESIGN-CLOSE-PLAN](DESIGN-CLOSE-PLAN.md) §5) | Codex · revisão: Claude | backlog | INT-1 | — | `question-content.component.*`, `exam.component.*`, `correction.component.*`, `design/lab/site/js/exam.js`, `open-prova.js` |
+| LEIT-1a | ADR-021 (blocos de leitura em texto puro, situação conferida, papel PAGE/FIGURE da imagem) e migration 043; piloto ENADE 2021 Bacharelado (33 questões) em `held/`; limpar ruído de figura nos enunciados ([DESIGN-CLOSE-PLAN](DESIGN-CLOSE-PLAN.md) §6) | Claude | pronta | — | `claude/elegant-einstein-u5hxy5` ou branch própria | `docs/ADR-021-*.md`, `migrations/043_*.sql`, `held/` |
+| LEIT-1b | Conferir o piloto de leitura bloco a bloco contra o PDF (quem extrai não confere, ADR-010) | Antigravity | backlog | LEIT-1a | — | `held/` |
+| LEIT-1c | Exibir os blocos conferidos como corpo de leitura abaixo de 768 px (≥ 16 px calculados), com "Ver original" a um toque e rótulo da ADR-010; desktop sem mudança | Codex · revisão: Claude | backlog | INT-1, LEIT-1a; merge após LEIT-1b; D31 | — | `question-content.component.*`, `original-zoom.component.*` |
+| TEST-1 | Teste com 5 estudantes adultos no próprio celular (6 tarefas, Apêndice A do [DESIGN-CLOSE-PLAN](DESIGN-CLOSE-PLAN.md)); aprovação com ≥ 4/5 por tarefa e nenhuma pinça no piloto | Gabriel (condução) · Claude (roteiro e síntese) | backlog | INT-1, MOV-1, LEIT-1c; D32 | — | [DESIGN-CLOSE-PLAN](DESIGN-CLOSE-PLAN.md) §8 |
+| CONT-INT | Levar à `main` o conteúdo do POSCOMP 2009–2019 e as migrations 039–041 desta branch, por cherry-pick só do conteúdo; o código web do PORT-3 fica fora | Claude | pronta | — | branch própria a partir da `main` | `migrations/039–041`, `held/`, `data/` |
+| BIN-1 | Verificação no CI: recusar arquivo acima de 300 KB e vídeo ou PDF em `docs/` (regra 2 do [DESIGN-CLOSE-PLAN](DESIGN-CLOSE-PLAN.md) §9) | Claude | backlog | D30 | — | `scripts/`, `.github/workflows/` |
 | COORD-PLAN1 | Plano de trabalho paralelo: filas ordenadas por agente, itens de reserva para não haver bloqueio, frentes e metas | Claude (pedido de Gabriel em 04/12) | integrado (#97, 06/12) | — | [#97](https://github.com/bielrodrigues2406/enade-cs-platform/pull/97), `claude/parallel-work-plan` | [PARALLEL-WORK-PLAN](PARALLEL-WORK-PLAN.md), ROADMAP-NEXT-STEPS §6 |
 | POS-PUB1 | Ativar o POSCOMP 2022–2026: mover os cinco arquivos de `held/`, ensaio do `bootstrap:content`, E2E de `/poscomp` e roteiro de `EXAM_FAMILIES` | Claude | integrado (#100, 06/12); em produção só quando Gabriel incluir `POSCOMP` em `EXAM_FAMILIES` | salvaguarda 4 do ADR-017 cumprida em 04/12 | [#100](https://github.com/bielrodrigues2406/enade-cs-platform/pull/100), `claude/pos-pub1` | `data/agent-reviews/`, `deploy/`, `.env.example`, testes |
 | FRONT-MAP1 | Mapa de novas frentes (ENEM/ENCCEJA, concursos de TI, OBI/Maratona, vestibulares, demais áreas do ENADE) com base legal, fontes, volume, concorrência e encaixe | Antigravity | integrado (#102, 06/12); nenhuma frente decidida | — | [#102](https://github.com/bielrodrigues2406/enade-cs-platform/pull/102), `docs/front-map` | [FRONT-MAP](FRONT-MAP.md) |
@@ -224,7 +232,9 @@ Pedido de Gabriel após o panorama: analisar Todas do ENEM e estudar referência
 | 039 | POS-HIST1 — formato do POSCOMP 2015–2019 (70 objetivas, A–E, bloco 3 "Tecnologia da Computação"), conferido no inventário e nos cadernos de 2015 a 2018 | Claude |
 | 040 | POS-HIST2 — formato do POSCOMP 2010–2014 (70 objetivas, A–E, bloco 2 "Fundamentos de Computação"), conferido nos cadernos de 2010 a 2014 | Claude |
 | 041 | POS-HIST3 — formato do POSCOMP 2009 (70 objetivas, A–E, blocos 1–20, 21–50 e 51–70, bloco 2 "Fundamentos da Computação"), conferido no caderno de 2009; 2004–2008 têm outra divisão de blocos | Claude |
-| 042 | próxima livre — conferir branches e reservar antes do primeiro commit | |
+| 042 | INT-1 — `official_only_practice` (escolha estrita só de oficiais no treino parcial), renumerada da 039 da pilha do Codex, que colidia com a POS-HIST1; aplicada só em bancos locais | Codex |
+| 043 | LEIT-1a — blocos de leitura estruturada, situação da leitura e papel da imagem (ADR-021) | Claude |
+| 044 | próxima livre — conferir branches e reservar antes do primeiro commit | |
 
 ## Decisões pendentes (Gabriel)
 
@@ -258,10 +268,33 @@ Pedido de Gabriel após o panorama: analisar Todas do ENEM e estudar referência
 | D26 | **Decidida por Gabriel em 05/12:** o ENEM estreia com questão, recorte, gabarito oficial e fonte, sem explicação por IA; explicações liberadas por área de conhecimento quando todas as da área passarem pela conferência (ADR-010, D15) | Aplica D11 ao ENEM com a área como unidade de liberação |
 | D27 | **Decidida por Gabriel em 05/12:** o domínio continua `cadernocc.com.br` por enquanto, com a marca Caderno | Nenhuma mudança de domínio na expansão |
 | D28 | **Decidida por Gabriel em 05/12:** menores de idade: tudo funciona sem conta; conta opcional com o mínimo de dados (LGPD, art. 14) | Nenhuma função nova do ENEM pode exigir conta para o que hoje é aberto |
+| D29 | **Pendente (17/12):** como integrar a pilha #120, #122–#126. Recomendação do Claude: branch nova a partir da `main` com código, testes e textos, sem os ~112 MB de binários (INT-1), fechando os seis PRs com link; alternativas: merge como está ou reescrita com force push ([DESIGN-CLOSE-PLAN](DESIGN-CLOSE-PLAN.md) §2) | Bloqueia INT-1 |
+| D30 | **Pendente (17/12):** onde ficam vídeos, PDFs e capturas pesadas (Release do repositório ou Drive) e se as branches `codex/*` da pilha podem ser excluídas depois da mudança | Bloqueia INT-1 e BIN-1 |
+| D31 | **Pendente (17/12):** no celular (< 768 px), questão com leitura conferida mostra o texto estruturado como corpo e o original a um toque; sem leitura conferida, como hoje. Muda a exibição da ADR-010, não a regra de fonte | Bloqueia o merge de LEIT-1c |
+| D32 | **Pendente (17/12):** data-limite do fechamento do design, quem conduz o TEST-1 e destino dos PRs #121 (fechar), #118 (fechar após confirmação no INT-1) e #117 (decisão separada) | Prazo e TEST-1 |
 
 ## Diário (handoffs)
 
 Entradas mais novas no topo. Formato: data · agente · tarefa · branch@commit · estado · próximo passo.
+
+- **17/12/2026 · Claude → Codex / Gabriel · Fechamento do design: especificação INT-1, MOV-1, LEIT-1, TEST-1 e congelamento · `claude/elegant-einstein-u5hxy5` · referência, sem PR:** [DESIGN-CLOSE-PLAN](DESIGN-CLOSE-PLAN.md), com duas capturas em `docs/reviews/fechamento-design/`. A comparação foi feita entre a `main` `7aa013c` e a ponta da pilha `275df24`, no mesmo banco, a 390 e 1440 px.
+  - **Ganhos que ficam:** entrada por prova, questão em duas colunas no desktop, correção no topo no celular, "Resolvi no papel", painel "Aa" e índice leve.
+  - **Regressões:**
+    - mapa com aparência de desativado (`b645d12`);
+    - veredito escondido visualmente em 516 de 520 oficiais;
+    - título "Explicação";
+    - ~112 MB de binários.
+  - **Sem mudança:**
+    - enunciado do celular com corpo de ~7 px;
+    - "Ler em texto" com ruído de figura;
+    - nada do movimento do laboratório portado.
+  - **Processo:**
+    - os pareceres do Gemini são textuais, sem mídia, como o próprio Codex registrou;
+    - a Q34 é 1 de 589;
+    - a pilha tem 6 níveis.
+  - **Migration:** a 039 da pilha colidia com a POS-HIST1; reservei 042 para o Codex e 043 para LEIT-1a.
+  - **Próximo:** Gabriel decide D29–D32. O Claude começa LEIT-1a e CONT-INT. O Codex começa o INT-1 depois de D29/D30.
+  - **Regras novas:** sem rodadas de crítica visual por IA, PR a partir da `main` com pilha de no máximo 1, vídeos fora do git e congelamento de T1–T6 após o TEST-1.
 
 - **13/12/2026 · Claude → Antigravity / Gabriel · POSCOMP 2009 extraído e explicado; formato do caderno de 2009 e migration 041 · `claude/elegant-einstein-u5hxy5` · referência, sem PR:** **Formato** (`553e5f8`): caderno de coluna única com rótulo "Questão N. [MAT|FUN|TEC]", texto sobreimpresso na p. 17 ("Quesstão", unido por `mergeOverprintedWords`) e fórmulas em Cambria Math sem texto extraível; o recorte passa a cobrir a largura do bloco de texto (`spanTextBlock`) para não cortar o ")dx" da Q18. O gabarito marca "- anulada -" nas Q24, Q27 e Q49 e não tem rótulo de definitivo. **Migration 041** com Matemática 1–20, Fundamentos 21–50 e Tecnologia 51–70; os cadernos de 2004–2008 dividem os blocos de outro jeito e ficam sem formato. Regressão: POSCOMP 2011 e 2015 saem idênticos; o 2024 difere dos dados versionados, mas o código anterior gera a mesma saída (diferença preexistente). **Extração** (`a459297`): 70 questões, 67 recortes vistos um a um, nenhum com tinta na borda. **Explicações:** 67 em `data/agent-reviews/explanations/poscomp-2009-exam.explain.json` (`claude-explain-21`). **Divergência:** Q35 — nenhuma expressão gera exatamente as palavras com número par de a; D, o gabarito, omite b, bb… (zero a). Fica a letra oficial com ressalva e sugestão de nota ao aluno. Contas conferidas em script: Huffman da Q42 (113), poda alfa-beta da Q61 (8 nós; raiz 6), hash da Q31, recursão da Q32 (36). **Limitação:** o gabarito foi lido durante a extração; a resolução não foi cega. **Pendência preexistente:** `extract-questions.mjs` acrescenta o aviso de "Caderno compartilhado" do ENADE a qualquer documento anterior a 2014, inclusive POSCOMP 2009 e 2011. **Para o Antigravity (ano ímpar):** conferir o 2009 às cegas, depois de 2015 e 2011. Nada publicado. Validação: `npm test` 407/407 em banco novo.
 

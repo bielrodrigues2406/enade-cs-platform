@@ -4,6 +4,14 @@ Leia antes: `AGENTS.md`, `docs/WORKBOARD.md` (diário no topo/fim, reservas de m
 
 ## 1. Estado atual
 
+- **Fechamento do design (17/12, Claude → Codex e Gabriel):** [DESIGN-CLOSE-PLAN](DESIGN-CLOSE-PLAN.md) traz o diagnóstico da pilha #120–#126 e as próximas entregas, nesta ordem:
+  - INT-1: integração limpa e regressões R1–R3;
+  - MOV-1: movimento do laboratório;
+  - LEIT-1: leitura no celular;
+  - TEST-1: cinco estudantes;
+  - congelamento de T1–T6.
+
+  O plano também traz as regras de processo e as decisões D29–D32 de Gabriel. Sem rodadas de crítica visual por IA.
 - **Design passa ao Codex (12/12, decisão de Gabriel):** o Claude avalia e ajuda; a rodada PORT-3 abaixo fica como referência na branch, sem PR. Diário do WORKBOARD lista o que reaproveitar e as pendências.
 - **PORT-3, primeira entrega (12/12, Claude, `claude/elegant-einstein-u5hxy5`):** a questão no celular. Paleta azul (mesa fria, tinta naval, cobalto como única ação) no lugar da terracota e da tinta quase preta; alternativas da questão em imagem em texto ao lado da letra quando todas têm transcrição; correção em camadas em `answer-feedback.component`; posição longe do número da questão; aviso de conquista fora da questão aberta. Na segunda rodada, os vídeos do #107 viraram o patamar mínimo: no celular, a questão aberta tira o cabeçalho e o rodapé e ganha uma barra própria com progresso em segmentos; um botão fixo no pé (`answer-dock.component`) faz "Confirmar resposta" e depois "Próxima questão" sem cobrir a última alternativa; a correção abre com o veredito e uma fileira de letras ("Sua escolha", "Gabarito") que compara qualquer alternativa com o gabarito, em cerca de 590 ms, só opacidade com movimento reduzido; "Refazer" devolve as alternativas. O que ainda falta para o patamar está na mesma revisão. Diagnóstico, estudo A × B e hipótese contrária ao #107 em [reviews/2026-12-12-port3-questao-no-celular.md](reviews/2026-12-12-port3-questao-no-celular.md); regras em [DESIGN-CADERNO §5.4](DESIGN-CADERNO.md#54-resolução-e-correção-port-3-122026).
 - **Redesign do laboratório (06/12, Claude, `claude/design-caderno`):** decisão de Gabriel: as telas do laboratório de design (`design/lab`, PR #105) **substituem** as antigas; recolorir tela velha não conta como redesign. A página inicial deslogada já é a do laboratório (PORT-1d: leque de capas oficiais, "Isso já caiu?", estantes, todas as provas); a "Preparação ENADE" saiu. A página de cada curso também (PORT-2: a mesma apresentação só com o acervo do curso e "Como é a prova."); o dossiê antigo saiu e a prova completa começa pela página da edição. Seguem a página do ENEM, PORT-3 (prova e questão), PORT-4 (shell e início logado) e as telas de estudo. Etapas e mapa do código em [DESIGN-CADERNO](DESIGN-CADERNO.md#porte-do-laboratório-122026).
