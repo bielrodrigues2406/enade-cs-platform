@@ -343,6 +343,9 @@ test("as ferramentas do original deixam imagem e alternativas acessíveis em cad
     if (width === 320) {
       const panel = zoom.locator(".companion");
       const scroll = () => panel.evaluate(el => el.scrollTop);
+      // As cinco letras podem caber. Reduza a altura e role explicitamente para testar a restauração.
+      await page.setViewportSize({ width, height: 390 });
+      await panel.evaluate(el => el.scrollTop = el.scrollHeight);
       const previous = await scroll();
       expect(previous).toBeGreaterThan(0);
       await zoom.getByRole("button", { name: "Texto", exact: true }).click();
