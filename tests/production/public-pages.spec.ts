@@ -616,6 +616,17 @@ test("a régua pula lacunas e respeita a mudança para uma edição menor", asyn
   await page.keyboard.press("Escape");
   await browse.click();
   await expect(radio).toBeChecked();
+  // O cancel do diálogo pode deixar de ser cancelável depois de vários Esc.
+  for (let i = 0; i < 3; i++) {
+    await page.keyboard.press("Escape");
+    await expect(browse).toBeFocused();
+    await browse.click();
+    await expect(radio).toBeChecked();
+  }
+  await page.keyboard.press("Escape");
+  await expect(browse).toBeFocused();
+  await page.keyboard.press("Escape");
+  await expect(page.getByRole("button", { name: /^Prova aberta:/ })).toBeFocused();
   expect(requests).toBe(1);
 });
 

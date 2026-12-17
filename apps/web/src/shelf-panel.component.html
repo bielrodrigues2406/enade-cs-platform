@@ -1,4 +1,5 @@
-<dialog #panel (close)="dismiss.emit()" [class.browsing]="browsing()" (cancel)="back($event)" class="shelf" aria-labelledby="shelf-title" (click)="closeOnBackdrop($event)">
+<dialog #panel (close)="dismiss.emit()" [class.browsing]="browsing()"
+  (keydown.escape)="back($event)" (cancel)="back($event)" class="shelf" aria-labelledby="shelf-title" (click)="closeOnBackdrop($event)">
   <div class="shelf-head">
     @if (browsing(); as track) {
       <button type="button" class="return" (click)="back()" aria-label="Voltar às provas">←</button>
