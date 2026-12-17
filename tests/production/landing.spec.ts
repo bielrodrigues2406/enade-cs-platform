@@ -441,3 +441,37 @@ test("a primeira visita, a busca e a edição não baixam a coleção completa",
   expect(new URL(response.url()).searchParams.get("path")).toBe("/enade/computacao/2095-bacharelado");
   expect(paths.filter(u => u.pathname === "/api/collection")).toHaveLength(0);
 });
+
+test("a continuação preserva as linhas já lidas e põe o foco no primeiro link novo", async ({ page }) => {
+  // A API define o tamanho da página. Encurte a primeira para usar só os dois itens reais da fixture.
+  let stale = true;
+  await page.route(url => url.pathname === "/api/search" && url.searchParams.get("q") === TERM, async route => {
+    const params = new URL(route.request().url()).searchParams;
+    if (params.has("after")) {
+      if (stale) return route.fulfill({ status: 409, json: { message: "A lista mudou." } });
+      return route.continue();
+    }
+    const response = await route.fetch();
+    const result = await response.json();
+    result.page.items = result.page.items.slice(0, 1);
+    result.page.next = result.page.items[0].question.versionId;
+    await route.fulfill({ response, json: result });
+  });
+  await page.goto(ORIGIN + "/");
+  await search(page).fill(TERM);
+  const more = page.getByRole("button", { name: "Ver mais questões" });
+  const links = page.locator(".in-results a");
+  await expect(links).toHaveCount(1);
+  const first = await links.first().getAttribute("href");
+  await more.click();
+  await expect(page.getByRole("alert")).toContainText("Não foi possível continuar");
+  await expect(links.first()).toHaveAttribute("href", first!);
+  stale = false;
+  await page.getByRole("button", { name: "Atualizar busca" }).click();
+  await more.click();
+  await expect(links).toHaveCount(2);
+  await expect(links.nth(1)).toBeFocused();
+  await expect(links.first()).toHaveAttribute("href", first!);
+  await expect(links.nth(1)).not.toHaveAttribute("href", first!);
+  await expect(more).toHaveCount(0);
+});
