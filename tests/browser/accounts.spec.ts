@@ -281,8 +281,8 @@ test("signup preserves guest answers; logout isolates; another browser resumes a
       .getByRole("button", { name: "Revisar: Quando uma transação falha" })
       .click();
     await expect(
-      other.locator(".compare .right"),
-    ).toContainText("Atomicidade");
+      other.locator(".letters .right"),
+    ).toHaveText(/B\s*Gabarito/);
   } finally {
     await otherContext.close();
   }

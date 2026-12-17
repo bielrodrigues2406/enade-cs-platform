@@ -1,6 +1,6 @@
 import { NgTemplateOutlet } from "@angular/common";
 import { QuestionContentComponent } from "./question-content.component";
-import { Component, computed, input, linkedSignal, output, signal } from "@angular/core";
+import { Component, computed, input, linkedSignal, output } from "@angular/core";
 import type { Question } from "./main";
 import { keyLabel } from "./public-pages";
 import { compareWording, compareValues, optionLetter, hasOptionText } from "./question-options";
@@ -23,22 +23,17 @@ export class CorrectionComponent {
   });
   readonly keyLabel = keyLabel;
   readonly letter = optionLetter;
-  readonly text = computed(() => hasOptionText(this.question()));
+  readonly canCompare = computed(() => this.question().origin === "AI_GENERATED" && hasOptionText(this.question()));
   readonly choice = computed(() => this.index(this.answer().optionId));
   readonly key = computed(() => this.index(this.answer().correctOptionId));
-  readonly comparing = linkedSignal(this.choice);
-  readonly announcement = signal("");
+  readonly comparing = linkedSignal({ source: this.answer, computation: () => -1 });
 
   readonly navigate = output<{ target: HTMLElement; start: boolean }>();
 
   inspect(index: number) {
-    this.comparing.set(index);
-    const key = optionLetter(this.key());
-    const message = index === this.key()
-      ? `Gabarito ${key}.`
-      : `Comparando ${optionLetter(index)} com o gabarito ${key}.`;
-    this.announcement.set(`${message} Sua resposta continua ${optionLetter(this.choice())}.`);
+    this.comparing.update(current => current === index ? -1 : index);
   }
+
   readonly values = computed(() => {
     const options = this.question().options;
     const compare = this.comparing() === this.key() ? this.choice() : this.comparing();

@@ -373,10 +373,12 @@ test("image practice reuses zoom and preserves keyboard and reflow across study 
     await page.evaluate(() => window.scrollTo({ top: 0, behavior: "instant" }));
     await page.screenshot({ path: `test-results/practice-image-${width}.png`, fullPage: true });
   }
-  await saveAction(page, () => page.getByRole("radio", { name: "Alternativa B: TEST ONLY alternativa B", exact: true }).check());
+  await saveAction(page, () => page.getByRole("radio", { name: "Alternativa B", exact: true }).check());
   await finish(page);
   await page.getByRole("button", { name: "Rever respostas", exact: true }).click();
   await questionButton(page, image.position).click();
+  await expect(page.locator(".practice-options .is-correct .option-tag")).toHaveText("Gabarito");
+  await expect(page.locator(".feedback")).not.toContainText("Alternativa correta:");
   await expect(page.getByRole("link", { name: /^Gabarito publicado:/ })).toBeVisible();
   await expect(page.getByText(/Este gabarito não foi indicado como definitivo/)).toBeVisible();
 });

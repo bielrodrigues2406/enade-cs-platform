@@ -88,9 +88,6 @@
       <app-question-content class="study" [question]="q" [assistReading]="true" [zoomAction]="answerBesideOriginal" />
       <form id="respond" (submit)="submit($event)">
         <ng-container [ngTemplateOutlet]="choices" />
-        @if (q.presentation === "IMAGE" && text()) {
-          <p class="note">Alternativas transcritas. Em caso de diferença, vale a prova original.</p>
-        }
       </form>
     }
   </article>

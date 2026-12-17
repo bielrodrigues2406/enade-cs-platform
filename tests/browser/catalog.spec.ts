@@ -260,7 +260,7 @@ test("saved answer returns to its page and next question crosses the page bounda
   await expect(pager(page)).toContainText("Página 2 de 4");
   await pager(page).getByRole("button", { name: "Anterior", exact: true }).click();
   await page.getByRole("button", { name: `Revisar: ${title(20)}`, exact: true }).click();
-  await expect(page.locator("#comparison")).toContainText("Você acertou. Gabarito A.");
+  await expect(page.locator("#comparison")).toContainText("Você acertou.");
 });
 
 test("catalog failure can retry without dropping the applied filters or page", async ({ page }) => {

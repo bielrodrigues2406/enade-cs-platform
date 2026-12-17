@@ -8,6 +8,11 @@
 }
 .summary { row-gap: var(--space-3); align-items: flex-start; margin-block: var(--space-3); }
 .summary .jump { order: 1; margin-left: auto; }
+@media (max-width: 480px) {
+  .summary { align-items: center; row-gap: var(--space-1); }
+  .summary .jump { order: 0; }
+  .summary .letters { flex-basis: 100%; }
+}
 .summary p { margin: var(--space-2) 0 0; }
 h2 { margin: 0; font: 700 var(--text-2xl)/1.25 var(--font-ui); letter-spacing: -.04em; }
 .verdict { font-size: var(--text-lg); line-height: 1.45; font-weight: 500; letter-spacing: -.01em; }
@@ -34,7 +39,7 @@ h2 { margin: 0; font: 700 var(--text-2xl)/1.25 var(--font-ui); letter-spacing: -
 .jump span { margin-inline-start: var(--space-1); }
 .reason-heading { margin: var(--space-4) 0 var(--space-3); }
 .letters { display: flex; flex-wrap: wrap; flex: 1 1 auto; align-items: flex-start; }
-.letters button, .letters button:hover {
+.letters > span, .letters button, .letters button:hover {
   display: grid;
   justify-items: center;
   flex: 1 0 44px;
@@ -45,13 +50,13 @@ h2 { margin: 0; font: 700 var(--text-2xl)/1.25 var(--font-ui); letter-spacing: -
   border: none;
   color: var(--color-text-muted);
 }
-.letters button:has(small) { flex-basis: max(44px, 3.5rem); }
+.letters > :has(small) { flex-basis: max(44px, 3.5rem); }
 :is(.letters, .compare) b { display: grid; place-items: center; border: 1px solid var(--color-border-decorative); border-radius: 50%; height: 44px; width: 44px; font-size: var(--text-base); }
 small { overflow-wrap: anywhere; font-size: var(--text-xs); line-height: 1.2; }
 .letters .right b { background: var(--color-success-bg); border-color: transparent; }
 .letters .wrong b { color: var(--color-paper); background: var(--color-danger-text); border-color: transparent; }
-.letters button.right, .right { color: var(--color-success-text); }
-.letters button.wrong, .wrong { color: var(--color-danger-text); }
+.letters .right, .right { color: var(--color-success-text); }
+.letters .wrong, .wrong { color: var(--color-danger-text); }
 .compare { border-block: 1px solid var(--color-border); padding-block: var(--space-2); }
 .compare p { display: flex; align-items: baseline; gap: var(--space-3); font-weight: 550; margin: var(--space-3) 0; }
 .compare p span { color: var(--color-text); overflow-wrap: anywhere; }
@@ -77,8 +82,8 @@ tbody td { background: var(--color-surface-sunken); }
 tbody .inspecting th { background: var(--color-study); color: var(--color-paper); }
 td.changed { font-weight: 700; text-decoration: underline; text-underline-offset: 3px; background: var(--color-study-soft); }
 .right td.changed { background: var(--color-success-bg); }
-.letters button[aria-pressed=true] b { outline: 2px solid currentColor; outline-offset: 2px; }
-.letters .wrong[aria-pressed=true] b { outline-color: var(--color-danger-text); }
+.letters button[aria-expanded=true] b { outline: 2px solid currentColor; outline-offset: 2px; }
+.letters .wrong[aria-expanded=true] b { outline-color: var(--color-danger-text); }
 @media (prefers-reduced-motion: no-preference) {
   .matrix { animation: rise 200ms var(--ease-out) backwards; }
   td.changed { animation: ink 210ms var(--spring-snappy) backwards; }
@@ -100,8 +105,3 @@ td.changed { font-weight: 700; text-decoration: underline; text-underline-offset
   .summary { margin-top: 0; }
   .comparison:has(> div) { margin-bottom: 0; }
 }
-
-.zoom-verdict { display: flex; gap: var(--space-3); flex-wrap: wrap; margin: 0 0 var(--space-3); font-size: var(--text-md); }
-.zoom-verdict b { margin-left: 2px; }
-.zoom-verdict .wrong { color: var(--color-danger-text); }
-.zoom-verdict .right { color: var(--color-success-text); }

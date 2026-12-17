@@ -307,7 +307,7 @@ test("o resultado compara as tentativas da seleção e refaz a questão no ender
   await expect(page).toHaveURL(ORIGIN + EDITION + "/q2");
   await answer(0);
   await expect(page.locator(".verdict")).toHaveText("Antes, B. Agora, A. Você acertou.");
-  await expect(page.locator(".letters small")).toHaveText(["Acertou", "Antes"]);
+  await expect(page.locator(".letters small")).toHaveText(["Gabarito"]);
   await expect(page.locator(".letters")).toBeInViewport();
   await page.getByRole("button", { name: "Ver resultado" }).click();
   await expect(totals).toHaveText(["1 de 2", "2 de 2"]);
@@ -362,14 +362,13 @@ test("a correção mantém o original aberto e refazer começa sem seleção", a
   await page.getByRole("radio").last().check();
   await page.keyboard.press("Enter");
   await expect(page.locator(".evidence .prompt")).toContainText("enunciado da questão 2");
-  await expect(page.locator(".compare mark")).toHaveText(["B", "A"]);
+  await expect(page.locator(".comparison, .letters button")).toHaveCount(0);
   await expect(page.locator(".verdict")).toBeFocused();
-  await expect(page.locator(".verdict")).toHaveText("Você errou. Marcou B; gabarito A.");
+  await expect(page.locator(".verdict")).toHaveText("Você errou.");
   await expect(page.locator(".verdict")).not.toHaveClass(/visually-hidden/);
   await expect(page.locator(".reason h2")).toHaveText("Por que é a A?");
   await expect(page.locator(".letters small")).toHaveText(["Gabarito", "Marquei"]);
-  await page.locator(".letters button").first().click();
-  await expect(page.locator("#comparison")).toContainText("Marcou B; gabarito A.");
+  await expect(page.locator(".letters .wrong")).toHaveText(/B\s*Marquei/);
   await page.getByRole("button", { name: "Refazer", exact: true }).click();
   await expect(page.locator('input[name="answer"]:checked')).toHaveCount(0);
   await expect(page.getByRole("button", { name: "Confirmar resposta" })).toHaveAttribute("aria-disabled", "true");
@@ -693,8 +692,8 @@ for (const noKey of [false, true]) {
     await expect(verdict).toBeFocused();
     await expect(verdict).toBeInViewport();
     await expect(verdict).not.toHaveClass(/visually-hidden/);
-    await expect(verdict).toHaveText(noKey ? "Não foi possível conferir as alternativas desta versão." : "Você acertou. Gabarito A.");
-    await expect(page.locator(".letters")).toHaveCount(0);
+    await expect(verdict).toHaveText(noKey ? "Não foi possível conferir as alternativas desta versão." : "Você acertou.");
+    await expect(page.locator(".letters small")).toHaveText(noKey ? [] : ["Gabarito"]);
     await expect(page.locator(".reason h2")).toHaveText(noKey ? "Explicação" : "Por que é a A?");
   });
 }

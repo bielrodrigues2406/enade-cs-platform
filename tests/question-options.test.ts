@@ -4,6 +4,9 @@ import { compareWording, compareValues, hasOptionText, optionLetter } from "../a
 
 test("letra por posição e nenhuma transcrição parcial na folha", () => {
   assert.equal(optionLetter(2), "C");
+  const options = [{ text: "73 61" }, { text: "112" }];
+  assert.equal(hasOptionText({ presentation: "IMAGE", options }), false);
+  assert.equal(hasOptionText({ options }), true);
   assert.equal(hasOptionText({ options: [{ text: "uma" }, { text: " " }] }), false);
 });
 

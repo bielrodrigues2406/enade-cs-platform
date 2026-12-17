@@ -147,9 +147,11 @@ for (const width of [390, 1440]) {
     await reading.click();
     await expect(page.getByText("TEST ONLY: transcrição sintética.")).toBeHidden();
 
-    // A transcrição completa acompanha as letras.
+    // Nem o rótulo acessível nem o texto visível repetem uma transcrição não conferida.
+    await expect(page.locator("#respond label")).toHaveText(["A", "B", "C", "D", "E"]);
+    await expect(page.getByText(/Alternativas transcritas/)).toHaveCount(0);
     await expect(
-      page.getByRole("group", { name: "Selecione uma alternativa" }),
+      page.getByRole("group", { name: "Marque a alternativa da imagem" }),
     ).toBeVisible();
     await expect(page.getByRole("radio")).toHaveCount(5);
 
@@ -166,11 +168,20 @@ for (const width of [390, 1440]) {
     await expect(dialog).toBeHidden();
     await expect(enlarge).toBeFocused();
 
-    await page.getByRole("radio", { name: "Alternativa C: TEST ONLY C" }).check();
+    await page.getByRole("radio", { name: "Alternativa C", exact: true }).check();
     await page.getByRole("button", { name: "Confirmar resposta" }).click();
     const feedback = page.getByRole("region", { name: "Resultado da resposta" });
     await expect(feedback.getByRole("button", { name: "Por quê?" })).toHaveCount(0);
-    await expect(feedback).toContainText("Você errou. Marcou C; gabarito B.");
+    const verdict = feedback.locator(".verdict");
+    await expect(verdict).toBeFocused();
+    await expect(verdict).toHaveText("Você errou.");
+    await expect(feedback.locator(".letters .wrong")).toHaveText(/C\s*Marquei/);
+    await expect(feedback.locator(".letters .right")).toHaveText(/B\s*Gabarito/);
+    await expect(feedback.locator(".comparison, .letters button")).toHaveCount(0);
+    const visible = await page.locator("body").innerText();
+    expect(visible).not.toMatch(/marcou|gabarito[ \t]+[A-E]\b|TEST ONLY [A-E]\b/i);
+    expect(visible.match(/\bMarquei\b/gi)).toHaveLength(1);
+    expect(visible.match(/^Gabarito$/gim)).toHaveLength(1);
     await expect(feedback).toContainText(
       "Ainda não há explicação para esta questão.",
     );
@@ -256,7 +267,7 @@ test("o original ampliado permite escolher, consultar a transcrição e só depo
   const answers = zoom.getByRole("button", { name: "Alternativas" });
   const text = zoom.getByRole("button", { name: "Texto" });
   const confirm = zoom.getByRole("button", { name: "Confirmar resposta" });
-  const chosen = zoom.getByRole("radio", { name: /Alternativa C/ });
+  const chosen = zoom.getByRole("radio", { name: "Alternativa C", exact: true });
   const writes: string[] = [];
   page.on("request", request => {
     if (request.method() === "PUT" && request.url().endsWith("/answer")) writes.push(request.url());
@@ -290,7 +301,8 @@ test("o original ampliado permite escolher, consultar a transcrição e só depo
   expect(writes).toHaveLength(1);
   await enlarge.click();
   await zoom.getByRole("button", { name: "Resposta" }).click();
-  await expect(zoom.locator(".zoom-verdict")).toContainText(/Marquei C.*Gabarito B/);
+  await expect(zoom.locator(".letters small")).toHaveText(["Gabarito", "Marquei"]);
+  await expect(zoom.locator(".comparison")).toHaveCount(0);
   await expect(zoom.getByRole("radio")).toHaveCount(0);
   await page.keyboard.press("Escape");
   await page.getByRole("button", { name: "Refazer", exact: true }).click();

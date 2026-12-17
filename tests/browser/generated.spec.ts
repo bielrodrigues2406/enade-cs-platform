@@ -27,6 +27,14 @@ test("the core links to generated practice, which opens labelled questions with 
   await page.getByRole("radio").nth(3).check();
   await page.getByRole("button", { name: "Confirmar resposta" }).click();
   await expect(page.getByText(/Resposta: D\./)).toBeVisible();
+  const comparison = page.locator(".comparison");
+  await expect(comparison).toHaveCount(0);
+  const first = page.locator(".letters button").first();
+  await first.press("Enter");
+  await expect(comparison.locator(".compare p")).toHaveCount(2);
+  await expect(first).toHaveAttribute("aria-expanded", "true");
+  await first.click();
+  await expect(comparison).toHaveCount(0);
   await expect(page.getByText(/^E\) Variáveis locais ficam na pilha/m)).toBeVisible();
 
   // A correção leva à lição do conceito cobrado (Biblioteca como centro do estudo).

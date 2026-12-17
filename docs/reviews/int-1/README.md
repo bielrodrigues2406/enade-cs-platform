@@ -5,11 +5,12 @@ A entrada, o leitor, o índice, a folha e Salvas vêm dos PRs #120 e #122 a #126
 ## Conferência no navegador
 
 1. Abra uma edição pelo teclado. No mapa, compare a base dupla de uma questão com resolução, a borda simples de uma com gabarito e o tracejado sem link de uma lacuna.
-2. Confirme uma alternativa. Confira o foco no veredito, a comparação e o título “Por que é a X?”. Refaça e troque de resposta.
-3. Repita em 320, 390, 768 e 1440 px. A cobertura automatizada inclui alternativas sem texto e chave ausente.
+2. ENADE 2011 Q10 e POSCOMP 2023 Q33. Responda só pelas letras, inclusive no visor. Confira o foco no resultado, “Marquei” e “Gabarito” só nas letras e “Por que é a X?” na explicação. Ao acertar, só a letra correta recebe rótulo.
+3. Troque a resposta para verificar “Antes” e “Agora”. Em uma gerada em texto, toque em uma letra para abrir e fechar a comparação.
+4. Repita em 320, 390, 768 e 1440 px. A cobertura automatizada inclui alternativas sem texto e chave ausente.
 
 No Chromium local, o axe não encontrou falha de contraste nessa jornada. A conferência em cinza usou uma edição com estados simulados. O pacote inicial passou de 447,74 para 450,42 kB.
 
-[Acervo de revisões na origem](https://github.com/bielrodrigues2406/enade-cs-platform/tree/275df248b8e41b6a06a1760db88e8122e707f68b/docs/reviews) · [Especificação](https://github.com/bielrodrigues2406/enade-cs-platform/blob/a0aaf965bf9a06f3d028b3149abc865fe1d3bc70/docs/DESIGN-CLOSE-PLAN.md)
+[Acervo de revisões na origem](https://github.com/bielrodrigues2406/enade-cs-platform/tree/275df248b8e41b6a06a1760db88e8122e707f68b/docs/reviews) · [Especificação](https://github.com/bielrodrigues2406/enade-cs-platform/blob/fddad145f5fd567964a365b2a5e975db0623a1eb/docs/DESIGN-CLOSE-PLAN.md)
 
-Pendente a revisão de Claude no navegador, incluindo anúncio único com leitor de tela. MOV-1 parte da main após o merge.
+Pendente a revisão de Claude no navegador, incluindo anúncio único com leitor de tela. Após o merge, RED-1 precede MOV-1.

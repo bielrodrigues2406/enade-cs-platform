@@ -97,13 +97,13 @@ test("filter, keyboard response, persistence, failure and retry", async ({
   await page
     .getByRole("button", { name: "Revisar: Quando uma transação falha" })
     .click();
-  await expect(page.locator(".compare .right")).toContainText("Atomicidade");
+  await expect(page.locator(".letters .right")).toHaveText(/B\s*Gabarito/);
   await expect(page.getByRole("region", { name: "Resultado da resposta" })).toContainText("Resposta salva no histórico.");
   await page.getByRole("button", { name: "Refazer" }).click();
   await page.getByRole("radio", { name: /Isolamento/ }).check();
   await page.getByRole("button", { name: "Confirmar resposta" }).click();
   await expect(page.getByRole("region", { name: "Resultado da resposta" })).toContainText(
-    "Antes, B. Agora, A. Você errou. Gabarito B.",
+    "Antes, B. Agora, A. Você errou.",
   );
 });
 for (const width of [320, 390, 768, 1440]) {
