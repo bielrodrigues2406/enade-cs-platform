@@ -51,7 +51,7 @@ O tempo inclui projeção e serialização na máquina de teste. Não inclui Pos
 ## O que ainda trava a expansão
 
 1. Acima de centenas de cursos, servir primeiro as famílias e as edições visíveis. Manter a busca global independente do que já foi exibido. Um corte simples nas primeiras 20 edições ocultaria destinos válidos. Medir consultas, memória e p95 de ponta a ponta, incluindo retorno ao mesmo curso e restauração do foco.
-2. O menu de escolha de provas e Salvas ainda pedem a coleção completa ao abrir. A busca continua percorrendo o índice textual em memória e devolvendo todos os números por edição. Não há garantia de consistência entre duas buscas se a publicação mudar. Um cursor ausente resulta em 409.
+2. Nesta versão, o menu de escolha de provas e Salvas ainda pedem a coleção completa ao abrir. A [rodada seguinte](../salvas/README.md) limitou Folhear à trilha consultada. Salvas ainda cruza as versões no navegador. A busca continua percorrendo o índice textual em memória e devolvendo todos os números por edição. Não há garantia de consistência entre duas buscas se a publicação mudar. Um cursor ausente resulta em 409.
 3. Preservar a [ADR-020](../../ADR-020-enem-and-pnd-licenciaturas.md) no planejamento de cores, dias, línguas, retificações e itens equivalentes do ENEM. Nenhum conteúdo novo foi importado.
 
 ## Validação desta revisão
