@@ -363,10 +363,13 @@ test("a correção mantém o original aberto e refazer começa sem seleção", a
   await page.keyboard.press("Enter");
   await expect(page.locator(".evidence .prompt")).toContainText("enunciado da questão 2");
   await expect(page.locator(".compare mark")).toHaveText(["B", "A"]);
-  await expect(page.locator(".verdict")).toHaveClass(/visually-hidden/);
+  await expect(page.locator(".verdict")).toBeFocused();
+  await expect(page.locator(".verdict")).toHaveText("Você errou. Marcou B; gabarito A.");
+  await expect(page.locator(".verdict")).not.toHaveClass(/visually-hidden/);
+  await expect(page.locator(".reason h2")).toHaveText("Por que é a A?");
   await expect(page.locator(".letters small")).toHaveText(["Gabarito", "Marquei"]);
   await page.locator(".letters button").first().click();
-  await expect(page.locator("#comparison")).toContainText("Você marcou B");
+  await expect(page.locator("#comparison")).toContainText("Marcou B; gabarito A.");
   await page.getByRole("button", { name: "Refazer", exact: true }).click();
   await expect(page.locator('input[name="answer"]:checked')).toHaveCount(0);
   await expect(page.getByRole("button", { name: "Confirmar resposta" })).toHaveAttribute("aria-disabled", "true");
@@ -650,3 +653,48 @@ test("a prévia da lista não substitui a questão em andamento", async ({ page 
   await page.getByRole("button", { name: /^Fechar prévia:/ }).click();
   await expect(preview).toBeFocused();
 });
+
+test("INT-1 · mapa distingue resolução, só gabarito e lacuna sem depender de cor", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.route("**/api/collection/edition?*", async route => {
+    const response = await route.fetch();
+    const data = await response.json();
+    data.questionCount = 3;
+    data.questions = data.questions.slice(0, 2);
+    data.questions[0].hasResolution = true;
+    data.questions[1].hasResolution = false;
+    await route.fulfill({ response, json: data });
+  });
+  await page.goto(ORIGIN + EDITION);
+  const map = page.locator(".pe-map");
+  await expect(map.locator("a.resolved")).toHaveCSS("border-bottom-style", "double");
+  await expect(map.locator("a:not(.resolved)")).toHaveCSS("border-bottom-style", "solid");
+  await expect(map.locator("li > span.missing")).toHaveCSS("border-bottom-style", "dashed");
+  await expect(map.locator(".pe-legend .resolved")).toHaveText("Com resolução");
+  await expect(map.getByRole("link")).toHaveCount(2);
+});
+
+for (const noKey of [false, true]) {
+  test("INT-1 · veredito com alternativas sem texto e título " + (noKey ? "sem chave" : "com letra"), async ({ page }) => {
+    await page.route("**/api/questions/*", async route => {
+      const response = await route.fetch();
+      const question = await response.json();
+      for (const option of question.options) option.text = "";
+      await route.fulfill({ response, json: question });
+    });
+    if (noKey) await page.route("**/api/questions/*/answer", async route => {
+      const response = await route.fetch();
+      await route.fulfill({ response, json: { ...await response.json(), correctOptionId: null } });
+    });
+    await page.goto(ORIGIN + EDITION + "/q2");
+    await page.getByRole("radio").first().check();
+    await page.keyboard.press("Enter");
+    const verdict = page.locator(".verdict");
+    await expect(verdict).toBeFocused();
+    await expect(verdict).toBeInViewport();
+    await expect(verdict).not.toHaveClass(/visually-hidden/);
+    await expect(verdict).toHaveText(noKey ? "Não foi possível conferir as alternativas desta versão." : "Você acertou. Gabarito A.");
+    await expect(page.locator(".letters")).toHaveCount(0);
+    await expect(page.locator(".reason h2")).toHaveText(noKey ? "Explicação" : "Por que é a A?");
+  });
+}

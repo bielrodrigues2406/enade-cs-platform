@@ -72,7 +72,7 @@ test("the error notebook supports retry, confirmed correction, filters, reload a
     .getByRole("button", { name: "Confirmar resposta", exact: true })
     .click();
   await expect(page.getByRole("region", { name: "Resultado da resposta" })).toContainText(
-    "Você marcou A. Gabarito B.",
+    "Você errou. Marcou A; gabarito B.",
   );
   await review(page);
   await expect(page.locator(".review-list li")).toHaveCount(1);

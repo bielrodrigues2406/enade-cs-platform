@@ -103,7 +103,7 @@ test("filter, keyboard response, persistence, failure and retry", async ({
   await page.getByRole("radio", { name: /Isolamento/ }).check();
   await page.getByRole("button", { name: "Confirmar resposta" }).click();
   await expect(page.getByRole("region", { name: "Resultado da resposta" })).toContainText(
-    "Antes, B. Agora, A. Gabarito B.",
+    "Antes, B. Agora, A. Você errou. Gabarito B.",
   );
 });
 for (const width of [320, 390, 768, 1440]) {

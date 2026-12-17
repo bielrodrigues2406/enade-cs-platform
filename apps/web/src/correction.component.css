@@ -6,14 +6,23 @@
   justify-content: space-between;
   gap: 0 var(--space-3);
 }
-.summary { align-items: flex-start; margin-block: var(--space-3); }
+.summary { row-gap: var(--space-3); align-items: flex-start; margin-block: var(--space-3); }
 .summary .jump { order: 1; margin-left: auto; }
 .summary p { margin: var(--space-2) 0 0; }
 h2 { margin: 0; font: 700 var(--text-2xl)/1.25 var(--font-ui); letter-spacing: -.04em; }
 .verdict { font-size: var(--text-lg); line-height: 1.45; font-weight: 500; letter-spacing: -.01em; }
+.verdict svg {
+  width: 1em;
+  vertical-align: -.14em;
+  margin-right: var(--space-1);
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+}
 .verdict strong { font-weight: 700; }
 .reason:focus-visible { outline: none; }
-.verdict:focus-visible:not(.visually-hidden), .summary:has(.verdict.visually-hidden:focus-visible) .letters, .reason:focus-visible h2 { outline: 2px solid var(--color-focus); outline-offset: 3px; }
+.verdict:focus-visible, .reason:focus-visible h2 { outline: 2px solid var(--color-focus); outline-offset: 3px; }
 .jump {
   min-height: 44px;
   padding: 0;

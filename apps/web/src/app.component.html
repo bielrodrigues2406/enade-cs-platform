@@ -63,11 +63,11 @@
       <main id="content" tabindex="-1">
         <app-service-notice />
         @if (booting()) {
-          <app-mascot pose="boiando" [size]="64" motion="bob" />
+          @defer (on immediate) { <app-mascot pose="boiando" [size]="64" motion="bob" /> }
           <p role="status">Preparando seu caderno…</p>
         } @else if (bootError()) {
           <section class="notice" role="alert">
-            <app-mascot pose="bug" [size]="64" motion="none" />
+            @defer (on immediate) { <app-mascot pose="bug" [size]="64" motion="none" /> }
             <h1>Não foi possível abrir o caderno</h1>
             <p>{{ bootError() }}</p>
             <button (click)="boot()">Tentar novamente</button>
@@ -380,7 +380,7 @@
             </div>
             @if (error()) {
               <div class="notice" role="alert">
-                <app-mascot pose="bug" [size]="64" motion="none" />
+                @defer (on immediate) { <app-mascot pose="bug" [size]="64" motion="none" /> }
                 <p>{{ error() }}</p>
                 <button (click)="retryCatalog()">Tentar novamente</button>
               </div>

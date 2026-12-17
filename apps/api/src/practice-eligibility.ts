@@ -11,7 +11,7 @@ export type PracticeSource = "OFFICIAL_ONLY" | "OFFICIAL" | "GENERATED" | "MIXED
 export const PRACTICE_SOURCES: readonly PracticeSource[] = ["OFFICIAL_ONLY", "OFFICIAL", "GENERATED", "MIXED"];
 const ORIGINS: Record<PracticeSource, string> = {
   OFFICIAL_ONLY: "'OFFICIAL'",
-  // Contrato anterior à migration 039. Mantém os pedidos antigos e a revisão.
+  // Contrato anterior à migration 042. Mantém os pedidos antigos e a revisão.
   OFFICIAL: "'AUTHOR_CREATED','OFFICIAL'",
   // Geradas por IA entram só quando o treino pede (07/11); a tela marca cada uma.
   GENERATED: "'AI_GENERATED'",

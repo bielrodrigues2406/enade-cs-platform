@@ -108,12 +108,10 @@
 .pe-map a, .pe-legend span::before {
   background: var(--color-paper);
   color: var(--color-text);
-  border: 1px solid var(--color-border-control);
+  border: 1px solid var(--ink-500);
 }
 .pe-map a.resolved, .pe-legend span.resolved::before {
-  border-color: var(--color-border-control);
-  background: var(--color-study-soft);
-  color: var(--color-study-ink);
+  border-bottom: 4px double currentColor;
 }
 .pe-map li .missing, .pe-legend span.missing::before {
   border: 1px dashed var(--color-border-control);
