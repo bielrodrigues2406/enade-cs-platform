@@ -2,11 +2,18 @@
 .trigger { display: flex; align-items: center; gap: var(--space-2); padding-inline: 0; color: var(--color-study); }
 svg { width: 20px; stroke: currentColor; stroke-width: 1.7; fill: none; }
 dialog { width: min(560px, 94vw); max-width: 94vw; max-height: 85dvh; padding: 0 var(--space-5) var(--space-4); background: var(--color-paper); color: var(--color-study-ink); border: none; border-radius: var(--radius-lg); overflow-wrap: anywhere; }
+dialog[open] { display: flex; flex-direction: column; container-type: inline-size; }
+.entries { overflow: auto; overscroll-behavior: contain; margin-inline: -6px; padding-inline: 6px; }
 dialog::backdrop { background: var(--color-scrim); }
 .top, .line { display: flex; align-items: center; justify-content: space-between; gap: var(--space-2); }
-.top { padding-top: var(--space-3); }
+.top { flex: none; padding-top: var(--space-3); }
 h2 { margin: 0; font: 600 var(--text-2xl)/1.2 var(--font-reading); letter-spacing: -.03em; }
-h3 { margin: var(--space-4) 0 var(--space-2); font: 600 var(--text-md)/1.45 var(--font-ui); color: var(--color-text-muted); }
+h3 { margin: 0; padding-block: var(--space-4) var(--space-2); font: 600 var(--text-md)/1.45 var(--font-ui); color: var(--color-text-muted); }
+/* O título acompanha só a própria edição. Com letra grande, priorizar o espaço da leitura. */
+@container (min-width: 16rem) {
+  .entries { scroll-padding-top: 5rem; }
+  h3 { position: sticky; top: 0; z-index: 1; background: var(--color-paper); }
+}
 ul { list-style: none; margin: 0; padding: 0; }
 .line { border-top: 1px solid var(--color-border); padding-block: var(--space-2); }
 .line > span, p { margin: 0; color: var(--color-text-muted); font: var(--text-md)/1.5 var(--font-ui); }

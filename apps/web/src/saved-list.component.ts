@@ -6,6 +6,8 @@ import { isPlainClick } from "./public-pages";
 import { TrackService } from "./track.service";
 
 type Reference = { path: string; title: string; edition: string; label: string; number: number };
+type Row = { id: string; item?: Reference; pending: boolean };
+type EditionGroup = { key: string; edition?: string; label?: string; rows: Row[] };
 type Removal = { id: string; position: number; restore: () => boolean };
 
 @Component({
@@ -35,7 +37,7 @@ export class SavedListComponent {
     loader: ({ params, abortSignal }) => requestJson<Collection>(params, { signal: abortSignal }),
   });
   readonly number = questionNumber;
-  readonly items = computed(() => {
+  readonly groups = computed(() => {
     const ids = [...this.saved.ids()].reverse();
     const removed = this.removed();
     if (removed) ids.splice(removed.position, 0, removed.id);
@@ -52,12 +54,18 @@ export class SavedListComponent {
         }
       }
     }
-    // Só omitir a edição quando as vizinhas já a identificam. Não reordenar por prova.
-    return ids.map((id, index) => {
+    // Manter a ordem de marcação. Cada sequência tem um cabeçalho que a acompanha na rolagem.
+    const groups: EditionGroup[] = [];
+    for (const id of ids) {
       const item = available.get(id);
-      const heading = item && item.edition !== available.get(ids[index - 1])?.edition;
-      return { id, item, heading, pending: removed?.id === id };
-    });
+      let group = groups.at(-1);
+      if (!group || group.edition !== item?.edition) {
+        group = { key: id, edition: item?.edition, label: item?.label, rows: [] };
+        groups.push(group);
+      }
+      group.rows.push({ id, item, pending: removed?.id === id });
+    }
+    return groups;
   });
 
   open(dialog: HTMLDialogElement) {

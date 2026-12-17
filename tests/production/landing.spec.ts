@@ -493,6 +493,15 @@ test("Salvas mantém a ordem, identifica cada edição uma vez e permite desfaze
   await expect(links.nth(0)).toHaveAttribute("href", path + "/q2");
   await expect(links.nth(1)).toHaveAttribute("href", path + "/q1");
   await expect(links.nth(2)).toHaveAttribute("href", path.replace("2095", "2094") + "/q1");
+  await page.setViewportSize({ width: 390, height: 280 });
+  const scroll = list.locator(".entries");
+  const heading = list.locator("h3").first();
+  const top = await heading.evaluate(el => el.getBoundingClientRect().top);
+  await scroll.evaluate(el => el.scrollTop = 40);
+  expect(await scroll.evaluate(el => el.scrollTop)).toBe(40);
+  expect(await heading.evaluate(el => el.getBoundingClientRect().top)).toBeCloseTo(top);
+  await expect(list.getByRole("button", { name: "Fechar" })).toBeInViewport();
+  await scroll.evaluate(el => el.scrollTop = 0);
   await page.setViewportSize({ width: 320, height: 568 });
   await page.evaluate(() => document.documentElement.style.fontSize = "200%");
   expect(await list.evaluate(el => el.scrollWidth - el.clientWidth)).toBeLessThanOrEqual(1);

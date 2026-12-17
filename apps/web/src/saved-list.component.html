@@ -16,32 +16,36 @@
   } @else if (!collection.hasValue()) {
     <p role="status">Conferindo o acervo…</p>
   } @else {
-    <ul>
-      @for (row of items(); track row.id) {
-        <li #entry>
-          @if (row.heading) { <h3>{{ row.item?.label }}</h3> }
-          <div class="line">
-            @if (row.pending) {
-              <span role="status">{{ row.item ? 'Questão ' + row.item.number : 'Marcação' }} removida.</span>
-              <button type="button" class="text-button" (click)="change(row.id, entry)">Desfazer</button>
-            } @else {
-              @if (row.item; as item) {
-                <a [href]="item.path" (click)="follow($event, item.path, list)"
-                   [attr.aria-label]="'Questão ' + item.number + ', ' + item.title + ', ' + item.label">
-                  <b>{{ number(item.number) }}</b><span>{{ item.title }}</span>
-                </a>
-              } @else {
-                <span>Versão indisponível no acervo atual</span>
-              }
-              <button type="button" class="text-button mark" (click)="change(row.id, entry)" title="Remover das salvas"
-                [attr.aria-label]="'Remover das salvas: ' + (row.item ? row.item.label + ', questão ' + row.item.number : 'versão indisponível')">
-                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3h14v18l-7-5-7 5z"/></svg>
-              </button>
+    <div class="entries">
+      @for (group of groups(); track group.key) {
+        <div>
+          @if (group.label) { <h3>{{ group.label }}</h3> }
+          <ul>
+            @for (row of group.rows; track row.id) {
+              <li class="line" #entry>
+                @if (row.pending) {
+                  <span role="status">{{ row.item ? 'Questão ' + row.item.number : 'Marcação' }} removida.</span>
+                  <button type="button" class="text-button" (click)="change(row.id, entry)">Desfazer</button>
+                } @else {
+                  @if (row.item; as item) {
+                    <a [href]="item.path" (click)="follow($event, item.path, list)"
+                       [attr.aria-label]="'Questão ' + item.number + ', ' + item.title + ', ' + item.label">
+                      <b>{{ number(item.number) }}</b><span>{{ item.title }}</span>
+                    </a>
+                  } @else {
+                    <span>Versão indisponível no acervo atual</span>
+                  }
+                  <button type="button" class="text-button mark" (click)="change(row.id, entry)" title="Remover das salvas"
+                    [attr.aria-label]="'Remover das salvas: ' + (row.item ? row.item.label + ', questão ' + row.item.number : 'versão indisponível')">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3h14v18l-7-5-7 5z"/></svg>
+                  </button>
+                }
+              </li>
             }
-          </div>
-        </li>
+          </ul>
+        </div>
       }
-    </ul>
-    <p>As marcações ficam neste navegador.</p>
+      <p>As marcações ficam neste navegador.</p>
+    </div>
   }
 </dialog>
