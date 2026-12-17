@@ -1,188 +1,25 @@
-/*
- * Gabarito extraoficial do ENADE 2026: edição impressa sobre papel.
- * Masthead tipográfico com duplo fio, abas de caderno em estilo dossiê,
- * folha do gabarito na primeira dobra, caderno paginado físico,
- * cartão-resposta óptico com placar estável e colofão editorial.
- */
-:host {
-  display: block;
-  --ak-measure: 1040px;
+:host { display: block; }
+.ak { max-width: 1040px; margin: 0 auto; padding-bottom: var(--space-16); }
+.ak-header { margin-block: var(--space-4) var(--space-6); }
+.ak-header a { display: inline-block; padding-block: var(--space-3); }
+.ak-header h1 { font: 560 clamp(1.75rem, 4vw, 2.6rem)/1.12 var(--font-reading); text-wrap: balance; margin-block: var(--space-2); }
+.ak-header p, .ak-facts { margin-block: var(--space-2); color: var(--color-text-muted); }
+.ak-note, .ak-facts { font-size: var(--text-sm); }
+.ak-choose { max-width: 40rem; margin-top: var(--space-8); }
+.ak-choose h2 { margin-bottom: var(--space-4); }
+.ak-choose .text-button {
+  display: grid; grid-template-columns: 1fr auto; text-align: start;
+  gap: var(--space-1); width: 100%; border-radius: 0; border-top: 1px solid var(--color-border);
+  padding: var(--space-4) 0; color: var(--color-action); text-decoration: none;
 }
-.ak {
-  max-width: var(--ak-measure);
-  margin: 0 auto;
-  padding-bottom: var(--space-16);
-}
-
-/* Masthead editorial: duplo fio superior, título serifa óptico e carimbo extraoficial. */
-.ak-header {
-  padding-bottom: var(--space-6);
-  border-bottom: var(--border-thin) solid var(--color-border-control);
-  border-bottom-color: color-mix(in srgb, var(--color-border-control) 50%, var(--color-border));
-}
-.ak-masthead-bar {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--space-1) var(--space-4);
-  margin-bottom: var(--space-5);
-  padding: var(--space-2) 0;
-  border-top: 2px solid var(--color-border-strong);
-  border-bottom: var(--border-thin) solid var(--color-border-strong);
-  font-family: var(--font-mono);
-  font-size: var(--text-xs);
-  color: var(--color-text-muted);
-  font-variant-numeric: tabular-nums;
-}
-.ak-masthead-date {
-  color: var(--color-text);
-  font-weight: 600;
-}
-.ak-header-main {
-  display: flex;
-  align-items: flex-end;
-  justify-content: space-between;
-  gap: var(--space-6);
-}
-.ak-header-copy {
-  min-width: 0;
-}
-.ak-header h1 {
-  margin: 0;
-  font-family: var(--font-reading);
-  font-size: clamp(2.05rem, 1.4rem + 2.2vw, 3.25rem);
-  font-weight: 560;
-  font-optical-sizing: auto;
-  line-height: 1.04;
-  letter-spacing: -0.025em;
-  text-wrap: balance;
-}
-.ak-note {
-  max-width: 66ch;
-  margin: var(--space-3) 0 0;
-  font-size: var(--text-md);
-  line-height: 1.55;
-  color: var(--color-text-muted);
-  text-wrap: pretty;
-}
-/* Carimbo tipográfico monocromático + sublinhado raro de marca-texto no texto extraoficial. */
-.ak-stamp {
-  display: inline-block;
-  margin-right: var(--space-2);
-  padding: 1px 6px;
-  border: 1.5px solid var(--color-border-strong);
-  border-radius: 3px;
-  background: var(--color-highlight);
-  font-family: var(--font-mono);
-  font-size: 0.72rem;
-  font-weight: 700;
-  letter-spacing: 0.05em;
-  text-transform: uppercase;
-  color: var(--color-text);
-  vertical-align: 1px;
-}
-.ak-header-art {
-  flex: none;
-  line-height: 0;
-}
-
-/* Abas de caderno em estilo ficha/dossiê com filete superior de tinta azul no ativo. */
-.ak-toolbar {
-  display: grid;
-  gap: var(--space-4);
-  margin-top: var(--space-6);
-}
-.ak-tabs {
-  display: inline-grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: var(--space-2);
-  width: min(100%, 38rem);
-}
-.ak-tab {
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  justify-content: center;
-  gap: 1px;
-  min-height: 52px;
-  padding: var(--space-2) var(--space-4);
-  border: var(--border-thin) solid var(--color-border);
-  border-radius: 4px;
-  background: var(--color-surface);
-  color: var(--color-text-muted);
-  text-align: left;
-  transition: border-color var(--duration-fast) var(--ease-out), background-color var(--duration-fast) var(--ease-out), color var(--duration-fast) var(--ease-out);
-}
-.ak-tab-prefix {
-  font-family: var(--font-ui);
-  font-size: 0.7rem;
-  font-weight: var(--weight-medium);
-  line-height: 1.1;
-  color: var(--color-text-muted);
-}
-.ak-tab-code {
-  font-family: var(--font-mono);
-  font-size: var(--text-base);
-  font-weight: 700;
-  line-height: 1.15;
-  color: var(--color-text);
-  font-variant-numeric: tabular-nums;
-}
-.ak-tab:hover:not(:disabled) {
-  border-color: var(--color-border-control);
-  background: var(--color-surface);
-}
-.ak-tab[aria-selected="true"],
-.ak-tab[aria-selected="true"]:hover:not(:disabled) {
-  border-color: var(--color-text);
-  background: var(--color-text);
-  color: var(--color-surface);
-  box-shadow: inset 0 3px 0 0 var(--color-accent);
-}
-.ak-tab[aria-selected="true"] .ak-tab-prefix {
-  color: color-mix(in srgb, var(--color-surface) 74%, transparent);
-}
-.ak-tab[aria-selected="true"] .ak-tab-code {
-  color: var(--color-surface);
-}
-.ak-tab:active:not(:disabled) { transform: none; }
-.ak-tab:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 2px; }
-
-.ak-quick {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--space-3) var(--space-6);
-}
-.ak-facts {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-1) var(--space-5);
-  margin: 0;
-  font-family: var(--font-mono);
-  font-size: var(--text-sm);
-  color: var(--color-text-muted);
-  font-variant-numeric: tabular-nums;
-}
-.ak-facts strong {
-  color: var(--color-text);
-  font-weight: 700;
-}
-.ak-actions {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--space-2) var(--space-3);
-}
-.ak-print-btn {
-  flex: none;
-  min-height: 44px;
-  padding: 0 var(--space-2);
-  font-size: var(--text-sm);
-}
+.ak-choose strong { font-size: var(--text-lg); }
+.ak-choose button span:nth-child(2) { font: 400 var(--text-md)/1.45 var(--font-ui); color: var(--color-text-muted); }
+.ak-choose button > span:last-child { grid-column: 2; grid-row: 1 / 3; align-self: center; }
+.ak-choose button:hover strong { text-decoration: underline; }
+.ak-tabs { display: flex; flex-wrap: wrap; gap: var(--space-1); border-bottom: 1px solid var(--color-border); }
+.ak-tabs .ak-tab { flex: 1 1 3.2rem; max-width: 7rem; min-height: 46px; padding: 0; background: transparent; border: 0; border-radius: 0; color: var(--color-text-muted); }
+.ak-tabs .ak-tab:hover, .ak-tabs .ak-tab[aria-selected="true"] { color: var(--color-action); background: var(--color-surface-sunken); }
+.ak-tabs .ak-tab[aria-selected="true"] { box-shadow: inset 0 -3px var(--color-action); font-weight: 700; }
 
 /* Seções principais da página, separadas com respiro editorial. */
 .ak-section {
@@ -586,7 +423,7 @@
   }
 }
 @media (max-width: 720px) {
-  .ak-header-art { display: none; }
+
   .ak-areas-head app-mascot { display: none; }
   .ak-section { margin-top: var(--space-12); }
   .ak-first-section { margin-top: var(--space-6); }
@@ -607,32 +444,6 @@
   }
 }
 @media (max-width: 560px) {
-  /* Os quatro cadernos em grade 2×2 e ações pareadas cabem inteiros na primeira dobra até em 320 px. */
-  .ak-masthead-bar { margin-bottom: var(--space-4); }
-  .ak-tabs {
-    display: grid;
-    width: 100%;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: var(--space-2);
-  }
-  .ak-tab { min-height: 48px; padding: var(--space-2) var(--space-3); }
-  .ak-facts {
-    gap: var(--space-1) var(--space-3);
-    font-size: var(--text-xs);
-  }
-  .ak-actions {
-    display: grid;
-    width: 100%;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    align-items: stretch;
-    gap: var(--space-2);
-  }
-  .ak-actions button {
-    width: 100%;
-    height: 100%;
-    padding-inline: var(--space-2);
-    font-size: var(--text-sm);
-  }
   .ak-mode-btn {
     min-height: 44px;
     padding: 0 var(--space-2);
@@ -645,7 +456,7 @@
   .ak-track-right, .ak-track-wrong { transition: none; }
 }
 @media print {
-  .ak-header, .ak-section:not(.ak-first-section), .ak-mode-switch, .ak-print-btn, .ak-desk-hint, .ak-table-notes { display: none; }
+  .ak-header, .ak-toolbar, .ak-section:not(.ak-first-section), .ak-mode-switch, .ak-print-btn, .ak-desk-hint, .ak-table-notes { display: none; }
   .ak-first-section { margin: 0; }
   .ak-desk-head { margin-bottom: var(--space-3); }
 }

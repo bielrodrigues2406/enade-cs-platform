@@ -203,6 +203,9 @@
   }
 
   @if (courseTrack(); as track) {
+    @if (track.id === "enade-computacao") {
+      <p class="in-archive"><a href="/gabarito-2026">Arquivo de 2026 · Gabarito extraoficial de Ciência da Computação</a></p>
+    }
     <app-course-exam [trackId]="track.id" [trackName]="track.name" [available]="track.available" (area)="area.emit($event)" (settled)="courseSettled($event)" />
   } @else if (tracks().length) {
     <app-exam-index [tracks]="tracks()" (navigate)="navigate.emit($event)" />

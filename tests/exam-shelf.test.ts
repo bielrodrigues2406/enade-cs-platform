@@ -81,7 +81,7 @@ test("o menu mostra só o que a prova aberta oferece e nunca deixa grupo de um i
   const labels = (target: ExamTrack | null) => studyGroups(trackCapabilities(target)).map((group) => `${group.name}: ${group.items.map((item) => item.label).join(", ")}`);
   assert.deepEqual(labels(enade), [
     "Estudar: Biblioteca, Flashcards",
-    "Praticar: Banco de questões, Treino parcial, Provas completas, Discursivas, Gabarito ENADE 2026",
+    "Praticar: Banco de questões, Treino parcial, Provas completas, Discursivas",
     "Revisar: Caderno de erros, Conquistas",
   ]);
   assert.deepEqual(labels(poscomp), [

@@ -1,3 +1,4 @@
+@media screen { .folha .folha-head-copy, .folha .folha-head:not(:has(.folha-tally)) { display: none; } }
 /*
  * Folha oficial de gabarito no formato do Inep: papel branco com pilha seca de
  * folhas abaixo, faixa de fólio superior, ritmo de blocos de 5 linhas (05/10/15)

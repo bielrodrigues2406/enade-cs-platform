@@ -268,7 +268,7 @@ test("exam shelf switches exam context, opens the /poscomp course page, and pres
   // Menu lateral: ficha da prova aberta e itens que só o ENADE oferece.
   const sidebar = page.getByRole("navigation", { name: "Estudo" });
   await expect(sidebar.getByRole("link", { name: "Discursivas" })).toBeVisible();
-  await expect(sidebar.getByRole("link", { name: "Gabarito ENADE 2026" })).toBeVisible();
+  await expect(sidebar.getByRole("link", { name: "Gabarito ENADE 2026" })).toHaveCount(0);
 
   // Trocar para o POSCOMP muda a cor da família, envia ?track=poscomp e tira do menu o que ele não tem.
   await page.getByRole("button", { name: "Trocar de prova", exact: true }).click();

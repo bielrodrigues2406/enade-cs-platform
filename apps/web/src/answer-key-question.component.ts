@@ -42,11 +42,6 @@ export class AnswerKeyQuestionComponent {
   private readonly revealedQuestion = signal<number | null>(null);
   readonly keyVisible = computed(() =>
     !this.hideKey() || !!this.mark() || this.revealedQuestion() === this.question().number);
-  readonly outcome = computed(() => {
-    const mark = this.mark();
-    if (!mark || !this.keyVisible()) return null;
-    return mark === this.question().answer ? "right" : "wrong";
-  });
 
   toggleMark(letter: Letter) {
     const next = this.mark() === letter ? null : letter;

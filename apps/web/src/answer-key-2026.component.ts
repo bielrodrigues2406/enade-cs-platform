@@ -52,7 +52,13 @@ export class AnswerKey2026Component {
   readonly label = questionLabel;
   readonly partLabel = PART_LABEL;
 
-  readonly booklet = signal<Booklet>(bookletFromAddress());
+  private readonly address = new URLSearchParams(location.search);
+  readonly requested = this.address.get("caderno");
+  // Links antigos ?q=… eram gerados exclusivamente para o 3103 sem código.
+  private readonly initial = this.requested === null && validLeaf(this.address.get("q"))
+    ? DEFAULT_BOOKLET : bookletByCode(this.requested ?? "");
+  readonly identified = signal(!!this.initial);
+  readonly booklet = signal<Booklet>(this.initial ?? DEFAULT_BOOKLET);
   readonly checkMode = signal<CheckMode>("folha");
   readonly activeLeaf = signal<NotebookLeaf>(leafFromAddress());
   /** Folha aberta no painel rápido (espiada a partir da Folha ou do Cartão, sem rolar a página). */
@@ -105,6 +111,14 @@ export class AnswerKey2026Component {
     return `Também ${bookletList.format(matches.map((m) => `no ${m.code} (questão ${questionLabel(m.number)})`))}.`;
   };
 
+  identify(booklet: Booklet) {
+    this.booklet.set(booklet);
+    this.marks.set(readMarks(booklet.code));
+    this.identified.set(true);
+    writeAddress(booklet.code, this.activeLeaf());
+    setTimeout(() => document.getElementById(`ak-tab-${booklet.code}`)?.focus());
+  }
+
   selectBooklet(code: string) {
     const booklet = bookletByCode(code);
     if (!booklet || booklet === this.booklet()) return;
@@ -132,10 +146,6 @@ export class AnswerKey2026Component {
     this.checkMode.set(mode);
   }
 
-  openCardMode() {
-    this.checkMode.set("cartao");
-    setTimeout(() => this.scrollToAndFocus("ak-key-title"), 0);
-  }
 
   openPeek(leaf: NotebookLeaf) {
     this.peekLeaf.set(leaf);
@@ -188,9 +198,6 @@ export class AnswerKey2026Component {
     setTimeout(() => this.scrollToAndFocus("discursiva-title"), 0);
   }
 
-  goToSection(id: string) {
-    this.scrollToAndFocus(id);
-  }
 
   printSheet() {
     this.checkMode.set("folha");
@@ -218,10 +225,8 @@ function matchesFilter(question: ObjectiveQuestion, filter: NotebookFilter, mark
   return question.part === filter;
 }
 
-/** Caderno pedido no endereço ou o caderno padrão (3103). */
-function bookletFromAddress(): Booklet {
-  const code = new URLSearchParams(location.search).get(BOOKLET_PARAM) ?? "";
-  return bookletByCode(code) ?? DEFAULT_BOOKLET;
+function validLeaf(value: string | null): boolean {
+  return value === "discursiva" || (!!value && /^\d+$/.test(value) && Number(value) >= 1 && Number(value) <= DEFAULT_BOOKLET.questions.length);
 }
 
 /** Folha pedida no endereço (?q=20 ou ?q=discursiva); sem pedido válido, questão 01. */

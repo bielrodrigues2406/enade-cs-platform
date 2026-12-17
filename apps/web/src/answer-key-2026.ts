@@ -80,8 +80,7 @@ export type NotebookLeaf =
 /** Monta caminho + query (?caderno=&q=) para a folha pedida, preservando demais parâmetros. */
 export function answerKeyLeafPath(pathname: string, search: string, code: string, leaf: NotebookLeaf): string {
   const params = new URLSearchParams(search);
-  if (code === DEFAULT_BOOKLET.code) params.delete("caderno");
-  else params.set("caderno", code);
+  params.set("caderno", code);
   if (leaf.kind === "discursive") params.set("q", "discursiva");
   else if (leaf.number === 1) params.delete("q");
   else params.set("q", String(leaf.number));

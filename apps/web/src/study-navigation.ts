@@ -70,7 +70,6 @@ const STUDY_GROUPS: StudyGroup[] = [
       { id: "treino", label: "Treino parcial" },
       { id: "provas", label: "Provas completas" },
       { id: "discursivas", label: "Discursivas" },
-      { id: "gabarito", label: "Gabarito ENADE 2026" },
     ],
   },
   { name: "Revisar", items: [{ id: "caderno", label: "Caderno de erros" }, { id: "conquistas", label: "Conquistas" }] },

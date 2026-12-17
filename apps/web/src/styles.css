@@ -2943,13 +2943,13 @@ app-question-content { display: block; }
   background: var(--color-surface-sunken);
 }
 .landing-mode .header-register {
-  border-color: var(--color-action);
-  background: var(--color-action);
-  color: var(--color-on-action);
+  background: var(--color-paper);
+  color: var(--color-action);
+  border-color: var(--color-border-control);
 }
 .landing-mode .header-register:hover:not(:disabled) {
-  border-color: var(--color-action-hover);
-  background: var(--color-action-hover);
+  background: var(--color-surface-sunken);
+  border-color: var(--color-action);
 }
 /* Na página pública, o rodapé segue a largura das seções e encosta no fechamento. */
 .landing-mode .site-footer {

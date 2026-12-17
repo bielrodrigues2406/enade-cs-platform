@@ -276,11 +276,6 @@
           </section>
         }
 
-        @if (isEnadeComputing() && !daysLeft()) {
-          <a href="/gabarito-2026" class="home-answer-key" (click)="$event.preventDefault(); answerKey.emit()">
-            Gabarito do ENADE 2026 disponível · extraoficial <span aria-hidden="true">→</span>
-          </a>
-        }
         @if (mascot.enabled()) {
           <p class="mascot-intro">
               <span class="home-mascot-slot" aria-hidden="true">

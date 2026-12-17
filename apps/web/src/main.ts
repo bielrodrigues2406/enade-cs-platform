@@ -46,7 +46,7 @@ import {
 } from "./public-pages";
 import { hasPagePreview, revealApp } from "./page-preview";
 import { TrackService } from "./track.service";
-import { supportsEnade2026Format, trackCapabilities, withTrackParam, type ExamTrack } from "./exam-tracks";
+import { trackCapabilities, withTrackParam, type ExamTrack } from "./exam-tracks";
 import { ChoiceDialogComponent, ChoiceService } from "./choice-dialog";
 import { requestPractice, type PracticeRequest } from "./practice-request";
 import {
@@ -147,7 +147,7 @@ export type Question = Summary & {
     "[class.reading]": "!!question() && !accountView()",
     "[class.exam-focus]": "examRunning()",
     "[class.account-mode]": "!!accountView()",
-    "[attr.data-exam]": "tracks.examSlug()",
+    "[attr.data-exam]": "answerKeyView() ? 'enade' : tracks.examSlug()",
     "[attr.data-ink]": "ink.get(tracks.activeTrack()?.family?.id)",
   },
   imports: [
@@ -501,11 +501,6 @@ class App {
   landingMode() {
     return (this.homeView() || this.trackView() !== null) && !this.accountView() && this.session().mode !== "account" && !this.booting();
   }
-  /**
-   * O gabarito extraoficial de 2026 aparece no topo público quando o exame dele
-   * é servido, mesmo antes de haver questões no banco: a página não depende delas.
-   */
-  readonly publicAnswerKey = computed(() => this.tracks.tracks().some((track) => supportsEnade2026Format(track.id)));
   /** Link do topo público: clique comum navega na aplicação; Ctrl/⌘ e botão do meio abrem outra aba. */
   followSection(event: MouseEvent, destination: Destination) {
     if (!isPlainClick(event)) return;

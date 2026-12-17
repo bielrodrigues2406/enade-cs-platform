@@ -33,7 +33,7 @@ const FORMATS: Record<string, object[]> = {
 
 test("the home follows the open exam and keeps ENADE extras out of POSCOMP", async ({ page, context }) => {
   await signUp(context);
-  // Cinco dias depois do ENADE 2026: sem contagem regressiva e com o gabarito extraoficial.
+  // Cinco dias depois do ENADE 2026: sem contagem regressiva e sem anúncio permanente.
   await page.clock.setFixedTime(new Date(2026, 11, 4, 20, 0));
   await page.route("**/api/tracks", (route) => route.fulfill({ json: { tracks: TRACKS } }));
   await page.route("**/api/tracks/*", (route) => {
@@ -50,7 +50,7 @@ test("the home follows the open exam and keeps ENADE extras out of POSCOMP", asy
   const promo = page.getByRole("link", { name: /Gabarito do ENADE 2026 disponível/ });
   await expect(page.locator(".cover-date")).toContainText("ENADE");
   await expect(title).not.toBeEmpty();
-  await expect(promo).toBeVisible();
+  await expect(promo).toHaveCount(0);
   await expect(page.getByRole("heading", { name: "Formato da prova" })).toBeVisible();
   await expect(page.getByText("45 questões · 4 h · 4 alternativas")).toBeVisible();
   await expect(page.getByRole("img", { name: "Mapa da prova: 15 questões de Formação Geral e 30 questões de Componente específico." })).toBeVisible();

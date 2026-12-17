@@ -45,7 +45,7 @@
                 <app-inline [text]="question().options[letter]" />
               }
               @if (keyVisible() && isMarked && !isAnswer) {
-                <span class="mark-tag" aria-hidden="true">sua marcação</span>
+                <span class="mark-tag" aria-hidden="true">Marquei</span>
               }
             </div>
           </li>
@@ -57,11 +57,9 @@
           <p class="verdict-answer">
             <span class="verdict-label">{{ "Resposta: " }}</span>
             <strong class="verdict-seal">{{ question().answer }}</strong>
-            @if (outcome() === "right") { <span class="outcome is-right">você marcou {{ mark() }}, acertou</span> }
-            @if (outcome() === "wrong") { <span class="outcome is-wrong">você marcou {{ mark() }}</span> }
           </p>
           @if (question().confidence === "media") {
-            <p class="caution"><span class="caution-dot" aria-hidden="true"></span>Com ressalva: confira esta questão quando o Inep publicar o gabarito oficial.</p>
+            <p class="caution"><span class="caution-dot" aria-hidden="true"></span>Com ressalva: confira esta questão no gabarito do Inep.</p>
           }
           <p class="reasoning"><app-inline [text]="question().reasoning" /></p>
           <p class="ai-tag">Comentário gerado por IA, sem revisão de professor.</p>

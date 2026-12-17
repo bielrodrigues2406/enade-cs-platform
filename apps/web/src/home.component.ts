@@ -65,7 +65,6 @@ export class HomeComponent implements OnChanges {
   @Output() switchExam = new EventEmitter<void>();
   readonly label = catalogRowLabel;
   @Output() browse = new EventEmitter<void>();
-  @Output() answerKey = new EventEmitter<void>();
   @Output() review = new EventEmitter<void>();
   @Output() register = new EventEmitter<void>();
   @Output() navigate = new EventEmitter<string>();
@@ -274,7 +273,7 @@ export class HomeComponent implements OnChanges {
     return whole ? Math.min(1, part / whole) : 0;
   }
   readonly originLabel = originLabel;
-  /** Até duas semanas depois da prova o painel lembra do gabarito extraoficial. */
+  /** A orientação de revisão vale só nas duas semanas após a prova. */
   justAfterExam() {
     if (!this.isEnadeComputing()) return false;
     const daysSince = Math.round((startOfDay(this.now).getTime() - EXAM_DATE.getTime()) / DAY);

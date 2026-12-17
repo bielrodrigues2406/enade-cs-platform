@@ -13,6 +13,8 @@
   isolation: isolate;
   overflow-x: clip;
 }
+.in-archive a { display: inline-block; padding-block: var(--space-4); }
+.in-archive,
 .in-hero,
 .in-ask,
 .in-close {
