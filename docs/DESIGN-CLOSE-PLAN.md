@@ -82,7 +82,7 @@ Branch sugerida: `codex/fechamento-integracao`, a partir da `main`.
    - a linha antiga em `schema_migration` é inofensiva, porque `scripts/migrate.mjs` só confere arquivos existentes.
 
    Atualize as menções ao nome do arquivo.
-5. **Desfaça as regressões R1–R3** (abaixo). Não desfaça a entrada, as duas colunas, a correção no topo, o painel "Aa" nem o índice leve.
+5. **Desfaça as regressões R1–R3 e aplique R4** (abaixo). Não desfaça a entrada, as duas colunas, a correção no topo, o painel "Aa" nem o índice leve.
 6. **Faça poucos commits por responsabilidade**, e cada um precisa compilar:
    - API, migration e testes;
    - entrada, edição, questão e correção, com testes;
@@ -110,24 +110,33 @@ Aceite:
 - A auditoria de acessibilidade do Lighthouse (axe) não aponta falha de contraste.
 - Na tarefa 1 do TEST-1, a questão é tocada sem hesitação.
 
-### R2 — veredito visível
+### R2 — veredito visível, sem repetir as letras
 
-Remova `[class.visually-hidden]="text()"` de `correction.component.html:8`. Exiba uma linha visível acima das letras, com ícone e texto, não só cor:
+> **Correção de 17/12 (Claude):** a primeira versão desta seção pedia "Você errou. Marcou B; gabarito C." acima das letras. Isso repete a informação das letras e foi o que o PR #127 implementou. A regra correta está abaixo.
 
-- **Acerto:** "Você acertou. Gabarito C."
-- **Erro:** "Você errou. Marcou B; gabarito C."
-- **Troca de resposta:** mantém "Antes, B. Agora, C." e acrescenta o resultado.
+Cada fato aparece uma vez na correção:
 
-As letras "Marquei" e "Gabarito" continuam: a linha dá o veredito e as letras servem para comparar.
+| Fato | Único lugar |
+| --- | --- |
+| Resultado | Linha do veredito, com ícone e texto: "Você errou." ou "Você acertou.", sem letras |
+| Qual marquei e qual é o gabarito | Letras: a marcada em vermelho com "Marquei", o gabarito em verde com "Gabarito". No acerto, só o gabarito, sem rótulo "Acertou" |
+| Texto das alternativas | Original da prova, logo abaixo. Na questão oficial em imagem não há bloco de texto comparando a marcada com o gabarito |
+| Por que o gabarito é esse | "Por que é a C?" e a explicação |
+
+O bloco de comparação em texto fica só nas questões sem original (geradas por IA, em texto), aberto ao tocar numa letra. Na troca de resposta, a linha diz "Antes, B. Agora, C." e o resultado.
 
 Aceite:
 
 - O foco vai ao veredito depois de confirmar, e o leitor de tela o anuncia uma vez.
-- Um E2E confere o texto visível numa questão com texto nas alternativas e numa sem.
+- Um E2E confere, numa questão oficial em imagem com erro, que a marcada e o gabarito aparecem só nas letras (nenhum outro texto visível com "Marcou" ou com o texto das alternativas).
 
 ### R3 — título da explicação
 
 Use `Por que é a {{ letter(key()) }}?`. "Explicação" fica só quando não há gabarito único, como em questão anulada ou `key() < 0`. Aceite: um teste cobre os dois casos.
+
+### R4 — alternativas oficiais respondidas pela letra
+
+Na questão oficial em imagem, as alternativas já estão no original. Os botões de resposta mostram só as letras (A–E), sem a transcrição. Motivo: a transcrição de alternativas com fórmula, fração ou matriz pode estar errada e contradizer o original. Exemplos: ENADE 2011 Q10 mostra "73 61" para 61/73 e "112" para o gabarito 67/112; POSCOMP 2023 Q33 achata matrizes. O aviso "Alternativas transcritas…" deixa de ser necessário. O texto volta aos botões quando a questão tiver leitura conferida (LEIT-1).
 
 ### Aceite do INT-1
 
@@ -246,7 +255,7 @@ São seis telas. Cada uma tem sua definição de pronto e, ao atingi-la, congela
 | T1 Entrada | `landing.component`, estante de capas | Do primeiro acesso a uma prova em até 2 toques; LCP de até 2,5 s em 4G lento (Lighthouse mobile) |
 | T2 Edição e mapa | `public-edition.component` | R1 aceito |
 | T3 Questão | `question-content.component`, `exam.component`, `original-zoom.component` | MOV-1 itens 1–5 e LEIT-1c no piloto |
-| T4 Correção | `correction.component` | R2, R3 e MOV-1 item 6 |
+| T4 Correção | `correction.component` | R2, R3, R4 e MOV-1 item 6 |
 | T5 Retomada | Início logado (`home.component`, `study-navigation.component`) | Ao reabrir, continua de onde parou com 1 toque |
 | T6 Busca | Busca da entrada (`/api/search`) | "árvore AVL" encontra a questão em até 3 interações |
 
@@ -297,8 +306,9 @@ Se uma tarefa falhar, há uma correção e um reteste só dessa tarefa, com 3 es
 
    Contagem de testes, matrizes de telas e bytes de JSON são registro de engenharia, não progresso de design.
 5. **README de PR em uma tela:** o que mudou, como foi validado e as limitações. Sem matrizes de 40 linhas nem prompts cinematográficos.
-6. **Demonstração com questões representativas:** três do piloto ao acaso, uma com código e uma com tabela. A Q34 entra só como caso extremo.
-7. **Prazo de D32.** O design fecha quando T1–T6 e o TEST-1 passam ou quando vence a data, o que vier primeiro. O que sobrar vai para o backlog.
+6. **Uma informação, um lugar por tela.** Antes de pedir revisão, liste o que a tela mostra e confira que nenhum fato (resultado, letra marcada, gabarito, lista de provas, busca, lista de questões) aparece duas vezes na mesma área visível. Repetição só com motivo escrito no PR.
+7. **Demonstração com questões representativas:** três do piloto ao acaso, uma com código e uma com tabela. A Q34 entra só como caso extremo.
+8. **Prazo de D32.** O design fecha quando T1–T6 e o TEST-1 passam ou quando vence a data, o que vier primeiro. O que sobrar vai para o backlog.
 
 ## 10. Depois do fechamento
 

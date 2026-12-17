@@ -19,7 +19,7 @@ Sem lote oficial conferido, R1 sai com conteúdo autoral identificado como tal. 
 | ID | Tarefa | Dono | Status | Depende de | Branch / PR | Arquivos principais |
 | --- | --- | --- | --- | --- | --- | --- |
 | DESIGN-CAD | Marca **Caderno**, estante de provas no topo, menu por capacidade da prova, crédito da banca por família e telas redesenhadas em quatro etapas ([DESIGN-CADERNO](DESIGN-CADERNO.md)); bastão de design e `apps/web` com o Claude por decisão de Gabriel (04/12); **desde 12/12, o design passa ao Codex (GPT) e o Claude avalia** | Codex (design) · Claude (avaliação) | etapas A, B e D prontas para revisão; C substituída pelo porte do laboratório (PORT-1a–1d e PORT-2 integrados pelo #106; PORT-3 em andamento: questão e correção no celular no patamar dos vídeos do #107, em revisão; ENEM a seguir) | `POS-PUB1` (#100) | [#106](https://github.com/bielrodrigues2406/enade-cs-platform/pull/106), `claude/design-caderno`; PORT-3 em `claude/elegant-einstein-u5hxy5` | `apps/web/src/landing*`, `course-page.ts`, `course-exam.component.*`, `cover-shelf.component.*`, `exam-index.component.*`, `cover-flight.ts`, `apps/web/src/exam-shelf.component.*`, `study-navigation*`, `exam-tracks.ts`, `origin-label.ts`, `home-snapshot.ts`, `question-content.component.*`, `answer-feedback.component.*`, `answer-dock.component.*`, `question-options.ts`, `exam.component.*`, `catalog-row.ts`, `styles.css` (paleta), [DESIGN-CADERNO](DESIGN-CADERNO.md) |
-| INT-1 | Fechamento do design: integrar a pilha #120, #122–#126 numa branch nova a partir da `main`, só com código, testes e textos (sem binários); renumerar `039_official_only_practice` para 042; desfazer as regressões R1 (mapa com aparência de desativado), R2 (veredito invisível em 516 de 520 oficiais) e R3 ("Explicação" no lugar de "Por que é a X?") ([DESIGN-CLOSE-PLAN](DESIGN-CLOSE-PLAN.md) §4) | Codex · revisão: Claude | pronta após D29/D30 | D29, D30 | `codex/fechamento-integracao` (sugestão) | `public-edition.component.css`, `correction.component.html`, `migrations/042_official_only_practice.sql` |
+| INT-1 | Fechamento do design: integrar a pilha #120, #122–#126 numa branch nova a partir da `main`, só com código, testes e textos (sem binários); renumerar `039_official_only_practice` para 042; desfazer as regressões R1 (mapa com aparência de desativado), R2 (veredito invisível em 516 de 520 oficiais; corrigida em 17/12 para não repetir as letras) e R3 ("Explicação" no lugar de "Por que é a X?"); R4: responder questão oficial em imagem pela letra ([DESIGN-CLOSE-PLAN](DESIGN-CLOSE-PLAN.md) §4) | Codex · revisão: Claude | em revisão: alterações pedidas (R2 repetitivo, comparação em texto, R4) | D29, D30 | [#127](https://github.com/bielrodrigues2406/enade-cs-platform/pull/127), `codex/fechamento-integracao` | `public-edition.component.css`, `correction.component.html`, `migrations/042_official_only_practice.sql` |
 | MOV-1 | Portar o movimento do laboratório: riscar alternativa, atalhos A–E/Shift/Enter/←→ com opção no "Aa", gesto horizontal no celular, troca de questão sem quadro vazio, transição capa → prova, entrada da correção; movimento reduzido e CLS ≤ 0,02 na troca ([DESIGN-CLOSE-PLAN](DESIGN-CLOSE-PLAN.md) §5) | Codex · revisão: Claude | backlog | INT-1 | — | `question-content.component.*`, `exam.component.*`, `correction.component.*`, `design/lab/site/js/exam.js`, `open-prova.js` |
 | LEIT-1a | ADR-021 (blocos de leitura em texto puro, situação conferida, papel PAGE/FIGURE da imagem) e migration 043; piloto ENADE 2021 Bacharelado (33 questões) em `held/`; limpar ruído de figura nos enunciados ([DESIGN-CLOSE-PLAN](DESIGN-CLOSE-PLAN.md) §6) | Claude | pronta | — | `claude/elegant-einstein-u5hxy5` ou branch própria | `docs/ADR-021-*.md`, `migrations/043_*.sql`, `held/` |
 | LEIT-1b | Conferir o piloto de leitura bloco a bloco contra o PDF (quem extrai não confere, ADR-010) | Antigravity | backlog | LEIT-1a | — | `held/` |
@@ -27,6 +27,8 @@ Sem lote oficial conferido, R1 sai com conteúdo autoral identificado como tal. 
 | TEST-1 | Teste com 5 estudantes adultos no próprio celular (6 tarefas, Apêndice A do [DESIGN-CLOSE-PLAN](DESIGN-CLOSE-PLAN.md)); aprovação com ≥ 4/5 por tarefa e nenhuma pinça no piloto | Gabriel (condução) · Claude (roteiro e síntese) | backlog | INT-1, MOV-1, LEIT-1c; D32 | — | [DESIGN-CLOSE-PLAN](DESIGN-CLOSE-PLAN.md) §8 |
 | CONT-INT | Levar à `main` o conteúdo do POSCOMP 2009–2019 e as migrations 039–041 desta branch, por cherry-pick só do conteúdo; o código web do PORT-3 fica fora | Claude | pronta | — | branch própria a partir da `main` | `migrations/039–041`, `held/`, `data/` |
 | BIN-1 | Verificação no CI: recusar arquivo acima de 300 KB e vídeo ou PDF em `docs/` (regra 2 do [DESIGN-CLOSE-PLAN](DESIGN-CLOSE-PLAN.md) §9) | Claude | backlog | D30 | — | `scripts/`, `.github/workflows/` |
+| RED-1 | Tirar repetições das telas públicas, na regra "uma informação, um lugar" ([DESIGN-CLOSE-PLAN](DESIGN-CLOSE-PLAN.md) §9): entrada lista as provas três vezes (linhas do topo, estante e "Todas as provas") e a busca duas vezes; edição mostra as 35 questões no mapa e de novo na lista, com trechos de transcrição crua ("#include <stdio.h> 2 #define…") | Codex · revisão: Claude | pronta após INT-1 | INT-1 | — | `landing.component.*`, `public-edition.component.*` |
+| CNT-OPT1 | Auditar a transcrição das alternativas das 520 oficiais (frações, fórmulas, matrizes): ENADE 2011 Q10 tem B–E deslocadas e E sem numerador; POSCOMP 2023 Q33 tem matrizes achatadas. Corrigir ou marcar como sem transcrição confiável; as páginas públicas por questão também exibem esse texto | Claude | pronta | — | branch própria | conteúdo publicado, `question_option` |
 | COORD-PLAN1 | Plano de trabalho paralelo: filas ordenadas por agente, itens de reserva para não haver bloqueio, frentes e metas | Claude (pedido de Gabriel em 04/12) | integrado (#97, 06/12) | — | [#97](https://github.com/bielrodrigues2406/enade-cs-platform/pull/97), `claude/parallel-work-plan` | [PARALLEL-WORK-PLAN](PARALLEL-WORK-PLAN.md), ROADMAP-NEXT-STEPS §6 |
 | POS-PUB1 | Ativar o POSCOMP 2022–2026: mover os cinco arquivos de `held/`, ensaio do `bootstrap:content`, E2E de `/poscomp` e roteiro de `EXAM_FAMILIES` | Claude | integrado (#100, 06/12); em produção só quando Gabriel incluir `POSCOMP` em `EXAM_FAMILIES` | salvaguarda 4 do ADR-017 cumprida em 04/12 | [#100](https://github.com/bielrodrigues2406/enade-cs-platform/pull/100), `claude/pos-pub1` | `data/agent-reviews/`, `deploy/`, `.env.example`, testes |
 | FRONT-MAP1 | Mapa de novas frentes (ENEM/ENCCEJA, concursos de TI, OBI/Maratona, vestibulares, demais áreas do ENADE) com base legal, fontes, volume, concorrência e encaixe | Antigravity | integrado (#102, 06/12); nenhuma frente decidida | — | [#102](https://github.com/bielrodrigues2406/enade-cs-platform/pull/102), `docs/front-map` | [FRONT-MAP](FRONT-MAP.md) |
@@ -276,6 +278,26 @@ Pedido de Gabriel após o panorama: analisar Todas do ENEM e estudar referência
 ## Diário (handoffs)
 
 Entradas mais novas no topo. Formato: data · agente · tarefa · branch@commit · estado · próximo passo.
+
+- **17/12/2026 · Claude → Codex / Gabriel · Revisão do INT-1 (#127, `aacc7ea`) no navegador real e correção da especificação · `claude/elegant-einstein-u5hxy5` · referência, sem PR:**
+  - **Correção repetitiva** (390 e 1440, ENADE 2011 Q10 e 2021 Q12):
+    - o veredito diz "Marcou A; gabarito E";
+    - as letras repetem isso;
+    - o bloco de texto compara A e E pela terceira vez;
+    - no acerto, "Você acertou. Gabarito E." aparece junto da letra "Acertou".
+  - **A linha com as letras veio da minha especificação R2.** Corrigi o R2 para uma informação por lugar.
+  - **Erro de fidelidade:** a transcrição das alternativas da Q10 está errada e contradiz o original logo acima, tanto nos botões de resposta quanto na comparação.
+    - A (61/73) aparece como "73 61".
+    - B–E estão deslocadas.
+    - O gabarito 67/112 aparece como "112".
+    - A `main` tem o mesmo comportamento.
+    - Novo R4: questão oficial em imagem é respondida pela letra.
+    - CNT-OPT1 (Claude) audita as alternativas.
+  - **Outras repetições:**
+    - entrada com as provas listadas três vezes e a busca duas vezes;
+    - edição com as 35 questões no mapa e de novo na lista (RED-1).
+  - **R1, R3 e a migration 042** estão ok.
+  - **Próximo:** o Codex ajusta R2 e R4 no #127; eu faço CNT-OPT1.
 
 - **17/12/2026 · Claude → Codex / Gabriel · Fechamento do design: especificação INT-1, MOV-1, LEIT-1, TEST-1 e congelamento · `claude/elegant-einstein-u5hxy5` · referência, sem PR:** [DESIGN-CLOSE-PLAN](DESIGN-CLOSE-PLAN.md), com duas capturas em `docs/reviews/fechamento-design/`. A comparação foi feita entre a `main` `7aa013c` e a ponta da pilha `275df24`, no mesmo banco, a 390 e 1440 px.
   - **Ganhos que ficam:** entrada por prova, questão em duas colunas no desktop, correção no topo no celular, "Resolvi no papel", painel "Aa" e índice leve.
