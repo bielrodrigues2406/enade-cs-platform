@@ -196,6 +196,7 @@ test("question: the official key waits behind a summary, the answer replaces it,
   await expect(key).toHaveCount(0);
   await expect(page.getByRole("link", { name: /^Gabarito publicado:/ })).toBeVisible();
 
+  await expect(page.locator(".pq-pager a[rel=next]")).toHaveCount(0);
   // "Próxima questão" segue a prova, não o banco.
   await page.getByRole("button", { name: "Próxima questão: TEST ONLY questão 2" }).click();
   await expect(page).toHaveURL(`${ORIGIN}${EDITION}/q2`);
@@ -287,7 +288,7 @@ test("when the API cannot open a session, the server preview and its title stay"
   await expect(page).toHaveTitle(TITLES.edition);
 });
 
-test("o resultado compara as tentativas da seleção e refaz a questão no endereço original", async ({ page }) => {
+test("o resultado mostra um total e reabre a correção sem outra tentativa", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto(ORIGIN + EDITION + "/q2");
   const answer = async (index: number) => {
@@ -302,15 +303,15 @@ test("o resultado compara as tentativas da seleção e refaz a questão no ender
   await answer(0);
   await page.getByRole("button", { name: "Ver resultado" }).click();
   const totals = page.locator(".totals strong");
-  await expect(totals).toHaveText(["1 de 2", "1 de 2"]);
-  await page.getByRole("button", { name: "Refazer a questão 2" }).click();
+  await expect(totals).toHaveText(["1 de 2"]);
+  await expect(page.getByRole("button", { name: /Refazer/ })).toHaveCount(0);
+  await page.getByRole("button", { name: /Ver correção da questão 2/ }).click();
   await expect(page).toHaveURL(ORIGIN + EDITION + "/q2");
-  await answer(0);
-  await expect(page.locator(".verdict")).toHaveText("Antes, B. Agora, A. Você acertou.");
-  await expect(page.locator(".letters small")).toHaveText(["Gabarito"]);
-  await expect(page.locator(".letters")).toBeInViewport();
+  await expect(page.locator(".verdict")).toHaveAccessibleName("Você errou.");
+  await expect(page.locator(".letters small")).toHaveText(["Gabarito", "Marquei"]);
+  await expect(page.getByRole("radio")).toHaveCount(0);
   await page.getByRole("button", { name: "Ver resultado" }).click();
-  await expect(totals).toHaveText(["1 de 2", "2 de 2"]);
+  await expect(totals).toHaveText(["1 de 2"]);
   await expect(page.locator("app-study-result li")).toHaveCount(2);
 });
 
@@ -351,27 +352,27 @@ test("a correção fica na tela até chegar a próxima questão e a edição sob
   await page.getByRole("radio").first().check();
   await page.keyboard.press("Enter");
   await page.getByRole("button", { name: "Ver resultado" }).click();
-  await expect(page.locator(".totals strong")).toHaveText(["1 de 2", "1 de 2"]);
-  await page.getByRole("button", { name: "Refazer a questão 2" }).click();
+  await expect(page.locator(".totals strong")).toHaveText(["1 de 2"]);
+  await page.getByRole("button", { name: /Ver correção da questão 2/ }).click();
   await expect(page).toHaveURL(ORIGIN + EDITION + "/q2");
-  await expect(page.getByRole("radio").first()).toBeFocused();
+  await expect(page.locator(".verdict")).toBeFocused();
 });
 
-test("a correção mantém o original aberto e refazer começa sem seleção", async ({ page }) => {
+test("a correção mantém o original aberto e oferece apenas avançar", async ({ page }) => {
   await page.goto(ORIGIN + EDITION + "/q2");
   await page.getByRole("radio").last().check();
   await page.keyboard.press("Enter");
   await expect(page.locator(".evidence .prompt")).toContainText("enunciado da questão 2");
   await expect(page.locator(".comparison, .letters button")).toHaveCount(0);
   await expect(page.locator(".verdict")).toBeFocused();
-  await expect(page.locator(".verdict")).toHaveText("Você errou.");
+  await expect(page.locator(".verdict")).toHaveAccessibleName("Você errou.");
   await expect(page.locator(".verdict")).not.toHaveClass(/visually-hidden/);
   await expect(page.locator(".reason h2")).toHaveText("Por que é a A?");
   await expect(page.locator(".letters small")).toHaveText(["Gabarito", "Marquei"]);
   await expect(page.locator(".letters .wrong")).toHaveText(/B\s*Marquei/);
-  await page.getByRole("button", { name: "Refazer", exact: true }).click();
-  await expect(page.locator('input[name="answer"]:checked')).toHaveCount(0);
-  await expect(page.getByRole("button", { name: "Confirmar resposta" })).toHaveAttribute("aria-disabled", "true");
+  await expect(page.locator(".dock button")).toHaveCount(1);
+  await expect(page.locator(".dock button")).toContainText("Próxima questão");
+  await expect(page.locator(".verdict")).not.toContainText(/Você errou|Antes,|Agora,/);
 });
 
 test("a última alternativa fica acima da ação fixa, inclusive com movimento reduzido", async ({ page }) => {
@@ -438,12 +439,9 @@ test("o início retoma a edição, compara só a pedido e mantém a seleção ao
   });
   expect(account.status()).toBe(201);
   await page.goto(ORIGIN + EDITION + "/q2");
-  for (const index of [1, 0]) {
-    if (index === 0) await page.getByRole("button", { name: "Refazer", exact: true }).click();
-    await page.getByRole("radio").nth(index).check();
-    await page.keyboard.press("Enter");
-    await expect(page.locator(".verdict")).toBeFocused();
-  }
+  await page.getByRole("radio").first().check();
+  await page.keyboard.press("Enter");
+  await expect(page.locator(".verdict")).toBeFocused();
   await page.getByRole("button", { name: /Próxima questão/ }).click();
   await expect(page).toHaveURL(ORIGIN + EDITION + "/q3");
   await expect(page.getByRole("radio").first()).toBeVisible();
@@ -451,7 +449,13 @@ test("o início retoma a edição, compara só a pedido e mantém a seleção ao
   let calls = 0;
   await page.route("**/api/study-results", route => ++calls === 1
     ? route.fulfill({ status: 503, json: { message: "Teste" } })
-    : route.continue());
+    : (async () => {
+        // Histórico de uma revisão anterior, sem responder de novo após ver o gabarito.
+        const response = await route.fetch();
+        const data = await response.json();
+        data.items[0].first = { letter: "B", correct: false };
+        await route.fulfill({ response, json: data });
+      })());
   await page.goto(ORIGIN);
   const recap = page.locator("app-edition-recap");
   await expect(recap.locator("h1")).toContainText(TOPICS[2]);
@@ -473,8 +477,10 @@ test("o início retoma a edição, compara só a pedido e mantém a seleção ao
   await expect(page).toHaveURL(ORIGIN + EDITION + "/q2");
   await expect(page.locator(".verdict")).toBeVisible();
   await page.goto(ORIGIN);
-  await recap.locator("summary").click();
-  await expect(recap.locator("li")).toContainText("Acertou ao refazer");
+  await page.unroute("**/api/study-results");
+  await recap.getByText("Respostas da sessão").click();
+  await expect(recap.locator(".letters")).toHaveText("A");
+  await expect(recap.locator("li")).not.toContainText("→");
   await recap.getByRole("button", { name: "Mapa da prova" }).click();
   await expect(page).toHaveURL(ORIGIN + EDITION);
   expect(errors).toEqual([]);
@@ -493,7 +499,7 @@ test("visitante que volta à entrada abre a última questão e recupera o result
   await next.getByRole("button", { name: "Rever resposta", exact: true }).click();
   await expect(next).toHaveURL(ORIGIN + EDITION + "/q3");
   await next.getByRole("button", { name: "Ver resultado" }).click();
-  await expect(next.locator(".totals strong")).toHaveText(["1 de 1", "1 de 1"]);
+  await expect(next.locator(".totals strong")).toHaveText(["1 de 1"]);
   await next.close();
 });
 
@@ -528,7 +534,7 @@ test("o marcador da prova sobrevive à troca da última atividade e recupera a s
   await shelf.getByRole("button", { name: `Continuar · ${YEAR} · Questão 3` }).click();
   await expect(page).toHaveURL(ORIGIN + EDITION + "/q3");
   await page.getByRole("button", { name: "Ver resultado" }).click();
-  await expect(page.locator(".totals strong")).toHaveText(["1 de 1", "1 de 1"]);
+  await expect(page.locator(".totals strong")).toHaveText(["1 de 1"]);
 });
 
 test("a régua abre o marcador real da edição e Esc volta por nível", async ({ page }) => {
@@ -692,7 +698,7 @@ for (const noKey of [false, true]) {
     await expect(verdict).toBeFocused();
     await expect(verdict).toBeInViewport();
     await expect(verdict).not.toHaveClass(/visually-hidden/);
-    await expect(verdict).toHaveText(noKey ? "Não foi possível conferir as alternativas desta versão." : "Você acertou.");
+    await expect(verdict).toHaveAccessibleName(noKey ? "Não foi possível conferir as alternativas desta versão." : "Você acertou.");
     await expect(page.locator(".letters small")).toHaveText(noKey ? [] : ["Gabarito"]);
     await expect(page.locator(".reason h2")).toHaveText(noKey ? "Explicação" : "Por que é a A?");
   });

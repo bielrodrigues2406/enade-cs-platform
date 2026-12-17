@@ -16,11 +16,6 @@ type ConfirmedAnswer = NonNullable<Question["answer"]>;
 export class CorrectionComponent {
   readonly question = input.required<Question>();
   readonly answer = input.required<ConfirmedAnswer>();
-  readonly previousOption = input<string | null>(null);
-  readonly previous = computed(() => {
-    const id = this.previousOption();
-    return id === null ? -1 : this.index(id);
-  });
   readonly keyLabel = keyLabel;
   readonly letter = optionLetter;
   readonly canCompare = computed(() => this.question().origin === "AI_GENERATED" && hasOptionText(this.question()));

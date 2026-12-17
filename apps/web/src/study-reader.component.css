@@ -126,7 +126,6 @@ h1 { font:560 clamp(1.85rem,6vw,2.25rem)/1.1 var(--font-reading); }
 label { border-color:var(--color-border); background:var(--color-paper); margin-bottom:7px; }
 label.chosen { border-color:var(--color-study); box-shadow:inset 0 0 0 1px var(--color-study); }
 .dock { border-top:1px solid var(--color-border); background:var(--color-paper); }
-.dock .text-button { background:var(--color-study-soft); border-radius:14px; padding-inline:14px; }
 .choice { display:grid; place-items:center; width:26px; height:26px; border-radius:50%; background:var(--color-paper); color:var(--color-study); font-weight:700; }
 @media(prefers-reduced-motion:no-preference) {
   .choice { animation:enter 130ms var(--ease-out); }
@@ -154,4 +153,11 @@ label.chosen { border-color:var(--color-study); box-shadow:inset 0 0 0 1px var(-
   :host:has(.spread) .dock .action { flex: 0 1 calc((100% - clamp(28px, 4vw, 64px)) / 2.34); margin-left: auto; }
   :host:has(.correcting) .dock { justify-content: flex-end; }
   :host:has(.correcting) .dock .action { flex: 0 1 24rem; }
+}
+
+.personal-note summary {
+  cursor: pointer;
+  color: var(--color-study);
+  min-height: 44px;
+  padding-block: var(--space-3);
 }

@@ -125,38 +125,6 @@
               </article>
             </section>
           }
-          @if (retryItems().length) {
-            <section class="todo-group" aria-labelledby="home-retry">
-              <h3 id="home-retry" class="group-title">
-                Para retomar
-              </h3>
-              @for (item of retryItems(); track item.id; let i = $index) {
-                <article class="todo-card" [style.--i]="i">
-                  <div class="todo-text">
-                    <span class="todo-meta"
-                      >{{ item.topic }} ·
-                      {{ originLabel(item) }}</span
-                    >
-                    <strong>{{ item.subject || item.title }}</strong>
-                    <span class="todo-status is-danger"
-                      >Última tentativa em {{ shortDate(item.answeredAt) }}</span
-                    >
-                  </div>
-                  <button
-                    (click)="retry.emit(item)"
-                    [attr.aria-label]="'Tentar novamente: ' + item.title"
-                  >
-                    Tentar novamente
-                  </button>
-                </article>
-              }
-              @if ((notebook()?.total ?? 0) > retryItems().length) {
-                <button class="text-button" (click)="review.emit()">
-                  Ver as {{ notebook()!.total }} no caderno de erros
-                </button>
-              }
-            </section>
-          }
           @if (isEnadeComputing() && studyArea(); as a) {
             <section class="todo-group" aria-labelledby="home-library">
               <h3 id="home-library" class="group-title">Estudar na Biblioteca</h3>
@@ -180,7 +148,7 @@
               @for (row of pending(); track row.id; let i = $index) {
                 <article
                   class="todo-card"
-                  [style.--i]="i + retryItems().length"
+                  [style.--i]="i"
                 >
                   <div class="todo-text">
                     <span class="todo-meta"

@@ -414,7 +414,7 @@ test("authoring, independent rejection/publication, version replacement and hist
     await page
       .getByRole("button", { name: "Confirmar resposta", exact: true })
       .click();
-    await expect(page.locator("app-correction")).toContainText("Você acertou.");
+    await expect(page.locator(".verdict")).toHaveAccessibleName("Você acertou.");
 
     await openCuration(page);
     for (const width of [320, 390, 768, 1440]) {

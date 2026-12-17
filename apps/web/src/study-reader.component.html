@@ -52,13 +52,16 @@
       }
     }
     @if (result) {
-      <app-correction [question]="q" [answer]="result" [previousOption]="previousOption()"
+      <app-correction [question]="q" [answer]="result"
         (navigate)="navigateCorrection($event.target, $event.start)" />
       <app-question-concepts [versionId]="q.id" (open)="library.emit($event)" />
       @if (!result.correct) {
-        @defer (on immediate) {
-          <app-answer-reflection [versionId]="q.id" (stateChange)="reflection.emit($event)" />
-        }
+        <details class="personal-note">
+          <summary #note>Minha reflexão</summary>
+          @defer (on interaction(note)) {
+            <app-answer-reflection [versionId]="q.id" (stateChange)="reflection.emit($event)" />
+          }
+        </details>
       }
     } @else {
       <p class="subject">{{ q.subject || q.topic }}</p>
@@ -93,7 +96,6 @@
   </article>
   <div class="dock" #dock>
     @if (result) {
-      <button class="text-button" (click)="retry.emit()">Refazer</button>
       @if (nextTitle(); as next) {
         <button class="action" [attr.aria-disabled]="loading()" (click)="advance.emit()" [attr.aria-label]="'Próxima questão: ' + next">
           {{ loading() ? "Abrindo…" : "Próxima questão" }} <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h18m-8-8 8 8-8 8"/></svg>

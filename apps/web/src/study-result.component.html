@@ -4,25 +4,15 @@
     @if (editionPath()) { <div class="book">@if (cover()) { <img [src]="cover()" alt="" /> }</div> }
   </div>
   @if (rows().length) {
-    <div class="totals">
-      <p>Primeira tentativa<strong>{{ first() }} <i>de</i> {{ rows().length }}</strong></p>
-      <p>Última tentativa<strong>{{ last() }} <i>de</i> {{ rows().length }}</strong></p>
-    </div>
-    <p class="note">Acertos nas questões que você respondeu nesta seleção.</p>
-    @if (recovered(); as count) {
-      <p class="recovered">Você acertou ao refazer {{ count === 1 ? "uma questão" : count + " questões" }}.</p>
-    }
+    <p class="totals">Acertos <strong>{{ last() }} <i>de</i> {{ rows().length }}</strong></p>
     <ol>
       @for (row of rows(); track row.id; let i = $index) {
         <li [style.animation-delay.ms]="180 + 30 * (i < 6 ? i : 6)">
-          <p>{{ row.title }}</p>
-          <span [class.correct]="row.first.correct">{{ row.first.letter }}<span class="visually-hidden">{{ row.first.correct ? ", correta" : ", incorreta" }}</span></span>
-          <span aria-hidden="true">→</span><span class="visually-hidden">Última tentativa</span>
-          <span [class.correct]="row.last.correct">{{ row.last.letter }}<span class="visually-hidden">{{ row.last.correct ? ", correta" : ", incorreta" }}</span></span>
-          <small [class.improved]="!row.first.correct && row.last.correct">
-            {{ row.last.correct ? (row.first.correct ? "Acertou de primeira" : "Acertou ao refazer") : "Vale rever" }}
-          </small>
-          <button type="button" class="text-button" (click)="repeat.emit(row.id)">Refazer a questão {{ row.questionNumber ?? (i + 1) }}</button>
+          <button type="button" class="text-button" (click)="review.emit(row.id)">
+            <span class="visually-hidden">Ver correção da questão {{ row.questionNumber ?? (i + 1) }}. </span>
+            {{ row.title }}
+          </button>
+          <span [class.correct]="row.last.correct">{{ row.last.correct ? "Acerto" : "Erro" }}</span>
         </li>
       }
     </ol>

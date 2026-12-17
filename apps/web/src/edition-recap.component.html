@@ -28,14 +28,13 @@
   </div>
   @if (edition() && place().eventIds?.length) {
     <details #changes (toggle)="changes.open && compare()">
-      <summary>O que mudou desde a primeira tentativa?</summary>
+      <summary>Respostas da sessão</summary>
       @if (loading()) {
         <p role="status">Consultando suas respostas…</p>
       } @else if (failed()) {
         <p role="alert">Não foi possível comparar suas respostas.</p>
         <button class="text-button" (click)="compare()">Tentar novamente</button>
       } @else if (rows(); as items) {
-        <p class="reference">Primeira e última resposta nesta seleção</p>
         <ol>
           @for (row of items; track row.id) {
             <li>
@@ -43,10 +42,15 @@
                 <span class="index">{{ row.question.number }}</span>
                 <span>{{ row.question.subject || row.question.topic }}
                   <small [class.fixed]="!row.first.correct && row.last.correct">
-                    {{ row.last.correct ? (row.first.correct ? "Acertou de primeira" : "Acertou ao refazer") : "Vale rever" }}
+                    {{ row.last.correct ? (row.first.correct ? "Acerto" : "Acertou ao refazer") : "Vale rever" }}
                   </small>
                 </span>
-                <span class="letters">{{ row.first.letter }} <span aria-hidden="true">→</span><span class="visually-hidden"> depois </span> {{ row.last.letter }}</span>
+                <span class="letters">
+                  @if (row.first.letter !== row.last.letter) {
+                    {{ row.first.letter }} <span aria-hidden="true">→</span><span class="visually-hidden"> depois </span>
+                  }
+                  {{ row.last.letter }}
+                </span>
               </button>
             </li>
           } @empty { <li>Não há respostas disponíveis nesta seleção.</li> }

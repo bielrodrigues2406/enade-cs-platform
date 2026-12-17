@@ -253,12 +253,6 @@ class App {
     return false;
   }
 
-  editAnswer() {
-    if (!this.leavePersonalDraft(() => this.editAnswer())) return;
-    this.selected = "";
-    this.error.set("");
-    this.editing.set(true);
-  }
   rows = signal<Summary[]>([]);
   readonly previewId = signal<string | null>(null);
   catalogTopics = signal<string[]>([]);
@@ -715,7 +709,7 @@ class App {
     if (this.loading() || this.authBusy()) return;
     this.reviewReturn.set(true);
     this.reviewCurrentVersion.set(item.currentVersionId);
-    await this.open(item.id, true);
+    await this.open(item.id, item.ready);
   }
   async loadCatalog(
     duringTransition = false,
@@ -801,11 +795,11 @@ class App {
     }
   }
 
-  repeatFromResult(id: string) {
-    const number = this.studySession.repeat(id);
+  reviewFromResult(id: string) {
+    const number = this.studySession.review(id);
     const edition = this.publicQuestion()?.edition.path;
     if (edition && number) this.openPublicPath(edition + "/q" + number);
-    else void this.open(id, true);
+    else void this.open(id);
   }
 
   exitReader() {
@@ -1287,9 +1281,8 @@ class App {
         this.studySession.restore(last.eventIds);
       }
       this.question.set(question);
-      const retry = this.studySession.repeating(question.id);
-      this.selected = retry ? "" : question.answer?.optionId || "";
-      this.editing.set(retry);
+      this.selected = question.answer?.optionId || "";
+      this.editing.set(false);
       this.publicQuestion.set(context);
       this.rememberEdition(question, context);
     } catch (err) {
@@ -1635,7 +1628,7 @@ class App {
   }
   nextQuestion() {
     const q = this.question();
-    if (!q || this.reviewReturn() || this.studySession.repeating(q.id)) return null;
+    if (!q || this.reviewReturn() || this.studySession.reviewing(q.id)) return null;
     // Na página pública, a próxima é a seguinte da prova (openNext segue o endereço dela).
     const context = this.publicQuestion();
     if (context) return context.next ? { id: "", title: context.next.title } : null;

@@ -174,12 +174,12 @@ for (const width of [390, 1440]) {
     await expect(feedback.getByRole("button", { name: "Por quê?" })).toHaveCount(0);
     const verdict = feedback.locator(".verdict");
     await expect(verdict).toBeFocused();
-    await expect(verdict).toHaveText("Você errou.");
+    await expect(verdict).toHaveAccessibleName("Você errou.");
     await expect(feedback.locator(".letters .wrong")).toHaveText(/C\s*Marquei/);
     await expect(feedback.locator(".letters .right")).toHaveText(/B\s*Gabarito/);
     await expect(feedback.locator(".comparison, .letters button")).toHaveCount(0);
     const visible = await page.locator("body").innerText();
-    expect(visible).not.toMatch(/marcou|gabarito[ \t]+[A-E]\b|TEST ONLY [A-E]\b/i);
+    expect(visible).not.toMatch(/você errou|antes,|agora,|marcou|gabarito[ \t]+[A-E]\b|TEST ONLY [A-E]\b/i);
     expect(visible.match(/\bMarquei\b/gi)).toHaveLength(1);
     expect(visible.match(/^Gabarito$/gim)).toHaveLength(1);
     await expect(feedback).toContainText(
@@ -305,11 +305,7 @@ test("o original ampliado permite escolher, consultar a transcrição e só depo
   await expect(zoom.locator(".comparison")).toHaveCount(0);
   await expect(zoom.getByRole("radio")).toHaveCount(0);
   await page.keyboard.press("Escape");
-  await page.getByRole("button", { name: "Refazer", exact: true }).click();
-  await enlarge.click();
-  await answers.click();
-  await expect(zoom.getByRole("radio", { checked: true })).toHaveCount(0);
-  await expect(confirm).toHaveAttribute("aria-disabled", "true");
+  await expect(page.getByRole("button", { name: "Refazer" })).toHaveCount(0);
 });
 
 test("as ferramentas do original deixam imagem e alternativas acessíveis em cada orientação", async ({ page }) => {

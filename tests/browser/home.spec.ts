@@ -111,7 +111,7 @@ test("home is reachable by keyboard and shows saved progress", async ({
   ).toBeVisible();
 });
 
-test("a wrong answer appears first on the home page and can be retried", async ({
+test("um erro recente fica no caderno sem convite a repetir a questão no início", async ({
   page,
 }) => {
   await page.goto("/questoes");
@@ -123,23 +123,12 @@ test("a wrong answer appears first on the home page and can be retried", async (
   await expect(page.locator("app-correction")).toBeVisible();
 
   await goHome(page);
-  await expect(
-    page.getByRole("heading", { name: "Para retomar" }),
-  ).toBeVisible();
-  await expect(
-    page.getByRole("region", { name: "Seu andamento" }),
-  ).toContainText("espera no caderno de erros");
-  await page
-    .getByRole("button", {
-      name: /^(?:Revisar agora|Tentar novamente): Entrega\ confiável\ de\ um\ fluxo$/,
-    })
-    .click();
-  await expect(
-    page.getByRole("heading", { name: "Entrega confiável de um fluxo" }),
-  ).toBeVisible();
-  await expect(
-    page.getByRole("radio", { name: /^Alternativa [A-E]: UDP$/ }),
-  ).not.toBeChecked();
+  await expect(page.getByRole("heading", { name: "Para retomar" })).toHaveCount(0);
+  await expect(page.getByRole("region", { name: "Seu andamento" })).toContainText("espera no caderno de erros");
+  await page.getByRole("button", { name: "Abrir o caderno de erros" }).click();
+  await page.getByRole("button", { name: "Ver correção: Entrega confiável de um fluxo" }).click();
+  await expect(page.locator(".verdict")).toHaveAccessibleName("Você errou.");
+  await expect(page.getByRole("radio")).toHaveCount(0);
 });
 
 test("an area simulation starts from the home page and opens on its first question", async ({

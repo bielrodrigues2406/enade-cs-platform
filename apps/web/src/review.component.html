@@ -19,7 +19,7 @@
             </div>
             @if (data.summary.ready) {
               <button type="button" (click)="practiceErrors.emit()">
-                {{ data.summary.ready === 1 ? "Treinar o erro pronto" : "Treinar os " + data.summary.ready + " erros prontos" }}
+                {{ data.summary.ready === 1 ? "Revisar uma questão" : "Revisar " + data.summary.ready + " questões" }}
               </button>
             }
           }
@@ -114,9 +114,9 @@
                 [class.outline]="!row.ready"
                 (click)="resolve.emit(row)"
                 [disabled]="opening"
-                [attr.aria-label]="(row.ready ? 'Revisar agora: ' : 'Tentar novamente: ') + row.title"
+                [attr.aria-label]="(row.ready ? 'Revisar agora: ' : 'Ver correção: ') + row.title"
               >
-                {{ row.ready ? "Revisar agora" : "Tentar novamente" }} <span aria-hidden="true">→</span>
+                {{ row.ready ? "Revisar agora" : "Ver correção" }} <span aria-hidden="true">→</span>
               </button>
             </li>
           }
@@ -151,7 +151,7 @@
       }
     }
     @if (opening) {
-      <p role="status">Abrindo a questão para resolver novamente…</p>
+      <p role="status">Abrindo a questão…</p>
     }
     @if (notebook(); as data) {
       @if (data.topics.length > 1) {

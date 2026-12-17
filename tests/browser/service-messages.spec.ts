@@ -141,10 +141,10 @@ test("resposta objetiva permanece selecionada quando a confirmação perde a con
   await page.getByRole("button", { name: "Confirmar resposta", exact: true }).click();
   await expect(page.getByRole("alert")).toContainText("Não foi possível confirmar a operação.");
   await expect(answer).toBeChecked();
-  await expect(page.getByText("Resposta salva no histórico.", { exact: true })).toHaveCount(0);
+  await expect(page.locator("app-correction")).toHaveCount(0);
   expect(writes).toBe(1);
   await page.getByRole("button", { name: "Confirmar resposta", exact: true }).click();
-  await expect(page.locator("app-correction")).toContainText("Resposta salva no histórico.");
+  await expect(page.locator("app-correction .letters")).toBeVisible();
   expect(writes).toBe(2);
 });
 

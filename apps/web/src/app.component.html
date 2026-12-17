@@ -258,7 +258,6 @@
                 (openQuestion)="open($event)"
                 (navigate)="openPublicPath($event)"
                 (resumeEdition)="resumeEdition($event)"
-                (retry)="openReviewQuestion($event)"
                 (practice)="startPractice($event)"
                 (resume)="openPracticeAttempt($event)"
                 (practiceHub)="openPractice()"
@@ -522,7 +521,7 @@
     <ng-template #resolution>
       @defer (on immediate) {
         @if (studySession.results(); as results) {
-          <app-study-result [editionPath]="publicQuestion()?.edition?.path" [rows]="results" (repeat)="repeatFromResult($event)" (leave)="exitReader()" />
+          <app-study-result [editionPath]="publicQuestion()?.edition?.path" [rows]="results" (review)="reviewFromResult($event)" (leave)="exitReader()" />
         } @else {
           @for (item of [question()!]; track item.id) {
           <app-study-reader
@@ -531,7 +530,7 @@
             [canFinish]="studySession.events().length > 0 && !reviewReturn()" (finish)="finishSession()"
             [nextTitle]="nextQuestion()?.title" [editing]="editing()" [(selected)]="selected"
             [saving]="saving()" [loading]="loading()" [error]="error()"
-            (confirmAnswer)="save()" (retry)="editAnswer()" (advance)="openNext()"
+            (confirmAnswer)="save()" (advance)="openNext()"
             (exitReader)="exitReader()" (reopen)="reopenQuestion()" (shown)="publicPageShown()"
             (navigate)="openPublicPath($event)" (library)="openLibraryPath($event)"
             (reflection)="reflectionState.set($event)"

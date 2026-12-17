@@ -12,10 +12,8 @@ export class StudyResultComponent {
   readonly editionPath = input<string>();
   readonly cover = signal("");
   readonly rows = input.required<ResultRow[]>();
-  readonly repeat = output<string>();
+  readonly review = output<string>();
   readonly leave = output<void>();
-  readonly recovered = computed(() => this.rows().filter(row => !row.first.correct && row.last.correct).length);
-  readonly first = computed(() => this.rows().filter(row => row.first.correct).length);
   readonly last = computed(() => this.rows().filter(row => row.last.correct).length);
   private readonly title = viewChild.required<ElementRef<HTMLElement>>("title");
 

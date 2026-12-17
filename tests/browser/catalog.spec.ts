@@ -234,7 +234,7 @@ test("saved answer returns to its page and next question crosses the page bounda
   await expect(page.locator(".resolution-position")).toContainText("20 de 62");
   await page.getByRole("radio", { name: /^Alternativa [A-E]: TEST ONLY alternativa A$/ }).check();
   await page.getByRole("button", { name: "Confirmar resposta", exact: true }).click();
-  await expect(page.locator("app-correction")).toContainText("Resposta salva no histórico.");
+  await expect(page.locator("app-correction .letters")).toBeVisible();
   // A failed question request at the boundary must retain the previous page,
   // question and saved feedback, so a retry cannot silently skip an item.
   const nextQuestionRoute = `**/api/questions/${versions[20]}`;
@@ -260,7 +260,7 @@ test("saved answer returns to its page and next question crosses the page bounda
   await expect(pager(page)).toContainText("Página 2 de 4");
   await pager(page).getByRole("button", { name: "Anterior", exact: true }).click();
   await page.getByRole("button", { name: `Revisar: ${title(20)}`, exact: true }).click();
-  await expect(page.locator("#comparison")).toContainText("Você acertou.");
+  await expect(page.locator(".verdict")).toHaveAccessibleName("Você acertou.");
 });
 
 test("catalog failure can retry without dropping the applied filters or page", async ({ page }) => {

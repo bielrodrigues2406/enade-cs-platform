@@ -37,7 +37,6 @@ export class StudyReaderComponent {
   readonly finish = output<void>();
   readonly canFinish = input(false);
   readonly exitReader = output<void>();
-  readonly retry = output<void>();
   readonly advance = output<void>();
   readonly reopen = output<void>();
   readonly shown = output<void>();
@@ -47,13 +46,6 @@ export class StudyReaderComponent {
   readonly letter = optionLetter;
   readonly text = computed(() => hasOptionText(this.question()));
   readonly answer = computed(() => this.editing() ? null : this.question().answer);
-  // A comparação só vale para a revisão que acabamos de substituir nesta versão.
-  private readonly prior = signal<{ version: string; option: string; revision: number } | null>(null);
-  readonly previousOption = computed(() => {
-    const previous = this.prior();
-    return previous?.version === this.question().id && this.answer()?.revision === previous.revision + 1
-      ? previous.option : null;
-  });
   readonly segments = computed(() => {
     const count = this.position()?.total || 1;
     return Array.from({length: count <= 12 ? count : 1});
@@ -116,8 +108,6 @@ export class StudyReaderComponent {
   submit(event: Event) {
     event.preventDefault();
     if (this.loading() || this.saving() || !this.selected() || this.answer()) return;
-    const { id, answer } = this.question();
-    this.prior.set(answer ? { version: id, option: answer.optionId, revision: answer.revision } : null);
     if (event.currentTarget instanceof HTMLFormElement) event.currentTarget.closest("dialog")?.close();
     this.confirm()?.nativeElement.focus({ preventScroll: true });
     this.confirmAnswer.emit();

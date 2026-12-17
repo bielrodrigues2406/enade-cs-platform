@@ -10,22 +10,10 @@
 .summary .jump { order: 1; margin-left: auto; }
 @media (max-width: 480px) {
   .summary { align-items: center; row-gap: var(--space-1); }
-  .summary .jump { order: 0; }
-  .summary .letters { flex-basis: 100%; }
+  .summary .letters { flex-basis: 15rem; }
 }
 .summary p { margin: var(--space-2) 0 0; }
 h2 { margin: 0; font: 700 var(--text-2xl)/1.25 var(--font-ui); letter-spacing: -.04em; }
-.verdict { font-size: var(--text-lg); line-height: 1.45; font-weight: 500; letter-spacing: -.01em; }
-.verdict svg {
-  width: 1em;
-  vertical-align: -.14em;
-  margin-right: var(--space-1);
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 1.8;
-  stroke-linecap: round;
-}
-.verdict strong { font-weight: 700; }
 .reason:focus-visible { outline: none; }
 .verdict:focus-visible, .reason:focus-visible h2 { outline: 2px solid var(--color-focus); outline-offset: 3px; }
 .jump {
@@ -103,5 +91,7 @@ td.changed { font-weight: 700; text-decoration: underline; text-underline-offset
   .evidence { grid-row: 1/4; grid-column: 1; }
   .summary, .comparison, .explanation { grid-column: 2; }
   .summary { margin-top: 0; }
+  /* Na dupla página a explicação começa logo sob as letras. */
+  .correction:not(:has(.comparison)) .jump { display: none; }
   .comparison:has(> div) { margin-bottom: 0; }
 }
