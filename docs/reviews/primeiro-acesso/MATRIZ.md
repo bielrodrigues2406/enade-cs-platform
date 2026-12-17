@@ -11,12 +11,12 @@ Os números seguem o [inventário da revisão independente](../essencial/compara
 | 03 | Estante | Atual · [ENADE](telas/anos-390.webp) e [POSCOMP](telas/poscomp-390.webp) | P1 · Provar que o primeiro foco chega à escolha correta com 30 cursos. |
 | 04 | Área do curso | Anterior · [rota pública](../../../tests/production/public-pages.spec.ts) | P1 · Distinguir curso de modalidade quando a mesma família ocupar várias áreas. |
 | 05 | Mapa da prova | Atual · [edição](telas/edicao-390.webp) | P0 · Confirmar leitura das lacunas sem depender de cor nem deslocar a numeração. |
-| 06 | Retorno neste aparelho | Atual · [após uma resposta errada](telas/volta-390.webp) | P0 · Testar aparelho compartilhado e armazenamento negado, incluindo a troca entre identidades. |
+| 06 | Retorno neste aparelho | [Questão em andamento](../indice-da-entrada/telas/retorno-390.webp) e [após uma resposta errada](telas/volta-390.webp) | P0 · Testar aparelho compartilhado e armazenamento negado, incluindo a troca entre identidades. |
 | 07 | Conta em outro aparelho | Aberto · [marcador local](../../../apps/web/src/resume.service.ts) | P1 · Definir conflito entre marcadores. Separar um rascunho de uma resposta confirmada. |
 | 08 | Fichário e foco | Atual · [menu](telas/menu-390.webp), [leitura](telas/leitura-390.webp) | P0 · Percorrer em VoiceOver e TalkBack. Esc e foco pelo teclado desktop cobrem parte do fluxo. |
 | 09 | Troca de prova | Atual · [entrada logada](telas/inicio-390.webp) | P1 · Repetir a troca durante uma sessão com marcador em cada trilha. |
 | 10 | Cabeçalho e rodapé | Atual · [390](telas/conferencia-390.webp), [1440](telas/conferencia-1440.webp) | P1 · Checar foco ao inverter a rolagem com teclado virtual e ao mudar a orientação. |
-| 11 | Banco | Atual na busca pública · [duas modalidades](telas/busca-390.webp) | P1 · Comparar o tempo para achar um item na busca pública e no banco interno. |
+| 11 | Banco | [Duas modalidades](telas/busca-390.webp) e [paginação por versão](../indice-da-entrada/telas/proxima-390.webp) | P1 · Comparar o tempo para achar um item na busca pública e no banco interno. |
 | 12 | Filtros, salvas e erros | Atual · [quatro itens](telas/salvas-390.webp) | P1 · Distinguir querer rever de ter errado. Testar lista longa com diferentes provas. |
 | 13 | Prévia e retorno | Anterior · [catálogo](../../../tests/browser/catalog.spec.ts) | P1 · Recuperar posição, filtro e foco também após abrir uma figura e voltar pelo navegador. |
 | 14 | Original e figura | [Consulta no visor](../leitura-original/telas/texto-390.webp) e [cinco casos](../leitura-original/README.md) | P0 · Fonte pequena. Comparar texto conferido e figura isolada com o documento. Nunca promover OCR não validado. |
