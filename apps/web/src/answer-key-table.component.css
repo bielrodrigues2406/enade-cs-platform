@@ -200,7 +200,8 @@ tbody tr.is-wrong td { background: var(--color-danger-bg); color: var(--color-da
   .folha-columns { grid-template-columns: minmax(0, 1fr); }
   .item-long { display: inline; }
   .item-short { display: none; }
-  thead th { overflow-wrap: anywhere; }
+  table { table-layout: fixed; }
+  thead th, tbody button { overflow-wrap: anywhere; white-space: normal; }
 }
 @media print {
   .folha { border: 0; padding: 0; box-shadow: none; }

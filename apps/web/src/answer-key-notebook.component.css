@@ -207,6 +207,7 @@
   place-items: center;
 }
 .nb-drawer-trigger {
+  white-space: normal;
   display: flex;
   min-width: 0;
   flex-wrap: wrap;

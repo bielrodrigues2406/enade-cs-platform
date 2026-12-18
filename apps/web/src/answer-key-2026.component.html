@@ -2,7 +2,7 @@
   <section class="ak-header" aria-labelledby="ak-title">
     <a href="/enade/computacao">← ENADE · Computação</a>
     <h1 id="ak-title">Gabarito extraoficial {{ exam.title }}</h1>
-    <p>{{ exam.course }} · {{ exam.appliedShort }}</p>
+    <p>{{ exam.course }}</p>
     <p class="ak-note" role="note">Análise do Caderno com IA, sem revisão docente e sem vínculo com o Inep.</p>
   </section>
 
@@ -40,13 +40,13 @@
         }
       </div>
 
-      <p class="ak-facts">{{ questions().length }} objetivas · 1 discursiva · {{ cautionCount() }} com ressalva</p>
     </div>
   <div id="ak-panel" role="tabpanel" [attr.aria-labelledby]="'ak-tab-' + booklet().code">
     <!-- Bloco 1 unificado: Folha do Gabarito e Cartão-resposta no mesmo lugar, com painel rápido sem perder a rolagem. -->
     <section class="ak-section ak-first-section" aria-labelledby="ak-key-title">
       <div class="ak-desk-head">
         <div class="ak-desk-top">
+          <p class="ak-facts">{{ questions().length }} objetivas · 1 discursiva · {{ cautionCount() }} com ressalva</p>
           <h2 class="visually-hidden" id="ak-key-title">{{ checkMode() === "folha" ? "Gabarito" : "Confira a sua prova" }}</h2>
           <div class="ak-mode-switch" role="group" aria-label="Modo de conferência">
             <button
@@ -188,7 +188,7 @@
     <section class="ak-section ak-method" aria-labelledby="ak-method-title">
       <div class="ak-method-head">
         <h2 id="ak-method-title">Como fizemos</h2>
-        <p class="ak-method-date">Publicado em {{ exam.publishedOn }}</p>
+        <p class="ak-method-date">Prova de {{ exam.appliedShort }} · Publicado em {{ exam.publishedOn }}</p>
       </div>
       <ul class="ak-colophon">
         <li>

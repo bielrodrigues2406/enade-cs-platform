@@ -157,6 +157,8 @@ test("edition: the server preview reads without JavaScript, then the app takes i
   const trail = page.getByRole("navigation", { name: "Você está em" });
   await expect(trail.getByRole("link", { name: TRACK.name })).toHaveAttribute("href", TRACK.path);
   await expect(trail.getByText(`${YEAR} · Bacharelado`)).toHaveAttribute("aria-current", "page");
+  const subjects = page.getByRole("button", { name: "Ver assuntos" });
+  if (await subjects.isVisible()) await subjects.click();
   const list = page.locator(".pe-questions");
   await expect(list.getByRole("link")).toHaveCount(TOPICS.length);
   await expect(list.getByRole("link").first()).toContainText(TOPICS[0]);
@@ -672,6 +674,12 @@ test("INT-1 · mapa distingue resolução, só gabarito e lacuna sem depender de
   });
   await page.goto(ORIGIN + EDITION);
   const map = page.locator(".pe-map");
+  await expect(map).toBeVisible();
+  await expect(page.locator(".pe-questions")).toBeHidden();
+  await page.getByRole("button", { name: "Ver assuntos" }).press("Enter");
+  await expect(map).toBeHidden();
+  await expect(page.locator(".pe-questions")).toBeVisible();
+  await page.getByRole("button", { name: "Ver mapa" }).press("Enter");
   await expect(map.locator("a.resolved")).toHaveCSS("border-bottom-style", "double");
   await expect(map.locator("a:not(.resolved)")).toHaveCSS("border-bottom-style", "solid");
   await expect(map.locator("li > span.missing")).toHaveCSS("border-bottom-style", "dashed");

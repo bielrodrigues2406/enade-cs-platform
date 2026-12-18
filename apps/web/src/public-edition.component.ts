@@ -1,3 +1,4 @@
+import { NgTemplateOutlet } from "@angular/common";
 import { Component, OnChanges, SimpleChanges, computed, inject, input, output, signal } from "@angular/core";
 import { ApiRequestError, requestJson } from "./api-request";
 import { formatMinutesLabel } from "./exam-tracks";
@@ -19,7 +20,7 @@ type EditionState = "loading" | "ready" | "missing" | "error";
  */
 @Component({
   selector: "app-public-edition",
-  imports: [PublicTrailComponent, PublicMissingComponent, PaperSheetComponent],
+  imports: [NgTemplateOutlet, PublicTrailComponent, PublicMissingComponent, PaperSheetComponent],
   templateUrl: "./public-edition.component.html",
   styleUrl: "./public-edition.component.css",
 })
@@ -45,6 +46,7 @@ export class PublicEditionComponent implements OnChanges {
   readonly hasGaps = computed(() => this.slots().some((item) => !item.question));
   readonly error = signal("");
   readonly paper = signal(false);
+  readonly bySubject = signal(false);
   private request = 0;
 
   readonly crumbs = computed<Crumb[]>(() => {
@@ -65,6 +67,7 @@ export class PublicEditionComponent implements OnChanges {
     this.error.set("");
     this.index.set(null);
     this.paper.set(false);
+    this.bySubject.set(false);
     void this.loadMap(current);
     try {
       const edition = await requestJson<PublicEdition>(editionEndpoint(track.id, segment));
