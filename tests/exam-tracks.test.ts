@@ -372,3 +372,23 @@ test("o treino usa a busca inteira, intercala provas e fixa só versões oficiai
   assert.equal((await post("practice", { ...body, catalogIds: [...catalogIds].reverse() })).status, 409);
   assert.equal((await post(`practice/${attempt.id}/cancel`, {})).status, 200);
 });
+
+test("disciplina usa áreas explícitas e apenas oficiais das famílias ligadas, inclusive no treino", async () => {
+  const index = await json("catalog/disciplines");
+  const computing = index.find((d: {id: string}) => d.id === "computacao");
+  assert.ok(computing.families.includes("PND"));
+  assert.ok(!computing.families.includes("POSCOMP"));
+  assert.equal(computing.areas.reduce((n: number, a: {count: number}) => n + a.count, 0), computing.count);
+  const route = `?discipline=computacao&q=${search}`;
+  const result = await json("catalog" + route);
+  assert.equal(result.total, 10);
+  assert.equal(result.discipline, "Computação");
+  assert.deepEqual(result.sources, [{ name: "PND", count: 10 }]);
+  assert.equal((await json("catalog/practice" + route)).items.length, 10);
+  assert.equal((await json("catalog" + route + "&tracks=enade-computacao")).total, 0);
+  assert.equal((await json("catalog" + route + "&area=Redes")).total, 0);
+  for (const id of ["formacao-geral", "sociedade-e-etica"])
+    assert.equal((await json(`catalog?discipline=${id}&q=${search}`)).total, 1);
+  for (const id of ["", "inexistente", "computacao&discipline=computacao", "computacao&origin=generated"])
+    assert.equal((await get("catalog?discipline=" + id)).status, 400);
+});

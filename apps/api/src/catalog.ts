@@ -1,3 +1,4 @@
+import { areaKeySql, disciplineIndex, disciplines } from "./disciplines.js";
 import { titlePages } from "./exam-covers.js";
 import { Controller, Get, Query, Req } from "@nestjs/common";
 import { eligible, SEEN } from "./practice-eligibility.js";
@@ -14,7 +15,7 @@ import type { ApiRequest } from "./http-request.js";
 /** Sugestões do início: oficiais antes das autorais, demonstrações por último, provas recentes primeiro. */
 const SUGGESTION_ORDER = `(origin='OFFICIAL') DESC,demonstration,year DESC NULLS LAST,"questionNumber" NULLS LAST,id`;
 const CATALOG_ORDER = `year DESC NULLS FIRST,modality,"questionNumber" NULLS FIRST,id`;
-const FILTERS = new Set(["q", "topic", "area", "year", "origin", "limit", "offset", "track", "tracks"]);
+const FILTERS = new Set(["q", "topic", "area", "year", "origin", "limit", "offset", "track", "tracks", "discipline"]);
 function text(value: unknown, max: number): string {
   if (value === undefined) return "";
   if (typeof value !== "string" || value.length > max)
@@ -37,6 +38,9 @@ export class CatalogController {
   async catalog(@Req() req: ApiRequest, @Query() query: Record<string, unknown>) {
     return this.read(req, query, false);
   }
+
+  @Get("disciplines")
+  index() { return disciplineIndex(); }
 
   @Get("practice")
   async practice(@Req() req: ApiRequest, @Query() query: Record<string, unknown>) {
@@ -62,6 +66,8 @@ export class CatalogController {
     // As geradas por IA ficam fora do banco padrão; só aparecem pedidas (origin=generated).
     const origin = text(query.origin, 12);
     if (origin && origin !== "generated") fail("Origem inválida.", 400);
+    const discipline = disciplines.find(entry => entry.id === query.discipline);
+    if (query.discipline !== undefined && (!discipline || origin)) fail("Disciplina inválida.", 400);
     if (practice && (origin || query.limit !== undefined || query.offset !== undefined))
       fail("Use a busca inteira de questões oficiais.", 400);
     const limit = integer(query.limit, 20, 1, 50);
@@ -79,6 +85,7 @@ export class CatalogController {
         JOIN question_version q ON q.id=c.current_version_id
         LEFT JOIN source_document s ON s.id=q.exam_source_id AND s.kind='EXAM'
         WHERE q.editorial_status='PUBLISHED' AND ${familyEnabledSql("q")}
+          AND ($9::text[] IS NULL OR (q.origin='OFFICIAL' AND ${areaKeySql}=ANY($9::text[])))
           AND (q.origin='AI_GENERATED')=($7='generated') AND ($8::text[] IS NULL OR EXISTS (
             SELECT 1 FROM unnest($8::text[]) AS scope(id) WHERE ${questionInTrackSql("scope.id", "q")}
           ))
@@ -90,7 +97,7 @@ export class CatalogController {
           AND ($4='' OR ($4='unclassified' AND area IS NULL) OR area=$4)
           AND ($5::integer IS NULL OR year=$5)
       )`;
-    const params = [user.id, search, topic, area, year, areas.map(a => a.name), origin, track];
+    const params = [user.id, search, topic, area, year, areas.map(a => a.name), origin, track, discipline?.keys ?? null];
     if (practice) {
       const [result, covers] = await Promise.all([
         db.query(filtered + practicePlan(), params), titlePages(null).catch(() => null),
@@ -105,13 +112,13 @@ export class CatalogController {
         SELECT count(*)::integer AS total,
           count(*) FILTER (WHERE answered)::integer AS answered FROM filtered
       ), page_bounds AS (
-        SELECT LEAST($10::integer,GREATEST(0,((total-1)/$9::integer)*$9::integer)) AS effective_offset FROM counts
+        SELECT LEAST($11::integer,GREATEST(0,((total-1)/$10::integer)*$10::integer)) AS effective_offset FROM counts
       )
       SELECT json_build_object(
         'items',COALESCE((SELECT json_agg(i ORDER BY i.year DESC NULLS FIRST,i.modality,i."questionNumber" NULLS FIRST,i.id) FROM (
           SELECT id,title,topic,subject,origin,"authorCredit",demonstration,"versionNumber",answered,
             area,year,modality,"questionNumber","editionId","familyId"
-          FROM filtered ORDER BY ${CATALOG_ORDER} LIMIT $9 OFFSET (SELECT effective_offset FROM page_bounds)
+          FROM filtered ORDER BY ${CATALOG_ORDER} LIMIT $10 OFFSET (SELECT effective_offset FROM page_bounds)
         ) i),'[]'::json),
         'total',(SELECT total FROM counts),
         'hasOfficial',EXISTS(SELECT 1 FROM filtered WHERE origin='OFFICIAL'),
@@ -120,7 +127,7 @@ export class CatalogController {
           SELECT COALESCE("familyId",'Autorais') AS name,count(*)::integer AS count
           FROM filtered GROUP BY "familyId"
         ) source),'[]'::json),
-        'limit',$9::integer,'offset',(SELECT effective_offset FROM page_bounds),
+        'limit',$10::integer,'offset',(SELECT effective_offset FROM page_bounds),
         'summary',(SELECT json_build_object(
           'total',count(*)::integer,
           'answered',count(*) FILTER (WHERE answered)::integer,
@@ -140,7 +147,7 @@ export class CatalogController {
         'facets',json_build_object(
           'areas',COALESCE((SELECT json_agg(json_build_object(
             'name',u.name,'slug',u.slug,'count',(SELECT count(*)::integer FROM published p WHERE p.area=u.name)
-          ) ORDER BY u.ordinality) FROM unnest($6::text[],$11::text[]) WITH ORDINALITY u(name,slug,ordinality)),'[]'::json),
+          ) ORDER BY u.ordinality) FROM unnest($6::text[],$12::text[]) WITH ORDINALITY u(name,slug,ordinality)),'[]'::json),
           'unclassified',(SELECT count(*)::integer FROM published WHERE area IS NULL),
           'topics',COALESCE((SELECT json_agg(t.subject ORDER BY t.subject) FROM (
             SELECT DISTINCT subject FROM published
@@ -152,7 +159,9 @@ export class CatalogController {
       ) AS catalog`,
       [...params, limit, offset, areas.map(a => a.slug)],
     );
-    return result.rows[0].catalog;
+    const catalog = result.rows[0].catalog;
+    if (discipline) catalog.discipline = discipline.name;
+    return catalog;
   }
 }
 
