@@ -253,14 +253,14 @@
                     </p>
                   </section>
                 } @else {
-                  <app-question-content [question]="item.question" [assistReading]="isImage(item)" [variant]="inProgress ? 'exam' : 'review'" />
+                  <app-question-content [question]="item.question" [examHeading]="kicker.name" [assistReading]="isImage(item)" [variant]="inProgress ? 'exam' : 'review'" />
                 }
-                <fieldset class="practice-options" [class.answer-sheet]="!hasOptionText(item.question)" [disabled]="saving() || saveUncertain() || !inProgress || isWithdrawn(item)">
-                  <legend>{{ isWithdrawn(item) ? 'Alternativas indisponíveis para este item' : !inProgress && isImage(item) ? 'Alternativas' : isImage(item) ? 'Marque a alternativa da imagem' : 'Selecione uma alternativa' }}</legend>
+                <fieldset class="practice-options" [class.answer-sheet]="!hasOptionText(item.question)" [attr.aria-busy]="saving()" [disabled]="saveUncertain() || !inProgress || isWithdrawn(item)">
+                  <legend>{{ isWithdrawn(item) ? 'Alternativas indisponíveis para este item' : !inProgress && isImage(item) ? 'Alternativas' : isImage(item) ? 'Sua resposta' : 'Selecione uma alternativa' }}</legend>
                   @for (option of item.question.options; track option.id; let i = $index) {
                     <div class="option-row" [class.is-correct]="outcome(item, option.id) === 'correct'" [class.is-wrong]="outcome(item, option.id) === 'wrong'">
                       <label class="option" [class.selected]="draftOption() === option.id">
-                        <input type="radio" name="practice-answer" [value]="option.id" [checked]="draftOption() === option.id" (change)="selectOption(option.id)" [attr.aria-label]="'Alternativa ' + optionLetter(i) + (isWithdrawn(item) || !hasOptionText(item.question) ? '' : ': ' + option.text)" />
+                        <input type="radio" name="practice-answer" [disabled]="saving() && draftOption() !== option.id" [value]="option.id" [checked]="draftOption() === option.id" (change)="selectOption(option.id)" [attr.aria-label]="'Alternativa ' + optionLetter(i) + (isWithdrawn(item) || !hasOptionText(item.question) ? '' : ': ' + option.text)" />
                         <span class="letter" aria-hidden="true">{{ optionLetter(i) }}</span>
                         @if (hasOptionText(item.question) && !isWithdrawn(item)) { <span>{{ option.text }}</span> }
                       </label>
@@ -277,7 +277,7 @@
                   <div class="practice-answer-actions">
                     <label class="practice-mark"><input type="checkbox" [checked]="draftMarked()" (change)="setMarked($any($event.target).checked)" [disabled]="saving() || saveUncertain()" /> Marcar para revisar</label>
                     <button class="text-button" (click)="selectOption(null)" [disabled]="saving() || saveUncertain() || draftOption() === null">Limpar resposta</button>
-                    <p class="practice-save-status" role="status">{{ saving() ? 'Salvando…' : dirty() ? 'Seleção ainda não salva.' : item.answer.revision ? 'Alterações salvas.' : 'Ainda não respondida.' }}</p>
+                    <p class="practice-save-status" role="status">{{ saving() ? 'Salvando…' : dirty() ? 'Seleção ainda não salva.' : item.answer.revision ? 'Alterações salvas.' : '' }}</p>
                   </div>
                 } @else if (item.result; as result) {
                   <section class="feedback" [class.is-correct]="result.correct === true" [class.is-wrong]="result.correct === false" aria-label="Correção da questão">
@@ -316,7 +316,7 @@
                     <button (click)="showResult()">Ver resultado</button>
                   }
                 } @else {
-                  <button class="outline" (click)="go(position() + 1)" [disabled]="protectedState()">Próxima questão</button>
+                  <button (click)="go(position() + 1)" [disabled]="protectedState()">Próxima questão</button>
                 }
               </div>
             }

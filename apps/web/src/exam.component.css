@@ -133,15 +133,24 @@
   background: var(--color-surface);
 }
 .practice-options {
-  margin-top: var(--space-6);
+  margin-top: var(--space-4);
 }
+.practice-options.answer-sheet legend {
+  width: 100%;
+  text-align: center;
+  color: var(--color-text-muted);
+  margin-bottom: var(--space-2);
+}
+.practice-options.answer-sheet { margin-inline: auto; }
 .practice-answer-actions {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   gap: var(--space-1) var(--space-4);
   margin-top: var(--space-3);
+  justify-content: space-between;
 }
+.practice-answer-actions :is(.practice-mark, .text-button) { font-size: var(--text-sm); min-height: 44px; }
 .practice-mark {
   display: inline-flex;
   align-items: center;

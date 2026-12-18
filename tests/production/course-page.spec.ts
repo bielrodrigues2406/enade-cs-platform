@@ -337,7 +337,14 @@ test("treino da busca mantém as duas provas na correção, na volta e ao refaze
   })).toBeGreaterThanOrEqual(0);
   await page.setViewportSize({ width: 390, height: 844 });
   await expect(page.locator(".exam-bar-kicker")).toContainText("POSCOMP 2090");
-  await page.locator(".practice-options input").last().check();
+  const origin = page.locator(".question-origin a");
+  await expect(origin).toHaveAccessibleName(/Prova oficial.*questão 1, página/);
+  expect(await origin.evaluate(link => link.firstChild?.textContent?.trim())).toMatch(/^Q1 · p\. \d+$/);
+  const last = page.locator(".practice-options input").last();
+  await last.press("Space");
+  await expect(page.locator(".practice-save-status")).toHaveText("Alterações salvas.");
+  await expect(last).toBeChecked();
+  await expect(last).toBeFocused();
   await button("Sair do treino").click();
   await button("Sair").click();
   await expect(page).toHaveURL(url);
