@@ -3683,3 +3683,11 @@ button.danger:hover {
   text-wrap: balance;
   overflow-wrap: anywhere;
 }
+@media (prefers-reduced-motion: no-preference) {
+  .opening-cover { view-transition-name: exam-cover; }
+  ::view-transition-group(exam-cover) {
+    animation-duration: 440ms;
+    animation-timing-function: var(--spring-gentle);
+    z-index: 1;
+  }
+}

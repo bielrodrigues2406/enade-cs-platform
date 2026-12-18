@@ -1,3 +1,4 @@
+import { openEdition } from "./open-edition";
 import { DisciplineIndexComponent } from "./discipline-index.component";
 import { lessMotion } from "./reading-preferences";
 import { ResumeService } from "./resume.service";
@@ -350,7 +351,8 @@ export class LandingComponent implements OnInit, OnChanges, OnDestroy {
   openCover(event: MouseEvent, path: string) {
     if (!isPlainClick(event)) return;
     event.preventDefault();
-    this.navigate.emit(path);
+    const cover = this.layer().nativeElement.querySelector<HTMLImageElement>(".in-card.is-front.has-cover img");
+    openEdition(cover, () => this.navigate.emit(path));
   }
 
   /** "Buscar um assunto": desce até a busca e põe o cursor nela. */
