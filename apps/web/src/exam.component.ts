@@ -640,7 +640,7 @@ export class ExamComponent {
   }
   sheetCellLabel(item: PracticeItem) {
     const letter = this.answerLetter(item);
-    const answer = item.answer.optionId !== null ? `respondida${letter ? " " + letter : ""}` : "em branco";
+    const answer = letter || (item.answer.optionId !== null ? "respondida" : "em branco");
     const result = item.result?.correct === true ? ", certa" : item.result?.correct === false ? ", errada" : "";
     return `Questão ${item.position}, ${answer}${item.answer.marked ? ", marcada para revisar" : ""}${result}`;
   }

@@ -37,7 +37,7 @@
                       [class.is-wrong]="row.result?.correct === false" [attr.aria-label]="sheetCellLabel(row)"
                       (click)="beginReview(row.position)">
                       <span class="sheet-cell-number">{{ row.position }}</span>
-                      <span class="sheet-cell-letter" aria-hidden="true">{{ answerLetter(row) || '–' }}{{ row.result?.correct === true ? ' ✓' : row.result?.correct === false ? ' ×' : '' }}</span>
+                      <span class="sheet-cell-letter" aria-hidden="true">&ngsp;{{ answerLetter(row) || '–' }}{{ row.result?.correct === true ? ' ✓' : row.result?.correct === false ? ' ×' : '' }}</span>
                     </button>
                   </li>
                 }
@@ -115,7 +115,7 @@
                     [attr.aria-current]="!discursiveOpen() && position() === row.position ? 'step' : null"
                     [attr.aria-label]="sheetCellLabel(row)" (click)="goFromSheet(row.position)" [disabled]="protectedState()">
                     <span class="sheet-cell-number">{{ row.position }}</span>
-                    <span class="sheet-cell-letter" aria-hidden="true">{{ answerLetter(row) }}{{ row.result?.correct === true ? ' ✓' : row.result?.correct === false ? ' ×' : '' }}</span>
+                    <span class="sheet-cell-letter" aria-hidden="true">&ngsp;{{ answerLetter(row) }}{{ row.result?.correct === true ? ' ✓' : row.result?.correct === false ? ' ×' : '' }}</span>
                   </button>
                 </li>
               }
