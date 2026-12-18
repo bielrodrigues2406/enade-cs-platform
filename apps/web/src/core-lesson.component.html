@@ -9,7 +9,6 @@
   <div class="lesson-shell">
   <article class="lesson" aria-labelledby="lesson-title">
     <div class="lesson-head">
-      <p class="metadata">{{ area }} · Lição</p>
       <h1 id="lesson-title" tabindex="-1">{{ concept.name }}</h1>
       <p class="lesson-lead">{{ concept.definition }}</p>
       <p class="lesson-ai">Texto gerado por IA, sem revisão humana</p>
@@ -63,22 +62,22 @@
     </section>
 
     <section class="lesson-section" aria-labelledby="lesson-enade-title">
-      <h2 id="lesson-enade-title"><span aria-hidden="true">{{ number("enade", l) }}</span>Como cai no ENADE</h2>
+      <h2 id="lesson-enade-title"><span aria-hidden="true">{{ number("enade", l) }}</span>{{ enade ? "Como cai no ENADE" : "Questões relacionadas" }}</h2>
       @if (concept.appearances.length) {
-        <p class="lesson-muted">Questões oficiais de 2005 a 2021 que cobraram o conceito:</p>
+
         <ul class="lesson-questions">
           @for (q of concept.appearances; track $index) {
             <li>
               @if (q.id) {
-                <button type="button" class="text-button" (click)="question.emit(q.id!)"><b>{{ q.year }}</b> {{ q.subject }}</button>
+                <button type="button" class="text-button" (click)="question.emit(q.id!)"><b>{{ enade ? "" : "ENADE " }}{{ q.year }}</b> {{ q.subject }}</button>
               } @else {
-                <span class="lesson-unpublished"><b>{{ q.year }}</b> {{ q.subject }} <small>(ainda não disponível para resolver aqui)</small></span>
+                <span class="lesson-unpublished"><b>{{ enade ? "" : "ENADE " }}{{ q.year }}</b> {{ q.subject }} <small>(ainda não disponível para resolver aqui)</small></span>
               }
             </li>
           }
         </ul>
-      } @else {
-        <p class="lesson-muted">Sem questão ligada neste recorte do acervo (2005 a 2021). As ligações foram conferidas questão a questão; uma cobrança indireta pode ter ficado de fora.</p>
+      } @else if (!concept.generated.length) {
+        <p class="lesson-muted">Ainda não há questões vinculadas a esta lição.</p>
       }
       @if (concept.generated.length) {
         <p class="lesson-muted">Para treinar, questões geradas por IA:</p>

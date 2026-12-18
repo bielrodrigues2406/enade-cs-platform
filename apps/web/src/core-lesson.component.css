@@ -42,6 +42,7 @@
 .lesson-recall summary { min-height: 44px; padding: var(--space-3) var(--space-4); cursor: pointer; font-weight: 600; }
 .lesson-recall p { margin: 0; padding: 0 var(--space-4) var(--space-4); line-height: 1.6; }
 
+.lesson-nav button { max-width: 100%; white-space: normal; overflow-wrap: anywhere; }
 .lesson-nav { display: flex; flex-wrap: wrap; justify-content: space-between; gap: var(--space-3); margin-top: var(--space-10); }
 
 .lesson { animation: lesson-in 420ms cubic-bezier(0.22, 1, 0.36, 1) both; }

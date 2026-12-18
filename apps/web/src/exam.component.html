@@ -79,10 +79,10 @@
               </table>
             </div>
             <div class="practice-actions">
-              @if (misses()) {
-                <button (click)="retryMisses()" [disabled]="saving()">{{ saving() ? 'Preparando…' : 'Refazer as erradas (' + misses() + ')' }}</button>
+              <button (click)="beginReview()">Rever respostas</button>
+              @if (retryLabel(); as label) {
+                <button class="outline" (click)="retryMisses()" [disabled]="saving()">{{ saving() ? 'Preparando…' : label }}</button>
               }
-              <button [class.outline]="misses()" (click)="beginReview()">Rever respostas</button>
               <button class="outline" (click)="showSelection()">{{ section === 'provas' ? 'Voltar às provas' : 'Voltar aos treinos' }}</button>
             </div>
           }
@@ -483,9 +483,9 @@
               @if (!eligibleCount()) {
                 Nenhuma questão disponível. Escolha outra área ou origem.
               } @else {
-                {{ eligibleCount() }} {{ eligibleCount() === 1 ? 'questão disponível' : 'questões disponíveis' }}
+                @if (area || eligibleCount() < size) { {{ eligibleCount() }} {{ eligibleCount() === 1 ? 'questão disponível' : 'questões disponíveis' }} }
                 @if (unseenCount() && unseenCount() < eligibleCount()) {
-                  · {{ unseenCount() }} {{ unseenCount() === 1 ? 'inédita primeiro' : 'inéditas primeiro' }}
+                  @if (area || eligibleCount() < size) { · } {{ unseenCount() }} {{ unseenCount() === 1 ? 'inédita primeiro' : 'inéditas primeiro' }}
                 }
                 @if (eligibleCount() < size) {
                   {{ eligibleCount() < 3 && !area ? 'Escolha uma área ou outra origem.' : 'Escolha uma quantidade menor.' }}

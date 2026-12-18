@@ -226,9 +226,13 @@ test("the result rebuilds a practice with the misses, and areas offer a timed si
   const view = await start(page, 10);
   await saveAction(page, () => radio(page, view.items[0], correctOption(view.items[0])).check());
   await finish(page);
-  await page.getByRole("button", { name: "Refazer as erradas (9)", exact: true }).click();
+  await expect(page.getByRole("button", { name: "Rever respostas" })).toBeVisible();
+  await expect(page.getByRole("button", { name: /^Treinar/ })).toHaveCount(0);
+  await page.getByRole("button", { name: "Voltar aos treinos" }).click();
+  await page.getByRole("button", { name: "Ver resultado" }).first().click();
+  await page.getByRole("button", { name: "Treinar questões em branco", exact: true }).click();
   await expect(page.locator("#practice-position")).toHaveText("Questão 1 de 9");
-  await expect(page.getByText("Refazer as erradas · sem cronômetro")).toBeVisible();
+  await expect(page.getByText("Treino de revisão · sem cronômetro")).toBeVisible();
   const retry = await currentView(page);
   expect(retry.focus).toBe("RETRY");
   expect(retry.items.map((item: any) => item.question.id)).not.toContain(view.items[0].question.id);

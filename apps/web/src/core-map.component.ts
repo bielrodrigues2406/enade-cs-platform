@@ -2,11 +2,7 @@ import { Component, EventEmitter, Output, computed, input, signal } from "@angul
 import { requestJson } from "./api-request";
 import type { CoreAreaSummary } from "./core.types";
 
-// Mapa de confiança (NUC-1): as áreas do núcleo com o peso de cada uma nas
-// provas de 2005 a 2021 e a confiança da pessoa. As três primeiras em
-// prioridade (peso × o que falta saber) aparecem como "comece por aqui".
-
-const FIRST = 3;
+// Frequência histórica restrita às edições de ENADE Computação analisadas.
 
 @Component({
   selector: "app-core-map",
@@ -25,12 +21,7 @@ export class CoreMapComponent {
     return this.enade() ? areas : areas.sort((a, b) => a.area.localeCompare(b.area, "pt-BR"));
   });
   general = computed(() => (this.areas() ?? []).find((a) => a.share === null) ?? null);
-  firstSlugs = computed(() => new Set([...this.specific()]
-    .sort((a, b) => (b.priority ?? 0) - (a.priority ?? 0)).slice(0, FIRST).map((a) => a.slug)));
   maxShare = computed(() => Math.max(1, ...this.specific().map((a) => a.share ?? 0)));
-  /** Áreas que já têm lições: ficam em destaque no topo (pedido de Gabriel, 07/11). */
-  withLessons = computed(() => (this.areas() ?? []).filter((a) => a.lessons > 0)
-    .sort((a, b) => this.enade() ? (b.share ?? 0) - (a.share ?? 0) : a.area.localeCompare(b.area, "pt-BR")));
   started = computed(() => this.specific().some((a) => a.confidence.value > 0));
 
   ngOnInit() { void this.load(); }
@@ -56,9 +47,8 @@ export class CoreMapComponent {
   }
   rowLabel(area: CoreAreaSummary) {
     if (!this.enade()) return area.lessons ? `${area.area}, ${area.lessons} lições` : area.area;
-    const first = this.firstSlugs().has(area.slug) ? ", comece por aqui" : "";
     const lessons = area.lessons ? `; ${area.lessons} lições` : "";
-    return `${area.area}${first}: ${this.pct(area.share)}% das questões específicas, em ${this.editionsWith(area)} de 6 provas${this.confidenceLabel(area)}${lessons}`;
+    return `${area.area}: ${this.pct(area.share)}% das questões específicas, em ${this.editionsWith(area)} de 6 provas${this.confidenceLabel(area)}${lessons}`;
   }
   tone(value: number) {
     return value >= 70 ? "is-high" : value >= 40 ? "is-mid" : "is-low";

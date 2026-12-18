@@ -1082,7 +1082,7 @@ dialog.practice-confirm[open] {
 .format-offer h2 { margin-block: var(--space-2) var(--space-3); }
 .format-offer p { max-width: 64ch; }
 .format-structure { display: flex; flex-wrap: wrap; gap: var(--space-5) var(--space-8); margin-block: var(--space-5); }
-.format-structure div { min-width: 10rem; }
+.format-structure div { min-width: min(10rem,100%); overflow-wrap: anywhere; }
 .format-structure dt { color: var(--color-text-muted); font-size: var(--text-sm); }
 .format-structure dd { margin: var(--space-2) 0 0; font-weight: var(--weight-semibold); }
 .format-missing { border-left: var(--border-thin) solid var(--color-border); padding-left: var(--space-4); }

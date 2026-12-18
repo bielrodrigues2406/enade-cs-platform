@@ -13,6 +13,7 @@ import type { CoreConcept, Lesson } from "./core.types";
   styleUrl: "./core-lesson.component.css",
 })
 export class CoreLessonComponent {
+  @Input({ required: true }) enade!: boolean;
   @Input({ required: true }) slug!: string;
   @Input({ required: true }) area!: string;
   @Input({ required: true }) concept!: CoreConcept;
@@ -68,7 +69,7 @@ export class CoreLessonComponent {
       { id: "lesson-body", label: "Explicação" },
       { id: "lesson-example-title", label: "Exemplo resolvido" },
       { id: "lesson-mistake-title", label: "Armadilhas" },
-      { id: "lesson-enade-title", label: "Como cai no ENADE" },
+      { id: "lesson-enade-title", label: this.enade ? "Como cai no ENADE" : "Questões relacionadas" },
       { id: "lesson-recall-title", label: "Para fixar" },
       ...(l.transfer ? [{ id: "lesson-transfer-title", label: "Agora sozinho" }] : []),
     ];

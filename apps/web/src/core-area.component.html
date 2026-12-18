@@ -1,6 +1,6 @@
 @if (reading(); as concept) {
   @defer {
-    <app-core-lesson [slug]="slug" [area]="area()!.area" [concept]="concept" [references]="area()!.references" [concepts]="area()!.concepts"
+    <app-core-lesson [enade]="enade" [slug]="slug" [area]="area()!.area" [concept]="concept" [references]="area()!.references" [concepts]="area()!.concepts"
       [position]="{ index: readingAt(), total: lessons().length }"
       [previous]="lessons()[readingAt() - 1] ?? null" [next]="lessons()[readingAt() + 1] ?? null"
       (back)="closeLesson()" (go)="read($event)" (question)="question.emit($event)" />
@@ -88,10 +88,8 @@
                 <h3>{{ c.name }}</h3>
                 <p class="core-concept-def">{{ c.definition }}</p>
                 <p class="core-concept-meta">
-                  @if (c.appearances.length) {
+                  @if (enade && c.appearances.length) {
                     <span class="core-hits">ENADE · {{ c.appearances.length }}× · {{ yearsOf(c) }}</span>
-                  } @else {
-                    <span>Sem questão ligada neste recorte do acervo (2005 a 2021)</span>
                   }
                   @if (c.generated.length) { <span>{{ c.generated.length }} {{ c.generated.length === 1 ? "gerada" : "geradas" }} para treinar</span> }
                 </p>
@@ -113,7 +111,7 @@
               <summary>Exemplo e questões</summary>
               <p class="core-example"><strong>Exemplo:</strong> {{ c.example }}</p>
               @if (c.appearances.length) {
-                <p class="core-more-title">Questões oficiais</p>
+                <p class="core-more-title">Questões do ENADE</p>
                 <ul class="core-questions">
                   @for (q of c.appearances; track $index) {
                     <li>
@@ -180,7 +178,7 @@
     </section>
 
     <p class="core-refs"><strong>Para aprofundar:</strong> {{ a.references.join(" · ") }}</p>
-    <p class="core-credit">Núcleo escrito por IA (Claude) a partir das questões oficiais de 2005 a 2021 e da bibliografia indicada, sem revisão humana. Na dúvida, confira na fonte.</p>
+    <p class="core-credit">Núcleo escrito por IA (Claude) a partir das questões do ENADE de 2005 a 2021 e da bibliografia indicada, sem revisão humana. Na dúvida, confira na fonte.</p>
   </article>
 } @else if (!error()) {
   <p role="status">Carregando a área…</p>

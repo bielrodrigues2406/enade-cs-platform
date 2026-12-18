@@ -68,7 +68,7 @@ export async function availableInArea(area: string, source: PracticeSource = "OF
 export function attemptLabel(attempt: { area: string | null; focus?: string | null; kind?: string; formatYear?: number | null; source?: PracticeSource }) {
   if (attempt.kind === "FORMAT") return `Formato ENADE ${attempt.formatYear ?? 2026}`;
   if (attempt.focus === "ERRORS") return "Revisão dos erros";
-  if (attempt.focus === "RETRY") return "Refazer as erradas";
+  if (attempt.focus === "RETRY") return "Treino de revisão";
   const origin = sourceLabel(attempt.source);
   return (attempt.area || "Assuntos mistos") + (origin ? ` · ${origin}` : "");
 }

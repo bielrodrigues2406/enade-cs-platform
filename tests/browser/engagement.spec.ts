@@ -4,6 +4,14 @@ import { signUp } from "./session-helpers";
 
 // Meta diária, conquistas, flashcards e biblioteca (ENG-1, FLASH-1, LIB-1).
 
+test("a new visitor sees one way to start and can choose a goal without a deficit", async ({ page }) => {
+  await page.goto("/conquistas");
+  await expect(page.getByRole("button", { name: "Escolher uma questão" })).toBeVisible();
+  await expect(page.locator("app-progress")).not.toContainText(/Falta|Medalhas/);
+  await page.locator("app-progress summary").press("Enter");
+  await expect(page.getByRole("radiogroup", { name: "Meta de questões por dia" })).toBeVisible();
+});
+
 test("answering fills today's goal, unlocks a medal and shows it in Conquistas", async ({ page, context }) => {
   await signUp(context);
   await page.goto("/questoes");
@@ -22,15 +30,15 @@ test("answering fills today's goal, unlocks a medal and shows it in Conquistas",
   const medals = page.getByRole("region", { name: /Medalhas/ });
   await expect(medals).toContainText("1 de 14");
   await expect(medals.getByRole("listitem").first()).toContainText("Primeiro passo");
-  await expect(medals.getByRole("listitem")).toHaveCount(3);
+  await expect(medals.getByRole("listitem")).toHaveCount(1);
   await medals.getByRole("button", { name: "Ver todas as medalhas", exact: true }).click();
   await expect(medals.getByRole("listitem")).toHaveCount(14);
   await medals.getByRole("button", { name: "Mostrar menos medalhas", exact: true }).click();
-  await expect(medals.getByRole("listitem")).toHaveCount(3);
+  await expect(medals.getByRole("listitem")).toHaveCount(1);
   // A meta reflete a resposta já registrada.
   await page.getByRole("radiogroup", { name: "Meta de questões por dia" }).getByText("3", { exact: true }).click();
   await page.getByRole("radiogroup", { name: "Meta de questões por dia" }).getByText("3", { exact: true }).click();
-  await expect(page.getByText(/Faltam 2 questões/)).toBeVisible();
+  await expect(page.getByText(/1 de 3 questões hoje/)).toBeVisible();
   await expect(page.getByRole("region", { name: "Ranking de constância" })).toHaveCount(0);
   await expect(page.getByRole("heading", { name: "Últimas quatro semanas" })).toBeVisible();
 });

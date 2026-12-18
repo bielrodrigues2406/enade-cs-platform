@@ -10,22 +10,6 @@
   } @else if (!areas()) {
     <p role="status">Carregando o núcleo…</p>
   } @else {
-    @if (withLessons().length) {
-      <section class="core-featured" aria-labelledby="core-featured-title">
-        <h3 id="core-featured-title" class="core-featured-title">Áreas com lições</h3>
-        <ul class="core-featured-list">
-          @for (area of withLessons(); track area.slug) {
-            <li>
-              <button type="button" class="core-index-link" (click)="open.emit(area.slug)"
-                [attr.aria-label]="'Ler as ' + area.lessons + ' lições de ' + area.area">
-                <span>{{ area.title }}</span>
-                <small>{{ area.lessons }} lições <span aria-hidden="true">→</span></small>
-              </button>
-            </li>
-          }
-        </ul>
-      </section>
-    }
     <h3>{{ enade() ? "Peso por área" : "Áreas de Computação" }}</h3>
     @if (enade()) {
       <p class="core-lede">Questões específicas do ENADE, 2005–2021. @if (started()) { A confiança combina sua autoavaliação, respostas e revisões. }</p>
@@ -36,7 +20,6 @@
           <button type="button" class="core-row" (click)="open.emit(area.slug)" [attr.aria-label]="rowLabel(area)">
             <span class="core-row-name">
               <strong>{{ area.area }}</strong>
-              @if (enade() && firstSlugs().has(area.slug)) { <em class="core-first">comece por aqui</em> }
               @if (area.lessons) { <em class="core-has-lessons">{{ area.lessons }} lições</em> }
             </span>
             @if (enade()) {
@@ -58,7 +41,7 @@
     @if (enade() && general(); as fg) {
       <button type="button" class="core-general" (click)="open.emit(fg.slug)" [attr.aria-label]="fg.title + confidenceLabel(fg)">
         <span>
-          <span class="core-general-meta">15 questões em 2026, comuns a todos os cursos</span>
+          <span class="core-general-meta">Comum aos cursos do ENADE</span>
           <strong>{{ fg.title }}</strong>
           <span class="core-general-text">Gráficos, textos e charges sobre sociedade, ambiente e direitos humanos.</span>
         </span>

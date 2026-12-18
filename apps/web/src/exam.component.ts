@@ -92,6 +92,7 @@ export class ExamComponent {
   draftOption = signal<string | null>(null);
   draftMarked = signal(false);
   reviewing = signal(false);
+  readonly historicalResult = signal(false);
   discardOpen = signal(false);
   /** Folha de respostas ao lado da questão (computador) ou em folha de baixo (celular). */
   readonly wide = signal(window.innerWidth > SIDE_SHEET_MIN_WIDTH);
@@ -381,7 +382,7 @@ export class ExamComponent {
     this.loading.set(true); this.error.set(""); this.lastOperation = "load";
     try {
       const data = await this.api<PracticeView>("/" + encodeURIComponent(id));
-      if (this.alive(generation)) this.applyAttempt(data, requestedPosition);
+      if (this.alive(generation)) this.applyAttempt(data, requestedPosition, true);
     } catch (error) { if (this.alive(generation)) { this.attempt.set(null); this.error.set(this.message(error)); } }
     finally { if (this.alive(generation)) this.loading.set(false); }
   }
@@ -402,7 +403,12 @@ export class ExamComponent {
     const data = this.attempt();
     if (data?.state === "COMPLETED") void this.begin({ area: null, focus: "RETRY", retryOf: data.id });
   }
-  misses() { const summary = this.attempt()?.summary; return summary ? summary.incorrect + summary.unanswered : 0; }
+  retryLabel() {
+    const result = this.attempt()?.summary;
+    if (!this.historicalResult() || !result || !(result.incorrect || result.unanswered)) return null;
+    if (!result.incorrect) return "Treinar questões em branco";
+    return result.unanswered ? "Treinar erros e questões em branco" : "Treinar erros";
+  }
   readonly attemptLabel = attemptLabel;
   simulationSize(count: number) { return Math.min(count, AREA_SIMULATION_LIMIT); }
   /**
@@ -446,11 +452,11 @@ export class ExamComponent {
   missingLabel(edition: Edition) {
     const list = edition.missing;
     if (!list.length) return "";
-    if (list.length === 1) return `Questão ${list[0]} anulada ou ainda não publicada.`;
+    if (list.length === 1) return `Questão ${list[0]} indisponível.`;
     const names = list.length > 3
       ? `${list.length} questões`
       : `Questões ${list.slice(0, -1).join(", ")} e ${list.at(-1)}`;
-    return `${names} anuladas ou ainda não publicadas.`;
+    return `${names} indisponíveis.`;
   }
   /** "20 out", para o cartão da edição. */
   shortDate(iso: string) {
@@ -544,7 +550,8 @@ export class ExamComponent {
     void fetch(`/api/practice/${id}/pause`, { method: "POST", keepalive: true, headers: { "Content-Type": "application/json" }, body: "{}" }).catch(() => undefined);
   }
   timeWarning() { const left = this.remaining(); return left !== null && left > 0 && left <= WARNING_MS; }
-  private applyAttempt(data: PracticeView, position: number) {
+  private applyAttempt(data: PracticeView, position: number, reopening = false) {
+    this.historicalResult.set(reopening && data.state === "COMPLETED");
     this.attempt.set(data); this.position.set(this.validPosition(position)); this.syncPaceItem(); this.discursiveOpen.set(null);
     this.clockAt = Date.now(); this.syncClock(); this.examRunningChange.emit(this.running());
     this.discursiveState.set({dirty:false,saving:false});

@@ -22,7 +22,7 @@ export class ProgressComponent {
 
   readonly unlocked = computed(() => (this.engagement.state()?.achievements ?? []).filter((a) => a.unlockedAt));
   readonly locked = computed(() => (this.engagement.state()?.achievements ?? []).filter((a) => !a.unlockedAt));
-  readonly visibleLocked = computed(() => this.showAllMedals() ? this.locked() : this.locked().slice(0, 2));
+  readonly visibleLocked = computed(() => this.showAllMedals() ? this.locked() : []);
   readonly hasActivity = computed(() => this.engagement.state()?.days.some((day) => day.count > 0));
   readonly calendar = computed(() => {
     const days = this.engagement.state()?.days ?? [];

@@ -83,7 +83,7 @@
         <li class="deck">
           <button type="button" class="deck-card" (click)="start(deck)" [disabled]="!deck.due && !deck.fresh">
             <span class="deck-stack" aria-hidden="true"><i></i><i></i><i></i></span>
-            <span class="deck-area">{{ deck.area }}</span>
+            @if (deck.area !== deck.title) { <span class="deck-area">{{ deck.area }}</span> }
             <strong>{{ deck.title }}</strong>
             <span class="deck-desc">{{ deck.description }}</span>
             <span class="flash-ai">Gerado por IA</span>

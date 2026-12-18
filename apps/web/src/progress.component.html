@@ -3,8 +3,14 @@
 </section>
 
 @if (engagement.state(); as s) {
+  @if (!hasActivity()) {
+    <p>Seu histórico começa com a primeira resposta.</p>
+    <button type="button" (click)="study.emit()">Escolher uma questão</button>
+  }
+  <details [open]="hasActivity()">
+    <summary>Meta diária</summary>
   <section class="daily-goal" aria-labelledby="daily-title">
-    <h2 id="daily-title">Meta diária</h2>
+    <h2 class="visually-hidden" id="daily-title">Questões por dia</h2>
     <div class="goal-picker" role="radiogroup" aria-label="Meta de questões por dia">
       @for (goal of goals; track goal) {
         <label [class.is-on]="s.goal === goal">
@@ -14,13 +20,11 @@
       }
     </div>
     <p role="status">
-      @if (s.today >= s.goal) { Meta alcançada com {{ s.today }} {{ s.today === 1 ? "questão" : "questões" }} hoje. }
-      @else if (s.goal - s.today === 1) { Falta 1 questão hoje. }
-      @else { Faltam {{ s.goal - s.today }} questões hoje. }
+      @if (s.today) { {{ s.today }} de {{ s.goal }} questões hoje. }
     </p>
     @if (error()) { <p class="field-error" role="alert">{{ error() }}</p> }
-    <button type="button" (click)="study.emit()">Estudar agora</button>
   </section>
+  </details>
 
   @if (hasActivity()) {
     <section class="calendar" aria-labelledby="calendar-title">
@@ -47,6 +51,7 @@
     </section>
   }
 
+  @if (unlocked().length) {
   <section class="medals" aria-labelledby="medals-title">
     <h2 id="medals-title">Medalhas <span class="muted">{{ unlocked().length }} de {{ s.achievements.length }}</span></h2>
     <ul class="medal-grid" id="medals-list">
@@ -70,10 +75,11 @@
         </li>
       }
     </ul>
-    @if (locked().length > 2) {
+    @if (locked().length) {
       <button type="button" class="text-button" [attr.aria-expanded]="showAllMedals()" aria-controls="medals-list" (click)="showAllMedals.set(!showAllMedals())">{{ showAllMedals() ? 'Mostrar menos medalhas' : 'Ver todas as medalhas' }}</button>
     }
   </section>
+  }
 } @else {
   <p role="status">Carregando suas conquistas…</p>
 }

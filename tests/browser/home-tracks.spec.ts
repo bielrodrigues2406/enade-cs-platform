@@ -82,7 +82,14 @@ test("the home follows the open exam and keeps ENADE extras out of POSCOMP", asy
   await expect(map.getByRole("list", { name: "Áreas em ordem alfabética" })).toBeVisible();
   await expect(map.locator(".core-row-weight, .core-first, .core-general")).toHaveCount(0);
   await expect(map).not.toContainText(/ENADE|2005|2021/);
-  await map.getByRole("button", { name: /^Ler as 13 lições/ }).first().click();
+  await map.getByRole("button", { name: /^Algoritmos, 13 lições/ }).first().click();
   await expect(page.locator(".core-lesson-link").first()).toBeVisible();
-  await expect(page.locator(".core-history, .core-confidence")).toHaveCount(0);
+  await expect(page.locator(".core-history, .core-confidence, .core-hits")).toHaveCount(0);
+  await page.locator(".core-lesson-link").first().click();
+  await expect(page.locator("#lesson-enade-title")).toContainText("Questões relacionadas");
+  await page.goto("/discursivas");
+  await expect(page.getByRole("heading", { level: 1 })).toContainText("POSCOMP");
+  await expect(page.locator("app-discursive")).toHaveCount(0);
+  await page.getByRole("button", { name: "Ver questões objetivas" }).click();
+  await expect(page).toHaveURL(/\/questoes/);
 });

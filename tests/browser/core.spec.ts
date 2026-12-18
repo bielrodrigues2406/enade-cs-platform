@@ -9,7 +9,7 @@ test("the library shows the confidence map and an area page updates confidence o
   await expect(map).toBeVisible();
   const rows = map.getByRole("list", { name: /Áreas do componente específico/ }).getByRole("button");
   await expect(rows).toHaveCount(16);
-  await expect(rows.first()).toHaveAccessibleName(/^Algoritmos, comece por aqui: 15,1% das questões específicas, em 6 de 6 provas; 13 lições$/);
+  await expect(rows.first()).toHaveAccessibleName(/^Algoritmos: 15,1% das questões específicas, em 6 de 6 provas; 13 lições$/);
   await expect(map.getByRole("button", { name: /^Formação Geral$/ })).toBeVisible();
 
   await map.getByRole("button", { name: /^Sistemas operacionais/ }).click();
@@ -75,7 +75,7 @@ test("a 200% e 320px, o cabeçalho, as fichas e a área cabem na tela", async ({
   await page.setViewportSize({ width: 320, height: 640 });
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto("/biblioteca");
-  const first = page.locator(".core-index-link").first();
+  const first = page.locator(".core-row").first();
   await expect(first).toBeVisible();
   await page.evaluate(() => { document.documentElement.style.fontSize = "200%"; });
   const width = () => page.evaluate(() => document.documentElement.scrollWidth);
