@@ -16,7 +16,7 @@
             <h1 id="practice-result-title" tabindex="-1">Resultado do treino</h1>
           }
           @if (data.summary; as result) {
-            <p class="practice-score"><strong>{{ result.correct }} de {{ result.total }}</strong> acertos</p>
+            <p class="practice-score">Você acertou <strong>{{ result.correct }} de {{ result.total }}</strong></p>
             <p>{{ result.incorrect }} {{ result.incorrect === 1 ? 'errada' : 'erradas' }} · {{ result.unanswered }} {{ result.unanswered === 1 ? 'não respondida' : 'não respondidas' }}.</p>
             <div class="result-actions">
               <button (click)="beginReview()">Rever respostas</button>
@@ -37,7 +37,7 @@
                       [class.is-wrong]="row.result?.correct === false" [attr.aria-label]="sheetCellLabel(row)"
                       (click)="beginReview(row.position)">
                       <span class="sheet-cell-number">{{ row.position }}</span>
-                      <span class="sheet-cell-letter" aria-hidden="true">{{ row.answer.optionId ? answerLetter(row) : '–' }}</span>
+                      <span class="sheet-cell-letter" aria-hidden="true">{{ answerLetter(row) || '–' }}{{ row.result?.correct === true ? ' ✓' : row.result?.correct === false ? ' ×' : '' }}</span>
                     </button>
                   </li>
                 }
@@ -115,7 +115,7 @@
                     [attr.aria-current]="!discursiveOpen() && position() === row.position ? 'step' : null"
                     [attr.aria-label]="sheetCellLabel(row)" (click)="goFromSheet(row.position)" [disabled]="protectedState()">
                     <span class="sheet-cell-number">{{ row.position }}</span>
-                    <span class="sheet-cell-letter" aria-hidden="true">{{ answerLetter(row) }}</span>
+                    <span class="sheet-cell-letter" aria-hidden="true">{{ answerLetter(row) }}{{ row.result?.correct === true ? ' ✓' : row.result?.correct === false ? ' ×' : '' }}</span>
                   </button>
                 </li>
               }

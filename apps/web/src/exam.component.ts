@@ -634,6 +634,7 @@ export class ExamComponent {
 
   /** Letra marcada na folha, pela ordem das alternativas da questão. */
   answerLetter(item: PracticeItem) {
+    if (this.isWithdrawn(item) || !item.answer.optionId) return "";
     const index = item.question.options.findIndex((option) => option.id === item.answer.optionId);
     return index >= 0 ? optionLetter(index) : "";
   }

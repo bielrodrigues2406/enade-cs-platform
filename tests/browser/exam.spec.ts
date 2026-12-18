@@ -214,6 +214,11 @@ test("answers and review marks resume after reload and final result keeps blanks
   await expect(page.locator(".practice-score")).toContainText("1 de 10");
   await expect(page.getByText("1 errada · 8 não respondidas.")).toBeVisible();
   await expect(page.getByRole("button", { name: "Refazer as erradas (1)" })).toBeVisible();
+  const resultMap = page.locator(".result-map");
+  await resultMap.locator("summary").press("Enter");
+  await expect(resultMap.getByRole("button", { name: /^Questão 1, .*certa$/ })).toContainText("✓");
+  await expect(resultMap.getByRole("button", { name: /^Questão 2, .*errada$/ })).toContainText("×");
+  await expect(resultMap.getByRole("button", { name: /em branco/ })).toHaveCount(8);
   await expect(page.getByRole("button", { name: "Resolver as que deixei em branco (8)" })).toBeVisible();
   await page.getByRole("button", { name: "Rever respostas", exact: true }).click();
   await expect(page.getByRole("region", { name: "Correção da questão", exact: true })).toContainText("Resposta correta");
