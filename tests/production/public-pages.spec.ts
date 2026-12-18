@@ -809,3 +809,21 @@ test("gesto horizontal respeita a rolagem e a opção de desligar atalhos", asyn
   await expect(title).toBeFocused();
   await expect.poll(() => page.evaluate(() => document.getAnimations().length)).toBe(0);
 });
+
+test("o deslize iniciado no título sobrevive à transferência de captura para o artigo", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  const cdp = await page.context().newCDPSession(page);
+  await cdp.send("Emulation.setTouchEmulationEnabled", { enabled: true });
+  await page.goto(ORIGIN + EDITION + "/q1");
+  const title = page.locator("app-study-reader h1");
+  await expect(title).toBeFocused();
+  const bounds = (await title.boundingBox())!;
+  const y = bounds.y + bounds.height / 2;
+  await cdp.send("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: [{ x: 300, y }] });
+  for (const x of [270, 240, 180, 120, 75]) {
+    await cdp.send("Input.dispatchTouchEvent", { type: "touchMove", touchPoints: [{ x, y }] });
+  }
+  await cdp.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
+  await expect(title).toHaveText(/Questão 2/);
+  await expect(title).toBeFocused();
+});

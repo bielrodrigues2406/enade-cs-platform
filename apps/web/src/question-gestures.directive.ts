@@ -12,7 +12,7 @@ type Start = { id: number; x: number; y: number; at: number };
     "(pointermove)": "move($event)",
     "(pointerup)": "up($event)",
     "(pointercancel)": "cancel()",
-    "(lostpointercapture)": "cancel()",
+    "(lostpointercapture)": "$event.target === $event.currentTarget && cancel()",
     "[style.translate]": "offset() ? offset() + 'px 0' : null",
     "[class.dragging]": "offset() !== 0",
   },
