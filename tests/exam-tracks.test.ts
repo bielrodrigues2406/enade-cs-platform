@@ -376,6 +376,9 @@ test("o treino usa a busca inteira, intercala provas e fixa só versões oficiai
 test("disciplina usa áreas explícitas e apenas oficiais das famílias ligadas, inclusive no treino", async () => {
   const index = await json("catalog/disciplines");
   const computing = index.find((d: {id: string}) => d.id === "computacao");
+  assert.deepEqual((await json("catalog?q=computacao&track=enade-computacao")).disciplineMatch,
+    { id: "computacao", name: "Computação", count: computing.count });
+  assert.equal((await json("catalog?q=computacao&origin=generated")).disciplineMatch, undefined);
   assert.ok(computing.families.includes("PND"));
   assert.ok(!computing.families.includes("POSCOMP"));
   assert.equal(computing.areas.reduce((n: number, a: {count: number}) => n + a.count, 0), computing.count);

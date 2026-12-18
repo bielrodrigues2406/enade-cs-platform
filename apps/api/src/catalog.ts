@@ -161,6 +161,14 @@ export class CatalogController {
     );
     const catalog = result.rows[0].catalog;
     if (discipline) catalog.discipline = discipline.name;
+    if (search && !discipline && !origin && !area && !topic && !year) {
+      // A busca continua literal. Só trocamos o escopo se a pessoa escolher a sugestão.
+      const match = disciplines.find(d => d.name.localeCompare(search.trim(), "pt-BR", { sensitivity: "base" }) === 0);
+      if (match) {
+        const entry = (await disciplineIndex()).find(d => d.id === match.id);
+        if (entry) catalog.disciplineMatch = { id: entry.id, name: entry.name, count: entry.count };
+      }
+    }
     return catalog;
   }
 }
