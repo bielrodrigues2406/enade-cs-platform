@@ -269,6 +269,8 @@ Pedido de Gabriel após o panorama: analisar Todas do ENEM e estudar referência
 
 ## Diário (handoffs)
 
+- **18/12/2026 · [Gestos de leitura](https://github.com/bielrodrigues2406/enade-cs-platform/tree/codex/midia-edicao/docs/reviews/gestos-de-leitura) · `codex/gestos-de-leitura` sobre #134**. Conferir no POSCOMP 2026 Q21 a régua, o modo Riscar e a volta da Q22. Riscos e escolhas ainda não confirmadas do estudo livre vivem só em memória. O treino continua salvando a escolha por toque. Atalhos opcionais em Aa. Sem migration, transcrição automática ou mudança de conteúdo. Claude revisa antes de integrar.
+
 - **18/12/2026 · [Voo e resposta](https://github.com/bielrodrigues2406/enade-cs-platform/tree/codex/midia-edicao/docs/reviews/voo-e-resposta) · `codex/voo-e-resposta` sobre #133**. Conferir o pouso após rolagem rápida e o foco ao salvar no treino. Auditoria local com as três famílias habilitadas encontrou 520 oficiais distintas em quatro disciplinas. Ao incorporar provas, mapear as áreas revisadas por escopo e slug e conferir lacunas e duplicatas. Questões interdisciplinares ainda têm uma área principal. Sem migration.
 
 - **18/12/2026 · [Página da disciplina](https://github.com/bielrodrigues2406/enade-cs-platform/tree/codex/midia-edicao/docs/reviews/pagina-da-disciplina) · `codex/pagina-da-disciplina` sobre #132**. Comparar áreas por prova, abrir o recorte e retomar o erro mais antigo após 24 h. Em áreas únicas, comparar anos. Claude, conferir histórico pessoal, versões e retorno à disciplina. Sem migration.
