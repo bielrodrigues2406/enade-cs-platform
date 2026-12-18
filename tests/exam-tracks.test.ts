@@ -282,10 +282,13 @@ test("student routes filter by track and reject unknown, disabled or repeated tr
   assert.deepEqual(await byTrack("enade-computacao"), ["Formação Geral", "Sociedade e ética"]);
   const combined = await json(`catalog?q=${search}&tracks=enade-computacao,pnd-computacao`);
   assert.equal(combined.total, 12);
+  assert.deepEqual(combined.sources, [{ name: "PND", count: 10 }, { name: "ENADE", count: 2 }]);
   assert.deepEqual(combined.items.map((row: { topic: string }) => row.topic).sort(), await byTrack(""));
   assert.equal(combined.facets.areas.filter((area: { name: string }) => area.name === "Algoritmos").length, 1);
   const selected = await json(`catalog?q=${search}&area=Sociedade+e+ética&tracks=enade-computacao,pnd-computacao`);
   assert.equal(selected.total, 1);
+  const noMatch = await json("catalog?area=Forma%C3%A7%C3%A3o+Geral&tracks=pnd-computacao");
+  assert.equal(noMatch.total, 0);
   const facets = (await json(`catalog?q=${search}&track=pnd-computacao`)).facets.areas;
   assert.deepEqual(facets[0], { name: "Algoritmos", slug: "algoritmos", count: facets[0].count });
 

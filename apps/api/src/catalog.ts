@@ -40,8 +40,11 @@ export class CatalogController {
       area = text(query.area, 80), yearText = text(query.year, 4);
     const track = await catalogTracks(query.track, query.tracks);
     const areas = await trackAreas(track);
-    if (area && area !== "unclassified" && !areas.some((known) => known.name === area))
-      fail("Área inválida.", 400);
+    if (area && area !== "unclassified" && !areas.some((known) => known.name === area)) {
+      // Ao restringir uma busca global, preserve o filtro e devolva zero, sem ampliar a busca.
+      if (!query.tracks || !(await trackAreas(null)).some(known => known.name === area))
+        fail("Área inválida.", 400);
+    }
     if (yearText && (!/^\d{4}$/.test(yearText) || Number(yearText) < 2000 || Number(yearText) > 2100))
       fail("Ano inválido.", 400);
     const year = yearText ? Number(yearText) : null;
@@ -88,6 +91,10 @@ export class CatalogController {
         ) i),'[]'::json),
         'total',(SELECT total FROM counts),
         'answeredTotal',(SELECT answered FROM counts),
+        'sources',COALESCE((SELECT json_agg(source ORDER BY source.count DESC,source.name) FROM (
+          SELECT COALESCE("familyId",'Autorais') AS name,count(*)::integer AS count
+          FROM filtered GROUP BY "familyId"
+        ) source),'[]'::json),
         'limit',$6::integer,'offset',(SELECT effective_offset FROM page_bounds),
         'summary',(SELECT json_build_object(
           'total',count(*)::integer,
