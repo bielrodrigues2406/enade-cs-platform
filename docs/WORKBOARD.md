@@ -268,6 +268,8 @@ Pedido de Gabriel após o panorama: analisar Todas do ENEM e estudar referência
 
 ## Diário (handoffs)
 
+- **18/12/2026 · [Banco entre provas](https://github.com/bielrodrigues2406/enade-cs-platform/tree/codex/midia-edicao/docs/reviews/jornada-ativa)**. Em cima do #129. “Buscar em” aceita o acervo ou a união de provas, mantendo a prova aberta e os filtros na URL. “Só da área” restringe o texto a uma área cadastrada. No acervo local, Algoritmos passou de 76 ocorrências a 62 questões classificadas. Disciplinas com nomes diferentes ainda precisam de equivalências revisadas. Sem publicação de conteúdo.
+
 - **17/12/2026 · RED-1 · [Da busca à revisão](https://github.com/bielrodrigues2406/enade-cs-platform/tree/codex/midia-edicao/docs/reviews/jornada-ativa)**. Sobre #128. Banco por edição, Biblioteca com incidência por ano, discursivas por tema, atividade semanal e meta opcional. Migration 044 separa erradas de brancas no novo treino e mantém a tentativa original. Claude revisa a compatibilidade das tentativas antigas. Vídeos e validação no PR. A lista de discursivas preenchida foi exercitada com a massa E2E. MOV-1 segue separado.
 
 - **17/12/2026 · [RED-1 · folhear as provas](reviews/edicao/README.md) · #128**. O leque abre a edição da frente por toque ou teclado. Índice e busca compartilham o campo mesmo com dez cursos. Na página do curso, a edição mais recente de cada modalidade vem primeiro. Testar também a troca da prévia pela aplicação com conexão lenta. Permanecem as outras jornadas da auditoria e MOV-1. Sem merge.
