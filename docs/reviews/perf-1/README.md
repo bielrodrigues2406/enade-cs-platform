@@ -1,10 +1,38 @@
-# PERF-1 · A imagem chega com o título
+# PERF-1 · Quando o original demora
+
+[Vídeo 390 × 844](espera-390x844.mp4) · [Vídeo 1440 × 960](espera-1440x960.mp4) · [Dados da revisão](rede-lenta.json)
+
+## Revisão do #136 · `e14c0cc`
+
+ENADE Computação 2011, questão 4 → 5. Nos vídeos, o navegador segura o pedido do mapa por 15 segundos a partir de “Próxima questão”. A gravação mostra a consulta à transcrição durante a espera. A imagem real tem 1.229.334 bytes.
+
+Em uma execução separada por largura, o Chromium simulou 3G (300 ms e 700 kbit/s) e CPU 4× mais lenta. O toque veio logo após a correção. Os tempos contam desde o clique. O foco foi medido no evento `focusin`, o título e a imagem pelo Element Timing.
+
+| Largura | Foco na Q5 | Título visível | Mapa visível | Altura antes e depois | Capturas |
+|---|---:|---:|---:|---:|---|
+| 320 px | 953 ms | 1028 ms | 17272 ms | 360 px | [Espera](espera-320.png) · [Original](original-320.png) |
+| 390 px | 945 ms | 1057 ms | 16937 ms | 438 px | [Espera](espera-390.png) · [Original](original-390.png) |
+| 768 px | 906 ms | 965 ms | 16905 ms | 869 px | [Espera](espera-768.png) · [Original](original-768.png) |
+| 1440 px | 920 ms | 1011 ms | 16747 ms | 786 px | [Espera](espera-1440.png) · [Original](original-1440.png) |
+
+O app espera o recorte até 800 ms após o clique. O tempo até ver a questão inclui os dados e a renderização. Houve uma requisição do mapa por execução, sem rolagem lateral nem mudança na altura reservada. Em 320 px, o movimento reduzido estava ativo.
+
+### Conferência em 4G
+
+Chromium a 390 × 844, CPU 4× mais lenta, 150 ms e 1,6 Mbit/s. Três sessões por edição e 2,4 s no mapa. O título e o primeiro recorte apareceram no mesmo quadro nas 12 aberturas.
+
+| Prova | Começar | Próxima questão |
+|---|---:|---:|
+| POSCOMP 2026 | 320–429 ms | 91–103 ms |
+| ENADE Computação 2021, bacharelado | 405–503 ms | 129–148 ms |
+
+## Comparativo anterior · #127 e #136 em `527e78c`
 
 [Antes e depois · 390 × 844](comparativo.mp4) · [Celular](depois-390x844.mp4) · [Computador](depois-1440x960.mp4) · [Antes](antes-390x844.mp4)
 
 Aplicação Angular com o acervo publicado. POSCOMP 2026, do mapa à segunda questão. O círculo indica o toque. O comparativo alinha os quatro cliques cortando pausas de leitura, em velocidade normal. A gravação e a medição foram feitas em execuções separadas.
 
-## Tempo do clique até a imagem
+### Tempo do clique até a imagem
 
 Chromium a 390 × 844, CPU 4× mais lenta, 4G simulado com 150 ms e 1,6 Mbit/s. Três sessões de visitante por linha. A página da prova ficou aberta por 2,4 s antes do toque, exceto nas linhas de toque imediato, sem pausa programada. Tempos em ms, com o intervalo entre a menor e a maior observação.
 
@@ -22,7 +50,7 @@ O Chromium registrou o título e a imagem no mesmo quadro nas 24 aberturas do #1
 
 O roteiro mede o primeiro recorte das questões 1 e 2 pelo Element Timing do navegador. Os resultados dependem do tempo de leitura, do tamanho do arquivo e da rede. Com economia de dados, o app espera a navegação para pedir cada questão.
 
-## Capturas
+### Capturas
 
 | Largura | Mapa | Início | Resposta | Próxima |
 |---|---|---|---|---|

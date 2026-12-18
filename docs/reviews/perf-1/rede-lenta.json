@@ -1,0 +1,191 @@
+{
+  "commit": "e14c0cc50ccec7796aab3e3d0e4d57f26afdf142",
+  "enade2011Q4Q5": [
+    {
+      "width": 320,
+      "times": {
+        "title": 1028,
+        "focus": 953,
+        "crop": 17272
+      },
+      "pending": {
+        "h": 360,
+        "w": 288,
+        "complete": false,
+        "natural": 1490,
+        "overflow": 0
+      },
+      "loaded": {
+        "h": 360,
+        "w": 288,
+        "complete": true,
+        "natural": 1490,
+        "overflow": 0
+      },
+      "count": 1,
+      "errors": []
+    },
+    {
+      "width": 390,
+      "times": {
+        "title": 1057,
+        "focus": 945,
+        "crop": 16937
+      },
+      "pending": {
+        "h": 438,
+        "w": 351,
+        "complete": false,
+        "natural": 1490,
+        "overflow": 0
+      },
+      "loaded": {
+        "h": 438,
+        "w": 351,
+        "complete": true,
+        "natural": 1490,
+        "overflow": 0
+      },
+      "count": 1,
+      "errors": []
+    },
+    {
+      "width": 768,
+      "times": {
+        "title": 965,
+        "focus": 906,
+        "crop": 16905
+      },
+      "pending": {
+        "h": 869,
+        "w": 696,
+        "complete": false,
+        "natural": 1490,
+        "overflow": 0
+      },
+      "loaded": {
+        "h": 869,
+        "w": 696,
+        "complete": true,
+        "natural": 1490,
+        "overflow": 0
+      },
+      "count": 1,
+      "errors": []
+    },
+    {
+      "width": 1440,
+      "times": {
+        "title": 1011,
+        "focus": 920,
+        "crop": 16747
+      },
+      "pending": {
+        "h": 786,
+        "w": 629,
+        "complete": false,
+        "natural": 1490,
+        "overflow": 0
+      },
+      "loaded": {
+        "h": 786,
+        "w": 629,
+        "complete": true,
+        "natural": 1490,
+        "overflow": 0
+      },
+      "count": 1,
+      "errors": []
+    }
+  ],
+  "regular": [
+    {
+      "network": "4G",
+      "path": "/poscomp/2026",
+      "mapMs": 2400,
+      "startMs": 320,
+      "nextMs": 91,
+      "gapMs": [
+        0,
+        0
+      ]
+    },
+    {
+      "network": "4G",
+      "path": "/poscomp/2026",
+      "mapMs": 2400,
+      "startMs": 347,
+      "nextMs": 103,
+      "gapMs": [
+        0,
+        0
+      ]
+    },
+    {
+      "network": "4G",
+      "path": "/poscomp/2026",
+      "mapMs": 2400,
+      "startMs": 429,
+      "nextMs": 101,
+      "gapMs": [
+        0,
+        0
+      ]
+    },
+    {
+      "network": "3G",
+      "path": "/poscomp/2026",
+      "mapMs": 2400,
+      "startMs": 608,
+      "nextMs": 97,
+      "gapMs": [
+        0,
+        0
+      ]
+    },
+    {
+      "network": "4G",
+      "path": "/enade/computacao/2021-bacharelado",
+      "mapMs": 2400,
+      "startMs": 428,
+      "nextMs": 129,
+      "gapMs": [
+        0,
+        0
+      ]
+    },
+    {
+      "network": "4G",
+      "path": "/enade/computacao/2021-bacharelado",
+      "mapMs": 2400,
+      "startMs": 503,
+      "nextMs": 146,
+      "gapMs": [
+        0,
+        0
+      ]
+    },
+    {
+      "network": "4G",
+      "path": "/enade/computacao/2021-bacharelado",
+      "mapMs": 2400,
+      "startMs": 405,
+      "nextMs": 148,
+      "gapMs": [
+        0,
+        0
+      ]
+    },
+    {
+      "network": "3G",
+      "path": "/enade/computacao/2021-bacharelado",
+      "mapMs": 2400,
+      "startMs": 547,
+      "nextMs": 1049,
+      "gapMs": [
+        0,
+        0
+      ]
+    }
+  ]
+}
