@@ -48,6 +48,10 @@ A web usa páginas de 20 e registra a seleção em `/questoes?q=...&topic=...&ar
 
 `GET /catalog` e `GET /catalog/practice` aceitam `discipline=computacao`, por exemplo, com os filtros de área, assunto, prova e ano. A disciplina restringe às oficiais. ID inválido ou combinação com geradas retorna 400. O Banco devolve `discipline` com o nome do filtro. Se a busca simples corresponder a uma disciplina publicada, `disciplineMatch` sugere abrir o grupo no acervo inteiro sem alterar o resultado literal.
 
+Ao abrir uma disciplina em todas as provas na primeira página sem outros filtros, `GET /catalog` inclui `overview`. A distribuição conta questões e edições por área, ano e trilha. `recurring` usa um assunto idêntico publicado em pelo menos duas edições. Os números descrevem o acervo disponível.
+
+O histórico usa a sessão atual e só as versões vigentes. Junta `answer_event` e itens respondidos de provas e treinos concluídos. O treino de erros já grava eventos. `recent` compara as letras por posição nas cinco questões mais recentes. `next` prioriza o erro mais antigo com pelo menos 24 horas, depois uma questão sem resposta. Não envia gabarito, enunciado ou anotação.
+
 `GET /catalog/practice` recebe os filtros do Banco sem paginação e sem geradas. Retorna `active` (tentativa em andamento ou nulo) e até 30 oficiais elegíveis em `items` com `id, family, year, number, cover`. Alterna famílias, com prioridade para inéditas e variedade de edições dentro de cada uma. A capa pode ser nula.
 
 `POST /practice` aceita `catalogIds` com 1 a 30 versões distintas na ordem mostrada, `size` igual ao comprimento e `source: "OFFICIAL_ONLY"`. Sem `focus`. Revalida publicação, área e trilha quando informadas. Seleção desatualizada ou reuso do mesmo `requestId` com outra ordem retorna 409. A tentativa guarda `fromCatalog` e os itens, sem os termos buscados.
