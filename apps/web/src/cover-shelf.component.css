@@ -236,3 +236,17 @@
   }
 }
 .vt-shelf { scroll-margin-top: calc(var(--header-height) + var(--space-5)); }
+
+.course .vt-row {
+  grid-auto-columns: clamp(8rem, 34vw, 11rem);
+  overflow-x: auto;
+  overscroll-behavior-inline: contain;
+  padding-block: var(--space-4);
+  scroll-snap-type: x proximity;
+}
+.course .vt-row li { scroll-snap-align: start; }
+.course .vt-book { scroll-margin-block-start: calc(var(--header-height) + var(--space-3)); }
+.course .vt-title strong { font: 550 var(--text-2xl)/1 var(--font-reading); }
+@media (max-width: 900px) {
+  .course .vt-row { grid-auto-columns: min(10rem, 38vw); }
+}

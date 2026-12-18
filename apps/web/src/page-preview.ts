@@ -16,8 +16,30 @@ export function hasPagePreview(): boolean {
 /** Tira a prévia e mostra a aplicação; quem estava com o foco na prévia vai para o conteúdo. */
 export function revealApp(root: HTMLElement): void {
   const preview = document.getElementById(PREVIEW_ID);
-  const hadFocus = preview?.contains(document.activeElement) ?? false;
+  // Uma edição sob o dedo ainda pertence à prévia. Deixe o clique nativo
+  // terminar antes de trocar o texto pelas capas em outra posição.
+  if (preview?.querySelector(".pp-ledger a:active")) {
+    const controller = new AbortController();
+    const release = () => {
+      controller.abort();
+      setTimeout(() => swapPreview(root, preview), 0);
+    };
+    for (const event of ["pointerup", "pointercancel", "blur"]) {
+      window.addEventListener(event, release, { signal: controller.signal });
+    }
+    return;
+  }
+  swapPreview(root, preview);
+}
+
+function swapPreview(root: HTMLElement, preview: HTMLElement | null): void {
+  const focused = document.activeElement;
+  const hadFocus = preview?.contains(focused) ?? false;
+  const href = hadFocus && focused instanceof HTMLAnchorElement ? focused.href : null;
   preview?.remove();
   root.removeAttribute("hidden");
-  if (hadFocus) document.getElementById("content")?.focus({ preventScroll: true });
+  if (!hadFocus) return;
+  const sameEdition = href && [...root.querySelectorAll<HTMLAnchorElement>(".vt-book")].find(a => a.href === href);
+  if (sameEdition) sameEdition.focus();
+  else document.getElementById("content")?.focus({ preventScroll: true });
 }

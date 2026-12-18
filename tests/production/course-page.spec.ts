@@ -201,3 +201,36 @@ test("Com resolução usa a busca da API, acompanha a troca de curso e abre o it
   await expect(page).toHaveURL(`${ORIGIN}/poscomp/${POSCOMP_YEAR}/q1`);
   expect(errors).toEqual([]);
 });
+
+for (const action of ["focus", "press"]) {
+  test(`slow course keeps the edition selected in the server preview by ${action}`, async ({ page }) => {
+    const path = "/enade/computacao/2090-bacharelado";
+    let release!: () => void;
+    const ready = new Promise<void>((resolve) => { release = resolve; });
+    await page.route("**/api/collection/index", async (route) => {
+      await ready;
+      await route.continue();
+    });
+    try {
+      await page.goto(ORIGIN + "/enade/computacao", { waitUntil: "domcontentloaded" });
+      const link = page.locator(`.pp-ledger a[href="${path}"]`);
+      await link.focus();
+      if (action === "press") {
+        await link.hover();
+        await page.mouse.down();
+      }
+      release();
+      const book = page.locator(`.vt-book[data-path="${path}"]`);
+      await expect(book).toBeAttached();
+      if (action === "press") {
+        await expect(link).toBeVisible();
+        await page.mouse.up();
+        await expect(page).toHaveURL(ORIGIN + path);
+      } else {
+        await expect(book).toBeFocused();
+      }
+    } finally {
+      release();
+    }
+  });
+}

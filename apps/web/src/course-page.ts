@@ -6,12 +6,9 @@ import {
   type TrackArea,
   type TrackFormat,
 } from "./exam-tracks";
-import { fanPaths, joinNames, ofCredit, ofTrack, plural, type Shelf } from "./landing-collection";
+import { joinNames, ofCredit, plural, type Shelf } from "./landing-collection";
 
-// Página de um curso (PORT-2), a mesma apresentação da página inicial com o
-// acervo de uma trilha só: o leque, a estante e a busca são dela, e no lugar
-// de "Todas as provas" vem "Como é a prova." com o formato e as áreas do
-// dossiê (GET /api/tracks/:id). Regras puras, testadas em tests/course-page.test.ts.
+// A página de curso abre nas edições. O leque fica na entrada geral.
 
 /** Complemento do título do curso, sem repetir nome ou sigla. */
 export function courseKicker(track: ExamTrack, shelf: Shelf | null): string {
@@ -36,11 +33,18 @@ export function courseLead(track: ExamTrack): string {
   return `${exams} ${yearSpan(track.years.first, track.years.last)}, com o gabarito ${credit}.`;
 }
 
-export const courseAskLead = (track: ExamTrack) =>
-  `Busque um assunto. As provas ${ofTrack(track)} onde ele caiu se acendem.`;
-
-/** Leque do curso: as provas mais recentes com página de rosto, em número ímpar. */
-export const courseFan = (shelf: Shelf | null) => (shelf ? fanPaths([shelf], []) : []);
+/** Um lugar na frente por modalidade. A prova comum mais antiga não é outra modalidade. */
+export function latestByDegree(shelf: Shelf): Shelf {
+  const books = [...shelf.books].sort((a, b) => b.year - a.year);
+  const first = new Set<string>();
+  const seen = new Set<string>();
+  for (const book of books) {
+    if (!book.degree || seen.has(book.degree)) continue;
+    seen.add(book.degree);
+    first.add(book.path);
+  }
+  return { ...shelf, books: books.sort((a, b) => Number(first.has(b.path)) - Number(first.has(a.path))) };
+}
 
 /** Endereço de outro escopo da busca, com o assunto digitado: a página do curso ou a inicial. */
 export function scopePath(path: string, query: string): string {

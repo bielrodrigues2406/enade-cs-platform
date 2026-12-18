@@ -1,5 +1,5 @@
 <div class="in" #page>
-  <section class="in-hero" [class.is-bare]="state() !== 'loading' && !fan().length" aria-labelledby="in-title">
+  <section class="in-hero" [class.course-header]="!!course()" [class.is-bare]="state() !== 'loading' && !fan().length" aria-labelledby="in-title">
     <div class="in-intro">
       @if (bookmark(); as last) {
         <h1 class="continue-title" id="in-title">{{ last.title }}</h1>
@@ -25,16 +25,10 @@
               }
             </nav>
           }
-        } @else if (browsable()) {
-          <div class="in-actions">
-            <button type="button" (click)="goToShelf()">Escolher uma prova</button>
-            <button type="button" class="outline" (click)="goToSearch()">Buscar um assunto</button>
-          </div>
-          @if (!signedIn()) { <p class="in-terms">Grátis e sem anúncios. Comece sem cadastro.</p> }
         }
       }
     </div>
-    <div class="in-stage" [hidden]="state() !== 'loading' && !fan().length">
+    <div class="in-stage" [hidden]="course() || (state() !== 'loading' && !fan().length)">
       @if (fan().length) {
         <button #pile type="button" class="in-pile" [attr.aria-label]="'Ver as ' + facts()?.editions + ' provas'" (click)="goToShelf()"></button>
       } @else {
@@ -53,12 +47,15 @@
   </section>
 
   @if (browsable()) {
+    @if (course() && shelves().length) {
+      <app-cover-shelf class="course-shelf" [shelves]="shelves()" [hits]="hits()" [query]="shown()" [scope]="scope()"
+        [linkShelves]="false" (navigate)="navigate.emit($event)" />
+    }
     <section class="in-ask" id="isso-ja-caiu" aria-labelledby="in-ask-title" #ask>
       <div class="in-ask-head">
         <div>
           <h2 id="in-ask-title">Isso já caiu?</h2>
           <app-saved-list (navigate)="navigate.emit($event)" />
-          @if (course()) { <p class="in-ask-lead">{{ askLead() }}</p> }
         </div>
         <div class="in-ask-fields" [hidden]="state() === 'ready' && !shelves().length">
           <div class="in-search">
@@ -180,7 +177,9 @@
                 <button type="button" class="outline in-more" [attr.aria-disabled]="pending()" (click)="showMore()">Ver mais questões</button>
               }
             }
-            <app-cover-shelf [hidden]="indexOnly()" [shelves]="shelves()" [hits]="hits()" [query]="shown()" [scope]="scope()" [linkShelves]="!course()" (navigate)="navigate.emit($event)" />
+            @if (!course()) {
+              <app-cover-shelf [hidden]="indexOnly()" [shelves]="shelves()" [hits]="hits()" [query]="shown()" [scope]="scope()" (navigate)="navigate.emit($event)" />
+            }
           } @else {
             <p class="in-status is-empty" role="status">Ainda não há provas publicadas. Elas aparecem aqui assim que entrarem no banco.</p>
           }

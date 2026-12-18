@@ -20,7 +20,7 @@ import {
 } from "@angular/core";
 import { requestJson } from "./api-request";
 import { CourseExamComponent } from "./course-exam.component";
-import { courseAskLead, courseFan, courseKicker, courseLead, scopePath } from "./course-page";
+import { courseKicker, courseLead, latestByDegree, scopePath } from "./course-page";
 import { CoverFlight, type FlightBook } from "./cover-flight";
 import { CoverShelfComponent } from "./cover-shelf.component";
 import { ExamIndexComponent } from "./exam-index.component";
@@ -127,13 +127,13 @@ export class LandingComponent implements OnInit, OnChanges, OnDestroy {
   /** Estantes desta página: todas, ou só a do curso. */
   readonly shelves = computed(() => {
     const course = this.course();
-    return course ? this.allShelves().filter((shelf) => shelf.track.id === course) : this.allShelves();
+    return course ? this.allShelves().filter((shelf) => shelf.track.id === course).map(latestByDegree) : this.allShelves();
   });
   readonly facts = computed(() => collectionFacts(this.shelves()));
   readonly fan = computed(() => {
     // A volta de quem já está estudando leva direto à atividade.
-    if (this.bookmark() || this.signedIn()) return [];
-    return this.course() ? courseFan(this.shelves()[0] ?? null) : fanPaths(this.shelves());
+    if (this.course() || this.bookmark() || this.signedIn()) return [];
+    return fanPaths(this.shelves());
   });
   readonly kicker = computed(() => {
     const track = this.courseTrack();
@@ -153,10 +153,6 @@ export class LandingComponent implements OnInit, OnChanges, OnDestroy {
     return course
       ? `Questões oficiais de ${course} com gabarito. Grátis, sem cadastro.`
       : "Questões oficiais com gabarito. Grátis, sem cadastro.";
-  });
-  readonly askLead = computed(() => {
-    const track = this.courseTrack();
-    return track ? courseAskLead(track) : "";
   });
   /** Há provas para escolher: a página inicial e os cursos já publicados. */
   readonly browsable = computed(() => this.courseTrack()?.available ?? true);
