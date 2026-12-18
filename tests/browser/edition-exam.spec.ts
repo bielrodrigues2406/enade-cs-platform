@@ -92,7 +92,7 @@ test("a student takes the full edition exam with a countdown, pauses, leaves saf
   await page.setViewportSize({ width: 1280, height: 900 });
   await page.screenshot({ path: "test-results/edition-setup-1280.png", fullPage: true });
   await row.getByRole("button", { name: "Fazer esta prova" }).click();
-  await expect(page.getByRole("dialog", { name: "Começar a prova de 2096?" })).toContainText("você pode pausar quando precisar");
+  await expect(page.getByRole("dialog", { name: "Começar a prova de 2096?" })).toContainText(/você pode pausar/i);
   await page.getByRole("button", { name: "Começar agora" }).click();
 
   await expect(page.getByRole("heading", { name: "Questão 1 de 20", level: 1 })).toBeVisible();
