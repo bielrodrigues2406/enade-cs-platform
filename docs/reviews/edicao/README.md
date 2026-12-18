@@ -16,4 +16,12 @@ Orca em português anunciou o assunto, a aba escolhida e a mudança de caderno p
 
 Em 390 × 844, a busca passou de 901 para 777 px do topo. O primeiro caderno passou de 400 para 281 px. A nota sobre IA continua visível. “Sobre este gabarito” abre a metodologia antes ou depois da escolha.
 
-No acervo de um curso, a abertura o nomeia uma vez. Confira também um acervo misto, o atalho de teclado / e a retomada. A revisão do índice com mais de oito trilhas e da entrada por modalidade fica pendente.
+No acervo de um curso, a abertura o nomeia uma vez. Confira também um acervo misto, o atalho de teclado / e a retomada.
+
+## [Folhear as provas · vídeos e quatro larguras](https://github.com/bielrodrigues2406/enade-cs-platform/tree/codex/midia-edicao/docs/reviews/folhear)
+
+1. Em `/`, deslize sobre uma capa ou use as setas. Enter abre a prova da frente. A legenda substitui o total do acervo. O leque destaca até cinco edições com capa oficial. A estante reúne todas.
+2. Abra o curso pelo caminho acima do mapa. Confira as modalidades e a entrada sem a segunda apresentação. Com a API lenta, mantenha o clique ou o foco numa edição da prévia até o app carregar.
+3. Em um índice com mais de oito trilhas, “Buscar curso ou banca” leva ao campo único. O teste com dez cursos usa dados de teste. As gravações usam o acervo local.
+
+A [auditoria](../int-1/AUDITORIA.md) continua aberta para banco, Biblioteca, discursivas, simulado e progresso. MOV-1 vem depois da integração de RED-1.
