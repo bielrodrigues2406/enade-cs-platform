@@ -144,7 +144,12 @@
 
 /* Banco de questões */
 .catalog-intro h1 { margin:0; font:520 clamp(2rem,5vw,3rem)/1.12 var(--font-reading); letter-spacing:-.05em; }
-.catalog-intro > div > p.catalog-source { margin:0 0 6px; font:600 var(--text-xs)/1.4 var(--font-mono); letter-spacing:.07em; text-transform:uppercase; color:var(--color-study); }
+.catalog-intro > div { width: 100%; }
+.catalog-tools { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; column-gap: var(--space-3); }
+.tools-space { height: 44px; }
+.list-heading:has(.area-only) { flex-wrap: wrap; gap: 0 var(--space-3); }
+.list-heading .area-only { min-height: 44px; padding: 0; color: var(--color-study); }
+.catalog-sources { display: block; margin-top: 4px; font-weight: 450; }
 .catalog-intro h1 i { color:var(--color-study); }
 .catalog-filters input, .catalog-filters select, .catalog-filter-actions button { border-radius:10px; }
 .catalog-filters input, .catalog-filters select { border-color:var(--color-border-decorative); }

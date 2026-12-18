@@ -1,0 +1,34 @@
+<button type="button" class="scope" aria-haspopup="dialog" (click)="open(picker)">
+  <span>Buscar em</span> {{ title() }}
+  <svg aria-hidden="true" viewBox="0 0 16 16"><path d="m3 6 5 5 5-5"/></svg>
+</button>
+<dialog #picker aria-labelledby="scope-title" (click)="$event.target === picker ? picker.close() : null">
+  <section>
+    <div class="head">
+      <h2 id="scope-title">Onde buscar?</h2>
+      <button type="button" class="close" aria-label="Fechar" autofocus (click)="picker.close()">×</button>
+    </div>
+    <button type="button" class="all" (click)="choose(picker, 'all')">Todas as provas <span aria-hidden="true">→</span></button>
+    @for (group of courses(); track group[0].course.slug) {
+      <fieldset>
+        <legend>{{ group[0].course.name }}</legend>
+        @if (courses().length > 1 && group.length > 1 && group.length <= 25) {
+          <button type="button" class="text-button" (click)="chooseCourse(picker, group)">Todas de {{ group[0].course.name }}</button>
+        }
+        @for (track of group; track track.id) {
+          <label>
+            <input type="checkbox" [checked]="draft().includes(track.id)" (change)="toggle(track.id, $any($event.target).checked)" />
+            {{ track.family.name }}
+            <small>{{ track.counts.official }} {{ track.counts.official === 1 ? "questão" : "questões" }}</small>
+          </label>
+        }
+      </fieldset>
+    }
+    <div class="actions">
+      @if (draft().length > 25) { <p role="alert">Escolha até 25 provas ou use “Todas as provas”.</p> }
+      <button type="button" [disabled]="!draft().length || draft().length > 25" (click)="choose(picker, draft().join(','))">
+        {{ draft().length > 1 ? "Buscar em " + draft().length + " provas" : "Buscar na seleção" }}
+      </button>
+    </div>
+  </section>
+</dialog>

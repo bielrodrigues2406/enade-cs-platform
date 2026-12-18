@@ -278,11 +278,13 @@
           } @else if (!question()) {
             <section class="page-intro catalog-intro">
               <div>
-                @if (tracks.activeTrack(); as active) {
-                  <p class="catalog-source">{{ active.family.name }} / {{ active.course.name }}</p>
-                }
                 <h1>Banco <i>de questões</i></h1>
-                @defer (on immediate) { <app-saved-list (navigate)="openPublicPath($event)" /> }
+                <div class="catalog-tools">
+                  @defer (on immediate) {
+                    <app-catalog-scope [value]="catalogScope" (selectScope)="changeCatalogScope($event)" />
+                    <app-saved-list (navigate)="openPublicPath($event)" />
+                  } @placeholder { <span class="tools-space"></span> }
+                </div>
                 @if (origin === "generated") {
                   <p>Questões geradas por IA para treinar cada área, separadas das provas oficiais. Cada uma explica a resposta e por que as outras estão erradas.</p>
                 }
@@ -297,11 +299,11 @@
                   name="search"
                   [(ngModel)]="search"
                   maxlength="120"
-                  placeholder="Buscar no título ou enunciado"
+                  placeholder="Área, assunto ou enunciado"
                 />
               </div>
               <details class="catalog-more-filters" [open]="extraFilters()" (toggle)="filtersToggled($event)">
-                <summary>Filtros @if (advancedFiltersActive()) { <span>({{ advancedFiltersActive() }} {{ advancedFiltersActive() === 1 ? 'ativo' : 'ativos' }})</span> }</summary>
+                <summary>Filtros @if (area && area !== 'unclassified' && advancedFiltersActive() === 1) { · {{ area }} } @else if (advancedFiltersActive()) { <span>({{ advancedFiltersActive() }} {{ advancedFiltersActive() === 1 ? 'ativo' : 'ativos' }})</span> }</summary>
                 <div class="catalog-extra-fields">
                   <div>
                     <label for="origin">Origem</label>
@@ -377,8 +379,18 @@
                   @if (catalogTotal() > rows().length) {
                     · {{ catalogOffset() + 1 }}–{{ catalogOffset() + rows().length }} nesta página
                   }
+                  @if (catalogSources().length > 1) {
+                    <span class="catalog-sources">
+                      @for (source of catalogSources(); track source.name; let first = $first) {
+                        {{ first ? "" : " · " }}{{ source.name }} {{ source.count }}
+                      }
+                    </span>
+                  }
                 }
               </h2>
+              @if (matchingArea(); as match) {
+                <button type="button" class="text-button area-only" (click)="restrictToArea(match)">Só da área {{ match }}</button>
+              }
             </div>
             @if (error()) {
               <div class="notice" role="alert">

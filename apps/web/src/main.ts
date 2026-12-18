@@ -1,3 +1,4 @@
+import { CatalogScopeComponent } from "./catalog-scope.component";
 import { ReadingPanelComponent } from "./reading-panel.component";
 import { ReadingPreferences, lessMotion } from "./reading-preferences";
 import { type CatalogAnchor, restoreCatalogAnchor } from "./catalog-return";
@@ -46,7 +47,7 @@ import {
 } from "./public-pages";
 import { hasPagePreview, revealApp } from "./page-preview";
 import { TrackService } from "./track.service";
-import { supportsEnade2026Format, trackCapabilities, withTrackParam, type ExamTrack } from "./exam-tracks";
+import { supportsEnade2026Format, trackCapabilities, type ExamTrack } from "./exam-tracks";
 import { ChoiceDialogComponent, ChoiceService } from "./choice-dialog";
 import { requestPractice, type PracticeRequest } from "./practice-request";
 import {
@@ -77,11 +78,12 @@ type Summary = {
   questionNumber?: number | null;
 };
 /** origin: vazio = provas e autorais; "generated" = só as geradas por IA. */
-type CatalogFilters = { q: string; topic: string; area: string; year: string; origin: string };
+type CatalogFilters = { tracks?: string; q: string; topic: string; area: string; year: string; origin: string };
 type Catalog = {
   items: Summary[];
   total: number;
   answeredTotal: number;
+  sources: { name: string; count: number }[];
   offset: number;
   limit: number;
   facets: {
@@ -153,6 +155,7 @@ export type Question = Summary & {
   imports: [
     ReadingPanelComponent,
     CatalogPreviewComponent,
+    CatalogScopeComponent,
     StudyReaderComponent,
     SavedListComponent,
     StudyResultComponent,
@@ -261,6 +264,7 @@ class App {
   catalogUnclassified = signal(0);
   catalogTotal = signal(0);
   catalogAnswered = signal(0);
+  readonly catalogSources = signal<Catalog["sources"]>([]);
   catalogOffset = signal(0);
   readonly catalogPageSize = CATALOG_PAGE_SIZE;
   private appliedFilters: CatalogFilters = { q: "", topic: "", area: "", year: "", origin: "" };
@@ -278,6 +282,7 @@ class App {
   area = "";
   year = "";
   origin = "";
+  catalogScope = "";
   readonly studySession = new StudySession();
   selected = "";
   session = signal<SessionStatus>({ mode: "guest" });
@@ -712,6 +717,30 @@ class App {
     this.reviewCurrentVersion.set(item.currentVersionId);
     await this.open(item.id, item.ready);
   }
+  private catalogUrl(filters: CatalogFilters, offset: number) {
+    const { tracks, ...fields } = filters;
+    const params = new URLSearchParams({ ...fields, limit: String(CATALOG_PAGE_SIZE), offset: String(offset) });
+    const current = this.tracks.activeTrackId();
+    if (!tracks && current) params.set("track", current);
+    if (tracks && tracks !== "all") params.set("tracks", tracks);
+    return "catalog?" + params;
+  }
+  matchingArea() {
+    const term = this.search.trim();
+    if (!term || this.area || this.loading() || this.error() || term !== this.appliedFilters.q.trim()) return null;
+    return this.catalogAreas().find(area => area.name.localeCompare(term, "pt-BR", { sensitivity: "base" }) === 0)?.name;
+  }
+  async restrictToArea(area: string) {
+    this.area = area;
+    this.search = "";
+    await this.loadCatalog();
+    afterNextRender(() => document.getElementById("catalog-results")?.focus(), { injector: this.injector });
+  }
+  changeCatalogScope(value: string) {
+    this.catalogScope = value;
+    void this.loadCatalog();
+  }
+
   async loadCatalog(
     duringTransition = false,
     offset = 0,
@@ -725,12 +754,7 @@ class App {
     this.loading.set(true);
     this.error.set("");
     try {
-      const catalog = await this.api<Catalog>(
-        withTrackParam(
-          "catalog?" + new URLSearchParams({ ...filters, limit: String(CATALOG_PAGE_SIZE), offset: String(offset) }),
-          this.tracks.activeTrackId(),
-        ),
-      );
+      const catalog = await this.api<Catalog>(this.catalogUrl(filters, offset));
       if (request !== this.requestNumber) return null;
       this.applyCatalog(catalog, filters, navigation);
       return catalog;
@@ -749,12 +773,13 @@ class App {
     this.catalogUnclassified.set(catalog.facets.unclassified);
     this.catalogTotal.set(catalog.total);
     this.catalogAnswered.set(catalog.answeredTotal);
+    this.catalogSources.set(filters.tracks && !filters.origin ? catalog.sources ?? [] : []);
     this.catalogOffset.set(catalog.offset);
     this.appliedFilters = { ...filters };
     if (location.pathname === "/questoes") this.writeCatalogAddress(navigation);
   }
   private filterValues(): CatalogFilters {
-    return { q: this.search, topic: this.topic, area: this.area, year: this.year, origin: this.origin };
+    return { tracks: this.catalogScope, q: this.search, topic: this.topic, area: this.area, year: this.year, origin: this.origin };
   }
   async retryCatalog() {
     const pending = this.lastCatalogRequest;
@@ -827,12 +852,7 @@ class App {
     this.loading.set(true);
     this.error.set("");
     try {
-      const catalog = await this.api<Catalog>(
-        withTrackParam(
-          "catalog?" + new URLSearchParams({ ...filters, limit: String(CATALOG_PAGE_SIZE), offset: String(offset) }),
-          this.tracks.activeTrackId(),
-        ),
-      );
+      const catalog = await this.api<Catalog>(this.catalogUrl(filters, offset));
       if (request !== this.requestNumber) return;
       if (!catalog.items[0] || catalog.offset < offset) {
         this.error.set("Esta seleção foi atualizada. Volte ao banco para conferir as questões disponíveis.");
@@ -881,7 +901,7 @@ class App {
       const q = await this.api<Question>("questions/" + encodeURIComponent(id));
       if (request !== this.requestNumber) return;
       this.showQuestion(q, retry, request);
-      this.resume.record({ kind: "question", id: q.id, title: q.title, completed: !retry && !!q.answer, trackId: this.tracks.activeTrackId() });
+      this.resume.record({ kind: "question", id: q.id, title: q.title, completed: !retry && !!q.answer, trackId: this.appliedFilters.tracks ? null : this.tracks.activeTrackId() });
     } catch (err) {
       if (request === this.requestNumber) this.error.set(this.message(err));
     } finally {
@@ -910,7 +930,7 @@ class App {
         if (answer.eventId) this.studySession.record(answer.eventId);
         const page = this.publicQuestion();
         if (page) this.rememberEdition({ ...q, answer }, page);
-        else this.resume.record({ kind: "question", id: q.id, title: q.title, completed: true, trackId: this.tracks.activeTrackId() });
+        else this.resume.record({ kind: "question", id: q.id, title: q.title, completed: true, trackId: this.appliedFilters.tracks ? null : this.tracks.activeTrackId() });
         this.question.set({ ...q, answer });
         this.editing.set(false);
         // Meta, sequência e conquistas mudam a cada resposta.
@@ -1023,6 +1043,7 @@ class App {
     this.topic = this.appliedFilters.topic;
     this.area = this.appliedFilters.area;
     this.year = this.appliedFilters.year;
+    this.catalogScope = this.appliedFilters.tracks ?? "";
     this.origin = this.appliedFilters.origin;
     this.extraFilters.set(this.advancedFiltersActive() > 0);
   }
@@ -1034,7 +1055,7 @@ class App {
     };
     const year = value("year", 4);
     this.appliedFilters = location.pathname === "/questoes"
-      ? { q: value("q", 120), topic: value("topic", 80), area: value("area", 80), year: /^(20[0-9]{2}|2100)$/.test(year) ? year : "",
+      ? { tracks: value("tracks", 1524), q: value("q", 120), topic: value("topic", 80), area: value("area", 80), year: /^(20[0-9]{2}|2100)$/.test(year) ? year : "",
           origin: value("origin", 12) === "generated" ? "generated" : "" }
       : { q: "", topic: "", area: "", year: "", origin: "" };
     this.restoreFilterFields();
@@ -1476,6 +1497,7 @@ class App {
     this.catalogUnclassified.set(0);
     this.catalogTotal.set(0);
     this.catalogAnswered.set(0);
+    this.catalogSources.set([]);
     this.lastCatalogRequest = null;
     this.question.set(null);
     this.selected = "";
