@@ -1,3 +1,4 @@
+import { disciplinePageSql } from "./discipline-page.js";
 import { areaKeySql, disciplineIndex, disciplines } from "./disciplines.js";
 import { titlePages } from "./exam-covers.js";
 import { Controller, Get, Query, Req } from "@nestjs/common";
@@ -107,6 +108,7 @@ export class CatalogController {
         ...item, cover: covers?.get(edition)?.url ?? null,
       })) };
     }
+    const overview = discipline && !track && !offset && !search && !area && !topic && !year;
     const result = await db.query(
       filtered + `, counts AS (
         SELECT count(*)::integer AS total,
@@ -115,6 +117,7 @@ export class CatalogController {
         SELECT LEAST($11::integer,GREATEST(0,((total-1)/$10::integer)*$10::integer)) AS effective_offset FROM counts
       )
       SELECT json_build_object(
+        ${overview ? "'overview'," + disciplinePageSql + "," : ""}
         'items',COALESCE((SELECT json_agg(i ORDER BY i.year DESC NULLS FIRST,i.modality,i."questionNumber" NULLS FIRST,i.id) FROM (
           SELECT id,title,topic,subject,origin,"authorCredit",demonstration,"versionNumber",answered,
             area,year,modality,"questionNumber","editionId","familyId"
@@ -161,6 +164,12 @@ export class CatalogController {
     );
     const catalog = result.rows[0].catalog;
     if (discipline) catalog.discipline = discipline.name;
+    if (catalog.overview) {
+      const pages = await titlePages(null).catch(() => null);
+      const ids: string[] = catalog.overview.covers ?? [];
+      catalog.overview.covers = ids.map(id => pages?.get(id)?.url).filter(Boolean).slice(0, 3);
+      catalog.overview.distribution ??= [];
+    }
     if (search && !discipline && !origin && !area && !topic && !year) {
       // A busca continua literal. Só trocamos o escopo se a pessoa escolher a sugestão.
       const match = disciplines.find(d => d.name.localeCompare(search.trim(), "pt-BR", { sensitivity: "base" }) === 0);

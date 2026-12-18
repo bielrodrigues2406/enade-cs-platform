@@ -395,3 +395,56 @@ test("disciplina usa áreas explícitas e apenas oficiais das famílias ligadas,
   for (const id of ["", "inexistente", "computacao&discipline=computacao", "computacao&origin=generated"])
     assert.equal((await get("catalog?discipline=" + id)).status, 400);
 });
+
+test("disciplina prioriza erros após 24 h, separa tentativas e não mistura donos ou famílias", async () => {
+  const route = "catalog?discipline=computacao";
+  const page = async () => (await json(route)).overview;
+  const initial = await page();
+  assert.equal(initial.answered, 0);
+  assert.equal(initial.distribution.some((row: { family: string }) => row.family === "POSCOMP"), false);
+  assert.equal((await json(route + "&tracks=pnd-computacao")).overview, undefined);
+  const id = (await json(route + "&q=" + search)).items[0].id;
+  const answer = (letter: string, correct: boolean, hours: number) => db.query(
+    `INSERT INTO answer_event(owner_id,version_id,option_id,correct,origin,answered_at)
+     VALUES($1,$2,$3,$4,'STUDY',now()-$5*interval '1 hour')`,
+    [owners[0], id, id + "-" + letter, correct, hours]);
+  await answer("B", false, 25);
+  const due = await page();
+  assert.equal(due.ready, 1);
+  assert.equal(due.next.retry, true);
+  assert.equal(due.next.id, id);
+  assert.equal((await json("catalog?discipline=formacao-geral")).overview.answered, 0);
+  await answer("A", true, 1);
+  const fixed = await page();
+  assert.deepEqual([fixed.firstCorrect, fixed.correct, fixed.answered, fixed.ready], [0, 1, 1, 0]);
+  assert.equal(fixed.recent[0].correct, true);
+  await answer("B", false, 0);
+  const waiting = await page();
+  assert.equal(waiting.ready, 0);
+  assert.ok(waiting.nextReview);
+  assert.notEqual(waiting.next.id, id);
+  const other = await fetch(base + "/api/session", { method: "POST", headers: { "Content-Type": "application/json" }, body: "{}" });
+  const isolated = other.headers.get("set-cookie")!.split(";")[0];
+  owners.push((await db.query("SELECT identity_id FROM browser_session WHERE token_hash=$1", [sha(isolated.slice(14))])).rows[0].identity_id);
+  const unseen = await fetch(base + "/api/" + route, { headers: { Cookie: isolated } });
+  assert.equal((await unseen.json()).overview.answered, 0);
+});
+
+test("a visão da disciplina só inclui respostas não vazias de treinos finalizados", async () => {
+  const route = "catalog?discipline=computacao";
+  const before = (await json(route)).overview;
+  const ids = (await json(route + "&q=" + search)).items.slice(2, 5).map((q: {id: string}) => q.id);
+  const result = await post("practice", { requestId: randomUUID(), size: 3, area: null, source: "OFFICIAL_ONLY", catalogIds: ids });
+  const { id } = await result.json();
+  assert.equal(result.status, 201);
+  const save = await fetch(base + "/api/practice/" + id + "/items/1", {
+    method: "PUT", headers: { Cookie: cookie, "Content-Type": "application/json" },
+    body: JSON.stringify({ optionId: ids[0] + "-A", baseRevision: 0, marked: false }),
+  });
+  assert.equal(save.status, 200);
+  assert.equal((await json(route)).overview.answered, before.answered);
+  assert.ok((await post("practice/" + id + "/finish", {})).ok);
+  const after = (await json(route)).overview;
+  assert.equal(after.answered, before.answered + 1);
+  assert.equal(after.correct, before.correct + 1);
+});
