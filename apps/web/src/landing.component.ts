@@ -364,11 +364,6 @@ export class LandingComponent implements OnInit, OnChanges, OnDestroy {
     this.settleCourse();
   }
 
-  /** "árvore, 32 questões": o número da sugestão não cola na palavra para o leitor de tela. */
-  chipLabel(suggestion: SearchResult["suggestions"][number]): string {
-    return `${suggestion.term}, ${suggestion.total === 1 ? "1 questão" : `${this.number(suggestion.total)} questões`}`;
-  }
-
   /** Números no formato brasileiro: 1.239 questões. */
   number(value: number): string {
     return value.toLocaleString("pt-BR");

@@ -181,7 +181,8 @@ test("Isso já caiu? lights the exams where the subject fell and the lit cover o
   await expect(book(page, 2094).locator(".vt-print")).toHaveCount(0);
   await expect(book(page, 2095).locator(".vt-tick.on")).toHaveCount(1);
   await expect(book(page, 2095)).toHaveAttribute("href", "/enade/computacao/2095-bacharelado/q2");
-  await expect(page.getByRole("button", { name: new RegExp(`^${TERM}, `) })).toHaveAttribute("aria-pressed", "true");
+  await expect(book(page, 2095)).toHaveAccessibleName(`2095 Bacharelado 1 de 3 questões sobre “${TERM}”`);
+  await expect(page.getByRole("button", { name: new RegExp(`^${TERM} [0-9.]+ questões$`) })).toHaveAttribute("aria-pressed", "true");
 
   await search(page).press("ArrowDown");
   await expect(page.locator(".vt-book.is-hit").first()).toBeFocused();

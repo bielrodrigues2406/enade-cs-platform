@@ -148,8 +148,9 @@
           } @else if (suggestions().length && !missing()) {
             <div class="in-tries" role="group" aria-label="Assuntos para testar">
               @for (suggestion of suggestions(); track suggestion.term) {
-                <button type="button" class="in-chip" [attr.aria-pressed]="suggestion.term === query().trim()" [attr.aria-label]="chipLabel(suggestion)" (click)="pickSuggestion(suggestion.term)">
-                  {{ suggestion.term }}<span>{{ suggestion.total }}</span>
+                <button type="button" class="in-chip" [attr.aria-pressed]="suggestion.term === query().trim()" (click)="pickSuggestion(suggestion.term)">
+                  {{ suggestion.term }}
+                  <span>{{ number(suggestion.total) }} <span class="visually-hidden">{{ suggestion.total === 1 ? 'questão' : 'questões' }}</span></span>
                 </button>
               }
             </div>
