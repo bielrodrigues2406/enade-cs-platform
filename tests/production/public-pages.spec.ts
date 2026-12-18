@@ -713,7 +713,8 @@ for (const noKey of [false, true]) {
 
 test("a edição retoma a última questão publicada, mesmo sem o mapa", async ({ page }) => {
   await page.goto(ORIGIN + EDITION + "/q2");
-  await expect(page.getByRole("heading", { level: 1, name: "Questão 2" })).toBeVisible();
+  // A prévia também tem “Questão 2” no título. Só o leitor aberto registra a retomada.
+  await expect(page.locator("app-root").getByRole("heading", { level: 1, name: "Questão 2" })).toBeVisible();
   await page.route("**/api/collection/edition?*", route => route.fulfill({ status: 503 }));
   await page.goto(ORIGIN + EDITION);
   await expect(page.locator(".pe-questions a")).toHaveCount(TOPICS.length);

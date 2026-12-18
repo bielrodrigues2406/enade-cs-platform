@@ -153,11 +153,12 @@ test("slow covers never display empty sheets and the front cover opens by keyboa
   const initial = await front.getAttribute("href");
   await front.press("ArrowRight");
   await expect(front).not.toHaveAttribute("href", initial!);
+  const selected = await front.getAttribute("href");
   await front.press("ArrowLeft");
   await expect(front).toHaveAttribute("href", initial!);
   await page.getByRole("button", { name: "Próxima capa" }).click();
-  const selected = await front.getAttribute("href");
-  expect(selected).not.toBe(initial);
+  // O clique agenda a renderização. Espere o mesmo destino da seta do teclado.
+  await expect(front).toHaveAttribute("href", selected!);
   await expect(front).toHaveAccessibleName(/Abrir .*209/);
   await front.press("Enter");
   await expect(page).toHaveURL(ORIGIN + selected);
