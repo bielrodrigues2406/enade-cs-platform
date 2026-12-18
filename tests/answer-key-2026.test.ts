@@ -114,9 +114,9 @@ test("shared questions keep their number mapping across booklets", () => {
 });
 
 test("answerKeyLeafPath builds canonical links for default, alternate and discursive leaves", () => {
-  assert.equal(answerKeyLeafPath("/gabarito-2026", "", "3103", { kind: "objective", number: 1 }), "/gabarito-2026");
-  assert.equal(answerKeyLeafPath("/gabarito-2026", "", "3103", { kind: "objective", number: 40 }), "/gabarito-2026?q=40");
+  assert.equal(answerKeyLeafPath("/gabarito-2026", "", "3103", { kind: "objective", number: 1 }), "/gabarito-2026?caderno=3103");
+  assert.equal(answerKeyLeafPath("/gabarito-2026", "", "3103", { kind: "objective", number: 40 }), "/gabarito-2026?caderno=3103&q=40");
   assert.equal(answerKeyLeafPath("/gabarito-2026", "?q=2", "3101", { kind: "objective", number: 1 }), "/gabarito-2026?caderno=3101");
   assert.equal(answerKeyLeafPath("/gabarito-2026", "", "3101", { kind: "discursive" }), "/gabarito-2026?caderno=3101&q=discursiva");
-  assert.equal(answerKeyLeafPath("/gabarito-2026", "?utm_source=turma&q=5", "3103", { kind: "objective", number: 40 }), "/gabarito-2026?utm_source=turma&q=40");
+  assert.equal(answerKeyLeafPath("/gabarito-2026", "?utm_source=turma&q=5", "3103", { kind: "objective", number: 40 }), "/gabarito-2026?utm_source=turma&q=40&caderno=3103");
 });
