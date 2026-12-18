@@ -8,15 +8,16 @@ export function openEdition(cover: HTMLImageElement | null, navigate: () => void
   const transition = document.startViewTransition(async () => {
     navigate();
     target = await findCover();
-    target?.classList.add("opening-cover");
+    if (cover.classList.contains("opening-cover")) target?.classList.add("opening-cover");
   });
   // Girar a tela cancela só a animação. A troca da rota continua.
-  void transition.ready.catch(() => undefined);
+  void transition?.ready?.catch(() => undefined);
   const clear = () => {
     cover.classList.remove("opening-cover");
     target?.classList.remove("opening-cover");
   };
-  void transition.finished.then(clear, clear);
+  if (transition?.finished) void transition.finished.then(clear, clear);
+  else clear();
 }
 
 function findCover() {

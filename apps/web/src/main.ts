@@ -1818,7 +1818,7 @@ class App {
       this.appRef.tick();
     });
     // Se a janela mudar de tamanho, o navegador pula a animação.
-    void transition.ready.catch(() => undefined);
+    void transition?.ready?.catch(() => undefined);
   }
   /** Nova seção começa do topo: o foco sozinho não rola se o rodapé já estava à vista. */
   private focusMain() {
