@@ -76,7 +76,7 @@
 .lesson-provenance strong { color: var(--color-text); font-weight: 600; }
 
 /* Índice lateral (07/11): só em telas largas; no celular a lição segue em coluna única. */
-.lesson-shell { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-8); }
+.lesson-shell { min-height: 85svh; align-content: start; display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-8); }
 .lesson-toc { display: none; }
 .lesson-toc-title { margin: 0 0 var(--space-2); font-family: var(--font-mono); font-size: var(--text-xs); letter-spacing: 0.1em; text-transform: uppercase; color: var(--color-text-muted); }
 .lesson-toc ol { margin: 0; padding: 0; list-style: none; border-left: 1px solid var(--color-border); }
