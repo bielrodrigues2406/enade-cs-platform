@@ -13,6 +13,6 @@ No Chromium local, o axe não encontrou falha de contraste nessa jornada. A conf
 
 [Acervo de revisões na origem](https://github.com/bielrodrigues2406/enade-cs-platform/tree/275df248b8e41b6a06a1760db88e8122e707f68b/docs/reviews) · [Especificação](https://github.com/bielrodrigues2406/enade-cs-platform/blob/fddad145f5fd567964a365b2a5e975db0623a1eb/docs/DESIGN-CLOSE-PLAN.md)
 
-[Auditoria das jornadas](AUDITORIA.md) · Gabriel atualizou R2. O resultado é anunciado pelo foco nas letras. Sem frase visual de troca nem nova tentativa imediata.
+[Auditoria das jornadas](AUDITORIA.md) · Gabriel atualizou R2. O foco anuncia o título visível acima das letras. Conferir também que a entrada tem um só catálogo, na estante.
 
 Pendente a revisão de Claude no navegador, incluindo anúncio único com leitor de tela. Após o merge, RED-1 precede MOV-1.

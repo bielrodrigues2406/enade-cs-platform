@@ -24,7 +24,6 @@ import { CourseExamComponent } from "./course-exam.component";
 import { courseKicker, courseLead, latestByDegree, scopePath } from "./course-page";
 import { CoverFlight, type FlightBook } from "./cover-flight";
 import { CoverShelfComponent } from "./cover-shelf.component";
-import { ExamIndexComponent } from "./exam-index.component";
 import { entryChoices, destinations, missingFamily, sharedCourse } from "./discovery";
 import type { ExamTrack } from "./exam-tracks";
 import {
@@ -57,15 +56,14 @@ let cachedCollection: ShelfIndex | null = null;
 /**
  * Apresentação do Caderno (porte do laboratório): a dobra diz o que é, com os
  * cadernos oficiais em leque; ao rolar, as capas pousam na estante da busca
- * "Isso já caiu?". Serve à página inicial (PORT-1d), com o acervo inteiro e
- * "Todas as provas", e à página de cada curso (PORT-2, `course`), com o
+ * "Isso já caiu?". Serve à página inicial (PORT-1d), com uma única estante, e à página de cada curso (PORT-2, `course`), com o
  * acervo da trilha e "Como é a prova.". Só dados reais: estantes de
  * GET /api/collection/index, nomes e contagens de GET /api/tracks e a busca de
  * GET /api/search.
  */
 @Component({
   selector: "app-landing",
-  imports: [DisciplineIndexComponent, SavedListComponent, CourseExamComponent, CoverShelfComponent, ExamIndexComponent],
+  imports: [DisciplineIndexComponent, SavedListComponent, CourseExamComponent, CoverShelfComponent],
   templateUrl: "./landing.component.html",
   styleUrl: "./landing.component.css",
 })
@@ -307,20 +305,29 @@ export class LandingComponent implements OnInit, OnChanges, OnDestroy {
     this.afterRender(() => this.flight?.invalidate());
   }
 
-  choose(event: MouseEvent, path: string, trackId?: string) {
-    if (!isPlainClick(event)) return;
-    event.preventDefault();
-    if (!trackId) {
-      this.page().nativeElement.querySelector<HTMLElement>(path)?.focus();
+  readonly filtered = computed(() => !!this.query().trim() || this.scope() !== this.course() || this.resolved());
+
+  goToShelf() {
+    if (this.filtered()) {
+      this.scope.set(this.course());
+      this.query.set("");
+      this.shown.set("");
+      this.resolved.set(false);
+      this.result.set(null);
+      void this.search(false);
+      this.afterRender(() => this.focusShelf());
       return;
     }
-    const title = document.getElementById("vt-" + trackId);
-    if (!title || this.query() || this.scope() || this.resolved()) {
-      this.navigate.emit(path);
-      return;
-    }
-    title.closest("section")?.scrollIntoView({ behavior: scrollBehavior() });
-    title.querySelector("a")?.focus({ preventScroll: true });
+    this.focusShelf();
+  }
+
+  private focusShelf() {
+    const shelf = this.shelf()?.nativeElement as HTMLElement | undefined;
+    const title = this.page().nativeElement.querySelector<HTMLElement>("#todas-as-provas");
+    const target = title ?? shelf;
+    if (!target) return this.goToSearch();
+    target.scrollIntoView({ behavior: scrollBehavior() });
+    (shelf?.querySelector<HTMLAnchorElement>("a") ?? title)?.focus({ preventScroll: true });
   }
 
   private touchStart: Touch | null = null;
@@ -405,7 +412,7 @@ export class LandingComponent implements OnInit, OnChanges, OnDestroy {
     this.afterRender(() => setTimeout(() => this.revealAddressTarget()));
   }
 
-  /** Assunto no endereço leva à busca; "#todas-as-provas" (o "Provas" do topo, de outra página), ao sumário. */
+  /** Assunto no endereço leva à busca; "#todas-as-provas" (o "Provas" do topo, de outra página), à estante. */
   private revealAddressTarget() {
     if (this.query() || this.resolved()) {
       this.ask()?.nativeElement.scrollIntoView();
