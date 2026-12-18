@@ -327,7 +327,14 @@ test("treino da busca mantém as duas provas na correção, na volta e ao refaze
   await button("Começar com 2 questões").click();
   await expect(page.locator(".exam-bar-kicker")).toContainText("ENADE 2091");
   await page.locator(".practice-options input").last().check();
+  await page.setViewportSize({ width: 390, height: 460 });
   await button("Próxima questão").click();
+  await expect(page.locator("#practice-position")).toBeFocused();
+  await expect.poll(() => page.evaluate(() => {
+    const top = document.querySelector(".practice-step")!.getBoundingClientRect().top;
+    return top - document.querySelector(".exam-bar")!.getBoundingClientRect().bottom;
+  })).toBeGreaterThanOrEqual(0);
+  await page.setViewportSize({ width: 390, height: 844 });
   await expect(page.locator(".exam-bar-kicker")).toContainText("POSCOMP 2090");
   await page.reload();
   await expect(page.locator("#practice-position")).toHaveText("Questão 2 de 2");

@@ -913,12 +913,12 @@
   overflow-x: clip;
 }
 .practice-step {
-  animation: step-in 440ms var(--ease-out) both;
+  animation: step-in 230ms var(--ease-out) both;
 }
 @keyframes step-in {
   from {
-    opacity: 0;
-    transform: translateX(calc(var(--step-dir, 1) * 28px));
+    opacity: .8;
+    transform: translateX(calc(var(--step-dir, 1) * 12px));
   }
 }
 .sheet-cell.is-answered .sheet-cell-letter {

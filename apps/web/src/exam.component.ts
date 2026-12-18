@@ -604,7 +604,9 @@ export class ExamComponent {
       const target = !data ? "#practice-setup-title"
         : data.state === "COMPLETED" && !this.reviewing() ? "#practice-result-title"
         : data.state === "IN_PROGRESS" && data.pausedAt ? "#practice-paused-title" : "#practice-position";
-      this.host.nativeElement.querySelector<HTMLElement>(target)?.focus();
+      // O título fica fixo. Só movê-lo para o foco mantém a rolagem da questão anterior.
+      window.scrollTo({ top: 0, behavior: "instant" });
+      this.host.nativeElement.querySelector<HTMLElement>(target)?.focus({ preventScroll: true });
     }, { injector: this.injector });
   }
   showResult() { this.reviewing.set(false); this.focusContent(); }
