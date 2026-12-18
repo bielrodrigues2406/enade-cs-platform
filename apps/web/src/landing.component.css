@@ -575,11 +575,32 @@
 .continue-study { min-height: 50px; width: min(100%, 21rem); font-size: var(--text-base); }
 .continue-study span { margin-left: var(--space-3); }
 
-.in-choices {
-  width: min(100%, 29rem);
-  margin-top: clamp(1rem, 2vw, 2rem);
+.in-browse {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-3);
+  margin-top: var(--space-5);
+  min-height: 48px;
+  padding-inline: var(--space-5);
+  background: var(--color-study);
+  color: var(--color-paper);
 }
-.in-choices a, .in-direct a {
+.in-browse span { font-size: 1.2em; }
+#todas-as-provas { scroll-margin-top: calc(var(--header-height) + var(--space-5)); }
+.in-shelf-title {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  margin-top: var(--space-5);
+}
+h2#todas-as-provas {
+  margin: 0;
+  font: 700 var(--text-2xl)/1.2 var(--font-ui);
+  letter-spacing: -.035em;
+}
+.in-direct a {
   display: flex;
   align-items: baseline;
   flex-wrap: wrap;
@@ -591,30 +612,12 @@
   text-decoration: none;
   overflow-wrap: anywhere;
 }
-.in-choices a strong {
-  font: 740 clamp(1.25rem, 1rem + .6vw, 1.55rem)/1.1 var(--font-ui);
-  letter-spacing: -.04em;
-}
-.in-choices a .detail { color: var(--color-text-muted); font-size: var(--text-base); }
-.in-choices a span:last-child, .in-direct span {
+.in-direct span {
   margin-left: auto;
   font-size: 1.25rem;
   line-height: 1;
 }
-.in-choices.compact {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-1) clamp(1.5rem, 4vw, 3rem);
-  width: auto;
-}
-.in-choices.compact a {
-  align-items: center;
-  column-gap: var(--space-2);
-  border: none;
-  padding-block: var(--space-2);
-}
-.in-choices.compact strong { text-decoration: underline; text-decoration-color: var(--color-border-control); text-underline-offset: .25em; }
-.in-choices a:hover strong, .in-direct a:hover {
+.in-direct a:hover {
   background: transparent;
   text-decoration: underline;
   text-underline-offset: .2em;
@@ -624,8 +627,8 @@
 .in-direct img { flex: none; box-shadow: var(--shadow-cover-lift); }
 app-cover-shelf[hidden] { display: none; }
 @media (prefers-reduced-motion: no-preference) {
-  .in-choices a span:last-child { transition: transform 150ms var(--ease-out); }
-  .in-choices a:is(:hover, :focus-visible) span:last-child { transform: translateX(4px); }
+  .in-browse span { transition: transform 150ms var(--ease-out); }
+  .in-browse:is(:hover, :focus-visible) span { transform: translateY(3px); }
 }
 @media (max-width: 900px) {
   .in-hero:not(.course-header) { gap: var(--space-3); padding-bottom: var(--space-5); }
