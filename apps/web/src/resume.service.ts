@@ -29,6 +29,22 @@ export class ResumeService {
     this.last.set(this.read(this.key));
   }
 
+  /** Uma tentativa ativa por pessoa. A posição muda na URL, o marcador usa a versão. */
+  rememberPractice(attemptId: string, versionId: string) {
+    if (!this.key) return;
+    try {
+      localStorage.setItem(this.key + ":practice", JSON.stringify({ attemptId, versionId }));
+    } catch { /* A URL e as respostas do servidor continuam disponíveis. */ }
+  }
+
+  practiceVersion(attemptId: string): string | null {
+    if (!this.key) return null;
+    try {
+      const saved = JSON.parse(localStorage.getItem(this.key + ":practice") ?? "null");
+      return saved?.attemptId === attemptId && typeof saved.versionId === "string" ? saved.versionId : null;
+    } catch { return null; }
+  }
+
   record(place: NewPlace) {
     const value = { ...place, at: Date.now() } as ResumePlace;
     this.last.set(value);

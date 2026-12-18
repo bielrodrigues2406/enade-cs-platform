@@ -336,6 +336,15 @@ test("treino da busca mantém as duas provas na correção, na volta e ao refaze
   })).toBeGreaterThanOrEqual(0);
   await page.setViewportSize({ width: 390, height: 844 });
   await expect(page.locator(".exam-bar-kicker")).toContainText("POSCOMP 2090");
+  await page.locator(".practice-options input").last().check();
+  await button("Sair do treino").click();
+  await button("Sair").click();
+  await expect(page).toHaveURL(url);
+  await page.reload();
+  await trigger.click();
+  await button("Retomar treino").click();
+  await expect(page.locator("#practice-position")).toHaveText("Questão 2 de 2");
+  await expect(page.locator(".practice-options input").last()).toBeChecked();
   await page.reload();
   await expect(page.locator("#practice-position")).toHaveText("Questão 2 de 2");
   await page.locator(".practice-options input").last().check();

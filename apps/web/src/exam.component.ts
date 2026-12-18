@@ -1,3 +1,4 @@
+import { ResumeService } from "./resume.service";
 import { CatalogReviewComponent } from "./catalog-review.component";
 import type { RetryPart } from "./exam.types";
 import { optionLetter, hasOptionText } from "./question-options";
@@ -44,6 +45,7 @@ export function clock(ms: number) {
   styleUrl: "./exam.component.css",
 })
 export class ExamComponent {
+  private readonly bookmarks = inject(ResumeService);
   readonly optionLetter = optionLetter;
   readonly hasOptionText = hasOptionText;
   /** Treino parcial ou provas completas: muda só a tela de escolha. */
@@ -385,10 +387,20 @@ export class ExamComponent {
     this.loading.set(true); this.error.set(""); this.lastOperation = "load";
     try {
       const data = await this.api<PracticeView>("/" + encodeURIComponent(id));
-      if (this.alive(generation)) this.applyAttempt(data, requestedPosition);
+      if (!this.alive(generation)) return;
+      const position = this.resumePosition(data, requestedPosition);
+      this.applyAttempt(data, position);
+      if (this.attemptId === id && position !== requestedPosition) this.locationChange.emit({ attemptId: id, position });
     } catch (error) { if (this.alive(generation)) { this.attempt.set(null); this.error.set(this.message(error)); } }
     finally { if (this.alive(generation)) this.loading.set(false); }
   }
+  private resumePosition(data: PracticeView, requested: number) {
+    if (!data.fromCatalog || data.state !== "IN_PROGRESS" || requested !== 1) return requested;
+    const version = this.bookmarks.practiceVersion(data.id);
+    return data.items.find(item => item.question.id === version)?.position
+      ?? data.items.find(item => !item.answer.optionId)?.position ?? 1;
+  }
+
   /** Treino montado no formulário: área, quantidade e cronômetro. */
   start() {
     if (this.eligibleCount() < this.size) return;
@@ -556,7 +568,9 @@ export class ExamComponent {
   }
   private validPosition(position: number) { const total = this.attempt()?.size ?? 1; return Number.isInteger(position) && position >= 1 && position <= total ? position : 1; }
   private syncDraft() {
-    const answer = this.current()?.answer;
+    const data = this.attempt(), item = this.current();
+    if (item && data?.fromCatalog && data.state === "IN_PROGRESS") this.bookmarks.rememberPractice(data.id, item.question.id);
+    const answer = item?.answer;
     this.draftOption.set(answer?.optionId ?? null); this.draftMarked.set(answer?.marked ?? false); this.dirty.set(false); this.saveUncertain.set(false); this.pendingSave = null; this.emitBusy();
   }
   selectOption(optionId: string | null) {
