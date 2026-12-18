@@ -13,22 +13,10 @@
         }
         @if (kicker(); as detail) { <p class="in-kicker">{{ detail }}</p> }
         <p class="in-lead">{{ lead() }}</p>
-        @if (!course()) {
-          @if (choices().length) {
-            <nav class="in-choices" [class.compact]="commonCourse() && choices().length <= 3" aria-label="Provas disponíveis">
-              @for (choice of choices().slice(0, 4); track choice.family.id) {
-                @let path = choice.only?.path ?? '#ix-' + choice.family.slug;
-                <a [href]="path" (click)="choose($event, path, choice.only?.id)">
-                  <strong>{{ choice.family.name }}</strong>
-                  @if (!commonCourse()) { <span class="detail">{{ choice.detail }}</span> }
-                  <span aria-hidden="true">→</span>
-                </a>
-              }
-              @if (choices().length > 4) {
-                <a href="#todas-as-provas" (click)="choose($event, '#todas-as-provas')">Todas as provas</a>
-              }
-            </nav>
-          }
+        @if (!course() && choices().length) {
+          <button type="button" class="in-browse" (click)="goToShelf()">
+            Ver provas <span aria-hidden="true">↓</span>
+          </button>
         }
       }
     </div>
@@ -162,6 +150,18 @@
           }
         </div>
       </div>
+      @if (!course()) {
+        @if (filtered()) {
+          <button id="todas-as-provas" type="button" class="text-button" (click)="goToShelf()">Limpar filtros e ver todas as provas</button>
+        } @else {
+          <div class="in-shelf-title">
+            <h2 id="todas-as-provas" tabindex="-1">Todas as provas</h2>
+            @if (shelves().length > 8) {
+              <button type="button" class="text-button" (click)="goToSearch()">Buscar curso ou banca ↑</button>
+            }
+          </div>
+        }
+      }
       @switch (state()) {
         @case ("ready") {
           @if (shelves().length) {
@@ -212,8 +212,6 @@
 
   @if (courseTrack(); as track) {
     <app-course-exam [trackId]="track.id" [trackName]="track.name" [available]="track.available" (area)="area.emit($event)" (settled)="courseSettled($event)" />
-  } @else if (tracks().length) {
-    <app-exam-index [tracks]="tracks()" (search)="goToSearch()" (navigate)="navigate.emit($event)" />
   }
 
   @if (!signedIn()) {
