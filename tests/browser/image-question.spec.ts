@@ -225,6 +225,11 @@ test("a pinça amplia apenas o original e Esc devolve o foco", async ({ browser 
     await open.click();
     await expect.poll(() => page.locator(".zoom-body").evaluate(body => body.scrollLeft)).toBe(0);
     const image = page.locator("dialog.zoom img").first();
+    const guide = page.getByRole("button", { name: "Régua" });
+    const top = (await image.boundingBox())!.y;
+    await guide.click();
+    await expect(guide).toHaveAttribute("aria-pressed", "true");
+    expect(Math.abs((await image.boundingBox())!.y - top)).toBeLessThan(2);
     const width = await image.evaluate(el => el.clientWidth);
     const cdp = await page.context().newCDPSession(page);
     const pinch = (type: "touchStart" | "touchMove" | "touchEnd", dx = 0) =>

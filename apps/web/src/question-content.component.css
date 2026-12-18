@@ -174,3 +174,8 @@
 :host(.study) figcaption { gap: var(--space-1); }
 .missing { padding: var(--space-3); color: var(--color-danger-text); background: var(--color-danger-bg); }
 :host(.study) .question-reading { border-color: var(--color-study); overflow-wrap: anywhere; }
+
+@media (max-width: 620px) {
+  :host(.study) .question-images { margin-inline: calc(6px - var(--gutter, 6px)); }
+  .question-images { padding: var(--space-1); }
+}

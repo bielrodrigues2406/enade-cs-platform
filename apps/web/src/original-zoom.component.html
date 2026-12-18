@@ -1,9 +1,10 @@
-<dialog #zoom class="zoom" aria-label="Questão ampliada" [class.split]="!!panel()" (close)="panel.set(null)">
+<dialog #zoom class="zoom" aria-label="Questão ampliada" [class.guided]="guide()" [class.split]="!!panel()" (close)="panel.set(null)">
   <div class="zoom-head">
     <div class="zoom-bar">
       <button type="button" class="outline" aria-label="Reduzir original" [attr.aria-disabled]="scale() === 100" (click)="adjust(scale() - 25)">−</button>
       <button type="button" class="text-button" [attr.aria-label]="'Ajustar à largura, ampliação de ' + scale() + '%'" (click)="adjust(100)">{{ scale() }}%</button>
       <button type="button" class="outline" aria-label="Aumentar original" [attr.aria-disabled]="scale() === 500" (click)="adjust(scale() + 25)">+</button>
+      <button type="button" class="text-button guide" [attr.aria-pressed]="guide()" (click)="toggleGuide()">Régua</button>
       <button type="button" class="text-button" autofocus (click)="zoom.close()">Fechar</button>
     </div>
     @if (transcript() || action()) {
