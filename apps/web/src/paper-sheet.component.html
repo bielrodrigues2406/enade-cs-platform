@@ -15,7 +15,7 @@
     <p role="status">Abrindo a folha…</p>
   } @else if (!checked()) {
     <div class="instructions">
-      <p>Só as questões publicadas. As marcas ficam nesta página, fora do histórico.</p>
+      <p>Marque as respostas das questões publicadas. Suas marcas ficam nesta aba, fora do histórico.</p>
       @if (blocks().length > 1) {
         <select #jump aria-label="Ir para as questões" (change)="go(jump.selectedIndex)">
           @for (group of blocks(); track group[0].versionId; let i = $index) {

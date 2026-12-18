@@ -93,7 +93,7 @@ const POSCOMP_DOSSIER = {
   years: { first: 2019, last: 2024 },
 };
 
-/** GET /api/tracks/poscomp/editions/2024: a página da prova, de onde sai "Fazer a prova completa". */
+/** GET /api/tracks/poscomp/editions/2024: a página da prova, de onde sai "Fazer a prova". */
 const POSCOMP_2024_EDITION = {
   path: "/poscomp/2024",
   segment: "2024",
@@ -314,7 +314,7 @@ test("exam shelf switches exam context, opens the /poscomp course page, and pres
     expect(overflow.brand, `brand overflow at ${width}px`).toBe(false);
   }
 
-  // "Fazer a prova completa" na página da edição abre direto a confirmação daquela prova.
+  // "Fazer a prova" na página da edição abre direto a confirmação daquela prova.
   await page.route("**/api/practice*", (route) =>
     route.fulfill({
       status: 200,
@@ -362,17 +362,17 @@ test("exam shelf switches exam context, opens the /poscomp course page, and pres
   );
   await page.setViewportSize({ width: 1280, height: 900 });
   await page.goto("/poscomp/2024");
-  await page.getByRole("button", { name: "Fazer a prova completa" }).click();
+  await page.getByRole("button", { name: "Fazer a prova" }).click();
   await expect(page).toHaveURL(/\/provas$/);
   const confirmDialog = page.getByRole("dialog", { name: "Começar a prova de 2024?" });
   await expect(confirmDialog).toBeVisible();
-  await expect(confirmDialog).toContainText("Prova completa · POSCOMP · Pós-graduação");
+  await expect(confirmDialog).toContainText("Prova com tempo · POSCOMP · Pós-graduação");
   await expect(confirmDialog).toContainText("4 h");
   await confirmDialog.getByRole("button", { name: "Cancelar" }).click();
   await expect(confirmDialog).toBeHidden();
 });
 
-test("Fazer a prova completa with an active attempt shows a targeted notice and never reopens after cancel", async ({ page }) => {
+test("Fazer a prova with an active attempt shows a targeted notice and never reopens after cancel", async ({ page }) => {
   let activeAttempt: { id: string; kind: string; size: number; answered: number; area: null } | null = {
     id: "active-attempt-99",
     kind: "EDITION",
@@ -438,7 +438,7 @@ test("Fazer a prova completa with an active attempt shows a targeted notice and 
   );
   await page.setViewportSize({ width: 1280, height: 900 });
   await page.goto("/poscomp/2024");
-  await page.getByRole("button", { name: "Fazer a prova completa" }).click();
+  await page.getByRole("button", { name: "Fazer a prova" }).click();
 
   await expect(page).toHaveURL(/\/provas$/);
   await expect(page.getByRole("dialog", { name: "Começar a prova de 2024?" })).toBeHidden();
@@ -466,7 +466,7 @@ test("POSCOMP attempt displays blueprint blocks and dignified withdrawal notice"
   await page.goto(`/provas?attempt=${POSCOMP_ATTEMPT_ID}`);
 
   await expect(page.getByRole("heading", { name: "Resultado da prova" })).toBeVisible();
-  await expect(page.getByText("Prova completa · POSCOMP 2024 · Pós-graduação")).toBeVisible();
+  await expect(page.getByText("Prova com tempo · POSCOMP 2024 · Pós-graduação")).toBeVisible();
   await expect(page.getByText("Fundamentos da Computação")).toBeVisible();
   await expect(page.getByText("Tecnologia de Computação")).toBeVisible();
 

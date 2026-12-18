@@ -13,7 +13,7 @@
             <p class="metadata">Simulado autoral no formato ENADE {{ data.formatYear }}</p>
             <h1 id="practice-result-title" tabindex="-1">Desempenho no simulado</h1>
           } @else if (data.edition; as edition) {
-            <p class="metadata">Prova completa · {{ edition.examFamily }} {{ edition.year }} · {{ modalityLabel(edition.modality) }}</p>
+            <p class="metadata">Prova com tempo · {{ edition.examFamily }} {{ edition.year }} · {{ modalityLabel(edition.modality) }}</p>
             <h1 id="practice-result-title" tabindex="-1">Resultado da prova</h1>
           } @else {
             <p class="metadata">Treino parcial · {{ attemptLabel(data) }}</p>
@@ -330,7 +330,7 @@
         @if (data.active; as active) {
           <section class="practice-active" aria-label="Treino em andamento">
             <h2>{{ active.kind === 'EDITION' ? 'Continue sua prova' : active.kind === 'FORMAT' ? 'Continue seu simulado' : 'Continue seu treino' }}</h2>
-            <p>{{ active.answered }} de {{ active.size }} respondidas · {{ active.kind === 'EDITION' ? 'prova completa, pausada' : attemptLabel(active) }}</p>
+            <p>{{ active.answered }} de {{ active.size }} respondidas · {{ active.kind === 'EDITION' ? 'prova pausada' : attemptLabel(active) }}</p>
             <div class="practice-actions">
               <button (click)="openAttempt(active.id)" [disabled]="saving()">{{ active.kind === 'EDITION' ? 'Retomar prova' : active.kind === 'FORMAT' ? 'Retomar simulado' : 'Retomar treino' }}</button>
               <button class="text-button danger-text" (click)="cancelAttempt(active.id, active.kind === 'EDITION' ? 'prova' : 'treino')" [disabled]="saving()">{{ active.kind === 'EDITION' ? 'Cancelar prova' : 'Cancelar treino' }}</button>
@@ -382,7 +382,7 @@
             </ol>
             <dialog #editionDialog class="sheet-dialog" aria-labelledby="practice-edition-confirm-title" (close)="chosenEdition.set(null)">
               @if (chosenEdition(); as edition) {
-                <div class="sheet-dialog-head"><div><p class="sheet-dialog-eyebrow">Prova completa · {{ edition.examFamily }} · {{ modalityLabel(edition.modality) }}</p><h2 id="practice-edition-confirm-title">Começar a prova de {{ edition.year }}?</h2></div><button type="button" class="sheet-close" (click)="editionDialog.close()" aria-label="Fechar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" /></svg></button></div>
+                <div class="sheet-dialog-head"><div><p class="sheet-dialog-eyebrow">Prova com tempo · {{ edition.examFamily }} · {{ modalityLabel(edition.modality) }}</p><h2 id="practice-edition-confirm-title">Começar a prova de {{ edition.year }}?</h2></div><button type="button" class="sheet-close" (click)="editionDialog.close()" aria-label="Fechar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" /></svg></button></div>
                 <div class="sheet-dialog-body">
                   <div class="sheet-dialog-content">
                     <dl class="sheet-stats">
@@ -394,7 +394,7 @@
                         <div><dt>Tempo</dt><dd>{{ dur }}</dd></div>
                       }
                     </dl>
-                    <p>Questões na ordem original. O cronômetro começa agora e você pode pausar quando precisar. Se o tempo acabar, a prova é finalizada com o que estiver salvo.</p>
+                    <p>As questões seguem a ordem da prova. O relógio começa quando você escolher “Começar agora”. Você pode pausar. Quando o tempo acabar, valem as respostas salvas.</p>
                     @if (edition.missing.length) {
                       <p class="muted">{{ missingLabel(edition) }}</p>
                     }
@@ -453,7 +453,7 @@
         @if (data.active; as active) {
           <section class="practice-active" aria-label="Treino em andamento">
             <h2>{{ active.kind === 'EDITION' ? 'Continue sua prova' : active.kind === 'FORMAT' ? 'Continue seu simulado' : 'Continue seu treino' }}</h2>
-            <p>{{ active.answered }} de {{ active.size }} respondidas · {{ active.kind === 'EDITION' ? 'prova completa, pausada' : attemptLabel(active) }}</p>
+            <p>{{ active.answered }} de {{ active.size }} respondidas · {{ active.kind === 'EDITION' ? 'prova pausada' : attemptLabel(active) }}</p>
             <div class="practice-actions">
               <button (click)="openAttempt(active.id)" [disabled]="saving()">{{ active.kind === 'EDITION' ? 'Retomar prova' : active.kind === 'FORMAT' ? 'Retomar simulado' : 'Retomar treino' }}</button>
               <button class="text-button danger-text" (click)="cancelAttempt(active.id, active.kind === 'EDITION' ? 'prova' : 'treino')" [disabled]="saving()">{{ active.kind === 'EDITION' ? 'Cancelar prova' : 'Cancelar treino' }}</button>

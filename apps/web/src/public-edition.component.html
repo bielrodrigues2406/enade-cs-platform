@@ -31,51 +31,89 @@
               </div>
             </div>
             <div class="pe-actions" [hidden]="paper()">
-              @if (data.questions[0]; as first) {
+              @if (lastQuestion() || data.questions[0]; as first) {
                 <a class="pe-start" [href]="first.path" (click)="follow($event, first.path)">
-                  Começar pela questão {{ first.number }}
+                  <span>{{ lastQuestion() ? 'Continuar na' : 'Começar na' }} <span class="visually-hidden">questão </span>{{ questionNumber(first.number) }}</span>
+                  <span aria-hidden="true">→</span>
                 </a>
               }
               @if (data.fullExam) {
                 <button type="button" class="outline" (click)="startFullExam(data)">
-                  Fazer a prova completa
+                  Fazer a prova
                 </button>
               }
             </div>
-            <ul class="pe-sources" aria-label="Documentos oficiais">
-              <li><a [href]="data.exam.url" target="_blank" rel="noopener noreferrer">Prova oficial (PDF)</a></li>
-              <li><a [href]="data.answerKey.url" target="_blank" rel="noopener noreferrer">{{ keyLabel(data.answerKey.finality) }} (PDF)</a></li>
-              <li><button #toggle type="button" class="text-button" [attr.aria-expanded]="paper()" (click)="paper.set(!paper())">
+            <div class="pe-sources">
+              <details [open]="paper()">
+                <summary>Documentos oficiais</summary>
+                <a [href]="data.exam.url" target="_blank" rel="noopener noreferrer">Prova oficial (PDF)</a>
+                <a [href]="data.answerKey.url" target="_blank" rel="noopener noreferrer">{{ keyLabel(data.answerKey.finality) }} (PDF)</a>
+              </details>
+              <button #toggle type="button" class="text-button" [attr.aria-expanded]="paper()" (click)="paper.set(!paper())">
                 {{ paper() ? 'Voltar ao mapa' : 'Resolvi no papel' }}
-              </button></li>
-            </ul>
+              </button>
+            </div>
           </div>
-          @if (slots().length) {
-            <nav class="pe-map" aria-labelledby="pe-map-title">
-              <h2 id="pe-map-title">Mapa da <em>prova</em></h2>
-              <p class="pe-legend">
-                @if (hasResolution()) { <span class="resolved">Com resolução</span> }
-                @if (hasKeyOnly()) { <span>Só gabarito</span> }
-                @if (hasGaps()) { <span class="missing">Indisponível</span> }
-              </p>
-              <ol>
-                @for (slot of slots(); track slot.number) {
-                  <li>
-                    @if (slot.question; as question) {
-                      @let marked = saved.has(question.versionId);
-                      <a [class.marked]="marked" [class.resolved]="question.hasResolution"
-                        [href]="question.path" (click)="follow($event, question.path)"
-                        [attr.aria-label]="mapLabel(question, marked)">
-                        {{ questionNumber(slot.number) }}
-                      </a>
-                    } @else {
-                      <span class="missing">
-                        <span class="visually-hidden">Questão </span>{{ questionNumber(slot.number) }}<span class="visually-hidden"> indisponível</span>
-                      </span>
-                    }
-                  </li>
+          @if (!paper()) {
+            <nav aria-labelledby="pe-map-title" class="pe-index">
+              <div class="pe-heading">
+                <h2 id="pe-map-title">Mapa da <em>prova</em></h2>
+                @if (index()) {
+                  <div role="group" aria-label="Mostrar questões por">
+                    <button type="button" [attr.aria-pressed]="!byTopic()" (click)="byTopic.set(false)">Números</button>
+                    <button type="button" [attr.aria-pressed]="byTopic()" (click)="byTopic.set(true)">Assuntos</button>
+                  </div>
                 }
-              </ol>
+              </div>
+              @if (index() && !byTopic()) {
+                <div class="pe-map" [class.mixed]="hasResolution() && hasKeyOnly()">
+                  <p class="pe-legend">
+                    @if (hasResolution() && hasKeyOnly()) {
+                      <span class="resolved">Com resolução</span>
+                      <span>Só gabarito</span>
+                    } @else {
+                      {{ hasResolution() ? 'Todas com resolução' : 'Só gabarito' }}
+                    }
+                    @if (hasGaps()) { <span class="missing">Indisponível</span> }
+                  </p>
+                  <ol>
+                    @for (slot of slots(); track slot.number) {
+                      <li>
+                        @if (slot.question; as question) {
+                          @let marked = saved.has(question.versionId);
+                          <a [class.marked]="marked" [class.resolved]="question.hasResolution"
+                            [href]="question.path" (click)="follow($event, question.path)"
+                            [attr.aria-label]="mapLabel(question, marked)">
+                            {{ questionNumber(slot.number) }}
+                          </a>
+                        } @else {
+                          <span class="missing">
+                            <span class="visually-hidden">Questão </span>{{ questionNumber(slot.number) }}<span class="visually-hidden"> indisponível</span>
+                          </span>
+                        }
+                      </li>
+                    }
+                  </ol>
+                </div>
+              } @else {
+                <!-- Se o índice chegar tarde, não retire do teclado a lista já em uso. -->
+                <div class="pe-list" (focusin)="byTopic.set(true)">
+                  <ol class="pe-questions">
+                    @for (question of data.questions; track question.path) {
+                      <li>
+                        <a class="pe-question" [href]="question.path" (click)="follow($event, question.path)">
+                          <span class="pe-number"><span class="visually-hidden">Questão </span>{{ questionNumber(question.number) }}</span>
+                          <span class="pe-copy">
+                            <span class="pe-topic">{{ question.topic }}</span>
+                            <span class="pe-excerpt">{{ subjects().get(question.path) || question.excerpt }}</span>
+                          </span>
+                          <span class="pe-go" aria-hidden="true">→</span>
+                        </a>
+                      </li>
+                    }
+                  </ol>
+                </div>
+              }
             </nav>
           }
         </div>
@@ -87,24 +125,6 @@
         } @error {
           <p role="alert" [hidden]="!paper()">Não foi possível carregar a folha. Atualize a página para tentar de novo.</p>
         }
-
-        <section [hidden]="paper()" class="pe-list" aria-labelledby="pe-questions-title">
-          <h2 id="pe-questions-title">Questões da prova</h2>
-          <ol class="pe-questions">
-            @for (question of data.questions; track question.path) {
-              <li>
-                <a class="pe-question" [href]="question.path" (click)="follow($event, question.path)">
-                  <span class="pe-number"><span class="visually-hidden">Questão </span>{{ questionNumber(question.number) }}</span>
-                  <span class="pe-copy">
-                    <span class="pe-topic">{{ question.topic }}</span>
-                    <span class="pe-excerpt">{{ question.excerpt }}</span>
-                  </span>
-                  <span class="pe-go" aria-hidden="true">→</span>
-                </a>
-              </li>
-            }
-          </ol>
-        </section>
 
         <footer class="pe-colophon" aria-label="Créditos da prova">
           <p><strong>{{ data.family.authorCredit }}</strong> · Prova e gabarito oficiais. Classificações e comentários com auxílio de IA.</p>

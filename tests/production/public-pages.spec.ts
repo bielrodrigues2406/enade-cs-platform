@@ -157,9 +157,16 @@ test("edition: the server preview reads without JavaScript, then the app takes i
   const trail = page.getByRole("navigation", { name: "Você está em" });
   await expect(trail.getByRole("link", { name: TRACK.name })).toHaveAttribute("href", TRACK.path);
   await expect(trail.getByText(`${YEAR} · Bacharelado`)).toHaveAttribute("aria-current", "page");
+  await expect(page.locator(".pe-questions")).toHaveCount(0);
+  const subjects = page.getByRole("button", { name: "Assuntos", exact: true });
+  await subjects.press("Enter");
+  await expect(subjects).toBeFocused();
+  await expect(subjects).toHaveAttribute("aria-pressed", "true");
+  await expect(page.locator(".pe-map")).toHaveCount(0);
   const list = page.locator(".pe-questions");
   await expect(list.getByRole("link")).toHaveCount(TOPICS.length);
   await expect(list.getByRole("link").first()).toContainText(TOPICS[0]);
+  await page.getByText("Documentos oficiais", { exact: true }).click();
   await expect(page.getByRole("link", { name: "Gabarito publicado (PDF)" })).toBeVisible();
   expect(await layoutShift(page), "CLS on the edition page").toBeLessThan(0.1);
   await expectNoOverflow(page, EDITION);
@@ -174,7 +181,7 @@ test("question: the official key waits behind a summary, the answer replaces it,
   await expectApp(page);
   await markWindow(page);
 
-  await page.getByRole("link", { name: "Começar pela questão 1" }).click();
+  await page.getByRole("link", { name: "Começar na questão 01" }).click();
   await expect(page).toHaveURL(`${ORIGIN}${EDITION}/q1`);
   await expect(page.getByRole("heading", { level: 1, name: "Questão 1" })).toBeVisible();
   await expect(page).toHaveTitle(TITLES.question(1));
@@ -703,3 +710,34 @@ for (const noKey of [false, true]) {
     await expect(page.locator(".reason h2")).toHaveText(noKey ? "Explicação" : "Por que é a A?");
   });
 }
+
+test("a edição retoma a última questão publicada, mesmo sem o mapa", async ({ page }) => {
+  await page.goto(ORIGIN + EDITION + "/q2");
+  await expect(page.getByRole("heading", { level: 1, name: "Questão 2" })).toBeVisible();
+  await page.route("**/api/collection/edition?*", route => route.fulfill({ status: 503 }));
+  await page.goto(ORIGIN + EDITION);
+  await expect(page.locator(".pe-questions a")).toHaveCount(TOPICS.length);
+  const resume = page.getByRole("link", { name: "Continuar na questão 02" });
+  await expect(resume).toHaveAttribute("href", EDITION + "/q2");
+  await resume.press("Enter");
+  await expect(page).toHaveURL(ORIGIN + EDITION + "/q2");
+});
+
+test("um mapa atrasado não substitui a lista sob o foco do teclado", async ({ page }) => {
+  let release!: () => void;
+  const ready = new Promise<void>(resolve => { release = resolve; });
+  await page.route("**/api/collection/edition?*", async route => {
+    await ready;
+    await route.continue();
+  });
+  await page.goto(ORIGIN + EDITION, { waitUntil: "domcontentloaded" });
+  const first = page.locator(".pe-questions a").first();
+  await first.focus();
+  release();
+  await expect(page.getByRole("button", { name: "Assuntos", exact: true })).toHaveAttribute("aria-pressed", "true");
+  await expect(first).toBeFocused();
+  const numbers = page.getByRole("button", { name: "Números", exact: true });
+  await numbers.press("Space");
+  await expect(numbers).toBeFocused();
+  await expect(page.locator(".pe-map a")).toHaveCount(TOPICS.length);
+});
