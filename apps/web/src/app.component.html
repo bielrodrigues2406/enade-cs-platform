@@ -277,10 +277,22 @@
               <p class="notice" role="alert">{{ error() }}</p>
             }
           } @else if (!question()) {
+            @if (overview(); as page) {
+              @if (error()) { <p class="notice" role="alert">{{ error() }}</p> }
+              @defer (on immediate) {
+                <app-discipline-page [data]="page" [id]="discipline" [name]="disciplineName()" [total]="catalogTotal()"
+                  [plan]="practiceSearch()" [loading]="loading()" (navigate)="openPublicPath($event)"
+                  (study)="openDisciplineQuestion($event)" (busy)="practiceBusy.set($event)" (launch)="openCatalogPractice($event)" />
+              } @placeholder { <p role="status">Abrindo disciplina…</p> }
+            }
             <section class="page-intro catalog-intro">
               <div>
                 <div class="catalog-tools">
-                  <h1>Banco <i>de questões</i></h1>
+                  @if (overview()) {
+                    <h2>Questões</h2>
+                  } @else {
+                    <h1>Banco <i>de questões</i></h1>
+                  }
                   @defer (on immediate) { <app-saved-list (navigate)="openPublicPath($event)" /> }
                 </div>
                 <div class="catalog-tools">
@@ -385,7 +397,7 @@
                   <span class="visually-hidden">{{ suggested.name }}, {{ suggested.count }} questões oficiais</span>
                 } @else {
                   {{ catalogTotal() }} {{ catalogTotal() === 1 ? "questão" : "questões" }}
-                  @if (catalogAnswered()) {
+                  @if (catalogAnswered() && !overview()) {
                     · {{ catalogAnswered() }} {{ catalogAnswered() === 1 ? "respondida" : "respondidas" }}
                   }
                   @if (catalogTotal() > rows().length) {
@@ -400,7 +412,7 @@
                   }
                 }
               </h2>
-              @if (practiceSearch(); as planUrl) {
+              @if (!overview() && practiceSearch(); as planUrl) {
                 @defer (on immediate) {
                   <app-catalog-practice [url]="planUrl" [area]="area === 'unclassified' ? '' : area"
                     [subject]="area === 'unclassified' ? '' : area || topic || search.trim() || disciplineName()"
@@ -423,7 +435,7 @@
                 <button type="button" class="text-button area-only" (click)="restrictToArea(match)">Só da área {{ match }}</button>
               }
             </div>
-            @if (error()) {
+            @if (error() && !overview()) {
               <div class="notice" role="alert">
                 @defer (on immediate) { <app-mascot pose="bug" [size]="64" motion="none" /> }
                 <p>{{ error() }}</p>
@@ -572,8 +584,9 @@
           @for (item of [question()!]; track item.id) {
           <app-study-reader
             [question]="item" [context]="publicQuestion()" [position]="position()"
+            [discipline]="fromDiscipline() ? disciplineName() : ''"
             [review]="reviewReturn()" [currentVersion]="reviewCurrentVersion()"
-            [canFinish]="studySession.events().length > 0 && !reviewReturn()" (finish)="finishSession()"
+            [canFinish]="studySession.events().length > 0 && !reviewReturn() && !fromDiscipline()" (finish)="finishSession()"
             [nextTitle]="nextQuestion()?.title" [editing]="editing()" [(selected)]="selected"
             [saving]="saving()" [loading]="loading()" [error]="error()"
             (confirmAnswer)="save()" (advance)="openNext()"

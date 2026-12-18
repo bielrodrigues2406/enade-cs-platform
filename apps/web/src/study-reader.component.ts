@@ -23,6 +23,7 @@ export class StudyReaderComponent {
   readonly position = input<{ index: number; total: number } | null>();
   readonly currentVersion = input<string | null>();
   readonly review = input(false);
+  readonly discipline = input("");
   readonly editing = input(false);
   readonly saving = input(false);
   readonly loading = input(false);
@@ -50,7 +51,7 @@ export class StudyReaderComponent {
     const count = this.position()?.total || 1;
     return Array.from({length: count <= 12 ? count : 1});
   });
-  readonly backLabel = computed(() => this.context() ? "Voltar à prova" : this.review() ? "Voltar ao caderno de erros" : "Voltar ao banco");
+  readonly backLabel = computed(() => this.discipline() ? "Voltar para " + this.discipline() : this.context() ? "Voltar à prova" : this.review() ? "Voltar ao caderno de erros" : "Voltar ao banco");
   readonly title = computed(() => {
     const q = this.question();
     return q.provenance ? "Questão " + q.provenance.questionNumber : q.title;

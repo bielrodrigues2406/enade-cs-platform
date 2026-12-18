@@ -1,4 +1,5 @@
 import "dotenv/config";
+import { createHash } from "node:crypto";
 import { Pool } from "pg";
 import { test, expect, type Page } from "@playwright/test";
 import { insertExam, insertOfficial, removeTestExams } from "../fixtures/official-questions";
@@ -426,4 +427,55 @@ test("a busca sugere a disciplina sem trocar a prova e o índice recupera falhas
   await page.route("**/api/catalog/disciplines", route => route.fulfill({ json: [] }));
   await page.getByRole("button", { name: "Computação", exact: true }).click();
   await expect(dialog.getByRole("status")).toContainText("Ainda não há");
+});
+
+test("disciplina abre a área, volta pelo histórico e leva o foco à busca", async ({ page }) => {
+  const errors = watchErrors(page);
+  await page.setViewportSize({ width: 320, height: 700 });
+  const address = ORIGIN + "/questoes?tracks=all&discipline=computacao";
+  await page.goto(address);
+  const panel = page.locator("app-discipline-page");
+  await expect(panel.getByRole("heading", { level: 1 })).toHaveText("Computação");
+  await expect(page).toHaveTitle("Computação · Caderno");
+  const row = panel.getByRole("button", { name: /^Algoritmos / });
+  await row.press("Enter");
+  await expect(page).toHaveURL(/discipline=computacao&area=Algoritmos$/);
+  await expect(panel).toHaveCount(0);
+  await page.goBack();
+  await expect(row).toBeVisible();
+  await panel.getByRole("button", { name: "Buscar nesta disciplina" }).click();
+  await expect(page.locator("#search")).toBeFocused();
+  await expect(page.locator("#catalog-results")).toContainText("questões");
+  expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBe(0);
+  expect(errors).toEqual([]);
+});
+
+test("uma revisão vencida abre em branco e a volta à disciplina compara primeira e última escolha", async ({ page }) => {
+  const errors = watchErrors(page);
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto(ORIGIN + "/questoes?tracks=all&discipline=computacao");
+  const panel = page.locator("app-discipline-page");
+  await expect(panel.locator(".start")).toHaveText(/Resolver questão/);
+  const session = (await page.context().cookies()).find(c => c.name === "enade_session")!;
+  const hash = createHash("sha256").update(session.value).digest("hex");
+  const seed = await pool.query(
+    `INSERT INTO answer_event(owner_id,version_id,option_id,correct,origin,answered_at)
+     SELECT b.identity_id,v.id,o.id,false,'STUDY',now()-interval '25 hours'
+     FROM browser_session b CROSS JOIN question_version v JOIN question_option o ON o.question_id=v.id
+     WHERE b.token_hash=$1 AND v.prompt LIKE 'TEST ONLY 2091: questão 2 sobre uma árvore%'
+       AND o.id<>v.correct_option_id LIMIT 1`, [hash]);
+  expect(seed.rowCount).toBe(1);
+  await page.reload();
+  await panel.getByRole("button", { name: "Refazer questão" }).press("Enter");
+  await expect(page.getByRole("radio").first()).toBeVisible();
+  await expect(page.getByRole("radio", { checked: true })).toHaveCount(0);
+  await page.getByRole("radio").first().check();
+  await page.getByRole("button", { name: "Confirmar resposta" }).click();
+  await page.locator(".dock").getByRole("button", { name: "Voltar para Computação" }).click();
+  await expect(panel.locator(".start")).toContainText("Resolver questão");
+  await panel.locator(".history summary").press("Enter");
+  await expect(panel.locator(".history li")).toContainText("Acertou ao refazer");
+  await expect(panel.locator(".letters")).toHaveText(/B.*→.*A/);
+  await expect(panel.locator(".note")).toHaveCount(0);
+  expect(errors).toEqual([]);
 });

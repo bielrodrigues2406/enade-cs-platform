@@ -1,3 +1,4 @@
+import { DisciplinePageComponent, type DisciplinePage } from "./discipline-page.component";
 import { DisciplineIndexComponent } from "./discipline-index.component";
 import { CatalogPracticeComponent } from "./catalog-practice.component";
 import { CatalogScopeComponent } from "./catalog-scope.component";
@@ -83,6 +84,7 @@ type Summary = {
 type CatalogFilters = { discipline?: string; tracks?: string; q: string; topic: string; area: string; year: string; origin: string };
 type Catalog = {
   discipline?: string;
+  overview?: DisciplinePage;
   disciplineMatch?: { id: string; name: string; count: number };
   items: Summary[];
   total: number;
@@ -162,6 +164,7 @@ export type Question = Summary & {
     CatalogPreviewComponent,
     CatalogScopeComponent,
     DisciplineIndexComponent,
+    DisciplinePageComponent,
     CatalogPracticeComponent,
     StudyReaderComponent,
     SavedListComponent,
@@ -294,6 +297,8 @@ class App {
   catalogScope = "";
   discipline = "";
   readonly disciplineName = signal("");
+  readonly overview = signal<DisciplinePage | null>(null);
+  readonly fromDiscipline = signal(false);
   readonly disciplineMatch = signal<Catalog["disciplineMatch"]>(undefined);
   readonly studySession = new StudySession();
   selected = "";
@@ -788,6 +793,7 @@ class App {
     const request = ++this.requestNumber;
     this.previewId.set(null);
     this.lastCatalogRequest = { filters: { ...filters }, offset, navigation };
+    if (filters.discipline !== this.appliedFilters.discipline) this.overview.set(null);
     // A lista anterior permanece clicável enquanto a nova busca chega.
     const heading = document.getElementById("catalog-results")?.parentElement;
     this.pendingHeadingHeight.set(heading?.getBoundingClientRect().height ?? null);
@@ -799,7 +805,10 @@ class App {
       this.applyCatalog(catalog, filters, navigation);
       return catalog;
     } catch (err) {
-      if (request === this.requestNumber) this.error.set(this.message(err));
+      if (request === this.requestNumber) {
+        this.overview.set(null);
+        this.error.set(this.message(err));
+      }
       return null;
     } finally {
       if (request === this.requestNumber) this.loading.set(false);
@@ -811,7 +820,10 @@ class App {
     this.catalogAreas.set(catalog.facets.areas);
     this.catalogYears.set(catalog.facets.years);
     this.catalogUnclassified.set(catalog.facets.unclassified);
+    const leftPage = this.overview() && !catalog.overview && !this.question() && navigation === "push";
+    this.overview.set(catalog.total ? catalog.overview ?? null : null);
     this.disciplineName.set(catalog.discipline ?? "");
+    if (leftPage) this.focusMain();
     this.disciplineMatch.set(catalog.disciplineMatch);
     this.catalogTotal.set(catalog.total);
     this.catalogAnswered.set(catalog.answeredTotal);
@@ -930,13 +942,19 @@ class App {
   }
   private catalogAnchor?: CatalogAnchor;
 
+  openDisciplineQuestion(id: string) {
+    if (this.loading() || this.overview()?.next?.id !== id) return;
+    this.catalogAnchor = undefined;
+    void this.open(id, true, true);
+  }
+
   openFromCatalog(id: string, button: HTMLButtonElement) {
     this.catalogAnchor = { id, top: button.getBoundingClientRect().top };
     void this.open(id);
   }
 
-  async open(id: string, retry = false) {
-    if (!this.leavePersonalDraft(() => void this.open(id, retry))) return;
+  async open(id: string, retry = false, fromDiscipline = false) {
+    if (!this.leavePersonalDraft(() => void this.open(id, retry, fromDiscipline))) return;
     if (this.authBusy()) return;
     const request = ++this.requestNumber;
     this.loading.set(true);
@@ -944,6 +962,7 @@ class App {
     try {
       const q = await this.api<Question>("questions/" + encodeURIComponent(id));
       if (request !== this.requestNumber) return;
+      this.fromDiscipline.set(fromDiscipline);
       this.showQuestion(q, retry, request);
       this.resume.record({ kind: "question", id: q.id, title: q.title, completed: !retry && !!q.answer, trackId: this.appliedFilters.tracks ? null : this.tracks.activeTrackId() });
     } catch (err) {
@@ -989,6 +1008,7 @@ class App {
   }
   back() {
     if (this.saving() || this.authBusy() || this.curationBusy() || this.practiceBusy() || !this.leaveExam(() => this.back())) return;
+    this.fromDiscipline.set(false);
     const anchor = this.catalogAnchor;
     const currentId = this.question()?.id;
     this.beginSectionChange();
@@ -1100,6 +1120,7 @@ class App {
     };
     const year = value("year", 4);
     const discipline = value("discipline", 64);
+    if (discipline !== this.appliedFilters.discipline) this.overview.set(null);
     this.appliedFilters = location.pathname === "/questoes"
       ? { tracks: value("tracks", 1524) || (discipline ? "all" : ""), ...(discipline ? { discipline } : {}),
           q: value("q", 120), topic: value("topic", 80), area: value("area", 80), year: /^(20[0-9]{2}|2100)$/.test(year) ? year : "",
@@ -1149,6 +1170,7 @@ class App {
       return;
     }
     this.studySession.reset();
+    this.fromDiscipline.set(false);
     this.beginSectionChange();
     this.error.set("");
     this.question.set(null);
@@ -1411,6 +1433,7 @@ class App {
     const page = this.publicPage();
     if (page?.kind === "missing") return MISSING_PAGE_TITLE;
     if (page || this.trackView()) return this.settledTitle();
+    if (this.overview() && this.sectionLabel() === "Banco de questões") return this.disciplineName() + " · Caderno";
     return DEFAULT_PAGE_TITLE;
   }
   /** Link de prova no rodapé: abre a página dentro do app; com modificador, deixa o navegador abrir. */
@@ -1513,6 +1536,8 @@ class App {
     this.session.set({ mode: "account", ...account });
   }
   private clearStudyState() {
+    this.overview.set(null);
+    this.fromDiscipline.set(false);
     this.studySession.reset();
     this.sessionError.set("");
     this.reflectionState.set({ dirty: false, saving: false });
@@ -1695,7 +1720,7 @@ class App {
   // Posição só faz sentido quando a questão veio do catálogo atual.
   position() {
     const q = this.question();
-    if (!q || this.reviewReturn()) return null;
+    if (!q || this.fromDiscipline() || this.reviewReturn()) return null;
     const context = this.publicQuestion();
     if (context) return {index: context.position - 1, total: context.total};
     const index = this.rows().findIndex((row) => row.id === q.id);
@@ -1703,7 +1728,7 @@ class App {
   }
   nextQuestion() {
     const q = this.question();
-    if (!q || this.reviewReturn() || this.studySession.reviewing(q.id)) return null;
+    if (!q || this.fromDiscipline() || this.reviewReturn() || this.studySession.reviewing(q.id)) return null;
     // Na página pública, a próxima é a seguinte da prova (openNext segue o endereço dela).
     const context = this.publicQuestion();
     if (context) return context.next ? { id: "", title: context.next.title } : null;

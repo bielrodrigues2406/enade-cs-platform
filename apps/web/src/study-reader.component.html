@@ -104,7 +104,7 @@
         @if (canFinish()) {
           <button class="action" [attr.aria-disabled]="loading()" (click)="finish.emit()">Ver resultado</button>
         } @else {
-          <button class="action" (click)="exitReader.emit()">{{ review() ? "Ir ao caderno de erros" : context() ? "Todas as questões" : "Voltar à seleção" }}</button>
+          <button class="action" (click)="exitReader.emit()">{{ discipline() ? backLabel() : review() ? "Ir ao caderno de erros" : context() ? "Todas as questões" : "Voltar à seleção" }}</button>
         }
       }
     } @else {

@@ -1,0 +1,100 @@
+@let page = data();
+<div class="intro">
+  <div>
+    <span class="eyebrow">Disciplina</span>
+    <h1>{{ name() }}</h1>
+    <p>{{ total() }} {{ total() === 1 ? 'questão oficial' : 'questões oficiais' }} · {{ page.editions }} {{ page.editions === 1 ? 'edição' : 'edições' }}</p>
+  </div>
+  @if (page.covers.length) {
+    <div class="covers" aria-hidden="true">
+      @for (cover of page.covers; track cover) {
+        <img [src]="cover" alt="" (error)="$any($event.target).hidden = true" />
+      }
+    </div>
+  }
+</div>
+<div class="columns">
+  <section class="study" aria-label="Seu estudo">
+    @if (page.next; as next) {
+      <span class="eyebrow">{{ next.retry ? 'Hora de rever' : page.answered ? 'Ainda não respondida' : 'Para começar' }}</span>
+      <h2>{{ next.subject || next.title }}</h2>
+      <p>{{ next.family }} {{ next.year }} · Questão {{ next.number }}</p>
+    }
+    <div class="actions">
+      @if (page.next; as next) {
+        <button type="button" class="start" [attr.aria-disabled]="loading()" (click)="!loading() && study.emit(next.id)">
+          {{ next.retry ? 'Refazer questão' : 'Resolver questão' }} <span aria-hidden="true">→</span>
+        </button>
+      }
+      @if (plan(); as url) {
+        <app-catalog-practice [url]="url" area="" [subject]="name()" (busy)="busy.emit($event)" (launch)="launch.emit($event)" />
+      }
+    </div>
+    @if (page.answered) {
+      <details class="history">
+        <summary>{{ page.answered }} de {{ total() }} respondidas</summary>
+        <p>Acertos na primeira tentativa <b>{{ page.firstCorrect }}</b></p>
+        <p>Acertos na última tentativa <b>{{ page.correct }}</b></p>
+        <h3>Últimas respostas</h3>
+        <ul>
+          @for (item of page.recent; track $index) {
+            <li>
+              <div class="attempt">
+                <span>{{ item.subject || item.title }}</span>
+                <span class="letters">
+                  @if (item.firstLetter) {
+                    <span class="visually-hidden">Primeira resposta</span>{{ item.firstLetter }}
+                    <span aria-hidden="true">→</span><span class="visually-hidden">Última resposta</span>
+                  } @else { <span class="visually-hidden">Resposta</span> }
+                  {{ item.lastLetter }}
+                </span>
+              </div>
+              <small>{{ item.family }} {{ item.year }} · Q{{ item.number }} ·
+                <b [class.correct]="item.correct">{{ item.correct ? item.firstCorrect ? 'Acertou' : 'Acertou ao refazer' : 'Errou' }}</b>
+              </small>
+            </li>
+          }
+        </ul>
+        <small>Estudo livre, treinos e provas concluídos. Só entram as versões atuais.</small>
+      </details>
+      @if (page.ready) {
+        <p class="note">{{ page.ready }} {{ page.ready === 1 ? 'questão pronta' : 'questões prontas' }} para rever.</p>
+      } @else if (reviewDate()) {
+        <p class="note">Próxima revisão em {{ reviewDate() }}.</p>
+      }
+    }
+    <button type="button" class="text-button browse" (click)="browse()">Buscar nesta disciplina <span aria-hidden="true">↓</span></button>
+  </section>
+  <section class="frequency">
+    <h2>{{ byArea() ? 'O que mais caiu?' : 'Questões por ano' }}</h2>
+    @if (families().length > 1) {
+      <div role="group" aria-label="Comparar por prova" class="families">
+        @for (option of ['', ...families()]; track option) {
+          <button type="button" [attr.aria-pressed]="family() === option" (click)="selectFamily(option)">{{ option || 'Todas' }}</button>
+        }
+      </div>
+    }
+    @let rows = chart();
+    <div class="caption" aria-live="polite" aria-atomic="true">
+      <span>{{ byArea() ? "Área" : "Ano" }}<span class="visually-hidden"> · {{ family() || "Todas as provas" }}</span></span><span>Questões</span>
+    </div>
+    @for (row of rows.slice(0, expanded() ? rows.length : 5); track row.name) {
+      <button type="button" class="row" (click)="explore(byArea() ? 'area' : 'year', row.name)">
+        <span>{{ row.name }} <small>{{ row.editions }} {{ row.editions === 1 ? 'edição' : 'edições' }}</small></span>
+        <b>{{ row.count }}<span class="visually-hidden"> {{ row.count === 1 ? 'questão' : 'questões' }}</span></b>
+        <span aria-hidden="true" class="rule"><span [style.width.%]="100 * row.count / rows[0].count"></span></span>
+      </button>
+    }
+    @if (rows.length > 5) {
+      <button type="button" class="text-button more" [attr.aria-expanded]="expanded()" (click)="expanded.set(!expanded())">
+        {{ expanded() ? 'Mostrar menos' : 'Ver ' + (byArea() ? 'as ' + rows.length + ' áreas' : 'os ' + rows.length + ' anos') }}
+      </button>
+    }
+    @if (!family() && page.recurring; as repeat) {
+      <button type="button" class="repeat" (click)="explore('topic', repeat.subject)">
+        <span class="eyebrow">Caiu em {{ repeat.editions }} edições</span>
+        {{ repeat.subject }} <span aria-hidden="true">→</span>
+      </button>
+    }
+  </section>
+</div>
