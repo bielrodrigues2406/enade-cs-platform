@@ -613,14 +613,18 @@
   }
 }
 @media (max-width: 560px) {
-  /* Os quatro cadernos em grade 2×2 e ações pareadas cabem inteiros na primeira dobra até em 320 px. */
+  /* O código distingue as abas. O prefixo continua no nome acessível. */
   .ak-tabs {
     display: grid;
     width: 100%;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: var(--space-2);
+    grid-template-columns: repeat(auto-fit, minmax(min(3.75rem, 100%), 1fr));
+    gap: var(--space-1);
   }
-  .ak-tab { min-height: 48px; padding: var(--space-2) var(--space-3); }
+  .ak-tab { min-height: 46px; padding: var(--space-1); align-items: center; }
+  .ak-tab-prefix { position: absolute; clip-path: inset(50%); }
+  .ak-quick { gap: 0 var(--space-3); }
+  .ak-toolbar { gap: var(--space-2); }
+  .ak-actions .text-button { min-height: 44px; padding: 0; }
   .ak-facts {
     gap: var(--space-1) var(--space-3);
     font-size: var(--text-xs);

@@ -5,7 +5,7 @@
         <a href="/" class="brand" aria-label="Caderno, início" (click)="openHome($event)">
           <ng-container *ngTemplateOutlet="brandMark" /><span class="brand-name">Caderno</span>
         </a>
-        @if (!booting() && !bootError() && !accountView() && !landingMode() && tracks.availableTracks().length) {
+        @if (!booting() && !bootError() && !accountView() && !landingMode() && !answerKeyView() && tracks.availableTracks().length) {
           <app-exam-shelf
             #shelf
             [tracks]="tracks.tracks()"

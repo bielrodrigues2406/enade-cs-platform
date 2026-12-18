@@ -201,7 +201,7 @@
 /* Em uma tela estreita, o zoom do texto reduz a largura disponível em rem. */
 header { container: topbar / inline-size; }
 .study-menu-trigger svg { display: none; }
-@container topbar (max-width: 17rem) {
+@container topbar (max-width: 18.5rem) {
   .brand-name, .study-menu-trigger span { display: none; }
   .header-brand-group, .header-actions { gap: 2px; }
   .header-brand-group > app-exam-shelf { padding-left: 0; border: 0; }

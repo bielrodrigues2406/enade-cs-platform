@@ -236,6 +236,7 @@ test("a capa e o assunto da primeira questão identificam o caderno antes de exi
     await page.goto("/gabarito-2026" + query);
     const picker = page.getByRole("region", { name: "Qual é o seu caderno?" });
     await expect(picker.getByRole("button")).toHaveCount(4);
+    await expect(page.locator("header app-exam-shelf")).toHaveCount(0);
     await expect(picker.getByRole("alert")).toHaveCount(query.includes("caderno") ? 1 : 0);
     await expect(page.locator("app-answer-key-table, app-answer-key-notebook")).toHaveCount(0);
     expect(await noHorizontalScroll(page)).toBe(true);

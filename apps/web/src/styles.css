@@ -2942,15 +2942,6 @@ app-question-content { display: block; }
 .landing-mode .header-actions .text-button:hover:not(:disabled) {
   background: var(--color-surface-sunken);
 }
-.landing-mode .header-register {
-  border-color: var(--color-action);
-  background: var(--color-action);
-  color: var(--color-on-action);
-}
-.landing-mode .header-register:hover:not(:disabled) {
-  border-color: var(--color-action-hover);
-  background: var(--color-action-hover);
-}
 /* Na página pública, o rodapé segue a largura das seções e encosta no fechamento. */
 .landing-mode .site-footer {
   width: min(1320px, 100% - 48px);
