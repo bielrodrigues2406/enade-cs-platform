@@ -416,21 +416,19 @@
                         {{ hasEdition(row) ? row.topic : rowMeta(row).join(' · ') }}
                         @if (row.answered) { <span class="state"> · Resposta salva</span> }
                       </p>
+                      @if (row.origin === "OFFICIAL") {
+                        <button type="button" class="peek" [attr.aria-expanded]="previewing"
+                          [attr.aria-label]="(previewing ? 'Ocultar enunciado: ' : 'Ver enunciado: ') + label.heading"
+                          (click)="previewId.set(previewing ? null : row.id)">
+                          {{ previewing ? "Ocultar enunciado" : "Ver enunciado" }}
+                          <svg viewBox="0 0 16 16" aria-hidden="true"><path d="m3 6 5 5 5-5"/></svg>
+                        </button>
+                      }
                     </div>
-                    @if (row.origin === "OFFICIAL") {
-                      <button type="button" class="peek" [attr.aria-expanded]="previewing"
-                        [attr.aria-label]="(previewing ? 'Fechar prévia: ' : 'Prévia: ') + label.heading"
-                        (click)="previewId.set(previewing ? null : row.id)">
-                        <svg viewBox="0 0 24 24" aria-hidden="true">
-                          <path d="M2 12Q12 -2 22 12Q12 26 2 12Z"/><circle cx="12" cy="12" r="3.5"/>
-                        </svg>
-                        {{ previewing ? "Fechar" : "Prévia" }}
-                      </button>
-                    }
                     @if (previewing) {
                       @defer (on immediate) {
                         <app-catalog-preview [id]="row.id" />
-                      } @placeholder { <p role="status">Abrindo prévia…</p> }
+                      } @placeholder { <p role="status">Abrindo enunciado…</p> }
                     }
                   </li>
                 }

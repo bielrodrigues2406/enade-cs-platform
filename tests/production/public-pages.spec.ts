@@ -653,7 +653,7 @@ test("a prévia da lista não substitui a questão em andamento", async ({ page 
   const original = await marker();
   expect(original).toContain(EDITION + "/q3");
   await page.goto(ORIGIN + "/questoes");
-  const preview = page.getByRole("button", { name: /^Prévia:/ }).first();
+  const preview = page.getByRole("button", { name: /^Ver enunciado:/ }).first();
   const solve = page.locator(".question-list .solve").first();
   await expect(solve).toHaveText(/\S/);
   await expect(page.locator(".question-list .edition-line").first()).toContainText(/\d{4}/);
@@ -664,7 +664,7 @@ test("a prévia da lista não substitui a questão em andamento", async ({ page 
   await expect(page.locator("app-study-reader")).toHaveCount(0);
   expect(Math.abs(await position() - before)).toBeLessThan(2);
   expect(await marker()).toBe(original);
-  await page.getByRole("button", { name: /^Fechar prévia:/ }).click();
+  await page.getByRole("button", { name: /^Ocultar enunciado:/ }).click();
   await expect(preview).toBeFocused();
 });
 
