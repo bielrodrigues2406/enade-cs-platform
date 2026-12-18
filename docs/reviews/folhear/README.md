@@ -1,3 +1,5 @@
+[Nova rodada · da capa ao mapa, vídeos e comparativos](entrada/README.md)
+
 # Folhear uma prova
 
 [390 × 844](folhear-390x844.mp4) · [1440 × 960](folhear-1440x960.mp4) · [Comparação com #107](referencia.mp4)
