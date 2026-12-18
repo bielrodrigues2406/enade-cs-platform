@@ -10,21 +10,21 @@
     </div>
   }
   <section class="daily-goal" aria-labelledby="daily-title">
-    <h2 id="daily-title">{{ s.goalChosen ? "Meta diária" : "Quer definir uma meta?" }}</h2>
-    @if (!s.goalChosen) { <p>Escolha quantas questões resolver por dia, se quiser.</p> }
+    <h2 id="daily-title">Questões por dia</h2>
+    @if (!s.goalChosen) { <p>A meta é opcional.</p> }
     <div class="goal-picker" role="radiogroup" aria-label="Meta de questões por dia">
       @for (goal of goals; track goal) {
-        <label [class.is-on]="s.goalChosen && s.goal === goal">
-          <input type="radio" name="goal" [value]="goal" [checked]="s.goalChosen && s.goal === goal" (change)="chooseGoal(goal)" [disabled]="savingGoal()" />
+        <label [class.is-on]="selectedGoal() === goal">
+          <input type="radio" name="goal" [value]="goal" [checked]="selectedGoal() === goal" (change)="chooseGoal(goal)" [disabled]="pendingGoal() !== null && pendingGoal() !== goal" />
           {{ goal }}
         </label>
       }
     </div>
     <p role="status">
       @if (s.goalChosen) {
-      @if (s.today >= s.goal) { Meta alcançada com {{ s.today }} {{ s.today === 1 ? "questão" : "questões" }} hoje. }
-      @else if (s.goal - s.today === 1) { Falta 1 questão hoje. }
-      @else { Faltam {{ s.goal - s.today }} questões hoje. }
+        @if (s.today >= s.goal) { Meta alcançada com {{ s.today }} {{ s.today === 1 ? "questão" : "questões" }} hoje. }
+        @else if (s.goal - s.today === 1) { Falta 1 questão hoje. }
+        @else { Faltam {{ s.goal - s.today }} questões hoje. }
       }
     </p>
     @if (error()) { <p class="field-error" role="alert">{{ error() }}</p> }

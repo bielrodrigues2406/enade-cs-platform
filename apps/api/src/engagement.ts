@@ -98,7 +98,10 @@ export async function engagement(owner: string): Promise<Engagement> {
     const count = counts.get(day) ?? 0;
     return { day, count, met: count >= goal, forgiven: forgiven.includes(day) };
   });
-  const achievements = await evaluateAchievements(owner, { best, metGoal: [...counts.values()].some((n) => n >= goal) });
+  const achievements = await evaluateAchievements(owner, {
+    best: chosenGoal === null ? 0 : best,
+    metGoal: chosenGoal !== null && [...counts.values()].some((n) => n >= goal),
+  });
   return { goal, goalChosen: chosenGoal !== null, today: counts.get(today) ?? 0, streak, best, days, achievements };
 }
 

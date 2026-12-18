@@ -16,7 +16,11 @@ export class ProgressComponent {
   readonly engagement = inject(EngagementService);
   readonly goals = GOALS;
   readonly weekdays = WEEKDAYS;
-  savingGoal = signal(false);
+  readonly pendingGoal = signal<number | null>(null);
+  readonly selectedGoal = computed(() => {
+    const state = this.engagement.state();
+    return this.pendingGoal() ?? (state?.goalChosen ? state.goal : null);
+  });
   readonly showAllMedals = signal(false);
   error = signal("");
 
@@ -42,15 +46,15 @@ export class ProgressComponent {
   }
 
   async chooseGoal(goal: number) {
-    if (this.savingGoal()) return;
-    this.savingGoal.set(true);
+    if (this.pendingGoal() !== null) return;
+    this.pendingGoal.set(goal);
     this.error.set("");
     try {
       await this.engagement.setGoal(goal);
     } catch (error) {
       this.error.set(error instanceof Error ? error.message : "Não foi possível salvar a meta.");
     } finally {
-      this.savingGoal.set(false);
+      this.pendingGoal.set(null);
     }
   }
 

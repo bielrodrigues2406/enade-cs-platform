@@ -13,11 +13,11 @@ test("answering fills today's goal, unlocks a medal and shows it in Conquistas",
   await expect(page.locator("app-correction")).toBeVisible();
   await page.getByRole("button", { name: "Voltar ao banco" }).click();
   await openAccountMenu(page);
-  await expect(page.getByRole("button", { name: /^Atividade de hoje: 1 questão/ })).toBeVisible();
+  await expect(page.getByRole("button", { name: /^Hoje · 1 questão/ })).toBeVisible();
   await expect(page.getByText("Conquista desbloqueada")).toBeVisible();
   await expect(page.getByText("Primeiro passo").first()).toBeVisible();
 
-  await page.getByRole("button", { name: /^Atividade de hoje/ }).click();
+  await page.getByRole("button", { name: /^Hoje ·/ }).click();
   await expect(page.getByRole("heading", { name: "Conquistas", level: 1 })).toBeVisible();
   await expect(page.getByText("1 dia de estudo nos últimos 7 dias")).toBeVisible();
   await expect(page.getByRole("radio", { checked: true })).toHaveCount(0);
