@@ -19,8 +19,8 @@ Sem lote oficial conferido, R1 sai com conteúdo autoral identificado como tal. 
 | ID | Tarefa | Dono | Status | Depende de | Branch / PR | Arquivos principais |
 | --- | --- | --- | --- | --- | --- | --- |
 | DESIGN-CAD | Marca **Caderno**, estante de provas no topo, menu por capacidade da prova, crédito da banca por família e telas redesenhadas em quatro etapas ([DESIGN-CADERNO](DESIGN-CADERNO.md)); bastão de design e `apps/web` com o Claude por decisão de Gabriel (04/12); **desde 12/12, o design passa ao Codex (GPT) e o Claude avalia** | Codex (design) · Claude (avaliação) | etapas A, B e D prontas para revisão; C substituída pelo porte do laboratório (PORT-1a–1d e PORT-2 integrados pelo #106; PORT-3 em andamento: questão e correção no celular no patamar dos vídeos do #107, em revisão; ENEM a seguir) | `POS-PUB1` (#100) | [#106](https://github.com/bielrodrigues2406/enade-cs-platform/pull/106), `claude/design-caderno`; PORT-3 em `claude/elegant-einstein-u5hxy5` | `apps/web/src/landing*`, `course-page.ts`, `course-exam.component.*`, `cover-shelf.component.*`, `exam-index.component.*`, `cover-flight.ts`, `apps/web/src/exam-shelf.component.*`, `study-navigation*`, `exam-tracks.ts`, `origin-label.ts`, `home-snapshot.ts`, `question-content.component.*`, `answer-feedback.component.*`, `answer-dock.component.*`, `question-options.ts`, `exam.component.*`, `catalog-row.ts`, `styles.css` (paleta), [DESIGN-CADERNO](DESIGN-CADERNO.md) |
-| INT-1 | Fechamento do design: integrar a pilha #120, #122–#126 numa branch nova a partir da `main`, só com código, testes e textos (sem binários); renumerar `039_official_only_practice` para 042; desfazer as regressões R1 (mapa com aparência de desativado), R2 (veredito invisível em 516 de 520 oficiais; corrigida em 17/12 para não repetir as letras) e R3 ("Explicação" no lugar de "Por que é a X?"); R4: responder questão oficial em imagem pela letra ([DESIGN-CLOSE-PLAN](DESIGN-CLOSE-PLAN.md) §4) | Codex · revisão: Claude | em revisão: alterações pedidas (R2 repetitivo, comparação em texto, R4) | D29, D30 | [#127](https://github.com/bielrodrigues2406/enade-cs-platform/pull/127), `codex/fechamento-integracao` | `public-edition.component.css`, `correction.component.html`, `migrations/042_official_only_practice.sql` |
-| MOV-1 | Portar o movimento do laboratório: riscar alternativa, atalhos A–E/Shift/Enter/←→ com opção no "Aa", gesto horizontal no celular, troca de questão sem quadro vazio, transição capa → prova, entrada da correção; movimento reduzido e CLS ≤ 0,02 na troca ([DESIGN-CLOSE-PLAN](DESIGN-CLOSE-PLAN.md) §5) | Codex · revisão: Claude | backlog | INT-1 | — | `question-content.component.*`, `exam.component.*`, `correction.component.*`, `design/lab/site/js/exam.js`, `open-prova.js` |
+| INT-1 | Fechamento do design: integrar a pilha #120, #122–#126 numa branch nova a partir da `main`, só com código, testes e textos (sem binários); renumerar `039_official_only_practice` para 042; desfazer as regressões R1 (mapa com aparência de desativado), R2 (veredito invisível em 516 de 520 oficiais; corrigida em 17/12 para não repetir as letras) e R3 ("Explicação" no lugar de "Por que é a X?"); R4: responder questão oficial em imagem pela letra ([DESIGN-CLOSE-PLAN](DESIGN-CLOSE-PLAN.md) §4) | Codex · revisão: Claude | em revisão: R2 e R4 aplicados em 18/12; falta o veredito visível no acerto | D29, D30 | [#127](https://github.com/bielrodrigues2406/enade-cs-platform/pull/127), `codex/fechamento-integracao` | `public-edition.component.css`, `correction.component.html`, `migrations/042_official_only_practice.sql` |
+| MOV-1 | Portar o movimento do laboratório: riscar alternativa, atalhos A–E/Shift/Enter/←→ com opção no "Aa", gesto horizontal no celular, troca de questão sem quadro vazio, transição capa → prova, entrada da correção; movimento reduzido e CLS ≤ 0,02 na troca ([DESIGN-CLOSE-PLAN](DESIGN-CLOSE-PLAN.md) §5) | Codex · revisão: Claude | em revisão no [#135](https://github.com/bielrodrigues2406/enade-cs-platform/pull/135) (topo de uma pilha #127→#135) | INT-1 | `codex/gestos-de-leitura` | `question-gestures.directive.ts`, `study-reader.component.*`, `exam.component.*`, `correction.component.*` |
 | LEIT-1a | ADR-021 (blocos de leitura em texto puro, situação conferida, papel PAGE/FIGURE da imagem) e migration 043; piloto ENADE 2021 Bacharelado (33 questões) em `held/`; limpar ruído de figura nos enunciados ([DESIGN-CLOSE-PLAN](DESIGN-CLOSE-PLAN.md) §6) | Claude | pronta | — | `claude/elegant-einstein-u5hxy5` ou branch própria | `docs/ADR-021-*.md`, `migrations/043_*.sql`, `held/` |
 | LEIT-1b | Conferir o piloto de leitura bloco a bloco contra o PDF (quem extrai não confere, ADR-010) | Antigravity | backlog | LEIT-1a | — | `held/` |
 | LEIT-1c | Exibir os blocos conferidos como corpo de leitura abaixo de 768 px (≥ 16 px calculados), com "Ver original" a um toque e rótulo da ADR-010; desktop sem mudança | Codex · revisão: Claude | backlog | INT-1, LEIT-1a; merge após LEIT-1b; D31 | — | `question-content.component.*`, `original-zoom.component.*` |
@@ -278,6 +278,23 @@ Pedido de Gabriel após o panorama: analisar Todas do ENEM e estudar referência
 ## Diário (handoffs)
 
 Entradas mais novas no topo. Formato: data · agente · tarefa · branch@commit · estado · próximo passo.
+
+- **18/12/2026 · Claude → Codex / Gabriel · Revisão do MOV-1 (#135, `ac82dde`) no navegador, 390 e 1440 px · `claude/elegant-einstein-u5hxy5` · referência, sem PR:**
+  - **Aprovado:**
+    - R4: a questão oficial em imagem é respondida pela letra, e a Q10 de 2011 não mostra mais a transcrição errada;
+    - a correção sem repetição;
+    - a edição sem a lista duplicada;
+    - riscar com Shift+letra ou pelo botão, preservado ao trocar de questão e sem chamada à API;
+    - teclado (letras, Enter, ← →) e deslizar nos dois sentidos;
+    - movimento reduzido sem animação e CLS 0 na troca.
+  - **Falta:**
+    - **Veredito no acerto:** depois de acertar, a tela mostra só "E · Gabarito", igual a consultar o gabarito. O veredito ficou só no `aria-label`. O R2 pede a linha visível "Você acertou." / "Você errou.", sem letras.
+    - **Entrada:** ainda lista as provas três vezes (RED-1).
+  - **Processo:**
+    - a pilha voltou a ter 9 níveis (#127→#135, 71 commits, cerca de 7.100 linhas de código fora de `docs`), sem merge;
+    - #129–#133 trazem funções novas do Banco, fora do plano, com as migrations 044 e 045 reservadas;
+    - o pacote inicial subiu de 450,42 kB (#127) para 466,75 kB;
+    - os vídeos estão na branch `codex/midia-edicao`, fora das branches de código.
 
 - **17/12/2026 · Claude → Codex / Gabriel · Revisão do INT-1 (#127, `aacc7ea`) no navegador real e correção da especificação · `claude/elegant-einstein-u5hxy5` · referência, sem PR:**
   - **Correção repetitiva** (390 e 1440, ENADE 2011 Q10 e 2021 Q12):
