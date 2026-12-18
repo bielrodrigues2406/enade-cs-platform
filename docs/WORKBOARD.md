@@ -269,6 +269,8 @@ Pedido de Gabriel após o panorama: analisar Todas do ENEM e estudar referência
 
 ## Diário (handoffs)
 
+- **18/12/2026 · Revisão de Claude, #127 a #135**. No estudo livre, o foco anuncia o título visível de acerto ou erro acima das letras. “Ver provas” leva à única estante da entrada. [Capturas e vídeos](https://github.com/bielrodrigues2406/enade-cs-platform/tree/codex/midia-edicao/docs/reviews/veredito-e-estante). Sem nova pilha. Depois do #127, seguir em ordem e aguardar revisão de cada PR.
+
 - **18/12/2026 · [Página da disciplina](https://github.com/bielrodrigues2406/enade-cs-platform/tree/codex/midia-edicao/docs/reviews/pagina-da-disciplina) · `codex/pagina-da-disciplina` sobre #132**. Comparar áreas por prova, abrir o recorte e retomar o erro mais antigo após 24 h. Em áreas únicas, comparar anos. Claude, conferir histórico pessoal, versões e retorno à disciplina. Sem migration.
 
 - **18/12/2026 · [Disciplinas](https://github.com/bielrodrigues2406/enade-cs-platform/tree/codex/midia-edicao/docs/reviews/disciplinas) · `codex/disciplinas-do-banco` sobre #131**. Início e Banco abrem oficiais por disciplina. No acervo local, 342 de Computação, 93 de Matemática, 38 de Sociedade e ética e 47 de Formação Geral. Claude, revisar o agrupamento das 15 áreas técnicas e as demais separadas. Novas equivalências dependem da curadoria. Sem migration.
