@@ -410,7 +410,10 @@ test("disciplinas abrem o Banco global pelo início, refinam por área e sobrevi
 
 test("a busca sugere a disciplina sem trocar a prova e o índice recupera falhas", async ({ page }) => {
   await page.goto(ORIGIN + "/questoes?q=computacao");
-  await page.getByRole("button", { name: /Computação em todas as provas/ }).click();
+  const suggestion = page.getByRole("button", { name: /Computação em todas as provas/ });
+  await expect(suggestion).toBeVisible();
+  await expect(page.getByText("Nenhuma questão nesta seleção")).toHaveCount(0);
+  await suggestion.click();
   await expect(page).toHaveURL(/tracks=all&discipline=computacao$/);
   await expect(page.getByLabel("Buscar questão")).toHaveValue("");
   await page.route("**/api/catalog/disciplines", route => route.fulfill({ status: 503 }), { times: 1 });

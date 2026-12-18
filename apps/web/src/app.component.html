@@ -375,10 +375,14 @@
                 }
               </div>
             </form>
-            <div class="list-heading" [style.min-height.px]="loading() ? pendingHeadingHeight() : null">
+            @let suggested = matchingDiscipline();
+            <div class="list-heading" [class.found-discipline]="suggested && !catalogTotal()" [style.min-height.px]="loading() ? pendingHeadingHeight() : null">
               <h2 id="catalog-results" class="catalog-progress" tabindex="-1" aria-live="polite" aria-atomic="true">
                 @if (loading()) {
                   Carregando…
+                } @else if (suggested && !catalogTotal()) {
+                  Disciplina encontrada
+                  <span class="visually-hidden">{{ suggested.name }}, {{ suggested.count }} questões oficiais</span>
                 } @else {
                   {{ catalogTotal() }} {{ catalogTotal() === 1 ? "questão" : "questões" }}
                   @if (catalogAnswered()) {
@@ -403,10 +407,17 @@
                     (busy)="practiceBusy.set($event)" (launch)="openCatalogPractice($event)" />
                 }
               }
-              @if (matchingDiscipline(); as subject) {
+              @if (suggested) {
                 <button type="button" class="text-button area-only"
-                  (click)="openPublicPath('/questoes?tracks=all&discipline=' + subject.id)">
-                  {{ subject.name }} em todas as provas ({{ subject.count }}) →
+                  (click)="openPublicPath('/questoes?tracks=all&discipline=' + suggested.id)">
+                  @if (catalogTotal()) {
+                    {{ suggested.name }} em todas as provas ({{ suggested.count }}) →
+                  } @else {
+                    <span><strong>{{ suggested.name }}</strong> em todas as provas
+                      <small>{{ suggested.count }} {{ suggested.count === 1 ? "questão oficial" : "questões oficiais" }}</small>
+                    </span>
+                    <span aria-hidden="true">→</span>
+                  }
                 </button>
               } @else if (matchingArea(); as match) {
                 <button type="button" class="text-button area-only" (click)="restrictToArea(match)">Só da área {{ match }}</button>
@@ -420,11 +431,13 @@
                 @if (discipline) { <button (click)="clearFilters()">Limpar filtros</button> }
               </div>
             } @else if (!loading() && rows().length === 0) {
-              <div class="empty">
-                <h3>Nenhuma questão nesta seleção</h3>
-                <p>Experimente outra palavra ou remova os filtros.</p>
-                <button (click)="clearFilters()">Limpar filtros</button>
-              </div>
+              @if (!suggested) {
+                <div class="empty">
+                  <h3>Nenhuma questão nesta seleção</h3>
+                  <p>Experimente outra palavra ou remova os filtros.</p>
+                  <button (click)="clearFilters()">Limpar filtros</button>
+                </div>
+              }
             } @else {
               <ol class="question-list">
                 @for (row of rows(); track row.id) {
