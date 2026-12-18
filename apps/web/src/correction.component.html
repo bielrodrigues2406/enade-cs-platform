@@ -10,8 +10,11 @@
       </div>
     }
   } @else {
-    <div #verdict id="comparison" class="summary verdict" tabindex="-1" role="group"
-      [attr.aria-label]="a.correct ? 'Você acertou.' : 'Você errou.'">
+    <div id="comparison" class="summary">
+      <h2 #verdict class="verdict" tabindex="-1" [class.right]="a.correct" [class.wrong]="!a.correct">
+        <span aria-hidden="true">{{ a.correct ? "✓" : "✕" }}</span>
+        {{ a.correct ? "Você acertou." : "Você errou." }}
+      </h2>
       @if (paragraphs().length) {
         <button type="button" class="text-button jump" (click)="navigate.emit({ target: reason, start: false })">Por quê? <span aria-hidden="true">↓</span></button>
       }
