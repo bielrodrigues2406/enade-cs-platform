@@ -111,7 +111,7 @@ test("server HTML, CSP, responsive layout and CLS stay healthy on /enade/computa
     }).observe({ type: "largest-contentful-paint", buffered: true });
   });
 
-  for (const [trackPath, expectedTitle, expectedKicker] of [
+  for (const [trackPath, expectedTitle, expectedHeading] of [
     ["/enade/computacao", "ENADE Computação: questões oficiais com gabarito · Caderno", /^ENADE Computação/],
     ["/poscomp", "POSCOMP: questões oficiais com gabarito · Caderno", /^POSCOMP/],
   ] as const) {
@@ -125,8 +125,7 @@ test("server HTML, CSP, responsive layout and CLS stay healthy on /enade/computa
     // 2. Renderização real no Chromium sob CSP real, teclado e 4 larguras.
     await page.setViewportSize({ width: 1440, height: 900 });
     await page.goto(`${ORIGIN}${trackPath}`, { waitUntil: "networkidle" });
-    await expect(page.getByRole("heading", { name: "Estude pelas provas que já caíram.", level: 1 })).toBeVisible();
-    await expect(page.locator(".in-kicker")).toHaveText(expectedKicker);
+    await expect(page.getByRole("heading", { name: expectedHeading, level: 1 })).toBeVisible();
     await expect(page.getByRole("heading", { name: "Como é a prova.", level: 2 })).toBeVisible();
     await expect(page).toHaveTitle(expectedTitle);
     await page.waitForTimeout(300);

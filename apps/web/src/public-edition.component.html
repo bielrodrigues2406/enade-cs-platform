@@ -16,7 +16,7 @@
     }
     @case ("ready") {
       @if (edition(); as data) {
-        <div class="pe-overview">
+        <div class="pe-overview" [class.on-paper]="paper()">
           <div>
             <div class="pe-intro">
               @if (index()?.cover?.images?.[0]; as cover) {
@@ -30,7 +30,7 @@
                 </p>
               </div>
             </div>
-            <div class="pe-actions">
+            <div class="pe-actions" [hidden]="paper()">
               @if (data.questions[0]; as first) {
                 <a class="pe-start" [href]="first.path" (click)="follow($event, first.path)">
                   Começar pela questão {{ first.number }}
@@ -45,6 +45,9 @@
             <ul class="pe-sources" aria-label="Documentos oficiais">
               <li><a [href]="data.exam.url" target="_blank" rel="noopener noreferrer">Prova oficial (PDF)</a></li>
               <li><a [href]="data.answerKey.url" target="_blank" rel="noopener noreferrer">{{ keyLabel(data.answerKey.finality) }} (PDF)</a></li>
+              <li><button #toggle type="button" class="text-button" [attr.aria-expanded]="paper()" (click)="paper.set(!paper())">
+                {{ paper() ? 'Voltar ao mapa' : 'Resolvi no papel' }}
+              </button></li>
             </ul>
           </div>
           @if (slots().length) {
@@ -77,7 +80,15 @@
           }
         </div>
 
-        <section class="pe-list" aria-labelledby="pe-questions-title">
+        @defer (when paper()) {
+          <app-paper-sheet [hidden]="!paper()" [edition]="data" (close)="toggle.focus(); paper.set(false)" />
+        } @placeholder {
+          <div [hidden]="!paper()" role="status">Abrindo a folha…</div>
+        } @error {
+          <p role="alert" [hidden]="!paper()">Não foi possível carregar a folha. Atualize a página para tentar de novo.</p>
+        }
+
+        <section [hidden]="paper()" class="pe-list" aria-labelledby="pe-questions-title">
           <h2 id="pe-questions-title">Questões da prova</h2>
           <ol class="pe-questions">
             @for (question of data.questions; track question.path) {
@@ -95,17 +106,8 @@
           </ol>
         </section>
 
-        <footer class="pe-colophon" aria-label="Procedência e independência">
-          <p>
-            <strong>Procedência:</strong> questões e gabarito oficiais atribuídos a
-            <strong>{{ data.family.authorCredit }}</strong>, sempre gratuitos. Comentários e classificações
-            são assistidos por IA e identificados em cada questão; na dúvida, vale o PDF oficial.
-          </p>
-          <p>
-            Projeto educacional independente, sem vínculo institucional com Inep, MEC, SBC ou Fundatec.
-            Ajuste de crédito ou retirada:
-            <a href="mailto:direitos@cadernocc.com.br">direitos&#64;cadernocc.com.br</a>.
-          </p>
+        <footer class="pe-colophon" aria-label="Créditos da prova">
+          <p><strong>{{ data.family.authorCredit }}</strong> · Prova e gabarito oficiais. Classificações e comentários com auxílio de IA.</p>
         </footer>
       }
     }

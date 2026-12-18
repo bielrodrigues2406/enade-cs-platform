@@ -19,6 +19,7 @@ import { LEVELS, TRAP_LABELS, type Confidence, type CoreArea, type CoreConcept, 
   styleUrl: "./core-area.component.css",
 })
 export class CoreAreaComponent {
+  @Input({ required: true }) enade!: boolean;
   @Input({ required: true }) slug!: string;
   /** Lição pedida pelo endereço (/biblioteca/<área>/<conceito>); null mostra a área. */
   @Input() lesson: string | null = null;

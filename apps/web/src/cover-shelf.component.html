@@ -23,7 +23,6 @@
               [class.is-miss]="searching() && !found(book).length"
               [href]="href(book)"
               [attr.data-path]="book.path"
-              [attr.aria-label]="label(book)"
               (click)="follow($event, href(book))"
             >
               <span class="vt-cover">
@@ -44,11 +43,16 @@
                   nenhuma de {{ book.numbers.length }}
                 }
               </span>
-              <span class="vt-print" [style.--cols]="book.numbers.length" aria-hidden="true">
-                @for (number of book.numbers; track number; let tickIndex = $index) {
-                  <i class="vt-tick" [class.on]="lit(book, number)" [style.--d.ms]="waveDelay(bookIndex, tickIndex)"></i>
-                }
-              </span>
+              @if (searching()) {
+                <span class="visually-hidden">questões sobre “{{ query() }}”</span>
+              }
+              @if (searching() && found(book).length) {
+                <span class="vt-print" [style.--cols]="book.numbers.length" aria-hidden="true">
+                  @for (number of book.numbers; track number; let tickIndex = $index) {
+                    <i class="vt-tick" [class.on]="lit(book, number)" [style.--d.ms]="waveDelay(bookIndex, tickIndex)"></i>
+                  }
+                </span>
+              }
             </a>
           </li>
         }

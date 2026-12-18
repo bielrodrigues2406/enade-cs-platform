@@ -14,12 +14,12 @@ export type ResultRow = {
 export class StudySession {
   readonly events = signal<string[]>([]);
   readonly results = signal<ResultRow[] | null>(null);
-  private retryId = "";
+  private reviewId = "";
 
   reset() {
     this.events.set([]);
     this.results.set(null);
-    this.retryId = "";
+    this.reviewId = "";
   }
 
   restore(eventIds: unknown) {
@@ -49,12 +49,12 @@ export class StudySession {
     this.results.set([...rows.values()]);
   }
 
-  repeat(id: string) {
-    this.retryId = id;
+  review(id: string) {
+    this.reviewId = id;
     const number = this.results()?.find(row => row.id === id)?.questionNumber;
     this.results.set(null);
     return number;
   }
 
-  repeating(id: string) { return id === this.retryId; }
+  reviewing(id: string) { return id === this.reviewId; }
 }

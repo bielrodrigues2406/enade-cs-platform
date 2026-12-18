@@ -208,6 +208,9 @@
 }
 .nb-drawer-trigger {
   display: flex;
+  min-width: 0;
+  flex-wrap: wrap;
+  overflow-wrap: anywhere;
   align-items: center;
   justify-content: space-between;
   gap: var(--space-2);

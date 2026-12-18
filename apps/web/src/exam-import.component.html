@@ -66,7 +66,8 @@
           <li>
             <strong>ENADE {{ item.year }} · {{ item.modality.toLowerCase() }}</strong>
             <span class="admin-role">{{ stateLabel[item.state] }}</span>
-            <span class="muted">{{ item.confirmed }} confirmadas · {{ item.excluded }} fora · {{ item.total }} questões</span>
+            <span class="muted">{{ item.confirmed }} {{ item.confirmed === 1 ? 'confirmada' : 'confirmadas' }} ·
+              {{ item.excluded }} fora · {{ item.total }} {{ item.total === 1 ? 'questão' : 'questões' }}</span>
             <button type="button" class="text-button" (click)="open(item.id)">Abrir</button>
           </li>
         }
@@ -97,14 +98,15 @@
       </section>
     }
     <div class="import-progress">
+      @let progress = counts();
       <p>
-        <strong>{{ counts().confirmed }}</strong> confirmadas ·
-        <strong>{{ counts().pending }}</strong> a conferir ·
-        {{ counts().total }} questões
+        <strong>{{ progress.confirmed }}</strong> {{ progress.confirmed === 1 ? 'confirmada' : 'confirmadas' }} ·
+        <strong>{{ progress.pending }}</strong> a conferir ·
+        {{ progress.total }} {{ progress.total === 1 ? 'questão' : 'questões' }}
       </p>
       @if (current.state === "READY") {
-        <button type="button" (click)="publish()" [disabled]="busy() || !counts().confirmed">
-          Publicar {{ counts().confirmed }} confirmadas
+        <button type="button" (click)="publish()" [disabled]="busy() || !progress.confirmed">
+          Publicar {{ progress.confirmed }} {{ progress.confirmed === 1 ? 'questão' : 'questões' }}
         </button>
       }
     </div>

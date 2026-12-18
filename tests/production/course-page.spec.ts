@@ -17,7 +17,6 @@ const ENADE_YEARS = [2091, 2090];
 const POSCOMP_YEAR = 2090;
 /** Assunto que só cai no ENADE 2091 e no POSCOMP 2090. */
 const TERM = "árvore";
-const HEADING = "Estude pelas provas que já caíram.";
 const pool = new Pool({ connectionString: process.env.DATABASE_URL });
 let api: ApiServer | null = null;
 
@@ -85,9 +84,9 @@ const examSection = (page: Page) => page.getByRole("region", { name: "Como é a 
 test("the course page presents the course, shelves only its exams and its areas open the bank", async ({ page }) => {
   const errors = watchErrors(page);
   await page.goto(ORIGIN + "/enade/computacao");
-  await expect(page.getByRole("heading", { level: 1 })).toHaveText(HEADING);
-  await expect(page.locator(".in-kicker")).toHaveText(/^ENADE Computação · Bacharelado$/);
-  await expect(page.locator(".in-lead")).toHaveText(/provas oficiais do ENADE Computação, de \d{4} a \d{4}, questão por questão, com o gabarito do Inep\./);
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("ENADE Computação");
+  await expect(page.locator(".in-kicker")).toHaveText("Bacharelado");
+  await expect(page.locator(".in-lead")).toHaveText(/provas oficiais de \d{4} a \d{4}, com o gabarito do Inep\./);
   await expect(page).toHaveTitle("ENADE Computação: questões oficiais com gabarito · Caderno");
 
   // Só as provas do curso; o nome da prateleira não leva à própria página.
@@ -124,7 +123,7 @@ test("Isso já caiu? searches the course, and another scope carries the subject 
 
   await page.getByLabel("Onde buscar").selectOption("poscomp");
   await expect(page).toHaveURL(`${ORIGIN}/poscomp?q=%C3%A1rvore`);
-  await expect(page.locator(".in-kicker")).toHaveText(/^POSCOMP/);
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("POSCOMP");
   await expect(search(page)).toBeFocused();
   await expect(page.locator(".vt-book.is-hit")).toHaveCount(1);
   await expect(page.locator(`.vt-book[data-path="/poscomp/${POSCOMP_YEAR}"]`)).toHaveClass(/is-hit/);
@@ -138,7 +137,7 @@ test("Isso já caiu? searches the course, and another scope carries the subject 
 
 test("the header Provas link leaves the course page for the index on the home page", async ({ page }) => {
   await page.goto(ORIGIN + "/poscomp");
-  await expect(page.getByRole("heading", { level: 1 })).toHaveText(HEADING);
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("POSCOMP");
   await page.getByRole("navigation", { name: "Principal" }).getByRole("link", { name: "Provas" }).click();
   await expect(page).toHaveURL(`${ORIGIN}/#todas-as-provas`);
   const index = page.locator("#todas-as-provas");
@@ -152,9 +151,8 @@ test("a course without published exams says they are on the way and offers no se
   test.skip(tracks.find((track) => track.id === "pnd-computacao")?.available !== false, "a PND já tem provas publicadas neste banco");
   const errors = watchErrors(page);
   await page.goto(ORIGIN + "/pnd/computacao");
-  await expect(page.getByRole("heading", { level: 1 })).toHaveText("As provas estão a caminho.");
-  await expect(page.locator(".in-kicker")).toHaveText(/^PND Computação/);
-  await expect(page.locator(".in-lead")).toHaveText(/^As questões oficiais da PND Computação estão em preparação\./);
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("PND Computação");
+  await expect(page.locator(".in-lead")).toHaveText(/^Questões oficiais em preparação\./);
   await expect(search(page)).toHaveCount(0);
   await expect(page.getByRole("button", { name: "Buscar um assunto" })).toHaveCount(0);
   // O formato da prova vale mesmo antes das questões; as áreas só com o banco.

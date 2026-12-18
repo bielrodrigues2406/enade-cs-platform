@@ -1,3 +1,5 @@
+import { ReadingPanelComponent } from "./reading-panel.component";
+import { ReadingPreferences, lessMotion } from "./reading-preferences";
 import { type CatalogAnchor, restoreCatalogAnchor } from "./catalog-return";
 import { CatalogPreviewComponent } from "./catalog-preview.component";
 import { FamilyInk } from "./family-ink.service";
@@ -149,6 +151,7 @@ export type Question = Summary & {
     "[attr.data-ink]": "ink.get(tracks.activeTrack()?.family?.id)",
   },
   imports: [
+    ReadingPanelComponent,
     CatalogPreviewComponent,
     StudyReaderComponent,
     SavedListComponent,
@@ -183,6 +186,16 @@ export type Question = Summary & {
   styleUrl: "./app-shell.css",
 })
 class App {
+  readonly reading = inject(ReadingPreferences);
+  readonly readingOpen = signal(false);
+
+  @HostListener("document:keydown.alt.0", ["$event"])
+  readingShortcut(event: Event) {
+    if (document.querySelector("dialog[open], :popover-open")) return;
+    event.preventDefault();
+    this.readingOpen.set(true);
+  }
+
   readonly mascot = inject(MascotService);
   readonly tracks = inject(TrackService);
   readonly ink = inject(FamilyInk);
@@ -240,12 +253,6 @@ class App {
     return false;
   }
 
-  editAnswer() {
-    if (!this.leavePersonalDraft(() => this.editAnswer())) return;
-    this.selected = "";
-    this.error.set("");
-    this.editing.set(true);
-  }
   rows = signal<Summary[]>([]);
   readonly previewId = signal<string | null>(null);
   catalogTopics = signal<string[]>([]);
@@ -519,7 +526,7 @@ class App {
       if (location.pathname === "/") history.replaceState(null, "", `/#${id}`);
       return;
     }
-    target.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+    target.scrollIntoView({ behavior: lessMotion() ? "auto" : "smooth" });
     target.focus({ preventScroll: true });
   }
   /** Momento em que um aviso não atrapalha: nem apresentação, nem questão, treino, prova ou áreas de gestão. */
@@ -702,7 +709,7 @@ class App {
     if (this.loading() || this.authBusy()) return;
     this.reviewReturn.set(true);
     this.reviewCurrentVersion.set(item.currentVersionId);
-    await this.open(item.id, true);
+    await this.open(item.id, item.ready);
   }
   async loadCatalog(
     duringTransition = false,
@@ -788,11 +795,11 @@ class App {
     }
   }
 
-  repeatFromResult(id: string) {
-    const number = this.studySession.repeat(id);
+  reviewFromResult(id: string) {
+    const number = this.studySession.review(id);
     const edition = this.publicQuestion()?.edition.path;
     if (edition && number) this.openPublicPath(edition + "/q" + number);
-    else void this.open(id, true);
+    else void this.open(id);
   }
 
   exitReader() {
@@ -873,7 +880,7 @@ class App {
       const q = await this.api<Question>("questions/" + encodeURIComponent(id));
       if (request !== this.requestNumber) return;
       this.showQuestion(q, retry, request);
-      this.resume.record({ kind: "question", id: q.id, title: q.title, trackId: this.tracks.activeTrackId() });
+      this.resume.record({ kind: "question", id: q.id, title: q.title, completed: !retry && !!q.answer, trackId: this.tracks.activeTrackId() });
     } catch (err) {
       if (request === this.requestNumber) this.error.set(this.message(err));
     } finally {
@@ -901,7 +908,8 @@ class App {
       ) {
         if (answer.eventId) this.studySession.record(answer.eventId);
         const page = this.publicQuestion();
-        if (page) this.rememberEdition(q, page);
+        if (page) this.rememberEdition({ ...q, answer }, page);
+        else this.resume.record({ kind: "question", id: q.id, title: q.title, completed: true, trackId: this.tracks.activeTrackId() });
         this.question.set({ ...q, answer });
         this.editing.set(false);
         // Meta, sequência e conquistas mudam a cada resposta.
@@ -1246,7 +1254,8 @@ class App {
   }
 
   private rememberEdition(question: Question, page: PublicQuestion) {
-    this.resume.record({ kind: "question", id: question.id, title: question.title, path: page.path,
+    // O destino já é a correção, mesmo quando a resposta não bateu com o gabarito.
+    this.resume.record({ kind: "question", id: question.id, title: question.title, path: page.path, completed: !!question.answer,
       trackId: page.track.id, coverUrl: page.coverUrl, eventIds: this.studySession.events() });
   }
 
@@ -1272,9 +1281,8 @@ class App {
         this.studySession.restore(last.eventIds);
       }
       this.question.set(question);
-      const retry = this.studySession.repeating(question.id);
-      this.selected = retry ? "" : question.answer?.optionId || "";
-      this.editing.set(retry);
+      this.selected = question.answer?.optionId || "";
+      this.editing.set(false);
       this.publicQuestion.set(context);
       this.rememberEdition(question, context);
     } catch (err) {
@@ -1620,7 +1628,7 @@ class App {
   }
   nextQuestion() {
     const q = this.question();
-    if (!q || this.reviewReturn() || this.studySession.repeating(q.id)) return null;
+    if (!q || this.reviewReturn() || this.studySession.reviewing(q.id)) return null;
     // Na página pública, a próxima é a seguinte da prova (openNext segue o endereço dela).
     const context = this.publicQuestion();
     if (context) return context.next ? { id: "", title: context.next.title } : null;
@@ -1664,7 +1672,7 @@ class App {
     if (
       !!this.question() ||
       !doc.startViewTransition ||
-      matchMedia("(prefers-reduced-motion: reduce)").matches
+      lessMotion()
     ) {
       apply();
       return;

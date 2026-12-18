@@ -1,7 +1,7 @@
 import { Controller, Get, Query } from "@nestjs/common";
 import { fail } from "./api-error.js";
 import { db } from "./database.js";
-import { publicCatalog, type PublicCatalog } from "./public-catalog.js";
+import { collectionQuestion, publicCatalog, type PublicCatalog } from "./public-catalog.js";
 import { withoutMarkers } from "./public-page-html.js";
 import { fold, isPartialQuery, searchTerms, termPattern } from "./search-terms.js";
 
@@ -19,7 +19,9 @@ export const MAX_TERMS = 8;
  */
 const SUGGESTIONS = ["recursão", "árvore", "grafo", "complexidade", "pilha", "autômato", "TCP", "SQL", "compilador"];
 
-type IndexedQuestion = { trackId: string; editionPath: string; number: number; text: string; hasResolution: boolean };
+const PAGE_SIZE = 12;
+type SearchRow = { label: string; question: ReturnType<typeof collectionQuestion> };
+type IndexedQuestion = { trackId: string; editionPath: string; text: string; row: SearchRow };
 type Suggestion = { term: string; total: number };
 
 export type SearchIndex = {
@@ -44,6 +46,7 @@ export type SearchResult = {
   /** Quantas questões em cada trilha, no acervo inteiro, da trilha com mais para a com menos. */
   tracks: { id: string; total: number }[];
   suggestions: Suggestion[];
+  page?: { items: SearchRow[]; next: string | null };
 };
 
 type TextRow = { versionId: string; prompt: string; options: string };
@@ -61,10 +64,11 @@ export async function buildSearchIndex(catalog: PublicCatalog): Promise<SearchIn
   const rows = (await db.query<TextRow>(TEXT_SQL, [refs.map(({ question }) => question.versionId)])).rows;
   const texts = new Map(rows.map((row) => [row.versionId, row]));
   const questions = refs.flatMap(({ edition, question }) => {
-    const row = texts.get(question.versionId);
-    if (!row) return [];
-    const text = fold(`${withoutMarkers(row.prompt)} ${question.topic} ${question.subject ?? ""} ${row.options}`);
-    return [{ trackId: edition.trackId, editionPath: edition.path, number: question.number, text, hasResolution: question.hasResolution }];
+    const source = texts.get(question.versionId);
+    if (!source) return [];
+    const text = fold(`${withoutMarkers(source.prompt)} ${question.topic} ${question.subject ?? ""} ${source.options}`);
+    const row = { label: edition.label, question: collectionQuestion(question) };
+    return [{ trackId: edition.trackId, editionPath: edition.path, text, row }];
   });
   return { trackIds: catalog.tracks.map((track) => track.id), questions, suggestions: new Map() };
 }
@@ -86,19 +90,25 @@ export function findQuestions(index: SearchIndex, terms: readonly string[], trac
   if (!terms.length) return [];
   const patterns = terms.map(termPattern);
   return index.questions.filter((question) =>
-    (!resolved || question.hasResolution) && (trackId === null || question.trackId === trackId)
+    (!resolved || question.row.question.hasResolution) && (trackId === null || question.trackId === trackId)
     && patterns.every((pattern) => pattern.test(question.text)));
 }
 
 function byEdition(found: readonly IndexedQuestion[]): SearchResult["editions"] {
   const numbers = new Map<string, number[]>();
-  for (const question of found) numbers.set(question.editionPath, [...(numbers.get(question.editionPath) ?? []), question.number]);
+  for (const { editionPath, row } of found) {
+    const list = numbers.get(editionPath);
+    if (list) list.push(row.question.number);
+    else numbers.set(editionPath, [row.question.number]);
+  }
   return [...numbers].map(([path, list]) => ({ path, numbers: list }));
 }
 
 function byTrack(index: SearchIndex, found: readonly IndexedQuestion[]): SearchResult["tracks"] {
+  const counts = new Map<string, number>();
+  for (const question of found) counts.set(question.trackId, (counts.get(question.trackId) ?? 0) + 1);
   return index.trackIds
-    .map((id) => ({ id, total: found.filter((question) => question.trackId === id).length }))
+    .map((id) => ({ id, total: counts.get(id) ?? 0 }))
     .filter((track) => track.total > 0)
     .sort((a, b) => b.total - a.total);
 }
@@ -115,9 +125,21 @@ function suggestionsFor(index: SearchIndex, trackId: string | null, resolved: bo
   return list;
 }
 
+/** A continuação parte da última versão realmente exibida, mesmo se novas edições surgirem antes dela. */
+function searchPage(found: readonly IndexedQuestion[], after: string | null) {
+  const start = after === null ? 0 : found.findIndex(q => q.row.question.versionId === after) + 1;
+  if (after !== null && !start) fail("A lista mudou. Busque de novo.", 409);
+  const items = found.slice(start, start + PAGE_SIZE).map(q => q.row);
+  return { items, next: start + PAGE_SIZE < found.length ? items.at(-1)!.question.versionId : null };
+}
+
 /** Contrato de GET /api/search (docs/API.md). `query` já validada; `trackId`, uma trilha do índice ou null. */
-export function searchView(index: SearchIndex, query: string, trackId: string | null, resolved = false): SearchResult {
-  const everywhere = findQuestions(index, searchTerms(query), null, resolved);
+export function searchView(index: SearchIndex, query: string, trackId: string | null, resolved = false,
+  after?: string | null,
+): SearchResult {
+  const everywhere = after !== undefined && !query && resolved
+    ? index.questions.filter(q => q.row.question.hasResolution)
+    : findQuestions(index, searchTerms(query), null, resolved);
   const found = trackId === null ? everywhere : everywhere.filter((question) => question.trackId === trackId);
   return {
     query,
@@ -127,6 +149,7 @@ export function searchView(index: SearchIndex, query: string, trackId: string | 
     editions: byEdition(found),
     tracks: byTrack(index, everywhere),
     suggestions: suggestionsFor(index, trackId, resolved),
+    ...(after !== undefined && { page: searchPage(found, after) }),
   };
 }
 
@@ -150,10 +173,16 @@ function readTrack(index: SearchIndex, value: unknown): string | null {
 export class SearchController {
   @Get() async search(
     @Query("q") q: unknown, @Query("track") track: unknown, @Query("resolved") resolved: unknown,
+    @Query("page") page: unknown, @Query("after") after: unknown,
   ): Promise<SearchResult> {
     const query = readQuery(q);
     if (resolved !== undefined && resolved !== "1") fail("Filtro de resolução inválido.", 400);
+    if (page !== undefined && page !== "1") fail("Paginação inválida.", 400);
+    if (after !== undefined && (page !== "1" || typeof after !== "string" || !after || after.length > 512)) {
+      return fail("Referência de página inválida.", 400);
+    }
     const index = await searchIndex();
-    return searchView(index, query, readTrack(index, track), resolved === "1");
+    const cursor = page === "1" ? after ?? null : undefined;
+    return searchView(index, query, readTrack(index, track), resolved === "1", cursor);
   }
 }

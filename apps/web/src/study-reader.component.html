@@ -8,12 +8,14 @@
   </button>
   <strong>{{ source ? source.exam.examFamily + " " + source.exam.year : "Caderno" }}</strong>
   @if (at) {
-    <span class="resolution-position">@if (context()) {
+    <span class="resolution-position">
+      @if (context()) {
         <span class="visually-hidden">{{ at.index + 1 }} de {{ at.total }} nesta prova</span>
-        <span aria-hidden="true">{{ remaining(at.total - at.index - 1) }}</span>
+        @if (at.index + 1 === at.total) { <span aria-hidden="true">Última</span> }
       } @else {
         {{ at.index + 1 }} de {{ at.total }}<span class="visually-hidden"> nesta seleção</span>
-      }</span>
+      }
+    </span>
   }
   @if (source) {
     <button class="text-button bookmark" [attr.aria-pressed]="saved.has(q.id)" aria-label="Salvar questão"
@@ -31,7 +33,7 @@
 </div>
 
 <div class="pages" #page [style.margin-bottom.px]="dockHeight()">
-  <article [class.correcting]="!!result">
+  <article [class.correcting]="!!result" [class.spread]="!result && q.presentation === 'IMAGE' && !!q.images?.length">
     @if (saved.error()) { <p role="alert">{{ saved.error() }}</p> }
     @if (error()) {
       <div class="notice" role="alert" tabindex="-1">
@@ -42,30 +44,30 @@
         }
       </div>
     }
-    <p class="visually-hidden" aria-live="polite" aria-atomic="true">{{ retrySummary() }}</p>
     <h1 tabindex="-1">{{ title() }}</h1>
     @if (review()) {
-      <p class="note">{{ result ? "Resposta confirmada. Volte ao caderno para conferir as questões a retomar." : "Resolva novamente. A resposta anterior só será substituída após confirmar." }}</p>
+      @if (!result) { <p class="note">A resposta anterior só será substituída após confirmar.</p> }
       @if (currentVersion() && currentVersion() !== q.id) {
         <p class="note">Existe uma versão publicada mais recente. O resultado desta resolução usa o gabarito da versão {{ q.versionNumber }}.</p>
       }
     }
     @if (result) {
-      <app-correction [question]="q" [answer]="result">
-        <app-question-content class="study" [question]="q" />
-      </app-correction>
+      <app-correction [question]="q" [answer]="result"
+        (navigate)="navigateCorrection($event.target, $event.start)" />
       <app-question-concepts [versionId]="q.id" (open)="library.emit($event)" />
       @if (!result.correct) {
-        @defer (on immediate) {
-          <app-answer-reflection [versionId]="q.id" (stateChange)="reflection.emit($event)" />
-        }
+        <details class="personal-note">
+          <summary #note>Minha reflexão</summary>
+          @defer (on interaction(note)) {
+            <app-answer-reflection [versionId]="q.id" (stateChange)="reflection.emit($event)" />
+          }
+        </details>
       }
     } @else {
       <p class="subject">{{ q.subject || q.topic }}</p>
-      <app-question-content class="study" [question]="q" [assistReading]="true" />
-      <form id="respond" (submit)="submit($event)">
+      <ng-template #choices let-compact>
         <fieldset [disabled]="saving()" [class.figures]="!text()">
-          <legend>{{ text() ? "Selecione uma alternativa" : "Marque a alternativa da imagem" }}</legend>
+          <legend [class.visually-hidden]="compact || !text()">{{ text() ? "Selecione uma alternativa" : "Marque a alternativa da imagem" }}</legend>
           @for (option of q.options; track option.id; let i = $index) {
             <label [class.chosen]="selected() === option.id">
               <input type="radio" name="answer" [value]="option.id" [checked]="selected() === option.id"
@@ -76,15 +78,24 @@
             </label>
           }
         </fieldset>
+      </ng-template>
+      <ng-template #answerBesideOriginal>
+        <form class="beside" (submit)="submit($event)">
+          <ng-container [ngTemplateOutlet]="choices" [ngTemplateOutletContext]="{ $implicit: true }" />
+          <button type="submit" class="action" [attr.aria-disabled]="!selected() || saving() || loading()">
+            @if (selectedLetter(); as choice) { <span class="choice" aria-hidden="true">{{ choice }}</span> }
+            Confirmar resposta
+          </button>
+        </form>
+      </ng-template>
+      <app-question-content class="study" [question]="q" [assistReading]="true" [zoomAction]="answerBesideOriginal" />
+      <form id="respond" (submit)="submit($event)">
+        <ng-container [ngTemplateOutlet]="choices" />
       </form>
-      @if (q.presentation === "IMAGE" && text()) {
-        <p class="note">Alternativas transcritas. Em caso de diferença, vale a prova original.</p>
-      }
     }
   </article>
   <div class="dock" #dock>
     @if (result) {
-      <button class="text-button" (click)="retry.emit()">Refazer</button>
       @if (nextTitle(); as next) {
         <button class="action" [attr.aria-disabled]="loading()" (click)="advance.emit()" [attr.aria-label]="'Próxima questão: ' + next">
           {{ loading() ? "Abrindo…" : "Próxima questão" }} <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h18m-8-8 8 8-8 8"/></svg>

@@ -1,0 +1,34 @@
+<dialog #zoom class="zoom" aria-label="Questão ampliada" [class.split]="!!panel()" (close)="panel.set(null)">
+  <div class="zoom-head">
+    <div class="zoom-bar">
+      <button type="button" class="outline" aria-label="Reduzir original" [attr.aria-disabled]="scale() === 100" (click)="adjust(scale() - 25)">−</button>
+      <button type="button" class="text-button" [attr.aria-label]="'Ajustar à largura, ampliação de ' + scale() + '%'" (click)="adjust(100)">{{ scale() }}%</button>
+      <button type="button" class="outline" aria-label="Aumentar original" [attr.aria-disabled]="scale() === 500" (click)="adjust(scale() + 25)">+</button>
+      <button type="button" class="text-button" autofocus (click)="zoom.close()">Fechar</button>
+    </div>
+    @if (transcript() || action()) {
+      <div class="switches">
+        @if (transcript()) {
+          <button type="button" [attr.aria-expanded]="panel() === 'text'" (click)="toggle('text')">Texto</button>
+        }
+        @if (action()) {
+          <button type="button" [attr.aria-expanded]="panel() === 'action'" (click)="toggle('action')">{{ actionLabel() }}</button>
+        }
+      </div>
+    }
+  </div>
+  <div #viewport class="zoom-body" tabindex="0" role="region" aria-label="Original ampliado. Use as setas para deslocar."
+    (touchstart)="startPinch($event)" (touchmove)="pinch($event)" (touchend)="startPinch($event)"
+    (touchcancel)="startPinch($event)">
+    <div #paper class="paper" [style.width.%]="scale()">
+      @for (image of images(); track image.url) {
+        <img [src]="image.url" [width]="image.width" [height]="image.height" alt="" />
+      }
+    </div>
+  </div>
+  @if (panel()) {
+    <div #companion class="companion" role="region" tabindex="0" [attr.aria-label]="panel() === 'text' ? 'Transcrição' : actionLabel()">
+      <ng-container [ngTemplateOutlet]="panel() === 'text' ? transcript() : action()" />
+    </div>
+  }
+</dialog>

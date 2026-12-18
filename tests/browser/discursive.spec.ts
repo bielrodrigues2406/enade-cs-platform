@@ -64,8 +64,8 @@ test("an admin confirms a discursive item; a student writes, submits and self-as
   await expect(page.getByText("total 10 de 10 pontos")).toBeVisible();
   await page.getByLabel("Área").selectOption("Teoria da computação");
   await page.getByRole("button", { name: "Confirmar e seguir" }).click();
-  await page.getByRole("button", { name: "Publicar 1 confirmadas" }).click();
-  await expect(page.getByRole("status")).toContainText("1 questões publicadas");
+  await page.getByRole("button", { name: "Publicar 1 questão" }).click();
+  await expect(page.getByRole("status")).toContainText("1 questão publicada.");
 
   // Aluno (visitante): rascunho salvo sozinho, envio, padrão e autoavaliação.
   const studentContext = await browser.newContext();
@@ -76,6 +76,16 @@ test("an admin confirms a discursive item; a student writes, submits and self-as
   await student.getByRole("button", { name: /ENADE 2097 · Discursiva 3/ }).click();
   await expect(student.getByRole("heading", { name: "ENADE 2097 · Discursiva 3", level: 1 })).toBeVisible();
   await expect(student.getByRole("heading", { name: "Padrão de resposta" })).toHaveCount(0);
+  const expand = student.getByRole("button", { name: "Ampliar original" });
+  await expand.focus();
+  await expand.press("Enter");
+  const original = student.getByRole("dialog", { name: "Questão ampliada" });
+  await expect(original).toBeVisible();
+  await original.getByRole("button", { name: "Aumentar original" }).click();
+  await expect(original.getByRole("button", { name: "Ajustar à largura" })).toHaveText("225%");
+  await student.keyboard.press("Escape");
+  await expect(expand).toBeFocused();
+  await expect(student.locator("app-discursive")).not.toContainText("claude-autoconferencia");
   await student.getByLabel(/Sua resposta para/).fill("TEST ONLY resposta com os dois itens.");
   await expect(student.getByText("Rascunho salvo")).toBeVisible();
   await student.getByRole("button", { name: "Enviar e ver o padrão de resposta" }).click();

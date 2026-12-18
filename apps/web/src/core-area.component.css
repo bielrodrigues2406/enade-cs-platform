@@ -2,7 +2,7 @@
 .core-area-bar { margin-bottom: var(--space-4); }
 .core-area-head {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--space-6);
   align-items: start;
   padding-bottom: var(--space-6);
@@ -63,9 +63,6 @@
 .core-section { margin-top: var(--space-10); }
 
 /* Capa da área: faixa larga recortada, com a legenda de IA. */
-.core-cover { margin: 0; }
-.core-cover img { display: block; width: 100%; height: auto; aspect-ratio: 3 / 2; border-radius: 14px; border: 1px solid var(--color-border); }
-.core-cover figcaption { margin-top: var(--space-2); font-size: var(--text-xs); color: var(--color-text-muted); }
 .core-read { align-self: flex-start; min-height: 44px; font-weight: 600; }
 
 /* Conceitos (08/11): lista numerada em linhas, como um índice de caderno. Exemplo e questões abrem sob a linha. */
@@ -136,8 +133,6 @@
 .core-credit { font-size: var(--text-xs); color: var(--color-text-muted); }
 
 /* Com capa: título e capa lado a lado, confiança na linha de baixo. */
-.core-area-head.has-cover { grid-template-columns: minmax(0, 1fr) minmax(14rem, 22rem); }
-.core-area-head.has-cover .core-confidence { grid-column: 1 / -1; justify-self: start; }
 /* Índice das lições da área. */
 .core-lesson-index { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 17rem), 1fr)); gap: 0 var(--space-6); margin: var(--space-3) 0 0; padding: 0; list-style: none; border-top: 1px solid var(--color-border); }
 .core-lesson-index li { border-bottom: 1px solid var(--color-border); }
@@ -147,8 +142,6 @@
 @keyframes core-rise { from { opacity: 0; transform: translateY(8px); } }
 @keyframes core-grow { from { transform: scaleY(0); } }
 @media (max-width: 720px) {
-  .core-area-head, .core-area-head.has-cover { grid-template-columns: 1fr; }
-  .core-area-head.has-cover .core-cover { order: -1; }
   .core-confidence { width: 100%; }
   .core-confidence dl { flex: 1; }
   /* Celular e tablet estreito: número e texto em cima, autoavaliação na largura toda embaixo. */
@@ -166,4 +159,19 @@
 }
 @media (prefers-reduced-motion: reduce) {
   .core-concept, .core-edition-bar span { animation: none; }
+}
+.core-confidence { margin-top: var(--space-6); }
+
+.core-area { container: area / inline-size; overflow-wrap: anywhere; }
+.core-actions button { min-width: 0; max-width: 100%; white-space: normal; overflow-wrap: anywhere; }
+@container area (max-width: 16rem) {
+  .core-confidence { flex-wrap: wrap; }
+  .core-confidence dl { flex-basis: 100%; min-width: 0; }
+  .core-editions { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .core-concept-row { grid-template-columns: minmax(0, 1fr); }
+  .core-concept-actions { grid-column: 1; }
+  .core-rating { flex-direction: column; border-radius: var(--radius-sm); }
+  .core-level { border: 0; min-height: 44px; }
+  .core-level + .core-level { border-top: 1px solid var(--color-border); }
+  .core-concept-more { margin-left: 0; }
 }

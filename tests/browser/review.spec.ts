@@ -53,7 +53,7 @@ test("the error notebook supports retry, confirmed correction, filters, reload a
   await expect(
     page.getByRole("heading", { name: "Banco de questões", exact: true }),
   ).toBeVisible();
-  await track(context);
+  const owner = await track(context);
   await review(page);
   await expect(
     page.getByRole("heading", { name: "Ainda não há respostas salvas" }),
@@ -71,9 +71,10 @@ test("the error notebook supports retry, confirmed correction, filters, reload a
   await page
     .getByRole("button", { name: "Confirmar resposta", exact: true })
     .click();
-  await expect(page.getByRole("region", { name: "Resultado da resposta" })).toContainText(
-    "Você errou.",
-  );
+  await expect(page.locator(".verdict")).toHaveAccessibleName("Você errou.");
+  await review(page);
+  await expect(page.locator(".review-list li")).toHaveCount(1);
+  await expect(page.locator(".balance, .review-pagination, #review-topic")).toHaveCount(0);
   // A correct answer in another topic makes the filtered empty state meaningful.
   expect(
     (
@@ -82,14 +83,10 @@ test("the error notebook supports retry, confirmed correction, filters, reload a
       })
     ).status(),
   ).toBe(200);
-  await review(page);
-  await expect(
-    page.getByRole("region", { name: "Resumo das respostas salvas" }),
-  ).toContainText("de 2 questões distintas");
+  await page.reload(); // A segunda resposta foi gravada pela API com a tela aberta.
+  await expect(page.locator(".review-list li")).toHaveCount(1);
+  await expect(page.locator(".balance, .review-pagination")).toHaveCount(0);
   await page.getByLabel("Assunto para retomar").selectOption("Algoritmos");
-  await page
-    .getByRole("button", { name: "Filtrar erros", exact: true })
-    .click();
   await expect(
     page.getByRole("heading", {
       name: "Nenhuma questão a retomar neste assunto",
@@ -100,7 +97,7 @@ test("the error notebook supports retry, confirmed correction, filters, reload a
     .click();
   await expect(
     page.getByRole("button", {
-      name: /^(?:Revisar agora|Tentar novamente): Quando\ uma\ transação\ falha$/,
+      name: /^Ver correção: Quando\ uma\ transação\ falha$/,
       exact: true,
     }),
   ).toBeVisible();
@@ -135,14 +132,16 @@ test("the error notebook supports retry, confirmed correction, filters, reload a
   await page
     .getByRole("button", { name: "Tentar novamente", exact: true })
     .click();
-  const retry = page.getByRole("button", {
-    name: /^(?:Revisar agora|Tentar novamente): Quando\ uma\ transação\ falha$/,
-    exact: true,
-  });
+  await page.getByRole("button", { name: "Ver correção: Quando uma transação falha" }).click();
+  await expect(page.locator(".verdict")).toHaveAccessibleName("Você errou.");
+  await expect(page.getByRole("radio")).toHaveCount(0);
+  await pool.query("UPDATE answer SET updated_at=now() - interval '25 hours' WHERE owner_id=$1 AND question_id='demo-sql-v1'", [owner]);
+  await page.getByRole("button", { name: "Voltar ao caderno de erros", exact: true }).click();
+  const retry = page.getByRole("button", { name: "Revisar agora: Quando uma transação falha" });
   await retry.focus();
   await page.keyboard.press("Enter");
   await expect(page.getByRole("radio", { checked: true })).toHaveCount(0);
-  await expect(page.getByText("Resposta salva no histórico.", { exact: true })).toHaveCount(
+  await expect(page.locator("app-correction")).toHaveCount(
     0,
   );
   const correct = page.getByRole("radio", { name: /Atomicidade/ });
@@ -169,7 +168,7 @@ test("the error notebook supports retry, confirmed correction, filters, reload a
   await page
     .getByRole("button", { name: "Confirmar resposta", exact: true })
     .click();
-  await expect(page.getByRole("region", { name: "Resultado da resposta" })).toContainText("Você acertou.");
+  await expect(page.locator(".verdict")).toHaveAccessibleName("Você acertou.");
   await page
     .getByRole("button", { name: "Voltar ao caderno de erros" })
     .click();
@@ -231,19 +230,14 @@ test("a shrinking last page returns to an existing page after a confirmed correc
     client.release();
   }
   await review(page);
-  await page
-    .getByLabel("Assunto para retomar")
-    .selectOption("Paginação sintética");
-  await page
-    .getByRole("button", { name: "Filtrar erros", exact: true })
-    .click();
+  await expect(page.locator("#review-topic")).toHaveCount(0);
   await expect(
     page.getByRole("navigation", { name: "Paginação do caderno de erros" }),
   ).toContainText("Página 1 de 2");
   await page.getByRole("button", { name: "Próxima", exact: true }).click();
   await page
     .getByRole("button", {
-      name: /^(?:Revisar agora|Tentar novamente): Fixture\ caderno\ 21$/,
+      name: /^Revisar agora: Fixture\ caderno\ 21$/,
       exact: true,
     })
     .click();
@@ -253,19 +247,17 @@ test("a shrinking last page returns to an existing page after a confirmed correc
   await page
     .getByRole("button", { name: "Confirmar resposta", exact: true })
     .click();
-  await expect(page.getByRole("region", { name: "Resultado da resposta" })).toContainText("Você acertou.");
+  await expect(page.locator(".verdict")).toHaveAccessibleName("Você acertou.");
   await page
     .getByRole("button", { name: "Voltar ao caderno de erros" })
     .click();
   await expect(
     page.getByRole("navigation", { name: "Paginação do caderno de erros" }),
-  ).toContainText("Página 1 de 1");
-  await expect(page.getByLabel("Assunto para retomar")).toHaveValue(
-    "Paginação sintética",
-  );
+  ).toHaveCount(0);
+  await expect(page.locator(".review-list li")).toHaveCount(20);
   await expect(
     page.getByRole("button", {
-      name: /^(?:Revisar agora|Tentar novamente): Fixture\ caderno\ 21$/,
+      name: /^Revisar agora: Fixture\ caderno\ 21$/,
       exact: true,
     }),
   ).toHaveCount(0);
@@ -333,7 +325,7 @@ test("a late review response cannot reveal account history after logout in anoth
     ).toBeVisible();
     await expect(
       tab.getByRole("button", {
-        name: /^(?:Revisar agora|Tentar novamente): Quando\ uma\ transação\ falha$/,
+        name: /^Ver correção: Quando\ uma\ transação\ falha$/,
         exact: true,
       }),
     ).toHaveCount(0);
@@ -365,15 +357,17 @@ test("the topic table filters the notebook to one topic with honest counts", asy
     ).toBe(200);
   await review(page);
   const table = page.getByRole("table", { name: /por assunto/ });
+  await expect(table).toHaveCount(0);
+  await page.getByText("Desempenho por assunto", { exact: true }).click();
   await expect(table.getByRole("row", { name: /Redes/ })).toContainText("1");
   await table
-    .getByRole("button", { name: "Retomar assunto: Redes", exact: true })
+    .getByRole("button", { name: "Filtrar assunto: Redes", exact: true })
     .click();
   await expect(page.getByLabel("Assunto para retomar")).toHaveValue("Redes");
   await expect(page.locator(".review-list > li")).toHaveCount(1);
   await expect(
     page.getByRole("button", {
-      name: /^(?:Revisar agora|Tentar novamente): Entrega\ confiável\ de\ um\ fluxo$/,
+      name: /^Ver correção: Entrega\ confiável\ de\ um\ fluxo$/,
       exact: true,
     }),
   ).toBeVisible();

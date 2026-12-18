@@ -270,11 +270,6 @@
 
 :host { --color-accent: var(--color-study); --color-focus: var(--color-study); }
 .return-home { color: var(--color-study-ink); }
-.dateline { font: var(--text-xs) var(--font-mono); letter-spacing: .06em; color: var(--color-text-muted); margin: 0; }
-.return-home h1 { font: 750 clamp(2.25rem,6vw,3.5rem)/1.12 var(--font-ui); letter-spacing: -.055em; margin: var(--space-2) 0 0; }
-.return-home i { color: var(--color-study); font-style: normal; }
-.return-tools { display: flex; align-items: center; justify-content: space-between; gap: var(--space-2); flex-wrap: wrap; padding-top: var(--space-2); }
-.return-tools button { padding-inline: 0; font-size: var(--text-md); }
 /* Abertura com a mesma hierarquia da última questão. */
 .home-cover {
   --color-on-cover-muted: var(--color-text-muted);
@@ -293,7 +288,6 @@
 .cover-primary:hover:not(:disabled) { border-color: var(--color-action-hover); background: var(--color-action-hover); color: var(--color-on-action); }
 .home-cover .cover-weeks li { border-color: var(--color-border-control); }
 .home-answer-key { display: block; padding-block: var(--space-3); color: var(--color-study); font-size: var(--text-md); }
-.board-head h2 { font-size: var(--text-xl); letter-spacing: -.03em; }
 .todo-card button { padding: 0; color: var(--color-study); background: transparent; border-color: transparent; width: auto; align-self: flex-start; }
 .todo-card button:hover:not(:disabled) { background: transparent; border-color: transparent; text-decoration: underline; }
 .todo-card button::after { content: " →"; }
@@ -302,14 +296,18 @@
   .cover-actions, .cover-actions button { width: 100%; }
   .todo-group .todo-card { gap: 0; padding-bottom: var(--space-1); }
 }
-.todo-card { border: 0; border-top: 1px solid var(--color-border); padding: var(--space-4) 0; border-radius: 0; background: transparent; }
+.todo-card { animation: none; border: 0; border-top: 1px solid var(--color-border); padding: var(--space-4) 0; border-radius: 0; background: transparent; }
 .todo-text strong { color: var(--color-study-ink); font: 570 var(--text-lg)/1.35 var(--font-reading); }
 .home-board { margin-top: var(--space-5); }
 .home-answer-key { margin-top: 0; }
 .home-aside .mascot-intro { margin: 0; }
-@media (max-width: 360px) {
-  .return-tools button { font-size: var(--text-sm); }
+.home-cover h1 { overflow-wrap: anywhere; text-wrap: balance; }
+
+.cover-date { display: flex; align-items: center; gap: 0 var(--space-4); flex-wrap: wrap; }
+.cover-date .text-button { padding: 0; min-height: 44px; font: 530 var(--text-md) var(--font-ui); letter-spacing: 0; }
+.home-todo .todo-card { align-items: center; }
+.home-todo .todo-card button { min-height: 44px; align-self: center; }
+.home-todo .todo-text { flex-basis: 13rem; overflow-wrap: anywhere; }
+@media (max-width: 600px) {
+  .home-todo .todo-card button { width: auto; text-align: start; }
 }
-.local-bookmark { display: grid; gap: var(--space-3); }
-.local-bookmark .todo-text { overflow-wrap: anywhere; }
-.cover-head .todo-group { margin: 0; flex: 1 1 20rem; }

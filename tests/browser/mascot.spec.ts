@@ -35,9 +35,12 @@ test("a wrong answer keeps a personal reflection, protects its draft and shows i
   await page.getByRole("radio", { name: /Isolamento/ }).check();
   await page.getByRole("button", { name: "Confirmar resposta" }).click();
   const text = page.getByRole("textbox", { name: "Seu raciocínio" });
+  await expect(page.locator(".letters")).toBeVisible();
+  await expect(text).toHaveCount(0);
+  await page.getByText("Minha reflexão", { exact: true }).press("Enter");
   await expect(text).toBeEnabled();
   await text.fill("Confundi isolamento com desfazer uma transação incompleta.");
-  await page.getByRole("button", { name: "Refazer", exact: true }).click();
+  await page.getByRole("button", { name: "Voltar ao banco", exact: true }).click();
   const dialog = page.getByRole("dialog", { name: "Sair sem guardar a reflexão?" });
   await expect(dialog).toBeVisible();
   await dialog.getByRole("button", { name: "Continuar escrevendo" }).click();

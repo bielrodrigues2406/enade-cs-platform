@@ -123,7 +123,7 @@ async function answerSQL(page: Page) {
     .click();
   await page.getByRole("radio", { name: /Atomicidade/ }).check();
   await page.getByRole("button", { name: "Confirmar resposta" }).click();
-  await expect(page.getByRole("region", { name: "Resultado da resposta" })).toContainText("Você acertou.");
+  await expect(page.locator(".verdict")).toHaveAccessibleName("Você acertou.");
 }
 
 test("signup preserves guest answers; logout isolates; another browser resumes account without guest merge", async ({
@@ -202,12 +202,12 @@ test("signup preserves guest answers; logout isolates; another browser resumes a
       .click();
     await other.getByRole("radio", { name: /^Alternativa [A-E]: TCP$/ }).check();
     await other.getByRole("button", { name: "Confirmar resposta" }).click();
-    await expect(other.getByRole("region", { name: "Resultado da resposta" })).toContainText("Você acertou.");
+    await expect(other.locator(".verdict")).toHaveAccessibleName("Você acertou.");
     await other.goto("/perfil");
     const login = other.locator("app-account form");
     await expect(login).toBeVisible();
     await expect(
-      other.getByText(/não passa para a conta ao entrar/),
+      other.getByText(/como visitante ficam fora do histórico desta conta/),
     ).toBeVisible();
     await login.getByLabel("E-mail", { exact: true }).fill(accountEmail);
     await login.getByLabel("Senha", { exact: true }).fill("Senha errada 2026!");
@@ -281,8 +281,8 @@ test("signup preserves guest answers; logout isolates; another browser resumes a
       .getByRole("button", { name: "Revisar: Quando uma transação falha" })
       .click();
     await expect(
-      other.locator(".compare .right"),
-    ).toContainText("Atomicidade");
+      other.locator(".letters .right"),
+    ).toHaveText(/B\s*Gabarito/);
   } finally {
     await otherContext.close();
   }
@@ -398,7 +398,7 @@ test("logout in another tab clears a pending save and rejects its late UI respon
     await expect(
       tab.getByRole("button", { name: "Resolver: Quando uma transação falha" }),
     ).toBeVisible();
-    await expect(tab.getByText("Resposta salva no histórico.", { exact: true })).toHaveCount(
+    await expect(tab.locator("app-correction")).toHaveCount(
       0,
     );
   } finally {
@@ -451,7 +451,7 @@ test("a delayed logout blocks study actions until the guest catalog replaces acc
     );
     // The controls from the old account cannot dispatch new filters or question reads.
     await expect(
-      page.getByRole("button", { name: "Filtrar", exact: true }),
+      page.getByRole("button", { name: "Buscar", exact: true }),
     ).toHaveCount(0);
     await expect(
       page.getByRole("button", { name: /^(Resolver|Revisar):/ }),
@@ -487,7 +487,7 @@ test("a delayed logout blocks study actions until the guest catalog replaces acc
     await expect(
       page.getByRole("radio", { name: /Atomicidade/ }),
     ).not.toBeChecked();
-    await expect(page.getByText("Resposta salva no histórico.", { exact: true })).toHaveCount(
+    await expect(page.locator("app-correction")).toHaveCount(
       0,
     );
   } finally {

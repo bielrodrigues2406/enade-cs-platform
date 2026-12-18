@@ -75,9 +75,10 @@ export class ShelfPanelComponent {
       const { signal } = this.request;
       this.loading.set(track.id);
       try {
-        const data = await requestJson<Collection>("/api/collection", { signal });
+        const data = await requestJson<Collection>("/api/collection?track=" + encodeURIComponent(track.id), { signal });
         if (signal.aborted) return;
-        this.collection.set(data);
+        const previous = this.collection()?.tracks.filter(entry => entry.id !== track.id) ?? [];
+        this.collection.set({ tracks: [...previous, ...data.tracks] });
       } catch {
         if (!signal.aborted) this.failed.set(track.id);
         return;

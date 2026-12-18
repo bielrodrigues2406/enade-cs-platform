@@ -1,0 +1,80 @@
+<section aria-labelledby="paper-title">
+  <h2 #title id="paper-title" tabindex="-1">
+    @if (checked()) {
+      @let hits = marked().length - mistakes().length;
+      {{ hits }} {{ hits === 1 ? 'acerto' : 'acertos' }} em {{ marked().length }}
+    } @else {
+      Folha de respostas
+    }
+  </h2>
+  <p class="edition">{{ edition().label }}</p>
+  @if (failed()) {
+    <p role="alert">Não foi possível abrir a folha desta edição.</p>
+    <button type="button" (click)="load()">Tentar de novo</button>
+  } @else if (!items().length) {
+    <p role="status">Abrindo a folha…</p>
+  } @else if (!checked()) {
+    <div class="instructions">
+      <p>Só as questões publicadas. As marcas ficam nesta página, fora do histórico.</p>
+      @if (blocks().length > 1) {
+        <select #jump aria-label="Ir para as questões" (change)="go(jump.selectedIndex)">
+          @for (group of blocks(); track group[0].versionId; let i = $index) {
+            <option [selected]="block() === i">{{ questionNumber(group[0].number) }}–{{ questionNumber(group[group.length - 1].number) }}</option>
+          }
+        </select>
+      }
+    </div>
+    <div class="sheet" #sheet>
+      @for (item of blocks()[block()]; track item.versionId) {
+        <div class="row" role="group" [attr.aria-label]="'Questão ' + item.number" (keydown)="type($event, item)">
+          <b aria-hidden="true">{{ questionNumber(item.number) }}</b>
+          @for (letter of item.letters; track letter) {
+            <button type="button" [attr.aria-pressed]="marks().get(item.versionId) === letter"
+              (click)="mark(item, letter)">{{ letter }}</button>
+          }
+        </div>
+      }
+      <div class="controls">
+        @if (blocks()[block() + 1]; as next) {
+          <button type="button" class="outline" (click)="go(block() + 1)">
+            {{ questionNumber(next[0].number) }}–{{ questionNumber(next[next.length - 1].number) }} <span aria-hidden="true">→</span>
+          </button>
+        }
+        <button type="button" class="check" [attr.aria-disabled]="marks().size === 0" (click)="review(true)">
+          Conferir{{ marks().size ? ' (' + marks().size + ')' : '' }}
+        </button>
+      </div>
+    </div>
+  } @else {
+    @if (blanks()) {
+      <p>{{ blanks() }} em branco, fora da contagem.</p>
+    }
+    @if (mistakes().length) {
+      <div class="review-title">
+        <h3>Para rever</h3>
+        @let remaining = unsaved().length;
+        <button type="button" class="text-button" aria-live="polite"
+          [attr.aria-disabled]="remaining === 0" (click)="saved.addAll(unsaved())">
+          @if (remaining) {
+            Salvar {{ remaining }} {{ remaining === 1 ? 'questão' : 'questões' }}
+          } @else {
+            {{ mistakes().length === 1 ? 'Salva' : 'Salvas' }} neste navegador
+          }
+        </button>
+      </div>
+      @if (saved.error()) { <p role="alert">{{ saved.error() }}</p> }
+      <div class="columns" aria-hidden="true"><span>Questão</span><span>Marquei</span><span>Gabarito</span></div>
+      @for (item of mistakes(); track item.versionId) {
+        <a class="columns" [href]="item.path" rel="noopener noreferrer" target="_blank"
+          [attr.aria-label]="'Questão ' + item.number + ', marquei ' + marks().get(item.versionId) + ', gabarito ' + item.answer + '. Abrir em nova aba'">
+          <strong>{{ questionNumber(item.number) }}</strong>
+          <s>{{ marks().get(item.versionId) }}</s>
+          <b>{{ item.answer }}</b>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19 19 5M6 5h13v13"/></svg>
+        </a>
+      }
+    }
+    <button type="button" class="outline" (click)="review(false)">Editar respostas</button>
+  }
+  <button type="button" class="text-button" (click)="close.emit()">Voltar à prova</button>
+</section>

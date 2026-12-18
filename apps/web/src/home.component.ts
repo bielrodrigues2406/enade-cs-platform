@@ -1,3 +1,4 @@
+import { catalogRowLabel } from "./catalog-row";
 import { EditionRecapComponent, type EditionPlace } from "./edition-recap.component";
 import type { CoreAreaSummary } from "./core.types";
 import { libraryPath } from "./study-navigation";
@@ -12,7 +13,6 @@ import { EngagementService } from "./engagement.service";
 import { NewsService } from "./news.service";
 import { ResumeService, type ResumePlace } from "./resume.service";
 import { originLabel } from "./origin-label";
-import type { ReviewItem } from "./review.component";
 import { recallHomeSnapshot, rememberHomeSnapshot, type AreaProgress, type HomeCatalog, type Notebook, type Progress } from "./home-snapshot";
 
 type Week = { label: string; now: boolean; exam: boolean };
@@ -42,8 +42,8 @@ const monday = (date: Date) => {
 };
 
 /**
- * Painel de quem já entrou, sempre da prova aberta: capa com saudação; o que
- * fazer agora (treino em andamento, erros prontos, questões a retomar e
+ * Painel de quem já entrou, sempre da prova aberta: atividade em destaque; o que
+ * fazer agora (treino em andamento, erros prontos e questões
  * novas); desempenho por área com simulado de cada uma; andamento e formato
  * da prova ao lado. Contagem regressiva, gabarito 2026 e Biblioteca por peso
  * na prova existem só no ENADE Computação. Usa somente dados reais da pessoa.
@@ -61,6 +61,9 @@ export class HomeComponent implements OnChanges {
   @Input() sessionMode: "guest" | "account" = "guest";
   /** Prova aberta; sem trilhas carregadas, o painel é o do ENADE Computação. */
   @Input() track: ExamTrack | null = null;
+  @Input() canSwitch = false;
+  @Output() switchExam = new EventEmitter<void>();
+  readonly label = catalogRowLabel;
   @Output() browse = new EventEmitter<void>();
   @Output() answerKey = new EventEmitter<void>();
   @Output() review = new EventEmitter<void>();
@@ -68,7 +71,6 @@ export class HomeComponent implements OnChanges {
   @Output() navigate = new EventEmitter<string>();
   @Output() resumeEdition = new EventEmitter<string>();
   @Output() openQuestion = new EventEmitter<string>();
-  @Output() retry = new EventEmitter<ReviewItem>();
   /** Novo treino: simulado de uma área ou os erros prontos. */
   @Output() practice = new EventEmitter<PracticeRequest>();
   /** Retomar o treino ou a prova em andamento. */
@@ -86,12 +88,6 @@ export class HomeComponent implements OnChanges {
   @Output() editionsHub = new EventEmitter<void>();
 
   private readonly now = new Date();
-  readonly greeting =
-    this.now.getHours() < 5 || this.now.getHours() >= 18
-      ? "Boa noite"
-      : this.now.getHours() < 12
-        ? "Bom dia"
-        : "Boa tarde";
   readonly todayChip =
     "HOJE · " +
     new Intl.DateTimeFormat("pt-BR", { weekday: "short", day: "numeric" })
@@ -99,14 +95,6 @@ export class HomeComponent implements OnChanges {
       .replace(".", "")
       .replace(",", "")
       .toUpperCase();
-  readonly todayLabel = new Intl.DateTimeFormat("pt-BR", {
-    weekday: "long",
-    day: "numeric",
-    month: "long",
-  })
-    .format(this.now)
-    .replace("-feira", "")
-    .toUpperCase();
   private readonly weeksToEnade = this.weeksUntilExam();
   /** Formato vigente da prova aberta (GET /api/tracks/:id). */
   readonly format = signal<TrackFormat | null>(null);
@@ -198,28 +186,15 @@ export class HomeComponent implements OnChanges {
   nextQuestion() {
     return this.catalog()?.suggestions[0] ?? null;
   }
-  // Erradas primeiro (as mais antigas, como no caderno), depois as novas.
-  retryItems() {
-    return this.notebook()?.items.filter(item => item.id !== this.editionPlace()?.id).slice(0, 3) ?? [];
-  }
   pending() {
-    return this.catalog()?.suggestions ?? [];
+    const items = this.catalog()?.suggestions ?? [];
+    const local = this.localPlace();
+    if (this.active() || local?.kind === "lesson") return items;
+    const displayed = local?.id ?? this.editionPlace()?.id ?? this.nextQuestion()?.id;
+    return items.filter(item => item.id !== displayed);
   }
   coverSummary() {
-    if (!this.catalog()) return "";
-    const answered = this.answeredCount();
-    if (!answered)
-      return "Resolva, entenda cada alternativa e volte ao que errou.";
-    const total = this.catalog()!.summary.total;
-    const ready = this.readyErrors();
-    return (
-      `Você respondeu ${answered} de ${total} questões do banco · ` +
-      (ready === 0
-        ? "nenhum erro pronto para revisar hoje"
-        : ready === 1
-          ? "1 erro pronto para revisar hoje"
-          : `${ready} erros prontos para revisar hoje`)
-    );
+    return `Você respondeu ${this.answeredCount()} de ${this.catalog()?.summary.total} questões do banco.`;
   }
   progressNote() {
     const summary = this.notebook()?.summary;
@@ -299,10 +274,6 @@ export class HomeComponent implements OnChanges {
     return whole ? Math.min(1, part / whole) : 0;
   }
   readonly originLabel = originLabel;
-  shortDate(iso: string) {
-    const date = new Date(iso);
-    return `${String(date.getDate()).padStart(2, "0")}/${String(date.getMonth() + 1).padStart(2, "0")}`;
-  }
   /** Até duas semanas depois da prova o painel lembra do gabarito extraoficial. */
   justAfterExam() {
     if (!this.isEnadeComputing()) return false;

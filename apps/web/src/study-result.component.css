@@ -16,28 +16,22 @@ section {
 }
 h1 { font: 700 var(--text-3xl)/1.1 var(--font-ui); letter-spacing: -.05em; margin-bottom: var(--space-8); }
 h1:focus { outline: none; }
-.totals { display: flex; gap: var(--space-6); justify-content: space-between; }
-p { margin: 0; }
-.totals p, .note { color: var(--color-text-muted); font-size: var(--text-md); }
-strong { display: block; color: var(--color-study-ink); font-size: clamp(1.65rem, 7vw, 2.25rem); letter-spacing: -.04em; }
+.totals { margin: 0 0 var(--space-5); color: var(--color-text-muted); }
+strong { color: var(--color-study-ink); font-size: var(--text-2xl); margin-inline-start: var(--space-2); }
 i { font: italic normal 1em var(--font-reading); }
-.note { margin-block: var(--space-3) var(--space-8); }
 ol { list-style: none; padding: 0; }
 li {
   display: grid;
-  grid-template-columns: 1fr auto auto auto;
-  align-items: baseline;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
   column-gap: var(--space-2);
   border-top: 1px solid var(--color-border);
-  padding-top: var(--space-4);
+  padding-block: var(--space-2);
   font-weight: var(--weight-semibold);
 }
-li p { overflow-wrap: anywhere; }
-li span { font-family: var(--font-mono); color: var(--color-text-muted); }
+li span { color: var(--color-text-muted); }
 li span.correct { color: var(--color-success-text); }
-li small { grid-column: 1/-1; margin-top: var(--space-1); font-weight: 400; color: var(--color-text-muted); }
-li .improved { color: var(--color-success-text); font-weight: var(--weight-semibold); }
-li button { grid-column: 1/-1; justify-self: start; padding-inline: 0; color: var(--color-study); }
+li button { justify-self: start; text-align: start; overflow-wrap: anywhere; padding-inline: 0; color: var(--color-study); min-height: 44px; }
 .back-to-list { width: min(680px, 100% - 40px); margin: var(--space-3) auto 0; border: 0; background: var(--color-study); border-radius: var(--radius-lg); min-height: 52px; }
 @media (prefers-reduced-motion: no-preference) {
   .totals, li { animation: settle 240ms var(--ease-out) backwards; }
@@ -53,14 +47,3 @@ li button { grid-column: 1/-1; justify-self: start; padding-inline: 0; color: va
   .book img { animation: land 260ms var(--spring-snappy) both; }
 }
 @keyframes land { from { opacity: 0; transform: rotate(-3deg) translateY(10px) scale(.95); } }
-
-.recovered {
-  border-left: 3px solid var(--color-success-border);
-  background: var(--color-success-bg);
-  color: var(--color-success-text);
-  padding: var(--space-3);
-  font-weight: var(--weight-semibold);
-}
-@media (prefers-reduced-motion: no-preference) {
-  .recovered { animation: settle 240ms 100ms var(--ease-out) backwards; }
-}

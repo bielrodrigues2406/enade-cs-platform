@@ -23,6 +23,7 @@ export class StudyNavigationComponent {
   readonly admin = input(false);
   /** Prova com cronômetro correndo: o índice vira gaveta também no computador. */
   readonly compact = input(false);
+  readonly reading = output<void>();
   readonly navigate = output<Destination>();
   /** Pede ao app para abrir a estante de provas. */
   readonly changeTrack = output<void>();
@@ -30,7 +31,8 @@ export class StudyNavigationComponent {
   private readonly history = inject(ResumeService);
   readonly marker = computed(() => {
     const track = this.track();
-    return track ? this.history.edition(track) : null;
+    // O início já apresenta a tarefa principal no corpo da página.
+    return track && this.active() !== "inicio" ? this.history.edition(track) : null;
   });
   readonly collapsed = signal(false);
   readonly mobile = signal(innerWidth <= 860);

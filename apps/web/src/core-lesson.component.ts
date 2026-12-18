@@ -1,3 +1,4 @@
+import { lessMotion } from "./reading-preferences";
 import { Component, ElementRef, EventEmitter, Injector, Input, Output, afterNextRender, inject, signal, type SimpleChanges } from "@angular/core";
 import { requestJson } from "./api-request";
 import type { CoreConcept, Lesson } from "./core.types";
@@ -75,7 +76,7 @@ export class CoreLessonComponent {
   jump(id: string) {
     const target = this.host.nativeElement.querySelector<HTMLElement>(`#${id}`);
     if (!target) return;
-    const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const reduce = lessMotion();
     target.scrollIntoView({ behavior: reduce ? "instant" : "smooth", block: "start" });
     target.setAttribute("tabindex", "-1");
     target.focus({ preventScroll: true });

@@ -7,7 +7,8 @@ test("a lesson opens from its concept, shows every section and leads to the next
   await page.goto("/biblioteca");
   await page.getByRole("button", { name: /^Sistemas operacionais: / }).click();
   await expect(page.getByRole("heading", { name: "Sistemas operacionais", level: 1 })).toBeFocused();
-  await expect(page.locator(".core-cover figcaption")).toHaveText("Ilustração gerada por IA");
+  await expect(page.locator(".core-cover")).toHaveCount(0);
+  await expect(page.locator(".core-lesson-link").first()).toBeVisible();
 
   await page.getByRole("button", { name: "Ler a lição: Deadlock" }).click();
   await expect(page.getByRole("heading", { name: "Deadlock", level: 1 })).toBeFocused();

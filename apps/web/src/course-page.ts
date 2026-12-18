@@ -13,19 +13,11 @@ import { fanPaths, joinNames, ofCredit, ofTrack, plural, type Shelf } from "./la
 // de "Todas as provas" vem "Como é a prova." com o formato e as áreas do
 // dossiê (GET /api/tracks/:id). Regras puras, testadas em tests/course-page.test.ts.
 
-/** Linha acima do título: a sigla do exame e o que ele cobre. */
-export type Kicker = { family: string; detail: string };
-
-/**
- * "ENADE · Computação · Bacharelado e Licenciatura"; quando o exame é um curso
- * só (o POSCOMP), o nome por extenso: "Exame Nacional para Ingresso na…".
- * As modalidades vêm das provas da estante, na ordem em que aparecem.
- */
-export function courseKicker(track: ExamTrack, shelf: Shelf | null): Kicker {
-  if (track.name === track.family.name) return { family: track.family.name, detail: track.family.fullName };
-  const degrees = [...new Set((shelf?.books ?? []).flatMap((book) => (book.degree ? [book.degree] : [])))];
-  const detail = degrees.length ? `${track.course.name} · ${joinNames(degrees)}` : track.course.name;
-  return { family: track.family.name, detail };
+/** Complemento do título do curso, sem repetir nome ou sigla. */
+export function courseKicker(track: ExamTrack, shelf: Shelf | null): string {
+  if (track.name === track.family.name) return track.family.fullName;
+  const degrees = new Set((shelf?.books ?? []).flatMap((book) => (book.degree ? [book.degree] : [])));
+  return joinNames([...degrees]);
 }
 
 const yearSpan = (first: number, last: number) => (first === last ? `de ${first}` : `de ${first} a ${last}`);
@@ -37,11 +29,11 @@ const yearSpan = (first: number, last: number) => (first === last ? `de ${first}
 export function courseLead(track: ExamTrack): string {
   const credit = ofCredit(track.family.authorCredit);
   if (!track.available || !track.counts.editions || !track.years) {
-    return `As questões oficiais ${ofTrack(track)} estão em preparação. Elas entram aqui questão por questão, com o gabarito ${credit}, assim que forem conferidas.`;
+    return "Questões oficiais em preparação.";
   }
   const editions = track.counts.editions;
   const exams = editions === 1 ? "A prova oficial" : `As ${plural(editions, "prova oficial", "provas oficiais")}`;
-  return `${exams} ${ofTrack(track)}, ${yearSpan(track.years.first, track.years.last)}, questão por questão, com o gabarito ${credit}. Resolva no navegador, confira cada resposta e volte ao que errou.`;
+  return `${exams} ${yearSpan(track.years.first, track.years.last)}, com o gabarito ${credit}.`;
 }
 
 export const courseAskLead = (track: ExamTrack) =>

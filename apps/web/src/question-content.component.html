@@ -48,7 +48,7 @@
             [attr.loading]="i ? 'lazy' : null"
             decoding="async"
             [alt]="imageAlt(i)"
-            tabindex="-1" (click)="openOriginal(zoom, viewport, $event, i)"
+            tabindex="-1" (click)="zoom.open($event, i)"
           />
         }
       }
@@ -61,13 +61,12 @@
       }
       <span class="question-tools">
         <button type="button" class="text-button" [attr.aria-expanded]="reading()" [attr.aria-controls]="'reading-' + q.id" (click)="toggleReading()">Ler em texto</button>
-        @if (!failed().length) { <button type="button" aria-haspopup="dialog" class="text-button" (click)="openOriginal(zoom, viewport)">Ampliar original</button> }
+        @if (!failed().length) { <button type="button" aria-haspopup="dialog" class="text-button" (click)="zoom.open($event)">Ampliar original</button> }
       </span>
     </figcaption>
   </figure>
   <section class="question-reading" [id]="'reading-' + q.id" [hidden]="!reading()" aria-label="Enunciado em texto">
-    <p class="question-reading-note">Transcrição automática do PDF oficial, conferida por agentes, sem revisão humana. Pode haver erros em códigos, fórmulas e figuras. Confira o original.</p>
-    <p class="question-reading-prompt">{{ q.prompt || "Sem transcrição." }}</p>
+    <ng-container [ngTemplateOutlet]="transcript" />
     @if (!assistReading) {
       @for (option of q.options; track option.id; let i = $index) {
         @if (option.text) {
@@ -76,21 +75,12 @@
       }
     }
   </section>
-  <dialog #zoom class="zoom" aria-label="Questão ampliada" (click)="$event.target === zoom && zoom.close()">
-    <div class="zoom-bar">
-      <button type="button" class="outline" aria-label="Reduzir original" (click)="adjust(viewport, scale() - 25)">−</button>
-      <button type="button" class="text-button" aria-label="Ajustar à largura" (click)="adjust(viewport, 100)">{{ scale() }}%</button>
-      <button type="button" class="outline" aria-label="Aumentar original" (click)="adjust(viewport, scale() + 25)">+</button>
-      <button type="button" class="text-button" autofocus (click)="zoom.close()">Fechar</button>
-    </div>
-    <div #viewport class="zoom-body" tabindex="0" role="region" aria-label="Original ampliado. Use as setas para deslocar."
-      (touchstart)="startPinch($event)" (touchmove)="pinch($event, viewport)" (touchend)="startPinch($event)"
-      (touchcancel)="startPinch($event)" [style.--scale]="scale() / 100">
-      @for (image of q.images!; track image.url) {
-        <img [src]="image.url" [width]="image.width" [height]="image.height" alt="" />
-      }
-    </div>
-  </dialog>
+  <ng-template #transcript>
+    <p class="question-reading-note">Transcrição automática, conferida por agentes, sem revisão humana. Confira códigos, fórmulas e figuras no original.</p>
+    <p class="question-reading-prompt">{{ q.prompt || "Sem transcrição." }}</p>
+  </ng-template>
+  <app-original-zoom #zoom [images]="q.images!" [transcript]="q.prompt ? transcript : null"
+    [action]="zoomAction()" [actionLabel]="zoomLabel()" />
 } @else {
   @for (block of promptBlocks(); track $index) {
     @if (block.figure && q.figure; as figure) {

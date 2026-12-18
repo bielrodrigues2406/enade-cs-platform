@@ -58,8 +58,9 @@
   .catalog-intro > div p { font-size: var(--text-md); }
 }
 @media (max-width: 360px) {
-  /* Telas estreitas: na página inicial fica só "Criar conta"; "Entrar" continua na tela da conta. */
-  :host(.landing-mode) .header-actions .text-button { display: none; }
+  /* Mantenha as duas entradas em vez de esconder o login de quem voltou. */
+  :host(.landing-mode) .brand-name { display: none; }
+  :host(.landing-mode) .brand { min-width: 44px; min-height: 44px; }
 }
 @media (max-width: 480px) {
   :host:not(.landing-mode) .header-brand-group:has(app-exam-shelf) {
@@ -98,6 +99,19 @@
   min-width: 0;
 }
 :host(.reading) .site-footer { display: none; }
+.site-footer { overflow-wrap: anywhere; }
+.site-footer :is(a, button) { scroll-margin-block-start: var(--header-height); }
+.site-footer-note .site-footer-title { margin-top: 0; }
+.site-footer-note p + p { margin-top: var(--space-2); }
+.site-footer-note a { display: inline-block; max-width: 100%; min-height: 24px; }
+@media (max-width: 600px) {
+  /* Os dois índices ficam lado a lado enquanto houver espaço para os rótulos. */
+  .site-footer {
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, max(8rem, 40%)), 1fr));
+    column-gap: var(--space-4);
+  }
+  .site-footer-brand, .site-footer-note { grid-column: 1 / -1; }
+}
 :host(.reading) .layout:has(app-study-navigation) { display: block; }
 :host(.reading) .study-menu-trigger { display: block; }
 @media (max-width: 900px) {
@@ -182,4 +196,30 @@
   .question-list .previewing .solve { grid-row:2; grid-column:2; }
   .question-list app-catalog-preview { grid-column:3; grid-row:1/4; }
   .question-list .previewing { grid-template-rows:auto auto 1fr; }
+}
+
+/* Em uma tela estreita, o zoom do texto reduz a largura disponível em rem. */
+header { container: topbar / inline-size; }
+.study-menu-trigger svg { display: none; }
+@container topbar (max-width: 17rem) {
+  .brand-name, .study-menu-trigger span { display: none; }
+  .header-brand-group, .header-actions { gap: 2px; }
+  .header-brand-group > app-exam-shelf { padding-left: 0; border: 0; }
+  .header-actions button:not(.header-register) { padding-inline: 4px; }
+  .study-menu-trigger { min-width: 44px; min-height: 44px; }
+  .study-menu-trigger svg { display: block; margin: auto; width: 22px; height: 22px; stroke: currentColor; stroke-width: 2; }
+}
+.header-actions button.type-settings {
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0;
+  color: var(--color-text);
+  font: 600 1.17rem/1 var(--font-reading);
+  text-decoration: none;
+}
+@media (max-width: 460px) {
+  :host(.landing-mode) .header-actions { gap: 2px; }
+  :host(.landing-mode) .header-actions button { font-size: 14px; padding-inline: 8px; }
+  :host(.landing-mode) .header-actions button.type-settings { font-size: 18px; }
+  :host(.landing-mode) .brand-name { font-size: 19px; }
 }

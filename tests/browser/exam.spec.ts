@@ -45,6 +45,7 @@ async function start(page: Page, size = 10) {
   await page.goto("/treino");
   await expect(page.getByRole("heading", { name: "Treino parcial", exact: true })).toBeVisible();
   await expect(page.getByLabel("Área do treino")).toBeVisible();
+  await page.getByRole("radio", { name: /Oficiais e autorais/ }).check();
   await page.getByLabel("Área do treino").selectOption(area);
   await page.getByRole("radio", { name: `${size} questões`, exact: true }).check();
   const started = page.waitForResponse((response) => new URL(response.url()).pathname === "/api/practice" && response.request().method() === "POST");
@@ -57,8 +58,9 @@ async function start(page: Page, size = 10) {
   await expect(page.locator("#practice-position")).toBeFocused();
   return view;
 }
-function radio(page: Page, item: any, option: string) {
-  return page.getByRole("radio", { name: `Alternativa ${option}: TEST ONLY alternativa ${option}`, exact: true });
+function radio(page: Page, item: { question: { id: string } }, option: string) {
+  const label = item.question.id === imageVersion ? "" : `: TEST ONLY alternativa ${option}`;
+  return page.getByRole("radio", { name: `Alternativa ${option}${label}`, exact: true });
 }
 const correctOption = (item: any) => item.question.id === imageVersion ? "B" : "A";
 async function finish(page: Page) {
@@ -152,7 +154,13 @@ test("partial practice shows real availability and blocks sizes without enough p
   // Área sem questões: nenhum tamanho é oferecido e não dá para começar.
   await expect(page.getByRole("group", { name: "Quantidade de questões" }).getByRole("radio")).toHaveCount(0);
   await expect(page.getByRole("button", { name: "Começar treino", exact: true })).toBeDisabled();
-  await expect(page.getByText(/^0 questões disponíveis/)).toBeVisible();
+  await expect(page.locator("#practice-availability")).toHaveText("Nenhuma questão disponível. Escolha outra área ou origem.");
+  await expect(page.getByText(/Escolha uma quantidade menor/)).toHaveCount(0);
+  await expect(page.getByRole("radio", { name: /Só oficiais/ })).toBeChecked();
+  await page.getByLabel("Área do treino").selectOption(area);
+  await expect(page.locator("#practice-availability")).toContainText("1 questão disponível");
+  await expect(page.locator(".practice-source-notice")).toHaveCount(0);
+  await page.getByRole("radio", { name: /Oficiais e autorais/ }).check();
   await page.getByLabel("Área do treino").selectOption(area);
   await expect(page.getByRole("radio", { name: "30 questões", exact: true })).toBeEnabled();
   await navigateTo(page, "Caderno de erros");
@@ -160,7 +168,7 @@ test("partial practice shows real availability and blocks sizes without enough p
   await page.reload();
   await expect(page.getByRole("heading", { name: "Caderno de erros", exact: true })).toBeVisible();
 });
-for (const size of [10, 20, 30]) {
+for (const size of [3, 10, 20, 30]) {
   test(`partial practice pins ${size} distinct items and finalizes with unanswered items`, async ({ page }) => {
     const view = await start(page, size);
     expect(view.items).toHaveLength(size);
@@ -238,6 +246,7 @@ test("the result rebuilds a practice with the misses, and areas offer a timed si
 test("the rhythm prompt waits six active minutes and marks before advancing, once per question", async ({ page }) => {
   await page.clock.install();
   await page.goto("/treino");
+  await page.getByRole("radio", { name: /Oficiais e autorais/ }).check();
   await page.getByLabel("Área do treino").selectOption(area);
   await page.getByRole("radio", { name: "10 questões", exact: true }).check();
   await page.getByRole("checkbox", { name: /Com cronômetro:/ }).check();
@@ -336,6 +345,10 @@ test("image practice reuses zoom and preserves keyboard and reflow across study 
   const image = view.items.find((item: any) => item.question.id === imageVersion);
   expect(image).toBeTruthy();
   await questionButton(page, image.position).click();
+  for (const letter of ["A", "B", "C", "D"]) {
+    await expect(radio(page, image, letter)).toBeVisible();
+  }
+  await expect(page.locator(".practice-options")).not.toContainText("TEST ONLY alternativa");
   for (const width of [320, 390, 768, 1440]) {
     await page.setViewportSize({ width, height: 900 });
     if (width === 320) {
@@ -365,10 +378,12 @@ test("image practice reuses zoom and preserves keyboard and reflow across study 
     await page.evaluate(() => window.scrollTo({ top: 0, behavior: "instant" }));
     await page.screenshot({ path: `test-results/practice-image-${width}.png`, fullPage: true });
   }
-  await saveAction(page, () => page.getByRole("radio", { name: "Alternativa B: TEST ONLY alternativa B", exact: true }).check());
+  await saveAction(page, () => page.getByRole("radio", { name: "Alternativa B", exact: true }).check());
   await finish(page);
   await page.getByRole("button", { name: "Rever respostas", exact: true }).click();
   await questionButton(page, image.position).click();
+  await expect(page.locator(".practice-options .is-correct .option-tag")).toHaveText("Gabarito");
+  await expect(page.locator(".feedback")).not.toContainText("Alternativa correta:");
   await expect(page.getByRole("link", { name: /^Gabarito publicado:/ })).toBeVisible();
   await expect(page.getByText(/Este gabarito não foi indicado como definitivo/)).toBeVisible();
 });

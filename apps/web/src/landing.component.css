@@ -5,7 +5,7 @@
  * abaixo da busca "Isso já caiu?". As cópias que voam (.in-card) nascem fora
  * do modelo e por isso ficam em styles.css.
  */
-:host { display: block; }
+:host { display: block; background: var(--color-paper); }
 
 .in {
   position: relative;
@@ -35,24 +35,14 @@
   min-height: 0;
   padding-bottom: 64px;
 }
-/* Página de curso: a sigla do exame em mono e o que ele cobre. */
 .in-kicker {
-  display: flex;
-  align-items: baseline;
-  gap: 10px;
-  margin: 0 0 18px;
-  font: 600 0.9375rem/1.3 var(--font-ui);
-  color: var(--color-text-muted);
-}
-.in-kicker span {
-  flex: none;
-  font: 650 0.75rem/1 var(--font-mono);
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: var(--color-accent);
+  margin: var(--space-3) 0 0;
+  font: 600 var(--text-md)/1.4 var(--font-ui);
+  color: var(--color-study-ink);
 }
 .in-intro h1 {
   max-width: 8.4em;
+  overflow-wrap: anywhere;
   margin: 0;
   font: 820 5.5rem/0.9 var(--font-ui);
   font-stretch: 62%;
@@ -111,12 +101,15 @@ button.in-pile:active:not(:disabled) { transform: none; }
   outline-offset: 6px;
 }
 .in-facts {
+  transition: opacity var(--duration-fast) var(--ease-out);
   min-height: 1.5em;
   margin: 0;
   font-size: var(--text-sm);
   color: var(--color-text-muted);
   font-variant-numeric: tabular-nums;
 }
+/* Enquanto as capas cruzam a legenda, reserve o espaço sem cortar o papel. */
+.in:has(.in-flight:not(.is-resting) .in-card) .in-facts { opacity: 0; }
 .in-facts b {
   font-weight: 700;
   color: var(--color-text);
@@ -140,7 +133,11 @@ button.in-pile:active:not(:disabled) { transform: none; }
   padding-bottom: 72px;
   scroll-margin-top: calc(var(--header-height) + 8px);
 }
+/* As capas passam por trás da busca, inclusive com o gesto interrompido. */
 .in-ask-head {
+  position: relative;
+  z-index: 2;
+  background: var(--color-paper);
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 580px);
   align-items: end;
@@ -412,9 +409,9 @@ button.in-pile:active:not(:disabled) { transform: none; }
   }
   .in-actions { margin-top: 20px; }
   .in-actions button {
-    /* Lado a lado enquanto cabem; numa tela estreita, um embaixo do outro, sem quebrar o rótulo. */
     flex: 1 1 auto;
-    white-space: nowrap;
+    max-width: 100%;
+    white-space: normal;
     min-height: 46px;
     padding: 0 14px;
     font-size: 0.9375rem;
@@ -566,12 +563,63 @@ button.in-pile:active:not(:disabled) { transform: none; }
   max-width: 22ch;
   overflow-wrap: anywhere;
 }
-.continue-label {
-  font: var(--text-xs) var(--font-mono);
-  letter-spacing: .07em;
-  text-transform: uppercase;
-  color: var(--color-study);
-}
 .continue-reference { color: var(--color-text-muted); margin-block: var(--space-4); }
 .continue-study { min-height: 50px; width: min(100%, 21rem); font-size: var(--text-base); }
 .continue-study span { margin-left: var(--space-3); }
+
+.in-browse {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-3);
+  margin-top: var(--space-5);
+  min-height: 48px;
+  padding-inline: var(--space-5);
+  background: var(--color-study);
+  color: var(--color-paper);
+}
+.in-browse span { font-size: 1.2em; }
+#todas-as-provas { scroll-margin-top: calc(var(--header-height) + var(--space-5)); }
+.in-shelf-title {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  margin-top: var(--space-5);
+}
+h2#todas-as-provas {
+  margin: 0;
+  font: 700 var(--text-2xl)/1.2 var(--font-ui);
+  letter-spacing: -.035em;
+}
+.in-direct a {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  column-gap: var(--space-3);
+  border-block-end: 1px solid var(--color-border);
+  min-height: 48px;
+  padding-block: .85rem;
+  color: var(--color-study);
+  text-decoration: none;
+  overflow-wrap: anywhere;
+}
+.in-direct span {
+  margin-left: auto;
+  font-size: 1.25rem;
+  line-height: 1;
+}
+.in-direct a:hover {
+  background: transparent;
+  text-decoration: underline;
+  text-underline-offset: .2em;
+}
+.in-direct a { align-items: center; flex-wrap: nowrap; }
+.in-direct strong { font-weight: 600; }
+.in-direct img { flex: none; box-shadow: var(--shadow-cover-lift); }
+app-cover-shelf[hidden] { display: none; }
+@media (prefers-reduced-motion: no-preference) {
+  .in-browse span { transition: transform 150ms var(--ease-out); }
+  .in-browse:is(:hover, :focus-visible) span { transform: translateY(3px); }
+}
+.in-hero .in-lead { text-wrap: balance; }

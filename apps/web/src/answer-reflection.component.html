@@ -1,10 +1,4 @@
-<section class="reflection" aria-labelledby="reflection-title">
-  <div class="reflection-heading">
-    <div>
-      <h2 id="reflection-title">Sua reflexão</h2>
-      <p>Em uma frase, o que levou você a marcar essa alternativa? É opcional e fica só no seu caderno.</p>
-    </div>
-  </div>
+<section aria-label="Reflexão pessoal">
   @if (loading()) {
     <p>Carregando sua reflexão…</p>
   } @else if (!loaded()) {
@@ -14,7 +8,7 @@
       <label for="answer-reflection">Seu raciocínio</label>
       <textarea id="answer-reflection" name="reflection" [ngModel]="text" (ngModelChange)="edit($event)" maxlength="600" rows="3"
         [disabled]="saving()" aria-describedby="reflection-help"></textarea>
-      <p id="reflection-help" class="muted">Até 600 caracteres. Seu texto não é corrigido por IA e não altera o resultado.</p>
+      <p id="reflection-help" class="muted">Até 600 caracteres. Fica no seu caderno de erros.</p>
       <button type="submit" class="outline" [disabled]="saving()">{{ saving() ? 'Guardando…' : 'Guardar reflexão' }}</button>
     </form>
   }

@@ -1,0 +1,24 @@
+<dialog #dialog aria-labelledby="reading-title" (close)="close.emit()" closedby="any">
+  <h2 id="reading-title">Leitura</h2>
+  <fieldset>
+    <legend>Tamanho do texto</legend>
+    <div>
+      @for (size of sizes; track size) {
+        <button type="button" [attr.aria-pressed]="reading.prefs().size === size" (click)="reading.set({size})">{{ size }}%</button>
+      }
+    </div>
+  </fieldset>
+  <label>
+    <input #contrast type="checkbox" [checked]="reading.prefs().contrast" (change)="reading.set({contrast: contrast.checked})"/>
+    Mais contraste
+  </label>
+  <label>
+    <input #still type="checkbox" [checked]="reading.prefs().still" (change)="reading.set({still: still.checked})"/>
+    Reduzir movimento
+  </label>
+  <small>Vale neste navegador. O tamanho do texto não altera as imagens das provas.</small>
+  <div class="actions">
+    <button type="button" class="text-button" (click)="reading.reset()">Restaurar padrão</button>
+    <button type="button" (click)="dialog.close()">Concluir</button>
+  </div>
+</dialog>

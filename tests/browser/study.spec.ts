@@ -7,7 +7,7 @@ for (const width of [390, 1440]) {
     if (!await page.getByLabel("Assunto", { exact: true }).isVisible()) await page.locator(".catalog-more-filters > summary").click();
     await page.getByLabel("Assunto", { exact: true }).selectOption("Banco de dados");
     await page.getByLabel("Buscar questão").fill("transação");
-    await page.getByRole("button", { name: "Filtrar", exact: true }).click();
+    await page.getByRole("button", { name: "Buscar", exact: true }).click();
     const question = page.getByRole("button", { name: "Resolver: Quando uma transação falha" });
     await expect(question).toBeVisible();
     // The SQL question is visible in both the full and filtered catalog.
@@ -37,7 +37,7 @@ for (const width of [390, 1440]) {
     await expect(page.getByRole("heading", { name: "Quando uma transação falha", exact: true })).toBeVisible();
     await expect(choice).toBeChecked();
     await expect(page.getByRole("button", { name: "Confirmar resposta" })).toBeEnabled();
-    await expect(page.getByText("Resposta salva no histórico.", { exact: true })).toHaveCount(0);
+    await expect(page.locator("app-correction")).toHaveCount(0);
   });
 }
 
@@ -49,7 +49,7 @@ test("filter, keyboard response, persistence, failure and retry", async ({
     page.getByRole("heading", { name: "Banco de questões" }),
   ).toBeVisible();
   await page.getByLabel("Buscar questão").fill("inexistente");
-  await page.getByRole("button", { name: "Filtrar", exact: true }).click();
+  await page.getByRole("button", { name: "Buscar", exact: true }).click();
   await expect(
     page.getByRole("heading", { name: "Nenhuma questão nesta seleção" }),
   ).toBeVisible();
@@ -71,24 +71,37 @@ test("filter, keyboard response, persistence, failure and retry", async ({
   await page.getByRole("button", { name: "Confirmar resposta" }).click();
   await expect(page.getByRole("alert")).toContainText("O Caderno está temporariamente indisponível.");
   await expect(correct).toBeChecked();
-  await expect(page.getByText("Resposta salva no histórico.", { exact: true })).toHaveCount(
+  await expect(page.locator("app-correction")).toHaveCount(
     0,
   );
   await page.unroute("**/api/questions/*/answer");
   await page.getByRole("button", { name: "Confirmar resposta" }).click();
-  await expect(page.getByRole("region", { name: "Resultado da resposta" })).toContainText("Você acertou.");
+  await expect(page.locator(".verdict")).toHaveAccessibleName("Você acertou.");
+  const verdict = page.locator(".verdict");
+  const toolbar = page.locator("app-study-reader .toolbar");
+  await expect(page.locator(".correction .jump:visible")).toHaveCount(0);
+  await page.setViewportSize({ width: 390, height: 844 });
+  await expect(verdict).toBeFocused();
+  await page.keyboard.press("Tab");
+  await expect(page.getByRole("button", { name: "Por quê?" })).toBeFocused();
+  await page.keyboard.press("Enter");
+  const reason = page.getByRole("group", { name: "Explicação" });
+  await expect(reason).toBeFocused();
+  await expect(toolbar).toBeInViewport({ ratio: 1 });
+  await expect(reason.getByRole("heading")).toBeInViewport();
+  await page.keyboard.press("Tab");
+  await expect(page.getByRole("button", { name: "Voltar", exact: true })).toBeFocused();
+  await page.keyboard.press("Enter");
+  await expect(verdict).toBeFocused();
+  await expect(page.locator(".letters")).toBeInViewport();
+  expect(await page.locator("app-study-reader .pages").evaluate(el => el.scrollTop)).toBe(0);
   await page.reload();
   await page
     .getByRole("button", { name: "Revisar: Quando uma transação falha" })
     .click();
-  await expect(page.locator(".compare .right")).toContainText("Atomicidade");
-  await expect(page.getByRole("region", { name: "Resultado da resposta" })).toContainText("Resposta salva no histórico.");
-  await page.getByRole("button", { name: "Refazer" }).click();
-  await page.getByRole("radio", { name: /Isolamento/ }).check();
-  await page.getByRole("button", { name: "Confirmar resposta" }).click();
-  await expect(page.getByRole("region", { name: "Resultado da resposta" })).toContainText(
-    "Você errou.",
-  );
+  await expect(page.locator(".letters .right")).toHaveText(/B\s*Gabarito/);
+  await expect(page.getByRole("button", { name: "Refazer" })).toHaveCount(0);
+  await expect(page.locator(".dock button")).toHaveCount(1);
 });
 for (const width of [320, 390, 768, 1440]) {
   test(`catalog and resolution reflow at ${width}px`, async ({ page }) => {
@@ -116,7 +129,7 @@ for (const width of [320, 390, 768, 1440]) {
     ).toBeVisible();
     await page.getByRole("radio", { name: /^Alternativa [A-E]: TCP$/ }).check();
     await page.getByRole("button", { name: "Confirmar resposta" }).click();
-    await expect(page.getByRole("region", { name: "Resultado da resposta" })).toContainText("Você acertou.");
+    await expect(page.locator(".verdict")).toHaveAccessibleName("Você acertou.");
     expect(
       await page.evaluate(
         () => document.documentElement.scrollWidth <= window.innerWidth,
@@ -146,7 +159,7 @@ test("feedback leads to the next question of the current selection", async ({
   ).toBeVisible();
   await page.getByRole("radio").first().check();
   await page.getByRole("button", { name: "Confirmar resposta" }).click();
-  await expect(page.locator("app-correction")).toContainText("Resposta salva no histórico.");
+  await expect(page.locator("app-correction .letters")).toBeVisible();
   await page
     .getByRole("button", { name: `Próxima questão: ${second}`, exact: true })
     .click();

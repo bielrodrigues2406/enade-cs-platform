@@ -1,10 +1,10 @@
 <section aria-labelledby="resume-title">
   <div class="spread">
     <div>
-      <p class="kicker">Continuar de onde parou</p>
-      <h2 id="resume-title">{{ question()?.subject || question()?.topic || place().title }}</h2>
+      @if (place().completed) { <p class="kicker">Última resposta</p> }
+      <h1 id="resume-title">{{ question()?.subject || question()?.topic || place().title }}</h1>
       @if (edition(); as book) {
-        <p class="reference">{{ book.shortLabel }} · Q{{ question()?.number }} · {{ remaining() }}</p>
+        <p class="reference">{{ book.shortLabel }} · Questão {{ question()?.number }}</p>
       }
     </div>
     @if (cover(); as image) {
@@ -12,20 +12,15 @@
         <img [src]="image.url" [width]="image.width" [height]="image.height" alt="" />
       </div>
     }
-    @if (nearby().length > 1) {
-      <nav aria-label="Questões próximas na prova">
-        <span class="reference">Questões publicadas nesta parte da prova</span>
-        @for (item of nearby(); track item.versionId) {
-          <button type="button" (click)="revisit(item.versionId)"
-            [attr.aria-current]="item.versionId === place().id ? 'step' : null"
-            [attr.aria-label]="'Questão ' + item.number + ', ' + (item.subject || item.topic)">
-            {{ item.number }}
-          </button>
-        }
-      </nav>
-    }
     <div class="actions">
-      <button class="primary" (click)="resume.emit()">Continuar <span aria-hidden="true">→</span></button>
+      @if (place().completed) {
+        @if (next(); as item) {
+          <button class="primary" (click)="revisit(item.versionId)">Questão {{ item.number }} <span aria-hidden="true">→</span></button>
+        }
+        <button type="button" [class]="next() ? 'text-button' : 'primary'" (click)="resume.emit()">Rever resposta</button>
+      } @else {
+        <button class="primary" (click)="resume.emit()">Continuar <span aria-hidden="true">→</span></button>
+      }
       @if (edition(); as book) {
         <button class="text-button" (click)="navigate.emit(book.path)">Mapa da prova</button>
       }
@@ -33,14 +28,13 @@
   </div>
   @if (edition() && place().eventIds?.length) {
     <details #changes (toggle)="changes.open && compare()">
-      <summary>O que mudou desde a primeira tentativa?</summary>
+      <summary>Respostas da sessão</summary>
       @if (loading()) {
         <p role="status">Consultando suas respostas…</p>
       } @else if (failed()) {
         <p role="alert">Não foi possível comparar suas respostas.</p>
         <button class="text-button" (click)="compare()">Tentar novamente</button>
       } @else if (rows(); as items) {
-        <p class="reference">Primeira e última resposta nesta seleção</p>
         <ol>
           @for (row of items; track row.id) {
             <li>
@@ -48,10 +42,15 @@
                 <span class="index">{{ row.question.number }}</span>
                 <span>{{ row.question.subject || row.question.topic }}
                   <small [class.fixed]="!row.first.correct && row.last.correct">
-                    {{ row.last.correct ? (row.first.correct ? "Acertou de primeira" : "Acertou ao refazer") : "Vale rever" }}
+                    {{ row.last.correct ? (row.first.correct ? "Acerto" : "Acertou ao refazer") : "Vale rever" }}
                   </small>
                 </span>
-                <span class="letters">{{ row.first.letter }} <span aria-hidden="true">→</span><span class="visually-hidden"> depois </span> {{ row.last.letter }}</span>
+                <span class="letters">
+                  @if (row.first.letter !== row.last.letter) {
+                    {{ row.first.letter }} <span aria-hidden="true">→</span><span class="visually-hidden"> depois </span>
+                  }
+                  {{ row.last.letter }}
+                </span>
               </button>
             </li>
           } @empty { <li>Não há respostas disponíveis nesta seleção.</li> }

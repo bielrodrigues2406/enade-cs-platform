@@ -3,8 +3,9 @@ export function optionLetter(position: number): string {
   return "ABCDE"[position] ?? String(position + 1);
 }
 
-export function hasOptionText(question: { options: readonly { text: string }[] }): boolean {
-  return question.options.every(option => !!option.text.trim());
+export function hasOptionText(question: { presentation?: string; options: readonly { text: string }[] }): boolean {
+  // A transcrição automática pode achatar frações e matrizes do original.
+  return question.presentation !== "IMAGE" && question.options.every(option => !!option.text.trim());
 }
 
 /** Compara listas de pares impressos (A: 5 B: -1). Nunca infere um passo da resolução. */

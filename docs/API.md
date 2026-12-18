@@ -159,19 +159,30 @@ Todos os endpoints exigem cookie válido; escritas JSON e validação fechada de
 
 | Método | Entrada | Resposta |
 | --- | --- | --- |
-| GET /practice | sem query | `{sizes:[10,20,30],areaSizes:[5,10,20,30],minutesPerQuestion:4,defaultSize:20,total,unseen,areas:[{name,count,unseen}],errors:{total,ready},active:AttemptSummary|null,recent:AttemptSummary[]}`; 18 áreas fixas, recent até 5 concluídas; `errors` são os erros do estudo livre e os prontos para revisão (1 dia depois) |
-| POST /practice | `{requestId,size,area:null|string,timed?}` ou `{requestId,area:null,focus:"ERRORS"}` ou `{requestId,area:null,focus:"RETRY",retryOf}` | 201 `PracticeView`; mesma chave/configuração é retry; chave divergente ou outra ativa 409; conteúdo insuficiente 409 sem criar tentativa. Com área, o tamanho é 5/10/20/30 ou todas as da área; `timed` dá 4 min por questão. `ERRORS` monta o treino com os erros prontos (acertar tira a questão do caderno ao finalizar); `RETRY` com as erradas e em branco de `retryOf` finalizado; o tamanho vem da seleção (até 30) e seleção vazia é 409 |
+| GET /practice | `track?` | `{sizes:[3,10,20,30],areaSizes:[3,5,10,20,30],minutesPerQuestion:4,defaultSize:20,total,unseen,areas:[{name,slug,count,unseen}],officialOnly,generated,errors:{total,ready},active:AttemptSummary|null,recent:AttemptSummary[]}`; áreas da trilha e até 5 tentativas concluídas; `errors` são os erros do estudo livre e os prontos para revisão (1 dia depois) |
+| POST /practice | `{requestId,size,area:null|string,timed?,source?,track?}` ou `{requestId,area:null,focus:"ERRORS"}` ou `{requestId,area:null,focus:"RETRY",retryOf}` | 201 `PracticeView`; mesma chave/configuração é retry; chave divergente ou outra ativa 409; conteúdo insuficiente 409 sem criar tentativa. Com área, o tamanho é 3/5/10/20/30 ou todas as da área; `timed` dá 4 min por questão. `ERRORS` monta o treino com os erros prontos (acertar tira a questão do caderno ao finalizar); `RETRY` com as erradas e em branco de `retryOf` finalizado; o tamanho vem da seleção (até 30) e seleção vazia é 409 |
 | GET /practice/:id | UUID | 200 `PracticeView` somente da sessão |
 | PUT /practice/:id/items/:position | `{optionId:string|null,marked:boolean,baseRevision:number}` | 200 `{position,optionId,marked,revision}`; base inicial 0; retry idêntico retorna revisão já aplicada; conflito/finalizada 409 |
 | POST /practice/:id/finish | `{}` | 200 `PracticeView` finalizado; repetição/concorrência devolvem o mesmo resultado |
 
-`AttemptSummary` = `{id,state,size,area,kind,focus,createdAt,finishedAt,answered}` (o detalhe traz também `deadlineAt,pausedAt,remainingMs`). `PracticeView` acrescenta `{items,summary}`. Datas ISO; state IN_PROGRESS ou COMPLETED. Cada item = `{position,question:PracticeQuestion,answer:{optionId,marked,revision},result?:PracticeFeedback}`.
+`AttemptSummary` = `{id,state,size,area,kind,focus,source,track,createdAt,finishedAt,answered}` (o detalhe traz também `deadlineAt,pausedAt,remainingMs`). `PracticeView` acrescenta `{items,summary}`. Datas ISO; state IN_PROGRESS ou COMPLETED. Cada item = `{position,question:PracticeQuestion,answer:{optionId,marked,revision},result?:PracticeFeedback}`.
 
 `PracticeQuestion` = `{id,title,topic,subject,origin,authorCredit,demonstration,versionNumber,prompt,options:[{id,text}],presentation,images,reviewOrigin,provenance}`. Presentation/images/provenance usam o contrato de estudo existente. Nunca inclui answer do estudo livre, correctOptionId ou explanation.
 
 Somente após finalizar, `summary` contém `{total,correct,incorrect,unanswered,official,author,demonstration,byTopic:[{topic,total,correct,incorrect,unanswered}]}` e cada `result` = `{correct:boolean|null,correctOptionId,explanation,explanationCredit,answerKey?}`. `correct=null` indica não respondida. `answerKey` usa o contrato de estudo, inclusive finality e o aviso D10. Antes do final, summary=null e result ausente. Respostas do treino não alteram /review ou /questions/:id/answer.
 
-Seleção: uma versão atual por questão lógica, somente PUBLISHED de origem AUTHOR_CREATED/OFFICIAL, duas a cinco alternativas e gabarito pertencente à versão; apresentação IMAGE também exige recorte vinculado; tamanho exato sem repetição. area=null mistura assuntos; área deve pertencer à lista canônica de 18 áreas, por correspondência exata de topic. A disponibilidade e a seleção usam a mesma regra. Ordem escolhida aleatoriamente no início e preservada no banco. Uma tentativa ativa por proprietário e requestId por criação permitem retomada/retry sem duplicação. Ver ADR-007 para estado, locks e limites.
+O treino parcial sem foco aceita quatro valores de `source`. A origem integra a chave de repetição do pedido. Pedir outra origem com o mesmo `requestId` devolve 409. Com `focus`, deixe a origem fora do pedido.
+
+| Valor | Origens publicadas elegíveis | Contagem em GET /practice |
+| --- | --- | --- |
+| `OFFICIAL_ONLY` | `OFFICIAL` | `officialOnly` |
+| `OFFICIAL` ou omitido | `OFFICIAL` e `AUTHOR_CREATED` | raiz, para compatibilidade |
+| `GENERATED` | `AI_GENERATED` | `generated` |
+| `MIXED` | as três | raiz + `generated` |
+
+Cada conjunto informa `total`, `unseen` e `areas`. A interface pede `OFFICIAL_ONLY` para “Só oficiais”, inclusive por área. A migration 042 preserva os valores anteriores. Uma quantidade maior que o conjunto escolhido devolve 409, sem completar com outra origem.
+
+A seleção usa uma versão atual por questão lógica, somente PUBLISHED, duas a cinco alternativas e gabarito pertencente à versão; apresentação IMAGE também exige recorte vinculado; tamanho exato sem repetição. area=null mistura assuntos; área deve pertencer à lista canônica de 18 áreas, por correspondência exata de topic. A disponibilidade e a seleção usam a mesma regra. Ordem escolhida aleatoriamente no início e preservada no banco. Uma tentativa ativa por proprietário e requestId por criação permitem retomada/retry sem duplicação. Ver ADR-007 para estado, locks e limites.
 
 A web usa `/treino?attempt=UUID&item=2`, sem resposta ou identidade na URL. Navegação por item atualiza o endereço; reload recupera a tentativa pelo servidor. O componente preserva a gravação pendente após erro/409: edição, saída e finalização só são liberadas após ACK ou reabertura com descarte confirmado da seleção local. A folha de respostas é recolhível no mobile. O conjunto atual de três demos não habilita nenhum tamanho; conteúdo revisado ainda precisa ser publicado/ampliado.
 
@@ -334,9 +345,11 @@ Leitura pública, sem sessão, como `GET /tracks`. Nenhuma das rotas cria sessã
 |---|---|---|
 | GET /tracks/:trackId/editions/:segment | id da trilha; segmento `2021-bacharelado`, `2024`… | 200 `PublicEdition`; 404 "Página não encontrada." se o formato for inválido, a trilha estiver indisponível ou a edição não tiver página pública |
 | GET /tracks/:trackId/editions/:segment/questions/:number | número oficial, 1–999 | 200 `PublicQuestion`; 404 se a questão não for pública ou tiver saído do ar |
-| GET /collection | — | 200 `{tracks:[{id, editions:[{path, shortLabel, year, questionCount, cover, questions:[{versionId, number, topic, subject, hasResolution, path}]}]}]}`: todas as questões públicas, por trilha e edição, na ordem do catálogo |
+| GET /collection/index | — | 200 `{tracks:[{id,editions:[{path, shortLabel, year, questionCount, cover, firstPath, numbers}]}]}` |
+| GET /collection/edition | `path` exato da edição pública | 200 `{trackId, path, shortLabel, year, questionCount, cover, questions}`, 404 se ausente, repetido ou fora do catálogo |
+| GET /collection | `track` opcional, ID de uma trilha pública | 200 `{tracks:[{id, editions:[{path, shortLabel, year, questionCount, cover, questions:[{versionId, number, topic, subject, hasResolution, path}]}]}]}`: questões públicas em ordem, 404 para trilha vazia, repetida ou fora do catálogo |
 | GET /exam-covers/:sha256.webp | — | 200 `image/webp` da capa, com `Cache-Control: public, max-age=86400`; 404 "Capa não encontrada." se o nome não for de uma capa do manifesto ou se a edição dela não tiver página pública |
-| GET /search | `q` (até 80 caracteres e 8 termos), `track` e `resolved=1` opcionais | 200 `SearchResult`; 400 com a mensagem se a busca passar dos limites ou vier repetida; 404 "Trilha não encontrada." se `track` não for uma trilha do catálogo |
+| GET /search | `q` (até 80 caracteres e 8 termos), `track`, `resolved=1`, `page=1` e `after` opcionais | 200 `SearchResult`, 409 se o cursor saiu do resultado; 400 com a mensagem se a busca passar dos limites ou vier repetida; 404 "Trilha não encontrada." se `track` não for uma trilha do catálogo |
 
 - A resposta de questão inclui `coverUrl` para o marcador do Fichário. É a URL pública da miniatura da edição ou `null` quando a capa falta ou a página já contém questões.
 - **Segmento:** o ano, mais `-bacharelado` ou `-licenciatura` nessas modalidades. Caderno comum, docente, tecnologia e pós-graduação ficam só com o ano.
@@ -351,7 +364,9 @@ Leitura pública, sem sessão, como `GET /tracks`. Nenhuma das rotas cria sessã
 - **`canonicalPath`:** igual a `path`, salvo quando a mesma questão aparece antes em outra edição.
   - Mesma questão: enunciado e alternativas normalizados iguais, na mesma família e no mesmo ano. Enunciado com menos de 40 caracteres não é comparado.
   - A primeira é decidida pela trilha, depois pela modalidade e, por fim, pelo número.
-- **`/collection`:** o mapa do acervo da página inicial. O filtro `resolved=1` de `/search` usa o mesmo critério de `hasResolution` antes das contagens e sugestões. ENEM permanece sem resolução (D26). O mapa usa o total oficial quando disponível e preserva lacunas. Não há enunciado na coleção. As trilhas e edições são as mesmas das páginas públicas. Os nomes e contagens das trilhas vêm de `GET /tracks`.
+- **`/collection/index`** alimenta a estante pública. O vetor `numbers` preserva os números oficiais publicados e as lacunas. O primeiro caminho público é `firstPath`, ou `null` em uma edição vazia. A estante não baixa as versões nem os assuntos de todas as questões.
+- **`/collection/edition`** entrega uma única edição do catálogo e acrescenta `trackId`. A aplicação envia o caminho da edição, por exemplo `?path=%2Fenade%2Fcomputacao%2F2021-bacharelado`. O servidor consulta o índice de caminhos públicos e jamais busca um endereço externo. O navegador confere a versão e a rota da questão antes de oferecer a retomada.
+- **`/collection`** retorna só o mapa da trilha indicada em `?track=enade-computacao`, por exemplo, ao folhear uma prova. Sem o parâmetro, o mapa inclui todas as trilhas públicas. Salvas cruza os IDs no navegador para manter a lista pessoal fora da requisição. O filtro `resolved=1` de `/search` usa o mesmo critério de `hasResolution` antes das contagens e sugestões. ENEM permanece sem resolução (D26). O mapa usa o total oficial quando disponível e preserva lacunas. Não há enunciado na coleção. As trilhas e edições são as mesmas das páginas públicas. Os nomes e contagens das trilhas vêm de `GET /tracks`.
 - **`cover`:** a página 1 do PDF oficial da prova, `{titlePage, images:[{url, width, height}]}` em 300 e 600 px de largura, ou `null` se a prova não tiver capa gerada.
   - `titlePage` falso quer dizer que a página 1 já é a questão 1 (POSCOMP 2026): a imagem existe, mas não serve de capa na frente do leque.
   - As capas ficam em `data/exam-covers`, com o manifesto, e são geradas por `npm run render:covers` a partir dos PDFs em `.local/sources` (ver docs/OFFICIAL-SOURCES.md). A capa é ligada à prova pelo SHA-256 do PDF; a API confere o hash de cada imagem ao ler o manifesto.
@@ -361,7 +376,9 @@ Leitura pública, sem sessão, como `GET /tracks`. Nenhuma das rotas cria sessã
   - Cada termo vale no começo de uma palavra, e a questão precisa ter todos. Até duas letras, só a palavra exata (IP não acha "IPv6"). Terminado em "ão" ou "ões", com seis letras ou mais, acha também "-ivo" ("recursão" acha "recursiva", não "recursos"). Plural com cinco letras ou mais acha o singular.
   - `partial`: a última palavra tem até duas letras (uma sigla ou uma palavra ainda sendo digitada); a web mantém o resultado anterior em vez de mostrar "nada".
   - `total` e `editions` ficam no escopo de `track`; as edições seguem a ordem do catálogo, com os números em ordem. `tracks` conta o acervo inteiro, da trilha com mais questões para a com menos, para a web dizer onde mais o assunto caiu.
-  - `suggestions`: assuntos para testar, de Computação, só os que acham questão no escopo. A resposta sem `q` traz só elas.
+  - `suggestions`: assuntos para testar, de Computação, só os que acham questão no escopo. A resposta sem `q` traz só elas, exceto ao listar todas as questões com resolução em modo paginado.
+  - Com `page=1`, a resposta ganha `page: {items, next}`. Cada item tem `label` da edição e `question` com os mesmos seis campos públicos de `/collection`. Vêm até 12 itens. A numeração em `editions` e os totais cobrem todos os resultados. Sem termo e com `resolved=1&page=1`, o recorte contém todas as questões com resolução no escopo.
+  - Para continuar a mesma consulta, mantenha `page=1` e envie `after` com o valor opaco de `next` codificado na URL. O fim é `null`. A referência é a versão pública da última linha exibida. Se ela sair do conjunto, o servidor responde 409 e a interface oferece atualizar a busca. Referência vazia, repetida, acima de 512 caracteres ou desacompanhada de `page=1` resulta em 400. Não há sessão nem registro adicional da consulta.
   - Não há ordenação por relevância nem trecho do enunciado: a página inicial mostra onde caiu, e a questão abre na página dela.
 - **Cache:** o catálogo (edições, números e canonicais) fica 60 s em memória. O índice da busca é refeito junto com ele. A questão é lida do banco a cada pedido. Uma retirada vale na hora para a questão e em até um minuto para a lista.
 
@@ -465,3 +482,9 @@ Detalhes em [NEWS.md](NEWS.md). Rotas de quem está na sessão (visitante ou con
 | GET /news | — | `{items[]{id,date,title,summary,action{label,destination}\|null,seen},unseen,autoOpen}`; mais recentes primeiro; `autoOpen` só é `true` com novidade não vista e pelo menos uma resposta da identidade |
 | POST /news/seen | `{ids[]}` (1 a 50 ids existentes) | o mesmo de `GET /news`; repetir não muda nada; 400 para lista vazia ou id desconhecido |
 
+
+### Folha de respostas de uma edição
+
+`GET /api/tracks/:trackId/editions/:segment/answer-sheet` devolve `editionId` e `items` com `versionId`, `number`, `path`, `letters` e `answer`. É o mesmo gabarito público da página de cada questão. A ordem das opções determina as letras. Uma troca de versão durante a vida do cache ou a retirada de uma objetiva impede servir a folha antiga (404). O índice preserva a numeração original e as ausências.
+
+A conferência é local. Esta operação não recebe marcações, não cria tentativas e não alimenta estatísticas. A página da edição continua identificando o PDF e a condição do gabarito. O recurso depende de edição pública com itens oficiais. Não serve de autorização para novos exames ou publicação de gabaritos.

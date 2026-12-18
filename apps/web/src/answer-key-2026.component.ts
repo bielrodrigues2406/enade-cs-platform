@@ -1,3 +1,4 @@
+import { lessMotion } from "./reading-preferences";
 import { Component, computed, signal } from "@angular/core";
 import { MascotComponent } from "./mascot.component";
 import { AnswerKeyCardComponent, type MarkChange } from "./answer-key-card.component";
@@ -199,7 +200,7 @@ export class AnswerKey2026Component {
   private scrollToAndFocus(id: string) {
     const target = document.getElementById(id);
     if (!target) return;
-    const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const reduced = lessMotion();
     target.scrollIntoView({ behavior: reduced ? "instant" : "smooth", block: "start" });
     target.setAttribute("tabindex", "-1");
     // Sem preventScroll o navegador pularia de novo e cortaria a rolagem suave.

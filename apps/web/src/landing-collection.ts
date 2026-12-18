@@ -1,7 +1,7 @@
 import type { ExamTrack } from "./exam-tracks";
 
 // Acervo da página inicial (PORT-1d): as estantes por trilha vêm de
-// GET /api/collection e os nomes, de GET /api/tracks; a busca "Isso já caiu?"
+// GET /api/collection/index e os nomes, de GET /api/tracks; a busca "Isso já caiu?"
 // é GET /api/search. Aqui ficam só as regras puras (estantes, leque, textos e a
 // linha de contagem), testadas em tests/landing-collection.test.ts.
 
@@ -24,6 +24,9 @@ export type CollectionEdition = {
 };
 export type Collection = { tracks: { id: string; editions: CollectionEdition[] }[] };
 
+export type ShelfEdition = Omit<CollectionEdition, "questions"> & { firstPath: string | null; numbers: number[] };
+export type ShelfIndex = { tracks: { id: string; editions: ShelfEdition[] }[] };
+
 export type SearchResult = {
   query: string;
   track: string | null;
@@ -33,6 +36,17 @@ export type SearchResult = {
   tracks: { id: string; total: number }[];
   suggestions: { term: string; total: number }[];
 };
+
+export type SearchPage = SearchResult & {
+  page: { items: { label: string; question: CollectionQuestion }[]; next: string | null };
+};
+
+/** O caminho pode vir de um marcador local. Só enviar o caminho público da edição. */
+export function editionMapUrl(path: string) {
+  const edition = path.replace(/\/q[1-9]\d{0,2}$/, "");
+  if (!/^\/(?:[a-z0-9-]+\/)+\d{4}(?:-[a-z]{3,20})?$/.test(edition)) throw new Error("Endereço de prova inválido.");
+  return "/api/collection/edition?path=" + encodeURIComponent(edition);
+}
 
 /** Capa de uma prova na estante: a página 1 do PDF oficial, em duas larguras. */
 export type BookCover = { small: string; large: string; titlePage: boolean };
@@ -86,7 +100,7 @@ export function degreeOf(shortLabel: string): string | null {
   return degree?.trim() || null;
 }
 
-function bookCover(edition: CollectionEdition): BookCover | null {
+function bookCover(edition: ShelfEdition): BookCover | null {
   const images = [...(edition.cover?.images ?? [])].sort((a, b) => a.width - b.width);
   if (!edition.cover || !images.length) return null;
   return { small: images[0].url, large: images.at(-1)!.url, titlePage: edition.cover.titlePage };
@@ -96,17 +110,17 @@ function bookCover(edition: CollectionEdition): BookCover | null {
  * Uma estante por trilha disponível que tenha edições no acervo, na ordem de
  * GET /api/tracks; as provas na ordem do catálogo (a mais recente primeiro).
  */
-export function buildShelves(tracks: readonly ExamTrack[], collection: Collection): Shelf[] {
+export function buildShelves(tracks: readonly ExamTrack[], collection: ShelfIndex): Shelf[] {
   const editionsByTrack = new Map(collection.tracks.map((track) => [track.id, track.editions]));
   return tracks.flatMap((track) => {
-    const editions = (editionsByTrack.get(track.id) ?? []).filter((edition) => edition.questions.length);
+    const editions = (editionsByTrack.get(track.id) ?? []).filter(edition => edition.numbers.length && edition.firstPath);
     if (!track.available || !editions.length) return [];
     const books = editions.map((edition) => ({
       path: edition.path,
       year: edition.year,
       degree: degreeOf(edition.shortLabel),
-      numbers: edition.questions.map((question) => question.number),
-      firstPath: edition.questions[0].path,
+      numbers: edition.numbers,
+      firstPath: edition.firstPath!,
       cover: bookCover(edition),
     }));
     const years = books.map((book) => book.year);
@@ -142,16 +156,6 @@ export function fanPaths(shelves: readonly Shelf[], preferred: readonly string[]
   return picked.length % 2 ? picked : picked.slice(0, -1);
 }
 
-/**
- * "As provas oficiais do ENADE Computação e do POSCOMP, questão por questão…",
- * com as trilhas que já têm questões: sai de GET /api/tracks, já carregado,
- * para o texto não mudar quando o acervo chega.
- */
-export function leadText(tracks: readonly ExamTrack[]): string {
-  const names = joinNames(tracks.filter((track) => track.available).map(ofTrack));
-  const exams = names ? `As provas oficiais ${names}` : "As provas oficiais";
-  return `${exams}, questão por questão, com o gabarito da banca. Resolva no navegador, confira cada resposta e volte ao que errou.`;
-}
 
 /** "9 provas, 2005–2021, gabarito do Inep". */
 export function shelfNote(shelf: Shelf): string {
@@ -209,25 +213,6 @@ function trackLabel(shelves: readonly Shelf[], trackId: string): string {
   return shelf ? ofTrack(shelf.track) : "";
 }
 
-/** Endereços e áreas vêm do acervo. A busca devolve só os números encontrados. */
-export function searchRows(
-  collection: Collection, tracks: readonly ExamTrack[], scope: string | null,
-  hits: ReadonlyMap<string, readonly number[]> | null, resolved: boolean,
-) {
-  if (!hits && !resolved) return [];
-  return collection.tracks.flatMap((track) => {
-    if (scope && scope !== track.id) return [];
-    const name = tracks.find((item) => item.available && item.id === track.id)?.name;
-    if (!name) return [];
-    return track.editions.flatMap((edition) => {
-      const numbers = hits && new Set(hits.get(edition.path));
-      return edition.questions
-        .filter((question) => (!numbers || numbers.has(question.number)) && (!resolved || question.hasResolution))
-        .map((question) => ({ question, label: `${name} ${edition.shortLabel}` }));
-    });
-  });
-}
-
 /** A numeração vem do PDF. Uma lacuna fica visível, sem criar um link falso. */
 export function examMap(edition: CollectionEdition) {
   const byNumber = new Map(edition.questions.map((question) => [question.number, question]));
@@ -243,9 +228,11 @@ export function questionNumber(value: number): string {
 }
 
 /** Endereço da busca no servidor. */
-export function searchUrl(query: string, scope: string | null, resolved = false): string {
+export function searchUrl(query: string, scope: string | null, resolved = false, after?: string): string {
   const params = new URLSearchParams({ q: query });
   if (scope) params.set("track", scope);
   if (resolved) params.set("resolved", "1");
+  params.set("page", "1");
+  if (after) params.set("after", after);
   return `/api/search?${params}`;
 }

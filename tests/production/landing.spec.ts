@@ -88,20 +88,44 @@ function watchErrors(page: Page): string[] {
 const book = (page: Page, year: number) => page.locator(`.vt-book[data-path="/enade/computacao/${year}-bacharelado"]`);
 const search = (page: Page) => page.getByRole("searchbox", { name: "Assunto" });
 
+test("o rodapé mantém os links acessíveis com texto a 200%", async ({ page }) => {
+  await page.goto(ORIGIN + "/");
+  const footer = page.locator(".site-footer");
+  const contact = footer.getByRole("link", { name: "direitos@cadernocc.com.br" });
+  await expect(contact).toBeVisible();
+  await page.evaluate(() => {
+    document.documentElement.style.fontSize = "200%";
+  });
+  for (const width of [320, 390, 768, 1440]) {
+    await page.setViewportSize({ width, height: 844 });
+    const overflow = await footer.evaluate(el => el.scrollWidth - el.clientWidth);
+    expect(overflow, `rodapé em ${width}px`).toBeLessThanOrEqual(1);
+    await contact.focus();
+    await expect(contact).toBeInViewport({ ratio: 1 });
+    await page.keyboard.press("Tab");
+    await expect(footer.getByRole("button", { name: /Dudu/ })).toBeFocused();
+  }
+});
+
 test("the covers fan out on the fold, land on the shelf and open their exam", async ({ page }) => {
   const errors = watchErrors(page);
   await page.goto(ORIGIN + "/");
-  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Estude pelas provas que já caíram.");
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Qual prova você vai fazer?");
   for (const year of YEARS) await expect(book(page, year).locator("img")).toHaveAttribute("src", /^\/api\/exam-covers\/[a-f0-9]{64}\.webp$/);
   // O leque abre com as capas que têm página de rosto; as cópias são decorativas.
   await expect(page.locator(".in-flight")).toHaveAttribute("aria-hidden", "true");
   await expect(page.locator(".in-card")).toHaveCount(await page.locator(".vt-book").count());
   await expect(page.locator(".vt-book.is-aloft").first()).toBeAttached();
 
-  // Ao chegar na busca, todas as cópias pousaram e as capas de verdade aparecem.
-  await page.getByRole("button", { name: "Escolher uma prova" }).click();
+  await expect(page.locator(".vt-print")).toHaveCount(0);
+
+  // Ao chegar na estante, as cópias pousaram e o teclado já está no primeiro curso.
+  await page.getByRole("button", { name: "Ver provas", exact: true }).click();
   await expect(page.locator(".vt-book.is-aloft")).toHaveCount(0);
   await expect(book(page, 2095).locator("img")).toBeVisible();
+  await expect(page.locator("app-cover-shelf a").first()).toBeFocused();
+  await expect(page.locator(".vt-head").first()).toBeInViewport();
+  await expect(search(page)).not.toBeInViewport();
 
   await book(page, 2095).click();
   await expect(page).toHaveURL(`${ORIGIN}/enade/computacao/2095-bacharelado`);
@@ -109,25 +133,48 @@ test("the covers fan out on the fold, land on the shelf and open their exam", as
   expect(errors).toEqual([]);
 });
 
+test("slow covers never display empty sheets and the shelf still responds to the keyboard", async ({ page }) => {
+  let release!: () => void;
+  const ready = new Promise<void>((resolve) => { release = resolve; });
+  await page.route("**/api/exam-covers/**", async (route) => {
+    await ready;
+    await route.continue();
+  });
+  try {
+    await page.goto(ORIGIN + "/", { waitUntil: "domcontentloaded" });
+    await expect(page.locator(".in-card").first()).toBeAttached();
+    await expect(page.locator(".in-card:visible")).toHaveCount(0);
+    await expect(page.getByRole("button", { name: "Ver provas", exact: true })).toBeVisible();
+  } finally {
+    release();
+  }
+  await expect(page.locator(".in-card:visible").first()).toBeVisible();
+  await page.locator(".in-pile").press("Enter");
+  await expect(page.locator("app-cover-shelf a").first()).toBeFocused();
+});
+
 test("Isso já caiu? lights the exams where the subject fell and the lit cover opens its first question", async ({ page }) => {
   const errors = watchErrors(page);
   await page.goto(ORIGIN + "/");
   await expect(page.locator(".vt-book").first()).toBeAttached();
-  // "/" e Ctrl+K levam à busca de qualquer ponto da página; o botão da dobra também.
+  // "/" e Ctrl+K levam à busca de qualquer ponto da página; a busca fica na estante.
   await page.locator("body").press("/");
   await expect(search(page)).toBeFocused();
   await search(page).blur();
   await page.keyboard.press("Control+k");
   await expect(search(page)).toBeFocused();
   await search(page).blur();
-  await page.getByRole("button", { name: "Buscar um assunto" }).click();
+  await search(page).click();
   await expect(search(page)).toBeFocused();
   await page.keyboard.type(TERM);
   await expect(page.locator("#in-count")).toContainText(`sobre “${TERM}”`);
   await expect(page.locator(".vt-book.is-hit")).toHaveCount(2);
   await expect(book(page, 2094)).toHaveClass(/is-miss/);
+  await expect(book(page, 2094).locator(".vt-print")).toHaveCount(0);
+  await expect(book(page, 2095).locator(".vt-tick.on")).toHaveCount(1);
   await expect(book(page, 2095)).toHaveAttribute("href", "/enade/computacao/2095-bacharelado/q2");
-  await expect(page.getByRole("button", { name: new RegExp(`^${TERM}, `) })).toHaveAttribute("aria-pressed", "true");
+  await expect(book(page, 2095)).toHaveAccessibleName(`2095 Bacharelado 1 de 3 questões sobre “${TERM}”`);
+  await expect(page.getByRole("button", { name: new RegExp(`^${TERM} [0-9.]+ questões$`) })).toHaveAttribute("aria-pressed", "true");
 
   await search(page).press("ArrowDown");
   await expect(page.locator(".vt-book.is-hit").first()).toBeFocused();
@@ -141,7 +188,7 @@ test("with reduced motion nothing flies and the shelf survives a failed load", a
   const page = await context.newPage();
   const errors = watchErrors(page);
   let fail = true;
-  await page.route("**/api/collection", async (route) => {
+  await page.route("**/api/collection/index", async (route) => {
     if (fail) await route.fulfill({ status: 503, contentType: "application/json", body: JSON.stringify({ message: "fora do ar" }) });
     else await route.continue();
   });
@@ -191,4 +238,358 @@ test("mapa respeita o tamanho oficial, mostra lacunas sem link e abre uma quest�
   await link.press("Enter");
   await expect(page).toHaveURL(ORIGIN + path + "/q2");
   expect(errors).toEqual([]);
+});
+
+test("a paused or reversed flight never paints over the mobile search", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto(ORIGIN + "/");
+  await expect(page.locator(".in-card.has-cover").first()).toBeVisible();
+  // Em WebKit sem blur, a transparência deixava passar as ações da dobra.
+  await expect(page.locator("header").first()).toHaveCSS("background-color", "rgb(255, 255, 255)");
+  for (const y of [240, 320, 240]) {
+    await page.evaluate(y => scrollTo({ top: y, behavior: "instant" }), y);
+    await expect.poll(() => page.evaluate(() => scrollY)).toBe(y);
+    const covered = await page.evaluate(async () => {
+      await new Promise(requestAnimationFrame);
+      // Inclua a camada decorativa na verificação da ordem de pintura.
+      const flight = document.querySelector<HTMLElement>(".in-flight")!;
+      flight.style.pointerEvents = "auto";
+      try {
+        return ["#in-ask-title", ".in-search input"].filter(selector => {
+          const node = document.querySelector(selector)!;
+          const r = node.getBoundingClientRect();
+          const top = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
+          return !top || !node.contains(top);
+        });
+      } finally { flight.style.removeProperty("pointer-events"); }
+    });
+    expect(covered).toEqual([]);
+  }
+  await search(page).focus();
+  await expect(search(page)).toBeFocused();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(390);
+});
+
+test("a primeira visita distingue uma edição, um assunto e uma prova ausente", async ({ page }) => {
+  await page.goto(ORIGIN + "/");
+  await expect(page.getByRole("button", { name: "Ver provas", exact: true })).toBeInViewport();
+  await expect(page.locator(".in-choices, app-exam-index")).toHaveCount(0);
+  const course = page.locator('app-landing a[href="/enade/computacao"]');
+  await expect(course).toHaveCount(1);
+  await expect(page.locator("app-cover-shelf").getByRole("link", { name: /^ENADE/ })).toHaveCount(1);
+  await expect(page.locator("app-cover-shelf").getByRole("link", { name: /OAB|ENEM/ })).toHaveCount(0);
+  await search(page).click();
+  await search(page).fill("ENEM");
+  await expect(page.locator("#in-count")).toContainText("ENEM ainda não está no acervo.");
+  await page.getByRole("button", { name: "Limpar filtros e ver todas as provas" }).click();
+  await expect(course).toBeFocused();
+  await expect(search(page)).toHaveValue("");
+  await expect(page.locator(".vt-book:visible")).toHaveCount(YEARS.length);
+  await search(page).fill("computacao 2095");
+  const direct = page.getByRole("navigation", { name: "Provas encontradas" }).getByRole("link").first();
+  await expect(direct).toHaveAttribute("href", "/enade/computacao/2095-bacharelado");
+  await expect(page.locator(".vt-none:visible")).toHaveCount(0);
+  await search(page).press("ArrowDown");
+  await expect(direct).toBeFocused();
+  await page.keyboard.press("Enter");
+  await expect(page.locator(".pe-intro h1")).toContainText("2095");
+  await page.goBack();
+  await expect(search(page)).toHaveValue("computacao 2095");
+});
+
+test("folha de papel só confere marcas explícitas e conserva os erros ao rever a questão", async ({ page }) => {
+  const path = "/enade/computacao/2095-bacharelado";
+  await page.goto(ORIGIN + path);
+  const toggle = page.getByRole("button", { name: "Resolvi no papel" });
+  const writes: string[] = [];
+  page.on("request", request => {
+    if (request.method() === "POST" && request.url().includes("/api/")) writes.push(request.url());
+  });
+  await toggle.click();
+  const sheet = page.locator("app-paper-sheet");
+  await expect(sheet.locator("h2")).toBeFocused();
+  const check = sheet.getByRole("button", { name: /Conferir/ });
+  await expect(check).toHaveAttribute("aria-disabled", "true");
+  const one = sheet.getByRole("group", { name: "Questão 1", exact: true });
+  await expect(one.getByRole("button")).toHaveCount(2);
+  await one.getByRole("button", { name: "B" }).click();
+  await one.getByRole("button", { name: "B" }).click();
+  await expect(check).toHaveAttribute("aria-disabled", "true");
+  await one.getByRole("button", { name: "A" }).press("b");
+  await page.keyboard.press("a");
+  await check.click();
+  await expect(sheet.locator("h2")).toHaveText("1 acerto em 2");
+  await expect(sheet.getByText("1 em branco, fora da contagem.")).toBeVisible();
+  const error = sheet.getByRole("link", { name: /Questão 1, marquei B, gabarito A/ });
+  await expect(error).toHaveAttribute("href", path + "/q1");
+  await expect(error).toHaveAttribute("target", "_blank");
+  const readSaved = () => page.evaluate(() => localStorage.getItem("caderno:saved:v1:guest"));
+  expect(await readSaved()).toBeNull();
+  await sheet.getByRole("button", { name: "Salvar 1 questão" }).click();
+  await expect(sheet.getByRole("button", { name: "Salva neste navegador" })).toHaveAttribute("aria-disabled", "true");
+  const saved = await readSaved();
+  const { items } = await (await page.request.get(ORIGIN + "/api/tracks/enade-computacao/editions/2095-bacharelado/answer-sheet")).json();
+  expect(JSON.parse(saved!)).toEqual([items[0].versionId]);
+  await sheet.getByRole("button", { name: "Editar respostas" }).click();
+  await expect(one.getByRole("button", { name: "B" })).toHaveAttribute("aria-pressed", "true");
+  await sheet.getByRole("group", { name: "Questão 2" }).getByRole("button", { name: "B" }).click();
+  await check.click();
+  await sheet.getByRole("button", { name: "Salvar 1 questão" }).click();
+  expect(JSON.parse((await readSaved())!)).toEqual([items[0].versionId, items[1].versionId]);
+  await sheet.getByRole("button", { name: "Editar respostas" }).click();
+  await sheet.getByRole("button", { name: "Voltar à prova" }).click();
+  await expect(toggle).toBeFocused();
+  await expect(sheet).toBeHidden();
+  expect(writes).toEqual([]);
+  await page.goto(ORIGIN + "/");
+  await page.getByRole("button", { name: /Questões salvas.*2/ }).click();
+  await expect(page.getByRole("dialog").getByRole("link", { name: /Questão 1/ })).toHaveAttribute("href", path + "/q1");
+});
+
+test("sem armazenamento local, uma falha ao salvar preserva a conferência", async ({ page }) => {
+  await page.goto(ORIGIN + "/enade/computacao/2095-bacharelado");
+  await page.getByRole("button", { name: "Resolvi no papel" }).click();
+  const sheet = page.locator("app-paper-sheet");
+  await sheet.getByRole("button", { name: "B", exact: true }).first().click();
+  await sheet.getByRole("button", { name: /Conferir/ }).click();
+  await page.evaluate(() => {
+    const write = Storage.prototype.setItem;
+    Storage.prototype.setItem = function (key, value) {
+      if (key.startsWith("caderno:saved:")) throw new DOMException("quota", "QuotaExceededError");
+      write.call(this, key, value);
+    };
+  });
+  await sheet.getByRole("button", { name: "Salvar 1 questão" }).click();
+  await expect(sheet.getByRole("alert")).toContainText("não guardou");
+  await expect(sheet.getByRole("link", { name: /Questão 1, marquei B/ })).toBeVisible();
+});
+
+test("o foco volta da folha aos PDFs abaixo do cabeçalho mesmo depois de ampliar o texto", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto(ORIGIN + "/enade/computacao/2095-bacharelado");
+  const toggle = page.getByRole("button", { name: "Resolvi no papel" });
+  await toggle.click();
+  const sheet = page.locator("app-paper-sheet");
+  await sheet.getByRole("button", { name: "B", exact: true }).first().click();
+  await sheet.getByRole("button", { name: /Conferir/ }).click();
+  const save = sheet.getByRole("button", { name: "Salvar 1 questão" });
+  const sources = page.locator(".pe-sources a, .pe-sources button");
+  for (const [width, size] of [[390, 100], [320, 200], [390, 100]]) {
+    await page.setViewportSize({ width, height: 700 });
+    await page.locator("html").evaluate((html, percent) => html.style.fontSize = percent + "%", size);
+    await sheet.locator("h2").evaluate(el => el.scrollIntoView({ block: "start" }));
+    await save.focus();
+    const bottom = await page.locator("header").first().evaluate(el => el.getBoundingClientRect().bottom);
+    for (const index of [2, 1, 0]) {
+      await page.keyboard.press("Shift+Tab");
+      const target = sources.nth(index);
+      await expect(target).toBeFocused();
+      await expect.poll(() => target.evaluate(el => el.getBoundingClientRect().top)).toBeGreaterThanOrEqual(bottom);
+    }
+  }
+});
+
+test("folha indisponível mantém o mapa e permite tentar de novo", async ({ page }) => {
+  await page.goto(ORIGIN + "/enade/computacao/2095-bacharelado");
+  await page.route("**/answer-sheet", route => route.fulfill({ status: 503 }), { times: 1 });
+  await page.getByRole("button", { name: "Resolvi no papel" }).click();
+  await expect(page.locator("app-paper-sheet [role=alert]")).toBeVisible();
+  await page.getByRole("button", { name: "Tentar de novo" }).click();
+  await expect(page.locator("app-paper-sheet .row")).toHaveCount(3);
+  await page.getByRole("button", { name: "Voltar ao mapa" }).click();
+  await expect(page.locator(".pe-map")).toBeVisible();
+});
+
+test("ajustes de leitura sem conta respeitam Esc, preferências locais e a redução do sistema", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto(ORIGIN + "/");
+  const open = page.getByRole("button", { name: "Leitura e acessibilidade" });
+  await open.focus();
+  await open.press("Enter");
+  const dialog = page.getByRole("dialog", { name: "Leitura" });
+  await expect(dialog).toBeVisible();
+  await dialog.getByRole("button", { name: "125%" }).click();
+  await dialog.getByLabel("Mais contraste").check();
+  await dialog.getByLabel("Reduzir movimento").check();
+  await expect(page.locator("html")).toHaveCSS("font-size", "20px");
+  await expect(page.locator(".vt-book.is-aloft")).toHaveCount(0);
+  await page.keyboard.press("Escape");
+  await expect(open).toBeFocused();
+  await page.reload();
+  await expect(open).toBeVisible();
+  await expect(page.locator("html")).toHaveAttribute("data-still", "");
+  await expect(page.locator("html")).toHaveAttribute("data-contrast", "");
+  for (const width of [320, 390, 768, 1440]) {
+    await page.setViewportSize({ width, height: 844 });
+    expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
+  }
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.keyboard.press("Alt+0");
+  await dialog.getByRole("button", { name: "Restaurar padrão" }).click();
+  await dialog.getByRole("button", { name: "Concluir" }).click();
+  await expect(dialog).toBeHidden();
+  await expect(page.locator("html")).toHaveCSS("font-size", "16px");
+  await expect(page.locator(".vt-book.is-aloft")).toHaveCount(0);
+});
+
+test("a primeira visita, a busca e a edição não baixam a coleção completa", async ({ page }) => {
+  const paths: URL[] = [];
+  page.on("request", request => paths.push(new URL(request.url())));
+  await page.goto(ORIGIN + "/");
+  await expect(book(page, 2095)).toBeAttached();
+  await search(page).fill(TERM);
+  const rows = page.locator(".in-results a");
+  await expect(rows.first()).toBeVisible();
+  expect(paths.some(u => u.pathname === "/api/collection/index")).toBe(true);
+  expect(paths.some(u => u.pathname === "/api/search" && u.searchParams.get("page") === "1" && u.searchParams.get("q") === TERM)).toBe(true);
+  const map = page.waitForResponse(response => new URL(response.url()).pathname === "/api/collection/edition");
+  await page.goto(ORIGIN + "/enade/computacao/2095-bacharelado");
+  const response = await map;
+  expect(response.status()).toBe(200);
+  expect(new URL(response.url()).searchParams.get("path")).toBe("/enade/computacao/2095-bacharelado");
+  expect(paths.filter(u => u.pathname === "/api/collection")).toHaveLength(0);
+});
+
+test("a continuação preserva as linhas já lidas e põe o foco no primeiro link novo", async ({ page }) => {
+  // A API define o tamanho da página. Encurte a primeira para usar só os dois itens reais da fixture.
+  let stale = true;
+  await page.route(url => url.pathname === "/api/search" && url.searchParams.get("q") === TERM, async route => {
+    const params = new URL(route.request().url()).searchParams;
+    if (params.has("after")) {
+      if (stale) return route.fulfill({ status: 409, json: { message: "A lista mudou." } });
+      return route.continue();
+    }
+    const response = await route.fetch();
+    const result = await response.json();
+    result.page.items = result.page.items.slice(0, 1);
+    result.page.next = result.page.items[0].question.versionId;
+    await route.fulfill({ response, json: result });
+  });
+  await page.goto(ORIGIN + "/");
+  await search(page).fill(TERM);
+  const more = page.getByRole("button", { name: "Ver mais questões" });
+  const links = page.locator(".in-results a");
+  await expect(links).toHaveCount(1);
+  const first = await links.first().getAttribute("href");
+  await more.click();
+  await expect(page.getByRole("alert")).toContainText("Não foi possível continuar");
+  await expect(links.first()).toHaveAttribute("href", first!);
+  stale = false;
+  await page.getByRole("button", { name: "Atualizar busca" }).click();
+  await more.click();
+  await expect(links).toHaveCount(2);
+  await expect(links.nth(1)).toBeFocused();
+  await expect(links.first()).toHaveAttribute("href", first!);
+  await expect(links.nth(1)).not.toHaveAttribute("href", first!);
+  await expect(more).toHaveCount(0);
+});
+
+test("Salvas mantém a ordem, identifica cada edição uma vez e permite desfazer sem perder o foco", async ({ page }) => {
+  const path = "/enade/computacao/2095-bacharelado";
+  const map = await (await page.request.get(ORIGIN + "/api/collection/edition?path=" + path)).json();
+  const other = await (await page.request.get(ORIGIN + "/api/collection/edition?path=" + path.replace("2095", "2094"))).json();
+  const ids = [other.questions[0].versionId, map.questions[0].versionId, map.questions[1].versionId];
+  const key = "caderno:saved:v1:guest";
+  await page.goto(ORIGIN + "/");
+  await page.evaluate(({ key, ids }) => localStorage.setItem(key, JSON.stringify(ids)), { key, ids });
+  const trigger = page.getByRole("button", { name: /Questões salvas/ });
+  await trigger.click();
+  const list = page.getByRole("dialog", { name: "Questões salvas" });
+  const links = list.getByRole("link");
+  await expect(links).toHaveCount(3);
+  await expect(list.locator("h3")).toHaveCount(2);
+  await expect(links.nth(0)).toHaveAttribute("href", path + "/q2");
+  await expect(links.nth(1)).toHaveAttribute("href", path + "/q1");
+  await expect(links.nth(2)).toHaveAttribute("href", path.replace("2095", "2094") + "/q1");
+  await page.setViewportSize({ width: 390, height: 280 });
+  const scroll = list.locator(".entries");
+  const heading = list.locator("h3").first();
+  const top = await heading.evaluate(el => el.getBoundingClientRect().top);
+  await scroll.evaluate(el => el.scrollTop = 40);
+  expect(await scroll.evaluate(el => el.scrollTop)).toBe(40);
+  expect(await heading.evaluate(el => el.getBoundingClientRect().top)).toBeCloseTo(top);
+  await expect(list.getByRole("button", { name: "Fechar" })).toBeInViewport();
+  await scroll.evaluate(el => el.scrollTop = 0);
+  await page.setViewportSize({ width: 320, height: 568 });
+  await page.evaluate(() => document.documentElement.style.fontSize = "200%");
+  expect(await list.evaluate(el => el.scrollWidth - el.clientWidth)).toBeLessThanOrEqual(1);
+  // Os dois dígitos da referência devem continuar juntos com o texto a 200%.
+  for (const number of await links.locator("b").all()) {
+    expect(await number.evaluate(el => {
+      const range = document.createRange();
+      range.selectNodeContents(el);
+      return range.getClientRects().length;
+    })).toBe(1);
+  }
+  const remove = list.getByRole("button", { name: /Remover das salvas/ });
+  await remove.nth(1).press("Enter");
+  const undo = list.getByRole("button", { name: "Desfazer" });
+  await expect(undo).toBeFocused();
+  await expect(undo).toBeInViewport();
+  await expect(links).toHaveCount(2);
+  const extra = other.questions[1].versionId;
+  // Outra aba acrescentou uma marcação entre remover e desfazer.
+  await page.evaluate(({ key, extra }) => localStorage.setItem(key, JSON.stringify([...JSON.parse(localStorage.getItem(key)!), extra])), { key, extra });
+  await undo.press("Enter");
+  await expect(links).toHaveCount(4);
+  await expect(remove.nth(2)).toBeFocused();
+  await expect(remove.nth(2)).toBeInViewport();
+  await expect(links.nth(2)).toHaveAttribute("href", path + "/q1");
+  expect(await page.evaluate(key => JSON.parse(localStorage.getItem(key)!), key)).toEqual([...ids, extra]);
+  await page.keyboard.press("Escape");
+  await expect(trigger).toBeFocused();
+});
+
+test("a primeira marcação de outra aba chega à lista aberta e uma falha de gravação permite nova tentativa", async ({ page, context }) => {
+  const path = "/enade/computacao/2095-bacharelado/q1";
+  const requests: string[] = [];
+  await page.route("**/api/collection", async route => {
+    requests.push(route.request().url());
+    if (requests.length === 1) return route.fulfill({ status: 503, json: {} });
+    return route.continue();
+  });
+  await page.goto(ORIGIN + "/");
+  await page.getByRole("button", { name: /Questões salvas/ }).click();
+  const list = page.getByRole("dialog", { name: "Questões salvas" });
+  await expect(list.getByText(/Use o marcador/)).toBeVisible();
+  expect(requests).toEqual([]);
+
+  const other = await context.newPage();
+  await other.goto(ORIGIN + path);
+  const mark = other.getByRole("button", { name: "Salvar questão", exact: true });
+  await mark.click();
+  await expect(list.getByRole("alert")).toContainText("Não foi possível consultar");
+  await list.getByRole("button", { name: "Tentar novamente" }).click();
+  const link = list.getByRole("link");
+  await expect(link).toHaveAttribute("href", path);
+
+  // Só uma gravação falha. A lista preserva a questão e a próxima tentativa funciona.
+  await page.evaluate(() => {
+    const write = Storage.prototype.setItem;
+    Storage.prototype.setItem = function (key, value) {
+      if (key.startsWith("caderno:saved:")) {
+        Storage.prototype.setItem = write;
+        throw new DOMException("quota", "QuotaExceededError");
+      }
+      write.call(this, key, value);
+    };
+  });
+  const remove = list.getByRole("button", { name: /Remover das salvas/ });
+  await remove.click();
+  await expect(list.getByRole("alert")).toContainText("não guardou");
+  await expect(link).toBeVisible();
+  await remove.click();
+  const undo = list.getByRole("button", { name: "Desfazer" });
+  await expect(undo).toBeFocused();
+  await expect(mark).toHaveAttribute("aria-pressed", "false");
+
+  await mark.click();
+  await expect(link).toHaveAttribute("href", path);
+  await expect(undo).toHaveCount(0);
+  await remove.click();
+  await undo.click();
+  await expect(link).toHaveAttribute("href", path);
+  await expect(list.getByRole("alert")).toHaveCount(0);
+  expect(requests).toHaveLength(2);
+  await other.close();
 });

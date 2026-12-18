@@ -1,6 +1,6 @@
 import type { CoverImage } from "./landing-collection";
-/** OFFICIAL: provas e autorais; GENERATED: só geradas por IA; MIXED: as duas. */
-export type PracticeSource = "OFFICIAL" | "GENERATED" | "MIXED";
+/** OFFICIAL_ONLY: só provas; OFFICIAL: provas e autorais; GENERATED: só geradas por IA; MIXED: as duas. */
+export type PracticeSource = "OFFICIAL_ONLY" | "OFFICIAL" | "GENERATED" | "MIXED";
 import type { QuestionContent } from "./question-content.component";
 import type { KeyFinality } from "./public-pages";
 
@@ -51,6 +51,7 @@ export type PracticeAvailability = {
   /** Ainda não vistas pela pessoa (estudo, treino ou prova); o sorteio começa por elas. */
   unseen: number;
   areas: { name: string; count: number; unseen: number }[];
+  officialOnly?: { total: number; unseen: number; areas: { name: string; count: number; unseen: number }[] };
   /** Geradas por IA publicadas, para o treino só de IA ou misturado. */
   generated?: { total: number; unseen: number; areas: { name: string; count: number; unseen: number }[] | null };
   /** Erros do estudo livre; os prontos já passaram do intervalo de revisão. */

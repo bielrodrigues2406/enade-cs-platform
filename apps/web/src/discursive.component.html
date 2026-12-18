@@ -8,9 +8,6 @@
     </div>
   }
 
-  @if (!embedded && detail() && !submitted()) {
-    <p><app-mascot pose="ouvindo" [size]="64" motion="none" /> Explique como se fosse para o pato: organize o raciocínio antes de enviar.</p>
-  }
   @if (detail(); as q) {
     @if (!embedded && !attemptId) {
       <button type="button" class="back text-button" (click)="loadList()">← Discursivas</button>
@@ -27,15 +24,16 @@
     <figure class="question-sheet">
       <div class="question-images">
         @for (image of q.promptImages; track image.url; let i = $index) {
-          <img [src]="image.url" [width]="image.width" [height]="image.height" [style.--image-width]="image.width"
+          <img tabindex="-1" (click)="promptZoom.open($event, i)" [src]="image.url" [width]="image.width" [height]="image.height" [style.--image-width]="image.width"
             decoding="async" [alt]="q.title + (q.promptImages.length > 1 ? ', parte ' + (i + 1) : '') + ': enunciado recortado da prova'" />
         }
       </div>
       <figcaption>
-        <span>Recorte da prova original</span>
+        <button type="button" class="text-button" aria-haspopup="dialog" (click)="promptZoom.open($event)">Ampliar original</button>
         <a [href]="q.examUrl" target="_blank" rel="noopener noreferrer">Prova no site do Inep</a>
       </figcaption>
     </figure>
+    <app-original-zoom #promptZoom [images]="q.promptImages" />
     @if (q.reviewCredit) {
       <p class="disc-credit">{{ q.reviewCredit }}@if (q.reviewNote) { {{ q.reviewNote }} }</p>
     }

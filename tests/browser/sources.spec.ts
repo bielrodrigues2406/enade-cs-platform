@@ -564,7 +564,7 @@ test("source verification enables official provenance while the definitive key r
     await student
       .getByRole("button", { name: "Confirmar resposta", exact: true })
       .click();
-    await expect(student.locator("app-correction")).toContainText("Você acertou.");
+    await expect(student.locator(".verdict")).toHaveAccessibleName("Você acertou.");
     await expect(student.locator("app-correction")).toContainText(
       "Comentário editorial sintético de teste",
     );
