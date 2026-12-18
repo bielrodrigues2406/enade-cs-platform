@@ -225,7 +225,7 @@ test("mapa respeita o tamanho oficial, mostra lacunas sem link e abre uma quest�
   await expect(map.getByRole("listitem")).toHaveCount(45);
   await expect(map.getByRole("link")).toHaveCount(3);
   await expect(map.getByRole("listitem").last()).toContainText("45 indisponível");
-  const link = map.getByRole("link", { name: /^Questão 2, .*com resolução$/ });
+  const link = map.getByRole("link", { name: /^Questão 02, .*com resolução$/ });
   await expect(link).toHaveAttribute("href", path + "/q2");
   await expect(link).toHaveText("02");
   for (const width of [320, 390, 768, 1440]) {
