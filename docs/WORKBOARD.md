@@ -1,6 +1,6 @@
 # Quadro de trabalho — Claude Code × Codex
 
-Atualizado em 17/12/2026. Regras de uso em [COLLABORATION.md](COLLABORATION.md). Edite linha a linha; não reordene a tabela inteira.
+Atualizado em 18/12/2026. Regras de uso em [COLLABORATION.md](COLLABORATION.md). Edite linha a linha; não reordene a tabela inteira.
 
 Status: `pronta` · `em andamento` · `em revisão` · `entregue` · `bloqueada` · `backlog`
 
@@ -19,7 +19,7 @@ Sem lote oficial conferido, R1 sai com conteúdo autoral identificado como tal. 
 | ID | Tarefa | Dono | Status | Depende de | Branch / PR | Arquivos principais |
 | --- | --- | --- | --- | --- | --- | --- |
 | DESIGN-CAD | Marca **Caderno**, estante de provas no topo, menu por capacidade da prova, crédito da banca por família e telas redesenhadas em quatro etapas ([DESIGN-CADERNO](DESIGN-CADERNO.md)); bastão de design e `apps/web` com o Claude por decisão de Gabriel (04/12); **desde 12/12, o design passa ao Codex (GPT) e o Claude avalia** | Codex (design) · Claude (avaliação) | etapas A, B e D prontas para revisão; C substituída pelo porte do laboratório (PORT-1a–1d e PORT-2 integrados pelo #106; PORT-3 em andamento: questão e correção no celular no patamar dos vídeos do #107, em revisão; ENEM a seguir) | `POS-PUB1` (#100) | [#106](https://github.com/bielrodrigues2406/enade-cs-platform/pull/106), `claude/design-caderno`; PORT-3 em `claude/elegant-einstein-u5hxy5` | `apps/web/src/landing*`, `course-page.ts`, `course-exam.component.*`, `cover-shelf.component.*`, `exam-index.component.*`, `cover-flight.ts`, `apps/web/src/exam-shelf.component.*`, `study-navigation*`, `exam-tracks.ts`, `origin-label.ts`, `home-snapshot.ts`, `question-content.component.*`, `answer-feedback.component.*`, `answer-dock.component.*`, `question-options.ts`, `exam.component.*`, `catalog-row.ts`, `styles.css` (paleta), [DESIGN-CADERNO](DESIGN-CADERNO.md) |
-| INT-1 | Fechamento do design: integrar a pilha #120, #122–#126 numa branch nova a partir da `main`, só com código, testes e textos (sem binários); renumerar `039_official_only_practice` para 042; desfazer as regressões R1 (mapa com aparência de desativado), R2 (veredito invisível em 516 de 520 oficiais; corrigida em 17/12 para não repetir as letras) e R3 ("Explicação" no lugar de "Por que é a X?"); R4: responder questão oficial em imagem pela letra ([DESIGN-CLOSE-PLAN](DESIGN-CLOSE-PLAN.md) §4) | Codex · revisão: Claude | em revisão: R2 e R4 aplicados em 18/12; falta o veredito visível no acerto | D29, D30 | [#127](https://github.com/bielrodrigues2406/enade-cs-platform/pull/127), `codex/fechamento-integracao` | `public-edition.component.css`, `correction.component.html`, `migrations/042_official_only_practice.sql` |
+| INT-1 | Fechamento do design: integrar a pilha #120, #122–#126 numa branch nova a partir da `main`, só com código, testes e textos (sem binários); renumerar `039_official_only_practice` para 042; desfazer as regressões R1 (mapa com aparência de desativado), R2 (veredito invisível em 516 de 520 oficiais; corrigida em 17/12 para não repetir as letras) e R3 ("Explicação" no lugar de "Por que é a X?"); R4: responder questão oficial em imagem pela letra ([DESIGN-CLOSE-PLAN](DESIGN-CLOSE-PLAN.md) §4) | Codex · revisão: Claude | aprovado pelo Claude em 18/12 (`6e9f0bd`): veredito visível e com foco, entrada com uma só estante; merge aguarda autorização de Gabriel | D29, D30 | [#127](https://github.com/bielrodrigues2406/enade-cs-platform/pull/127), `codex/fechamento-integracao` | `public-edition.component.css`, `correction.component.html`, `migrations/042_official_only_practice.sql` |
 | MOV-1 | Portar o movimento do laboratório: riscar alternativa, atalhos A–E/Shift/Enter/←→ com opção no "Aa", gesto horizontal no celular, troca de questão sem quadro vazio, transição capa → prova, entrada da correção; movimento reduzido e CLS ≤ 0,02 na troca ([DESIGN-CLOSE-PLAN](DESIGN-CLOSE-PLAN.md) §5) | Codex · revisão: Claude | em revisão no [#135](https://github.com/bielrodrigues2406/enade-cs-platform/pull/135) (topo de uma pilha #127→#135) | INT-1 | `codex/gestos-de-leitura` | `question-gestures.directive.ts`, `study-reader.component.*`, `exam.component.*`, `correction.component.*` |
 | LEIT-1a | ADR-021 (blocos de leitura em texto puro, situação conferida, papel PAGE/FIGURE da imagem) e migration 043; piloto ENADE 2021 Bacharelado (33 questões) em `held/`; limpar ruído de figura nos enunciados ([DESIGN-CLOSE-PLAN](DESIGN-CLOSE-PLAN.md) §6) | Claude | pronta | — | `claude/elegant-einstein-u5hxy5` ou branch própria | `docs/ADR-021-*.md`, `migrations/043_*.sql`, `held/` |
 | LEIT-1b | Conferir o piloto de leitura bloco a bloco contra o PDF (quem extrai não confere, ADR-010) | Antigravity | backlog | LEIT-1a | — | `held/` |
@@ -27,8 +27,10 @@ Sem lote oficial conferido, R1 sai com conteúdo autoral identificado como tal. 
 | TEST-1 | Teste com 5 estudantes adultos no próprio celular (6 tarefas, Apêndice A do [DESIGN-CLOSE-PLAN](DESIGN-CLOSE-PLAN.md)); aprovação com ≥ 4/5 por tarefa e nenhuma pinça no piloto | Gabriel (condução) · Claude (roteiro e síntese) | backlog | INT-1, MOV-1, LEIT-1c; D32 | — | [DESIGN-CLOSE-PLAN](DESIGN-CLOSE-PLAN.md) §8 |
 | CONT-INT | Levar à `main` o conteúdo do POSCOMP 2009–2019 e as migrations 039–041 desta branch, por cherry-pick só do conteúdo; o código web do PORT-3 fica fora | Claude | pronta | — | branch própria a partir da `main` | `migrations/039–041`, `held/`, `data/` |
 | BIN-1 | Verificação no CI: recusar arquivo acima de 300 KB e vídeo ou PDF em `docs/` (regra 2 do [DESIGN-CLOSE-PLAN](DESIGN-CLOSE-PLAN.md) §9) | Claude | backlog | D30 | — | `scripts/`, `.github/workflows/` |
-| RED-1 | Tirar repetições das telas públicas, na regra "uma informação, um lugar" ([DESIGN-CLOSE-PLAN](DESIGN-CLOSE-PLAN.md) §9): entrada lista as provas três vezes (linhas do topo, estante e "Todas as provas") e a busca duas vezes; edição mostra as 35 questões no mapa e de novo na lista, com trechos de transcrição crua ("#include <stdio.h> 2 #define…") | Codex · revisão: Claude | pronta após INT-1 | INT-1 | — | `landing.component.*`, `public-edition.component.*` |
+| RED-1 | Tirar repetições das telas públicas, na regra "uma informação, um lugar" ([DESIGN-CLOSE-PLAN](DESIGN-CLOSE-PLAN.md) §9): entrada lista as provas três vezes (linhas do topo, estante e "Todas as provas") e a busca duas vezes; edição mostra as 35 questões no mapa e de novo na lista, com trechos de transcrição crua ("#include <stdio.h> 2 #define…") | Codex · revisão: Claude | em andamento: entrada corrigida no #127 (13 links de prova, nenhum repetido) e lista da edição retirada no #135; restante em `codex/red-1-contexto` | INT-1 | `codex/red-1-contexto` | `landing.component.*`, `public-edition.component.*` |
 | CNT-OPT1 | Auditar a transcrição das alternativas das 520 oficiais (frações, fórmulas, matrizes): ENADE 2011 Q10 tem B–E deslocadas e E sem numerador; POSCOMP 2023 Q33 tem matrizes achatadas. Corrigir ou marcar como sem transcrição confiável; as páginas públicas por questão também exibem esse texto | Claude | pronta | — | branch própria | conteúdo publicado, `question_option` |
+| PERF-1 | Imagem da questão chega depois do texto: o recorte só é pedido depois de duas chamadas em série e do desenho da tela, embora a primeira resposta já traga `images`. Pedir o recorte assim que a primeira resposta chegar; antecipar a próxima questão (dados e recorte) enquanto o aluno lê, exceto com economia de dados; baixar a moldura da questão no ócio da página da prova; manter a questão atual até a próxima estar pronta. Medição e protótipo na entrada de 18/12 do diário | Codex · revisão: Claude | pronta | INT-1 | — | `main.ts` (`loadPublicQuestion`), `app.component.html` (`#resolution`), `question-content.component.html` |
+| CNT-IMG1 | 12 recortes oficiais em WebP sem perda entre 406 KB e 1,2 MB (ENADE 2005 Q7, Q62, Q67; 2008 Q1, Q6, Q8; 2011 Q5; 2014 Lic. Q31; 2017 Q4, Q5, Q8, Q26). Com perda (qualidade 85) ficam 4 a 5 vezes menores. Recodificar só depois de conferência visual de fórmulas e figuras, por um caminho editorial que preserve a versão publicada | Claude | backlog | — | branch própria | `question_asset`, `question_version_image` |
 | COORD-PLAN1 | Plano de trabalho paralelo: filas ordenadas por agente, itens de reserva para não haver bloqueio, frentes e metas | Claude (pedido de Gabriel em 04/12) | integrado (#97, 06/12) | — | [#97](https://github.com/bielrodrigues2406/enade-cs-platform/pull/97), `claude/parallel-work-plan` | [PARALLEL-WORK-PLAN](PARALLEL-WORK-PLAN.md), ROADMAP-NEXT-STEPS §6 |
 | POS-PUB1 | Ativar o POSCOMP 2022–2026: mover os cinco arquivos de `held/`, ensaio do `bootstrap:content`, E2E de `/poscomp` e roteiro de `EXAM_FAMILIES` | Claude | integrado (#100, 06/12); em produção só quando Gabriel incluir `POSCOMP` em `EXAM_FAMILIES` | salvaguarda 4 do ADR-017 cumprida em 04/12 | [#100](https://github.com/bielrodrigues2406/enade-cs-platform/pull/100), `claude/pos-pub1` | `data/agent-reviews/`, `deploy/`, `.env.example`, testes |
 | FRONT-MAP1 | Mapa de novas frentes (ENEM/ENCCEJA, concursos de TI, OBI/Maratona, vestibulares, demais áreas do ENADE) com base legal, fontes, volume, concorrência e encaixe | Antigravity | integrado (#102, 06/12); nenhuma frente decidida | — | [#102](https://github.com/bielrodrigues2406/enade-cs-platform/pull/102), `docs/front-map` | [FRONT-MAP](FRONT-MAP.md) |
@@ -278,6 +280,39 @@ Pedido de Gabriel após o panorama: analisar Todas do ENEM e estudar referência
 ## Diário (handoffs)
 
 Entradas mais novas no topo. Formato: data · agente · tarefa · branch@commit · estado · próximo passo.
+
+- **18/12/2026 · Claude → Codex / Gabriel · Atraso da imagem da questão e revisão do #127 (`6e9f0bd`) · `claude/elegant-einstein-u5hxy5` · referência, sem PR:**
+  - **#127 aprovado:**
+    - "✓ Você acertou." e "✕ Você errou." estão visíveis, recebem o foco e aparecem acima das letras, em 390 e 1440 px;
+    - a entrada tem 13 links de prova, nenhum repetido.
+    - O merge depende de autorização de Gabriel.
+  - **Imagem atrasada (PERF-1):**
+    - **O que se vê:** nos vídeos, o título e as letras aparecem antes do recorte.
+    - **Medição:** Chromium, 390 px, 4G (150 ms de latência, 1,6 Mbit/s) e 3G (300 ms, 700 kbit/s), com CPU 4× mais lenta.
+    - **Sequência por questão:**
+      1. `/api/tracks/…/questions/N`;
+      2. `/api/questions/:id`;
+      3. a moldura da questão (41 KB) e mais três pedaços em seguida, só na primeira questão;
+      4. o recorte, pedido só quando a tela já foi desenhada.
+    - **Servidor:** responde ao recorte em 5 a 20 ms, sem efeito relevante.
+    - **Protótipo local, não versionado:**
+      - pedir o recorte assim que a primeira resposta chega, porque ela já traz `images`;
+      - antecipar a próxima questão;
+      - baixar a moldura no ócio da página da prova.
+    - **Resultados (atual → protótipo):**
+
+      | Medida | 4G | 3G |
+      |---|---|---|
+      | Texto → imagem | 217–236 ms → 11–13 ms | 441–453 ms → 10–13 ms |
+      | "Próxima questão" até a imagem | 650 → 282 ms | 1.297 → 501 ms |
+      | "Começar pela questão 1" até a imagem | 1.561 → 922 ms | 2.931 → 1.536 ms |
+
+    - **O que ainda falta:** uma ida ao servidor por troca, `/api/questions/:id` da sessão. Ela pode ser antecipada junto ou unida à primeira chamada.
+    - **Antigravity:** não é preciso para o diagnóstico. Serve para medir em produção num celular real depois da correção.
+  - **CNT-IMG1:** 12 recortes sem perda entre 406 KB e 1,2 MB; no 3G, o maior leva cerca de 14 s.
+  - **Próximo passo:**
+    - Gabriel autoriza o merge do #127;
+    - o Codex faz o PERF-1 numa branch a partir da `main` depois do merge, sem empilhar.
 
 - **18/12/2026 · Claude → Codex / Gabriel · Revisão do MOV-1 (#135, `ac82dde`) no navegador, 390 e 1440 px · `claude/elegant-einstein-u5hxy5` · referência, sem PR:**
   - **Aprovado:**
