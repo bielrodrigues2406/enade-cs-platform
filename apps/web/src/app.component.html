@@ -103,8 +103,8 @@
               <p role="status">Carregando as discursivas…</p>
             }
           } @else if (trackView(); as activeTrackViewId) {
-            <!-- Página do curso (PORT-2): a mesma apresentação da inicial, com o acervo da trilha. -->
-            @defer (on immediate) {
+            <!-- O nome do curso já veio com as trilhas. Preserve-o enquanto a estante abre. -->
+            @defer (when activeTrackViewId) {
               <app-landing
                 [tracks]="tracks.tracks()"
                 [course]="activeTrackViewId"
@@ -115,8 +115,11 @@
                 (area)="studyFromTrack({ trackId: activeTrackViewId, area: $event })"
                 (register)="openAccount('register')"
               />
-            } @placeholder (minimum 0ms) {
-              <div class="deferred-placeholder" aria-hidden="true"></div>
+            } @loading {
+              <div class="public-placeholder opening-course">
+                <p class="course-name">{{ openingTrack()?.name }}</p>
+                <p role="status">Abrindo as edições…</p>
+              </div>
             }
           } @else if (publicPage(); as page) {
             <!-- Páginas públicas abaixo da trilha (ADR-019): edição, questão ou endereço inexistente. -->

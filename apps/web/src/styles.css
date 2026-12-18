@@ -3645,3 +3645,22 @@ button.danger:hover {
   transition-delay: 0s !important;
   scroll-behavior: auto !important;
 }
+
+/* O título da prévia e o da estante ocupam o mesmo lugar durante a navegação. */
+.opening-course {
+  width: min(1320px, 100% - 48px);
+  margin-inline: auto;
+  padding-top: var(--space-6);
+}
+@media (max-width: 900px) {
+  .opening-course { width: calc(100% - 32px); }
+}
+.course-name {
+  margin: 0;
+  color: var(--color-study-ink);
+  font: 820 clamp(2.5rem, 6vw, 4.25rem)/.9 var(--font-ui);
+  font-stretch: 62%;
+  letter-spacing: -.02em;
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+}

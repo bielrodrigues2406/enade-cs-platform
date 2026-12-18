@@ -7,9 +7,9 @@
         <button class="continue-study" (click)="resume.emit(last.id)">{{ last.completed ? 'Rever resposta' : 'Continuar' }} <span aria-hidden="true">→</span></button>
       } @else {
         @if (courseTrack(); as track) {
-          <h1 id="in-title">{{ track.name }}</h1>
+          <h1 id="in-title" class="course-name">{{ track.name }}</h1>
         } @else {
-          <h1 id="in-title">Qual prova <i>você vai fazer?</i></h1>
+          <h1 id="in-title" class="home-name">Qual prova <i>você vai fazer?</i></h1>
         }
         @if (kicker(); as detail) { <p class="in-kicker">{{ detail }}</p> }
         <p class="in-lead">{{ lead() }}</p>

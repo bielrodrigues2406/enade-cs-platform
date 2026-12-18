@@ -41,7 +41,7 @@
   font: 600 var(--text-md)/1.4 var(--font-ui);
   color: var(--color-study-ink);
 }
-.in-intro h1 {
+.in-intro .home-name {
   max-width: 8.4em;
   overflow-wrap: anywhere;
   margin: 0;
@@ -52,7 +52,7 @@
 }
 /* Página de curso aberta por quem tem conta: a coluna do painel é mais estreita. */
 @media (min-width: 901px) {
-  :host-context(app-root:not(.landing-mode)) .in-intro h1 { font-size: 4.5rem; }
+  :host-context(app-root:not(.landing-mode)) .in-intro .home-name { font-size: 4.5rem; }
 }
 .in-lead {
   max-width: 40ch;
@@ -74,7 +74,7 @@
   font-size: 0.96875rem;
 }
 
-.in-intro h1 i {
+.in-intro .home-name i {
   display: block;
   color: var(--color-study);
   font: italic 470 .83em/1.13 var(--font-reading);
@@ -398,7 +398,7 @@
     grid-template-columns: minmax(0, 1fr);
     min-height: 0;
   }
-  .in-intro h1 { font-size: 4.5rem; }
+  .in-intro .home-name { font-size: 4.5rem; }
   .in-stage {
     width: min(100%, 600px);
     justify-self: center;
@@ -418,7 +418,7 @@
     padding: 24px 0 32px;
   }
   .in-kicker { margin-bottom: 12px; font-size: 0.875rem; }
-  .in-intro h1 { font-size: 3.125rem; }
+  .in-intro .home-name { font-size: 3.125rem; }
   .in-lead {
     margin-top: 14px;
     font-size: 1rem;
@@ -488,7 +488,7 @@
   }
 }
 @media (max-width: 380px) {
-  .in-intro h1 { font-size: 2.875rem; }
+  .in-intro .home-name { font-size: 2.875rem; }
 }
 
 /* Números e links vêm da mesma edição que acende na estante. */
@@ -637,6 +637,5 @@ app-cover-shelf[hidden] { display: none; }
   min-height: 0;
   padding-block: var(--space-6) 0;
 }
-.course-header .in-intro h1 { max-width: none; font-size: clamp(2.5rem, 6vw, 4.25rem); }
 .course-header .in-lead { max-width: none; margin-top: var(--space-2); font-size: var(--text-base); }
 .course-shelf { margin-block: 0 var(--space-6); }

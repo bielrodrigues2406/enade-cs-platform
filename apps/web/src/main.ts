@@ -295,6 +295,7 @@ class App {
   answerKeyView = signal(false);
   /** Página pública de uma trilha (/enade/computacao, /poscomp, /pnd/computacao…). */
   trackView = signal<string | null>(null);
+  readonly openingTrack = computed(() => this.tracks.tracks().find(track => track.id === this.trackView()));
   /** Página pública abaixo de uma trilha: edição, questão ou endereço inexistente (ADR-019). */
   publicPage = signal<PublicAddress | null>(null);
   /** Contexto da questão aberta por uma página pública: prova, posição, vizinhas e gabarito oficial. */

@@ -234,3 +234,25 @@ for (const action of ["focus", "press"]) {
     }
   });
 }
+
+test("the course title stays on screen while its code loads from the exam map", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto(ORIGIN + "/enade/computacao/2091-bacharelado");
+  await expect(page.locator(".pe-map")).toBeVisible();
+  let release!: () => void;
+  const ready = new Promise<void>((resolve) => { release = resolve; });
+  await page.route("**/*.js", async (route) => {
+    await ready;
+    await route.continue();
+  });
+  const title = page.locator(".course-name");
+  try {
+    await page.locator('.trail a[href="/enade/computacao"]').click();
+    await expect(title).toBeInViewport();
+    await expect(title).toHaveText("ENADE Computação");
+  } finally {
+    release();
+  }
+  await expect(books(page).first()).toBeVisible();
+  await expect(title).toHaveText("ENADE Computação");
+});
