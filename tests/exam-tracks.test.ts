@@ -280,11 +280,20 @@ test("student routes filter by track and reject unknown, disabled or repeated tr
   assert.deepEqual(await byTrack(""), [...Array(10).fill("Sistemas de informação"), "Formação Geral", "Sociedade e ética"].sort());
   assert.deepEqual(await byTrack("pnd-computacao"), Array(10).fill("Sistemas de informação"));
   assert.deepEqual(await byTrack("enade-computacao"), ["Formação Geral", "Sociedade e ética"]);
+  const combined = await json(`catalog?q=${search}&tracks=enade-computacao,pnd-computacao`);
+  assert.equal(combined.total, 12);
+  assert.deepEqual(combined.items.map((row: { topic: string }) => row.topic).sort(), await byTrack(""));
+  assert.equal(combined.facets.areas.filter((area: { name: string }) => area.name === "Algoritmos").length, 1);
+  const selected = await json(`catalog?q=${search}&area=Sociedade+e+ética&tracks=enade-computacao,pnd-computacao`);
+  assert.equal(selected.total, 1);
   const facets = (await json(`catalog?q=${search}&track=pnd-computacao`)).facets.areas;
   assert.deepEqual(facets[0], { name: "Algoritmos", slug: "algoritmos", count: facets[0].count });
 
   for (const route of [
-    "catalog?track=poscomp", "catalog?track=sem-trilha", "catalog?track=enade-computacao&track=pnd-computacao",
+    "catalog?track=poscomp", "catalog?track=pnd-computacao&tracks=enade-computacao",
+    "catalog?tracks=pnd-computacao,poscomp", "catalog?tracks=pnd-computacao,pnd-computacao",
+    "catalog?tracks=pnd-computacao&tracks=enade-computacao", "catalog?tracks=", "catalog?tracks=sem-trilha",
+    "catalog?tracks=" + Array.from({ length: 26 }, (_, n) => "exame-" + n).join(","), "catalog?track=sem-trilha", "catalog?track=enade-computacao&track=pnd-computacao",
     "catalog?track[x]=1", "catalog?track=pnd-computacao&area=Forma%C3%A7%C3%A3o%20Geral",
     "practice?track=poscomp", "practice?other=1", "editions?track=poscomp", "me/progress?track=poscomp",
     "review?track=poscomp", "discursive?track=poscomp",

@@ -4,7 +4,7 @@ import { fail } from "./api-error.js";
 import { requireIdentity } from "./session.js";
 import { trackAreas } from "./question-areas.js";
 import { familyEnabledSql } from "./exam-families.js";
-import { questionInTrackSql, trackParam } from "./tracks.js";
+import { catalogTracks, questionInTrackSql } from "./tracks.js";
 import type { ApiRequest } from "./http-request.js";
 
 // Autorais (sem edição) primeiro, como antes; depois as oficiais da edição mais
@@ -12,7 +12,7 @@ import type { ApiRequest } from "./http-request.js";
 /** Sugestões do início: oficiais antes das autorais, demonstrações por último, provas recentes primeiro. */
 const SUGGESTION_ORDER = `(origin='OFFICIAL') DESC,demonstration,year DESC NULLS LAST,"questionNumber" NULLS LAST,id`;
 const CATALOG_ORDER = `year DESC NULLS FIRST,modality,"questionNumber" NULLS FIRST,id`;
-const FILTERS = new Set(["q", "topic", "area", "year", "origin", "limit", "offset", "track"]);
+const FILTERS = new Set(["q", "topic", "area", "year", "origin", "limit", "offset", "track", "tracks"]);
 function text(value: unknown, max: number): string {
   if (value === undefined) return "";
   if (typeof value !== "string" || value.length > max)
@@ -38,7 +38,7 @@ export class CatalogController {
       fail("Filtro inválido.", 400);
     const search = text(query.q, 120), topic = text(query.topic, 80),
       area = text(query.area, 80), yearText = text(query.year, 4);
-    const track = await trackParam(query.track);
+    const track = await catalogTracks(query.track, query.tracks);
     const areas = await trackAreas(track);
     if (area && area !== "unclassified" && !areas.some((known) => known.name === area))
       fail("Área inválida.", 400);
@@ -64,11 +64,13 @@ export class CatalogController {
         JOIN question_version q ON q.id=c.current_version_id
         LEFT JOIN source_document s ON s.id=q.exam_source_id AND s.kind='EXAM'
         WHERE q.editorial_status='PUBLISHED' AND ${familyEnabledSql("q")}
-          AND (q.origin='AI_GENERATED')=($9='generated') AND ${questionInTrackSql("$11", "q")}
+          AND (q.origin='AI_GENERATED')=($9='generated') AND ($11::text[] IS NULL OR EXISTS (
+            SELECT 1 FROM unnest($11::text[]) AS scope(id) WHERE ${questionInTrackSql("scope.id", "q")}
+          ))
       ), filtered AS (
         SELECT * FROM published
         WHERE ($2='' OR strpos(lower(title),lower($2))>0 OR strpos(lower(prompt),lower($2))>0
-            OR strpos(lower(subject),lower($2))>0)
+            OR strpos(lower(subject),lower($2))>0 OR strpos(lower(topic),lower($2))>0)
           AND ($3='' OR subject=$3)
           AND ($4='' OR ($4='unclassified' AND area IS NULL) OR area=$4)
           AND ($5::integer IS NULL OR year=$5)

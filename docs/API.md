@@ -300,6 +300,7 @@ Uma **trilha** é o que o estudante escolhe estudar: uma família de provas ofer
 
 | Rota | Com `track` |
 | --- | --- |
+| `GET /catalog?tracks=id1,id2` | União de 1 a 25 trilhas habilitadas, sem duplicar questões nem áreas comuns. Não combine com `track`. Sem os dois parâmetros, busca no acervo habilitado inteiro. |
 | `GET /catalog?track=` | itens, totais, resumo, sugestões e facetas só da trilha; `area` precisa ser da trilha |
 | `GET /practice?track=` | disponibilidade e áreas da trilha; `errors` só da trilha |
 | `POST /practice` `{…, track}` | seleção dentro da trilha; `area` precisa ser da trilha; a tentativa guarda a trilha |
