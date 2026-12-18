@@ -1,21 +1,25 @@
 // A mesma seleção de oficiais do Banco, na mesma leitura. Contamos somente
 // versões atuais: uma revisão editorial não herda a letra da versão anterior.
+// Treinos de erros já gravam answer_event ao finalizar (reviewErrorsInStudy).
 export const disciplinePageSql = `(
   WITH events AS (
-    SELECT e.version_id,e.correct,e.answered_at AS at,e.id AS ord
+    SELECT e.version_id,e.correct,e.answered_at AS at,e.id AS ord,e.option_id
     FROM answer_event e JOIN filtered f ON f.id=e.version_id WHERE e.owner_id=$1
     UNION ALL
-    SELECT i.version_id,i.option_id=v.correct_option_id,p.finished_at,0
+    SELECT i.version_id,i.option_id=v.correct_option_id,p.finished_at,0,i.option_id
     FROM practice_attempt p JOIN practice_item i ON i.attempt_id=p.id
     JOIN filtered f ON f.id=i.version_id JOIN question_version v ON v.id=f.id
-    WHERE p.owner_id=$1 AND p.state='COMPLETED' AND i.option_id IS NOT NULL
+    WHERE p.owner_id=$1 AND p.state='COMPLETED' AND p.focus IS DISTINCT FROM 'ERRORS' AND i.option_id IS NOT NULL
   ), history AS (
     SELECT DISTINCT ON (version_id) version_id,at,correct,
-      first_value(correct) OVER (PARTITION BY version_id ORDER BY at,ord) AS first_correct
-    FROM events ORDER BY version_id,at DESC,ord DESC
+      first_value(correct) OVER chronological AS first_correct,
+      first_value(option_id) OVER chronological AS first_option,option_id AS last_option,
+      row_number() OVER chronological AS attempts
+    FROM events WINDOW chronological AS (PARTITION BY version_id ORDER BY at,ord)
+    ORDER BY version_id,at DESC,ord DESC
   ), study AS (
     SELECT f.id,f.title,f.subject,f.topic,f."familyId" AS family,f.year,f."questionNumber" AS number,
-      h.at,h.correct,h.first_correct,NOT h.correct AND h.at <= now()-interval '1 day' AS ready
+      h.at,h.correct,h.first_correct,h.first_option,h.last_option,h.attempts,NOT h.correct AND h.at <= now()-interval '1 day' AS ready
     FROM filtered f LEFT JOIN history h ON h.version_id=f.id
   ), counts AS (
     SELECT f.topic AS area,f."familyId" AS family,t.id AS track,f.year,
@@ -46,8 +50,13 @@ export const disciplinePageSql = `(
       ORDER BY ready DESC NULLS LAST,at,year DESC,number,id LIMIT 1
     ) n),
     'recent',coalesce((SELECT json_agg(r) FROM (
-      SELECT family,year,number,subject,title,correct,first_correct AS "firstCorrect"
-      FROM study WHERE at IS NOT NULL ORDER BY at DESC,number,id LIMIT 5
+      SELECT s.family,s.year,s.number,s.subject,s.title,s.correct,s.first_correct AS "firstCorrect",
+        CASE WHEN s.attempts>1 THEN substr('ABCDE',array_position(opts.ids,s.first_option),1) END AS "firstLetter",
+        substr('ABCDE',array_position(opts.ids,s.last_option),1) AS "lastLetter"
+      FROM (SELECT * FROM study WHERE at IS NOT NULL ORDER BY at DESC,number,id LIMIT 5) s
+      CROSS JOIN LATERAL (
+        SELECT array_agg(o.id ORDER BY o.position) AS ids FROM question_option o WHERE o.question_id=s.id
+      ) opts ORDER BY s.at DESC,s.number,s.id
     ) r),'[]'::json)
   ) FROM study
 )`;

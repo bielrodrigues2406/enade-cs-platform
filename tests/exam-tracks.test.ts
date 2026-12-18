@@ -418,6 +418,7 @@ test("disciplina prioriza erros após 24 h, separa tentativas e não mistura don
   const fixed = await page();
   assert.deepEqual([fixed.firstCorrect, fixed.correct, fixed.answered, fixed.ready], [0, 1, 1, 0]);
   assert.equal(fixed.recent[0].correct, true);
+  assert.deepEqual([fixed.recent[0].firstLetter, fixed.recent[0].lastLetter], ["B", "A"]);
   await answer("B", false, 0);
   const waiting = await page();
   assert.equal(waiting.ready, 0);
