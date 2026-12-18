@@ -91,10 +91,15 @@
               </select>
             }
           </div>
-          <label class="in-resolved">
-            <input #filter type="checkbox" [checked]="resolved()" (change)="toggleResolved(filter.checked)" />
-            Com resolução
-          </label>
+          <div class="search-tools">
+            <label class="in-resolved">
+              <input #filter type="checkbox" [checked]="resolved()" (change)="toggleResolved(filter.checked)" />
+              Com resolução
+            </label>
+            @if (!course()) {
+              @defer (on immediate) { <app-discipline-index (navigate)="navigate.emit($event)" /> }
+            }
+          </div>
           <p class="in-count" id="in-count" aria-live="polite" [attr.aria-busy]="pending()">
             @if (searchError()) {
               <span class="in-error">{{ searchError() }}</span>

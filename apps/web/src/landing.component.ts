@@ -1,3 +1,4 @@
+import { DisciplineIndexComponent } from "./discipline-index.component";
 import { lessMotion } from "./reading-preferences";
 import { ResumeService } from "./resume.service";
 import { SavedListComponent } from "./saved-list.component";
@@ -64,7 +65,7 @@ let cachedCollection: ShelfIndex | null = null;
  */
 @Component({
   selector: "app-landing",
-  imports: [SavedListComponent, CourseExamComponent, CoverShelfComponent, ExamIndexComponent],
+  imports: [DisciplineIndexComponent, SavedListComponent, CourseExamComponent, CoverShelfComponent, ExamIndexComponent],
   templateUrl: "./landing.component.html",
   styleUrl: "./landing.component.css",
 })

@@ -639,3 +639,4 @@ app-cover-shelf[hidden] { display: none; }
 }
 .course-header .in-lead { max-width: none; margin-top: var(--space-2); font-size: var(--text-base); }
 .course-shelf { margin-block: 0 var(--space-6); }
+.search-tools { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; column-gap: var(--space-2); }

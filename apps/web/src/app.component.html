@@ -279,11 +279,14 @@
           } @else if (!question()) {
             <section class="page-intro catalog-intro">
               <div>
-                <h1>Banco <i>de questões</i></h1>
+                <div class="catalog-tools">
+                  <h1>Banco <i>de questões</i></h1>
+                  @defer (on immediate) { <app-saved-list (navigate)="openPublicPath($event)" /> }
+                </div>
                 <div class="catalog-tools">
                   @defer (on immediate) {
                     <app-catalog-scope [value]="catalogScope" (selectScope)="changeCatalogScope($event)" />
-                    <app-saved-list (navigate)="openPublicPath($event)" />
+                    <app-discipline-index [current]="discipline ? disciplineName() : ''" (navigate)="openPublicPath($event)" />
                   } @placeholder { <span class="tools-space"></span> }
                 </div>
                 @if (origin === "generated") {
@@ -308,10 +311,14 @@
                 <div class="catalog-extra-fields">
                   <div>
                     <label for="origin">Origem</label>
-                    <select id="origin" name="origin" [(ngModel)]="origin">
-                      <option value="">Oficiais e autorais</option>
-                      <option value="generated">Geradas por IA</option>
-                    </select>
+                    @if (discipline) {
+                      <select id="origin" disabled><option>Oficiais</option></select>
+                    } @else {
+                      <select id="origin" name="origin" [(ngModel)]="origin">
+                        <option value="">Oficiais e autorais</option>
+                        <option value="generated">Geradas por IA</option>
+                      </select>
+                    }
                   </div>
                   <div>
                     <label for="area">Área</label>
@@ -363,12 +370,12 @@
               </details>
               <div class="catalog-filter-actions">
                 <button type="submit" [disabled]="loading()">Buscar</button>
-                @if (search || advancedFiltersActive()) {
+                @if (search || discipline || advancedFiltersActive()) {
                   <button type="button" class="text-button" (click)="clearFilters()">Limpar</button>
                 }
               </div>
             </form>
-            <div class="list-heading">
+            <div class="list-heading" [style.min-height.px]="loading() ? pendingHeadingHeight() : null">
               <h2 id="catalog-results" class="catalog-progress" tabindex="-1" aria-live="polite" aria-atomic="true">
                 @if (loading()) {
                   Carregando…
@@ -392,11 +399,16 @@
               @if (practiceSearch(); as planUrl) {
                 @defer (on immediate) {
                   <app-catalog-practice [url]="planUrl" [area]="area === 'unclassified' ? '' : area"
-                    [subject]="area === 'unclassified' ? '' : area || topic || search.trim()"
+                    [subject]="area === 'unclassified' ? '' : area || topic || search.trim() || disciplineName()"
                     (busy)="practiceBusy.set($event)" (launch)="openCatalogPractice($event)" />
                 }
               }
-              @if (matchingArea(); as match) {
+              @if (matchingDiscipline(); as subject) {
+                <button type="button" class="text-button area-only"
+                  (click)="openPublicPath('/questoes?tracks=all&discipline=' + subject.id)">
+                  {{ subject.name }} em todas as provas ({{ subject.count }}) →
+                </button>
+              } @else if (matchingArea(); as match) {
                 <button type="button" class="text-button area-only" (click)="restrictToArea(match)">Só da área {{ match }}</button>
               }
             </div>
@@ -405,6 +417,7 @@
                 @defer (on immediate) { <app-mascot pose="bug" [size]="64" motion="none" /> }
                 <p>{{ error() }}</p>
                 <button (click)="retryCatalog()">Tentar novamente</button>
+                @if (discipline) { <button (click)="clearFilters()">Limpar filtros</button> }
               </div>
             } @else if (!loading() && rows().length === 0) {
               <div class="empty">

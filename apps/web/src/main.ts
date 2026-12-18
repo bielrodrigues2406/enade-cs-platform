@@ -1,3 +1,4 @@
+import { DisciplineIndexComponent } from "./discipline-index.component";
 import { CatalogPracticeComponent } from "./catalog-practice.component";
 import { CatalogScopeComponent } from "./catalog-scope.component";
 import { ReadingPanelComponent } from "./reading-panel.component";
@@ -79,8 +80,10 @@ type Summary = {
   questionNumber?: number | null;
 };
 /** origin: vazio = provas e autorais; "generated" = só as geradas por IA. */
-type CatalogFilters = { tracks?: string; q: string; topic: string; area: string; year: string; origin: string };
+type CatalogFilters = { discipline?: string; tracks?: string; q: string; topic: string; area: string; year: string; origin: string };
 type Catalog = {
+  discipline?: string;
+  disciplineMatch?: { id: string; name: string; count: number };
   items: Summary[];
   total: number;
   answeredTotal: number;
@@ -158,6 +161,7 @@ export type Question = Summary & {
     ReadingPanelComponent,
     CatalogPreviewComponent,
     CatalogScopeComponent,
+    DisciplineIndexComponent,
     CatalogPracticeComponent,
     StudyReaderComponent,
     SavedListComponent,
@@ -268,6 +272,7 @@ class App {
   catalogTotal = signal(0);
   catalogAnswered = signal(0);
   readonly catalogOfficial = signal(false);
+  readonly pendingHeadingHeight = signal<number | null>(null);
   readonly catalogSources = signal<Catalog["sources"]>([]);
   catalogOffset = signal(0);
   readonly catalogPageSize = CATALOG_PAGE_SIZE;
@@ -287,6 +292,9 @@ class App {
   year = "";
   origin = "";
   catalogScope = "";
+  discipline = "";
+  readonly disciplineName = signal("");
+  readonly disciplineMatch = signal<Catalog["disciplineMatch"]>(undefined);
   readonly studySession = new StudySession();
   selected = "";
   session = signal<SessionStatus>({ mode: "guest" });
@@ -750,6 +758,10 @@ class App {
     if (tracks && tracks !== "all") params.set("tracks", tracks);
     return (offset === null ? "catalog/practice?" : "catalog?") + params;
   }
+  matchingDiscipline() {
+    if (this.loading() || this.error() || this.search !== this.appliedFilters.q || this.advancedFiltersActive()) return;
+    return this.disciplineMatch();
+  }
   matchingArea() {
     const term = this.search.trim();
     if (!term || this.area || this.loading() || this.error() || term !== this.appliedFilters.q.trim()) return null;
@@ -776,6 +788,9 @@ class App {
     const request = ++this.requestNumber;
     this.previewId.set(null);
     this.lastCatalogRequest = { filters: { ...filters }, offset, navigation };
+    // A lista anterior permanece clicável enquanto a nova busca chega.
+    const heading = document.getElementById("catalog-results")?.parentElement;
+    this.pendingHeadingHeight.set(heading?.getBoundingClientRect().height ?? null);
     this.loading.set(true);
     this.error.set("");
     try {
@@ -796,6 +811,8 @@ class App {
     this.catalogAreas.set(catalog.facets.areas);
     this.catalogYears.set(catalog.facets.years);
     this.catalogUnclassified.set(catalog.facets.unclassified);
+    this.disciplineName.set(catalog.discipline ?? "");
+    this.disciplineMatch.set(catalog.disciplineMatch);
     this.catalogTotal.set(catalog.total);
     this.catalogAnswered.set(catalog.answeredTotal);
     this.catalogOfficial.set(catalog.hasOfficial);
@@ -805,7 +822,8 @@ class App {
     if (location.pathname === "/questoes") this.writeCatalogAddress(navigation);
   }
   private filterValues(): CatalogFilters {
-    return { tracks: this.catalogScope, q: this.search, topic: this.topic, area: this.area, year: this.year, origin: this.origin };
+    return { tracks: this.catalogScope, ...(this.discipline ? { discipline: this.discipline } : {}),
+      q: this.search, topic: this.topic, area: this.area, year: this.year, origin: this.origin };
   }
   async retryCatalog() {
     const pending = this.lastCatalogRequest;
@@ -1069,9 +1087,10 @@ class App {
     this.topic = this.appliedFilters.topic;
     this.area = this.appliedFilters.area;
     this.year = this.appliedFilters.year;
+    this.discipline = this.appliedFilters.discipline ?? "";
     this.catalogScope = this.appliedFilters.tracks ?? "";
     this.origin = this.appliedFilters.origin;
-    if (!keepPanel) this.extraFilters.set(this.advancedFiltersActive() > 0);
+    if (!keepPanel) this.extraFilters.set(this.advancedFiltersActive() > 0 && !this.discipline);
   }
   private readCatalogAddress() {
     const params = new URLSearchParams(location.search);
@@ -1080,8 +1099,10 @@ class App {
       return params.getAll(key).length === 1 && entry.length <= max ? entry : "";
     };
     const year = value("year", 4);
+    const discipline = value("discipline", 64);
     this.appliedFilters = location.pathname === "/questoes"
-      ? { tracks: value("tracks", 1524), q: value("q", 120), topic: value("topic", 80), area: value("area", 80), year: /^(20[0-9]{2}|2100)$/.test(year) ? year : "",
+      ? { tracks: value("tracks", 1524) || (discipline ? "all" : ""), ...(discipline ? { discipline } : {}),
+          q: value("q", 120), topic: value("topic", 80), area: value("area", 80), year: /^(20[0-9]{2}|2100)$/.test(year) ? year : "",
           origin: value("origin", 12) === "generated" ? "generated" : "" }
       : { q: "", topic: "", area: "", year: "", origin: "" };
     this.restoreFilterFields();
@@ -1147,6 +1168,7 @@ class App {
   clearFilters() {
     if (this.authBusy()) return;
     this.search = "";
+    this.discipline = "";
     this.topic = "";
     this.area = "";
     this.year = "";

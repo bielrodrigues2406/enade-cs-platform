@@ -377,3 +377,50 @@ test("treino da busca aceita setas e permite tentar de novo se a seleção falha
   await page.keyboard.press("Escape");
   await expect(sheet.getByRole("button", { name: "Montar treino" })).toBeFocused();
 });
+
+test("disciplinas abrem o Banco global pelo início, refinam por área e sobrevivem ao histórico", async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 844 });
+  await page.goto(ORIGIN);
+  const trigger = page.getByRole("button", { name: "Disciplinas", exact: true });
+  const dialog = page.getByRole("dialog");
+  await trigger.press("Enter");
+  await expect(dialog.getByRole("button", { name: /Computação/ })).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(trigger).toBeFocused();
+  await trigger.click();
+  await dialog.getByText(/Ver .* áreas de Computação/).press("Enter");
+  await dialog.getByRole("button", { name: /Algoritmos/ }).press("Enter");
+  await expect(page).toHaveURL(/tracks=all&discipline=computacao&area=Algoritmos/);
+  await expect(page.locator(".catalog-more-filters summary")).toContainText("Algoritmos");
+  const count = page.locator("#catalog-results");
+  await expect(count).toContainText(/questões/);
+  await page.getByRole("button", { name: "Computação", exact: true }).click();
+  await dialog.getByRole("button", { name: /Matemática/ }).click();
+  await expect(page).toHaveURL(/discipline=matematica$/);
+  await page.reload();
+  await page.getByRole("button", { name: "Montar treino" }).click();
+  await expect(dialog.getByRole("heading")).toHaveText("Matemática");
+  await expect(dialog).toContainText("POSCOMP");
+  await page.keyboard.press("Escape");
+  await page.goBack();
+  await expect(page.locator(".catalog-more-filters summary")).toContainText("Algoritmos");
+  await expect(page.getByRole("button", { name: "Computação", exact: true })).toBeVisible();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBe(0);
+});
+
+test("a busca sugere a disciplina sem trocar a prova e o índice recupera falhas", async ({ page }) => {
+  await page.goto(ORIGIN + "/questoes?q=computacao");
+  await page.getByRole("button", { name: /Computação em todas as provas/ }).click();
+  await expect(page).toHaveURL(/tracks=all&discipline=computacao$/);
+  await expect(page.getByLabel("Buscar questão")).toHaveValue("");
+  await page.route("**/api/catalog/disciplines", route => route.fulfill({ status: 503 }), { times: 1 });
+  await page.getByRole("button", { name: "Computação", exact: true }).click();
+  const dialog = page.getByRole("dialog");
+  await expect(dialog.getByRole("alert")).toContainText("Não foi possível");
+  await dialog.getByRole("button", { name: "Tentar novamente" }).click();
+  await expect(dialog.getByRole("button", { name: /Matemática/ })).toBeVisible();
+  await page.keyboard.press("Escape");
+  await page.route("**/api/catalog/disciplines", route => route.fulfill({ json: [] }));
+  await page.getByRole("button", { name: "Computação", exact: true }).click();
+  await expect(dialog.getByRole("status")).toContainText("Ainda não há");
+});

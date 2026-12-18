@@ -282,3 +282,9 @@ header { container: topbar / inline-size; }
   :host(.landing-mode) .header-actions button.type-settings { font-size: 18px; }
   :host(.landing-mode) .brand-name { font-size: 19px; }
 }
+@media (max-width: 370px) {
+  .catalog-tools { column-gap: var(--space-1); }
+  .catalog-intro h1 { font-size: 1.65rem; }
+  .list-heading:has(app-catalog-practice) { flex-wrap: wrap; gap: 0; }
+  .list-heading:has(app-catalog-practice) h2 { flex-basis: 100%; }
+}
