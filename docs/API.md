@@ -32,7 +32,7 @@ Este contrato documenta a fatia entregue. OpenAPI gerado, upload/processamento d
 
 ### Catálogo paginado
 
-`GET /catalog` devolve `{items,total,answeredTotal,limit,offset,facets,summary,suggestions}`. Cada item contém `{id,title,topic,origin,demonstration,versionNumber,answered,area,year,modality,questionNumber}`. Ano/modalidade/número vêm da prova associada; sem prova, são nulos. Área só é preenchida quando `topic` corresponde exatamente à lista canônica de 18 áreas de `question-areas.ts`; assuntos livres continuam preservados e entram em `area=unclassified`, sem classificação automática.
+`GET /catalog` devolve `{items,total,answeredTotal,hasOfficial,sources,limit,offset,facets,summary,suggestions}`. Cada item contém `{id,title,topic,origin,demonstration,versionNumber,answered,area,year,modality,questionNumber}`. Ano/modalidade/número vêm da prova associada; sem prova, são nulos. Área só é preenchida quando `topic` corresponde exatamente à lista canônica de 18 áreas de `question-areas.ts`; assuntos livres continuam preservados e entram em `area=unclassified`, sem classificação automática.
 
 `facets` contém `{areas:[{name,count}],unclassified,topics:[string],years:[number]}`. Considera todo o acervo publicado atual, independentemente dos filtros ou da página. Áreas têm ordem fixa e incluem contagem zero; anos vêm em ordem decrescente. `summary:{total,answered,official,author,demonstration}` também é global; `author` exclui demonstrações. `suggestions` traz até três itens globais ainda não respondidos, na mesma ordem do catálogo, para a página inicial.
 
@@ -41,6 +41,12 @@ Este contrato documenta a fatia entregue. OpenAPI gerado, upload/processamento d
 Filtros desconhecidos, parâmetros repetidos/estruturados, áreas fora da lista e números ambíguos retornam 400. Strings vazias de busca/assunto/área/ano removem o filtro. `/questions` mantém seu contrato legado de lista com limite 50; a interface do banco e o início usam `/catalog`.
 
 A web usa páginas de 20 e registra a seleção em `/questoes?q=...&topic=...&area=...&year=...&page=2`, omitindo valores vazios e a primeira página. Aplicar filtros volta à página 1; voltar/avançar no navegador e recarregar restauram a seleção. Abrir questão mantém esse endereço; respostas continuam no servidor. O endereço não guarda alternativa ainda não confirmada nem abre automaticamente uma questão após reload.
+
+### Treinar a busca
+
+`GET /catalog/practice` recebe os filtros do Banco sem paginação e sem geradas. Retorna `active` (tentativa em andamento ou nulo) e até 30 oficiais elegíveis em `items` com `id, family, year, number, cover`. Alterna famílias, com prioridade para inéditas e variedade de edições dentro de cada uma. A capa pode ser nula.
+
+`POST /practice` aceita `catalogIds` com 1 a 30 versões distintas na ordem mostrada, `size` igual ao comprimento e `source: "OFFICIAL_ONLY"`. Sem `focus`. Revalida publicação, área e trilha quando informadas. Seleção desatualizada ou reuso do mesmo `requestId` com outra ordem retorna 409. A tentativa guarda `fromCatalog` e os itens, sem os termos buscados.
 
 ## Curadoria de questões
 
