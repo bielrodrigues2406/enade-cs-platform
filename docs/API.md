@@ -44,6 +44,10 @@ A web usa páginas de 20 e registra a seleção em `/questoes?q=...&topic=...&ar
 
 ### Treinar a busca
 
+`GET /catalog/disciplines` é público. Lista apenas grupos com questões oficiais publicadas de famílias ligadas. Cada entrada traz `id`, `name`, `count`, `families` e `areas` com nome e contagem. O índice usa o escopo e o slug da área em `apps/api/src/disciplines.ts`. Para ligar outra taxonomia, conferir o significado das áreas com a curadoria e incluir as chaves explícitas. Nomes iguais em cursos diferentes não criam equivalência.
+
+`GET /catalog` e `GET /catalog/practice` aceitam `discipline=computacao`, por exemplo, com os filtros de área, assunto, prova e ano. A disciplina restringe às oficiais. ID inválido ou combinação com geradas retorna 400. O Banco devolve `discipline` com o nome do filtro. Se a busca simples corresponder a uma disciplina publicada, `disciplineMatch` sugere abrir o grupo no acervo inteiro sem alterar o resultado literal.
+
 `GET /catalog/practice` recebe os filtros do Banco sem paginação e sem geradas. Retorna `active` (tentativa em andamento ou nulo) e até 30 oficiais elegíveis em `items` com `id, family, year, number, cover`. Alterna famílias, com prioridade para inéditas e variedade de edições dentro de cada uma. A capa pode ser nula.
 
 `POST /practice` aceita `catalogIds` com 1 a 30 versões distintas na ordem mostrada, `size` igual ao comprimento e `source: "OFFICIAL_ONLY"`. Sem `focus`. Revalida publicação, área e trilha quando informadas. Seleção desatualizada ou reuso do mesmo `requestId` com outra ordem retorna 409. A tentativa guarda `fromCatalog` e os itens, sem os termos buscados.
