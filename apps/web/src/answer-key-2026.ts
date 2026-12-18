@@ -7,9 +7,8 @@ import { LETTERS, type ExamPart, type Letter, type ObjectiveQuestion } from "./a
 
 export const ANSWER_KEY_EXAM = {
   title: "ENADE 2026",
-  course: "Ciência da Computação (Bacharelado)",
+  course: "Ciência da Computação · Bacharelado",
   appliedOn: "29 de novembro de 2026",
-  appliedShort: "29/11/2026",
   publishedOn: "30 de novembro de 2026",
 } as const;
 

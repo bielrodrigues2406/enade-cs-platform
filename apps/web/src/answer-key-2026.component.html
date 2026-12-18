@@ -1,8 +1,54 @@
 <div class="ak" [class.identifying]="!booklet()">
   <div class="ak-heading">
-    <p>{{ exam.course }} <span>{{ exam.appliedShort }}</span></p>
+    <p>{{ exam.course }}</p>
     <h1>Gabarito extraoficial <span>{{ exam.title }}</span></h1>
-    <p role="note">Resolução do Caderno com auxílio de IA, sem vínculo com o Inep. Para conferir o resultado, consulte o gabarito oficial.</p>
+  </div>
+
+  @if (!booklet()) {
+    <section class="ak-picker" aria-labelledby="ak-pick">
+      <h2 id="ak-pick">Qual é o seu caderno?</h2>
+      @if (invalidCode) {
+        <p role="alert">Confira o código. O link não identifica seu caderno.</p>
+      }
+      <p>Veja o código na capa ou o tema da primeira questão.</p>
+      <div class="ak-guide" aria-hidden="true"><span>Código</span>Primeira questão</div>
+      @for (item of booklets; track item.code) {
+        <button type="button" class="ak-choice" (click)="selectBooklet(item.code)">
+          <strong><span class="visually-hidden">Caderno </span>{{ item.code }}</strong>
+          <span><span class="visually-hidden">Questão 01, </span>{{ item.questions[0].topic }}</span>
+          <span aria-hidden="true">→</span>
+        </button>
+      }
+    </section>
+  }
+
+  <div class="ak-about">
+    <p role="note">Resoluções com auxílio de IA, sem vínculo com o Inep.</p>
+    <details class="ak-method">
+      <summary>Sobre este gabarito</summary>
+      <div class="ak-method-head">
+        <h2>Como fizemos</h2>
+        <p class="ak-method-date">Publicado em {{ exam.publishedOn }}</p>
+      </div>
+      <ul class="ak-colophon">
+        <li>
+          <h3>Transcrição e figuras</h3>
+          <p>Transcrevemos as fotos dos cadernos {{ bookletCodes }} e removemos as marcas a lápis. Recortamos os dois mapas, redesenhamos os diagramas e passamos os gráficos para tabelas com os mesmos valores.</p>
+        </li>
+        <li>
+          <h3>Resolução e autoria</h3>
+          <p>A equipe do Caderno usou IA para escrever as respostas e os comentários. O material ainda não passou pela revisão de um professor.</p>
+        </li>
+        <li>
+          <h3>Questões com ressalva</h3>
+          <p>As questões marcadas com ressalva são as que admitem outra leitura. Na questão do desmatamento (SQL), a tabela impressa repete o ano 2023 para Tocantins; pelo total da consulta, a linha deve ser de 2024.</p>
+        </li>
+        <li>
+          <h3>Conferência oficial</h3>
+          <p>Para conferir o resultado, consulte o gabarito oficial do Inep.</p>
+        </li>
+      </ul>
+    </details>
   </div>
 
   @if (booklet(); as current) {
@@ -186,30 +232,6 @@
       </ul>
     </section>
 
-    <section class="ak-section ak-method" aria-labelledby="ak-method-title">
-      <div class="ak-method-head">
-        <h2 id="ak-method-title">Como fizemos</h2>
-        <p class="ak-method-date">Publicado em {{ exam.publishedOn }}</p>
-      </div>
-      <ul class="ak-colophon">
-        <li>
-          <h3>Transcrição e figuras</h3>
-          <p>Os enunciados foram transcritos das fotos dos cadernos {{ bookletCodes }}, de Ciência da Computação, com as marcações a lápis removidas. Os dois mapas foram recortados das fotos; os diagramas foram redesenhados e os gráficos viraram tabelas com os mesmos valores.</p>
-        </li>
-        <li>
-          <h3>Resolução e autoria</h3>
-          <p>As respostas e os comentários são resolução nossa, escrita com IA e ainda sem revisão de professor. Eles não são o gabarito nem o padrão de resposta do Inep.</p>
-        </li>
-        <li>
-          <h3>Questões com ressalva</h3>
-          <p>As questões marcadas com ressalva são as que admitem outra leitura. Na questão do desmatamento (SQL), a tabela impressa repete o ano 2023 para Tocantins; pelo total da consulta, a linha deve ser de 2024.</p>
-        </li>
-        <li>
-          <h3>Conferência oficial</h3>
-          <p>Quando o Inep publicar o gabarito oficial, esta página será conferida e corrigida onde houver diferença.</p>
-        </li>
-      </ul>
-    </section>
   </div>
 
   <app-answer-key-peek
@@ -224,21 +246,5 @@
     (openInNotebook)="openFromPeek($event)"
     (markChange)="setMark($event)"
   />
-  } @else {
-    <section class="ak-picker" aria-labelledby="ak-pick">
-      <h2 id="ak-pick">Qual é o seu caderno?</h2>
-      @if (invalidCode) {
-        <p role="alert">Confira o código. O link não identifica seu caderno.</p>
-      }
-      <p>A ordem das questões muda. Confira o código na capa ou reconheça o assunto da primeira questão.</p>
-      <div class="ak-guide" aria-hidden="true"><span>Código</span>Questão 01</div>
-      @for (item of booklets; track item.code) {
-        <button type="button" class="ak-choice" (click)="selectBooklet(item.code)">
-          <strong><span class="visually-hidden">Caderno </span>{{ item.code }}</strong>
-          <span><span class="visually-hidden">Questão 01, </span>{{ item.questions[0].topic }}</span>
-          <span aria-hidden="true">→</span>
-        </button>
-      }
-    </section>
   }
 </div>

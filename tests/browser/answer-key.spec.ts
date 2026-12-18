@@ -13,6 +13,14 @@ test("the public page header links to the unofficial answer key", async ({ page 
   await expect(page).toHaveURL(/\/gabarito-2026$/);
   await expect(page.getByRole("heading", { level: 1 })).toContainText("Gabarito extraoficial");
   await expect(page.getByRole("note")).toContainText("sem vínculo com o Inep");
+  const about = page.getByText("Sobre este gabarito", { exact: true });
+  const method = page.getByRole("heading", { name: "Como fizemos" });
+  await expect(method).toBeHidden();
+  await about.press("Enter");
+  await expect(method).toBeVisible();
+  await expect(page.getByText(/consulte o gabarito oficial do Inep/)).toBeVisible();
+  await about.press("Space");
+  await expect(method).toBeHidden();
 });
 
 test("the answer sheet peeks questions without losing scroll and can jump into the notebook", async ({ page }) => {
