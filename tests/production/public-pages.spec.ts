@@ -298,9 +298,17 @@ test("o resultado mostra um total e reabre a correção sem outra tentativa", as
     await page.keyboard.press("Enter");
     await expect(page.locator(".verdict")).toBeFocused();
   };
-  await answer(1);
-  await page.getByRole("button", { name: /Próxima questão/ }).click();
-  await answer(0);
+  const verdict = page.locator(".summary .verdict");
+  for (const index of [1, 0]) {
+    await answer(index);
+    await expect(verdict).toHaveText(index ? "✕ Você errou." : "✓ Você acertou.");
+    await expect(verdict).toHaveAccessibleName(index ? "Você errou." : "Você acertou.");
+    await expect(verdict).toBeInViewport({ ratio: 1 });
+    const letters = await page.locator(".summary .letters").boundingBox();
+    const line = await verdict.boundingBox();
+    expect(line!.y + line!.height).toBeLessThanOrEqual(letters!.y);
+    if (index) await page.getByRole("button", { name: /Próxima questão/ }).click();
+  }
   await page.getByRole("button", { name: "Ver resultado" }).click();
   const totals = page.locator(".totals strong");
   await expect(totals).toHaveText(["1 de 2"]);
@@ -372,7 +380,7 @@ test("a correção mantém o original aberto e oferece apenas avançar", async (
   await expect(page.locator(".letters .wrong")).toHaveText(/B\s*Marquei/);
   await expect(page.locator(".dock button")).toHaveCount(1);
   await expect(page.locator(".dock button")).toContainText("Próxima questão");
-  await expect(page.locator(".verdict")).not.toContainText(/Você errou|Antes,|Agora,/);
+  await expect(page.locator(".verdict")).toHaveText("✕ Você errou.");
 });
 
 test("a última alternativa fica acima da ação fixa, inclusive com movimento reduzido", async ({ page }) => {
