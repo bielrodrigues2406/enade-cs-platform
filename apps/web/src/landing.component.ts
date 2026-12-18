@@ -23,7 +23,6 @@ import { CourseExamComponent } from "./course-exam.component";
 import { courseAskLead, courseFan, courseKicker, courseLead, scopePath } from "./course-page";
 import { CoverFlight, type FlightBook } from "./cover-flight";
 import { CoverShelfComponent } from "./cover-shelf.component";
-import { ExamIndexComponent } from "./exam-index.component";
 import { entryChoices, destinations, missingFamily } from "./discovery";
 import type { ExamTrack } from "./exam-tracks";
 import {
@@ -58,15 +57,14 @@ let cachedCollection: ShelfIndex | null = null;
 /**
  * Apresentação do Caderno (porte do laboratório): a dobra diz o que é, com os
  * cadernos oficiais em leque; ao rolar, as capas pousam na estante da busca
- * "Isso já caiu?". Serve à página inicial (PORT-1d), com o acervo inteiro e
- * "Todas as provas", e à página de cada curso (PORT-2, `course`), com o
+ * "Isso já caiu?". Serve à página inicial (PORT-1d), com uma única estante, e à página de cada curso (PORT-2, `course`), com o
  * acervo da trilha e "Como é a prova.". Só dados reais: estantes de
  * GET /api/collection/index, nomes e contagens de GET /api/tracks e a busca de
  * GET /api/search.
  */
 @Component({
   selector: "app-landing",
-  imports: [SavedListComponent, CourseExamComponent, CoverShelfComponent, ExamIndexComponent],
+  imports: [SavedListComponent, CourseExamComponent, CoverShelfComponent],
   templateUrl: "./landing.component.html",
   styleUrl: "./landing.component.css",
 })
@@ -140,6 +138,7 @@ export class LandingComponent implements OnInit, OnChanges, OnDestroy {
     return track ? courseKicker(track, this.shelves()[0] ?? null) : null;
   });
   readonly choices = computed(() => entryChoices(this.tracks()));
+  readonly destinationLimit = signal(6);
   readonly destinations = computed(() => this.resolved() || this.course() ? []
     : destinations(this.shelves(), this.query(), this.scope()));
   readonly missing = computed(() => !this.course() && !this.scope() ? missingFamily(this.shelves(), this.query()) : null);
@@ -226,7 +225,14 @@ export class LandingComponent implements OnInit, OnChanges, OnDestroy {
     this.settleCourse();
   }
 
+  showDestinations() {
+    const start = this.destinationLimit();
+    this.destinationLimit.update(n => n + 6);
+    this.afterRender(() => this.page().nativeElement.querySelectorAll<HTMLAnchorElement>(".in-direct a")[start]?.focus());
+  }
+
   onType(value: string) {
+    this.destinationLimit.set(6);
     this.query.set(value);
     clearTimeout(this.searchTimer);
     this.searchTimer = setTimeout(() => void this.search(true), SEARCH_DEBOUNCE_MS);
@@ -287,31 +293,29 @@ export class LandingComponent implements OnInit, OnChanges, OnDestroy {
     this.afterRender(() => this.flight?.invalidate());
   }
 
-  choose(event: MouseEvent, path: string, trackId?: string) {
-    if (!isPlainClick(event)) return;
-    event.preventDefault();
-    if (!trackId) {
-      this.page().nativeElement.querySelector<HTMLElement>(path)?.focus();
+  readonly filtered = computed(() => !!this.query().trim() || this.scope() !== this.course() || this.resolved());
+
+  goToShelf() {
+    if (this.filtered()) {
+      this.scope.set(this.course());
+      this.query.set("");
+      this.shown.set("");
+      this.resolved.set(false);
+      this.result.set(null);
+      void this.search(false);
+      this.afterRender(() => this.focusShelf());
       return;
     }
-    const title = document.getElementById("vt-" + trackId);
-    if (!title || this.query() || this.scope() || this.resolved()) {
-      this.navigate.emit(path);
-      return;
-    }
-    title.closest("section")?.scrollIntoView({ behavior: scrollBehavior() });
-    title.querySelector("a")?.focus({ preventScroll: true });
+    this.focusShelf();
   }
 
-  /** Com filtros ativos a busca explica por que algumas provas não aparecem. */
-  goToShelf() {
+  private focusShelf() {
     const shelf = this.shelf()?.nativeElement as HTMLElement | undefined;
-    if (!shelf || this.query() || this.scope() !== this.course() || this.resolved()) {
-      this.goToSearch();
-      return;
-    }
-    shelf.scrollIntoView({ behavior: scrollBehavior() });
-    shelf.querySelector<HTMLAnchorElement>("a")?.focus({ preventScroll: true });
+    const title = this.page().nativeElement.querySelector<HTMLElement>("#todas-as-provas");
+    const target = title ?? shelf;
+    if (!target) return this.goToSearch();
+    target.scrollIntoView({ behavior: scrollBehavior() });
+    (shelf?.querySelector<HTMLAnchorElement>("a") ?? title)?.focus({ preventScroll: true });
   }
 
   /** "Buscar um assunto": desce até a busca e põe o cursor nela. */
@@ -324,11 +328,6 @@ export class LandingComponent implements OnInit, OnChanges, OnDestroy {
   courseSettled(title: string) {
     this.courseTitle = title;
     this.settleCourse();
-  }
-
-  /** "árvore, 32 questões": o número da sugestão não cola na palavra para o leitor de tela. */
-  chipLabel(suggestion: SearchResult["suggestions"][number]): string {
-    return `${suggestion.term}, ${suggestion.total === 1 ? "1 questão" : `${this.number(suggestion.total)} questões`}`;
   }
 
   /** Números no formato brasileiro: 1.239 questões. */
@@ -371,7 +370,7 @@ export class LandingComponent implements OnInit, OnChanges, OnDestroy {
     this.afterRender(() => setTimeout(() => this.revealAddressTarget()));
   }
 
-  /** Assunto no endereço leva à busca; "#todas-as-provas" (o "Provas" do topo, de outra página), ao sumário. */
+  /** Assunto no endereço leva à busca; "#todas-as-provas" (o "Provas" do topo, de outra página), à estante. */
   private revealAddressTarget() {
     if (this.query() || this.resolved()) {
       this.ask()?.nativeElement.scrollIntoView();

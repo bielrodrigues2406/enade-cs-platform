@@ -64,13 +64,6 @@ export class CoverShelfComponent {
     return plural(book.numbers.length, "questão", "questões");
   }
 
-  label(book: ShelfBook): string {
-    const name = [book.year, book.degree].filter(Boolean).join(" ");
-    if (!this.searching()) return `${name}, ${plural(book.numbers.length, "questão", "questões")}`;
-    const count = this.found(book).length;
-    return `${name}, ${count ? plural(count, "questão", "questões") : "nenhuma questão"} sobre “${this.query()}”`;
-  }
-
   waveDelay(bookIndex: number, tickIndex: number): number {
     return bookIndex * WAVE_BOOK_MS + tickIndex * WAVE_TICK_MS;
   }

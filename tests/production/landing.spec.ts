@@ -120,7 +120,7 @@ test("the covers fan out on the fold, land on the shelf and open their exam", as
   await expect(page.locator(".vt-print")).toHaveCount(0);
 
   // Ao chegar na estante, as cópias pousaram e o teclado já está no primeiro curso.
-  await page.getByRole("navigation", { name: "Provas disponíveis" }).getByRole("link", { name: /^ENADE Computação/ }).click();
+  await page.getByRole("button", { name: "Ver provas", exact: true }).click();
   await expect(page.locator(".vt-book.is-aloft")).toHaveCount(0);
   await expect(book(page, 2095).locator("img")).toBeVisible();
   await expect(page.locator("app-cover-shelf a").first()).toBeFocused();
@@ -144,7 +144,7 @@ test("slow covers never display empty sheets and the shelf still responds to the
     await page.goto(ORIGIN + "/", { waitUntil: "domcontentloaded" });
     await expect(page.locator(".in-card").first()).toBeAttached();
     await expect(page.locator(".in-card:visible")).toHaveCount(0);
-    await expect(page.getByRole("navigation", { name: "Provas disponíveis" }).getByRole("link", { name: /^ENADE Computação/ })).toBeVisible();
+    await expect(page.getByRole("button", { name: "Ver provas", exact: true })).toBeVisible();
   } finally {
     release();
   }
@@ -157,14 +157,14 @@ test("Isso já caiu? lights the exams where the subject fell and the lit cover o
   const errors = watchErrors(page);
   await page.goto(ORIGIN + "/");
   await expect(page.locator(".vt-book").first()).toBeAttached();
-  // "/" e Ctrl+K levam à busca de qualquer ponto da página; o botão da dobra também.
+  // "/" e Ctrl+K levam à busca de qualquer ponto da página; a busca fica na estante.
   await page.locator("body").press("/");
   await expect(search(page)).toBeFocused();
   await search(page).blur();
   await page.keyboard.press("Control+k");
   await expect(search(page)).toBeFocused();
   await search(page).blur();
-  await page.getByRole("button", { name: "Buscar por prova, ano ou assunto" }).click();
+  await search(page).click();
   await expect(search(page)).toBeFocused();
   await page.keyboard.type(TERM);
   await expect(page.locator("#in-count")).toContainText(`sobre “${TERM}”`);
@@ -173,7 +173,8 @@ test("Isso já caiu? lights the exams where the subject fell and the lit cover o
   await expect(book(page, 2094).locator(".vt-print")).toHaveCount(0);
   await expect(book(page, 2095).locator(".vt-tick.on")).toHaveCount(1);
   await expect(book(page, 2095)).toHaveAttribute("href", "/enade/computacao/2095-bacharelado/q2");
-  await expect(page.getByRole("button", { name: new RegExp(`^${TERM}, `) })).toHaveAttribute("aria-pressed", "true");
+  await expect(book(page, 2095)).toHaveAccessibleName(`2095 Bacharelado 1 de 3 questões sobre “${TERM}”`);
+  await expect(page.getByRole("button", { name: new RegExp(`^${TERM} [0-9.]+ questões$`) })).toHaveAttribute("aria-pressed", "true");
 
   await search(page).press("ArrowDown");
   await expect(page.locator(".vt-book.is-hit").first()).toBeFocused();
@@ -271,12 +272,19 @@ test("a paused or reversed flight never paints over the mobile search", async ({
 
 test("a primeira visita distingue uma edição, um assunto e uma prova ausente", async ({ page }) => {
   await page.goto(ORIGIN + "/");
-  const families = page.getByRole("navigation", { name: "Provas disponíveis" });
-  await expect(families.getByRole("link", { name: /^ENADE/ })).toBeInViewport();
-  await expect(families.getByRole("link", { name: /OAB|ENEM/ })).toHaveCount(0);
-  await page.getByRole("button", { name: "Buscar por prova, ano ou assunto" }).click();
+  await expect(page.getByRole("button", { name: "Ver provas", exact: true })).toBeInViewport();
+  await expect(page.locator(".in-choices, app-exam-index")).toHaveCount(0);
+  const course = page.locator('app-landing a[href="/enade/computacao"]');
+  await expect(course).toHaveCount(1);
+  await expect(page.locator("app-cover-shelf").getByRole("link", { name: /^ENADE/ })).toHaveCount(1);
+  await expect(page.locator("app-cover-shelf").getByRole("link", { name: /OAB|ENEM/ })).toHaveCount(0);
+  await search(page).click();
   await search(page).fill("ENEM");
   await expect(page.locator("#in-count")).toContainText("ENEM ainda não está no acervo.");
+  await page.getByRole("button", { name: "Limpar filtros e ver todas as provas" }).click();
+  await expect(course).toBeFocused();
+  await expect(search(page)).toHaveValue("");
+  await expect(page.locator(".vt-book:visible")).toHaveCount(YEARS.length);
   await search(page).fill("computacao 2095");
   const direct = page.getByRole("navigation", { name: "Provas encontradas" }).getByRole("link").first();
   await expect(direct).toHaveAttribute("href", "/enade/computacao/2095-bacharelado");

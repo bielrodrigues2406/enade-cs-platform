@@ -9,27 +9,11 @@
         <h1 id="in-title">{{ heading() }}</h1>
         @if (kicker(); as detail) { <p class="in-kicker">{{ detail }}</p> }
         <p class="in-lead">{{ lead() }}</p>
-        @if (!course()) {
-          <nav class="in-choices" aria-label="Provas disponíveis">
-            @for (choice of choices().slice(0, 4); track choice.family.id) {
-              @let path = choice.only?.path ?? '#ix-' + choice.family.slug;
-              <a [href]="path" (click)="choose($event, path, choice.only?.id)">
-                <strong>{{ choice.family.name }}</strong>
-                <span>{{ choice.detail }}</span>
-                <span aria-hidden="true">→</span>
-              </a>
-            }
-            @if (choices().length > 4) {
-              <a href="#todas-as-provas" (click)="choose($event, '#todas-as-provas')">Todas as provas</a>
-            }
-          </nav>
-          @if (choices().length) {
-            <button type="button" class="in-find" (click)="goToSearch()">
-              <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg>
-              Buscar por prova, ano ou assunto
-            </button>
-          }
-        } @else if (browsable()) {
+        @if (!course() && choices().length) {
+          <button type="button" class="in-browse" (click)="goToShelf()">
+            Ver provas <span aria-hidden="true">↓</span>
+          </button>
+        } @else if (course() && browsable()) {
           <div class="in-actions">
             <button type="button" (click)="goToShelf()">Escolher uma prova</button>
             <button type="button" class="outline" (click)="goToSearch()">Buscar um assunto</button>
@@ -135,27 +119,40 @@
           </p>
           @if (destinations().length) {
             <nav aria-label="Provas encontradas" class="in-direct">
-              @for (item of destinations().slice(0, 6); track item.path) {
+              @for (item of destinations().slice(0, destinationLimit()); track item.path) {
                 <a [href]="item.path" (click)="followQuestion($event, item.path)">
                   @if (item.cover) { <img width="40" height="57" [src]="item.cover" alt="" loading="lazy" /> }
                   <strong>{{ item.label }}</strong> <span aria-hidden="true">→</span>
                 </a>
               }
-              @if (destinations().length > 6) {
-                <a href="#todas-as-provas" (click)="choose($event, '#todas-as-provas')">Todas as provas</a>
+              @if (destinations().length > destinationLimit()) {
+                <button type="button" class="text-button" (click)="showDestinations()">Ver mais provas</button>
               }
             </nav>
           } @else if (suggestions().length && !missing()) {
             <div class="in-tries" role="group" aria-label="Assuntos para testar">
               @for (suggestion of suggestions(); track suggestion.term) {
-                <button type="button" class="in-chip" [attr.aria-pressed]="suggestion.term === query().trim()" [attr.aria-label]="chipLabel(suggestion)" (click)="pickSuggestion(suggestion.term)">
-                  {{ suggestion.term }}<span>{{ suggestion.total }}</span>
+                <button type="button" class="in-chip" [attr.aria-pressed]="suggestion.term === query().trim()" (click)="pickSuggestion(suggestion.term)">
+                  {{ suggestion.term }}
+                  <span>{{ number(suggestion.total) }} <span class="visually-hidden">{{ suggestion.total === 1 ? 'questão' : 'questões' }}</span></span>
                 </button>
               }
             </div>
           }
         </div>
       </div>
+      @if (!course()) {
+        @if (filtered()) {
+          <button id="todas-as-provas" type="button" class="text-button" (click)="goToShelf()">Limpar filtros e ver todas as provas</button>
+        } @else {
+          <div class="in-shelf-title">
+            <h2 id="todas-as-provas" tabindex="-1">Todas as provas</h2>
+            @if (shelves().length > 8) {
+              <button type="button" class="text-button" (click)="goToSearch()">Buscar curso ou banca ↑</button>
+            }
+          </div>
+        }
+      }
       @switch (state()) {
         @case ("ready") {
           @if (shelves().length) {
@@ -204,8 +201,6 @@
 
   @if (courseTrack(); as track) {
     <app-course-exam [trackId]="track.id" [trackName]="track.name" [available]="track.available" (area)="area.emit($event)" (settled)="courseSettled($event)" />
-  } @else if (tracks().length) {
-    <app-exam-index [tracks]="tracks()" (navigate)="navigate.emit($event)" />
   }
 
   @if (!signedIn()) {

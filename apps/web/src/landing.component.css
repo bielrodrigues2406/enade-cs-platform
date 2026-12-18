@@ -567,11 +567,32 @@ button.in-pile:active:not(:disabled) { transform: none; }
 .continue-study { min-height: 50px; width: min(100%, 21rem); font-size: var(--text-base); }
 .continue-study span { margin-left: var(--space-3); }
 
-.in-choices {
-  width: min(100%, 29rem);
-  margin-top: clamp(1rem, 2vw, 2rem);
+.in-browse {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-3);
+  margin-top: var(--space-5);
+  min-height: 48px;
+  padding-inline: var(--space-5);
+  background: var(--color-study);
+  color: var(--color-paper);
 }
-.in-choices a, .in-direct a {
+.in-browse span { font-size: 1.2em; }
+#todas-as-provas { scroll-margin-top: calc(var(--header-height) + var(--space-5)); }
+.in-shelf-title {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  margin-top: var(--space-5);
+}
+h2#todas-as-provas {
+  margin: 0;
+  font: 700 var(--text-2xl)/1.2 var(--font-ui);
+  letter-spacing: -.035em;
+}
+.in-direct a {
   display: flex;
   align-items: baseline;
   flex-wrap: wrap;
@@ -583,33 +604,12 @@ button.in-pile:active:not(:disabled) { transform: none; }
   text-decoration: none;
   overflow-wrap: anywhere;
 }
-.in-choices a strong {
-  font: 740 clamp(1.25rem, 1rem + .6vw, 1.55rem)/1.1 var(--font-ui);
-  letter-spacing: -.04em;
-}
-.in-choices a span:first-of-type { color: var(--color-text-muted); font-size: var(--text-base); }
-.in-choices a span:last-child, .in-direct span {
+.in-direct span {
   margin-left: auto;
   font-size: 1.25rem;
   line-height: 1;
 }
-button.in-find {
-  display: inline-flex;
-  align-items: center;
-  margin-top: .5rem;
-  gap: .65rem;
-  min-height: 46px;
-  padding: 0;
-  border: none;
-  border-radius: 0;
-  background: transparent;
-  color: var(--color-text);
-  font-size: 1rem;
-  text-align: start;
-  white-space: normal;
-}
-.in-find svg { width: 20px; flex: none; fill: none; stroke: currentColor; stroke-width: 2; }
-.in-choices a:hover strong, .in-direct a:hover, button.in-find:hover:not(:disabled) {
+.in-direct a:hover {
   background: transparent;
   text-decoration: underline;
   text-underline-offset: .2em;
@@ -619,7 +619,7 @@ button.in-find {
 .in-direct img { flex: none; box-shadow: var(--shadow-cover-lift); }
 app-cover-shelf[hidden] { display: none; }
 @media (prefers-reduced-motion: no-preference) {
-  .in-choices a span:last-child { transition: transform 150ms var(--ease-out); }
-  .in-choices a:is(:hover, :focus-visible) span:last-child { transform: translateX(4px); }
+  .in-browse span { transition: transform 150ms var(--ease-out); }
+  .in-browse:is(:hover, :focus-visible) span { transform: translateY(3px); }
 }
 .in-hero .in-lead { text-wrap: balance; }
