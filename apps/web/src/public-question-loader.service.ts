@@ -31,20 +31,12 @@ export class PublicQuestionLoader {
     return !connection?.saveData;
   }
 
-  prepareFirst(edition: PublicEdition): () => void {
+  prepareFirst(edition: PublicEdition): void {
+    this.discardNext();
     const first = edition.questions[0];
-    if (!first || !this.canPrefetch()) return () => {};
+    if (!first || document.hidden || !this.canPrefetch()) return;
     const url = questionEndpoint(edition.track.id, edition.segment, first.number);
-    const prepare = () => {
-      if (!document.hidden && this.canPrefetch()) this.next = this.preview(url, "start");
-    };
-    const idle = typeof requestIdleCallback === "function";
-    const handle = idle ? requestIdleCallback(prepare) : window.setTimeout(prepare, 250);
-    return () => {
-      if (idle) cancelIdleCallback(handle);
-      else clearTimeout(handle);
-      if (this.next?.url === url) this.discardNext();
-    };
+    this.next = this.preview(url, "start", edition.firstImage);
   }
 
   prepareNext(page: PublicQuestion, answered: boolean): void {
@@ -65,10 +57,12 @@ export class PublicQuestionLoader {
     this.expiry = setTimeout(() => { next.session = undefined; }, SESSION_WINDOW_MS);
   }
 
-  private preview(url: string, phase: "start" | "next"): Preview {
+  private preview(url: string, phase: "start" | "next", first?: PublicEdition["firstImage"]): Preview {
     const controller = new AbortController();
+    const early = first && first.byteSize <= START_IMAGE_LIMIT
+      ? this.decode(first.url, controller.signal, true) : undefined;
     // Uma falha especulativa nunca interrompe a leitura. No clique, tente de novo.
-    const sheet = this.fetchSheet(url, controller.signal, phase).catch(() => null);
+    const sheet = this.fetchSheet(url, controller.signal, phase, early).catch(() => null);
     return { url, controller, sheet };
   }
 
@@ -126,12 +120,13 @@ export class PublicQuestionLoader {
     await crop.decoded;
   }
 
-  private async fetchSheet(url: string, signal: AbortSignal, phase: "open" | "start" | "next"): Promise<Sheet> {
+  private async fetchSheet(url: string, signal: AbortSignal, phase: "open" | "start" | "next", early?: Crop): Promise<Sheet> {
     const prefetch = phase !== "open";
     const context = await requestJson<PublicQuestion>(url, { signal, priority: prefetch ? "low" : "high" });
     signal.throwIfAborted();
     const first = context.presentation === "IMAGE" ? context.images?.[0] : undefined;
     if (!first || (prefetch && !this.canPrefetch())) return { context };
+    if (early?.image.getAttribute("src") === first.url) return { context, crop: early };
     if (phase === "start" && (!first.byteSize || first.byteSize > START_IMAGE_LIMIT)) return { context };
     return { context, crop: this.decode(first.url, signal, prefetch) };
   }

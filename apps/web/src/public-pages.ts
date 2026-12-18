@@ -47,6 +47,7 @@ export type PublicEdition = PublicEditionSummary & {
   fullExam: boolean;
   minutes: number | null;
   questions: PublicEditionQuestion[];
+  firstImage?: { url: string; byteSize: number } | null;
 };
 
 export type PublicQuestionLink = { number: number; path: string; title: string };

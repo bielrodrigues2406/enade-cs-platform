@@ -401,11 +401,13 @@ test("o mapa antecipa um recorte pequeno sem consultar a sessão nem abrir o lei
   const url = "/api/question-images/" + "a".repeat(64) + ".webp";
   const requests: string[] = [];
   page.on("request", request => requests.push(new URL(request.url()).pathname));
-  await page.route("**/editions/*/questions/1", async route => {
+  await page.route("**/api/tracks/enade-computacao/editions/*", async route => {
     const response = await route.fetch();
-    const images = [{ url, width: 32, height: 32, page: 1, byteSize: 8192 }];
-    await route.fulfill({ response, json: { ...await response.json(), presentation: "IMAGE", images } });
+    const firstImage = { url, byteSize: 8192 };
+    await route.fulfill({ response, json: { ...await response.json(), firstImage } });
   });
+  // A imagem deve chegar mesmo se a consulta da primeira questão falhar.
+  await page.route("**/editions/*/questions/1", route => route.fulfill({ status: 503, json: {} }));
   await page.route("**" + url, route => route.fulfill({ path: "apps/web/public/icons/favicon-32.png" }));
   await page.goto(ORIGIN + EDITION);
   await expect.poll(() => requests.includes(url)).toBe(true);

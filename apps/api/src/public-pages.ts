@@ -175,7 +175,17 @@ async function findEdition(trackId: string, segment: string) {
 export class PublicPagesController {
   @Get() async edition(@Param("trackId") trackId: string, @Param("segment") segment: string) {
     const { track, edition } = await findEdition(trackId, segment);
-    return editionView(track, edition, await trackEdition(track.id, edition.sourceId));
+    // A página já conhece a ordem oficial. Envie só a referência do primeiro
+    // recorte público, para que o navegador não espere ainda outra ida à API.
+    const first = edition.questions[0];
+    const [practice, images] = await Promise.all([
+      trackEdition(track.id, edition.sourceId),
+      first?.imageHashes.length ? versionImages(first.versionId) : [],
+    ]);
+    const image = images[0];
+    const firstImage = image && image.sha256 === first.imageHashes[0]
+      ? { url: imageView(image).url, byteSize: image.byteSize } : null;
+    return { ...editionView(track, edition, practice), firstImage };
   }
 
   /** A folha usa as mesmas letras públicas da questão. Nenhuma marcação sai do navegador. */
