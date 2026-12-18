@@ -24,7 +24,7 @@ import { courseAskLead, courseFan, courseKicker, courseLead, scopePath } from ".
 import { CoverFlight, type FlightBook } from "./cover-flight";
 import { CoverShelfComponent } from "./cover-shelf.component";
 import { ExamIndexComponent } from "./exam-index.component";
-import { entryChoices, destinations, missingFamily } from "./discovery";
+import { entryChoices, destinations, missingFamily, sharedCourse } from "./discovery";
 import type { ExamTrack } from "./exam-tracks";
 import {
   buildShelves,
@@ -140,13 +140,18 @@ export class LandingComponent implements OnInit, OnChanges, OnDestroy {
     return track ? courseKicker(track, this.shelves()[0] ?? null) : null;
   });
   readonly choices = computed(() => entryChoices(this.tracks()));
+  readonly commonCourse = computed(() => sharedCourse(this.choices()));
   readonly destinations = computed(() => this.resolved() || this.course() ? []
     : destinations(this.shelves(), this.query(), this.scope()));
   readonly missing = computed(() => !this.course() && !this.scope() ? missingFamily(this.shelves(), this.query()) : null);
 
   readonly lead = computed(() => {
     const track = this.courseTrack();
-    return track ? courseLead(track) : "Questões oficiais com gabarito. Grátis, sem cadastro.";
+    if (track) return courseLead(track);
+    const course = this.commonCourse();
+    return course
+      ? `Questões oficiais de ${course} com gabarito. Grátis, sem cadastro.`
+      : "Questões oficiais com gabarito. Grátis, sem cadastro.";
   });
   readonly askLead = computed(() => {
     const track = this.courseTrack();

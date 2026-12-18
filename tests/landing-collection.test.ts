@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { entryChoices, destinations, missingFamily } from "../apps/web/src/discovery.js";
+import { entryChoices, destinations, missingFamily, sharedCourse } from "../apps/web/src/discovery.js";
 import type { ExamTrack } from "../apps/web/src/exam-tracks.js";
 import {
   buildShelves,
@@ -136,6 +136,14 @@ test("a entrada só oferece famílias disponíveis e não escolhe um curso por q
   assert.equal(choices[0].only, null);
   assert.equal(choices[0].detail, "200 cursos");
   assert.equal(choices[1].only, poscomp);
+  assert.equal(sharedCourse(choices), null);
+});
+
+test("o curso só sai dos atalhos quando pode ser dito uma vez na abertura", () => {
+  assert.equal(sharedCourse([]), null);
+  assert.equal(sharedCourse(entryChoices([enade, poscomp, pnd])), "Computação");
+  const outro = track("outro", "Outro", { course: { slug: "fisica", name: "Física" } });
+  assert.equal(sharedCourse(entryChoices([enade, outro])), null);
 });
 
 test("a busca separa cursos e edições, respeita o escopo e não promete provas futuras", () => {

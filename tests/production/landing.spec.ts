@@ -120,7 +120,7 @@ test("the covers fan out on the fold, land on the shelf and open their exam", as
   await expect(page.locator(".vt-print")).toHaveCount(0);
 
   // Ao chegar na estante, as cópias pousaram e o teclado já está no primeiro curso.
-  await page.getByRole("navigation", { name: "Provas disponíveis" }).getByRole("link", { name: /^ENADE Computação/ }).click();
+  await page.getByRole("navigation", { name: "Provas disponíveis" }).getByRole("link", { name: /^ENADE\b/ }).click();
   await expect(page.locator(".vt-book.is-aloft")).toHaveCount(0);
   await expect(book(page, 2095).locator("img")).toBeVisible();
   await expect(page.locator("app-cover-shelf a").first()).toBeFocused();
@@ -144,7 +144,7 @@ test("slow covers never display empty sheets and the shelf still responds to the
     await page.goto(ORIGIN + "/", { waitUntil: "domcontentloaded" });
     await expect(page.locator(".in-card").first()).toBeAttached();
     await expect(page.locator(".in-card:visible")).toHaveCount(0);
-    await expect(page.getByRole("navigation", { name: "Provas disponíveis" }).getByRole("link", { name: /^ENADE Computação/ })).toBeVisible();
+    await expect(page.getByRole("navigation", { name: "Provas disponíveis" }).getByRole("link", { name: /^ENADE\b/ })).toBeVisible();
   } finally {
     release();
   }
@@ -157,15 +157,13 @@ test("Isso já caiu? lights the exams where the subject fell and the lit cover o
   const errors = watchErrors(page);
   await page.goto(ORIGIN + "/");
   await expect(page.locator(".vt-book").first()).toBeAttached();
-  // "/" e Ctrl+K levam à busca de qualquer ponto da página; o botão da dobra também.
+  // A busca fica abaixo das capas e aceita os dois atalhos.
   await page.locator("body").press("/");
   await expect(search(page)).toBeFocused();
   await search(page).blur();
   await page.keyboard.press("Control+k");
   await expect(search(page)).toBeFocused();
-  await search(page).blur();
-  await page.getByRole("button", { name: "Buscar por prova, ano ou assunto" }).click();
-  await expect(search(page)).toBeFocused();
+  await expect(page.locator(".in-hero input, .in-find")).toHaveCount(0);
   await page.keyboard.type(TERM);
   await expect(page.locator("#in-count")).toContainText(`sobre “${TERM}”`);
   await expect(page.locator(".vt-book.is-hit")).toHaveCount(2);
@@ -274,7 +272,7 @@ test("a primeira visita distingue uma edição, um assunto e uma prova ausente",
   const families = page.getByRole("navigation", { name: "Provas disponíveis" });
   await expect(families.getByRole("link", { name: /^ENADE/ })).toBeInViewport();
   await expect(families.getByRole("link", { name: /OAB|ENEM/ })).toHaveCount(0);
-  await page.getByRole("button", { name: "Buscar por prova, ano ou assunto" }).click();
+  await search(page).click();
   await search(page).fill("ENEM");
   await expect(page.locator("#in-count")).toContainText("ENEM ainda não está no acervo.");
   await search(page).fill("computacao 2095");

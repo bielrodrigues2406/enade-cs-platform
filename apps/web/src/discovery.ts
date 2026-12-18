@@ -13,6 +13,12 @@ export function entryChoices(tracks: readonly ExamTrack[]) {
     });
 }
 
+/** Compartilhar o curso só quando todas as famílias publicadas levam ao mesmo curso. */
+export function sharedCourse(choices: ReturnType<typeof entryChoices>) {
+  const course = choices[0]?.only?.course;
+  return course && choices.every(choice => choice.only?.course.slug === course.slug) ? course.name : null;
+}
+
 export type Destination = { label: string; path: string; cover?: string };
 
 /** Os termos do índice e os de uma questão têm usos distintos. “ENADE 2021” pode levar a duas modalidades. */

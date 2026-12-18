@@ -10,24 +10,20 @@
         @if (kicker(); as detail) { <p class="in-kicker">{{ detail }}</p> }
         <p class="in-lead">{{ lead() }}</p>
         @if (!course()) {
-          <nav class="in-choices" aria-label="Provas disponíveis">
-            @for (choice of choices().slice(0, 4); track choice.family.id) {
-              @let path = choice.only?.path ?? '#ix-' + choice.family.slug;
-              <a [href]="path" (click)="choose($event, path, choice.only?.id)">
-                <strong>{{ choice.family.name }}</strong>
-                <span>{{ choice.detail }}</span>
-                <span aria-hidden="true">→</span>
-              </a>
-            }
-            @if (choices().length > 4) {
-              <a href="#todas-as-provas" (click)="choose($event, '#todas-as-provas')">Todas as provas</a>
-            }
-          </nav>
           @if (choices().length) {
-            <button type="button" class="in-find" (click)="goToSearch()">
-              <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg>
-              Buscar por prova, ano ou assunto
-            </button>
+            <nav class="in-choices" [class.compact]="commonCourse() && choices().length <= 3" aria-label="Provas disponíveis">
+              @for (choice of choices().slice(0, 4); track choice.family.id) {
+                @let path = choice.only?.path ?? '#ix-' + choice.family.slug;
+                <a [href]="path" (click)="choose($event, path, choice.only?.id)">
+                  <strong>{{ choice.family.name }}</strong>
+                  @if (!commonCourse()) { <span class="detail">{{ choice.detail }}</span> }
+                  <span aria-hidden="true">→</span>
+                </a>
+              }
+              @if (choices().length > 4) {
+                <a href="#todas-as-provas" (click)="choose($event, '#todas-as-provas')">Todas as provas</a>
+              }
+            </nav>
           }
         } @else if (browsable()) {
           <div class="in-actions">

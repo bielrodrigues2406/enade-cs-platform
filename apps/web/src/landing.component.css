@@ -422,7 +422,7 @@ button.in-pile:active:not(:disabled) { transform: none; }
   }
   .in-pile { aspect-ratio: 1.35; }
   .in-ask { padding-bottom: 48px; }
-  .in-ask-head { padding: 28px 0 4px; }
+  .in-ask-head { padding: 24px 0 4px; gap: var(--space-4); }
   .in-ask-lead {
     margin-top: 10px;
     font-size: 0.96875rem;
@@ -587,29 +587,26 @@ button.in-pile:active:not(:disabled) { transform: none; }
   font: 740 clamp(1.25rem, 1rem + .6vw, 1.55rem)/1.1 var(--font-ui);
   letter-spacing: -.04em;
 }
-.in-choices a span:first-of-type { color: var(--color-text-muted); font-size: var(--text-base); }
+.in-choices a .detail { color: var(--color-text-muted); font-size: var(--text-base); }
 .in-choices a span:last-child, .in-direct span {
   margin-left: auto;
   font-size: 1.25rem;
   line-height: 1;
 }
-button.in-find {
-  display: inline-flex;
-  align-items: center;
-  margin-top: .5rem;
-  gap: .65rem;
-  min-height: 46px;
-  padding: 0;
-  border: none;
-  border-radius: 0;
-  background: transparent;
-  color: var(--color-text);
-  font-size: 1rem;
-  text-align: start;
-  white-space: normal;
+.in-choices.compact {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1) clamp(1.5rem, 4vw, 3rem);
+  width: auto;
 }
-.in-find svg { width: 20px; flex: none; fill: none; stroke: currentColor; stroke-width: 2; }
-.in-choices a:hover strong, .in-direct a:hover, button.in-find:hover:not(:disabled) {
+.in-choices.compact a {
+  align-items: center;
+  column-gap: var(--space-2);
+  border: none;
+  padding-block: var(--space-2);
+}
+.in-choices.compact strong { text-decoration: underline; text-decoration-color: var(--color-border-control); text-underline-offset: .25em; }
+.in-choices a:hover strong, .in-direct a:hover {
   background: transparent;
   text-decoration: underline;
   text-underline-offset: .2em;
