@@ -12,4 +12,8 @@ O gabarito extraoficial usa os dados estáticos existentes. A interface omite as
 
 Orca em português anunciou o assunto, a aba escolhida e a mudança de caderno pelas setas em modo de foco. O axe não encontrou violações nos três recortes testados (mapa, assuntos e escolha do caderno). Produção local em Chromium. A captura usou ENADE 2021. O importador local recusou a chave do POSCOMP 2022 por divergência de SHA-256.
 
-A entrada ainda tem um atalho até a busca e o cadastro continua disponível com menos destaque. Antes de fechar RED-1, revisar a busca única e a primeira edição por modalidade com JavaScript lento. Manter MOV-1 separado.
+## Entrada e gabarito · [vídeos e comparativos](https://github.com/bielrodrigues2406/enade-cs-platform/tree/76d483144e0a6d7571483e8e95da5e23cf015edb/docs/reviews/entrada-limpa)
+
+Em 390 × 844, a busca passou de 901 para 777 px do topo. O primeiro caderno passou de 400 para 281 px. A nota sobre IA continua visível. “Sobre este gabarito” abre a metodologia antes ou depois da escolha.
+
+No acervo de um curso, a abertura o nomeia uma vez. Confira também um acervo misto, o atalho de teclado / e a retomada. A revisão do índice com mais de oito trilhas e da entrada por modalidade fica pendente.
