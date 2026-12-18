@@ -175,11 +175,13 @@ for (const width of [390, 1440]) {
     const verdict = feedback.locator(".verdict");
     await expect(verdict).toBeFocused();
     await expect(verdict).toHaveAccessibleName("Você errou.");
+    await expect(verdict).toHaveText("✕ Você errou.");
     await expect(feedback.locator(".letters .wrong")).toHaveText(/C\s*Marquei/);
     await expect(feedback.locator(".letters .right")).toHaveText(/B\s*Gabarito/);
     await expect(feedback.locator(".comparison, .letters button")).toHaveCount(0);
     const visible = await page.locator("body").innerText();
-    expect(visible).not.toMatch(/você errou|antes,|agora,|marcou|gabarito[ \t]+[A-E]\b|TEST ONLY [A-E]\b/i);
+    expect(visible.match(/Você errou\./g)).toHaveLength(1);
+    expect(visible).not.toMatch(/antes,|agora,|marcou|gabarito[ \t]+[A-E]\b|TEST ONLY [A-E]\b/i);
     expect(visible.match(/\bMarquei\b/gi)).toHaveLength(1);
     expect(visible.match(/^Gabarito$/gim)).toHaveLength(1);
     await expect(feedback).toContainText(
