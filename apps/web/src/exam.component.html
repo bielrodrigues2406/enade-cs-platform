@@ -236,7 +236,9 @@
             } @else {
               <!-- Recria o artigo a cada questão para a entrada animar na direção do passo. -->
               @for (step of [position()]; track step) {
-              <article class="resolution practice-step" [style.--step-dir]="stepDirection()">
+              <article questionGestures [previous]="position() > 1" [next]="position() < data.size"
+                [blocked]="protectedState() || timeUp()" (step)="go(position() + $event)" (letterKey)="shortcut($event)"
+                class="resolution practice-step" [style.--step-dir]="stepDirection()">
                 @if (isWithdrawn(item)) {
                   <section class="practice-withdrawn" role="note" aria-label="Conteúdo temporariamente indisponível">
                     <p class="eyebrow">CONTEÚDO RETIRADO DESTA INSTÂNCIA</p>
@@ -255,12 +257,17 @@
                 } @else {
                   <app-question-content [question]="item.question" [examHeading]="kicker.name" [assistReading]="isImage(item)" [variant]="inProgress ? 'exam' : 'review'" />
                 }
-                <fieldset class="practice-options" [class.answer-sheet]="!hasOptionText(item.question)" [attr.aria-busy]="saving()" [disabled]="saveUncertain() || !inProgress || isWithdrawn(item)">
-                  <legend>{{ isWithdrawn(item) ? 'Alternativas indisponíveis para este item' : !inProgress && isImage(item) ? 'Alternativas' : isImage(item) ? 'Sua resposta' : 'Selecione uma alternativa' }}</legend>
+                @let allowMarks = inProgress && !isWithdrawn(item);
+                @if (allowMarks) {
+                  <app-elimination [class.sheet-tools]="!hasOptionText(item.question)" [selected]="draftOption()" [marks]="marks()"
+                    [options]="item.question.options" [text]="hasOptionText(item.question)" [busy]="protectedState()" />
+                }
+                <fieldset class="practice-options" [class.marking]="allowMarks && marks().active()" [class.answer-sheet]="!hasOptionText(item.question)" [attr.aria-busy]="saving()" [disabled]="saveUncertain() || !inProgress || isWithdrawn(item)">
+                  <legend [class.visually-hidden]="allowMarks">{{ isWithdrawn(item) ? 'Alternativas indisponíveis para este item' : !inProgress && isImage(item) ? 'Alternativas' : isImage(item) ? 'Sua resposta' : 'Selecione uma alternativa' }}</legend>
                   @for (option of item.question.options; track option.id; let i = $index) {
                     <div class="option-row" [class.is-correct]="outcome(item, option.id) === 'correct'" [class.is-wrong]="outcome(item, option.id) === 'wrong'">
-                      <label class="option" [class.selected]="draftOption() === option.id">
-                        <input type="radio" name="practice-answer" [disabled]="saving() && draftOption() !== option.id" [value]="option.id" [checked]="draftOption() === option.id" (change)="selectOption(option.id)" [attr.aria-label]="'Alternativa ' + optionLetter(i) + (isWithdrawn(item) || !hasOptionText(item.question) ? '' : ': ' + option.text)" />
+                      <label class="option" [class.crossed]="allowMarks && marks().has(option.id)" [class.selected]="draftOption() === option.id">
+                        <input type="radio" name="practice-answer" [attr.aria-description]="allowMarks && marks().has(option.id) ? 'Riscada' : null" [disabled]="saving() && draftOption() !== option.id" [value]="option.id" [checked]="draftOption() === option.id" (change)="selectOption(option.id)" [attr.aria-label]="'Alternativa ' + optionLetter(i) + (isWithdrawn(item) || !hasOptionText(item.question) ? '' : ': ' + option.text)" />
                         <span class="letter" aria-hidden="true">{{ optionLetter(i) }}</span>
                         @if (hasOptionText(item.question) && !isWithdrawn(item)) { <span>{{ option.text }}</span> }
                       </label>

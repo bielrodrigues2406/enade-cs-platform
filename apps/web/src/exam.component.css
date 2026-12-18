@@ -1107,3 +1107,6 @@ dialog.practice-confirm[open] {
   .result-actions { display: grid; }
   .result-actions button { min-height: 48px; white-space: normal; }
 }
+
+app-elimination.sheet-tools { max-width: 30rem; margin-inline: auto; }
+app-elimination + .practice-options { margin-top: 0; }

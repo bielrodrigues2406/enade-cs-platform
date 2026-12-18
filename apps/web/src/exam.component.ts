@@ -1,3 +1,6 @@
+import { EliminationComponent } from "./elimination.component";
+import { QuestionGesturesDirective, type LetterKey } from "./question-gestures.directive";
+import { Scratchpad } from "./answer-marks";
 import { ResumeService } from "./resume.service";
 import { CatalogReviewComponent } from "./catalog-review.component";
 import type { RetryPart } from "./exam.types";
@@ -40,13 +43,27 @@ export function clock(ms: number) {
 
 @Component({
   selector: "app-exam",
-  imports: [CatalogReviewComponent, MascotComponent, FormsModule, NgTemplateOutlet, QuestionContentComponent, DiscursiveComponent, QuestionConceptsComponent],
+  imports: [EliminationComponent, QuestionGesturesDirective, CatalogReviewComponent, MascotComponent, FormsModule, NgTemplateOutlet, QuestionContentComponent, DiscursiveComponent, QuestionConceptsComponent],
   templateUrl: "./exam.component.html",
   styleUrl: "./exam.component.css",
 })
 export class ExamComponent {
   private readonly bookmarks = inject(ResumeService);
   readonly optionLetter = optionLetter;
+  private readonly scratchpad = new Scratchpad();
+  readonly marks = computed(() => this.scratchpad.forQuestion(this.current()?.question.id ?? ""));
+
+  shortcut({ index, strike }: LetterKey) {
+    const item = this.current();
+    const option = item?.question.options[index];
+    if (!item || !option || this.isWithdrawn(item) || this.attempt()?.state !== "IN_PROGRESS") return;
+    const marks = this.marks();
+    if (strike || marks.active()) {
+      if (option.id !== this.draftOption()) marks.toggle(option.id);
+    } else {
+      this.selectOption(option.id);
+    }
+  }
   readonly hasOptionText = hasOptionText;
   /** Treino parcial ou provas completas: muda só a tela de escolha. */
   @Input() section: "treino" | "provas" = "treino";
@@ -560,6 +577,7 @@ export class ExamComponent {
   }
   timeWarning() { const left = this.remaining(); return left !== null && left > 0 && left <= WARNING_MS; }
   private applyAttempt(data: PracticeView, position: number) {
+    if (this.attempt()?.id !== data.id) this.scratchpad.reset();
     this.attempt.set(data); this.position.set(this.validPosition(position)); this.syncPaceItem(); this.discursiveOpen.set(null);
     this.clockAt = Date.now(); this.syncClock(); this.examRunningChange.emit(this.running());
     this.discursiveState.set({dirty:false,saving:false});
@@ -575,6 +593,7 @@ export class ExamComponent {
   }
   selectOption(optionId: string | null) {
     if (this.saving() || this.saveUncertain() || this.attempt()?.state !== "IN_PROGRESS" || this.timeUp()) return;
+    if (optionId) this.marks().choose(optionId);
     this.draftOption.set(optionId); this.changed();
   }
   setMarked(marked: boolean) {

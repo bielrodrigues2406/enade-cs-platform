@@ -744,3 +744,68 @@ test("um mapa atrasado não substitui a lista sob o foco do teclado", async ({ p
   await expect(numbers).toBeFocused();
   await expect(page.locator(".pe-map a")).toHaveCount(TOPICS.length);
 });
+
+test("riscos e escolha acompanham a questão sem confirmar ao folhear", async ({ page }) => {
+  await page.goto(ORIGIN + EDITION + "/q1");
+  const reader = page.locator("app-study-reader");
+  const confirm = page.getByRole("button", { name: "Confirmar resposta" });
+  const heading = reader.locator("h1");
+  await expect(heading).toBeFocused();
+  await page.getByRole("button", { name: "Riscar alternativas" }).click();
+  await expect(reader.getByRole("radio")).toHaveCount(0);
+  const mark = reader.getByRole("button", { name: /^Riscar alternativa B/ });
+  await mark.click();
+  await expect(mark).toHaveAttribute("aria-pressed", "true");
+  await page.getByRole("button", { name: "Concluir riscos" }).click();
+  await page.keyboard.press("a");
+  await expect(confirm).toBeFocused();
+  await page.keyboard.press("ArrowRight");
+  await expect(heading).toHaveText(/Questão 2/);
+  await expect(heading).toBeFocused();
+  await expect(reader.locator(".crossed, :checked")).toHaveCount(0);
+  await page.keyboard.press("ArrowLeft");
+  await expect(heading).toHaveText(/Questão 1/);
+  await expect(heading).toBeFocused();
+  await expect(reader.getByRole("radio").first()).toBeChecked();
+  const last = reader.getByRole("radio").last();
+  await expect(last).toHaveAttribute("aria-description", "Riscada");
+  await page.keyboard.press("Shift+b");
+  await expect(last).not.toHaveAttribute("aria-description", "Riscada");
+  await page.keyboard.press("Shift+b");
+  await page.keyboard.press("b");
+  await expect(last).toBeChecked();
+  await expect(reader.locator(".crossed")).toHaveCount(0);
+  await page.keyboard.press("Enter");
+  await expect(reader.locator(".verdict")).toBeFocused();
+  await page.keyboard.press("Enter");
+  await expect(heading).toHaveText(/Questão 2/);
+});
+
+test("gesto horizontal respeita a rolagem e a opção de desligar atalhos", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto(ORIGIN + EDITION + "/q1");
+  const title = page.locator("app-study-reader h1");
+  await expect(title).toBeFocused();
+  await page.keyboard.press("Alt+0");
+  await page.getByRole("checkbox", { name: "Atalhos de uma tecla" }).uncheck();
+  await page.keyboard.press("Escape");
+  await page.reload();
+  await expect(title).toBeFocused();
+  await page.keyboard.press("a");
+  await page.keyboard.press("ArrowRight");
+  await expect(page.locator(".dock button")).toHaveAttribute("aria-disabled", "true");
+  const swipe = async (x: number, y: number) => {
+    const options = { pointerId: 4, pointerType: "touch", isPrimary: true };
+    await title.dispatchEvent("pointerdown", { ...options, clientX: 310, clientY: 100 });
+    await title.dispatchEvent("pointermove", { ...options, clientX: x, clientY: y });
+    await expect(page.locator("article[questionGestures]")).not.toHaveClass(/dragging/);
+    await title.dispatchEvent("pointerup", { ...options, clientX: x, clientY: y });
+  };
+  await swipe(200, 320);
+  await expect(page).toHaveURL(ORIGIN + EDITION + "/q1");
+  await swipe(70, 104);
+  await expect(title).toHaveText(/Questão 2/);
+  await expect(title).toBeFocused();
+  await expect.poll(() => page.evaluate(() => document.getAnimations().length)).toBe(0);
+});

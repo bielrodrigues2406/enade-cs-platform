@@ -33,7 +33,9 @@
 </div>
 
 <div class="pages" #page [style.margin-bottom.px]="dockHeight()">
-  <article [class.correcting]="!!result" [class.spread]="!result && q.presentation === 'IMAGE' && !!q.images?.length">
+  <article questionGestures [confirmOnEnter]="true" [previous]="previous()" [next]="!!nextTitle()" [blocked]="saving() || loading() || !!error()"
+    (letterKey)="shortcut($event)" (enterKey)="enter()" (step)="$event > 0 ? advance.emit() : retreat.emit()"
+    [class.correcting]="!!result" [class.spread]="!result && q.presentation === 'IMAGE' && !!q.images?.length">
     @if (saved.error()) { <p role="alert">{{ saved.error() }}</p> }
     @if (error()) {
       <div class="notice" role="alert" tabindex="-1">
@@ -65,13 +67,14 @@
       }
     } @else {
       <p class="subject">{{ q.subject || q.topic }}</p>
-      <ng-template #choices let-compact>
-        <fieldset [disabled]="saving()" [class.figures]="!text()">
-          <legend [class.visually-hidden]="compact || !text()">{{ text() ? "Selecione uma alternativa" : "Marque a alternativa da imagem" }}</legend>
+      <ng-template #choices>
+        <app-elimination [marks]="marks()" [selected]="selected()" [text]="text()" [options]="q.options" [busy]="saving() || loading()" />
+        <fieldset [class.marking]="marks().active()" [disabled]="saving() || loading()" [class.figures]="!text()">
+          <legend class="visually-hidden">{{ text() ? "Selecione uma alternativa" : "Marque a alternativa da imagem" }}</legend>
           @for (option of q.options; track option.id; let i = $index) {
-            <label [class.chosen]="selected() === option.id">
+            <label [class.crossed]="marks().has(option.id)" [class.chosen]="selected() === option.id">
               <input type="radio" name="answer" [value]="option.id" [checked]="selected() === option.id"
-                (change)="selected.set(option.id)"
+                (change)="choose(option.id)" [attr.aria-description]="marks().has(option.id) ? 'Riscada' : null"
                 [attr.aria-label]="'Alternativa ' + letter(i) + (text() ? ': ' + option.text : '')" />
               <span aria-hidden="true">{{ letter(i) }}</span>
               @if (text()) { <span>{{ option.text }}</span> }
@@ -81,8 +84,8 @@
       </ng-template>
       <ng-template #answerBesideOriginal>
         <form class="beside" (submit)="submit($event)">
-          <ng-container [ngTemplateOutlet]="choices" [ngTemplateOutletContext]="{ $implicit: true }" />
-          <button type="submit" class="action" [attr.aria-disabled]="!selected() || saving() || loading()">
+          <ng-container [ngTemplateOutlet]="choices" />
+          <button type="submit" class="action" [attr.aria-disabled]="!selected() || marks().active() || saving() || loading()">
             @if (selectedLetter(); as choice) { <span class="choice" aria-hidden="true">{{ choice }}</span> }
             Confirmar resposta
           </button>
@@ -108,7 +111,7 @@
         }
       }
     } @else {
-      <button #confirm type="submit" form="respond" class="action" [attr.aria-disabled]="!selected() || saving() || loading()">
+      <button #confirm type="submit" form="respond" class="action" [attr.aria-disabled]="!selected() || marks().active() || saving() || loading()">
         @if (selectedLetter(); as choice) {
           <span class="choice" aria-hidden="true">{{ choice }}</span>
         }

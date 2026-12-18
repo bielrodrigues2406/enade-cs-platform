@@ -327,6 +327,10 @@ test("treino da busca mantém as duas provas na correção, na volta e ao refaze
   await trigger.click();
   await button("Começar com 2 questões").click();
   await expect(page.locator(".exam-bar-kicker")).toContainText("ENADE 2091");
+  await button("Riscar alternativas").click();
+  await page.getByRole("button", { name: /^Riscar alternativa A/ }).click();
+  await button("Concluir riscos").click();
+  await expect(page.locator(".practice-options input").first()).toHaveAttribute("aria-description", "Riscada");
   await page.locator(".practice-options input").last().check();
   await page.setViewportSize({ width: 390, height: 460 });
   await button("Próxima questão").click();

@@ -1,8 +1,12 @@
+import { EliminationComponent } from "./elimination.component";
+import { QuestionGesturesDirective, type LetterKey } from "./question-gestures.directive";
+import { AnswerMarks } from "./answer-marks";
 import { NgTemplateOutlet } from "@angular/common";
 import { SavedQuestions } from "./saved-questions";
 import { Component, ElementRef, afterNextRender, afterRenderEffect, computed, inject, input, model, output, signal, viewChild } from "@angular/core";
 import type { Question } from "./main";
-import type { PublicQuestion } from "./public-pages";
+import { questionEndpoint, type PublicQuestion } from "./public-pages";
+import { requestJson } from "./api-request";
 import { QuestionContentComponent } from "./question-content.component";
 import { AnswerReflectionComponent } from "./answer-reflection.component";
 import { QuestionConceptsComponent } from "./question-concepts.component";
@@ -12,7 +16,7 @@ import { optionLetter, hasOptionText } from "./question-options";
 
 @Component({
   selector: "app-study-reader",
-  imports: [NgTemplateOutlet, QuestionContentComponent, AnswerReflectionComponent, QuestionConceptsComponent, PublicQuestionComponent, CorrectionComponent],
+  imports: [EliminationComponent, QuestionGesturesDirective, NgTemplateOutlet, QuestionContentComponent, AnswerReflectionComponent, QuestionConceptsComponent, PublicQuestionComponent, CorrectionComponent],
   templateUrl: "./study-reader.component.html",
   styleUrl: "./study-reader.component.css",
 })
@@ -29,7 +33,33 @@ export class StudyReaderComponent {
   readonly loading = input(false);
   readonly nextTitle = input<string>();
   readonly error = input("");
+  readonly marks = input.required<AnswerMarks>();
+  readonly previous = input(false);
+  readonly retreat = output<void>();
   readonly selected = model("");
+
+  choose(id: string) {
+    this.marks().choose(id);
+    this.selected.set(id);
+  }
+
+  shortcut({ index, strike }: LetterKey) {
+    const option = this.question().options[index];
+    if (!option || this.answer()) return;
+    const marks = this.marks();
+    if (strike || marks.active()) {
+      if (option.id !== this.selected()) marks.toggle(option.id);
+    } else {
+      this.choose(option.id);
+      this.confirm()?.nativeElement.focus({ preventScroll: true });
+    }
+  }
+
+  enter() {
+    if (this.answer()) this.dock().nativeElement.querySelector("button")?.click();
+    else if (!this.marks().active()) this.confirm()?.nativeElement.click();
+  }
+
   readonly selectedLetter = computed(() => {
     const index = this.question().options.findIndex(option => option.id === this.selected());
     return index < 0 ? "" : optionLetter(index);
@@ -63,6 +93,17 @@ export class StudyReaderComponent {
 
   constructor() {
     afterNextRender(() => this.shown.emit());
+    afterRenderEffect(cleanup => {
+      const page = this.context();
+      const connection = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection;
+      if (!page?.next || !this.question().images?.length || connection?.saveData) return;
+      const url = questionEndpoint(page.track.id, page.edition.segment, page.next.number);
+      const controller = new AbortController();
+      const timer = setTimeout(() => {
+        if (!document.hidden) void warmOriginal(url, controller.signal);
+      }, 900);
+      cleanup(() => { clearTimeout(timer); controller.abort(); });
+    });
     // A ação precede os links da prova na ordem de Tab. Reserve sua altura real
     // fora da rolagem, inclusive com texto ampliado ou área segura no celular.
     afterRenderEffect(cleanup => {
@@ -108,9 +149,22 @@ export class StudyReaderComponent {
 
   submit(event: Event) {
     event.preventDefault();
-    if (this.loading() || this.saving() || !this.selected() || this.answer()) return;
+    if (this.loading() || this.saving() || this.marks().active() || !this.selected() || this.answer()) return;
     if (event.currentTarget instanceof HTMLFormElement) event.currentTarget.closest("dialog")?.close();
     this.confirm()?.nativeElement.focus({ preventScroll: true });
     this.confirmAnswer.emit();
   }
+}
+
+// Só o primeiro recorte público. A resposta do estudante sempre vem da sessão atual.
+async function warmOriginal(url: string, signal: AbortSignal) {
+  try {
+    const page = await requestJson<Pick<Question, "images">>(url, { signal, priority: "low" });
+    const src = page.images?.[0]?.url;
+    if (!src || signal.aborted) return;
+    const image = new Image();
+    image.fetchPriority = "low";
+    image.src = src;
+    await image.decode();
+  } catch { /* Pré-carga opcional. O leitor trata falhas quando a questão é aberta. */ }
 }

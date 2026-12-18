@@ -5,8 +5,8 @@ export const MOTION_EVENT = "caderno:motion";
 export const lessMotion = () => document.documentElement.hasAttribute("data-still")
   || matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-type Reading = { size: 100 | 112 | 125; contrast: boolean; still: boolean };
-const initial: Reading = { size: 100, contrast: false, still: false };
+type Reading = { size: 100 | 112 | 125; contrast: boolean; still: boolean; shortcuts: boolean };
+const initial: Reading = { size: 100, contrast: false, still: false, shortcuts: true };
 
 function read(): Reading {
   try {
@@ -15,6 +15,7 @@ function read(): Reading {
       size: value?.size === 112 || value?.size === 125 ? value.size : 100,
       contrast: value?.contrast === true,
       still: value?.still === true,
+      shortcuts: value?.shortcuts !== false,
     };
   } catch {
     return initial;

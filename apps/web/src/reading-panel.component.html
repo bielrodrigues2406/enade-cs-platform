@@ -16,6 +16,11 @@
     <input #still type="checkbox" [checked]="reading.prefs().still" (change)="reading.set({still: still.checked})"/>
     Reduzir movimento
   </label>
+  <label>
+    <input #shortcuts type="checkbox" [checked]="reading.prefs().shortcuts" (change)="reading.set({shortcuts: shortcuts.checked})"/>
+    Atalhos de uma tecla
+  </label>
+  <small>A a E escolhem. Shift + letra risca ou desfaz. As setas trocam de questão. No estudo livre, Enter confirma ou avança.</small>
   <small>Vale neste navegador. O tamanho do texto não altera as imagens das provas.</small>
   <div class="actions">
     <button type="button" class="text-button" (click)="reading.reset()">Restaurar padrão</button>

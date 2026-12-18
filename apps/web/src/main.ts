@@ -283,6 +283,16 @@ class App {
   private currentAddress = location.pathname + location.search;
   private lastCatalogRequest: { filters: CatalogFilters; offset: number; navigation: "push" | "replace" | "none" } | null = null;
   question = signal<Question | null>(null);
+  readonly stepDirection = signal(1);
+
+  // Só na troca: conservar a questão atual enquanto o navegador prepara a primeira imagem.
+  private async prepareOriginal(q: Question) {
+    const url = q.images?.[0]?.url;
+    if (!url || !this.question() || q.id === this.question()?.id) return;
+    const image = new Image();
+    image.src = url;
+    await Promise.race([image.decode().catch(() => undefined), new Promise(resolve => setTimeout(resolve, 350))]);
+  }
   booting = signal(true);
   bootError = signal("");
   loading = signal(false);
@@ -890,6 +900,27 @@ class App {
     else if (this.reviewReturn()) this.openReview();
     else this.back();
   }
+  rememberChoice(id: string, option: string) {
+    this.selected = option;
+    this.studySession.drafts.set(id, option);
+  }
+
+  previousQuestion() {
+    const q = this.question();
+    if (!q || this.fromDiscipline() || this.reviewReturn() || this.studySession.reviewing(q.id)) return null;
+    const context = this.publicQuestion();
+    if (context) return context.previous;
+    const index = this.rows().findIndex(row => row.id === q.id);
+    return index > 0 ? this.rows()[index - 1] : null;
+  }
+
+  openPrevious() {
+    const previous = this.previousQuestion();
+    if (!previous || this.loading() || this.saving()) return;
+    if ("id" in previous) void this.open(previous.id);
+    else this.openPublicPath(previous.path);
+  }
+
   async openNext() {
     const publicNext = this.publicQuestion()?.next;
     if (this.loading()) return;
@@ -916,6 +947,9 @@ class App {
       }
       const question = await this.api<Question>("questions/" + encodeURIComponent(catalog.items[0].id));
       if (request !== this.requestNumber) return;
+      await this.prepareOriginal(question);
+      if (request !== this.requestNumber) return;
+      this.stepDirection.set(1);
       // Commit the new page only after its question is available. A network
       // failure keeps the answered question and its original position intact.
       this.applyCatalog(catalog, filters, "push");
@@ -934,7 +968,8 @@ class App {
       this.studyView.set(null);
       if (!this.question()) this.studySession.reset();
       this.question.set(q);
-      this.selected = retry ? "" : q.answer?.optionId || "";
+      if (retry) this.studySession.drafts.delete(q.id);
+      this.selected = retry ? "" : q.answer?.optionId || this.studySession.drafts.get(q.id) || "";
       this.editing.set(retry);
     }, () => request === this.requestNumber);
     this.leaveHomePath();
@@ -962,6 +997,10 @@ class App {
     try {
       const q = await this.api<Question>("questions/" + encodeURIComponent(id));
       if (request !== this.requestNumber) return;
+      await this.prepareOriginal(q);
+      if (request !== this.requestNumber) return;
+      const previous = this.previousQuestion();
+      this.stepDirection.set(previous && "id" in previous && previous.id === id ? -1 : 1);
       this.fromDiscipline.set(fromDiscipline);
       this.showQuestion(q, retry, request);
       this.resume.record({ kind: "question", id: q.id, title: q.title, completed: !retry && !!q.answer, trackId: this.appliedFilters.tracks ? null : this.tracks.activeTrackId() });
@@ -990,6 +1029,7 @@ class App {
         identity === this.identityGeneration &&
         this.question()?.id === q.id
       ) {
+        this.studySession.drafts.delete(q.id);
         if (answer.eventId) this.studySession.record(answer.eventId);
         const page = this.publicQuestion();
         if (page) this.rememberEdition({ ...q, answer }, page);
@@ -1369,12 +1409,15 @@ class App {
       const context = await requestJson<PublicQuestion>(questionEndpoint(address.track.id, address.segment, address.number));
       const question = await this.api<Question>("questions/" + encodeURIComponent(context.versionId));
       if (this.publicPage() !== address) return;
+      await this.prepareOriginal(question);
+      if (this.publicPage() !== address) return;
+      this.stepDirection.set(context.position < (this.publicQuestion()?.position ?? 0) ? -1 : 1);
       const last = this.resume.edition(address.track);
       if (last?.id === question.id && last.path === context.path) {
         this.studySession.restore(last.eventIds);
       }
       this.question.set(question);
-      this.selected = question.answer?.optionId || "";
+      this.selected = question.answer?.optionId || this.studySession.drafts.get(question.id) || "";
       this.editing.set(false);
       this.publicQuestion.set(context);
       this.rememberEdition(question, context);

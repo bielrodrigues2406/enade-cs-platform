@@ -583,11 +583,12 @@
         } @else {
           @for (item of [question()!]; track item.id) {
           <app-study-reader
-            [question]="item" [context]="publicQuestion()" [position]="position()"
+            [style.--step-dir]="stepDirection()" [question]="item" [marks]="studySession.marks.forQuestion(item.id)" [previous]="!!previousQuestion()" (retreat)="openPrevious()"
+            [context]="publicQuestion()" [position]="position()"
             [discipline]="fromDiscipline() ? disciplineName() : ''"
             [review]="reviewReturn()" [currentVersion]="reviewCurrentVersion()"
             [canFinish]="studySession.events().length > 0 && !reviewReturn() && !fromDiscipline()" (finish)="finishSession()"
-            [nextTitle]="nextQuestion()?.title" [editing]="editing()" [(selected)]="selected"
+            [nextTitle]="nextQuestion()?.title" [editing]="editing()" [selected]="selected" (selectedChange)="rememberChoice(item.id, $event)"
             [saving]="saving()" [loading]="loading()" [error]="error()"
             (confirmAnswer)="save()" (advance)="openNext()"
             (exitReader)="exitReader()" (reopen)="reopenQuestion()" (shown)="publicPageShown()"
