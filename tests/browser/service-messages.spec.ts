@@ -152,7 +152,15 @@ test("rascunho discursivo permanece na tela após erro e só confirma após retr
   const id = "test-only-service-draft";
   const title = "TEST ONLY discursiva de conexão";
   const body = "TEST ONLY texto ainda não confirmado no servidor.";
-  await page.route("**/api/discursive", (route) => route.fulfill({ json: [
+  // A trilha precisa anunciar a discursiva sintética que a lista devolve.
+  await page.route("**/api/tracks", async route => {
+    const response = await route.fetch();
+    const data = await response.json();
+    const exam = data.tracks.find((track: { id: string }) => track.id === "enade-computacao");
+    exam.counts.discursive = 1;
+    await route.fulfill({ response, json: data });
+  });
+  await page.route("**/api/discursive?track=enade-computacao", (route) => route.fulfill({ json: [
     { id, title, area: "Banco de dados", subject: "TEST ONLY", status: "NEW", score: null },
   ] }));
   await page.route(`**/api/discursive/${id}`, (route) => route.fulfill({ json: {

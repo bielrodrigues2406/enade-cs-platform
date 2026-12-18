@@ -525,7 +525,8 @@ test("source verification enables official provenance while the definitive key r
     expect(JSON.stringify(payload)).not.toContain(key.sha256);
     const student = await studentContext.newPage();
     await student.setViewportSize({ width: 320, height: 900 });
-    await student.goto("/questoes");
+    // A edição de 2021 pode não estar na primeira página do banco.
+    await student.goto(`/questoes?q=${encodeURIComponent(title)}`);
     await student
       .getByRole("button", { name: `Resolver: ${title}`, exact: true })
       .click();

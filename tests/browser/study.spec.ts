@@ -150,12 +150,15 @@ test("feedback leads to the next question of the current selection", async ({
   await expect(page.locator(".question-list h3").nth(1)).toBeVisible();
   const titles = await page.locator(".question-list h3").allTextContents();
   expect(titles.length).toBeGreaterThan(1);
+  // O leitor percorre a seleção inteira, inclusive as páginas seguintes.
+  const total = Number.parseInt(await page.locator("#catalog-results").innerText(), 10);
+  expect(total).toBeGreaterThanOrEqual(titles.length);
   const [first, second] = titles.map((title) => title.trim());
   await page
     .getByRole("button", { name: `Resolver: ${first}`, exact: true })
     .click();
   await expect(
-    page.getByText(`1 de ${titles.length} nesta seleção`),
+    page.getByText(`1 de ${total} nesta seleção`),
   ).toBeVisible();
   await page.getByRole("radio").first().check();
   await page.getByRole("button", { name: "Confirmar resposta" }).click();
@@ -167,7 +170,7 @@ test("feedback leads to the next question of the current selection", async ({
     page.getByRole("heading", { name: second, exact: true }),
   ).toBeVisible();
   await expect(
-    page.getByText(`2 de ${titles.length} nesta seleção`),
+    page.getByText(`2 de ${total} nesta seleção`),
   ).toBeVisible();
   await expect(page.getByRole("radio", { checked: true })).toHaveCount(0);
 });
