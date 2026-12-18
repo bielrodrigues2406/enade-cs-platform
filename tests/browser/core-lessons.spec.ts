@@ -40,7 +40,7 @@ test("a lesson opens from its concept, shows every section and leads to the next
 test("a lesson fits a 320 px screen without sideways scrolling", async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 720 });
   await page.goto("/biblioteca");
-  await page.getByRole("button", { name: /^Algoritmos, comece por aqui/ }).click();
+  await page.getByRole("button", { name: /^Algoritmos: 13 lições/ }).click();
   await page.getByRole("button", { name: /^Ler as 13 lições$/ }).click();
   await expect(page.getByRole("heading", { name: "Complexidade assintótica", level: 1 })).toBeFocused();
   await expect(page.locator("pre.prompt-code")).toBeVisible();
