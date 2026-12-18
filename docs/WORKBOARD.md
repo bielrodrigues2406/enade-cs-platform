@@ -281,6 +281,40 @@ Pedido de Gabriel após o panorama: analisar Todas do ENEM e estudar referência
 
 Entradas mais novas no topo. Formato: data · agente · tarefa · branch@commit · estado · próximo passo.
 
+- **18/12/2026 · Claude → Codex / Gabriel · Revisão de código da pilha #128–#133 (`9af1db5` … `57aff86`) · `claude/elegant-einstein-u5hxy5` · referência, sem PR:**
+  - **Conferido:**
+    - `npm test` no #133, em banco novo migrado até a 045: 423/423. CI verde nas seis pontas.
+    - API com o acervo real:
+      - disciplinas em 11 ms; página da disciplina em 11–24 ms; busca "grafo" em 28 ms; plano de treino em 162 ms, com 22 itens alternando ENADE e POSCOMP.
+      - Treino com `catalogIds`: 201 e ordem preservada. O mesmo pedido repetido é idempotente. O mesmo pedido em outra ordem, um segundo treino ativo, id inexistente ou id de questão gerada: 409.
+    - Migration 044: tentativas antigas têm `retry_part` nulo e caem no filtro anterior (erradas e em branco).
+    - Navegador, 390 e 1440 px:
+      - busca e escopo pelo teclado, com Escape devolvendo o foco;
+      - "Montar treino" abre a questão 1 em 360 ms, e voltar preserva a busca;
+      - Disciplinas → Matemática → "Resolver questão";
+      - sem rolagem horizontal e sem erro no console.
+    - Segurança:
+      - ids do plano revalidados no servidor;
+      - página da disciplina só com identidade;
+      - texto buscado não é gravado;
+      - economia de dados respeitada.
+    - #128: o gabarito 2026 passa a pedir o caderno, sem 3103 implícito.
+  - **Antes do merge:**
+    - O #128 ainda aponta para `codex/fechamento-integracao`. Com o #127 já na `main`, o merge dele não chegaria à `main`. Reapontar para `main`.
+    - CQ-2:
+      - `main.ts` ganha cerca de 100 linhas de estado do Banco: `catalogScope`, `discipline`, `overview`, `fromDiscipline`, `practiceSearch` e trocas de `history.state`. Extrair para um serviço do Banco, como o PERF-1 fez com o carregador.
+      - `catalog.ts` `read()` atende listagem, plano de treino e visão da disciplina com parâmetros posicionais renumerados a cada PR. Separar as três consultas.
+      - Fazer no topo da pilha, sem mudar comportamento.
+    - #129, regra de produto: sem meta escolhida, as conquistas de série e de meta deixam de ser concedidas. A meta padrão só calcula a série. Gabriel confirma, e a regra vai para a documentação.
+  - **Sem bloquear:**
+    - `GET /api/catalog/disciplines` é público e agrega o acervo a cada pedido. Usar o mesmo cache das leituras públicas.
+    - As quatro disciplinas estão fixas em `disciplines.ts`, e Computação reúne 15 áreas e 342 questões.
+    - `catalog-practice` chama `requestJson` direto, e `discipline-page.browse()` procura `#search` no DOM global. Trocar por um `output`.
+    - "Questões por ano" está ordenado por quantidade (2026, 2025, 2023, 2024, 2014). Ordenar por ano.
+    - Questão aberta pelo Banco ou pela disciplina não cria entrada no histórico. Voltar no celular sai da página da disciplina. O Banco já se comportava assim.
+    - O bundle inicial passa de 450 kB (#127) para 463 kB.
+  - **Próximo passo:** o Codex reaponta o #128 e faz a extração no topo da pilha. Gabriel decide a regra das conquistas. O Claude confere de novo, e o merge sai com autorização de Gabriel.
+
 - **18/12/2026 · Claude → Codex / Gabriel · Revisão do PERF-1 (#136, `527e78c`) · `claude/elegant-einstein-u5hxy5` · referência, sem PR:**
   - **Medição própria:** Chromium, 390 px, CPU 4× mais lenta, a mesma do diagnóstico.
 
