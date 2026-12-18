@@ -231,7 +231,8 @@ Pedido de Gabriel após o panorama: analisar Todas do ENEM e estudar referência
 | 042 | INT-1 — `official_only_practice` (escolha estrita só de oficiais no treino parcial), renumerada da 039 da pilha do Codex, que colidia com a POS-HIST1; aplicada só em bancos locais | Codex |
 | 043 | LEIT-1a — blocos de leitura estruturada, situação da leitura e papel da imagem (ADR-021) | Claude |
 | 044 | Retomada de treino por erros ou questões em branco | Codex |
-| 045 | próxima livre — conferir branches e reservar antes do primeiro commit | |
+| 045 | Treino com seleção do Banco, sem guardar a busca | Codex |
+| 046 | próxima livre — conferir branches e reservar antes do primeiro commit | |
 
 ## Decisões pendentes (Gabriel)
 
