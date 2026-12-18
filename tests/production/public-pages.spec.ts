@@ -397,6 +397,48 @@ test("o mapa poupa o recorte grande e o clique baixa a imagem junto com a sessã
   }
 });
 
+test("a próxima questão abre mesmo com o recorte travado e reserva o espaço da imagem", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  const path = "/api/tracks/enade-computacao/editions/" + YEAR + "-bacharelado/questions/2";
+  const { versionId } = await (await page.request.get(ORIGIN + path)).json();
+  const session = ORIGIN + "/api/questions/" + versionId;
+  const url = "/api/question-images/" + "b".repeat(64) + ".webp";
+  const images = [{ url, width: 32, height: 32, page: 2 }];
+  for (const endpoint of [ORIGIN + path, session]) {
+    await page.route(endpoint, async route => {
+      const response = await route.fetch();
+      await route.fulfill({ response, json: { ...await response.json(), presentation: "IMAGE", images } });
+    });
+  }
+  let release!: () => void;
+  const blocked = new Promise<void>(resolve => release = resolve);
+  const requested = page.waitForRequest(ORIGIN + url);
+  await page.route(ORIGIN + url, async route => {
+    await blocked;
+    await route.fulfill({ path: "apps/web/public/icons/favicon-32.png", contentType: "image/png" });
+  });
+  try {
+    await page.goto(ORIGIN + EDITION + "/q1", { waitUntil: "domcontentloaded" });
+    await requested;
+    const ready = page.waitForResponse(session);
+    await page.getByRole("radio").first().check();
+    await page.keyboard.press("Enter");
+    await ready;
+    await page.getByRole("button", { name: /Próxima questão/ }).click();
+    // 800 ms de espera máxima pelo recorte, com margem para renderizar e mover o foco na CI.
+    await expect(page.getByRole("heading", { name: "Questão 2", exact: true })).toBeFocused({ timeout: 1300 });
+    const image = page.locator(".question-images img").first();
+    await expect(image).toHaveJSProperty("complete", false);
+    const height = await image.evaluate(img => img.clientHeight);
+    expect(height).toBeGreaterThan(0);
+    release();
+    await expect(image).toHaveJSProperty("naturalWidth", 32);
+    expect(await image.evaluate(img => img.clientHeight)).toBe(height);
+  } finally {
+    release();
+  }
+});
+
 test("o mapa antecipa um recorte pequeno sem consultar a sessão nem abrir o leitor", async ({ page }) => {
   const url = "/api/question-images/" + "a".repeat(64) + ".webp";
   const requests: string[] = [];
@@ -448,7 +490,7 @@ test("falha ao antecipar é silenciosa e não impede nova tentativa ao navegar",
   expect(attempts).toBe(2);
 });
 
-test("ao sair da aba, descarta a prévia da sessão para reler a resposta mais recente", async ({ page }) => {
+test("ao voltar à aba, prepara a próxima questão com a resposta mais recente", async ({ page }) => {
   await page.goto(ORIGIN + EDITION + "/q1");
   const publicPath = "/api/tracks/enade-computacao/editions/" + YEAR + "-bacharelado/questions/2";
   const { versionId } = await (await page.request.get(ORIGIN + publicPath)).json();
@@ -463,6 +505,9 @@ test("ao sair da aba, descarta a prévia da sessão para reler a resposta mais r
     headers: { Origin: ORIGIN }, data: { optionId: options[0].id, baseRevision: 0 },
   });
   expect(saved.ok()).toBe(true);
+  const refreshed = page.waitForResponse(url, { timeout: 3000 });
+  await page.evaluate(() => window.dispatchEvent(new Event("focus")));
+  expect((await (await refreshed).json()).answer).not.toBeNull();
   await page.getByRole("button", { name: /Próxima questão/ }).click();
   await expect(page).toHaveTitle(TITLES.question(2));
   await expect(page.locator(".verdict")).toHaveText("✓ Você acertou.");

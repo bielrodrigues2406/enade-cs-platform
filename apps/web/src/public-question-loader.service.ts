@@ -16,6 +16,7 @@ type Preview = {
 // No mapa ainda não sabemos se a pessoa vai começar pela primeira questão.
 const START_IMAGE_LIMIT = 128 * 1024;
 const LOADING_DELAY_MS = 200;
+const CROP_WAIT_MS = 800;
 const SESSION_WINDOW_MS = 20_000;
 
 /** Uma única questão à frente, em memória. Apenas o clique abre a questão e registra a retomada. */
@@ -88,6 +89,11 @@ export class PublicQuestionLoader {
     const controller = preview?.controller ?? new AbortController();
     this.active = controller;
     const { signal } = controller;
+    // Conte desde o clique. Se os dados demorarem, não some outra espera pelo recorte.
+    let cropTimer: number | undefined;
+    const cropLimit = new Promise<void>(resolve => {
+      cropTimer = window.setTimeout(resolve, CROP_WAIT_MS);
+    });
     const timer = setTimeout(() => {
       if (!signal.aborted) this.waiting.set(true);
     }, LOADING_DELAY_MS);
@@ -98,11 +104,12 @@ export class PublicQuestionLoader {
       const first = context.presentation === "IMAGE" ? context.images?.[0] : undefined;
       const crop = sheet.crop ?? (first && this.decode(first.url, signal));
       const question = await preview?.session ?? await this.fetchSession(context, signal);
-      await this.waitForCrop(question, crop, signal);
+      await this.waitForCrop(question, crop, signal, cropLimit);
       signal.throwIfAborted();
       return { context, question };
     } finally {
       clearTimeout(timer);
+      clearTimeout(cropTimer);
       if (this.active === controller) this.waiting.set(false);
     }
   }
@@ -111,13 +118,16 @@ export class PublicQuestionLoader {
     return requestJson<Question>("/api/questions/" + encodeURIComponent(page.versionId), { signal, cache: "no-store" });
   }
 
-  private async waitForCrop(question: Question, prepared: Crop | undefined, signal: AbortSignal): Promise<void> {
+  private async waitForCrop(
+    question: Question, prepared: Crop | undefined, signal: AbortSignal, limit: Promise<void>,
+  ): Promise<void> {
     const url = question.images?.[0]?.url;
     if (question.presentation !== "IMAGE" || !url) return;
     const crop = prepared?.image.getAttribute("src") === url ? prepared : this.decode(url, signal);
     if (!crop) return;
     crop.image.fetchPriority = "high";
-    await crop.decoded;
+    // O limite libera a troca sem cancelar a imagem. O leitor já reserva suas dimensões.
+    await Promise.race([crop.decoded, limit]);
   }
 
   private async fetchSheet(url: string, signal: AbortSignal, phase: "open" | "start" | "next", early?: Crop): Promise<Sheet> {

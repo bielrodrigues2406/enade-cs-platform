@@ -63,16 +63,22 @@ export class StudyReaderComponent {
   readonly dockHeight = signal(0);
   private readonly confirm = viewChild<ElementRef<HTMLButtonElement>>("confirm");
 
-  @HostListener("window:blur")
-  @HostListener("document:visibilitychange")
-  discardPreview() { this.loader.discardNext(); }
+  @HostListener("window:blur", ["$event"])
+  @HostListener("window:focus", ["$event"])
+  @HostListener("document:visibilitychange", ["$event"])
+  onTabChange(event: Event) {
+    if (event.type === "blur" || document.hidden) this.loader.discardNext();
+    else this.preparePreview();
+  }
+
+  private preparePreview() {
+    const page = this.context();
+    if (page && !this.loading() && document.hasFocus()) this.loader.prepareNext(page, !!this.answer());
+  }
 
   constructor() {
     afterNextRender(() => this.shown.emit());
-    afterRenderEffect(() => {
-      const page = this.context();
-      if (page && !this.loading()) this.loader.prepareNext(page, !!this.answer());
-    });
+    afterRenderEffect(() => this.preparePreview());
     // A ação precede os links da prova na ordem de Tab. Reserve sua altura real
     // fora da rolagem, inclusive com texto ampliado ou área segura no celular.
     afterRenderEffect(cleanup => {
