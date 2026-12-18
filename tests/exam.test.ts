@@ -542,7 +542,19 @@ test("practice from errors reviews ready mistakes in study, retry redoes wrong a
   await json(`practice/${base.id}/finish`, user, "POST", {});
   assert.equal((await request("practice", user, "POST", { requestId: randomUUID(), focus: "RETRY", area: null })).status, 400);
   const retry = await json("practice", user, "POST", { requestId: randomUUID(), focus: "RETRY", retryOf: base.id, area: null }, 201);
-  assert.equal(retry.size, 4);
+  assert.equal(retry.size, 4); // Contrato anterior sem filtro.
+  await json(`practice/${retry.id}/finish`, user, "POST", {});
+  const again = { requestId: randomUUID(), focus: "RETRY", retryOf: base.id, area: null };
+  assert.equal((await request("practice", user, "POST", { ...again, retryPart: "ALL" })).status, 400);
+  const wrong = await json("practice", user, "POST", { ...again, retryPart: "INCORRECT" }, 201);
+  assert.deepEqual(wrong.items.map((i: any) => i.question.id), [base.items[1].question.id]);
+  assert.equal(wrong.retryPart, "INCORRECT");
+  assert.equal((await request("practice", user, "POST", { ...again, retryPart: "UNANSWERED" })).status, 409);
+  await json(`practice/${wrong.id}/finish`, user, "POST", {});
+  const blanks = await json("practice", user, "POST", { ...again, requestId: randomUUID(), retryPart: "UNANSWERED" }, 201);
+  assert.deepEqual(blanks.items.map((i: any) => i.question.id), base.items.slice(2).map((i: any) => i.question.id));
+  assert.equal((await json("practice", user)).active.retryPart, "UNANSWERED");
+  assert.equal((await json(`practice/${base.id}`, user)).summary.unanswered, 3);
   assert.equal(retry.items.some((i: any) => i.question.id === base.items[0].question.id), false);
 });
 

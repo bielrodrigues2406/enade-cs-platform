@@ -4,6 +4,7 @@ export type PracticeSource = "OFFICIAL_ONLY" | "OFFICIAL" | "GENERATED" | "MIXED
 import type { QuestionContent } from "./question-content.component";
 import type { KeyFinality } from "./public-pages";
 
+export type RetryPart = "INCORRECT" | "UNANSWERED";
 export type AttemptSummary = {
   id: string;
   state: "IN_PROGRESS" | "COMPLETED";
@@ -16,6 +17,7 @@ export type AttemptSummary = {
   formatYear?: number | null;
   /** Treino montado com os erros prontos (ERRORS) ou com as erradas de um treino (RETRY). */
   focus?: "ERRORS" | "RETRY" | null;
+  retryPart?: RetryPart | null;
   /** Origem das questões do treino parcial (07/11). */
   source?: PracticeSource;
   /** Prova da edição: prazo do servidor; o cronômetro só o exibe. */

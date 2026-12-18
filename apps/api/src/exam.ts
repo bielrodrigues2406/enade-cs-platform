@@ -30,6 +30,7 @@ const SEEN = `(EXISTS(SELECT 1 FROM answer a JOIN question_version av ON av.id=a
     WHERE a.owner_id=$OWNER AND av.question_id=e.question_id)
   OR EXISTS(SELECT 1 FROM practice_item pi JOIN practice_attempt pa ON pa.id=pi.attempt_id
     WHERE pa.owner_id=$OWNER AND pi.question_id=e.question_id))`;
+type RetryPart = "INCORRECT" | "UNANSWERED" | null;
 export type Attempt = {
   id: string; size: number; area: string | null; state: "IN_PROGRESS" | "COMPLETED";
   createdAt: Date; finishedAt: Date | null; answered: number; summary: Result | null;
@@ -37,6 +38,8 @@ export type Attempt = {
   pausedAt: Date | null; remainingMs: number | null;
   /** ERRORS: erros do caderno prontos para revisão; RETRY: erradas de outro treino. */
   focus: "ERRORS" | "RETRY" | null;
+  retryPart: RetryPart;
+  retryOf: string | null;
   /** De onde vêm as questões do treino parcial: oficiais, geradas por IA ou misturadas. */
   source: PracticeSource;
   /** Trilha do treino parcial (ADR-018); null sem trilha e nas provas completas. */
@@ -70,7 +73,7 @@ type Item = {
 // Tolerância para a última gravação feita no limite do prazo chegar ao servidor.
 const DEADLINE_GRACE = "15 seconds";
 export const ATTEMPT_FIELDS = `p.id,p.size,p.area,p.state,p.created_at AS "createdAt",p.finished_at AS "finishedAt",p.summary,
-  p.kind,p.format_year AS "formatYear",p.focus,p.source,p.track_id AS track,p.exam_source_id AS "examSourceId",p.paused_at AS "pausedAt",
+  p.kind,p.format_year AS "formatYear",p.focus,p.retry_part AS "retryPart",p.retry_of AS "retryOf",p.source,p.track_id AS track,p.exam_source_id AS "examSourceId",p.paused_at AS "pausedAt",
   p.deadline_at + p.paused_ms * interval '1 millisecond' AS "deadlineAt",
   CASE WHEN p.deadline_at IS NOT NULL AND p.state='IN_PROGRESS' THEN GREATEST(0, extract(epoch FROM
     p.deadline_at + p.paused_ms * interval '1 millisecond' - COALESCE(p.paused_at, clock_timestamp())) * 1000)::integer END AS "remainingMs",
@@ -92,7 +95,7 @@ function attemptSummary(row: Attempt) {
   return {
     id: row.id, state: row.state, size: row.size, area: row.area,
     createdAt: row.createdAt, finishedAt: row.finishedAt, answered: row.answered,
-    kind: row.kind, formatYear: row.formatYear, focus: row.focus, source: row.source, track: row.track,
+    kind: row.kind, formatYear: row.formatYear, focus: row.focus, retryPart: row.retryPart, source: row.source, track: row.track,
     deadlineAt: row.deadlineAt, pausedAt: row.pausedAt, remainingMs: row.remainingMs,
   };
 }
@@ -200,7 +203,7 @@ async function reviewErrorsInStudy(client: PoolClient, attemptId: string, owner:
 
 /** Questões de um treino montado do histórico: erros prontos ou erradas de uma tentativa, dentro da trilha. */
 async function focusSelection(
-  client: PoolClient, owner: string, focus: "ERRORS" | "RETRY", retryOf: string | null, track: string | null,
+  client: PoolClient, owner: string, focus: "ERRORS" | "RETRY", retryOf: string | null, track: string | null, retryPart: RetryPart,
 ) {
   if (focus === "ERRORS")
     return (await client.query<{ id: string; question_id: string }>(
@@ -220,8 +223,12 @@ async function focusSelection(
      JOIN question_version v ON v.id=i.version_id
      JOIN eligible e ON e.question_id=i.question_id
      WHERE p.id=$2 AND p.owner_id=$1 AND p.state='COMPLETED'
-       AND (i.option_id IS NULL OR i.option_id<>v.correct_option_id)
-     ORDER BY i.position LIMIT 30`, [owner, retryOf, track],
+       AND CASE $4::text
+         WHEN 'INCORRECT' THEN i.option_id<>v.correct_option_id
+         WHEN 'UNANSWERED' THEN i.option_id IS NULL
+         ELSE i.option_id IS NULL OR i.option_id<>v.correct_option_id
+       END
+     ORDER BY i.position LIMIT 30`, [owner, retryOf, track, retryPart],
   )).rows;
 }
 
@@ -344,6 +351,7 @@ type StartPracticeInput = {
   timed: boolean;
   focus: "ERRORS" | "RETRY" | null;
   retryOf: string | null;
+  retryPart: RetryPart;
   source: PracticeSource;
 };
 
@@ -356,6 +364,9 @@ function parseStartPracticeBody(data: Record<string, unknown>, areaNames: string
   if (data.focus !== undefined && (!focus || data.area !== null
     || (focus === "RETRY") !== (typeof data.retryOf === "string" && UUID.test(data.retryOf))))
     return fail("Treino de erros inválido.", 400);
+  const part = data.retryPart;
+  if (part !== undefined && (focus !== "RETRY" || (part !== "INCORRECT" && part !== "UNANSWERED")))
+    return fail("Escolha as erradas ou as questões em branco.", 400);
   if (focus && source !== "OFFICIAL") return fail("Treino de erros usa as questões em que você errou.", 400);
   const rawSize = focus ? 1 : data.size; // o tamanho vem da seleção
   if (typeof data.requestId !== "string" || !UUID.test(data.requestId)
@@ -370,7 +381,8 @@ function parseStartPracticeBody(data: Record<string, unknown>, areaNames: string
     area: data.area as string | null,
     timed,
     focus,
-    retryOf: focus === "RETRY" ? (data.retryOf as string) : null,
+    retryOf: focus === "RETRY" ? (data.retryOf as string).toLowerCase() : null,
+    retryPart: part ?? null,
     source,
   };
 }
@@ -412,9 +424,9 @@ export class PracticeController {
           FROM unnest($2::text[],$4::text[]) WITH ORDINALITY a(name,slug,ordinality)),'[]'::json),
         'officialOnly',${sourceCounts("official_only")},
         'generated',${sourceCounts("generated")},
-        'active',(SELECT row_to_json(a) FROM (SELECT id,state,size,area,kind,"formatYear",focus,source,track,"createdAt","finishedAt",answered FROM owned WHERE state='IN_PROGRESS') a),
+        'active',(SELECT row_to_json(a) FROM (SELECT id,state,size,area,kind,"formatYear",focus,"retryPart",source,track,"createdAt","finishedAt",answered FROM owned WHERE state='IN_PROGRESS') a),
         'recent',COALESCE((SELECT json_agg(a ORDER BY a."finishedAt" DESC,a.id DESC) FROM (
-          SELECT id,state,size,area,kind,"formatYear",focus,source,track,"createdAt","finishedAt",answered FROM owned
+          SELECT id,state,size,area,kind,"formatYear",focus,"retryPart",source,track,"createdAt","finishedAt",answered FROM owned
           WHERE state='COMPLETED' ORDER BY "finishedAt" DESC,id DESC LIMIT 5
         ) a),'[]'::json)
       ) AS availability`, [user.id, areas.map((a) => a.name), track, areas.map((a) => a.slug)],
@@ -426,7 +438,7 @@ export class PracticeController {
   @Post()
   async start(@Req() req: ApiRequest, @Body() body: unknown) {
     await requireIdentity(req); noQuery(req);
-    const data = closed(body, ["requestId", "size", "area", "timed", "focus", "retryOf", "source", "track"]);
+    const data = closed(body, ["requestId", "size", "area", "timed", "focus", "retryOf", "retryPart", "source", "track"]);
     const track = await trackParam(data.track);
     const areaNames = (await trackAreas(track)).map((area) => area.name);
     const input = parseStartPracticeBody(data, areaNames);
@@ -440,6 +452,7 @@ export class PracticeController {
       )).rows[0];
       if (previous) {
         if ((!input.focus && (previous.size !== input.size || previous.area !== input.area))
+          || previous.retryOf !== input.retryOf || previous.retryPart !== input.retryPart
           || previous.focus !== input.focus || previous.source !== input.source || Boolean(previous.deadlineAt) !== input.timed
           || previous.track !== track)
           fail("Esta solicitação já iniciou um treino com outra configuração.", 409);
@@ -458,7 +471,7 @@ export class PracticeController {
         if (targetSize !== available) fail("Escolha 3, 5, 10, 20, 30 ou todas as questões da área.", 400);
       }
       // Inéditas para a pessoa primeiro; depois as já vistas, em ordem aleatória.
-      const selected = input.focus ? await focusSelection(client, user.id, input.focus, input.retryOf, track) : (await client.query<{ id: string; question_id: string }>(
+      const selected = input.focus ? await focusSelection(client, user.id, input.focus, input.retryOf, track, input.retryPart) : (await client.query<{ id: string; question_id: string }>(
         `WITH eligible AS (${eligible(input.source, "$4")}) SELECT e.id,e.question_id FROM eligible e
           WHERE ($1::text IS NULL OR e.topic=$1) ORDER BY ${SEEN.replaceAll("$OWNER", "$3")},random() LIMIT $2`,
         [input.area, targetSize, user.id, track],
@@ -470,9 +483,9 @@ export class PracticeController {
         fail("Ainda não há questões publicadas suficientes para esse tamanho. Escolha outra quantidade ou área.", 409);
       const id = randomUUID();
       await client.query(
-        `INSERT INTO practice_attempt(id,owner_id,request_id,size,area,deadline_at,focus,retry_of,source,track_id)
-         VALUES($1,$2,$3,$4,$5,CASE WHEN $6::boolean THEN clock_timestamp() + make_interval(mins => $4::integer * $7::integer) END,$8,$9,$10,$11)`,
-        [id, user.id, input.requestId, targetSize, input.area, input.timed, MINUTES_PER_QUESTION, input.focus, input.retryOf, input.source, track]);
+        `INSERT INTO practice_attempt(id,owner_id,request_id,size,area,deadline_at,focus,retry_of,source,track_id,retry_part)
+         VALUES($1,$2,$3,$4,$5,CASE WHEN $6::boolean THEN clock_timestamp() + make_interval(mins => $4::integer * $7::integer) END,$8,$9,$10,$11,$12)`,
+        [id, user.id, input.requestId, targetSize, input.area, input.timed, MINUTES_PER_QUESTION, input.focus, input.retryOf, input.source, track, input.retryPart]);
       for (const [index, row] of selected.entries()) {
         await client.query("INSERT INTO practice_item(attempt_id,position,question_id,version_id) VALUES($1,$2,$3,$4)", [id, index + 1, row.question_id, row.id]);
       }

@@ -947,25 +947,9 @@
   70%, 100% { box-shadow: 0 0 0 9px color-mix(in srgb, currentColor 0%, transparent); }
 }
 
-/* Resultado: o placar conta até o total e as barras por assunto crescem. */
-@property --count {
-  syntax: "<integer>";
-  inherits: false;
-  initial-value: 0;
-}
-.count-up {
-  --count: var(--count-to, 0);
-  counter-reset: score var(--count);
-  animation: count-up 1100ms cubic-bezier(0.16, 1, 0.3, 1) 150ms both;
-}
-.count-up::after {
-  content: counter(score);
-}
-@keyframes count-up {
-  from { --count: 0; }
-}
-.practice-score {
-  animation: rise-in 520ms var(--ease-out) both;
+/* O total já aparece completo durante a entrada. */
+.practice-score, .result-map[open] .sheet-grid {
+  animation: practice-fade 220ms var(--ease-out);
 }
 .result-cell {
   display: flex;
@@ -1045,38 +1029,6 @@ dialog.practice-confirm[open] {
   from { opacity: 0.4; }
 }
 
-/* Resumo do dia no resultado: anel cônico da meta e a sequência. */
-.session-goal {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--space-2) var(--space-4);
-  width: fit-content;
-  max-width: 100%;
-  padding: var(--space-3) var(--space-4);
-  border-radius: 14px;
-  background: var(--color-accent-soft);
-  animation: rise-in 520ms var(--ease-out) 400ms both;
-}
-.session-goal.is-met { background: color-mix(in srgb, var(--color-success-text) 12%, var(--color-surface)); }
-.session-goal-ring {
-  display: grid;
-  place-items: center;
-  width: 28px;
-  height: 28px;
-  border-radius: 50%;
-  background: conic-gradient(var(--color-accent) calc(min(1, var(--value, 0)) * 360deg), var(--color-border) 0);
-}
-.session-goal.is-met .session-goal-ring { background: var(--color-success-text); }
-.session-goal-ring span {
-  width: 18px;
-  height: 18px;
-  border-radius: 50%;
-  background: var(--color-surface);
-}
-.session-streak { display: inline-flex; align-items: center; gap: 4px; font-weight: 600; }
-.session-streak svg { width: 18px; height: 18px; fill: #e8743b; }
-
 /* SIM26-1: uma oferta de formato, distinta das edições oficiais abaixo. */
 .format-offer { margin-block: var(--space-6); padding-block: var(--space-5); border-block: var(--border-thin) solid var(--color-border); }
 .format-offer h2 { margin-block: var(--space-2) var(--space-3); }
@@ -1124,3 +1076,22 @@ dialog.practice-confirm[open] {
   .practice-source-options label { transition: background-color 120ms, border-color 120ms; }
 }
 @keyframes set-down { from { opacity: 0; transform: translateY(-10px) rotate(-4deg); } }
+
+.result-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+  margin-block: var(--space-5);
+}
+.result-map { border-block: 1px solid var(--color-border); margin-block: var(--space-5); }
+.result-map summary {
+  color: var(--color-study);
+  padding-block: var(--space-4);
+  cursor: pointer;
+  font-weight: 650;
+}
+.result-map .sheet-grid { margin-bottom: var(--space-4); grid-template-columns: repeat(auto-fill, minmax(3rem,1fr)); }
+@media (max-width: 600px) {
+  .result-actions { display: grid; }
+  .result-actions button { min-height: 48px; white-space: normal; }
+}

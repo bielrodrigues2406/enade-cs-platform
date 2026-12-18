@@ -1,3 +1,4 @@
+import type { RetryPart } from "./exam.types";
 import { optionLetter, hasOptionText } from "./question-options";
 import { QuestionConceptsComponent } from "./question-concepts.component";
 import { requestJson, ApiRequestError as PracticeError } from "./api-request";
@@ -397,12 +398,11 @@ export class ExamComponent {
   }
   /** Erros do estudo livre que já passaram do intervalo de revisão. */
   practiceErrors() { void this.begin({ area: null, focus: "ERRORS" }); }
-  /** Erradas e em branco do treino ou prova finalizado. */
-  retryMisses() {
+  retrySelection(retryPart: RetryPart) {
     const data = this.attempt();
-    if (data?.state === "COMPLETED") void this.begin({ area: null, focus: "RETRY", retryOf: data.id });
+    if (data?.state === "COMPLETED") void this.begin({ area: null, focus: "RETRY", retryOf: data.id, retryPart });
   }
-  misses() { const summary = this.attempt()?.summary; return summary ? summary.incorrect + summary.unanswered : 0; }
+  retryCount(count: number) { return count > 30 ? "até 30" : String(count); }
   readonly attemptLabel = attemptLabel;
   simulationSize(count: number) { return Math.min(count, AREA_SIMULATION_LIMIT); }
   /**
@@ -446,11 +446,11 @@ export class ExamComponent {
   missingLabel(edition: Edition) {
     const list = edition.missing;
     if (!list.length) return "";
-    if (list.length === 1) return `Questão ${list[0]} anulada ou ainda não publicada.`;
+    if (list.length === 1) return `Questão ${list[0]} indisponível nesta edição.`;
     const names = list.length > 3
       ? `${list.length} questões`
       : `Questões ${list.slice(0, -1).join(", ")} e ${list.at(-1)}`;
-    return `${names} anuladas ou ainda não publicadas.`;
+    return `${names} indisponíveis nesta edição.`;
   }
   /** "20 out", para o cartão da edição. */
   shortDate(iso: string) {
@@ -605,7 +605,7 @@ export class ExamComponent {
     }, { injector: this.injector });
   }
   showResult() { this.reviewing.set(false); this.focusContent(); }
-  beginReview() { this.reviewing.set(true); this.go(this.position()); }
+  beginReview(position = this.position()) { this.reviewing.set(true); this.go(position); }
   /** Nome do que está aberto, para os rótulos de saída. */
   kindLabel(data: PracticeView) { return data.kind === "FORMAT" ? "simulado" : data.edition ? "prova" : data.deadlineAt ? "simulado" : "treino"; }
 

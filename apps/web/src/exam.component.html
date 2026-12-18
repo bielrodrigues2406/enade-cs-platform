@@ -5,10 +5,6 @@
     } @else if (attempt(); as data) {
       @if (data.state === 'COMPLETED' && !reviewing()) {
         <section class="page-intro">
-          @if (data.summary; as result) {
-            <app-mascot [pose]="result.correct / result.total >= 0.7 ? 'comemorando' : result.correct / result.total >= 0.4 ? 'contente' : 'forca'" [size]="80"
-              [motion]="result.correct / result.total >= 0.7 ? 'celebrate' : 'none'" />
-          }
           @if (data.kind === 'FORMAT') {
             <p class="metadata">Simulado autoral no formato ENADE {{ data.formatYear }}</p>
             <h1 id="practice-result-title" tabindex="-1">Desempenho no simulado</h1>
@@ -20,21 +16,33 @@
             <h1 id="practice-result-title" tabindex="-1">Resultado do treino</h1>
           }
           @if (data.summary; as result) {
-            <!-- O número visível conta de 0 até o placar (CSS); leitores de tela e testes leem o valor real. -->
-            <p class="practice-score"><strong><span class="visually-hidden">{{ result.correct }}</span><span class="count-up" aria-hidden="true" [style.--count-to]="result.correct"></span> de {{ result.total }}</strong> acertos</p>
+            <p class="practice-score"><strong>{{ result.correct }} de {{ result.total }}</strong> acertos</p>
             <p>{{ result.incorrect }} {{ result.incorrect === 1 ? 'errada' : 'erradas' }} · {{ result.unanswered }} {{ result.unanswered === 1 ? 'não respondida' : 'não respondidas' }}.</p>
-            @if (engagement.state(); as g) {
-              <!-- Resumo do dia: meta e sequência depois deste treino. -->
-              <p class="session-goal" [class.is-met]="g.today >= g.goal">
-                <span class="session-goal-ring" aria-hidden="true"><span [style.--value]="g.today / g.goal"></span></span>
-                <span>Hoje: <strong>{{ g.today }}</strong> de {{ g.goal }} questões@if (g.today >= g.goal) { · meta batida }</span>
-                <span class="session-streak">
-                  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3c1 3.5 5 5.5 5 10a5 5 0 0 1-10 0c0-2.5 1.5-4 2.5-5 .3 1.6 1.2 2.6 2.5 3 0-3-.5-5.5 0-8z" /></svg>
-                  {{ g.streak }} {{ g.streak === 1 ? "dia seguido" : "dias seguidos" }}
-                </span>
-              </p>
-            }
-            <p class="muted">Sem previsão de nota. Não altera o estudo livre.</p>
+            <div class="result-actions">
+              <button (click)="beginReview()">Rever respostas</button>
+              @if (result.incorrect) {
+                <button class="outline" (click)="retrySelection('INCORRECT')" [disabled]="saving()">Refazer as erradas ({{ retryCount(result.incorrect) }})</button>
+              }
+              @if (result.unanswered) {
+                <button class="outline" (click)="retrySelection('UNANSWERED')" [disabled]="saving()">Resolver as que deixei em branco ({{ retryCount(result.unanswered) }})</button>
+              }
+            </div>
+            @if (saving()) { <p role="status">Preparando outro treino…</p> }
+            <details class="result-map">
+              <summary>Conferir por questão</summary>
+              <ol class="sheet-grid">
+                @for (row of data.items; track row.position) {
+                  <li>
+                    <button type="button" class="sheet-cell" [class.is-right]="row.result?.correct === true"
+                      [class.is-wrong]="row.result?.correct === false" [attr.aria-label]="sheetCellLabel(row)"
+                      (click)="beginReview(row.position)">
+                      <span class="sheet-cell-number">{{ row.position }}</span>
+                      <span class="sheet-cell-letter" aria-hidden="true">{{ row.answer.optionId ? answerLetter(row) : '–' }}</span>
+                    </button>
+                  </li>
+                }
+              </ol>
+            </details>
             @if (result.byBlueprintBlock?.length) {
               <dl class="practice-blocks" aria-label="Acertos por bloco da prova">
                 @for (block of result.byBlueprintBlock!; track block.label) {
@@ -79,10 +87,6 @@
               </table>
             </div>
             <div class="practice-actions">
-              @if (misses()) {
-                <button (click)="retryMisses()" [disabled]="saving()">{{ saving() ? 'Preparando…' : 'Refazer as erradas (' + misses() + ')' }}</button>
-              }
-              <button [class.outline]="misses()" (click)="beginReview()">Rever respostas</button>
               <button class="outline" (click)="showSelection()">{{ section === 'provas' ? 'Voltar às provas' : 'Voltar aos treinos' }}</button>
             </div>
           }
@@ -483,9 +487,12 @@
               @if (!eligibleCount()) {
                 Nenhuma questão disponível. Escolha outra área ou origem.
               } @else {
-                {{ eligibleCount() }} {{ eligibleCount() === 1 ? 'questão disponível' : 'questões disponíveis' }}
+                @if (area || eligibleCount() < size) {
+                  {{ eligibleCount() }} {{ eligibleCount() === 1 ? 'questão disponível' : 'questões disponíveis' }}
+                }
                 @if (unseenCount() && unseenCount() < eligibleCount()) {
-                  · {{ unseenCount() }} {{ unseenCount() === 1 ? 'inédita primeiro' : 'inéditas primeiro' }}
+                  @if (area || eligibleCount() < size) { · }
+                  {{ unseenCount() }} {{ unseenCount() === 1 ? 'inédita primeiro' : 'inéditas primeiro' }}
                 }
                 @if (eligibleCount() < size) {
                   {{ eligibleCount() < 3 && !area ? 'Escolha uma área ou outra origem.' : 'Escolha uma quantidade menor.' }}
