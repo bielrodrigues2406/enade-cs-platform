@@ -102,6 +102,7 @@ test("Dudu celebrates once and immediately stops when reduced motion is enabled"
   await expect(toast).toHaveCount(0);
   await page.getByRole("button", { name: "Voltar ao banco" }).click();
   await expect(toast).toContainText("Primeiro passo");
+  await toast.scrollIntoViewIfNeeded();
   const image = toast.locator("app-mascot img");
   await expect.poll(() => image.evaluate(el => el.getAnimations().length)).toBeGreaterThan(0);
   const gesture = await sampleGesture(image);
@@ -143,6 +144,7 @@ test("consecutive medals each get a gesture without losing the close button's ke
   await expect(toast).toHaveCount(0);
   await page.getByRole("button", { name: "Voltar ao banco" }).click();
   await expect(toast).toContainText("Meta do dia batida");
+  await toast.scrollIntoViewIfNeeded();
   const figure = toast.locator("app-dudu-figure");
   await expect(figure).toHaveClass(/ready/);
   for (const selector of [".wing-left", ".wing-right", ".upper"]) {

@@ -1,4 +1,4 @@
-import { openProfile } from "./navigation-helpers";
+import { navigateTo, openProfile } from "./navigation-helpers";
 import { test, expect } from "@playwright/test";
 import { signUp } from "./session-helpers";
 
@@ -54,7 +54,7 @@ test("a wrong answer keeps a personal reflection, protects its draft and shows i
   await page.getByRole("button", { name: "Guardar reflexão" }).click();
   await expect(page.getByText("Reflexão guardada no caderno de erros.", { exact: true })).toBeVisible();
   await page.getByRole("button", { name: "Voltar ao banco" }).click();
-  await page.getByRole("button", { name: "Revisar o que errei", exact: true }).first().click();
+  await navigateTo(page, "Caderno de erros");
   await expect(page.locator(".review-reflection")).toContainText("Confundi isolamento com desfazer uma transação incompleta.");
 });
 
@@ -76,6 +76,7 @@ for (const width of [320, 390, 768, 1440]) {
     await expect(notice).toHaveCSS("position", "static");
     expect(await notice.evaluate(el => el.getBoundingClientRect().top >=
       document.querySelector(".question-list")!.getBoundingClientRect().bottom)).toBe(true);
+    await toast.scrollIntoViewIfNeeded();
     await expect(toast.locator("app-mascot img")).toBeVisible();
     expect(await toast.locator("app-mascot img").evaluate(el => getComputedStyle(el).animationName)).toBe("none");
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);

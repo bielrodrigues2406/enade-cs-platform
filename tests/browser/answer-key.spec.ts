@@ -21,6 +21,11 @@ test("archive requests the booklet before revealing a key, including bad links",
   await expect(page).toHaveURL(/caderno=3101$/);
   await page.goto("/gabarito-2026?q=40");
   await expect(page.getByRole("tab", { name: "Caderno 3103" })).toHaveAttribute("aria-selected", "true");
+  await page.setViewportSize({ width: 320, height: 640 });
+  await page.evaluate(() => { document.documentElement.style.fontSize = "200%"; });
+  await expect(page.locator(".nb-drawer-trigger")).toBeVisible();
+  await page.evaluate(() => document.fonts.ready.then(() => undefined));
+  expect(await noHorizontalScroll(page)).toBe(true);
 });
 
 test("the answer sheet peeks questions without losing scroll and can jump into the notebook", async ({ page }) => {

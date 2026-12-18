@@ -102,8 +102,13 @@ test("o rodapé mantém os links acessíveis com texto a 200%", async ({ page })
     expect(overflow, `rodapé em ${width}px`).toBeLessThanOrEqual(1);
     await contact.focus();
     await expect(contact).toBeInViewport({ ratio: 1 });
+    await expect(footer.getByRole("button", { name: /Dudu/ })).toHaveCount(0);
+    await page.keyboard.press("Shift+Tab");
+    await expect(footer.locator("nav :focus")).toHaveCount(1);
     await page.keyboard.press("Tab");
-    await expect(footer.getByRole("button", { name: /Dudu/ })).toBeFocused();
+    await expect(contact).toBeFocused();
+    await page.keyboard.press("Tab");
+    await expect(footer.locator(":focus")).toHaveCount(0);
   }
 });
 

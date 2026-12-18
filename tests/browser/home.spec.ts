@@ -19,7 +19,8 @@ test("home shows the study board and leads to study and back", async ({
   // Data fixa: a contagem e as semanas até a prova dependem do dia.
   await page.clock.setFixedTime(new Date(2026, 9, 28, 20, 0));
   let releaseProgress: (() => void) | undefined;
-  await page.route("**/api/me/progress", async route => {
+  const progress = (url: URL) => url.pathname === "/api/me/progress";
+  await page.route(progress, async route => {
     const response = await route.fetch();
     const data = await response.json();
     await new Promise<void>(resolve => { releaseProgress = resolve; });
@@ -32,7 +33,7 @@ test("home shows the study board and leads to study and back", async ({
   await expect(page.locator(".home-mascot-slot app-mascot")).toHaveClass(/mascot-none/);
   await expect(page.locator('.home-mascot-slot img[src$="lupa.webp"]')).toBeVisible();
   await expect(page.locator(".home-mascot-slot app-dudu-figure")).toHaveCount(0);
-  await page.unroute("**/api/me/progress");
+  await page.unroute(progress);
   await expect(page.getByRole("heading", { level: 1 })).toHaveText(
     "Faltam 32 dias para o ENADE.",
   );

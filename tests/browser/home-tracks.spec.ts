@@ -34,7 +34,8 @@ const FORMATS: Record<string, object[]> = {
 test("the home follows the open exam and keeps ENADE extras out of POSCOMP", async ({ page, context }) => {
   await signUp(context);
   // Cinco dias depois do ENADE 2026: sem contagem regressiva e sem anúncio permanente.
-  await page.clock.setFixedTime(new Date(2026, 11, 4, 20, 0));
+  // Avançar o relógio normalmente durante o carregamento mínimo da lição.
+  await page.clock.install({ time: new Date(2026, 11, 4, 20, 0) });
   await page.route("**/api/tracks", (route) => route.fulfill({ json: { tracks: TRACKS } }));
   await page.route("**/api/tracks/*", (route) => {
     const id = new URL(route.request().url()).pathname.split("/").pop()!;
