@@ -398,36 +398,35 @@
                   @let previewing = previewId() === row.id;
                   <li [class.is-answered]="row.answered" [class.previewing]="previewing">
                     @let label = rowLabel(row);
+                    @if (editionHeading(row, rows()[$index - 1]); as edition) {
+                      <p class="edition-line">{{ edition }}</p>
+                    }
                     <div class="question-summary">
-                      <p class="metadata">
-                        @for (part of rowMeta(row); track $index) {
-                          @if (!$first) { <span>·</span> }{{ part }}
-                        }
-                      </p>
-                      <h3>{{ label.heading }}</h3>
-                      @if (row.answered) {
-                        <p class="state">Resposta salva</p>
+                      @if (hasEdition(row) && label.reference) {
+                        <span class="catalog-number" aria-hidden="true">{{ row.questionNumber!.toString().padStart(2, '0') }}</span>
                       }
+                      <h3>
+                        <button type="button" class="solve" #solve [id]="'solve-' + row.id"
+                          (click)="openFromCatalog(row.id, solve)" [disabled]="loading()"
+                          [attr.aria-label]="(row.answered ? 'Revisar: ' : 'Resolver: ') + label.heading + (label.reference ? ', ' + label.reference : '')">
+                          {{ label.heading }}
+                        </button>
+                      </h3>
+                      <p class="metadata">
+                        {{ hasEdition(row) ? row.topic : rowMeta(row).join(' · ') }}
+                        @if (row.answered) { <span class="state"> · Resposta salva</span> }
+                      </p>
                     </div>
                     @if (row.origin === "OFFICIAL") {
-                      <button type="button" class="peek text-button" [attr.aria-expanded]="previewing"
+                      <button type="button" class="peek" [attr.aria-expanded]="previewing"
                         [attr.aria-label]="(previewing ? 'Fechar prévia: ' : 'Prévia: ') + label.heading"
                         (click)="previewId.set(previewing ? null : row.id)">
-                        {{ previewing ? "Fechar prévia" : "Prévia" }}
-                        <svg viewBox="0 0 16 16" aria-hidden="true"><path d="m3 6 5 5 5-5"/></svg>
+                        <svg viewBox="0 0 24 24" aria-hidden="true">
+                          <path d="M2 12Q12 -2 22 12Q12 26 2 12Z"/><circle cx="12" cy="12" r="3.5"/>
+                        </svg>
+                        {{ previewing ? "Fechar" : "Prévia" }}
                       </button>
                     }
-                    <button
-                      class="outline solve" #solve [id]="'solve-' + row.id"
-                      (click)="openFromCatalog(row.id, solve)"
-                      [disabled]="loading()"
-                      [attr.aria-label]="
-                        (row.answered ? 'Revisar: ' : 'Resolver: ') + label.heading + (label.reference ? ', ' + label.reference : '')
-                      "
-                    >
-                      {{ row.answered ? "Revisar" : "Resolver" }}
-                      <span aria-hidden="true">→</span>
-                    </button>
                     @if (previewing) {
                       @defer (on immediate) {
                         <app-catalog-preview [id]="row.id" />

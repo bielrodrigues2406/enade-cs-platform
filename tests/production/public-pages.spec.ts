@@ -655,6 +655,8 @@ test("a prévia da lista não substitui a questão em andamento", async ({ page 
   await page.goto(ORIGIN + "/questoes");
   const preview = page.getByRole("button", { name: /^Prévia:/ }).first();
   const solve = page.locator(".question-list .solve").first();
+  await expect(solve).toHaveText(/\S/);
+  await expect(page.locator(".question-list .edition-line").first()).toContainText(/\d{4}/);
   const position = () => solve.evaluate(button => button.getBoundingClientRect().top + scrollY);
   const before = await position();
   await preview.click();

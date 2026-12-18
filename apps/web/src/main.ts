@@ -60,7 +60,7 @@ import {
   type Credentials,
   type SessionStatus,
 } from "./account.component";
-import { catalogRowLabel, catalogRowMeta } from "./catalog-row";
+import { catalogRowLabel, catalogRowMeta, editionHeading, hasEdition } from "./catalog-row";
 type Summary = {
   id: string;
   title: string;
@@ -1615,6 +1615,8 @@ class App {
       );
     }
   }
+  readonly editionHeading = editionHeading;
+  readonly hasEdition = hasEdition;
   readonly rowLabel = catalogRowLabel;
   readonly rowMeta = catalogRowMeta;
   /** Gabarito definitivo ou o único publicado, sem atribuir a banca (vale para Inep, SBC e Fundatec). */

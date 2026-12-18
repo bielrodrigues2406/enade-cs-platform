@@ -213,6 +213,7 @@ test("catalog year and provenance come only from current public exam versions", 
   assert.equal(data.total, 1); assert.equal(data.items[0].id, one.id);
   assert.equal(data.items[0].year, 2098); assert.equal(data.items[0].modality, "BACHARELADO");
   assert.equal(data.items[0].questionNumber, 97);
+  assert.equal(data.items[0].editionId, exam);
   assert.ok(data.facets.years.includes(2098)); assert.equal(data.facets.years.includes(2097), false);
   assert.deepEqual((await catalog(user, { year: "2097", q: batch })).items, []);
 });

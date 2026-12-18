@@ -58,7 +58,7 @@ export class CatalogController {
         SELECT q.id,q.title,q.topic,COALESCE(q.subject,q.topic) AS subject,q.prompt,q.origin,q.author_credit AS "authorCredit",q.demonstration,
           q.version_number AS "versionNumber",q.source_question_number AS "questionNumber",
           CASE WHEN q.topic=ANY($8::text[]) THEN q.topic ELSE NULL END AS area,
-          s.year,s.modality,
+          s.year,s.modality,s.id AS "editionId",s.exam_family_id AS "familyId",
           EXISTS(SELECT 1 FROM answer a WHERE a.question_id=q.id AND a.owner_id=$1) AS answered
         FROM editorial_question c
         JOIN question_version q ON q.id=c.current_version_id
@@ -81,7 +81,7 @@ export class CatalogController {
       SELECT json_build_object(
         'items',COALESCE((SELECT json_agg(i ORDER BY i.year DESC NULLS FIRST,i.modality,i."questionNumber" NULLS FIRST,i.id) FROM (
           SELECT id,title,topic,subject,origin,"authorCredit",demonstration,"versionNumber",answered,
-            area,year,modality,"questionNumber"
+            area,year,modality,"questionNumber","editionId","familyId"
           FROM filtered ORDER BY ${CATALOG_ORDER} LIMIT $6 OFFSET (SELECT effective_offset FROM page_bounds)
         ) i),'[]'::json),
         'total',(SELECT total FROM counts),
