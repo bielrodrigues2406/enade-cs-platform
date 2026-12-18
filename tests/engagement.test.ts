@@ -87,6 +87,9 @@ test("answering updates today's goal, unlocks achievements once and reports them
   const cookie = await guest();
   let state = await json("me/engagement", cookie);
   assert.deepEqual([state.goal, state.today, state.streak], [5, 0, 0]);
+  assert.equal(state.goalChosen, false);
+  const explicit = await json("me/goal", cookie, "PUT", { dailyTarget: 5 });
+  assert.equal(explicit.goalChosen, true);
   await json("me/goal", cookie, "PUT", { dailyTarget: 1 });
   assert.equal((await call("me/goal", cookie, "PUT", { dailyTarget: 0 })).status, 400);
   await json("questions/demo-sql-v1/answer", cookie, "PUT", { optionId: "demo-sql-v1-1", baseRevision: 0 });

@@ -77,18 +77,20 @@ export function bestStreak(counts: Map<string, number>, goal: number, today: str
 export async function goalOf(owner: string) {
   return (await db.query<{ daily_target: number }>(
     "SELECT daily_target FROM study_goal WHERE identity_id=$1", [owner],
-  )).rows[0]?.daily_target ?? DEFAULT_GOAL;
+  )).rows[0]?.daily_target ?? null;
 }
 
 export type Engagement = {
-  goal: number; today: number; streak: number; best: number;
+  goal: number; goalChosen: boolean; today: number; streak: number; best: number;
   /** Últimos 28 dias, do mais antigo a hoje: questões, meta batida e folga. */
   days: { day: string; count: number; met: boolean; forgiven: boolean }[];
   achievements: AchievementView[];
 };
 
 export async function engagement(owner: string): Promise<Engagement> {
-  const [counts, goal] = await Promise.all([dailyCounts(owner), goalOf(owner)]);
+  const [counts, chosenGoal] = await Promise.all([dailyCounts(owner), goalOf(owner)]);
+  // Mantém o cálculo das séries históricas sem apresentar o padrão como uma escolha.
+  const goal = chosenGoal ?? DEFAULT_GOAL;
   const today = localToday();
   const { streak, forgiven } = currentStreak(counts, goal, today);
   const best = Math.max(streak, bestStreak(counts, goal, today));
@@ -97,7 +99,7 @@ export async function engagement(owner: string): Promise<Engagement> {
     return { day, count, met: count >= goal, forgiven: forgiven.includes(day) };
   });
   const achievements = await evaluateAchievements(owner, { best, metGoal: [...counts.values()].some((n) => n >= goal) });
-  return { goal, today: counts.get(today) ?? 0, streak, best, days, achievements };
+  return { goal, goalChosen: chosenGoal !== null, today: counts.get(today) ?? 0, streak, best, days, achievements };
 }
 
 @Controller("api")

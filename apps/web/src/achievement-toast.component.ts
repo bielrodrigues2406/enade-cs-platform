@@ -32,7 +32,7 @@ export class AchievementToastComponent {
       untracked(() => {
         if (!state) { this.lastToday = null; return; }
         // Meta batida agora (não ao abrir a página com ela já batida).
-        if (this.lastToday !== null && this.lastToday < state.goal && state.today >= state.goal)
+        if (state.goalChosen && this.lastToday !== null && this.lastToday < state.goal && state.today >= state.goal)
           this.queue.push({ kind: "goal", goal: state.goal, streak: state.streak });
         this.lastToday = state.today;
         for (const achievement of fresh)

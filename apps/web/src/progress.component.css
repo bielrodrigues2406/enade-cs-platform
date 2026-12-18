@@ -1,3 +1,12 @@
+.week-summary {
+  padding-block: var(--space-2) var(--space-6);
+  margin-bottom: var(--space-6);
+  border-bottom: 1px solid var(--color-border);
+  animation: reveal 220ms ease-out;
+}
+.week-summary p { margin: 0; font: 530 clamp(1.45rem, 4vw, 2.25rem)/1.2 var(--font-reading); letter-spacing: -.035em; }
+.week-summary strong { color: var(--color-study); }
+.week-summary small { color: var(--color-text-muted); font-size: var(--text-md); }
 .daily-goal {
   border-bottom: 1px solid var(--color-border);
   padding-bottom: var(--space-6);
@@ -21,7 +30,7 @@
   border-radius: 8px;
   font-variant-numeric: tabular-nums;
   cursor: pointer;
-  transition: background-color 200ms ease-out, color 200ms ease-out, border-color 200ms ease-out;
+  transition: background-color 130ms ease-out, color 130ms ease-out, border-color 130ms ease-out;
 }
 .goal-picker label.is-on {
   border-color: var(--color-accent);
@@ -57,16 +66,16 @@
   height: 32px;
   border-radius: 8px;
   background: var(--color-border);
-  animation: pop 420ms cubic-bezier(0.34, 1.56, 0.64, 1) both;
-  animation-delay: calc(var(--delay, 0) * 18ms);
+  animation: reveal 200ms ease-out both;
+  animation-delay: calc(var(--delay, 0) * 8ms);
 }
-.calendar-day.is-partial { background: color-mix(in srgb, var(--color-success-text) 30%, var(--color-surface)); }
+.calendar-day.is-partial { background: var(--color-study); }
 .calendar-day.is-met { background: var(--color-success-text); }
 .calendar-day.is-forgiven {
   background: transparent;
   border: 2px dashed color-mix(in srgb, var(--color-success-text) 60%, transparent);
 }
-@keyframes pop { from { opacity: 0; transform: scale(0.4); } }
+@keyframes reveal { from { opacity: 0; } }
 .calendar-legend {
   display: flex;
   flex-wrap: wrap;
@@ -97,8 +106,8 @@
   border-radius: 16px;
   background: var(--color-surface);
   text-align: center;
-  animation: rise 520ms cubic-bezier(0.22, 1, 0.36, 1) both;
-  animation-delay: calc(var(--delay, 0) * 50ms);
+  animation: reveal 200ms ease-out both;
+  animation-delay: calc(var(--delay, 0) * 12ms);
   transition: transform 300ms cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 250ms ease-out;
 }
 .medal app-badge { --badge-size: 64px; margin-bottom: var(--space-2); }

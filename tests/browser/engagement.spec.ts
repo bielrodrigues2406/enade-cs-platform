@@ -13,20 +13,23 @@ test("answering fills today's goal, unlocks a medal and shows it in Conquistas",
   await expect(page.locator("app-correction")).toBeVisible();
   await page.getByRole("button", { name: "Voltar ao banco" }).click();
   await openAccountMenu(page);
-  await expect(page.getByRole("button", { name: /^Meta do dia: 1 de 5 questões/ })).toBeVisible();
+  await expect(page.getByRole("button", { name: /^Atividade de hoje: 1 questão/ })).toBeVisible();
   await expect(page.getByText("Conquista desbloqueada")).toBeVisible();
   await expect(page.getByText("Primeiro passo").first()).toBeVisible();
 
-  await page.getByRole("button", { name: /^Meta do dia/ }).click();
+  await page.getByRole("button", { name: /^Atividade de hoje/ }).click();
   await expect(page.getByRole("heading", { name: "Conquistas", level: 1 })).toBeVisible();
+  await expect(page.getByText("1 dia de estudo nos últimos 7 dias")).toBeVisible();
+  await expect(page.getByRole("radio", { checked: true })).toHaveCount(0);
+  await expect(page.getByText(/Faltam .*questões hoje/)).toHaveCount(0);
   const medals = page.getByRole("region", { name: /Medalhas/ });
   await expect(medals).toContainText("1 de 14");
   await expect(medals.getByRole("listitem").first()).toContainText("Primeiro passo");
-  await expect(medals.getByRole("listitem")).toHaveCount(3);
+  await expect(medals.getByRole("listitem")).toHaveCount(1);
   await medals.getByRole("button", { name: "Ver todas as medalhas", exact: true }).click();
   await expect(medals.getByRole("listitem")).toHaveCount(14);
   await medals.getByRole("button", { name: "Mostrar menos medalhas", exact: true }).click();
-  await expect(medals.getByRole("listitem")).toHaveCount(3);
+  await expect(medals.getByRole("listitem")).toHaveCount(1);
   // A meta reflete a resposta já registrada.
   await page.getByRole("radiogroup", { name: "Meta de questões por dia" }).getByText("3", { exact: true }).click();
   await page.getByRole("radiogroup", { name: "Meta de questões por dia" }).getByText("3", { exact: true }).click();
