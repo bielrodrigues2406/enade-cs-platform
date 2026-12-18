@@ -19,8 +19,9 @@ Sem lote oficial conferido, R1 sai com conteúdo autoral identificado como tal. 
 | ID | Tarefa | Dono | Status | Depende de | Branch / PR | Arquivos principais |
 | --- | --- | --- | --- | --- | --- | --- |
 | ESTUDO-LAB | Laboratório isolado de resolução, retomada e auditoria de recortes, a pedido de Gabriel (11/12) | Codex | entregue em `767f7f6` | #107 | `codex/feat-caderno-leitura` | `design/caderno-estudo/` |
-| INT-1 | [Integração de produto e regressões R1–R4](reviews/int-1/README.md) | Codex · revisão de Claude no navegador | em revisão | [§4](https://github.com/bielrodrigues2406/enade-cs-platform/blob/fddad145f5fd567964a365b2a5e975db0623a1eb/docs/DESIGN-CLOSE-PLAN.md) | `codex/fechamento-integracao` | apps, testes, migration 042 |
-| RED-1 | Entrada e edição | Codex · revisão de Claude | aguardando merge de INT-1 | INT-1 | nova branch da main | PR separado |
+| INT-1 | [Integração de produto e regressões R1–R4](reviews/int-1/README.md) | Codex · revisão de Claude no navegador | integrado no #127 | [§4](https://github.com/bielrodrigues2406/enade-cs-platform/blob/fddad145f5fd567964a365b2a5e975db0623a1eb/docs/DESIGN-CLOSE-PLAN.md) | `codex/fechamento-integracao` | apps, testes, migration 042 |
+| PERF-1 | Abrir o original junto com a questão | Codex · revisão de Claude | em revisão | INT-1 | `codex/perf-1-recorte` | PublicQuestionLoader, edição e leitor |
+| RED-1 | Entrada e edição | Codex · revisão de Claude | estante única integrada no #127 | INT-1 | #128 existente | Aguardar revisão em ordem |
 | MOV-1 | [Movimento e atalhos](https://github.com/bielrodrigues2406/enade-cs-platform/blob/fddad145f5fd567964a365b2a5e975db0623a1eb/docs/DESIGN-CLOSE-PLAN.md#5-mov-1--movimento-codex-revisão-claude) | Codex · revisão de Claude | aguardando merge de RED-1 | RED-1 | nova branch da main após integração | §5 |
 | DESIGN-CAD | [Design do Caderno](DESIGN-CADERNO.md). Gabriel passou o design e a experiência ao Codex em 12/12. Claude revisa e cuida do conteúdo. | Codex | Entregue na main em `45550b1` (#116, inclui #108–111, #114 e #115). [Vídeos e validação](reviews/leitura/README.md) | #116 | `codex/fichario-leitura` | `apps/web/src/study-*`, `correction.component.*`, `landing*`, `public-edition*`, `apps/api/src/study-results.ts`, [gravações](reviews/port3/README.md) |
 | COORD-PLAN1 | Plano de trabalho paralelo: filas ordenadas por agente, itens de reserva para não haver bloqueio, frentes e metas | Claude (pedido de Gabriel em 04/12) | integrado (#97, 06/12) | — | [#97](https://github.com/bielrodrigues2406/enade-cs-platform/pull/97), `claude/parallel-work-plan` | [PARALLEL-WORK-PLAN](PARALLEL-WORK-PLAN.md), ROADMAP-NEXT-STEPS §6 |
@@ -266,6 +267,9 @@ Pedido de Gabriel após o panorama: analisar Todas do ENEM e estudar referência
 | D28 | **Decidida por Gabriel em 05/12:** menores de idade: tudo funciona sem conta; conta opcional com o mínimo de dados (LGPD, art. 14) | Nenhuma função nova do ENEM pode exigir conta para o que hoje é aberto |
 
 ## Diário (handoffs)
+
+- **18/12/2026 · PERF-1**. Gabriel autorizou o merge do #127 (`5c4c8ad`). Branch nova da main. No mapa, o leitor e o primeiro recorte de até 128 KiB carregam no ócio. Na leitura, só a próxima folha. A correção antecipa a sessão por até 20 s em memória. Sair da aba ou trocar de conta descarta a prévia. Economia de dados desliga a antecipação. Durante a troca, a folha atual permanece até decodificar o primeiro recorte ou detectar falha. “Abrindo…” após 200 ms.
+  - [Vídeos e medições](https://github.com/bielrodrigues2406/enade-cs-platform/tree/codex/midia-edicao/docs/reviews/perf-1). Para repetir no build local com acervo publicado, use `CHROMIUM_PATH=/usr/bin/chromium node tests/performance/public-question.mjs 3000 4G /poscomp/2026`. O teste responde à primeira questão em sessão visitante descartável. Repetir em 3G e em `/enade/computacao/2021-bacharelado`. Claude revisa antes de integrar.
 
 - **18/12/2026 · Revisão de Claude, #127 a #135**. No estudo livre, o foco anuncia o título visível de acerto ou erro acima das letras. “Ver provas” leva à única estante da entrada. [Capturas e vídeos](https://github.com/bielrodrigues2406/enade-cs-platform/tree/codex/midia-edicao/docs/reviews/veredito-e-estante). Sem nova pilha. Depois do #127, seguir em ordem e aguardar revisão de cada PR.
 
