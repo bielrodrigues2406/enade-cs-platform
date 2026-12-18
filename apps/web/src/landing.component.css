@@ -74,42 +74,70 @@
   font-size: 0.96875rem;
 }
 
+.in-intro h1 i {
+  display: block;
+  color: var(--color-study);
+  font: italic 470 .83em/1.13 var(--font-reading);
+  letter-spacing: -.055em;
+}
 .in-stage {
-  display: grid;
-  justify-items: center;
-  gap: 14px;
+  position: relative;
+  transition: opacity var(--duration-fast) var(--ease-out);
 }
 .in-stage[hidden] { display: none; }
-/* Área do leque: as cartas são desenhadas por cima, na camada .in-flight. */
+/* A caixa da capa é a origem do voo. A legenda faz parte do mesmo link. */
 .in-pile {
+  display: block;
   width: 100%;
-  min-height: 0;
+  touch-action: pan-y pinch-zoom;
+  border-radius: var(--radius-md);
+  color: var(--color-study-ink);
+  text-decoration: none;
+}
+.in-sheets {
+  display: block;
   aspect-ratio: 1.22;
+  margin-bottom: var(--space-2);
+}
+.in-caption, .in-stage button {
+  min-height: 44px;
+  display: grid;
+  place-content: center;
+  background: transparent;
+}
+.in-caption {
+  margin-inline: 46px;
+  font: 570 var(--text-sm)/1.25 var(--font-ui);
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+.in-pile:is(:hover, :focus-visible) .in-caption {
+  color: var(--color-study);
+  text-decoration: underline;
+  text-underline-offset: .22em;
+}
+.in-stage button {
+  position: absolute;
+  bottom: 0;
+  width: 44px;
   padding: 0;
-  border: 0;
-  border-radius: 18px;
-  background: none;
+  border: 1px solid var(--color-border);
+  border-radius: 50%;
+  font-size: 1.25rem;
+  color: var(--color-study);
 }
-button.in-pile:hover:not(:disabled) { background: none; }
-button.in-pile:active:not(:disabled) { transform: none; }
-.in-pile:focus-visible {
-  outline: 2px solid var(--color-text);
-  outline-offset: 6px;
+.in-stage button:hover { background: var(--color-study); color: var(--color-paper); }
+.previous { left: max(0px, 50% - 12rem); }
+.next { right: max(0px, 50% - 12rem); }
+.in:has(.in-flight.is-flying) .in-stage:not(:has(:focus-visible)) {
+  opacity: 0;
+  pointer-events: none;
 }
-.in-facts {
-  transition: opacity var(--duration-fast) var(--ease-out);
-  min-height: 1.5em;
-  margin: 0;
-  font-size: var(--text-sm);
-  color: var(--color-text-muted);
-  font-variant-numeric: tabular-nums;
-}
-/* Enquanto as capas cruzam a legenda, reserve o espaço sem cortar o papel. */
-.in:has(.in-flight:not(.is-resting) .in-card) .in-facts { opacity: 0; }
-.in-facts b {
-  font-weight: 700;
-  color: var(--color-text);
-}
+.in-stage:has(:focus-visible) { z-index: 2; }
+.in-stage:has(:focus-visible) .in-caption { background: var(--color-paper); }
+/* Se faltar a capa central, só a legenda identifica o destino. */
+.in:has(.is-front.no-cover) .in-sheets { display: none; }
+.in-flight:has(.is-front:not(.has-cover)) { visibility: hidden; }
 
 /* Camada das cópias que voam do leque até a estante. */
 .in-flight {
@@ -404,7 +432,7 @@ button.in-pile:active:not(:disabled) { transform: none; }
     padding: 0 14px;
     font-size: 0.9375rem;
   }
-  .in-pile { aspect-ratio: 1.35; }
+  .in-sheets { aspect-ratio: 1.35; }
   .in-ask { padding-bottom: 48px; }
   .in-ask-head { padding: 24px 0 4px; gap: var(--space-4); }
   .in-search {
@@ -598,6 +626,9 @@ app-cover-shelf[hidden] { display: none; }
 @media (prefers-reduced-motion: no-preference) {
   .in-choices a span:last-child { transition: transform 150ms var(--ease-out); }
   .in-choices a:is(:hover, :focus-visible) span:last-child { transform: translateX(4px); }
+}
+@media (max-width: 900px) {
+  .in-hero:not(.course-header) { gap: var(--space-3); padding-bottom: var(--space-5); }
 }
 .in-hero .in-lead { text-wrap: balance; }
 

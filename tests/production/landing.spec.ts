@@ -133,7 +133,7 @@ test("the covers fan out on the fold, land on the shelf and open their exam", as
   expect(errors).toEqual([]);
 });
 
-test("slow covers never display empty sheets and the shelf still responds to the keyboard", async ({ page }) => {
+test("slow covers never display empty sheets and the front cover opens by keyboard", async ({ page }) => {
   let release!: () => void;
   const ready = new Promise<void>((resolve) => { release = resolve; });
   await page.route("**/api/exam-covers/**", async (route) => {
@@ -149,8 +149,18 @@ test("slow covers never display empty sheets and the shelf still responds to the
     release();
   }
   await expect(page.locator(".in-card:visible").first()).toBeVisible();
-  await page.locator(".in-pile").press("Enter");
-  await expect(page.locator("app-cover-shelf a").first()).toBeFocused();
+  const front = page.locator(".in-pile");
+  const initial = await front.getAttribute("href");
+  await front.press("ArrowRight");
+  await expect(front).not.toHaveAttribute("href", initial!);
+  await front.press("ArrowLeft");
+  await expect(front).toHaveAttribute("href", initial!);
+  await page.getByRole("button", { name: "Próxima capa" }).click();
+  const selected = await front.getAttribute("href");
+  expect(selected).not.toBe(initial);
+  await expect(front).toHaveAccessibleName(/Abrir .*209/);
+  await front.press("Enter");
+  await expect(page).toHaveURL(ORIGIN + selected);
 });
 
 test("Isso já caiu? lights the exams where the subject fell and the lit cover opens its first question", async ({ page }) => {
@@ -610,4 +620,33 @@ test("o índice grande usa a mesma busca por banca e mostra todas as trilhas enc
   await matches.getByRole("button", { name: "Ver mais provas" }).press("Enter");
   await expect(matches.getByRole("link")).toHaveCount(10);
   await expect(matches.getByRole("link").nth(6)).toBeFocused();
+});
+
+test("swiping the covers changes the edition without following its link or locking vertical scroll", async ({ browser }) => {
+  const page = await browser.newPage({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
+  try {
+    await page.goto(ORIGIN + "/");
+    const front = page.locator(".in-pile");
+    await expect(page.locator(".in-card.is-front.has-cover")).toBeVisible();
+    const first = await front.getAttribute("href");
+    const cdp = await page.context().newCDPSession(page);
+    const swipe = async (dx: number, dy: number) => {
+      const box = (await page.locator(".in-sheets").boundingBox())!;
+      const x = box.x + box.width / 2;
+      const y = box.y + box.height / 2;
+      await cdp.send("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: [{ x, y }] });
+      await cdp.send("Input.dispatchTouchEvent", { type: "touchMove", touchPoints: [{ x: x + dx, y: y + dy }] });
+      await cdp.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
+    };
+    await swipe(-110, 8);
+    await expect(front).not.toHaveAttribute("href", first!);
+    await swipe(110, 0);
+    await expect(front).toHaveAttribute("href", first!);
+    await swipe(5, -110);
+    await expect.poll(() => page.evaluate(() => scrollY)).toBeGreaterThan(0);
+    await expect(front).toHaveAttribute("href", first!);
+    await expect(page).toHaveURL(ORIGIN + "/");
+  } finally {
+    await page.close();
+  }
 });

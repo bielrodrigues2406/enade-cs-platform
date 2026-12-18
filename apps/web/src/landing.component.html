@@ -6,7 +6,11 @@
         <p class="continue-reference">{{ last.reference }}</p>
         <button class="continue-study" (click)="resume.emit(last.id)">{{ last.completed ? 'Rever resposta' : 'Continuar' }} <span aria-hidden="true">→</span></button>
       } @else {
-        <h1 id="in-title">{{ heading() }}</h1>
+        @if (courseTrack(); as track) {
+          <h1 id="in-title">{{ track.name }}</h1>
+        } @else {
+          <h1 id="in-title">Qual prova <i>você vai fazer?</i></h1>
+        }
         @if (kicker(); as detail) { <p class="in-kicker">{{ detail }}</p> }
         <p class="in-lead">{{ lead() }}</p>
         @if (!course()) {
@@ -28,21 +32,24 @@
         }
       }
     </div>
-    <div class="in-stage" [hidden]="course() || (state() !== 'loading' && !fan().length)">
-      @if (fan().length) {
-        <button #pile type="button" class="in-pile" [attr.aria-label]="'Ver as ' + facts()?.editions + ' provas'" (click)="goToShelf()"></button>
-      } @else {
-        <div class="in-pile" aria-hidden="true"></div>
-      }
-      <p class="in-facts">
-        @if (facts(); as facts) {
-          @if (!courseTrack()) { <b>{{ number(facts.editions) }}</b> cadernos oficiais · }
-          <b>{{ number(facts.questions) }}</b> {{ facts.questions === 1 ? 'questão' : 'questões' }}
-          @if (!courseTrack()) { · {{ facts.first }} a {{ facts.last }} }
-        } @else if (state() === "loading") {
-          Abrindo o acervo…
+    <div class="in-stage" [hidden]="course() || (state() !== 'loading' && !fan().length)"
+         (keydown.arrowleft)="turnCover(-1, $event)" (keydown.arrowright)="turnCover(1, $event)">
+      <span class="visually-hidden" role="status">{{ selectedCover() ? front()?.label : '' }}</span>
+      @if (front(); as cover) {
+        @if (fan().length > 1) {
+          <button type="button" class="previous" aria-label="Capa anterior" (click)="turnCover(-1)">←</button>
         }
-      </p>
+        <a #pile class="in-pile" [href]="cover.path" [attr.aria-label]="'Abrir ' + cover.label" (click)="openCover($event, cover.path)"
+           (touchstart)="beginSwipe($event)" (touchend)="endSwipe($event)">
+          <span class="in-sheets"></span>
+          <span class="in-caption">{{ cover.label }}</span>
+        </a>
+        @if (fan().length > 1) {
+          <button type="button" class="next" aria-label="Próxima capa" (click)="turnCover(1)">→</button>
+        }
+      } @else {
+        <div class="in-pile"><span class="in-sheets"></span><span class="in-caption">Abrindo o acervo…</span></div>
+      }
     </div>
   </section>
 

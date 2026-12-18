@@ -28,7 +28,6 @@ import { entryChoices, destinations, missingFamily, sharedCourse } from "./disco
 import type { ExamTrack } from "./exam-tracks";
 import {
   buildShelves,
-  collectionFacts,
   countLine,
   fanPaths,
   hitsByEdition,
@@ -49,7 +48,6 @@ const SEARCH_DEBOUNCE_MS = 140;
 /** Id do campo de busca: o atalho "/" e o botão "Buscar um assunto" levam a ele. */
 export const LANDING_SEARCH_ID = "isso-ja-caiu-assunto";
 
-const HEADING = "Qual prova você vai fazer?";
 type LoadState = "loading" | "ready" | "error";
 
 /** Acervo da última visita, enquanto a aba estiver aberta: voltar à página não pisca vazia. */
@@ -129,11 +127,24 @@ export class LandingComponent implements OnInit, OnChanges, OnDestroy {
     const course = this.course();
     return course ? this.allShelves().filter((shelf) => shelf.track.id === course).map(latestByDegree) : this.allShelves();
   });
-  readonly facts = computed(() => collectionFacts(this.shelves()));
   readonly fan = computed(() => {
     // A volta de quem já está estudando leva direto à atividade.
     if (this.course() || this.bookmark() || this.signedIn()) return [];
     return fanPaths(this.shelves());
+  });
+  readonly selectedCover = signal<string | null>(null);
+  readonly front = computed(() => {
+    const selected = this.selectedCover();
+    const paths = this.fan();
+    const path = selected && paths.includes(selected) ? selected : paths[0];
+    if (!path) return null;
+    for (const { track, books } of this.shelves()) {
+      const book = books.find(item => item.path === path);
+      if (!book) continue;
+      const name = this.commonCourse() ? track.family.name : track.name;
+      return { path, label: [name + " " + book.year, book.degree].filter(Boolean).join(" · ") };
+    }
+    return null;
   });
   readonly kicker = computed(() => {
     const track = this.courseTrack();
@@ -156,7 +167,6 @@ export class LandingComponent implements OnInit, OnChanges, OnDestroy {
   });
   /** Há provas para escolher: a página inicial e os cursos já publicados. */
   readonly browsable = computed(() => this.courseTrack()?.available ?? true);
-  readonly heading = computed(() => this.courseTrack()?.name ?? HEADING);
 
   /** Texto digitado, escopo escolhido e o último resultado mostrado. */
   readonly query = signal("");
@@ -216,11 +226,11 @@ export class LandingComponent implements OnInit, OnChanges, OnDestroy {
     this.state.set(this.collection() ? "ready" : "loading");
     try {
       const collection = await requestJson<ShelfIndex>("/api/collection/index", { signal: this.loadAbort.signal });
-      const first = !this.collection();
+      const previous = this.fan();
       cachedCollection = collection;
       this.collection.set(collection);
       this.state.set("ready");
-      if (first) this.afterRender(() => this.startFlight());
+      if (this.fan().join() !== previous.join()) this.afterRender(() => this.startFlight());
     } catch (error) {
       if (error instanceof Error && error.name === "AbortError") return;
       if (!this.collection()) this.state.set("error");
@@ -312,15 +322,34 @@ export class LandingComponent implements OnInit, OnChanges, OnDestroy {
     title.querySelector("a")?.focus({ preventScroll: true });
   }
 
-  /** Com filtros ativos a busca explica por que algumas provas não aparecem. */
-  goToShelf() {
-    const shelf = this.shelf()?.nativeElement as HTMLElement | undefined;
-    if (!shelf || this.query() || this.scope() !== this.course() || this.resolved()) {
-      this.goToSearch();
-      return;
-    }
-    shelf.scrollIntoView({ behavior: scrollBehavior() });
-    shelf.querySelector<HTMLAnchorElement>("a")?.focus({ preventScroll: true });
+  private touchStart: Touch | null = null;
+
+  beginSwipe(event: TouchEvent) {
+    this.touchStart = event.touches.length === 1 ? event.touches[0] : null;
+  }
+
+  endSwipe(event: TouchEvent) {
+    const start = this.touchStart;
+    this.touchStart = null;
+    const end = event.changedTouches[0];
+    if (!start || !end || start.identifier !== end.identifier) return;
+    const dx = end.clientX - start.clientX;
+    const dy = end.clientY - start.clientY;
+    if (Math.abs(dx) < 40 || Math.abs(dx) < Math.abs(dy) * 1.5) return;
+    if (event.cancelable) event.preventDefault();
+    this.turnCover(dx < 0 ? 1 : -1);
+  }
+
+  turnCover(direction: number, event?: Event) {
+    event?.preventDefault();
+    const path = this.flight?.turn(direction);
+    if (path) this.selectedCover.set(path);
+  }
+
+  openCover(event: MouseEvent, path: string) {
+    if (!isPlainClick(event)) return;
+    event.preventDefault();
+    this.navigate.emit(path);
   }
 
   /** "Buscar um assunto": desce até a busca e põe o cursor nela. */
@@ -444,6 +473,7 @@ export class LandingComponent implements OnInit, OnChanges, OnDestroy {
   private startFlight() {
     this.flight?.destroy();
     this.flight = null;
+    this.selectedCover.set(null);
     const pile = this.pile()?.nativeElement;
     const shelf = this.shelf()?.nativeElement as HTMLElement | undefined;
     const target = this.ask()?.nativeElement;
