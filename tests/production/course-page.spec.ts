@@ -21,6 +21,12 @@ const pool = new Pool({ connectionString: process.env.DATABASE_URL });
 let api: ApiServer | null = null;
 
 async function removeSeed(client: { query: Pool["query"] }) {
+  await client.query(
+    `DELETE FROM practice_attempt WHERE id IN (
+       SELECT i.attempt_id FROM practice_item i JOIN question_version v ON v.id=i.version_id
+       JOIN source_document s ON s.id=v.exam_source_id
+       WHERE s.title='TEST ONLY prova' AND s.year=ANY($1::int[]) AND s.exam_family_id IN ('ENADE','POSCOMP')
+     )`, [ENADE_YEARS]);
   for (const year of ENADE_YEARS) await removeTestExams(client, "ENADE", year);
   await removeTestExams(client, "POSCOMP", POSCOMP_YEAR);
 }
@@ -301,4 +307,57 @@ test("Banco combina provas, mantém a busca ao voltar e não troca a prova em es
   await page.getByRole("button", { name: "Voltar ao banco" }).click();
   await expect(first).toBeFocused();
   await expect(page.locator(".catalog-more-filters")).not.toHaveAttribute("open", "");
+});
+
+test("treino da busca mantém as duas provas na correção, na volta e ao refazer os erros", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  const errors = watchErrors(page);
+  const button = (name: string) => page.getByRole("button", { name, exact: true });
+  await page.goto(ORIGIN + "/questoes?tracks=all&q=" + encodeURIComponent(TERM));
+  const trigger = button("Montar treino");
+  await expect(trigger).toBeVisible();
+  const url = page.url();
+  await trigger.press("Enter");
+  const dialog = page.getByRole("dialog");
+  await dialog.getByText("Ver sequência").press("Enter");
+  await expect(dialog.getByRole("listitem")).toHaveText(["ENADE 2091 · Questão 2", "POSCOMP 2090 · Questão 1"]);
+  await page.keyboard.press("Escape");
+  await expect(trigger).toBeFocused();
+  await trigger.click();
+  await button("Começar com 2 questões").click();
+  await expect(page.locator(".exam-bar-kicker")).toContainText("ENADE 2091");
+  await page.locator(".practice-options input").last().check();
+  await button("Próxima questão").click();
+  await expect(page.locator(".exam-bar-kicker")).toContainText("POSCOMP 2090");
+  await page.reload();
+  await expect(page.locator("#practice-position")).toHaveText("Questão 2 de 2");
+  await page.locator(".practice-options input").last().check();
+  await button("Revisar e finalizar").click();
+  await button("Finalizar treino").click();
+  const corrections = page.locator("app-catalog-review button");
+  await expect(corrections).toHaveCount(2);
+  await corrections.last().click();
+  await expect(page.locator("#practice-position")).toHaveText("Questão 2 de 2");
+  await button("Voltar ao resultado").click();
+  await button("Voltar à busca").click();
+  await expect(page).toHaveURL(url);
+  await expect(page.getByLabel("Buscar questão")).toHaveValue(TERM);
+  await page.goForward();
+  await button("Refazer as erradas (2)").click();
+  await expect(page.locator("#practice-position")).toHaveText("Questão 1 de 2");
+  expect(errors).toEqual([]);
+});
+
+test("treino da busca aceita setas e permite tentar de novo se a seleção falhar", async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 568 });
+  await page.route("**/api/catalog/practice?*", route => route.fulfill({ status: 503 }), { times: 1 });
+  await page.goto(ORIGIN + "/questoes?tracks=all&q=TEST+ONLY");
+  const sheet = page.locator("app-catalog-practice");
+  await sheet.getByRole("button", { name: "Montar treino" }).click();
+  await sheet.getByRole("button", { name: "Atualizar seleção" }).click();
+  await sheet.getByRole("radio", { name: "5", exact: true }).press("ArrowLeft");
+  await expect(sheet.getByRole("button", { name: "Começar com 3 questões" })).toBeVisible();
+  await expect(sheet.getByRole("radio", { name: "3", exact: true })).toBeFocused();
+  await page.keyboard.press("Escape");
+  await expect(sheet.getByRole("button", { name: "Montar treino" })).toBeFocused();
 });

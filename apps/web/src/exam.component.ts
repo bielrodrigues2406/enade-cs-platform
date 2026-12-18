@@ -1,3 +1,4 @@
+import { CatalogReviewComponent } from "./catalog-review.component";
 import type { RetryPart } from "./exam.types";
 import { optionLetter, hasOptionText } from "./question-options";
 import { QuestionConceptsComponent } from "./question-concepts.component";
@@ -38,7 +39,7 @@ export function clock(ms: number) {
 
 @Component({
   selector: "app-exam",
-  imports: [MascotComponent, FormsModule, NgTemplateOutlet, QuestionContentComponent, DiscursiveComponent, QuestionConceptsComponent],
+  imports: [CatalogReviewComponent, MascotComponent, FormsModule, NgTemplateOutlet, QuestionContentComponent, DiscursiveComponent, QuestionConceptsComponent],
   templateUrl: "./exam.component.html",
   styleUrl: "./exam.component.css",
 })
@@ -47,6 +48,8 @@ export class ExamComponent {
   readonly hasOptionText = hasOptionText;
   /** Treino parcial ou provas completas: muda só a tela de escolha. */
   @Input() section: "treino" | "provas" = "treino";
+  @Input() fromBank = false;
+  @Output() returnToBank = new EventEmitter<void>();
   @Input() trackId: string | null = null;
   @Input() requestedEditionId: string | null = null;
   @Input() attemptId: string | null = null;
@@ -400,7 +403,7 @@ export class ExamComponent {
   practiceErrors() { void this.begin({ area: null, focus: "ERRORS" }); }
   retrySelection(retryPart: RetryPart) {
     const data = this.attempt();
-    if (data?.state === "COMPLETED") void this.begin({ area: null, focus: "RETRY", retryOf: data.id, retryPart });
+    if (data?.state === "COMPLETED") void this.begin({ area: null, focus: "RETRY", retryOf: data.id, retryPart, track: data.track });
   }
   retryCount(count: number) { return count > 30 ? "até 30" : String(count); }
   readonly attemptLabel = attemptLabel;
@@ -411,7 +414,7 @@ export class ExamComponent {
    */
   private async begin(request?: PracticeRequest) {
     if (this.saving()) return;
-    const scoped = request ? { ...request, ...(this.trackId && !request.track ? { track: this.trackId } : {}) } : undefined;
+    const scoped = request ? { ...request, ...(this.trackId && request.track === undefined ? { track: this.trackId } : {}) } : undefined;
     const key = scoped && JSON.stringify(scoped);
     if (scoped && this.pendingStart?.key !== key) this.pendingStart = { key: key!, body: { ...scoped, requestId: crypto.randomUUID() } };
     if (!this.pendingStart) return;
@@ -625,6 +628,8 @@ export class ExamComponent {
       return { name: attemptLabel(data), detail: block };
     }
     if (data.edition) return { name: `${data.edition.examFamily} ${data.edition.year}`, detail: modalityLabel(data.edition.modality) };
+    const source = this.current()?.question.provenance;
+    if (data.fromCatalog && source) return { name: source.exam.examFamily + " " + source.exam.year, detail: attemptLabel(data) };
     return { name: attemptLabel(data), detail: data.deadlineAt ? "com cronômetro" : "sem cronômetro" };
   }
   positionLabel(data: PracticeView) {
@@ -683,6 +688,7 @@ export class ExamComponent {
       if (choice !== "leave") return;
       if (this.running()) { await this.pause(); if (this.running()) return; }
     }
+    if (this.fromBank) { this.returnToBank.emit(); return; }
     void this.loadAvailability(); this.locationChange.emit({ attemptId: null, position: 1 });
   }
   /** Apaga o treino em andamento e suas respostas, depois de confirmar. */

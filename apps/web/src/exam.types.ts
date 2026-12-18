@@ -6,6 +6,7 @@ import type { KeyFinality } from "./public-pages";
 
 export type RetryPart = "INCORRECT" | "UNANSWERED";
 export type AttemptSummary = {
+  fromCatalog?: boolean;
   id: string;
   state: "IN_PROGRESS" | "COMPLETED";
   size: number;

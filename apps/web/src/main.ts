@@ -1,3 +1,4 @@
+import { CatalogPracticeComponent } from "./catalog-practice.component";
 import { CatalogScopeComponent } from "./catalog-scope.component";
 import { ReadingPanelComponent } from "./reading-panel.component";
 import { ReadingPreferences, lessMotion } from "./reading-preferences";
@@ -83,6 +84,7 @@ type Catalog = {
   items: Summary[];
   total: number;
   answeredTotal: number;
+  hasOfficial: boolean;
   sources: { name: string; count: number }[];
   offset: number;
   limit: number;
@@ -156,6 +158,7 @@ export type Question = Summary & {
     ReadingPanelComponent,
     CatalogPreviewComponent,
     CatalogScopeComponent,
+    CatalogPracticeComponent,
     StudyReaderComponent,
     SavedListComponent,
     StudyResultComponent,
@@ -264,6 +267,7 @@ class App {
   catalogUnclassified = signal(0);
   catalogTotal = signal(0);
   catalogAnswered = signal(0);
+  readonly catalogOfficial = signal(false);
   readonly catalogSources = signal<Catalog["sources"]>([]);
   catalogOffset = signal(0);
   readonly catalogPageSize = CATALOG_PAGE_SIZE;
@@ -707,7 +711,7 @@ class App {
     const address = "/" + this.practiceSection() + (params.size ? "?" + params.toString() : "");
     if (location.pathname + location.search !== address) {
       if (mode === "push") history.pushState(null, "", address);
-      else history.replaceState(null, "", address);
+      else history.replaceState(this.practiceAttemptId() ? history.state : null, "", address);
     }
     this.currentAddress = address;
   }
@@ -717,13 +721,34 @@ class App {
     this.reviewCurrentVersion.set(item.currentVersionId);
     await this.open(item.id, item.ready);
   }
-  private catalogUrl(filters: CatalogFilters, offset: number) {
+  openCatalogPractice(id: string) {
+    history.replaceState({ filtersOpen: this.extraFilters() }, "");
+    this.practiceSection.set("treino");
+    this.openPracticeAttempt(id);
+    if (this.practiceAttemptId() === id) history.replaceState({ fromBank: true }, "");
+  }
+
+  fromBank() { return history.state?.fromBank === true; }
+  returnToBank() { if (this.fromBank()) history.back(); else this.back(); }
+
+  practiceSearch() {
+    const applied = this.appliedFilters;
+    if (this.loading() || this.error() || !this.catalogOfficial() || applied.origin ||
+        this.search !== applied.q || this.topic !== applied.topic || this.area !== applied.area || this.year !== applied.year || this.origin) return null;
+    return "/api/" + this.catalogUrl(applied, null);
+  }
+
+  private catalogUrl(filters: CatalogFilters, offset: number | null) {
     const { tracks, ...fields } = filters;
-    const params = new URLSearchParams({ ...fields, limit: String(CATALOG_PAGE_SIZE), offset: String(offset) });
+    const params = new URLSearchParams(fields);
+    if (offset !== null) {
+      params.set("limit", String(CATALOG_PAGE_SIZE));
+      params.set("offset", String(offset));
+    }
     const current = this.tracks.activeTrackId();
     if (!tracks && current) params.set("track", current);
     if (tracks && tracks !== "all") params.set("tracks", tracks);
-    return "catalog?" + params;
+    return (offset === null ? "catalog/practice?" : "catalog?") + params;
   }
   matchingArea() {
     const term = this.search.trim();
@@ -773,6 +798,7 @@ class App {
     this.catalogUnclassified.set(catalog.facets.unclassified);
     this.catalogTotal.set(catalog.total);
     this.catalogAnswered.set(catalog.answeredTotal);
+    this.catalogOfficial.set(catalog.hasOfficial);
     this.catalogSources.set(filters.tracks && !filters.origin ? catalog.sources ?? [] : []);
     this.catalogOffset.set(catalog.offset);
     this.appliedFilters = { ...filters };
@@ -1059,6 +1085,7 @@ class App {
           origin: value("origin", 12) === "generated" ? "generated" : "" }
       : { q: "", topic: "", area: "", year: "", origin: "" };
     this.restoreFilterFields();
+    if (typeof history.state?.filtersOpen === "boolean") this.extraFilters.set(history.state.filtersOpen);
     const page = value("page", 6);
     const number = /^[1-9][0-9]{0,5}$/.test(page) ? Number(page) : 1;
     this.catalogOffset.set(number <= 50001 ? (number - 1) * CATALOG_PAGE_SIZE : 0);
@@ -1497,6 +1524,7 @@ class App {
     this.catalogUnclassified.set(0);
     this.catalogTotal.set(0);
     this.catalogAnswered.set(0);
+    this.catalogOfficial.set(false);
     this.catalogSources.set([]);
     this.lastCatalogRequest = null;
     this.question.set(null);

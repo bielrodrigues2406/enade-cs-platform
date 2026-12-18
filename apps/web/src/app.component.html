@@ -201,6 +201,7 @@
             @defer (on immediate) {
               <app-exam
                 [section]="practiceSection()"
+                [fromBank]="fromBank()" (returnToBank)="returnToBank()"
                 [trackId]="tracks.activeTrackId()"
                 [requestedEditionId]="requestedEditionId()"
                 [attemptId]="practiceAttemptId()"
@@ -388,6 +389,13 @@
                   }
                 }
               </h2>
+              @if (practiceSearch(); as planUrl) {
+                @defer (on immediate) {
+                  <app-catalog-practice [url]="planUrl" [area]="area === 'unclassified' ? '' : area"
+                    [subject]="area === 'unclassified' ? '' : area || topic || search.trim()"
+                    (busy)="practiceBusy.set($event)" (launch)="openCatalogPractice($event)" />
+                }
+              }
               @if (matchingArea(); as match) {
                 <button type="button" class="text-button area-only" (click)="restrictToArea(match)">Só da área {{ match }}</button>
               }

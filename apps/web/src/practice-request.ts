@@ -65,7 +65,8 @@ export async function availableInArea(area: string, source: PracticeSource = "OF
 }
 
 /** Rótulo de um treino na lista e no resultado. */
-export function attemptLabel(attempt: { area: string | null; focus?: string | null; retryPart?: RetryPart | null; kind?: string; formatYear?: number | null; source?: PracticeSource }) {
+export function attemptLabel(attempt: { fromCatalog?: boolean; area: string | null; focus?: string | null; retryPart?: RetryPart | null; kind?: string; formatYear?: number | null; source?: PracticeSource }) {
+  if (attempt.fromCatalog) return attempt.area || "Treino da busca";
   if (attempt.kind === "FORMAT") return `Formato ENADE ${attempt.formatYear ?? 2026}`;
   if (attempt.focus === "ERRORS") return "Revisão dos erros";
   if (attempt.focus === "RETRY") {

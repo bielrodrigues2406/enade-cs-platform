@@ -12,12 +12,22 @@
             <p class="metadata">Prova com tempo · {{ edition.examFamily }} {{ edition.year }} · {{ modalityLabel(edition.modality) }}</p>
             <h1 id="practice-result-title" tabindex="-1">Resultado da prova</h1>
           } @else {
-            <p class="metadata">Treino parcial · {{ attemptLabel(data) }}</p>
+            <p class="metadata">{{ data.fromCatalog && !data.area ? "Treino da busca" : "Treino parcial · " + attemptLabel(data) }}</p>
             <h1 id="practice-result-title" tabindex="-1">Resultado do treino</h1>
           }
           @if (data.summary; as result) {
             <p class="practice-score">Você acertou <strong>{{ result.correct }} de {{ result.total }}</strong></p>
-            <p>{{ result.incorrect }} {{ result.incorrect === 1 ? 'errada' : 'erradas' }} · {{ result.unanswered }} {{ result.unanswered === 1 ? 'não respondida' : 'não respondidas' }}.</p>
+            @if (data.fromCatalog) {
+              @if (result.incorrect || result.unanswered) {
+                <p>
+                  @if (result.incorrect) { {{ result.incorrect }} {{ result.incorrect === 1 ? "erro" : "erros" }} }
+                  @if (result.incorrect && result.unanswered) { · }
+                  @if (result.unanswered) { {{ result.unanswered }} em branco }
+                </p>
+              }
+            } @else {
+              <p>{{ result.incorrect }} {{ result.incorrect === 1 ? 'errada' : 'erradas' }} · {{ result.unanswered }} {{ result.unanswered === 1 ? 'não respondida' : 'não respondidas' }}.</p>
+            }
             <div class="result-actions">
               <button (click)="beginReview()">Rever respostas</button>
               @if (result.incorrect) {
@@ -28,21 +38,27 @@
               }
             </div>
             @if (saving()) { <p role="status">Preparando outro treino…</p> }
-            <details class="result-map">
-              <summary>Conferir por questão</summary>
-              <ol class="sheet-grid">
-                @for (row of data.items; track row.position) {
-                  <li>
-                    <button type="button" class="sheet-cell" [class.is-right]="row.result?.correct === true"
-                      [class.is-wrong]="row.result?.correct === false" [attr.aria-label]="sheetCellLabel(row)"
-                      (click)="beginReview(row.position)">
-                      <span class="sheet-cell-number">{{ row.position }}</span>
-                      <span class="sheet-cell-letter" aria-hidden="true">&ngsp;{{ answerLetter(row) || '–' }}{{ row.result?.correct === true ? ' ✓' : row.result?.correct === false ? ' ×' : '' }}</span>
-                    </button>
-                  </li>
-                }
-              </ol>
-            </details>
+            @if (data.fromCatalog) {
+              @defer (on immediate) {
+                <app-catalog-review [items]="data.items" (review)="beginReview($event)" />
+              }
+            } @else {
+              <details class="result-map">
+                <summary>Conferir por questão</summary>
+                <ol class="sheet-grid">
+                  @for (row of data.items; track row.position) {
+                    <li>
+                      <button type="button" class="sheet-cell" [class.is-right]="row.result?.correct === true"
+                        [class.is-wrong]="row.result?.correct === false" [attr.aria-label]="sheetCellLabel(row)"
+                        (click)="beginReview(row.position)">
+                        <span class="sheet-cell-number">{{ row.position }}</span>
+                        <span class="sheet-cell-letter" aria-hidden="true">&ngsp;{{ answerLetter(row) || '–' }}{{ row.result?.correct === true ? ' ✓' : row.result?.correct === false ? ' ×' : '' }}</span>
+                      </button>
+                    </li>
+                  }
+                </ol>
+              </details>
+            }
             @if (result.byBlueprintBlock?.length) {
               <dl class="practice-blocks" aria-label="Acertos por bloco da prova">
                 @for (block of result.byBlueprintBlock!; track block.label) {
@@ -75,19 +91,21 @@
                 }
               </p>
             }
-            <div class="practice-table-wrap">
-              <table class="practice-table">
-                <caption>Resultado por assunto</caption>
-                <thead><tr><th scope="col">Assunto</th><th scope="col">Acertos</th><th scope="col">Em branco</th></tr></thead>
-                <tbody>
-                  @for (row of result.byTopic; track row.topic) {
-                    <tr><th scope="row">{{ row.topic }}</th><td><span class="result-cell">{{ row.correct }} de {{ row.total }}<span class="result-bar" aria-hidden="true"><span [style.--value]="row.total ? row.correct / row.total : 0"></span></span></span></td><td>{{ row.unanswered }}</td></tr>
-                  }
-                </tbody>
-              </table>
-            </div>
+            @if (!data.fromCatalog || result.byTopic.length > 1) {
+              <div class="practice-table-wrap">
+                <table class="practice-table">
+                  <caption>Resultado por assunto</caption>
+                  <thead><tr><th scope="col">Assunto</th><th scope="col">Acertos</th><th scope="col">Em branco</th></tr></thead>
+                  <tbody>
+                    @for (row of result.byTopic; track row.topic) {
+                      <tr><th scope="row">{{ row.topic }}</th><td><span class="result-cell">{{ row.correct }} de {{ row.total }}<span class="result-bar" aria-hidden="true"><span [style.--value]="row.total ? row.correct / row.total : 0"></span></span></span></td><td>{{ row.unanswered }}</td></tr>
+                    }
+                  </tbody>
+                </table>
+              </div>
+            }
             <div class="practice-actions">
-              <button class="outline" (click)="showSelection()">{{ section === 'provas' ? 'Voltar às provas' : 'Voltar aos treinos' }}</button>
+              <button class="outline" (click)="showSelection()">{{ fromBank ? 'Voltar à busca' : section === 'provas' ? 'Voltar às provas' : 'Voltar aos treinos' }}</button>
             </div>
           }
         </section>
@@ -166,8 +184,8 @@
             @if (!wide()) {
               <button type="button" class="exam-bar-tool exam-bar-sheet" aria-haspopup="dialog" (click)="openSheet()" [attr.aria-label]="'Folha de respostas, ' + answered() + ' de ' + data.size + ' respondidas'">
                 <svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M3 3h4v4H3zM9 3h4v4H9zM3 9h4v4H3zM9 9h4v4H9z" /></svg>
-                <span class="exam-bar-tool-label">Folha</span>
-                <span class="exam-bar-sheet-count" aria-hidden="true">{{ answered() }}/{{ data.size }}</span>
+                <span class="exam-bar-tool-label">Folha de respostas&ngsp;</span>
+                <span class="exam-bar-sheet-count" aria-hidden="true">{{ answered() }} de {{ data.size }}</span>
               </button>
             }
           </div>

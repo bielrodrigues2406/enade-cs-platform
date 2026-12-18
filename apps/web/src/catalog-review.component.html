@@ -1,0 +1,21 @@
+<ol aria-label="Correções na ordem do treino">
+  @for (row of items(); track row.position) {
+    <li [style.animation-delay.ms]="30 * (row.position < 7 ? row.position : 7)">
+      <button type="button" (click)="review.emit(row.position)">
+        <span class="visually-hidden">Rever resposta. </span>
+        <span class="source">
+          @if (row.question.provenance; as source) {
+            {{ source.exam.examFamily }} {{ source.exam.year }} · Q{{ source.questionNumber }}
+          } @else {
+            Questão {{ row.position }}
+          }
+        </span>
+        <span class="outcome" [class.correct]="row.result?.correct === true" [class.wrong]="row.result?.correct === false">
+          {{ row.result?.correct === true ? 'Acerto' : row.result?.correct === false ? 'Erro' : 'Em branco' }}
+        </span>
+        <span class="topic">{{ row.question.withdrawn ? 'Questão retirada' : row.question.subject || row.question.topic }}</span>
+        <span class="arrow" aria-hidden="true">→</span>
+      </button>
+    </li>
+  }
+</ol>
