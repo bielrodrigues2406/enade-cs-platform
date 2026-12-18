@@ -107,13 +107,15 @@ export async function readAsset(sha256: string, byteSize: number) {
   return bytes;
 }
 
+type VersionImage = QuestionImage & { byteSize: number };
+
 export async function versionImages(
   versionId: string,
   client?: PoolClient,
-): Promise<QuestionImage[]> {
+): Promise<VersionImage[]> {
   return (
-    await (client ?? db).query<QuestionImage>(
-      `SELECT i.asset_sha256 AS sha256,i.source_page AS page,a.width,a.height
+    await (client ?? db).query<VersionImage>(
+      `SELECT i.asset_sha256 AS sha256,i.source_page AS page,a.width,a.height,a.byte_size AS "byteSize"
        FROM question_version_image i JOIN question_asset a ON a.sha256=i.asset_sha256
        WHERE i.version_id=$1 ORDER BY i.position`,
       [versionId],

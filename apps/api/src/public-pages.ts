@@ -31,7 +31,7 @@ export type PublicQuestion = {
   /** ASSISTED: transcrição conferida por agentes, sem revisão humana. */
   reviewOrigin: "HUMAN" | "ASSISTED" | "IMPORT";
   options: { id: string; letter: string; text: string }[];
-  images: { url: string; width: number; height: number; page: number }[];
+  images: { url: string; width: number; height: number; page: number; byteSize: number }[];
   answer: { optionId: string; letter: string };
   sourcePage: number;
   keyPage: number;
@@ -87,7 +87,7 @@ export async function loadPublicQuestion(track: PublicTrack, edition: PublicEdit
     presentation: version.presentation,
     reviewOrigin: version.reviewOrigin,
     options,
-    images: (await versionImages(ref.versionId)).map(imageView),
+    images: (await versionImages(ref.versionId)).map(image => ({ ...imageView(image), byteSize: image.byteSize })),
     answer: { optionId: correct.id, letter: correct.letter },
     sourcePage: version.sourcePage,
     keyPage: version.keyPage,
