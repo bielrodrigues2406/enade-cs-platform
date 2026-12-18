@@ -68,7 +68,7 @@ const emptyDraft = (
   title: "",
   topic: "",
   prompt: "",
-  authorCredit: origin === "OFFICIAL" ? "Inep" : "",
+  authorCredit: "",
   explanation: "",
   correctOptionId: "",
   options: ["a", "b", "c", "d"].map((id) => ({ id: `option-${id}`, text: "" })),
@@ -378,7 +378,7 @@ export class CurationComponent {
       !this.draft.topic.trim() ||
       !this.draft.prompt.trim() ||
       !this.draft.explanation.trim() ||
-      !this.draft.authorCredit.trim() ||
+      (this.draft.origin === "AUTHOR_CREATED" && !this.draft.authorCredit.trim()) ||
       this.draft.options.some((option) => !option.text.trim())
     ) {
       this.error.set(

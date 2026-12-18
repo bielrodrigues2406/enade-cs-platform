@@ -12,7 +12,7 @@
     @if (!embedded && !attemptId) {
       <button type="button" class="back text-button" (click)="loadList()">← Discursivas</button>
     }
-    <p class="metadata">{{ q.area }}@if (q.subject) { <span>·</span> {{ q.subject }} } <span>·</span> Oficial · Inep</p>
+    <p class="metadata">{{ q.area }}@if (q.subject) { <span>·</span> {{ q.subject }} } <span>·</span> Oficial</p>
     <h1 id="discursive-title">{{ q.title }}</h1>
     <p class="disc-criteria">
       @for (criterion of q.criteria; track $index) {
@@ -30,7 +30,7 @@
       </div>
       <figcaption>
         <button type="button" class="text-button" aria-haspopup="dialog" (click)="promptZoom.open($event)">Ampliar original</button>
-        <a [href]="q.examUrl" target="_blank" rel="noopener noreferrer">Prova no site do Inep</a>
+        <a [href]="q.examUrl" target="_blank" rel="noopener noreferrer">Prova oficial</a>
       </figcaption>
     </figure>
     <app-original-zoom #promptZoom [images]="q.promptImages" />
@@ -72,12 +72,11 @@
           <div class="question-images">
             @for (image of q.standardImages; track image.url; let i = $index) {
               <img [src]="image.url" [width]="image.width" [height]="image.height" [style.--image-width]="image.width"
-                decoding="async" [alt]="'Padrão de resposta do Inep para ' + q.title + (q.standardImages.length > 1 ? ', parte ' + (i + 1) : '')" />
+                decoding="async" [alt]="'Padrão de resposta oficial para ' + q.title + (q.standardImages.length > 1 ? ', parte ' + (i + 1) : '')" />
             }
           </div>
           <figcaption>
-            <span>Publicado pelo Inep</span>
-            <a [href]="q.standardUrl" target="_blank" rel="noopener noreferrer">Padrão de resposta no site do Inep</a>
+            <a [href]="q.standardUrl" target="_blank" rel="noopener noreferrer">Padrão de resposta oficial</a>
           </figcaption>
         </figure>
       </section>
@@ -116,10 +115,6 @@
     <h1 id="discursive-title">Discursivas</h1>
     @if (busy()) { <p role="status">Carregando a discursiva…</p> }
     @else if (error() && questionId) { <button type="button" (click)="open(questionId!)">Tentar carregar novamente</button> }
-    <p class="admin-intro">
-      Escreva como na prova. Ao enviar, aparece o padrão de resposta do Inep
-      para você se avaliar item a item.
-    </p>
     @if (list(); as rows) {
       @if (rows.length) {
         <ol class="disc-list">
@@ -128,15 +123,17 @@
               <button type="button" (click)="open(row.id)">
                 <span class="disc-list-title">{{ row.title }}</span>
                 <span class="muted">{{ row.area }}{{ row.subject ? " · " + row.subject : "" }}</span>
+                @if (row.status !== "NEW") {
                 <span class="disc-status" [attr.data-status]="row.status">
                   {{ statusLabel[row.status] }}{{ row.score !== null ? " · " + points(row.score) : "" }}
                 </span>
+                }
               </button>
             </li>
           }
         </ol>
       } @else {
-        <p class="muted">Nenhuma discursiva publicada ainda. Elas entram pela importação de provas, com o padrão de resposta.</p>
+        <p class="muted">Ainda não há discursivas nesta prova.</p>
       }
     }
   }

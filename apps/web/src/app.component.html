@@ -93,6 +93,11 @@
             } @placeholder {
               <p role="status">Carregando seu perfil…</p>
             }
+          } @else if (discursiveView() && !capabilities().discursive) {
+            <section class="page-intro">
+              <h1>Discursivas indisponíveis para {{ tracks.activeTrack()?.name }}</h1>
+              <button type="button" (click)="back()">Ver questões objetivas</button>
+            </section>
           } @else if (discursiveView()) {
             @defer (on immediate) {
               <app-discursive [trackId]="tracks.activeTrackId()" (draftStateChange)="discursiveState.set($event)" />
@@ -461,7 +466,8 @@
           }
         }
         @if (!accountView() && !booting()) {
-          <footer class="site-footer">
+          <footer class="site-footer" [class.compact]="!landingMode() && !trackView() && !homeView() && !publicPage()">
+            @if (landingMode() || trackView() || homeView() || publicPage()) {
             <div class="site-footer-brand">
               <ng-container *ngTemplateOutlet="brandMark" />
               <div>
@@ -488,15 +494,13 @@
                 }
               </nav>
             }
+            }
             <div class="site-footer-note">
               <p class="site-footer-title">Sobre o conteúdo</p>
               <p>O conteúdo gerado por IA vem sinalizado e não passou por revisão humana.</p>
               <p>Direitos autorais e pedidos de retirada<br>
                 <a href="mailto:direitos@cadernocc.com.br">direitos&#64;cadernocc.com.br</a>
               </p>
-              @if (session().mode === 'guest') {
-                <button type="button" class="text-button" [attr.aria-pressed]="mascot.enabled()" (click)="mascot.set(!mascot.enabled())">{{ mascot.enabled() ? 'Ocultar Dudu' : 'Mostrar Dudu' }}</button>
-              }
             </div>
             <p class="site-footer-base">Projeto independente, sem vínculo com o Inep, o MEC, a SBC ou a Fundatec.</p>
           </footer>

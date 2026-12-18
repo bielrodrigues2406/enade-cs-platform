@@ -2,17 +2,14 @@ import { openProfile } from "./navigation-helpers";
 import { test, expect } from "@playwright/test";
 import { signUp } from "./session-helpers";
 
-test("a visitor can hide Dudu and the preference survives a reload", async ({ page }) => {
-  await page.goto("/");
-  const toggle = page.getByRole("button", { name: "Ocultar Dudu", exact: true });
-  await toggle.focus();
-  await page.keyboard.press("Enter");
-  await expect(page.locator(".in-dudu")).toHaveCount(0);
-  await page.reload();
-  await expect(page.getByRole("button", { name: "Mostrar Dudu", exact: true })).toHaveAttribute("aria-pressed", "false");
-  await page.getByRole("button", { name: "Mostrar Dudu", exact: true }).click();
-  await page.locator(".in-close").scrollIntoViewIfNeeded();
-  await expect(page.locator(".in-dudu")).toBeVisible();
+test("the public and compact footers have no mascot settings", async ({ page }) => {
+  for (const url of ["/", "/questoes"]) {
+    await page.goto(url);
+    const footer = page.locator(".site-footer");
+    await expect(footer).toBeVisible();
+    await expect(footer).not.toContainText("Dudu");
+    await expect(page.getByRole("button", { name: /(?:Mostrar|Ocultar) Dudu/ })).toHaveCount(0);
+  }
 });
 
 test("the account preference is acknowledged by the server and restored", async ({ page, context }) => {

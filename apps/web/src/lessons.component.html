@@ -181,7 +181,7 @@
   } @else {
     <h1 id="lessons-title">Aulas de preparação</h1>
     <div class="admin-users-head">
-      <p class="admin-intro">Turmas, aulas, chamada e exportação da presença no formato da planilha.</p>
+      <p class="admin-intro">Turmas de preparação para o ENADE.</p>
       <button type="button" (click)="classDialog.showModal()">Nova turma</button>
     </div>
     @if (!classes().length) {
@@ -206,7 +206,7 @@
       <form class="sheet-dialog-body" (ngSubmit)="createClass(classDialog)">
         <div class="sheet-dialog-content">
         <div class="import-fields">
-          <div><label for="class-name">Nome</label><input id="class-name" name="name" maxlength="120" [(ngModel)]="newClass.name" placeholder="Preparação ENADE 2026" required autofocus /></div>
+          <div><label for="class-name">Nome</label><input id="class-name" name="name" maxlength="120" [(ngModel)]="newClass.name" placeholder="Nome da turma" required autofocus /></div>
           <div><label for="class-year">Ano do ENADE</label><input id="class-year" name="editionYear" type="number" min="2004" max="2100" [(ngModel)]="newClass.editionYear" required /></div>
         </div>
         </div>

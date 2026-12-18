@@ -100,6 +100,10 @@
 }
 :host(.reading) .site-footer { display: none; }
 .site-footer { overflow-wrap: anywhere; }
+.site-footer.compact { display: block; padding-block: var(--space-4); }
+.site-footer.compact .site-footer-note { display: flex; gap: var(--space-2) var(--space-6); align-items: baseline; flex-wrap: wrap; }
+.site-footer.compact .site-footer-title { display: none; }
+.site-footer.compact .site-footer-base { border: 0; margin: var(--space-1) 0; padding: 0; }
 .site-footer :is(a, button) { scroll-margin-block-start: var(--header-height); }
 .site-footer-note .site-footer-title { margin-top: 0; }
 .site-footer-note p + p { margin-top: var(--space-2); }

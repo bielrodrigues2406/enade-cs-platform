@@ -82,8 +82,9 @@ test("a missing layer preserves the static duck and the account controls", async
 test("hidden Dudu does not request the articulated layers", async ({ page }) => {
   const requests: string[] = [];
   page.on("request", request => { if (request.url().includes("/mascot/articulated/")) requests.push(request.url()); });
+  // Respect the browser preference saved before this setting moved to the profile.
+  await page.addInitScript(() => localStorage.setItem("enade.mascot", "off"));
   await page.goto("/questoes");
-  await page.getByRole("button", { name: "Ocultar Dudu", exact: true }).click();
   await page.getByRole("button", { name: "Entrar", exact: true }).first().click();
   await expect(page.getByRole("heading", { name: "Entrar", exact: true })).toBeVisible();
   await expect(page.locator("app-dudu-figure")).toHaveCount(0);

@@ -90,7 +90,7 @@ test("an admin confirms a discursive item; a student writes, submits and self-as
   await expect(student.getByText("Rascunho salvo")).toBeVisible();
   await student.getByRole("button", { name: "Enviar e ver o padrão de resposta" }).click();
   await expect(student.getByRole("heading", { name: "Padrão de resposta" })).toBeVisible();
-  await expect(student.getByRole("img", { name: /Padrão de resposta do Inep/ })).toBeVisible();
+  await expect(student.getByRole("img", { name: /Padrão de resposta oficial/ })).toBeVisible();
   await student.getByRole("radiogroup", { name: "Item a)" }).getByRole("radio", { name: "Contemplei", exact: true }).click();
   await student.getByRole("radiogroup", { name: "Item b)" }).getByRole("radio", { name: "Em parte" }).click();
   // a vale 4 (contemplado) e b vale 6 (em parte): 7,0.
