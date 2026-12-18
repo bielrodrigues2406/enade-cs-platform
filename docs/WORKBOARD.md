@@ -1,6 +1,6 @@
 # Quadro de trabalho — Claude Code × Codex
 
-Atualizado em 12/12/2026. Regras de uso em [COLLABORATION.md](COLLABORATION.md). Edite linha a linha; não reordene a tabela inteira.
+Atualizado em 18/12/2026. Regras de uso em [COLLABORATION.md](COLLABORATION.md). Edite linha a linha; não reordene a tabela inteira.
 
 Status: `pronta` · `em andamento` · `em revisão` · `entregue` · `bloqueada` · `backlog`
 
@@ -20,7 +20,7 @@ Sem lote oficial conferido, R1 sai com conteúdo autoral identificado como tal. 
 | --- | --- | --- | --- | --- | --- | --- |
 | ESTUDO-LAB | Laboratório isolado de resolução, retomada e auditoria de recortes, a pedido de Gabriel (11/12) | Codex | entregue em `767f7f6` | #107 | `codex/feat-caderno-leitura` | `design/caderno-estudo/` |
 | INT-1 | [Integração de produto e regressões R1–R4](reviews/int-1/README.md) | Codex · revisão de Claude no navegador | em revisão | [§4](https://github.com/bielrodrigues2406/enade-cs-platform/blob/fddad145f5fd567964a365b2a5e975db0623a1eb/docs/DESIGN-CLOSE-PLAN.md) | `codex/fechamento-integracao` | apps, testes, migration 042 |
-| RED-1 | Entrada e edição | Codex · revisão de Claude | aguardando merge de INT-1 | INT-1 | nova branch da main | PR separado |
+| RED-1 | [Entrada, edição e legado por prova](reviews/red-1/README.md) | Codex · revisão de Claude no navegador | em andamento | INT-1 | `codex/red-1-contexto` · sem PR empilhado | [Matriz de telas](reviews/red-1/MATRIZ.md) |
 | MOV-1 | [Movimento e atalhos](https://github.com/bielrodrigues2406/enade-cs-platform/blob/fddad145f5fd567964a365b2a5e975db0623a1eb/docs/DESIGN-CLOSE-PLAN.md#5-mov-1--movimento-codex-revisão-claude) | Codex · revisão de Claude | aguardando merge de RED-1 | RED-1 | nova branch da main após integração | §5 |
 | DESIGN-CAD | [Design do Caderno](DESIGN-CADERNO.md). Gabriel passou o design e a experiência ao Codex em 12/12. Claude revisa e cuida do conteúdo. | Codex | Entregue na main em `45550b1` (#116, inclui #108–111, #114 e #115). [Vídeos e validação](reviews/leitura/README.md) | #116 | `codex/fichario-leitura` | `apps/web/src/study-*`, `correction.component.*`, `landing*`, `public-edition*`, `apps/api/src/study-results.ts`, [gravações](reviews/port3/README.md) |
 | COORD-PLAN1 | Plano de trabalho paralelo: filas ordenadas por agente, itens de reserva para não haver bloqueio, frentes e metas | Claude (pedido de Gabriel em 04/12) | integrado (#97, 06/12) | — | [#97](https://github.com/bielrodrigues2406/enade-cs-platform/pull/97), `claude/parallel-work-plan` | [PARALLEL-WORK-PLAN](PARALLEL-WORK-PLAN.md), ROADMAP-NEXT-STEPS §6 |
@@ -266,6 +266,8 @@ Pedido de Gabriel após o panorama: analisar Todas do ENEM e estudar referência
 | D28 | **Decidida por Gabriel em 05/12:** menores de idade: tudo funciona sem conta; conta opcional com o mínimo de dados (LGPD, art. 14) | Nenhuma função nova do ENEM pode exigir conta para o que hoje é aberto |
 
 ## Diário (handoffs)
+
+- **18/12/2026 · RED-1 · [revisão de telas](reviews/red-1/MATRIZ.md)**. A pedido de Gabriel, Dudu fica só no perfil. O evento de 2026 sai do menu e permanece no arquivo de ENADE Computação, com escolha do caderno. Edição alterna mapa e assuntos. Biblioteca, discursivas, metas, fim de treino, rodapés e créditos seguem o contexto da prova. Base de trabalho `6bbbc67` do #127. Aguardar a integração de INT-1 para trazer o delta para uma branch nova de main e abrir o PR separado. Verificar a situação do #119 antes de conciliar as duas versões da folha. Nenhuma integração de conteúdo ou mudança de motion nesta rodada.
 
 - **17/12/2026 · INT-1 · [auditoria das jornadas](reviews/int-1/AUDITORIA.md)**. Gabriel substituiu o veredito visual e “Antes/Agora” de R2 pela marcação nas letras. Foco acessível no grupo. Resultado reabre a correção. O Início deixa de sugerir repetição imediata e o Caderno de erros usa o intervalo já existente no servidor. RED-1 e MOV-1 seguem separados. Sem merge.
 - **17/12/2026 · INT-1 · [integração limpa](reviews/int-1/README.md)**. Base `7aa013c`. O #122 aplicou integralmente o patch de produto e testes do #118 em `abf871a`. Migration de treino em 042. Gabriel dispensou TEST-1 e as rodadas externas de IA. Revisão de Claude no navegador antes do merge. D30 ainda sem destino definido. As branches preservam a mídia. Após a revisão do #127, R2 concentra o resultado no veredito e a marcação nas letras. R4 retira a transcrição das alternativas em imagem. RED-1 precede MOV-1 em PRs separados.
