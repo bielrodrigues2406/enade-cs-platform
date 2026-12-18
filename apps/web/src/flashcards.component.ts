@@ -39,6 +39,7 @@ export class FlashcardsComponent {
   private engagement = inject(EngagementService);
   readonly grades = GRADES;
   readonly intervalLabel = intervalLabel;
+  readonly details = signal(false);
   decks = signal<DeckSummary[] | null>(null);
   reviewedToday = signal(0);
   error = signal("");
@@ -70,6 +71,7 @@ export class FlashcardsComponent {
   }
 
   async loadDecks() {
+    this.error.set("");
     try {
       const data = await requestJson<{ decks: DeckSummary[]; reviewedToday: number }>("/api/flashcards");
       this.decks.set(data.decks);

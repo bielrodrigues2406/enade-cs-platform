@@ -43,7 +43,12 @@ test("a flashcard session flips cards, schedules them and ends with a summary", 
   await page.goto("/");
   await navigateTo(page, "Flashcards");
   await expect(page.getByRole("heading", { name: "Flashcards", level: 1 })).toBeVisible();
+  const sources = page.getByRole("button", { name: "Assuntos e fontes" });
+  await expect(page.locator(".deck-desc")).toHaveCount(0);
+  await sources.press("Enter");
+  await expect(page.locator(".deck-desc").first()).toBeVisible();
   await page.getByRole("button", { name: /Compiladores/ }).click();
+  await expect(page.locator(".flash-session")).toContainText("gerados por IA, sem revisão humana");
   await expect(page.getByText(/faltam 8/)).toBeVisible();
   for (let i = 0; i < 8; i++) {
     await page.keyboard.press("Space");
@@ -55,7 +60,7 @@ test("a flashcard session flips cards, schedules them and ends with a summary", 
     await expect(page.getByRole("group", { name: "Como foi lembrar?" })).toBeHidden();
   }
   // O cartão errado volta no fim da mesma sessão.
-  await expect(page.getByText(/faltam 1/)).toBeVisible();
+  await expect(page.getByText(/falta 1/)).toBeVisible();
   await page.getByRole("button", { name: "Mostrar resposta" }).click();
   await page.getByRole("button", { name: /^Fácil/ }).click();
   await expect(page.getByRole("heading", { name: "9 revisões" })).toBeVisible();
