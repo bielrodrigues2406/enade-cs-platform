@@ -95,10 +95,11 @@
     }
   </article>
   <div class="dock" #dock>
+    <span class="visually-hidden" aria-live="polite">{{ opening() ? "Abrindo questão…" : "" }}</span>
     @if (result) {
       @if (nextTitle(); as next) {
-        <button class="action" [attr.aria-disabled]="loading()" (click)="advance.emit()" [attr.aria-label]="'Próxima questão: ' + next">
-          {{ loading() ? "Abrindo…" : "Próxima questão" }} <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h18m-8-8 8 8-8 8"/></svg>
+        <button class="action" [class.turning]="loading() && !opening()" [attr.aria-disabled]="loading()" (click)="advance.emit()" [attr.aria-label]="'Próxima questão: ' + next">
+          {{ opening() ? "Abrindo…" : "Próxima questão" }} <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h18m-8-8 8 8-8 8"/></svg>
         </button>
       } @else {
         @if (canFinish()) {
@@ -112,7 +113,7 @@
         @if (selectedLetter(); as choice) {
           <span class="choice" aria-hidden="true">{{ choice }}</span>
         }
-        {{ saving() ? "Confirmando…" : "Confirmar resposta" }}
+        {{ opening() ? "Abrindo…" : saving() ? "Confirmando…" : "Confirmar resposta" }}
       </button>
     }
   </div>

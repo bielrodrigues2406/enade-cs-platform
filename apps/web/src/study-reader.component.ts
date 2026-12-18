@@ -1,7 +1,8 @@
 import { NgTemplateOutlet } from "@angular/common";
 import { SavedQuestions } from "./saved-questions";
-import { Component, ElementRef, afterNextRender, afterRenderEffect, computed, inject, input, model, output, signal, viewChild } from "@angular/core";
+import { Component, ElementRef, HostListener, afterNextRender, afterRenderEffect, computed, inject, input, model, output, signal, viewChild } from "@angular/core";
 import type { Question } from "./main";
+import { PublicQuestionLoader } from "./public-question-loader.service";
 import type { PublicQuestion } from "./public-pages";
 import { QuestionContentComponent } from "./question-content.component";
 import { AnswerReflectionComponent } from "./answer-reflection.component";
@@ -26,6 +27,8 @@ export class StudyReaderComponent {
   readonly editing = input(false);
   readonly saving = input(false);
   readonly loading = input(false);
+  private readonly loader = inject(PublicQuestionLoader);
+  readonly opening = computed(() => this.loading() && (!this.context() || this.loader.waiting()));
   readonly nextTitle = input<string>();
   readonly error = input("");
   readonly selected = model("");
@@ -60,8 +63,16 @@ export class StudyReaderComponent {
   readonly dockHeight = signal(0);
   private readonly confirm = viewChild<ElementRef<HTMLButtonElement>>("confirm");
 
+  @HostListener("window:blur")
+  @HostListener("document:visibilitychange")
+  discardPreview() { this.loader.discardNext(); }
+
   constructor() {
     afterNextRender(() => this.shown.emit());
+    afterRenderEffect(() => {
+      const page = this.context();
+      if (page && !this.loading()) this.loader.prepareNext(page, !!this.answer());
+    });
     // A ação precede os links da prova na ordem de Tab. Reserve sua altura real
     // fora da rolagem, inclusive com texto ampliado ou área segura no celular.
     afterRenderEffect(cleanup => {

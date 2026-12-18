@@ -1,7 +1,8 @@
-import { Component, OnChanges, SimpleChanges, computed, inject, input, output, signal } from "@angular/core";
+import { Component, OnChanges, SimpleChanges, afterRenderEffect, computed, inject, input, output, signal } from "@angular/core";
 import { ApiRequestError, requestJson } from "./api-request";
 import { formatMinutesLabel } from "./exam-tracks";
 import { examMap, questionNumber, editionMapUrl, type CollectionEdition, type CollectionQuestion } from "./landing-collection";
+import { PublicQuestionLoader } from "./public-question-loader.service";
 import { PublicMissingComponent } from "./public-missing.component";
 import {
   MISSING_PAGE_TITLE, editionEndpoint, isPlainClick, keyLabel, type PublicAddress, type PublicEdition,
@@ -54,6 +55,14 @@ export class PublicEditionComponent implements OnChanges {
     return [...trail, { name: this.edition()?.shortLabel ?? "Prova", path }];
   });
 
+  constructor() {
+    const loader = inject(PublicQuestionLoader);
+    afterRenderEffect(onCleanup => {
+      const edition = this.edition();
+      if (edition && this.state() === "ready") onCleanup(loader.prepareFirst(edition));
+    });
+  }
+
   ngOnChanges(changes: SimpleChanges) {
     if (changes["address"]) void this.load();
   }
@@ -93,7 +102,7 @@ export class PublicEditionComponent implements OnChanges {
 
   mapLabel(question: CollectionQuestion, marked: boolean): string {
     const resolution = question.hasResolution ? "com resolução" : "só gabarito";
-    return `Questão ${question.number}, ${question.subject || question.topic}, ${resolution}${marked ? ", salva" : ""}`;
+    return `Questão ${questionNumber(question.number)}, ${question.subject || question.topic}, ${resolution}${marked ? ", salva" : ""}`;
   }
 
   follow(event: MouseEvent, path: string) {

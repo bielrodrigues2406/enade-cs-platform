@@ -99,7 +99,7 @@ app-public-question { margin-top: 0; padding-bottom: var(--space-5); }
 .dock { position: absolute; inset: auto 0 0; display: flex; align-items: center; gap: var(--space-3); padding-block: var(--space-3) max(16px, env(safe-area-inset-bottom)); }
 .dock button { font-size: var(--text-base); min-height: 52px; }
 .action:hover:not(:disabled), .action { flex: 1; display: flex; align-items: center; justify-content: center; gap: var(--space-3); background: var(--color-accent); border: 0; border-radius: 14px; }
-.action[aria-disabled=true], .action[aria-disabled=true]:hover:not(:disabled) { cursor: default; color: var(--color-text-muted); background: var(--color-surface-sunken); border: none; }
+.action[aria-disabled=true]:not(.turning), .action[aria-disabled=true]:not(.turning):hover:not(:disabled) { cursor: default; color: var(--color-text-muted); background: var(--color-surface-sunken); border: none; }
 @media (max-width: 360px) {
   .dock button { padding-inline: var(--space-2); font-size: var(--text-md); }
   .dock svg { display: none; }

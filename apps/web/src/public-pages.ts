@@ -53,10 +53,12 @@ export type PublicQuestionLink = { number: number; path: string; title: string }
 
 /**
  * GET /api/tracks/:trackId/editions/:segment/questions/:number, só os campos
- * que a web usa. Enunciado, alternativas e recortes vêm da questão da sessão
+ * que a web usa. O recorte público adianta a leitura. A versão exibida vem da sessão
  * (GET /api/questions/:versionId), a mesma do banco, que guarda a resposta.
  */
 export type PublicQuestion = {
+  presentation: "TEXT" | "IMAGE";
+  images?: { url: string; width: number; height: number; page: number; byteSize?: number }[];
   coverUrl?: string | null;
   path: string;
   canonicalPath: string;

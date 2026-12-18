@@ -38,10 +38,11 @@ import { LibraryComponent } from "./library.component";
 import { FlashcardsComponent } from "./flashcards.component";
 import { AnswerKey2026Component } from "./answer-key-2026.component";
 import { ExamShelfComponent } from "./exam-shelf.component";
+import { PublicQuestionLoader } from "./public-question-loader.service";
 import { PublicEditionComponent } from "./public-edition.component";
 import { PublicMissingComponent } from "./public-missing.component";
 import {
-  DEFAULT_PAGE_TITLE, MISSING_PAGE_TITLE, isPlainClick, parsePublicAddress, questionEndpoint,
+  DEFAULT_PAGE_TITLE, MISSING_PAGE_TITLE, isPlainClick, parsePublicAddress,
   type KeyFinality, type PublicAddress, type PublicQuestion,
 } from "./public-pages";
 import { hasPagePreview, revealApp } from "./page-preview";
@@ -186,6 +187,7 @@ export type Question = Summary & {
   styleUrl: "./app-shell.css",
 })
 class App {
+  readonly questionLoader = inject(PublicQuestionLoader);
   readonly reading = inject(ReadingPreferences);
   readonly readingOpen = signal(false);
 
@@ -1238,6 +1240,8 @@ class App {
   }
   /** Sai das páginas públicas (trilha, edição, questão); toda troca de tela passa por aqui. */
   private leavePublicPages() {
+    // A edição libera a própria prévia ao sair, depois que open() pôde assumi-la.
+    if (this.publicPage()?.kind !== "edition") this.questionLoader.reset();
     this.trackView.set(null);
     this.publicPage.set(null);
     this.publicQuestion.set(null);
@@ -1273,8 +1277,7 @@ class App {
   private async loadPublicQuestion(address: Extract<PublicAddress, { kind: "question" }>) {
     this.publicError.set("");
     try {
-      const context = await requestJson<PublicQuestion>(questionEndpoint(address.track.id, address.segment, address.number));
-      const question = await this.api<Question>("questions/" + encodeURIComponent(context.versionId));
+      const { context, question } = await this.questionLoader.open(address);
       if (this.publicPage() !== address) return;
       const last = this.resume.edition(address.track);
       if (last?.id === question.id && last.path === context.path) {
@@ -1286,7 +1289,7 @@ class App {
       this.publicQuestion.set(context);
       this.rememberEdition(question, context);
     } catch (err) {
-      if (this.publicPage() !== address) return;
+      if (this.publicPage() !== address || (err instanceof Error && err.name === "AbortError")) return;
       this.loading.set(false);
       this.question.set(null);
       this.publicQuestion.set(null);
