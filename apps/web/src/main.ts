@@ -1809,21 +1809,16 @@ class App {
       this.profileView.set(false);
       update();
     };
-    const doc = document as Document & {
-      startViewTransition?: (callback: () => void) => unknown;
-    };
-    if (
-      !!this.question() ||
-      !doc.startViewTransition ||
-      lessMotion()
-    ) {
+    if (this.question() || !document.startViewTransition || lessMotion()) {
       apply();
       return;
     }
-    doc.startViewTransition(() => {
+    const transition = document.startViewTransition(() => {
       apply();
       this.appRef.tick();
     });
+    // Se a janela mudar de tamanho, o navegador pula a animação.
+    void transition.ready.catch(() => undefined);
   }
   /** Nova seção começa do topo: o foco sozinho não rola se o rodapé já estava à vista. */
   private focusMain() {

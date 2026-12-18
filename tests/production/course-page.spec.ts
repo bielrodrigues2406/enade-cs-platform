@@ -490,3 +490,26 @@ test("uma revisão vencida abre em branco e a volta à disciplina compara primei
   await expect(panel.locator(".note")).toHaveCount(0);
   expect(errors).toEqual([]);
 });
+
+test("girar a tela durante a abertura de uma capa mantém o mapa sem erro de transição", async ({ page }) => {
+  const errors = watchErrors(page);
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto(ORIGIN + "/enade/computacao");
+  const book = books(page).filter({ has: page.locator("img") }).first();
+  await book.scrollIntoViewIfNeeded();
+  await book.locator("img").evaluate((cover: HTMLImageElement) => cover.decode());
+  const path = await book.getAttribute("href");
+  let release!: () => void;
+  const wait = new Promise<void>(resolve => { release = resolve; });
+  await page.route("**/api/tracks/*/editions/*", async route => {
+    await wait;
+    await route.continue();
+  }, { times: 1 });
+  await book.click();
+  await expect(page).toHaveURL(ORIGIN + path);
+  await page.setViewportSize({ width: 844, height: 390 });
+  release();
+  await expect(page.locator(".pe-intro h1")).toBeVisible();
+  await expect(page.locator(".opening-cover")).toHaveCount(0);
+  expect(errors).toEqual([]);
+});
