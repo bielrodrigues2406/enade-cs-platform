@@ -428,8 +428,9 @@ test("a próxima questão abre mesmo com o recorte travado e reserva o espaço d
     // 800 ms de espera máxima pelo recorte, com margem para renderizar e mover o foco na CI.
     await expect(page.getByRole("heading", { name: "Questão 2", exact: true })).toBeFocused({ timeout: 1300 });
     const image = page.locator(".question-images img").first();
-    const notice = page.getByText("Carregando original…");
+    const notice = page.locator(".question-images [role=status]");
     await expect(notice).toBeVisible();
+    await expect(notice).toHaveText("Questão 2. Carregando original…");
     await expect(image).toHaveJSProperty("complete", false);
     const height = await image.evaluate(img => img.clientHeight);
     expect(height).toBeGreaterThan(0);

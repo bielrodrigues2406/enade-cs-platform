@@ -53,7 +53,10 @@
           />
           @if (assistReading && variant === "page" && i === 0 && loadedOriginal() !== image.url) {
             @defer (on timer(200ms)) {
-              <span class="original-loading" role="status">Carregando original…</span>
+              <span class="original-loading" role="status">
+                @if (source) { <span class="visually-hidden">Questão {{ source.questionNumber }}.&nbsp;</span> }
+                Carregando original…
+              </span>
             }
           }
         }
