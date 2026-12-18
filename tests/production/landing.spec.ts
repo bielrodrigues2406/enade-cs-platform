@@ -224,7 +224,7 @@ test("mapa respeita o tamanho oficial, mostra lacunas sem link e abre uma quest�
   await expect(map.getByRole("listitem")).toHaveCount(45);
   await expect(map.getByRole("link")).toHaveCount(3);
   await expect(map.getByRole("listitem").last()).toContainText("45 indisponível");
-  const link = map.getByRole("link", { name: /^Questão 2, .*com resolução$/ });
+  const link = map.getByRole("link", { name: /^Questão 02, .*com resolução$/ });
   await expect(link).toHaveAttribute("href", path + "/q2");
   await expect(link).toHaveText("02");
   for (const width of [320, 390, 768, 1440]) {
@@ -332,6 +332,9 @@ test("folha de papel só confere marcas explícitas e conserva os erros ao rever
   await sheet.getByRole("button", { name: "Voltar à prova" }).click();
   await expect(toggle).toBeFocused();
   await expect(sheet).toBeHidden();
+  await toggle.press("Enter");
+  await expect(sheet.locator("h2")).toBeFocused();
+  await expect(one.getByRole("button", { name: "B" })).toHaveAttribute("aria-pressed", "true");
   expect(writes).toEqual([]);
   await page.goto(ORIGIN + "/");
   await page.getByRole("button", { name: /Questões salvas.*2/ }).click();

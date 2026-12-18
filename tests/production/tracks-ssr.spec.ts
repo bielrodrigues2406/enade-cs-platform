@@ -144,14 +144,14 @@ test("server HTML, CSP, responsive layout and CLS stay healthy on /enade/computa
     }
   }
 
-  // 3. "Fazer a prova" na página de cada edição 2099 abre o modal exato dela sobre a API real.
+  // 3. "Prova com tempo" na página de cada edição 2099 abre o modal exato dela sobre a API real.
   for (const [editionPath, expectedKind] of [
     ["/enade/computacao/2099-bacharelado", /Prova com tempo · ENADE · Bacharelado.*4 h/s],
     ["/poscomp/2099", /Prova com tempo · POSCOMP · Pós-graduação/],
   ] as const) {
     await page.setViewportSize({ width: 1440, height: 900 });
     await page.goto(`${ORIGIN}${editionPath}`);
-    await page.getByRole("button", { name: "Fazer a prova" }).click();
+    await page.getByRole("button", { name: "Prova com tempo" }).click();
     await expect(page).toHaveURL(/\/provas$/);
     const dialog = page.getByRole("dialog", { name: "Começar a prova de 2099?" });
     await expect(dialog).toBeVisible();

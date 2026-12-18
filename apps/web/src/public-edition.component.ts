@@ -102,7 +102,7 @@ export class PublicEditionComponent implements OnChanges {
 
   mapLabel(question: CollectionQuestion, marked: boolean): string {
     const resolution = question.hasResolution ? "com resolução" : "só gabarito";
-    return `Questão ${question.number}, ${question.subject || question.topic}, ${resolution}${marked ? ", salva" : ""}`;
+    return `Questão ${questionNumber(question.number)}, ${question.subject || question.topic}, ${resolution}${marked ? ", salva" : ""}`;
   }
 
   follow(event: MouseEvent, path: string) {

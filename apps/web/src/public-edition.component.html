@@ -39,7 +39,7 @@
               }
               @if (data.fullExam) {
                 <button type="button" class="outline" (click)="startFullExam(data)">
-                  Fazer a prova
+                  Prova com tempo
                 </button>
               }
             </div>
@@ -72,7 +72,7 @@
                       <span class="resolved">Com resolução</span>
                       <span>Só gabarito</span>
                     } @else {
-                      {{ hasResolution() ? 'Todas com resolução' : 'Só gabarito' }}
+                      {{ hasResolution() ? data.questionCount + ' com resolução' : 'Só gabarito' }}
                     }
                     @if (hasGaps()) { <span class="missing">Indisponível</span> }
                   </p>
@@ -119,7 +119,7 @@
         </div>
 
         @defer (when paper()) {
-          <app-paper-sheet [hidden]="!paper()" [edition]="data" (close)="toggle.focus(); paper.set(false)" />
+          <app-paper-sheet [visible]="paper()" [hidden]="!paper()" [edition]="data" (close)="toggle.focus(); paper.set(false)" />
         } @placeholder {
           <div [hidden]="!paper()" role="status">Abrindo a folha…</div>
         } @error {

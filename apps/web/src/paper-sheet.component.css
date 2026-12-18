@@ -87,3 +87,11 @@ a.columns:hover { background: var(--color-study-soft); }
 @keyframes reveal {
   from { opacity: .6; transform: translateY(4px); }
 }
+
+@media (prefers-reduced-motion: no-preference) {
+  .row button { transition: background-color 120ms var(--ease-out), color 120ms var(--ease-out); }
+  .sheet, .review-title, a.columns { animation: show-answers 220ms var(--ease-out); }
+}
+@keyframes show-answers {
+  from { opacity: .65; transform: translateY(5px); }
+}
