@@ -8,7 +8,8 @@
     "gapMs": [
       224,
       216
-    ]
+    ],
+    "mapMs": 2400
   },
   {
     "pr": 127,
@@ -19,7 +20,8 @@
     "gapMs": [
       232,
       216
-    ]
+    ],
+    "mapMs": 2400
   },
   {
     "pr": 127,
@@ -30,14 +32,16 @@
     "gapMs": [
       224,
       220
-    ]
+    ],
+    "mapMs": 2400
   },
   {
     "pr": 136,
     "network": "4G",
     "path": "/poscomp/2026",
-    "startMs": 432,
-    "nextMs": 93,
+    "mapMs": 2400,
+    "startMs": 339,
+    "nextMs": 120,
     "gapMs": [
       0,
       0
@@ -47,8 +51,9 @@
     "pr": 136,
     "network": "4G",
     "path": "/poscomp/2026",
-    "startMs": 502,
-    "nextMs": 148,
+    "mapMs": 2400,
+    "startMs": 362,
+    "nextMs": 125,
     "gapMs": [
       0,
       0
@@ -58,7 +63,92 @@
     "pr": 136,
     "network": "4G",
     "path": "/poscomp/2026",
-    "startMs": 392,
+    "mapMs": 2400,
+    "startMs": 411,
+    "nextMs": 126,
+    "gapMs": [
+      0,
+      0
+    ]
+  },
+  {
+    "pr": 136,
+    "network": "3G",
+    "path": "/poscomp/2026",
+    "mapMs": 2400,
+    "startMs": 603,
+    "nextMs": 129,
+    "gapMs": [
+      0,
+      0
+    ]
+  },
+  {
+    "pr": 136,
+    "network": "4G",
+    "path": "/enade/computacao/2021-bacharelado",
+    "mapMs": 2400,
+    "startMs": 380,
+    "nextMs": 112,
+    "gapMs": [
+      0,
+      0
+    ]
+  },
+  {
+    "pr": 136,
+    "network": "4G",
+    "path": "/enade/computacao/2021-bacharelado",
+    "mapMs": 2400,
+    "startMs": 350,
+    "nextMs": 76,
+    "gapMs": [
+      0,
+      0
+    ]
+  },
+  {
+    "pr": 136,
+    "network": "4G",
+    "path": "/enade/computacao/2021-bacharelado",
+    "mapMs": 2400,
+    "startMs": 365,
+    "nextMs": 119,
+    "gapMs": [
+      0,
+      0
+    ]
+  },
+  {
+    "pr": 136,
+    "network": "3G",
+    "path": "/enade/computacao/2021-bacharelado",
+    "mapMs": 2400,
+    "startMs": 576,
+    "nextMs": 1071,
+    "gapMs": [
+      0,
+      0
+    ]
+  },
+  {
+    "pr": 136,
+    "network": "4G",
+    "path": "/poscomp/2026",
+    "mapMs": 0,
+    "startMs": 455,
+    "nextMs": 106,
+    "gapMs": [
+      0,
+      0
+    ]
+  },
+  {
+    "pr": 136,
+    "network": "4G",
+    "path": "/poscomp/2026",
+    "mapMs": 0,
+    "startMs": 522,
     "nextMs": 136,
     "gapMs": [
       0,
@@ -67,10 +157,11 @@
   },
   {
     "pr": 136,
-    "network": "3G",
+    "network": "4G",
     "path": "/poscomp/2026",
-    "startMs": 551,
-    "nextMs": 131,
+    "mapMs": 0,
+    "startMs": 452,
+    "nextMs": 122,
     "gapMs": [
       0,
       0
@@ -80,8 +171,9 @@
     "pr": 136,
     "network": "4G",
     "path": "/enade/computacao/2021-bacharelado",
-    "startMs": 416,
-    "nextMs": 86,
+    "mapMs": 0,
+    "startMs": 814,
+    "nextMs": 143,
     "gapMs": [
       0,
       0
@@ -91,8 +183,9 @@
     "pr": 136,
     "network": "4G",
     "path": "/enade/computacao/2021-bacharelado",
-    "startMs": 381,
-    "nextMs": 114,
+    "mapMs": 0,
+    "startMs": 877,
+    "nextMs": 149,
     "gapMs": [
       0,
       0
@@ -102,19 +195,9 @@
     "pr": 136,
     "network": "4G",
     "path": "/enade/computacao/2021-bacharelado",
-    "startMs": 391,
-    "nextMs": 182,
-    "gapMs": [
-      0,
-      0
-    ]
-  },
-  {
-    "pr": 136,
-    "network": "3G",
-    "path": "/enade/computacao/2021-bacharelado",
-    "startMs": 793,
-    "nextMs": 928,
+    "mapMs": 0,
+    "startMs": 822,
+    "nextMs": 151,
     "gapMs": [
       0,
       0
