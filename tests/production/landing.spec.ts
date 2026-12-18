@@ -586,3 +586,28 @@ test("a primeira marcação de outra aba chega à lista aberta e uma falha de gr
   expect(requests).toHaveLength(2);
   await other.close();
 });
+
+test("o índice grande usa a mesma busca por banca e mostra todas as trilhas encontradas", async ({ page }) => {
+  const tracks = (await (await page.request.get(ORIGIN + "/api/tracks")).json()).tracks;
+  const source = tracks.find((track: { id: string }) => track.id === "enade-computacao");
+  const index = await (await page.request.get(ORIGIN + "/api/collection/index")).json();
+  const books = index.tracks.find((track: { id: string }) => track.id === source.id).editions;
+  const catalog = Array.from({ length: 10 }, (_, n) => ({
+    ...source, id: "curso-" + n, name: "Teste " + n, path: "/enade/curso-" + n,
+    course: { slug: "curso-" + n, name: "Curso " + n },
+  }));
+  await page.route("**/api/tracks", route => route.fulfill({ json: { tracks: catalog } }));
+  await page.route("**/api/collection/index", route => route.fulfill({ json: {
+    tracks: catalog.map(track => ({ id: track.id, editions: [{ ...books[0], path: track.path + "/2095-bacharelado" }] })),
+  } }));
+  await page.goto(ORIGIN + "/");
+  await expect(page.getByRole("searchbox")).toHaveCount(1);
+  await page.getByRole("button", { name: "Buscar curso ou banca" }).press("Enter");
+  await expect(search(page)).toBeFocused();
+  await search(page).fill("inep");
+  const matches = page.getByRole("navigation", { name: "Provas encontradas" });
+  await expect(matches.getByRole("link")).toHaveCount(6);
+  await matches.getByRole("button", { name: "Ver mais provas" }).press("Enter");
+  await expect(matches.getByRole("link")).toHaveCount(10);
+  await expect(matches.getByRole("link").nth(6)).toBeFocused();
+});

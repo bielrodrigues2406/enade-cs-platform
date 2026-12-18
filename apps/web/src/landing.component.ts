@@ -141,6 +141,7 @@ export class LandingComponent implements OnInit, OnChanges, OnDestroy {
   });
   readonly choices = computed(() => entryChoices(this.tracks()));
   readonly commonCourse = computed(() => sharedCourse(this.choices()));
+  readonly destinationLimit = signal(6);
   readonly destinations = computed(() => this.resolved() || this.course() ? []
     : destinations(this.shelves(), this.query(), this.scope()));
   readonly missing = computed(() => !this.course() && !this.scope() ? missingFamily(this.shelves(), this.query()) : null);
@@ -231,7 +232,14 @@ export class LandingComponent implements OnInit, OnChanges, OnDestroy {
     this.settleCourse();
   }
 
+  showDestinations() {
+    const start = this.destinationLimit();
+    this.destinationLimit.update(n => n + 6);
+    this.afterRender(() => this.page().nativeElement.querySelectorAll<HTMLAnchorElement>(".in-direct a")[start]?.focus());
+  }
+
   onType(value: string) {
+    this.destinationLimit.set(6);
     this.query.set(value);
     clearTimeout(this.searchTimer);
     this.searchTimer = setTimeout(() => void this.search(true), SEARCH_DEBOUNCE_MS);

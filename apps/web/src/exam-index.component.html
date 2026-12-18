@@ -1,14 +1,11 @@
 <section class="ix" id="todas-as-provas" tabindex="-1" aria-labelledby="ix-title">
   <div class="ix-head">
     <h2 id="ix-title">Todas as provas</h2>
-    @if (filterable()) {
-      <label class="ix-filter">
-        <span class="visually-hidden">Filtrar exames e cursos</span>
-        <input type="search" placeholder="Filtrar por exame, curso ou banca" autocomplete="off" spellcheck="false" [value]="filter()" (input)="filter.set($any($event.target).value)" />
-      </label>
+    @if (tracks().length > 8 && hasPublished()) {
+      <button type="button" class="text-button" (click)="search.emit()">Buscar curso ou banca ↑</button>
     }
   </div>
-  @for (group of shown(); track group.family.id) {
+  @for (group of families(); track group.family.id) {
     <section class="ix-exam" [attr.aria-labelledby]="'ix-' + group.family.slug">
       <div class="ix-id">
         <h3 tabindex="-1" [id]="'ix-' + group.family.slug">{{ group.family.name }}</h3>
@@ -29,15 +26,6 @@
           </li>
         }
       </ul>
-    </section>
-  } @empty {
-    @if (!showOrderPreview()) { <p class="ix-empty">Nenhuma prova para “{{ filter().trim() }}”.</p> }
-  }
-  @if (showOrderPreview()) {
-    <section class="ix-preview" aria-labelledby="order-title">
-      <h3 id="order-title">OAB</h3>
-      <p>Exame de Ordem <span>1ª fase</span></p>
-      <strong>Em breve</strong>
     </section>
   }
 </section>
