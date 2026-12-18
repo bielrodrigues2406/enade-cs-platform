@@ -784,7 +784,7 @@ class App {
   async retryCatalog() {
     const pending = this.lastCatalogRequest;
     if (await this.loadCatalog(false, pending?.offset ?? this.catalogOffset(), pending?.navigation ?? "replace", pending?.filters ?? this.appliedFilters)) {
-      this.restoreFilterFields();
+      this.restoreFilterFields(true);
     }
   }
   hasCatalogArea(area: string) {
@@ -803,7 +803,7 @@ class App {
     if (this.loading() || this.authBusy()) return;
     const offset = Math.max(0, this.catalogOffset() + direction * CATALOG_PAGE_SIZE);
     if (await this.loadCatalog(false, offset, "push", this.appliedFilters)) {
-      this.restoreFilterFields();
+      this.restoreFilterFields(true);
       setTimeout(() => document.getElementById("catalog-results")?.focus(), 0);
     }
   }
@@ -961,7 +961,7 @@ class App {
       this.question.set(null);
       this.error.set("");
     });
-    this.restoreFilterFields();
+    this.restoreFilterFields(!!anchor && !!currentId);
     this.setPath("/questoes");
     this.writeCatalogAddress("replace");
     const request = this.loadCatalog(false, this.catalogOffset(), "replace", this.appliedFilters);
@@ -1038,14 +1038,14 @@ class App {
     }
     this.currentAddress = location.pathname + location.search;
   }
-  private restoreFilterFields() {
+  private restoreFilterFields(keepPanel = false) {
     this.search = this.appliedFilters.q;
     this.topic = this.appliedFilters.topic;
     this.area = this.appliedFilters.area;
     this.year = this.appliedFilters.year;
     this.catalogScope = this.appliedFilters.tracks ?? "";
     this.origin = this.appliedFilters.origin;
-    this.extraFilters.set(this.advancedFiltersActive() > 0);
+    if (!keepPanel) this.extraFilters.set(this.advancedFiltersActive() > 0);
   }
   private readCatalogAddress() {
     const params = new URLSearchParams(location.search);

@@ -296,4 +296,9 @@ test("Banco combina provas, mantém a busca ao voltar e não troca a prova em es
   await expect(page.locator("#catalog-results")).toBeFocused();
   await expect(page).toHaveURL(/area=Algoritmos/);
   await expect(page.locator(".catalog-more-filters summary")).toContainText("Algoritmos");
+  const first = page.locator(".question-list .solve").first();
+  await first.press("Enter");
+  await page.getByRole("button", { name: "Voltar ao banco" }).click();
+  await expect(first).toBeFocused();
+  await expect(page.locator(".catalog-more-filters")).not.toHaveAttribute("open", "");
 });
