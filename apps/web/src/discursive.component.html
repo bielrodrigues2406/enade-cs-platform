@@ -114,29 +114,35 @@
     }
   } @else {
     <h1 id="discursive-title">Discursivas</h1>
-    @if (busy()) { <p role="status">Carregando a discursiva…</p> }
+    @if (busy()) { <p role="status">Carregando…</p> }
     @else if (error() && questionId) { <button type="button" (click)="open(questionId!)">Tentar carregar novamente</button> }
-    <p class="admin-intro">
-      Escreva como na prova. Ao enviar, aparece o padrão de resposta do Inep
-      para você se avaliar item a item.
-    </p>
+    @else if (error() && !list()) { <button type="button" (click)="loadList()">Tentar novamente</button> }
     @if (list(); as rows) {
       @if (rows.length) {
+        <p class="admin-intro">Depois de enviar, compare sua resposta com o padrão do Inep.</p>
         <ol class="disc-list">
           @for (row of rows; track row.id) {
             <li>
+              @if ($first || rows[$index - 1].year !== row.year || rows[$index - 1].modality !== row.modality) {
+                <h2>ENADE {{ row.year }} · {{ modalityLabel(row.modality) }}</h2>
+              }
               <button type="button" (click)="open(row.id)">
-                <span class="disc-list-title">{{ row.title }}</span>
-                <span class="muted">{{ row.area }}{{ row.subject ? " · " + row.subject : "" }}</span>
-                <span class="disc-status" [attr.data-status]="row.status">
-                  {{ statusLabel[row.status] }}{{ row.score !== null ? " · " + points(row.score) : "" }}
+                <span class="visually-hidden">{{ row.title }}</span>
+                <span class="disc-number" aria-hidden="true">{{ row.number.toString().padStart(2, "0") }}</span>
+                <span>
+                  {{ row.subject || row.area }}
+                  @if (row.subject && row.subject !== row.area) { <small>{{ row.area }}</small> }
+                  @if (row.status !== "NEW") {
+                    <small class="disc-status">{{ statusLabel[row.status] }}{{ row.score !== null ? " · " + points(row.score) : "" }}</small>
+                  }
                 </span>
+                <span aria-hidden="true">→</span>
               </button>
             </li>
           }
         </ol>
       } @else {
-        <p class="muted">Nenhuma discursiva publicada ainda. Elas entram pela importação de provas, com o padrão de resposta.</p>
+        <p class="muted">Ainda não há discursivas disponíveis para esta prova.</p>
       }
     }
   }
