@@ -1,4 +1,6 @@
+import { titlePages } from "./exam-covers.js";
 import { Controller, Get, Query, Req } from "@nestjs/common";
+import { eligible, SEEN } from "./practice-eligibility.js";
 import { db } from "./database.js";
 import { fail } from "./api-error.js";
 import { requireIdentity } from "./session.js";
@@ -33,6 +35,15 @@ function integer(value: unknown, fallback: number, min: number, max: number) {
 export class CatalogController {
   @Get()
   async catalog(@Req() req: ApiRequest, @Query() query: Record<string, unknown>) {
+    return this.read(req, query, false);
+  }
+
+  @Get("practice")
+  async practice(@Req() req: ApiRequest, @Query() query: Record<string, unknown>) {
+    return this.read(req, query, true);
+  }
+
+  private async read(req: ApiRequest, query: Record<string, unknown>, practice: boolean) {
     const user = await requireIdentity(req);
     if (Object.keys(query).some((key) => !FILTERS.has(key)))
       fail("Filtro inválido.", 400);
@@ -51,24 +62,25 @@ export class CatalogController {
     // As geradas por IA ficam fora do banco padrão; só aparecem pedidas (origin=generated).
     const origin = text(query.origin, 12);
     if (origin && origin !== "generated") fail("Origem inválida.", 400);
+    if (practice && (origin || query.limit !== undefined || query.offset !== undefined))
+      fail("Use a busca inteira de questões oficiais.", 400);
     const limit = integer(query.limit, 20, 1, 50);
     const offset = integer(query.offset, 0, 0, 1000000);
 
     // One statement keeps the page, all counts and global facets in the same
     // snapshot. Only current published pointers enter any public aggregate.
-    const result = await db.query(
-      `WITH published AS (
+    const filtered = `WITH published AS (
         SELECT q.id,q.title,q.topic,COALESCE(q.subject,q.topic) AS subject,q.prompt,q.origin,q.author_credit AS "authorCredit",q.demonstration,
           q.version_number AS "versionNumber",q.source_question_number AS "questionNumber",
-          CASE WHEN q.topic=ANY($8::text[]) THEN q.topic ELSE NULL END AS area,
+          CASE WHEN q.topic=ANY($6::text[]) THEN q.topic ELSE NULL END AS area,
           s.year,s.modality,s.id AS "editionId",s.exam_family_id AS "familyId",
           EXISTS(SELECT 1 FROM answer a WHERE a.question_id=q.id AND a.owner_id=$1) AS answered
         FROM editorial_question c
         JOIN question_version q ON q.id=c.current_version_id
         LEFT JOIN source_document s ON s.id=q.exam_source_id AND s.kind='EXAM'
         WHERE q.editorial_status='PUBLISHED' AND ${familyEnabledSql("q")}
-          AND (q.origin='AI_GENERATED')=($9='generated') AND ($11::text[] IS NULL OR EXISTS (
-            SELECT 1 FROM unnest($11::text[]) AS scope(id) WHERE ${questionInTrackSql("scope.id", "q")}
+          AND (q.origin='AI_GENERATED')=($7='generated') AND ($8::text[] IS NULL OR EXISTS (
+            SELECT 1 FROM unnest($8::text[]) AS scope(id) WHERE ${questionInTrackSql("scope.id", "q")}
           ))
       ), filtered AS (
         SELECT * FROM published
@@ -77,25 +89,38 @@ export class CatalogController {
           AND ($3='' OR subject=$3)
           AND ($4='' OR ($4='unclassified' AND area IS NULL) OR area=$4)
           AND ($5::integer IS NULL OR year=$5)
-      ), counts AS (
+      )`;
+    const params = [user.id, search, topic, area, year, areas.map(a => a.name), origin, track];
+    if (practice) {
+      const [result, covers] = await Promise.all([
+        db.query(filtered + practicePlan(), params), titlePages(null).catch(() => null),
+      ]);
+      const { active, items } = result.rows[0].plan;
+      return { active, items: items.map(({ edition, ...item }: PlanItem) => ({
+        ...item, cover: covers?.get(edition)?.url ?? null,
+      })) };
+    }
+    const result = await db.query(
+      filtered + `, counts AS (
         SELECT count(*)::integer AS total,
           count(*) FILTER (WHERE answered)::integer AS answered FROM filtered
       ), page_bounds AS (
-        SELECT LEAST($7::integer,GREATEST(0,((total-1)/$6::integer)*$6::integer)) AS effective_offset FROM counts
+        SELECT LEAST($10::integer,GREATEST(0,((total-1)/$9::integer)*$9::integer)) AS effective_offset FROM counts
       )
       SELECT json_build_object(
         'items',COALESCE((SELECT json_agg(i ORDER BY i.year DESC NULLS FIRST,i.modality,i."questionNumber" NULLS FIRST,i.id) FROM (
           SELECT id,title,topic,subject,origin,"authorCredit",demonstration,"versionNumber",answered,
             area,year,modality,"questionNumber","editionId","familyId"
-          FROM filtered ORDER BY ${CATALOG_ORDER} LIMIT $6 OFFSET (SELECT effective_offset FROM page_bounds)
+          FROM filtered ORDER BY ${CATALOG_ORDER} LIMIT $9 OFFSET (SELECT effective_offset FROM page_bounds)
         ) i),'[]'::json),
         'total',(SELECT total FROM counts),
+        'hasOfficial',EXISTS(SELECT 1 FROM filtered WHERE origin='OFFICIAL'),
         'answeredTotal',(SELECT answered FROM counts),
         'sources',COALESCE((SELECT json_agg(source ORDER BY source.count DESC,source.name) FROM (
           SELECT COALESCE("familyId",'Autorais') AS name,count(*)::integer AS count
           FROM filtered GROUP BY "familyId"
         ) source),'[]'::json),
-        'limit',$6::integer,'offset',(SELECT effective_offset FROM page_bounds),
+        'limit',$9::integer,'offset',(SELECT effective_offset FROM page_bounds),
         'summary',(SELECT json_build_object(
           'total',count(*)::integer,
           'answered',count(*) FILTER (WHERE answered)::integer,
@@ -115,7 +140,7 @@ export class CatalogController {
         'facets',json_build_object(
           'areas',COALESCE((SELECT json_agg(json_build_object(
             'name',u.name,'slug',u.slug,'count',(SELECT count(*)::integer FROM published p WHERE p.area=u.name)
-          ) ORDER BY u.ordinality) FROM unnest($8::text[],$10::text[]) WITH ORDINALITY u(name,slug,ordinality)),'[]'::json),
+          ) ORDER BY u.ordinality) FROM unnest($6::text[],$11::text[]) WITH ORDINALITY u(name,slug,ordinality)),'[]'::json),
           'unclassified',(SELECT count(*)::integer FROM published WHERE area IS NULL),
           'topics',COALESCE((SELECT json_agg(t.subject ORDER BY t.subject) FROM (
             SELECT DISTINCT subject FROM published
@@ -125,9 +150,34 @@ export class CatalogController {
           ) y),'[]'::json)
         )
       ) AS catalog`,
-      [user.id, search, topic, area, year, limit, offset, areas.map((a) => a.name), origin,
-        areas.map((a) => a.slug), track],
+      [...params, limit, offset, areas.map(a => a.slug)],
     );
     return result.rows[0].catalog;
   }
+}
+
+// Uma questão por família a cada volta, priorizando inéditas dentro de cada família.
+// A projeção omite o enunciado, a resposta e o gabarito.
+type PlanItem = { id: string; edition: string; family: string; year: number; number: number };
+function practicePlan() {
+  return `, eligible AS (${eligible("OFFICIAL_ONLY")}),
+  pool AS (
+    SELECT f.id,f."editionId",f."familyId",f.year,f."questionNumber",${SEEN.replaceAll("$OWNER", "$1")} AS seen
+    FROM filtered f JOIN eligible e ON e.id=f.id
+  ), editions AS (
+    SELECT *,row_number() OVER (PARTITION BY "editionId" ORDER BY seen,"questionNumber",id) AS in_edition
+    FROM pool
+  ), ranked AS (
+    SELECT *,row_number() OVER (PARTITION BY "familyId" ORDER BY seen,in_edition,year DESC,id) AS turn
+    FROM editions
+  ), chosen AS (
+    SELECT * FROM ranked ORDER BY turn,"familyId" LIMIT 30
+  )
+  SELECT json_build_object(
+    'active',(SELECT json_build_object('id',id,'size',size) FROM practice_attempt
+      WHERE owner_id=$1 AND state='IN_PROGRESS'),
+    'items',COALESCE((SELECT json_agg(json_build_object(
+      'id',id,'edition',"editionId",'family',"familyId",'year',year,'number',"questionNumber"
+    ) ORDER BY turn,"familyId") FROM chosen),'[]'::json)
+  ) AS plan`;
 }

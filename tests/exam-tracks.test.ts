@@ -343,3 +343,32 @@ test("a practice started in a track selects only its content and keeps the track
   assert.equal(listed.active.track, "pnd-computacao");
   assert.equal((await post(`practice/${attempt.id}/cancel`, {})).status, 200);
 });
+
+test("o treino usa a busca inteira, intercala provas e fixa só versões oficiais elegíveis", async () => {
+  const route = `catalog/practice?q=${search}&tracks=pnd-computacao,enade-computacao`;
+  const { items, active } = await json(route);
+  assert.equal(active, null);
+  assert.equal(items.length, 12);
+  assert.deepEqual(items.slice(0, 5).map((row: { family: string }) => row.family), ["ENADE","PND","ENADE","PND","PND"]);
+  assert.deepEqual(Object.keys(items[0]).sort(), ["cover","family","id","number","year"]);
+  assert.equal((await json(route + "&area=Sociedade+e+ética")).items.length, 1);
+  assert.equal((await json(route + "&year=2001")).items.length, 0);
+  for (const filter of ["offset=20","origin=generated","limit=1"]) assert.equal((await get(route + "&" + filter)).status, 400);
+
+  const catalogIds = items.slice(0, 4).map((row: { id: string }) => row.id);
+  const body = { requestId: randomUUID(), size: 4, area: null, source: "OFFICIAL_ONLY", catalogIds };
+  for (const invalid of [{ size: 3 }, { catalogIds: Array(4).fill(catalogIds[0]) }, { source: "MIXED" }, { catalogIds: [] }])
+    assert.equal((await post("practice", { ...body, ...invalid })).status, 400);
+  for (const invalid of [{ track: "pnd-computacao" }, { area: "Redes" }, { catalogIds: [...catalogIds.slice(0, 3), "missing"] }])
+    assert.equal((await post("practice", { ...body, ...invalid })).status, 409);
+  const response = await post("practice", body);
+  assert.equal(response.status, 201);
+  const attempt = await response.json();
+  assert.equal(attempt.fromCatalog, true);
+  assert.equal(attempt.track, null);
+  assert.deepEqual(attempt.items.map((item: {question: {id: string}}) => item.question.id), catalogIds);
+  assert.deepEqual((await json(route)).active, { id: attempt.id, size: 4 });
+  assert.equal((await (await post("practice", body)).json()).id, attempt.id);
+  assert.equal((await post("practice", { ...body, catalogIds: [...catalogIds].reverse() })).status, 409);
+  assert.equal((await post(`practice/${attempt.id}/cancel`, {})).status, 200);
+});

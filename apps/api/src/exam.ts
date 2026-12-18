@@ -9,7 +9,7 @@ import { trackParam } from "./tracks.js";
 import { imageView, type QuestionImage } from "./question-images.js";
 import { publicExam, sourceFields, type Source } from "./source-store.js";
 import { errorCounts } from "./progress.js";
-import { eligible, PRACTICE_SOURCES, type PracticeSource } from "./practice-eligibility.js";
+import { eligible, SEEN, PRACTICE_SOURCES, type PracticeSource } from "./practice-eligibility.js";
 import { formatDiscursiveSummary } from "./practice-discursive.js";
 import { blockOf, blueprintForSource, MAX_EDITION_QUESTIONS, type BlueprintBlock } from "./exam-blueprint.js";
 import { publicExplanationCredit } from "./public-explanation-credit.js";
@@ -25,11 +25,6 @@ const SIZES = [3, 10, 20, 30];
 const AREA_SIZES = [3, 5, 10, 20, 30];
 /** Treino cronometrado: tempo médio por objetiva numa prova de 4 h. */
 const MINUTES_PER_QUESTION = 4;
-// Questão já vista pela pessoa: respondida no estudo ou aplicada em treino/prova.
-const SEEN = `(EXISTS(SELECT 1 FROM answer a JOIN question_version av ON av.id=a.question_id
-    WHERE a.owner_id=$OWNER AND av.question_id=e.question_id)
-  OR EXISTS(SELECT 1 FROM practice_item pi JOIN practice_attempt pa ON pa.id=pi.attempt_id
-    WHERE pa.owner_id=$OWNER AND pi.question_id=e.question_id))`;
 type RetryPart = "INCORRECT" | "UNANSWERED" | null;
 export type Attempt = {
   id: string; size: number; area: string | null; state: "IN_PROGRESS" | "COMPLETED";
@@ -38,6 +33,7 @@ export type Attempt = {
   pausedAt: Date | null; remainingMs: number | null;
   /** ERRORS: erros do caderno prontos para revisão; RETRY: erradas de outro treino. */
   focus: "ERRORS" | "RETRY" | null;
+  fromCatalog: boolean;
   retryPart: RetryPart;
   retryOf: string | null;
   /** De onde vêm as questões do treino parcial: oficiais, geradas por IA ou misturadas. */
@@ -73,7 +69,7 @@ type Item = {
 // Tolerância para a última gravação feita no limite do prazo chegar ao servidor.
 const DEADLINE_GRACE = "15 seconds";
 export const ATTEMPT_FIELDS = `p.id,p.size,p.area,p.state,p.created_at AS "createdAt",p.finished_at AS "finishedAt",p.summary,
-  p.kind,p.format_year AS "formatYear",p.focus,p.retry_part AS "retryPart",p.retry_of AS "retryOf",p.source,p.track_id AS track,p.exam_source_id AS "examSourceId",p.paused_at AS "pausedAt",
+  p.from_catalog AS "fromCatalog",p.kind,p.format_year AS "formatYear",p.focus,p.retry_part AS "retryPart",p.retry_of AS "retryOf",p.source,p.track_id AS track,p.exam_source_id AS "examSourceId",p.paused_at AS "pausedAt",
   p.deadline_at + p.paused_ms * interval '1 millisecond' AS "deadlineAt",
   CASE WHEN p.deadline_at IS NOT NULL AND p.state='IN_PROGRESS' THEN GREATEST(0, extract(epoch FROM
     p.deadline_at + p.paused_ms * interval '1 millisecond' - COALESCE(p.paused_at, clock_timestamp())) * 1000)::integer END AS "remainingMs",
@@ -95,7 +91,7 @@ function attemptSummary(row: Attempt) {
   return {
     id: row.id, state: row.state, size: row.size, area: row.area,
     createdAt: row.createdAt, finishedAt: row.finishedAt, answered: row.answered,
-    kind: row.kind, formatYear: row.formatYear, focus: row.focus, retryPart: row.retryPart, source: row.source, track: row.track,
+    fromCatalog: row.fromCatalog, kind: row.kind, formatYear: row.formatYear, focus: row.focus, retryPart: row.retryPart, source: row.source, track: row.track,
     deadlineAt: row.deadlineAt, pausedAt: row.pausedAt, remainingMs: row.remainingMs,
   };
 }
@@ -345,6 +341,7 @@ async function setPaused(req: ApiRequest, rawId: string, paused: boolean) {
 }
 
 type StartPracticeInput = {
+  catalogIds: string[] | null;
   requestId: string;
   size: number;
   area: string | null;
@@ -368,14 +365,20 @@ function parseStartPracticeBody(data: Record<string, unknown>, areaNames: string
   if (part !== undefined && (focus !== "RETRY" || (part !== "INCORRECT" && part !== "UNANSWERED")))
     return fail("Escolha as erradas ou as questões em branco.", 400);
   if (focus && source !== "OFFICIAL") return fail("Treino de erros usa as questões em que você errou.", 400);
+  const ids = data.catalogIds;
+  if (ids !== undefined && (source !== "OFFICIAL_ONLY" || focus || data.retryOf !== undefined
+    || !Array.isArray(ids) || ids.length !== data.size || new Set(ids).size !== ids.length
+    || ids.some(id => typeof id !== "string" || !id || id.length > 256 || id.includes("\0"))))
+    return fail("Seleção de questões inválida.", 400);
   const rawSize = focus ? 1 : data.size; // o tamanho vem da seleção
   if (typeof data.requestId !== "string" || !UUID.test(data.requestId)
     || typeof rawSize !== "number" || !Number.isInteger(rawSize) || rawSize < 1 || rawSize > 30
     || !(data.timed === undefined || typeof data.timed === "boolean")
     || !(data.area === null || typeof data.area === "string" && areaNames.includes(data.area))
-    || (data.area === null && !focus && !SIZES.includes(rawSize)))
+    || (data.area === null && !focus && !ids && !SIZES.includes(rawSize)))
     return fail("Escolha 3, 10, 20 ou 30 questões, ou uma área com a quantidade disponível.", 400);
   return {
+    catalogIds: Array.isArray(ids) ? ids : null,
     requestId: data.requestId,
     size: rawSize,
     area: data.area as string | null,
@@ -385,6 +388,30 @@ function parseStartPracticeBody(data: Record<string, unknown>, areaNames: string
     retryPart: part ?? null,
     source,
   };
+}
+
+async function sameSelection(client: PoolClient, attemptId: string, ids: string[]) {
+  const items = await client.query<{ version_id: string }>(
+    "SELECT version_id FROM practice_item WHERE attempt_id=$1 ORDER BY position", [attemptId]);
+  return items.rows.length === ids.length && items.rows.every((row, i) => row.version_id === ids[i]);
+}
+
+async function practiceSelection(client: PoolClient, owner: string, input: StartPracticeInput, track: string | null) {
+  if (input.focus) return focusSelection(client, owner, input.focus, input.retryOf, track, input.retryPart);
+  type Selected = { id: string; question_id: string };
+  // Revalidar as versões na criação. Nunca substituir uma questão retirada por outra.
+  if (input.catalogIds) {
+    return (await client.query<Selected>(
+      `WITH eligible AS (${eligible("OFFICIAL_ONLY", "$3")})
+       SELECT e.id,e.question_id FROM unnest($1::text[]) WITH ORDINALITY picked(id,n)
+       JOIN eligible e ON e.id=picked.id WHERE ($2::text IS NULL OR e.topic=$2) ORDER BY picked.n`,
+      [input.catalogIds, input.area, track])).rows;
+  }
+  return (await client.query<Selected>(
+    `WITH eligible AS (${eligible(input.source, "$4")}) SELECT e.id,e.question_id FROM eligible e
+      WHERE ($1::text IS NULL OR e.topic=$1) ORDER BY ${SEEN.replaceAll("$OWNER", "$3")},random() LIMIT $2`,
+    [input.area, input.size, owner, track],
+  )).rows;
 }
 
 // Mesma regra para total, inéditas e simulado por área. As tabelas são CTEs fixas.
@@ -424,9 +451,9 @@ export class PracticeController {
           FROM unnest($2::text[],$4::text[]) WITH ORDINALITY a(name,slug,ordinality)),'[]'::json),
         'officialOnly',${sourceCounts("official_only")},
         'generated',${sourceCounts("generated")},
-        'active',(SELECT row_to_json(a) FROM (SELECT id,state,size,area,kind,"formatYear",focus,"retryPart",source,track,"createdAt","finishedAt",answered FROM owned WHERE state='IN_PROGRESS') a),
+        'active',(SELECT row_to_json(a) FROM (SELECT id,state,size,area,kind,"formatYear","fromCatalog",focus,"retryPart",source,track,"createdAt","finishedAt",answered FROM owned WHERE state='IN_PROGRESS') a),
         'recent',COALESCE((SELECT json_agg(a ORDER BY a."finishedAt" DESC,a.id DESC) FROM (
-          SELECT id,state,size,area,kind,"formatYear",focus,"retryPart",source,track,"createdAt","finishedAt",answered FROM owned
+          SELECT id,state,size,area,kind,"formatYear","fromCatalog",focus,"retryPart",source,track,"createdAt","finishedAt",answered FROM owned
           WHERE state='COMPLETED' ORDER BY "finishedAt" DESC,id DESC LIMIT 5
         ) a),'[]'::json)
       ) AS availability`, [user.id, areas.map((a) => a.name), track, areas.map((a) => a.slug)],
@@ -438,7 +465,7 @@ export class PracticeController {
   @Post()
   async start(@Req() req: ApiRequest, @Body() body: unknown) {
     await requireIdentity(req); noQuery(req);
-    const data = closed(body, ["requestId", "size", "area", "timed", "focus", "retryOf", "retryPart", "source", "track"]);
+    const data = closed(body, ["requestId", "size", "area", "timed", "focus", "retryOf", "retryPart", "source", "track", "catalogIds"]);
     const track = await trackParam(data.track);
     const areaNames = (await trackAreas(track)).map((area) => area.name);
     const input = parseStartPracticeBody(data, areaNames);
@@ -454,7 +481,8 @@ export class PracticeController {
         if ((!input.focus && (previous.size !== input.size || previous.area !== input.area))
           || previous.retryOf !== input.retryOf || previous.retryPart !== input.retryPart
           || previous.focus !== input.focus || previous.source !== input.source || Boolean(previous.deadlineAt) !== input.timed
-          || previous.track !== track)
+          || previous.track !== track || previous.fromCatalog !== !!input.catalogIds
+          || (input.catalogIds && !await sameSelection(client, previous.id, input.catalogIds)))
           fail("Esta solicitação já iniciou um treino com outra configuração.", 409);
         const dto = await view(client, previous);
         await client.query("COMMIT");
@@ -463,19 +491,16 @@ export class PracticeController {
       if ((await client.query("SELECT 1 FROM practice_attempt WHERE owner_id=$1 AND state='IN_PROGRESS'", [user.id])).rowCount)
         fail("Você já tem um treino em andamento. Retome-o antes de iniciar outro.", 409);
       let targetSize = input.size;
-      if (!input.focus && input.area !== null && !AREA_SIZES.includes(targetSize)) {
+      if (!input.catalogIds && !input.focus && input.area !== null && !AREA_SIZES.includes(targetSize)) {
         // Fora de 3/5/10/20/30, só vale "todas da área": o tamanho é o total publicado dela.
         const available = (await client.query(
           `WITH eligible AS (${eligible(input.source, "$2")}) SELECT count(*)::integer AS n FROM eligible WHERE topic=$1`,
           [input.area, track])).rows[0].n;
         if (targetSize !== available) fail("Escolha 3, 5, 10, 20, 30 ou todas as questões da área.", 400);
       }
-      // Inéditas para a pessoa primeiro; depois as já vistas, em ordem aleatória.
-      const selected = input.focus ? await focusSelection(client, user.id, input.focus, input.retryOf, track, input.retryPart) : (await client.query<{ id: string; question_id: string }>(
-        `WITH eligible AS (${eligible(input.source, "$4")}) SELECT e.id,e.question_id FROM eligible e
-          WHERE ($1::text IS NULL OR e.topic=$1) ORDER BY ${SEEN.replaceAll("$OWNER", "$3")},random() LIMIT $2`,
-        [input.area, targetSize, user.id, track],
-      )).rows;
+      const selected = await practiceSelection(client, user.id, input, track);
+      if (input.catalogIds && selected.length !== targetSize)
+        fail("O acervo mudou. Atualize a seleção antes de começar.", 409);
       if (input.focus && !selected.length)
         fail(input.focus === "ERRORS" ? "Nenhum erro pronto para revisar agora." : "Nada para refazer neste treino.", 409);
       if (input.focus) targetSize = selected.length;
@@ -483,9 +508,9 @@ export class PracticeController {
         fail("Ainda não há questões publicadas suficientes para esse tamanho. Escolha outra quantidade ou área.", 409);
       const id = randomUUID();
       await client.query(
-        `INSERT INTO practice_attempt(id,owner_id,request_id,size,area,deadline_at,focus,retry_of,source,track_id,retry_part)
-         VALUES($1,$2,$3,$4,$5,CASE WHEN $6::boolean THEN clock_timestamp() + make_interval(mins => $4::integer * $7::integer) END,$8,$9,$10,$11,$12)`,
-        [id, user.id, input.requestId, targetSize, input.area, input.timed, MINUTES_PER_QUESTION, input.focus, input.retryOf, input.source, track, input.retryPart]);
+        `INSERT INTO practice_attempt(id,owner_id,request_id,size,area,deadline_at,focus,retry_of,source,track_id,retry_part,from_catalog)
+         VALUES($1,$2,$3,$4,$5,CASE WHEN $6::boolean THEN clock_timestamp() + make_interval(mins => $4::integer * $7::integer) END,$8,$9,$10,$11,$12,$13)`,
+        [id, user.id, input.requestId, targetSize, input.area, input.timed, MINUTES_PER_QUESTION, input.focus, input.retryOf, input.source, track, input.retryPart, !!input.catalogIds]);
       for (const [index, row] of selected.entries()) {
         await client.query("INSERT INTO practice_item(attempt_id,position,question_id,version_id) VALUES($1,$2,$3,$4)", [id, index + 1, row.question_id, row.id]);
       }
