@@ -39,7 +39,9 @@ type FanGeometry = { width: number; height: number; radius: number; x: number; y
 /** Ângulo de cada carta aberta no leque, da frente para trás; as demais ficam sob a da frente. */
 const FAN_ANGLES = [0, -8, 8, -16, 16];
 /** Parte do percurso usada para escalonar o pouso, na ordem de leitura da estante. */
-const STAGGER = 0.3;
+const STAGGER = 0.22;
+// Um gesto rápido ainda deve mostrar o desdobramento na prateleira.
+const FLIGHT_MS = 460;
 /** Abertura do leque com o ponteiro ou o foco em cima. */
 const HOVER_SPREAD = 1.2;
 /** Atraso entre cartas quando o leque abre. */
@@ -67,6 +69,8 @@ export class CoverFlight {
   private readonly rows: HTMLElement[];
   private fan: FanGeometry = { width: 0, height: 0, radius: 0, x: 0, y: 0 };
   private departure = 0;
+  private progress = 0;
+  private lastFrame = 0;
   private end = 1;
   private still = true;
   private spread = 0;
@@ -192,9 +196,11 @@ export class CoverFlight {
       x: pileBox.left - pageBox.left + pileBox.width / 2,
       y: pileBox.top - pageBox.top + pileBox.height / 2 - drop / 2,
     };
+    const shelfBox = shelf.getBoundingClientRect();
     for (const card of this.cards) {
       const slot = card.book.el.getBoundingClientRect();
-      card.onShelf = slot.width > 0;
+      // Na prateleira horizontal, não atravesse a tela para uma vaga fora da vista.
+      card.onShelf = slot.width > 0 && slot.right > shelfBox.left && slot.left < shelfBox.right;
       card.to = {
         x: slot.left - pageBox.left + slot.width / 2,
         y: slot.top - pageBox.top + card.book.cover.offsetHeight / 2,
@@ -204,32 +210,45 @@ export class CoverFlight {
       card.el.style.height = `${this.fan.height}px`;
     }
     const targetTop = target.getBoundingClientRect().top + scrollY;
-    const shelfTop = shelf.getBoundingClientRect().top + scrollY;
+    const shelfTop = shelfBox.top + scrollY;
     // O pouso termina quando a seção da busca chega ao topo (menos a margem de
     // rolagem, que desconta o cabeçalho fixo).
     const margin = parseFloat(getComputedStyle(target).scrollMarginTop || "0");
     this.end = Math.max(1, targetTop - margin - 1);
     // Preserve a leitura e o toque até a abertura começar a sair da tela.
-    this.departure = Math.min(this.end * 0.45, Math.max(0, pileBox.top + scrollY - margin));
+    this.departure = Math.min(this.end * 0.12, Math.max(0, pileBox.top + scrollY - margin));
     this.still = lessMotion() || shelfTop < innerHeight * SHELF_IN_FOLD;
+  }
+
+  // Siga o dedo em movimentos lentos. Em um salto, limite só a velocidade das
+  // capas. A rolagem, o foco e os links continuam respondendo imediatamente.
+  private flightProgress() {
+    const goal = this.still ? 0 : clamp01((scrollY - this.departure) / (this.end - this.departure));
+    const now = performance.now();
+    const step = Math.min(50, now - this.lastFrame) / FLIGHT_MS;
+    this.lastFrame = now;
+    if (!this.ready || this.still || scrollY <= this.departure || scrollY > this.end + innerHeight / 2) return goal;
+    if (Math.abs(goal - this.progress) <= step) return goal;
+    this.schedule();
+    return this.progress + Math.sign(goal - this.progress) * step;
   }
 
   private frame() {
     this.pending = 0;
     if (this.stale) this.measure();
-    const progress = this.still ? 0 : clamp01((scrollY - this.departure) / (this.end - this.departure));
+    const progress = this.progress = this.flightProgress();
     this.parts.layer.classList.toggle("is-flying", progress > 0);
     this.parts.layer.classList.toggle("is-resting", this.ready && progress === 0);
     const last = Math.max(1, this.cards.length - 1);
     for (const card of this.cards) {
       const fanned = card.slot < this.angles.length;
-      const landing = easeInOut(clamp01((progress - (STAGGER * card.order) / last) / (1 - STAGGER)));
-      const flying = !this.still && card.onShelf ? landing : 0;
+      const landing = clamp01((progress - (STAGGER * card.order) / last) / (1 - STAGGER));
+      const flying = this.still ? 0 : landing;
       this.place(card, fanned ? this.angles[card.slot] * this.spread : 0, flying);
       // As cartas de baixo do leque aparecem só depois de sair dele.
-      card.el.style.opacity = fanned ? "" : String(clamp01(flying * 4));
-      card.el.classList.toggle("is-landed", flying >= 1 || (!card.onShelf && progress > 0));
-      card.book.el.classList.toggle("is-aloft", !this.still && flying < 1);
+      card.el.style.opacity = fanned ? "" : String(clamp01((flying - 0.4) * 5));
+      card.el.classList.toggle("is-landed", flying >= 1 || (!card.onShelf && (!fanned || flying >= 0.32)));
+      card.book.el.classList.toggle("is-aloft", card.onShelf && !this.still && flying < 1);
     }
   }
 
@@ -238,9 +257,13 @@ export class CoverFlight {
     const { width, height, radius, x, y } = this.fan;
     const fromX = x + radius * Math.sin(angle * RAD);
     const fromY = y + radius * (1 - Math.cos(angle * RAD));
-    const cx = lerp(fromX, card.to.x, t);
-    const cy = lerp(fromY, card.to.y, t);
+    // A capa atravessa a busca por trás e só então desliza de lado até a
+    // vaga. Separar os eixos deixa o pouso visível sem cobrir os controles.
+    const fall = easeInOut(clamp01(t / 0.68));
+    const settle = easeInOut(clamp01((t - 0.42) / 0.58));
+    const cx = card.onShelf ? lerp(fromX, card.to.x, 0.3 * fall + 0.7 * settle) : fromX;
+    const cy = lerp(fromY, card.to.y, fall);
     card.el.style.transform =
-      `translate(${cx - width / 2}px, ${cy - height / 2}px) rotate(${angle * (1 - t)}deg) scale(${lerp(1, card.to.scale, t)})`;
+      `translate(${cx - width / 2}px, ${cy - height / 2}px) rotate(${angle * (1 - settle)}deg) scale(${lerp(1, card.to.scale, fall)})`;
   }
 }

@@ -72,3 +72,12 @@ small, .note { display: block; color: var(--color-text-muted); font: 450 var(--t
 @keyframes spread { from { opacity: .55; transform: translateY(6px) rotate(0deg); } }
 @keyframes ink { from { transform: scaleX(0); } }
 @keyframes settle { from { opacity: .7; transform: translateY(7px); } }
+
+/* As capas se abrem uma vez ao entrar na disciplina, sem movimento na leitura. */
+@media (prefers-reduced-motion: no-preference) {
+  .covers img { animation: spread 420ms var(--spring-gentle) backwards; }
+  .covers img:nth-child(2) { animation-delay: 55ms; }
+}
+@keyframes spread {
+  from { transform: translateY(6px) rotate(-2deg); }
+}

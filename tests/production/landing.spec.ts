@@ -249,6 +249,22 @@ test("mapa respeita o tamanho oficial, mostra lacunas sem link e abre uma questÃ
   expect(errors).toEqual([]);
 });
 
+test("o leque sai cedo, pousa apÃ³s um salto e volta ao subir", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto(ORIGIN + "/");
+  const front = page.locator(".in-card.is-front.has-cover");
+  await expect(front).toBeVisible();
+  await page.evaluate(() => scrollTo({ top: 160, behavior: "instant" }));
+  await expect(page.locator(".in-flight")).toHaveClass(/is-flying/);
+  await expect(front).toBeInViewport();
+  await page.locator("#isso-ja-caiu").evaluate(el => el.scrollIntoView({ behavior: "instant" }));
+  await expect(page.locator(".vt-book.is-aloft")).toHaveCount(0);
+  await expect(front).toBeHidden();
+  await page.evaluate(() => scrollTo({ top: 0, behavior: "instant" }));
+  await expect(front).toBeInViewport();
+  await expect(page.locator(".in-flight")).toHaveClass(/is-resting/);
+});
+
 test("a paused or reversed flight never paints over the mobile search", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto(ORIGIN + "/");
