@@ -29,7 +29,7 @@ test.beforeAll(async () => {
     for (const [index, year] of YEARS.entries()) {
       const exam = await insertExam(client, "ENADE", year, "computacao", "BACHARELADO", covers[index]);
       for (const number of [1, 2, 3]) {
-        const subject = number === 2 && year !== 2094 ? `uma ${TERM} binária de busca` : "um grafo dirigido";
+        const subject = year === 2095 && number === 2 ? "uma árvore AVL" : number === 2 && year !== 2094 ? `uma ${TERM} binária de busca` : "um grafo dirigido";
         await insertOfficial(client, exam, number, "Algoritmos", `TEST ONLY ${year}: questão ${number} sobre ${subject}, longa o bastante para a lista.`);
       }
     }
@@ -674,4 +674,22 @@ test("swiping the covers changes the edition without following its link or locki
   } finally {
     await page.close();
   }
+});
+
+test("a busca no celular deixa a única questão à vista e Enter abre o resultado atual", async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 844 });
+  await page.goto(ORIGIN);
+  const field = search(page);
+  await field.click();
+  await field.fill("árvore AVL");
+  const link = page.locator(".in-results a");
+  await expect(link).toHaveCount(1);
+  await expect(link).toBeInViewport({ ratio: 1 });
+  await field.press("Enter");
+  await expect(page).toHaveURL(ORIGIN + "/enade/computacao/2095-bacharelado/q2");
+  await page.goBack();
+  await expect(field).toHaveValue("árvore AVL");
+  await field.fill("outro assunto");
+  await field.press("Enter");
+  await expect(page.locator("#in-count")).toContainText("Nada sobre");
 });

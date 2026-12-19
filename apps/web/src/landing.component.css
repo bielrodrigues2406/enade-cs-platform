@@ -201,6 +201,7 @@
   stroke-linecap: round;
 }
 .in-search input {
+  scroll-margin-top: calc(var(--header-height) + var(--space-3));
   min-width: 0;
   flex: 1;
   width: auto;
