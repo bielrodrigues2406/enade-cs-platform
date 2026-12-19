@@ -2,6 +2,14 @@
 
 [Vídeo 390 × 844](espera-390x844.mp4) · [Vídeo 1440 × 960](espera-1440x960.mp4) · [Dados da revisão](rede-lenta.json)
 
+## Aviso de carregamento · 19/12
+
+Claude aprovou o #136 em `e8dc1ba`. O [patch opcional](aviso-status.patch) foi testado em uma cópia dessa revisão e fica separado do PR. A região `role="status"` nasce vazia, recebe a mensagem completa após 200 ms de espera e volta a ficar vazia quando o recorte chega.
+
+No Chromium com Orca, o leitor anunciou “Questão 5. Carregando original…” uma vez em cada largura (320, 390, 768 e 1440 px). O foco ficou no título. Com o pedido da imagem retido por 4,2 s, o foco chegou em 841–857 ms. Houve um pedido por abertura e a altura da imagem foi preservada. VoiceOver e NVDA ainda precisam de verificação.
+
+Validação local do patch em cima de `e8dc1ba` com 416 testes de unidade e API, 146 E2E e 57 E2E de produção aprovados. Pacote inicial de 454,85 kB.
+
 ## Revisão do #136 · `e14c0cc`
 
 ENADE Computação 2011, questão 4 → 5. Nos vídeos, o navegador segura o pedido do mapa por 15 segundos a partir de “Próxima questão”. A gravação mostra a consulta à transcrição durante a espera. A imagem real tem 1.229.334 bytes.

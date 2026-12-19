@@ -1,0 +1,81 @@
+diff --git a/apps/web/src/question-content.component.css b/apps/web/src/question-content.component.css
+index 15c87fe..d4c6bc4 100644
+--- a/apps/web/src/question-content.component.css
++++ b/apps/web/src/question-content.component.css
+@@ -153,18 +153,21 @@
+   background: var(--color-paper);
+   justify-items: center;
+ }
+-/* O aviso ocupa a primeira imagem sem alterar a altura da folha. */
+-.original-loading {
++/* A região existe vazia antes do anúncio e não desloca a folha. */
++.original-status {
+   position: absolute;
+   grid-area: 1 / 1;
+   inset: 0;
++  pointer-events: none;
++  display: grid;
++}
++.original-loading {
+   display: grid;
+   place-items: center;
+   background: var(--color-study-soft);
+   border-radius: var(--radius-sm);
+   color: var(--color-text-muted);
+   font-size: var(--text-sm);
+-  pointer-events: none;
+ }
+ :host(.study) .question-source {
+   margin-bottom: var(--space-3);
+diff --git a/apps/web/src/question-content.component.html b/apps/web/src/question-content.component.html
+index 794a1b1..d54ede6 100644
+--- a/apps/web/src/question-content.component.html
++++ b/apps/web/src/question-content.component.html
+@@ -51,15 +51,21 @@
+             [alt]="imageAlt(i)"
+             tabindex="-1" (click)="zoom.open($event, i)"
+           />
+-          @if (assistReading && variant === "page" && i === 0 && loadedOriginal() !== image.url) {
++        }
++      }
++      @if (assistReading && variant === "page") {
++        @let original = q.images![0].url;
++        <span class="original-status" role="status" aria-atomic="true">
++          @if (loadedOriginal() !== original && !failed().includes(original)) {
+             @defer (on timer(200ms)) {
+-              <span class="original-loading" role="status">
++              @let message = "Carregando original…";
++              <span class="original-loading">
+                 @if (source) { <span class="visually-hidden">Questão {{ source.questionNumber }}.&nbsp;</span> }
+-                Carregando original…
++                {{ message }}
+               </span>
+             }
+           }
+-        }
++        </span>
+       }
+     </div>
+     <figcaption>
+diff --git a/tests/production/public-pages.spec.ts b/tests/production/public-pages.spec.ts
+index df1cc10..397cc52 100644
+--- a/tests/production/public-pages.spec.ts
++++ b/tests/production/public-pages.spec.ts
+@@ -429,14 +429,15 @@ test("a próxima questão abre mesmo com o recorte travado e reserva o espaço d
+     await expect(page.getByRole("heading", { name: "Questão 2", exact: true })).toBeFocused({ timeout: 1300 });
+     const image = page.locator(".question-images img").first();
+     const notice = page.locator(".question-images [role=status]");
+-    await expect(notice).toBeVisible();
++    await expect(notice.locator(".original-loading")).toBeVisible();
+     await expect(notice).toHaveText("Questão 2. Carregando original…");
+     await expect(image).toHaveJSProperty("complete", false);
+     const height = await image.evaluate(img => img.clientHeight);
+     expect(height).toBeGreaterThan(0);
+     release();
+     await expect(image).toHaveJSProperty("naturalWidth", 32);
+-    await expect(notice).toHaveCount(0);
++    await expect(notice).toBeEmpty();
++    await expect(notice.locator(".original-loading")).toHaveCount(0);
+     expect(await image.evaluate(img => img.clientHeight)).toBe(height);
+   } finally {
+     release();
