@@ -91,7 +91,7 @@ test("a student takes the full edition exam with a countdown, pauses, leaves saf
   await expect(row.locator("img")).toHaveCount(0);
   await page.setViewportSize({ width: 1280, height: 900 });
   await page.screenshot({ path: "test-results/edition-setup-1280.png", fullPage: true });
-  await row.getByRole("button", { name: "Fazer esta prova" }).click();
+  await row.getByRole("button", { name: "Fazer esta prova ENADE 2096 · Bacharelado", exact: true }).click();
   await expect(page.getByRole("dialog", { name: "Começar a prova de 2096?" })).toContainText(/você pode pausar/i);
   await page.getByRole("button", { name: "Começar agora" }).click();
 
@@ -128,7 +128,7 @@ test("a student takes the full edition exam with a countdown, pauses, leaves saf
   await expect(blockedStart).toBeDisabled();
   await expect(blockedStart).toHaveAccessibleDescription(/Você já tem uma prova em andamento/);
   await expect(offer.getByText(/Retome ou cancele para começar outro/)).toBeVisible();
-  await expect(row.getByRole("button", { name: "Fazer esta prova" })).toHaveAccessibleDescription(/retome ou cancele/);
+  await expect(row.getByRole("button", { name: "Fazer esta prova ENADE 2096 · Bacharelado", exact: true })).toHaveAccessibleDescription(/retome ou cancele/);
   await offer.getByRole("button", { name: "Retomar agora" }).click();
   await expect(page.getByRole("heading", { name: "Prova pausada" })).toBeVisible();
   await page.getByRole("button", { name: "Continuar prova" }).click();
@@ -206,7 +206,7 @@ test("a student takes the full edition exam with a countdown, pauses, leaves saf
   await navigateTo(page, "Provas completas");
   const done = page.getByRole("region", { name: "Edições disponíveis" }).getByRole("listitem").filter({ hasText: "ENADE 2096" });
   await expect(done).toContainText("Sua última: 1 de 20");
-  await expect(done.getByRole("button", { name: "Refazer esta prova" })).toBeEnabled();
-  await done.getByRole("button", { name: "Ver resultado" }).click();
+  await expect(done.getByRole("button", { name: "Refazer esta prova ENADE 2096 · Bacharelado", exact: true })).toBeEnabled();
+  await done.getByRole("button", { name: "Ver resultado ENADE 2096 · Bacharelado", exact: true }).click();
   await expect(page.getByRole("heading", { name: "Resultado da prova" })).toBeVisible();
 });

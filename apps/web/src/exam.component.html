@@ -387,6 +387,7 @@
             }
             <ol class="edition-grid">
               @for (edition of visibleEditions(); track edition.id) {
+                @let editionName = edition.examFamily + ' ' + edition.year + ' · ' + modalityLabel(edition.modality);
                 <li class="edition-card" [class.is-chosen]="chosenEdition()?.id === edition.id" [class.is-done]="edition.lastResult">
                   @if (edition.cover; as cover) {
                     <img [src]="cover.url" alt="" [width]="cover.width" [height]="cover.height" loading="lazy" />
@@ -402,10 +403,14 @@
                   @if (edition.lastResult; as last) {
                     <p class="edition-last">
                       <span>Sua última: <strong>{{ last.correct }} de {{ last.total }}</strong> · {{ shortDate(last.finishedAt) }}</span>
-                      <button type="button" class="text-button" (click)="openAttempt(last.attemptId)" [disabled]="saving()">Ver resultado</button>
+                      <button type="button" class="text-button" (click)="openAttempt(last.attemptId)" [disabled]="saving()">
+                        Ver resultado<span class="visually-hidden"> {{ editionName }}</span>
+                      </button>
                     </p>
                   }
-                  <button [class.outline]="edition.lastResult" (click)="chosenEdition.set(edition); editionDialog.showModal()" [disabled]="saving() || !!data.active || chosenEdition()?.id === edition.id" [attr.aria-describedby]="data.active ? 'editions-active-note' : null">{{ edition.lastResult ? 'Refazer esta prova' : 'Fazer esta prova' }}</button>
+                  <button [class.outline]="edition.lastResult" (click)="chosenEdition.set(edition); editionDialog.showModal()" [disabled]="saving() || !!data.active || chosenEdition()?.id === edition.id" [attr.aria-describedby]="data.active ? 'editions-active-note' : null">
+                    {{ edition.lastResult ? 'Refazer esta prova' : 'Fazer esta prova' }}<span class="visually-hidden"> {{ editionName }}</span>
+                  </button>
                 </li>
               }
             </ol>
