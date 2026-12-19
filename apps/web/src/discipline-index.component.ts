@@ -1,4 +1,4 @@
-import { Component, input, output, signal } from "@angular/core";
+import { ChangeDetectorRef, Component, inject, input, output, signal } from "@angular/core";
 import { requestJson } from "./api-request";
 
 type Discipline = {
@@ -16,11 +16,14 @@ export class DisciplineIndexComponent {
   readonly navigate = output<string>();
   readonly entries = signal<Discipline[]>([]);
   readonly state = signal<"loading" | "ready" | "error">("loading");
+  private readonly view = inject(ChangeDetectorRef);
   private generation = 0;
 
   async open(dialog: HTMLDialogElement) {
     const generation = ++this.generation;
     this.state.set("loading");
+    // Retire as áreas antigas antes de o foco entrar no diálogo reaberto.
+    this.view.detectChanges();
     if (!dialog.open) dialog.showModal();
     dialog.scrollTop = 0;
     try {

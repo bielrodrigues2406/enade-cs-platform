@@ -391,7 +391,12 @@ test("disciplinas abrem o Banco global pelo início, refinam por área e sobrevi
   await expect(dialog.getByRole("button", { name: /Computação/ })).toBeVisible();
   await page.keyboard.press("Escape");
   await expect(trigger).toBeFocused();
-  await trigger.click();
+  // Verifique a reabertura no mesmo turno do clique, antes de a API devolver a nova lista.
+  const previousListVisible = await trigger.evaluate(button => {
+    (button as HTMLButtonElement).click();
+    return !!document.querySelector("app-discipline-index dialog[open] summary");
+  });
+  expect(previousListVisible).toBe(false);
   await dialog.getByText(/Ver .* áreas de Computação/).press("Enter");
   await dialog.getByRole("button", { name: /Algoritmos/ }).press("Enter");
   await expect(page).toHaveURL(/tracks=all&discipline=computacao&area=Algoritmos/);
