@@ -1,5 +1,15 @@
 # Gestos de leitura · [PR #135](https://github.com/bielrodrigues2406/enade-cs-platform/pull/135)
 
+## Após a atualização do Banco · [`2b785f3`](https://github.com/bielrodrigues2406/enade-cs-platform/commit/2b785f3)
+
+[390 × 844](banco-volta-390x844.mp4) · [1440 × 960](banco-volta-1440x960.mp4)
+
+Busca por “recursivo” em todas as provas. Na Q22 do POSCOMP 2023, riscamos A e escolhemos D. Avançamos à Q32 do ENADE 2021 e voltamos. A escolha e o risco reaparecem sem confirmar a resposta. No celular, deslize pelo título. No computador, use as setas com o foco fora dos rádios.
+
+Retorno à Q22 · [320 px](banco-volta-320.png) · [390 px](banco-volta-390.png) · [768 px](banco-volta-768.png) · [1440 px](banco-volta-1440.png)
+
+## Gravações anteriores
+
 [Angular e API](https://github.com/bielrodrigues2406/enade-cs-platform/commit/807b75f2da1dc4c658576babe5fed35ee96477fa) com o acervo local. Gravações em tempo real. Os círculos indicam toques.
 
 | Percurso | Celular | Computador |

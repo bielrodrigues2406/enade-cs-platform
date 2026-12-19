@@ -1,5 +1,15 @@
 # Voo das capas e resposta no treino · [PR #134](https://github.com/bielrodrigues2406/enade-cs-platform/pull/134)
 
+## Após a atualização do Banco · [`315b814`](https://github.com/bielrodrigues2406/enade-cs-platform/commit/315b814)
+
+[390 × 844](voo-disciplina-390x844.mp4) · [1440 × 960](voo-disciplina-1440x960.mp4)
+
+Do voo das capas até Matemática, ENADE e as cinco questões de 2014. O vídeo mostra uma rolagem rápida, a volta ao topo e a descida gradual.
+
+Capas em movimento · [320 px](voo-disciplina-320.png) · [390 px](voo-disciplina-390.png) · [768 px](voo-disciplina-768.png) · [1440 px](voo-disciplina-1440.png)
+
+## Gravações anteriores
+
 | Angular e API · [dcd7721](https://github.com/bielrodrigues2406/enade-cs-platform/commit/dcd77212051734dc8685106fe74fac7d0962886d) | Celular | Computador |
 | --- | --- | --- |
 | Início → rolagem rápida → volta → rolagem lenta → Computação | [390 × 844](voo-390x844.mp4) | [1440 × 960](voo-1440x960.mp4) |
