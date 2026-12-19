@@ -1,9 +1,3 @@
-/*
- * Gabarito extraoficial do ENADE 2026: edição impressa sobre papel.
- * Masthead tipográfico com duplo fio, abas de caderno em estilo dossiê,
- * folha do gabarito na primeira dobra, caderno paginado físico,
- * cartão-resposta óptico com placar estável e colofão editorial.
- */
 :host {
   display: block;
   --ak-measure: 1040px;
@@ -14,77 +8,90 @@
   padding-bottom: var(--space-16);
 }
 
-/* Masthead editorial: duplo fio superior, título serifa óptico e carimbo extraoficial. */
-.ak-header {
-  padding-bottom: var(--space-6);
-  border-bottom: var(--border-thin) solid var(--color-border-control);
-  border-bottom-color: color-mix(in srgb, var(--color-border-control) 50%, var(--color-border));
-}
-.ak-masthead-bar {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--space-1) var(--space-4);
-  margin-bottom: var(--space-5);
-  padding: var(--space-2) 0;
-  border-top: 2px solid var(--color-border-strong);
-  border-bottom: var(--border-thin) solid var(--color-border-strong);
-  font-family: var(--font-mono);
-  font-size: var(--text-xs);
-  color: var(--color-text-muted);
-  font-variant-numeric: tabular-nums;
-}
-.ak-masthead-date {
-  color: var(--color-text);
-  font-weight: 600;
-}
-.ak-header-main {
-  display: flex;
-  align-items: flex-end;
-  justify-content: space-between;
-  gap: var(--space-6);
-}
-.ak-header-copy {
-  min-width: 0;
-}
-.ak-header h1 {
-  margin: 0;
-  font-family: var(--font-reading);
-  font-size: clamp(2.05rem, 1.4rem + 2.2vw, 3.25rem);
-  font-weight: 560;
-  font-optical-sizing: auto;
-  line-height: 1.04;
-  letter-spacing: -0.025em;
-  text-wrap: balance;
-}
-.ak-note {
-  max-width: 66ch;
+.ak-heading p, .ak-picker p {
+  max-width: 58ch;
   margin: var(--space-3) 0 0;
-  font-size: var(--text-md);
-  line-height: 1.55;
+  font: 450 var(--text-md)/1.5 var(--font-ui);
   color: var(--color-text-muted);
   text-wrap: pretty;
 }
-/* Carimbo tipográfico monocromático + sublinhado raro de marca-texto no texto extraoficial. */
-.ak-stamp {
-  display: inline-block;
-  margin-right: var(--space-2);
-  padding: 1px 6px;
-  border: 1.5px solid var(--color-border-strong);
-  border-radius: 3px;
-  background: var(--color-highlight);
-  font-family: var(--font-mono);
-  font-size: 0.72rem;
-  font-weight: 700;
-  letter-spacing: 0.05em;
-  text-transform: uppercase;
-  color: var(--color-text);
-  vertical-align: 1px;
+.ak-heading p {
+  font: 550 var(--text-sm)/1.4 var(--font-mono);
+  margin: 0 0 var(--space-3);
 }
-.ak-header-art {
-  flex: none;
-  line-height: 0;
+.ak-heading h1, .ak-picker h2 {
+  font: 710 clamp(1.5rem, 4vw, 2.6rem)/1.08 var(--font-ui);
+  letter-spacing: -0.04em;
+  text-wrap: balance;
+  margin: 0;
+}
+.ak-heading h1 span {
+  color: var(--color-study);
+  font: italic 540 1.04em/1.08 var(--font-reading);
+  white-space: nowrap;
+}
+.ak-picker h2 { font-size: clamp(1.4rem, 3vw, 1.85rem); }
+.ak-picker [role=alert] { color: var(--color-danger-text); font-weight: 600; }
+.identifying {
+  display: grid;
+  gap: var(--space-8);
+  overflow-wrap: anywhere;
+}
+.ak-guide, .ak-choice {
+  display: grid;
+  grid-template-columns: 4.4rem minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--space-3);
+  text-align: start;
+}
+.ak-guide {
+  margin-block: var(--space-6) var(--space-1);
+  font: 500 var(--text-sm)/1.4 var(--font-ui);
+  color: var(--color-text-muted);
+}
+.ak-choice {
+  background: transparent;
+  width: 100%;
+  border: 0;
+  border-top: 1px solid var(--color-border);
+  border-radius: 0;
+  padding: var(--space-4) 0;
+  min-height: 76px;
+  color: var(--color-text);
+  font: 520 var(--text-base)/1.24 var(--font-reading);
+}
+.ak-choice strong {
+  font: 650 1.35rem/1 var(--font-mono);
+  color: var(--color-study);
+}
+.ak-choice > span:last-child { color: var(--color-study); }
+.ak-choice:is(:hover, :focus-visible):not(:disabled) {
+  background: var(--color-study-soft);
+  color: var(--color-study-ink);
+}
+.ak { container-type: inline-size; }
+@container (min-width: 48rem) {
+  .identifying .ak-heading { grid-column: 1; align-self: end; margin-top: var(--space-12); }
+  .identifying .ak-about { grid-column: 1; grid-row: 2; }
+  .ak-picker { grid-column: 2; grid-row: 1 / 3; margin-top: var(--space-12); }
+  .identifying h1 span { display: block; }
+}
+@container (max-width: 17rem) {
+  .ak-guide { display: none; }
+  .ak-choice { grid-template-columns: 1fr auto; }
+  .ak-choice strong { grid-column: 1 / -1; }
+  .ak-heading h1 span { white-space: normal; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .ak-choice, .ak-toolbar, #ak-panel { animation: reveal 220ms var(--ease-out) backwards; }
+  .ak-choice:nth-of-type(2) { animation-delay: 30ms; }
+  .ak-choice:nth-of-type(3) { animation-delay: 60ms; }
+  .ak-choice:nth-of-type(4) { animation-delay: 90ms; }
+  .ak-choice > span:last-child { transition: transform 130ms var(--ease-out); }
+  .ak-choice:is(:hover,:focus-visible) > span:last-child { transform: translateX(-4px); }
+}
+@keyframes reveal {
+  from { opacity: 0.5; transform: translateY(6px); }
 }
 
 /* Abas de caderno em estilo ficha/dossiê com filete superior de tinta azul no ativo. */
@@ -137,9 +144,9 @@
 .ak-tab[aria-selected="true"],
 .ak-tab[aria-selected="true"]:hover:not(:disabled) {
   border-color: var(--color-text);
-  background: var(--color-text);
-  color: var(--color-surface);
-  box-shadow: inset 0 3px 0 0 var(--color-accent);
+  background: var(--color-study);
+  color: var(--color-on-accent);
+
 }
 .ak-tab[aria-selected="true"] .ak-tab-prefix {
   color: color-mix(in srgb, var(--color-surface) 74%, transparent);
@@ -245,8 +252,8 @@
 }
 .ak-mode-btn.is-active,
 .ak-mode-btn.is-active:hover:not(:disabled) {
-  background: var(--color-text);
-  color: var(--color-surface);
+  background: var(--color-study);
+  color: var(--color-on-accent);
 }
 .ak-mode-btn:active:not(:disabled) { transform: none; }
 .ak-mode-btn:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 2px; }
@@ -520,11 +527,28 @@
 }
 .ak-areas-notes strong { color: var(--color-text); }
 
-/* Colofão editorial em duas colunas no desktop. */
-.ak-method {
-  padding-top: var(--space-8);
-  border-top: 2px solid var(--color-border-strong);
+.ak-about {
+  min-width: 0;
+  max-width: 65ch;
+  margin-top: var(--space-3);
 }
+.identifying .ak-about { margin: 0; }
+.ak-about [role=note] {
+  color: var(--color-text-muted);
+  margin: 0;
+  font: 450 var(--text-sm)/1.5 var(--font-ui);
+  text-wrap: pretty;
+}
+.ak-method summary {
+  width: fit-content;
+  min-height: 44px;
+  padding-block: var(--space-3);
+  color: var(--color-study);
+  font: 600 var(--text-md)/1.3 var(--font-ui);
+  cursor: pointer;
+}
+.ak-method summary:hover { text-decoration: underline; }
+.ak-method summary:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 2px; }
 .ak-method-head {
   display: flex;
   flex-wrap: wrap;
@@ -542,7 +566,7 @@
 }
 .ak-colophon {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--space-6) var(--space-8);
   margin: 0;
   padding: 0;
@@ -580,14 +604,9 @@
   .ak-score-parts {
     gap: 2px var(--space-4);
   }
-  .ak-colophon {
-    grid-template-columns: minmax(0, 1fr);
-    gap: var(--space-4);
-  }
+  .ak-colophon { gap: var(--space-4); }
 }
 @media (max-width: 720px) {
-  .ak-header-art { display: none; }
-  .ak-areas-head app-mascot { display: none; }
   .ak-section { margin-top: var(--space-12); }
   .ak-first-section { margin-top: var(--space-6); }
   .ak-desk-top {
@@ -607,31 +626,21 @@
   }
 }
 @media (max-width: 560px) {
-  /* Os quatro cadernos em grade 2×2 e ações pareadas cabem inteiros na primeira dobra até em 320 px. */
-  .ak-masthead-bar { margin-bottom: var(--space-4); }
+  /* O código distingue as abas. O prefixo continua no nome acessível. */
   .ak-tabs {
     display: grid;
     width: 100%;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: var(--space-2);
+    grid-template-columns: repeat(auto-fit, minmax(min(3.75rem, 100%), 1fr));
+    gap: var(--space-1);
   }
-  .ak-tab { min-height: 48px; padding: var(--space-2) var(--space-3); }
+  .ak-tab { min-height: 46px; padding: var(--space-1); align-items: center; }
+  .ak-tab-prefix { position: absolute; clip-path: inset(50%); }
+  .ak-quick { gap: 0 var(--space-3); }
+  .ak-toolbar { gap: var(--space-2); }
+  .ak-actions .text-button { min-height: 44px; padding: 0; }
   .ak-facts {
     gap: var(--space-1) var(--space-3);
     font-size: var(--text-xs);
-  }
-  .ak-actions {
-    display: grid;
-    width: 100%;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    align-items: stretch;
-    gap: var(--space-2);
-  }
-  .ak-actions button {
-    width: 100%;
-    height: 100%;
-    padding-inline: var(--space-2);
-    font-size: var(--text-sm);
   }
   .ak-mode-btn {
     min-height: 44px;
@@ -645,7 +654,7 @@
   .ak-track-right, .ak-track-wrong { transition: none; }
 }
 @media print {
-  .ak-header, .ak-section:not(.ak-first-section), .ak-mode-switch, .ak-print-btn, .ak-desk-hint, .ak-table-notes { display: none; }
+  .ak-heading, .ak-about, .ak-toolbar, .ak-section:not(.ak-first-section), .ak-mode-switch, .ak-print-btn, .ak-desk-hint, .ak-table-notes { display: none; }
   .ak-first-section { margin: 0; }
   .ak-desk-head { margin-bottom: var(--space-3); }
 }

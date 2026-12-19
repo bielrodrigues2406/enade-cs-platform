@@ -1,3 +1,9 @@
+import { EliminationComponent } from "./elimination.component";
+import { QuestionGesturesDirective, type LetterKey } from "./question-gestures.directive";
+import { Scratchpad } from "./answer-marks";
+import { ResumeService } from "./resume.service";
+import { CatalogReviewComponent } from "./catalog-review.component";
+import type { RetryPart } from "./exam.types";
 import { optionLetter, hasOptionText } from "./question-options";
 import { QuestionConceptsComponent } from "./question-concepts.component";
 import { requestJson, ApiRequestError as PracticeError } from "./api-request";
@@ -37,15 +43,32 @@ export function clock(ms: number) {
 
 @Component({
   selector: "app-exam",
-  imports: [MascotComponent, FormsModule, NgTemplateOutlet, QuestionContentComponent, DiscursiveComponent, QuestionConceptsComponent],
+  imports: [EliminationComponent, QuestionGesturesDirective, CatalogReviewComponent, MascotComponent, FormsModule, NgTemplateOutlet, QuestionContentComponent, DiscursiveComponent, QuestionConceptsComponent],
   templateUrl: "./exam.component.html",
   styleUrl: "./exam.component.css",
 })
 export class ExamComponent {
+  private readonly bookmarks = inject(ResumeService);
   readonly optionLetter = optionLetter;
+  private readonly scratchpad = new Scratchpad();
+  readonly marks = computed(() => this.scratchpad.forQuestion(this.current()?.question.id ?? ""));
+
+  shortcut({ index, strike }: LetterKey) {
+    const item = this.current();
+    const option = item?.question.options[index];
+    if (!item || !option || this.isWithdrawn(item) || this.attempt()?.state !== "IN_PROGRESS") return;
+    const marks = this.marks();
+    if (strike || marks.active()) {
+      if (option.id !== this.draftOption()) marks.toggle(option.id);
+    } else {
+      this.selectOption(option.id);
+    }
+  }
   readonly hasOptionText = hasOptionText;
   /** Treino parcial ou provas completas: muda só a tela de escolha. */
   @Input() section: "treino" | "provas" = "treino";
+  @Input() fromBank = false;
+  @Output() returnToBank = new EventEmitter<void>();
   @Input() trackId: string | null = null;
   @Input() requestedEditionId: string | null = null;
   @Input() attemptId: string | null = null;
@@ -381,10 +404,20 @@ export class ExamComponent {
     this.loading.set(true); this.error.set(""); this.lastOperation = "load";
     try {
       const data = await this.api<PracticeView>("/" + encodeURIComponent(id));
-      if (this.alive(generation)) this.applyAttempt(data, requestedPosition);
+      if (!this.alive(generation)) return;
+      const position = this.resumePosition(data, requestedPosition);
+      this.applyAttempt(data, position);
+      if (this.attemptId === id && position !== requestedPosition) this.locationChange.emit({ attemptId: id, position });
     } catch (error) { if (this.alive(generation)) { this.attempt.set(null); this.error.set(this.message(error)); } }
     finally { if (this.alive(generation)) this.loading.set(false); }
   }
+  private resumePosition(data: PracticeView, requested: number) {
+    if (!data.fromCatalog || data.state !== "IN_PROGRESS" || requested !== 1) return requested;
+    const version = this.bookmarks.practiceVersion(data.id);
+    return data.items.find(item => item.question.id === version)?.position
+      ?? data.items.find(item => !item.answer.optionId)?.position ?? 1;
+  }
+
   /** Treino montado no formulário: área, quantidade e cronômetro. */
   start() {
     if (this.eligibleCount() < this.size) return;
@@ -397,12 +430,11 @@ export class ExamComponent {
   }
   /** Erros do estudo livre que já passaram do intervalo de revisão. */
   practiceErrors() { void this.begin({ area: null, focus: "ERRORS" }); }
-  /** Erradas e em branco do treino ou prova finalizado. */
-  retryMisses() {
+  retrySelection(retryPart: RetryPart) {
     const data = this.attempt();
-    if (data?.state === "COMPLETED") void this.begin({ area: null, focus: "RETRY", retryOf: data.id });
+    if (data?.state === "COMPLETED") void this.begin({ area: null, focus: "RETRY", retryOf: data.id, retryPart, track: data.track });
   }
-  misses() { const summary = this.attempt()?.summary; return summary ? summary.incorrect + summary.unanswered : 0; }
+  retryCount(count: number) { return count > 30 ? "até 30" : String(count); }
   readonly attemptLabel = attemptLabel;
   simulationSize(count: number) { return Math.min(count, AREA_SIMULATION_LIMIT); }
   /**
@@ -411,7 +443,7 @@ export class ExamComponent {
    */
   private async begin(request?: PracticeRequest) {
     if (this.saving()) return;
-    const scoped = request ? { ...request, ...(this.trackId && !request.track ? { track: this.trackId } : {}) } : undefined;
+    const scoped = request ? { ...request, ...(this.trackId && request.track === undefined ? { track: this.trackId } : {}) } : undefined;
     const key = scoped && JSON.stringify(scoped);
     if (scoped && this.pendingStart?.key !== key) this.pendingStart = { key: key!, body: { ...scoped, requestId: crypto.randomUUID() } };
     if (!this.pendingStart) return;
@@ -446,11 +478,11 @@ export class ExamComponent {
   missingLabel(edition: Edition) {
     const list = edition.missing;
     if (!list.length) return "";
-    if (list.length === 1) return `Questão ${list[0]} anulada ou ainda não publicada.`;
+    if (list.length === 1) return `Questão ${list[0]} indisponível nesta edição.`;
     const names = list.length > 3
       ? `${list.length} questões`
       : `Questões ${list.slice(0, -1).join(", ")} e ${list.at(-1)}`;
-    return `${names} anuladas ou ainda não publicadas.`;
+    return `${names} indisponíveis nesta edição.`;
   }
   /** "20 out", para o cartão da edição. */
   shortDate(iso: string) {
@@ -545,6 +577,7 @@ export class ExamComponent {
   }
   timeWarning() { const left = this.remaining(); return left !== null && left > 0 && left <= WARNING_MS; }
   private applyAttempt(data: PracticeView, position: number) {
+    if (this.attempt()?.id !== data.id) this.scratchpad.reset();
     this.attempt.set(data); this.position.set(this.validPosition(position)); this.syncPaceItem(); this.discursiveOpen.set(null);
     this.clockAt = Date.now(); this.syncClock(); this.examRunningChange.emit(this.running());
     this.discursiveState.set({dirty:false,saving:false});
@@ -553,11 +586,14 @@ export class ExamComponent {
   }
   private validPosition(position: number) { const total = this.attempt()?.size ?? 1; return Number.isInteger(position) && position >= 1 && position <= total ? position : 1; }
   private syncDraft() {
-    const answer = this.current()?.answer;
+    const data = this.attempt(), item = this.current();
+    if (item && data?.fromCatalog && data.state === "IN_PROGRESS") this.bookmarks.rememberPractice(data.id, item.question.id);
+    const answer = item?.answer;
     this.draftOption.set(answer?.optionId ?? null); this.draftMarked.set(answer?.marked ?? false); this.dirty.set(false); this.saveUncertain.set(false); this.pendingSave = null; this.emitBusy();
   }
   selectOption(optionId: string | null) {
     if (this.saving() || this.saveUncertain() || this.attempt()?.state !== "IN_PROGRESS" || this.timeUp()) return;
+    if (optionId) this.marks().choose(optionId);
     this.draftOption.set(optionId); this.changed();
   }
   setMarked(marked: boolean) {
@@ -601,11 +637,13 @@ export class ExamComponent {
       const target = !data ? "#practice-setup-title"
         : data.state === "COMPLETED" && !this.reviewing() ? "#practice-result-title"
         : data.state === "IN_PROGRESS" && data.pausedAt ? "#practice-paused-title" : "#practice-position";
-      this.host.nativeElement.querySelector<HTMLElement>(target)?.focus();
+      // O título fica fixo. Só movê-lo para o foco mantém a rolagem da questão anterior.
+      window.scrollTo({ top: 0, behavior: "instant" });
+      this.host.nativeElement.querySelector<HTMLElement>(target)?.focus({ preventScroll: true });
     }, { injector: this.injector });
   }
   showResult() { this.reviewing.set(false); this.focusContent(); }
-  beginReview() { this.reviewing.set(true); this.go(this.position()); }
+  beginReview(position = this.position()) { this.reviewing.set(true); this.go(position); }
   /** Nome do que está aberto, para os rótulos de saída. */
   kindLabel(data: PracticeView) { return data.kind === "FORMAT" ? "simulado" : data.edition ? "prova" : data.deadlineAt ? "simulado" : "treino"; }
 
@@ -625,6 +663,8 @@ export class ExamComponent {
       return { name: attemptLabel(data), detail: block };
     }
     if (data.edition) return { name: `${data.edition.examFamily} ${data.edition.year}`, detail: modalityLabel(data.edition.modality) };
+    const source = this.current()?.question.provenance;
+    if (data.fromCatalog && source) return { name: source.exam.examFamily + " " + source.exam.year, detail: attemptLabel(data) };
     return { name: attemptLabel(data), detail: data.deadlineAt ? "com cronômetro" : "sem cronômetro" };
   }
   positionLabel(data: PracticeView) {
@@ -634,12 +674,13 @@ export class ExamComponent {
 
   /** Letra marcada na folha, pela ordem das alternativas da questão. */
   answerLetter(item: PracticeItem) {
+    if (this.isWithdrawn(item) || !item.answer.optionId) return "";
     const index = item.question.options.findIndex((option) => option.id === item.answer.optionId);
     return index >= 0 ? optionLetter(index) : "";
   }
   sheetCellLabel(item: PracticeItem) {
     const letter = this.answerLetter(item);
-    const answer = item.answer.optionId !== null ? `respondida${letter ? " " + letter : ""}` : "em branco";
+    const answer = letter || (item.answer.optionId !== null ? "respondida" : "em branco");
     const result = item.result?.correct === true ? ", certa" : item.result?.correct === false ? ", errada" : "";
     return `Questão ${item.position}, ${answer}${item.answer.marked ? ", marcada para revisar" : ""}${result}`;
   }
@@ -682,6 +723,7 @@ export class ExamComponent {
       if (choice !== "leave") return;
       if (this.running()) { await this.pause(); if (this.running()) return; }
     }
+    if (this.fromBank) { this.returnToBank.emit(); return; }
     void this.loadAvailability(); this.locationChange.emit({ attemptId: null, position: 1 });
   }
   /** Apaga o treino em andamento e suas respostas, depois de confirmar. */

@@ -11,6 +11,9 @@ export type CatalogRowFields = {
   authorCredit?: string | null;
   modality?: string | null;
   year?: number | null;
+  editionId?: string | null;
+  familyId?: string | null;
+  questionNumber?: number | null;
 };
 
 /**
@@ -34,4 +37,15 @@ export function catalogRowMeta(row: CatalogRowFields): string[] {
   const year = row.year && !`${heading} ${reference ?? ""}`.includes(String(row.year)) ? String(row.year) : null;
   const course = row.origin === "OFFICIAL" && row.modality ? modalityLabel(row.modality) : null;
   return [row.topic, reference, year, course, originLabel(row)].filter((part): part is string => !!part);
+}
+
+/** A mesma edição pode reaparecer em outra parte da busca. Só junte vizinhas. */
+export function editionHeading(row: CatalogRowFields, previous?: CatalogRowFields): string | null {
+  if (!hasEdition(row)) return null;
+  if (previous && hasEdition(previous) && row.editionId === previous.editionId && originLabel(row) === originLabel(previous)) return null;
+  return [row.familyId + " " + row.year, row.modality && modalityLabel(row.modality), originLabel(row)].filter(Boolean).join(" · ");
+}
+
+export function hasEdition(row: CatalogRowFields): boolean {
+  return !!(row.origin === "OFFICIAL" && row.editionId && row.familyId && row.year && row.questionNumber);
 }

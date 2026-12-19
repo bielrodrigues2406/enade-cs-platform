@@ -1,0 +1,45 @@
+<button type="button" class="trigger" [class.active]="current()" (click)="open(index)" aria-haspopup="dialog">
+  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h4v16H3zM7 6h4v14H7zM13 5l4-1 4 15-4 1zM3 15h8"/></svg>
+  {{ current() || 'Disciplinas' }}
+</button>
+<dialog #index aria-labelledby="discipline-title" (click)="$event.target === index ? index.close() : null">
+  <section>
+    <header>
+      <span>Questões oficiais</span>
+      <button type="button" autofocus aria-label="Fechar" (click)="index.close()">×</button>
+    </header>
+    <h2 id="discipline-title">O que você quer <i>estudar?</i></h2>
+    <p>A escolha inclui todas as provas.</p>
+    @if (state() === 'loading') {
+      <p role="status">Buscando disciplinas…</p>
+    } @else if (state() === 'error') {
+      <p role="alert">Não foi possível abrir as disciplinas.</p>
+      <button type="button" class="retry" (click)="open(index)">Tentar novamente</button>
+    } @else {
+      @for (entry of entries(); track entry.id) {
+        <article>
+          <button type="button" class="subject" (click)="choose(index, entry.id)">
+            <span>
+              <strong>{{ entry.name }}</strong>
+              <small>{{ entry.families.join(' · ') }}</small>
+            </span>
+            <span class="count">{{ entry.count }}<span class="visually-hidden"> {{ entry.count === 1 ? 'questão' : 'questões' }}</span></span>
+            <span class="arrow" aria-hidden="true">→</span>
+          </button>
+          @if (entry.areas.length > 1 || entry.areas[0].name !== entry.name) {
+            <details>
+              <summary>Ver {{ entry.areas.length }} {{ entry.areas.length === 1 ? 'área' : 'áreas' }} de {{ entry.name }}</summary>
+              @for (area of entry.areas; track area.name) {
+                <button type="button" class="area" (click)="choose(index, entry.id, area.name)">
+                  {{ area.name }} <span class="count">{{ area.count }}<span class="visually-hidden"> {{ area.count === 1 ? "questão" : "questões" }}</span></span>
+                </button>
+              }
+            </details>
+          }
+        </article>
+      } @empty {
+        <p role="status">Ainda não há questões oficiais organizadas por disciplina.</p>
+      }
+    }
+  </section>
+</dialog>

@@ -1,0 +1,56 @@
+:host { display: inline-block; }
+.trigger, .head button { background: transparent; color: var(--color-study); border: 0; padding: 0; min-height: 44px; }
+.trigger { display: inline-flex; gap: var(--space-2); align-items: center; font-size: var(--text-sm); }
+.trigger:hover:not(:disabled), .head button:hover:not(:disabled) { background: var(--color-study-soft); }
+.trigger svg { width: 19px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linejoin: round; }
+dialog {
+  margin: auto; padding: 0; background: var(--color-paper); color: var(--color-text); border: none;
+  width: min(100%, 30rem); max-width: 100%; max-height: 92dvh; overflow-y: auto;
+  border-radius: 20px; overscroll-behavior: contain;
+}
+dialog::backdrop { background: rgb(10 30 65 / .42); }
+section { padding: var(--space-3) clamp(18px,5vw,32px) max(24px,env(safe-area-inset-bottom)); }
+.head, .intro, .split div { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); }
+.head { color: var(--color-study); font: 550 var(--text-xs)/1.4 var(--font-mono); text-transform: uppercase; letter-spacing: .09em; }
+.head button { min-width: 44px; font: 400 1.8rem/1 var(--font-ui); margin-right: -10px; }
+.intro { min-height: 116px; padding-block: var(--space-2); }
+h2 { font: 540 clamp(1.7rem,7.5vw,2.15rem)/1.09 var(--font-reading); letter-spacing: -.045em; margin: 0; overflow-wrap: anywhere; text-wrap: balance; }
+p { margin: var(--space-2) 0 0; font-size: var(--text-sm); color: var(--color-text-muted); }
+.fan { flex: none; position: relative; width: 94px; height: 94px; }
+.fan img {
+  --tilt: 6deg; position: absolute; left: 13px; top: 3px; width: 63px; height: 88px; object-fit: contain;
+  transform-origin: 50% 95%; transform: rotate(var(--tilt)); background: var(--color-paper);
+  box-shadow: 0 4px 12px #0a1e4128, 0 0 0 1px #0a1e4114;
+}
+.fan img:first-child { z-index: 2; }
+.fan img:nth-child(2) { --tilt: -12deg; }
+.fan img:nth-child(3) { --tilt: 15deg; }
+fieldset { display: flex; border: 0; padding: 0; margin: var(--space-5) 0; min-width: 0; }
+legend { margin: 0; padding: 0 0 var(--space-3); font-weight: 630; }
+label {
+  position: relative; flex: 1; display: grid; place-items: center; min-height: 48px; font-weight: 600;
+  border: 1px solid var(--color-border); color: var(--color-study); margin-left: -1px;
+}
+label:first-of-type { border-radius: 12px 0 0 12px; }
+label:last-of-type { border-radius: 0 12px 12px 0; }
+label:has(:checked) { background: var(--color-study); color: var(--color-paper); border-color: transparent; }
+label:has(:focus-visible) { outline: 3px solid var(--color-study); outline-offset: 3px; z-index: 1; }
+input { position: absolute; inset: 0; opacity: 0; width: 100%; height: 100%; margin: 0; cursor: pointer; }
+.split { font-variant-numeric: tabular-nums; }
+.split div { padding-block: var(--space-3); border-bottom: 1px solid var(--color-border); font: 540 1.15rem/1.25 var(--font-reading); }
+strong { font: 550 var(--text-md)/1.35 var(--font-ui); }
+summary { padding-block: var(--space-3); min-height: 44px; cursor: pointer; color: var(--color-study); font-weight: 600; font-size: var(--text-sm); }
+ol { padding-left: 2em; font-size: var(--text-sm); line-height: 1.9; margin: 0; }
+li::marker { font-family: var(--font-mono); color: var(--color-text-muted); }
+.start { margin-top: var(--space-4); width: 100%; min-height: 52px; background: var(--color-study); color: var(--color-paper); }
+.start span { margin-left: var(--space-2); }
+@media (max-width: 600px) { dialog { margin-bottom: 0; border-radius: 20px 20px 0 0; } }
+@media (max-width: 360px) { .fan { transform: scale(.8); width: 82px; } }
+@media (forced-colors: active) { label:has(:checked) { outline: 3px solid Highlight; outline-offset: -5px; } }
+@media (prefers-reduced-motion: no-preference) {
+  dialog[open] { animation: enter 230ms var(--ease-out); }
+  dialog[open] .fan img { animation: spread 420ms var(--ease-out); }
+  label { transition: background-color 125ms, color 125ms; }
+}
+@keyframes enter { from { opacity: 0; transform: translateY(20px); } }
+@keyframes spread { from { opacity: 0; transform: translateY(8px) rotate(0); } }

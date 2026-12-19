@@ -1,75 +1,58 @@
 <section class="core-map" aria-labelledby="core-map-title">
-  <div class="visually-hidden">
-    <div>
-      <h2 id="core-map-title">O que você precisa saber, área por área</h2>
-    </div>
-  </div>
-
+  <h2 id="core-map-title" class="visually-hidden">O que você precisa saber, área por área</h2>
   @if (error()) {
     <div class="notice" role="alert"><p>{{ error() }}</p><button type="button" class="outline" (click)="load()">Tentar novamente</button></div>
   } @else if (!areas()) {
-    <p role="status">Carregando o núcleo…</p>
+    <p role="status">Carregando as áreas…</p>
+  } @else if (!areas()?.length) {
+    <p>Ainda não há áreas disponíveis para esta prova.</p>
   } @else {
-    @if (withLessons().length) {
-      <section class="core-featured" aria-labelledby="core-featured-title">
-        <h3 id="core-featured-title" class="core-featured-title">Áreas com lições</h3>
-        <ul class="core-featured-list">
-          @for (area of withLessons(); track area.slug) {
-            <li>
-              <button type="button" class="core-index-link" (click)="open.emit(area.slug)"
-                [attr.aria-label]="'Ler as ' + area.lessons + ' lições de ' + area.area">
-                <span>{{ area.title }}</span>
-                <small>{{ area.lessons }} lições <span aria-hidden="true">→</span></small>
-              </button>
-            </li>
-          }
-        </ul>
-      </section>
+    <div class="core-tools">
+      <h3>Áreas de Computação</h3>
+      @if (enade()) {
+        <button type="button" class="text-button" aria-controls="area-index" [attr.aria-expanded]="showHistory()" (click)="showHistory.set(!showHistory())">
+          Como caiu <span aria-hidden="true">{{ showHistory() ? "−" : "+" }}</span>
+        </button>
+      }
+    </div>
+    @if (enade() && showHistory()) {
+      <p class="muted">Questões específicas do ENADE por ano. A porcentagem considera todas as edições abaixo.</p>
     }
-    <h3>{{ enade() ? "Peso por área" : "Áreas de Computação" }}</h3>
-    @if (enade()) {
-      <p class="core-lede">Questões específicas do ENADE, 2005–2021. @if (started()) { A confiança combina sua autoavaliação, respostas e revisões. }</p>
+    @if (enade() && started()) {
+      <p class="muted">A confiança combina sua autoavaliação, respostas e revisões.</p>
     }
-    <ol class="core-list" [attr.aria-label]="enade() ? 'Áreas do componente específico, da que mais caiu para a que menos caiu' : 'Áreas em ordem alfabética'">
+    <ol id="area-index" [attr.aria-label]="enade() ? 'Áreas do componente específico, da que mais caiu para a que menos caiu' : 'Áreas em ordem alfabética'">
       @for (area of specific(); track area.slug) {
         <li>
-          <button type="button" class="core-row" (click)="open.emit(area.slug)" [attr.aria-label]="rowLabel(area)">
-            <span class="core-row-name">
-              <strong>{{ area.area }}</strong>
-              @if (enade() && firstSlugs().has(area.slug)) { <em class="core-first">comece por aqui</em> }
-              @if (area.lessons) { <em class="core-has-lessons">{{ area.lessons }} lições</em> }
+          <button type="button" class="core-row" [class.core-index-link]="area.lessons > 0" (click)="open.emit(area.slug)" [attr.aria-label]="rowLabel(area)">
+            <span>{{ area.area }}
+              @if (enade() && area.confidence.value) { <small>Confiança {{ area.confidence.value }} de 100</small> }
             </span>
-            @if (enade()) {
-            <span class="core-row-weight">
-              <span class="core-weight-bar" aria-hidden="true"><span [style.--value]="(area.share ?? 0) / maxShare()"></span></span>
-              <span class="core-weight-label">{{ pct(area.share) }}% · {{ editionsWith(area) }}/6 provas</span>
-            </span>
-            @if (area.confidence.value > 0) {
-            <span [class]="'core-row-confidence ' + tone(area.confidence.value)">
-              <span class="core-dial" aria-hidden="true" [style.--value]="area.confidence.value / 100"></span>
-              <span>{{ area.confidence.value }}</span>
-            </span>
-            }
-            }
+            <small>{{ area.lessons ? area.lessons + " lições" : area.concepts + " conceitos" }} <span aria-hidden="true">→</span></small>
           </button>
+          @if (enade() && showHistory() && area.history.editions.length) {
+            <div class="frequency">
+              <p>{{ pct(area.share) }}% das questões específicas · {{ editionsWith(area) }} de {{ area.history.editions.length }} provas</p>
+              <dl>
+                @for (edition of area.history.editions; track edition.year) {
+                  <div [style.--order]="$index">
+                    <dt>{{ edition.year }}</dt>
+                    <dd [class.empty]="!edition.count">{{ edition.count }}<span class="visually-hidden">{{ edition.count === 1 ? " questão" : " questões" }}</span></dd>
+                  </div>
+                }
+              </dl>
+            </div>
+          }
         </li>
       }
     </ol>
     @if (enade() && general(); as fg) {
-      <button type="button" class="core-general" (click)="open.emit(fg.slug)" [attr.aria-label]="fg.title + confidenceLabel(fg)">
-        <span>
-          <span class="core-general-meta">15 questões em 2026, comuns a todos os cursos</span>
-          <strong>{{ fg.title }}</strong>
-          <span class="core-general-text">Gráficos, textos e charges sobre sociedade, ambiente e direitos humanos.</span>
+      <button type="button" class="core-row core-general" (click)="open.emit(fg.slug)" [attr.aria-label]="fg.title + confidenceLabel(fg)">
+        <span>{{ fg.title }}
+          @if (fg.confidence.value) { <small>Confiança {{ fg.confidence.value }} de 100</small> }
         </span>
-        @if (fg.confidence.value > 0) {
-            <span [class]="'core-row-confidence ' + tone(fg.confidence.value)">
-          <span class="core-dial" aria-hidden="true" [style.--value]="fg.confidence.value / 100"></span>
-          <span>{{ fg.confidence.value }}</span>
-        </span>
-            }
+        <small aria-hidden="true">→</small>
       </button>
     }
-
   }
 </section>

@@ -1,6 +1,5 @@
 import { lessMotion } from "./reading-preferences";
-import { Component, computed, signal } from "@angular/core";
-import { MascotComponent } from "./mascot.component";
+import { Component, Injector, afterNextRender, computed, inject, signal } from "@angular/core";
 import { AnswerKeyCardComponent, type MarkChange } from "./answer-key-card.component";
 import { AnswerKeyNotebookComponent, type NotebookFilter, type NotebookLeaf } from "./answer-key-notebook.component";
 import { AnswerKeyPeekComponent } from "./answer-key-peek.component";
@@ -8,7 +7,6 @@ import { AnswerKeyTableComponent } from "./answer-key-table.component";
 import {
   ANSWER_KEY_EXAM,
   BOOKLETS,
-  DEFAULT_BOOKLET,
   DISCURSIVE_QUESTION,
   PART_LABEL,
   answerKeyLeafPath,
@@ -40,7 +38,7 @@ const bookletList = new Intl.ListFormat("pt-BR");
 
 @Component({
   selector: "app-answer-key-2026",
-  imports: [MascotComponent, AnswerKeyCardComponent, AnswerKeyNotebookComponent, AnswerKeyPeekComponent, AnswerKeyTableComponent],
+  imports: [AnswerKeyCardComponent, AnswerKeyNotebookComponent, AnswerKeyPeekComponent, AnswerKeyTableComponent],
   templateUrl: "./answer-key-2026.component.html",
   styleUrl: "./answer-key-2026.component.css",
 })
@@ -52,12 +50,15 @@ export class AnswerKey2026Component {
   readonly label = questionLabel;
   readonly partLabel = PART_LABEL;
 
-  readonly booklet = signal<Booklet>(bookletFromAddress());
+  private readonly injector = inject(Injector);
+  private readonly codes = new URLSearchParams(location.search).getAll(BOOKLET_PARAM);
+  readonly booklet = signal<Booklet | undefined>(this.codes.length === 1 ? bookletByCode(this.codes[0]) : undefined);
+  readonly invalidCode = this.codes.length > 0 && !this.booklet();
   readonly checkMode = signal<CheckMode>("folha");
   readonly activeLeaf = signal<NotebookLeaf>(leafFromAddress());
   /** Folha aberta no painel rápido (espiada a partir da Folha ou do Cartão, sem rolar a página). */
   readonly peekLeaf = signal<NotebookLeaf | null>(null);
-  readonly questions = computed(() => this.booklet().questions);
+  readonly questions = computed(() => this.booklet()?.questions ?? []);
   readonly general = computed(() => this.questions().filter((q) => q.part === "geral"));
   readonly specific = computed(() => this.questions().filter((q) => q.part === "especifico"));
   readonly cautionCount = computed(() => this.questions().filter((q) => q.confidence === "media").length);
@@ -66,7 +67,7 @@ export class AnswerKey2026Component {
   /** Texto normalizado de cada questão do caderno, montado uma vez por caderno para a busca. */
   private readonly searchIndex = computed(() => new Map(this.questions().map((q) => [q.number, searchableText(q)])));
 
-  readonly marks = signal<Marks>(readMarks(this.booklet().code));
+  readonly marks = signal<Marks>(this.booklet() ? readMarks(this.booklet()!.code) : {});
   readonly filter = signal<NotebookFilter>("todas");
   readonly query = signal("");
   readonly score = computed(() => scoreMarks(this.questions(), this.marks()));
@@ -100,21 +101,27 @@ export class AnswerKey2026Component {
 
   /** "Também no 3104 (questão 21) e no 3105 (questão 16)", para cruzar com o caderno de um colega. */
   readonly crossReference = (question: ObjectiveQuestion): string => {
-    const matches = otherBookletNumbers(this.booklet(), question.number);
-    if (!matches.length) return `Só no caderno ${this.booklet().code}.`;
+    const booklet = this.booklet();
+    if (!booklet) return "";
+    const matches = otherBookletNumbers(booklet, question.number);
+    if (!matches.length) return `Só no caderno ${booklet.code}.`;
     return `Também ${bookletList.format(matches.map((m) => `no ${m.code} (questão ${questionLabel(m.number)})`))}.`;
   };
 
   selectBooklet(code: string) {
     const booklet = bookletByCode(code);
     if (!booklet || booklet === this.booklet()) return;
+    const firstChoice = !this.booklet();
     this.booklet.set(booklet);
     this.marks.set(readMarks(code));
     this.filter.set("todas");
     this.query.set("");
     this.peekLeaf.set(null);
-    this.activeLeaf.set(DEFAULT_LEAF);
-    writeAddress(code, DEFAULT_LEAF);
+    if (!firstChoice) this.activeLeaf.set(DEFAULT_LEAF);
+    writeAddress(code, this.activeLeaf());
+    if (firstChoice) {
+      afterNextRender(() => document.getElementById(`ak-tab-${code}`)?.focus(), { injector: this.injector });
+    }
   }
 
   /** Abas no padrão WAI: setas, Home e End movem o foco e já abrem o caderno. */
@@ -132,11 +139,6 @@ export class AnswerKey2026Component {
     this.checkMode.set(mode);
   }
 
-  openCardMode() {
-    this.checkMode.set("cartao");
-    setTimeout(() => this.scrollToAndFocus("ak-key-title"), 0);
-  }
-
   openPeek(leaf: NotebookLeaf) {
     this.peekLeaf.set(leaf);
   }
@@ -149,7 +151,8 @@ export class AnswerKey2026Component {
 
   setLeaf(leaf: NotebookLeaf) {
     this.activeLeaf.set(leaf);
-    writeAddress(this.booklet().code, leaf);
+    const booklet = this.booklet();
+    if (booklet) writeAddress(booklet.code, leaf);
   }
 
   setMark(change: MarkChange) {
@@ -159,12 +162,14 @@ export class AnswerKey2026Component {
       else next[change.number] = change.letter;
       return next;
     });
-    writeMarks(this.booklet().code, this.marks());
+    const booklet = this.booklet();
+    if (booklet) writeMarks(booklet.code, this.marks());
   }
 
   clearMarks() {
     this.marks.set({});
-    writeMarks(this.booklet().code, {});
+    const booklet = this.booklet();
+    if (booklet) writeMarks(booklet.code, {});
     if (this.filter() === "erradas") this.filter.set("todas");
   }
 
@@ -216,12 +221,6 @@ function matchesFilter(question: ObjectiveQuestion, filter: NotebookFilter, mark
     return !!mark && mark !== question.answer;
   }
   return question.part === filter;
-}
-
-/** Caderno pedido no endereço ou o caderno padrão (3103). */
-function bookletFromAddress(): Booklet {
-  const code = new URLSearchParams(location.search).get(BOOKLET_PARAM) ?? "";
-  return bookletByCode(code) ?? DEFAULT_BOOKLET;
 }
 
 /** Folha pedida no endereço (?q=20 ou ?q=discursiva); sem pedido válido, questão 01. */

@@ -4,8 +4,16 @@
       [position]="{ index: readingAt(), total: lessons().length }"
       [previous]="lessons()[readingAt() - 1] ?? null" [next]="lessons()[readingAt() + 1] ?? null"
       (back)="closeLesson()" (go)="read($event)" (question)="question.emit($event)" />
-  } @loading (minimum 200ms) {
-    <p role="status">Carregando a lição…</p>
+  } @placeholder {
+    <section class="lesson-opening">
+      <p role="status">Carregando a lição…</p>
+      <h1>{{ concept.name }}</h1>
+      <p>{{ concept.definition }}</p>
+      <small>Texto gerado por IA, sem revisão humana</small>
+    </section>
+  } @error {
+    <p role="alert">Não foi possível abrir a lição. Recarregue a página ou volte à área.</p>
+    <button type="button" (click)="closeLesson()">Voltar à área</button>
   }
 } @else {
 <div class="core-area-bar">

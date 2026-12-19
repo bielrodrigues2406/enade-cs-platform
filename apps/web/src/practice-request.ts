@@ -1,6 +1,6 @@
 import { requestJson } from "./api-request";
 import type { ChoiceService } from "./choice-dialog";
-import type { PracticeSource } from "./exam.types";
+import type { PracticeSource, RetryPart } from "./exam.types";
 
 /**
  * Pedido de um novo treino (POST /api/practice). A página inicial, a revisão e
@@ -9,7 +9,7 @@ import type { PracticeSource } from "./exam.types";
 export type PracticeRequest =
   | { area: string | null; size: number; timed: boolean; source?: PracticeSource; track?: string | null }
   | { area: null; focus: "ERRORS"; timed?: boolean; track?: string | null }
-  | { area: null; focus: "RETRY"; retryOf: string; timed?: boolean; track?: string | null };
+  | { area: null; focus: "RETRY"; retryOf: string; retryPart: RetryPart; timed?: boolean; track?: string | null };
 
 /** Maior simulado de uma área: 30 questões ou todas, se ela tiver menos. */
 export const AREA_SIMULATION_LIMIT = 30;
@@ -65,10 +65,15 @@ export async function availableInArea(area: string, source: PracticeSource = "OF
 }
 
 /** Rótulo de um treino na lista e no resultado. */
-export function attemptLabel(attempt: { area: string | null; focus?: string | null; kind?: string; formatYear?: number | null; source?: PracticeSource }) {
+export function attemptLabel(attempt: { fromCatalog?: boolean; area: string | null; focus?: string | null; retryPart?: RetryPart | null; kind?: string; formatYear?: number | null; source?: PracticeSource }) {
+  if (attempt.fromCatalog) return attempt.area || "Treino da busca";
   if (attempt.kind === "FORMAT") return `Formato ENADE ${attempt.formatYear ?? 2026}`;
   if (attempt.focus === "ERRORS") return "Revisão dos erros";
-  if (attempt.focus === "RETRY") return "Refazer as erradas";
+  if (attempt.focus === "RETRY") {
+    if (attempt.retryPart === "UNANSWERED") return "Questões em branco";
+    if (attempt.retryPart === "INCORRECT") return "Refazer as erradas";
+    return "Erradas e em branco";
+  }
   const origin = sourceLabel(attempt.source);
   return (attempt.area || "Assuntos mistos") + (origin ? ` · ${origin}` : "");
 }

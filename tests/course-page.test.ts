@@ -3,8 +3,7 @@ import assert from "node:assert/strict";
 import type { ExamTrack, TrackArea, TrackFormat } from "../apps/web/src/exam-tracks.js";
 import {
   areaRows,
-  courseAskLead,
-  courseFan,
+  latestByDegree,
   courseKicker,
   courseLead,
   currentFormat,
@@ -70,16 +69,15 @@ test("the lead uses the track counts, with the right article, and says when the 
     courseLead(pnd),
     "Questões oficiais em preparação.",
   );
-  assert.equal(courseAskLead(pnd), "Busque um assunto. As provas da PND Computação onde ele caiu se acendem.");
 });
 
-test("the course fan keeps the most recent title pages in odd number, and another scope keeps the subject", () => {
-  assert.deepEqual(courseFan(enadeShelf), [
-    "/enade/computacao/2021-bacharelado",
-    "/enade/computacao/2021-licenciatura",
-    "/enade/computacao/2017-bacharelado",
-  ]);
-  assert.deepEqual(courseFan(null), []);
+test("a edição mais recente de cada modalidade vem primeiro, sem mudar a estante geral", () => {
+  const mixed = { ...enadeShelf, books: [enadeShelf.books[2], enadeShelf.books[1], book("/a", 2024, "Bacharelado"), enadeShelf.books[3]] };
+  assert.deepEqual(latestByDegree(mixed).books.map(b => b.year), [2024, 2021, 2017, 2005]);
+  assert.equal(mixed.books[0].year, 2017);
+});
+
+test("a mudança de escopo preserva o assunto", () => {
   assert.equal(scopePath("/poscomp", " árvore b "), "/poscomp?q=%C3%A1rvore+b");
   assert.equal(scopePath("/", "  "), "/");
 });

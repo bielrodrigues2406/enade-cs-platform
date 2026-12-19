@@ -1,0 +1,25 @@
+@let sheet = marks();
+<div class="tools">
+  <span>{{ sheet.active() ? "Risque para descartar" : "Sua resposta" }}</span>
+  <button type="button" [attr.aria-expanded]="sheet.active()" [attr.aria-label]="sheet.active() ? 'Concluir riscos' : 'Riscar alternativas'"
+    [disabled]="busy()" (click)="sheet.active.set(!sheet.active())">
+    <svg viewBox="0 0 24 24" aria-hidden="true">
+      @if (sheet.active()) { <path d="m4 12 5 5L20 6"/> }
+      @else { <path d="m5 14 9-10 5 5-9 10-6 1zM12 7l5 5M3 20h18"/> }
+    </svg>
+    {{ sheet.active() ? "Concluir" : "Riscar" }}
+  </button>
+</div>
+@if (sheet.active()) {
+  <div role="group" aria-label="Alternativas a riscar" [class.letters]="!text()">
+    @for (option of options(); track option.id; let i = $index) {
+      <button type="button" [class.crossed]="sheet.has(option.id)" [class.selected]="selected() === option.id"
+        [disabled]="busy() || selected() === option.id" [attr.aria-pressed]="sheet.has(option.id)"
+        [attr.aria-label]="'Riscar alternativa ' + letter(i) + (text() ? ', ' + option.text : '')"
+        (click)="sheet.toggle(option.id)">
+        <b>{{ letter(i) }}</b>
+        @if (text()) { <span>{{ option.text }}</span> }
+      </button>
+    }
+  </div>
+}

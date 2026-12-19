@@ -26,6 +26,24 @@ export async function trackParam(value: unknown): Promise<string | null> {
   return found.rowCount ? value : fail("Trilha inválida.", 400);
 }
 
+/** O Banco aceita a união de trilhas, sem mudar o contrato das rotas de uma prova. */
+export async function catalogTracks(track: unknown, tracks: unknown): Promise<string[] | null> {
+  if (tracks === undefined) {
+    const id = await trackParam(track);
+    return id ? [id] : null;
+  }
+  if (track !== undefined || typeof tracks !== "string" || tracks.length > 1524)
+    return fail("Seleção de provas inválida.", 400);
+  const ids = tracks.split(",");
+  if (ids.length > 25 || new Set(ids).size !== ids.length || ids.some(id => !TRACK_ID.test(id)))
+    return fail("Seleção de provas inválida.", 400);
+  const found = await db.query(
+    "SELECT id FROM exam_track WHERE id=ANY($1::text[]) AND exam_family_id=ANY($2::text[])", [ids, enabledFamilies()],
+  );
+  if (found.rowCount !== ids.length) return fail("Uma das provas selecionadas está indisponível.", 400);
+  return ids;
+}
+
 function membership(fn: "question_in_track" | "discursive_in_track", track: string, alias: string) {
   if (!TRACK_SQL.test(track) || !ALIAS.test(alias)) throw new Error(`SQL de trilha inválido: ${track}, ${alias}`);
   return `(${track}::text IS NULL OR ${fn}(${track}, ${alias}))`;

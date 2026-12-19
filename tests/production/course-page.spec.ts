@@ -1,4 +1,5 @@
 import "dotenv/config";
+import { createHash } from "node:crypto";
 import { Pool } from "pg";
 import { test, expect, type Page } from "@playwright/test";
 import { insertExam, insertOfficial, removeTestExams } from "../fixtures/official-questions";
@@ -21,6 +22,12 @@ const pool = new Pool({ connectionString: process.env.DATABASE_URL });
 let api: ApiServer | null = null;
 
 async function removeSeed(client: { query: Pool["query"] }) {
+  await client.query(
+    `DELETE FROM practice_attempt WHERE id IN (
+       SELECT i.attempt_id FROM practice_item i JOIN question_version v ON v.id=i.version_id
+       JOIN source_document s ON s.id=v.exam_source_id
+       WHERE s.title='TEST ONLY prova' AND s.year=ANY($1::int[]) AND s.exam_family_id IN ('ENADE','POSCOMP')
+     )`, [ENADE_YEARS]);
   for (const year of ENADE_YEARS) await removeTestExams(client, "ENADE", year);
   await removeTestExams(client, "POSCOMP", POSCOMP_YEAR);
 }
@@ -199,5 +206,360 @@ test("Com resolução usa a busca da API, acompanha a troca de curso e abre o it
   await expect(poscomp).toHaveAttribute("href", `/poscomp/${POSCOMP_YEAR}/q1`);
   await poscomp.press("Enter");
   await expect(page).toHaveURL(`${ORIGIN}/poscomp/${POSCOMP_YEAR}/q1`);
+  expect(errors).toEqual([]);
+});
+
+for (const action of ["focus", "press"]) {
+  test(`slow course keeps the edition selected in the server preview by ${action}`, async ({ page }) => {
+    const path = "/enade/computacao/2090-bacharelado";
+    let release!: () => void;
+    const ready = new Promise<void>((resolve) => { release = resolve; });
+    await page.route("**/api/collection/index", async (route) => {
+      await ready;
+      await route.continue();
+    });
+    try {
+      await page.goto(ORIGIN + "/enade/computacao", { waitUntil: "domcontentloaded" });
+      const link = page.locator(`.pp-ledger a[href="${path}"]`);
+      await link.focus();
+      if (action === "press") {
+        await link.hover();
+        await page.mouse.down();
+      }
+      release();
+      const book = page.locator(`.vt-book[data-path="${path}"]`);
+      await expect(book).toBeAttached();
+      if (action === "press") {
+        await expect(link).toBeVisible();
+        await page.mouse.up();
+        await expect(page).toHaveURL(ORIGIN + path);
+      } else {
+        await expect(book).toBeFocused();
+      }
+    } finally {
+      release();
+    }
+  });
+}
+
+test("the course title stays on screen while its code loads from the exam map", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto(ORIGIN + "/enade/computacao/2091-bacharelado");
+  await expect(page.locator(".pe-map")).toBeVisible();
+  let release!: () => void;
+  const ready = new Promise<void>((resolve) => { release = resolve; });
+  await page.route("**/*.js", async (route) => {
+    await ready;
+    await route.continue();
+  });
+  const title = page.locator(".course-name");
+  try {
+    await page.locator('.trail a[href="/enade/computacao"]').click();
+    await expect(title).toBeInViewport();
+    await expect(title).toHaveText("ENADE Computação");
+  } finally {
+    release();
+  }
+  await expect(books(page).first()).toBeVisible();
+  await expect(title).toHaveText("ENADE Computação");
+});
+
+test("Banco combina provas, mantém a busca ao voltar e não troca a prova em estudo", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto(ORIGIN + "/questoes");
+  const scope = page.getByRole("button", { name: /^Buscar em / });
+  const dialog = page.getByRole("dialog", { name: "Onde buscar?" });
+  const selection = () => page.evaluate(() => localStorage.getItem("cadernocc.track.v1"));
+  await expect(scope).toContainText("ENADE");
+  const before = await selection();
+  await page.getByLabel("Buscar questão").fill(TERM);
+  await scope.press("Enter");
+  await dialog.getByRole("checkbox", { name: /POSCOMP/ }).check();
+  await page.keyboard.press("Escape");
+  await expect(scope).toBeFocused();
+  await scope.click();
+  const poscomp = dialog.getByRole("checkbox", { name: /POSCOMP/ });
+  await expect(poscomp).not.toBeChecked();
+  await poscomp.check();
+  await dialog.getByRole("button", { name: "Buscar em 2 provas" }).click();
+  await expect(page.locator(".catalog-sources")).toContainText("ENADE 1 · POSCOMP 1");
+  const url = page.url();
+  expect(new URL(url).searchParams.get("tracks")).toBe("enade-computacao,poscomp");
+  await page.reload();
+  await expect(page.locator(".question-list .edition-line")).toHaveCount(2);
+  const last = page.locator(".question-list .solve").last();
+  await last.press("Enter");
+  await page.getByRole("button", { name: "Voltar ao banco" }).click();
+  await expect(last).toBeFocused();
+  await expect(page).toHaveURL(url);
+  await expect(page.getByLabel("Buscar questão")).toHaveValue(TERM);
+  await scope.click();
+  await dialog.getByRole("button", { name: "Todas as provas" }).click();
+  await expect(page).toHaveURL(/tracks=all/);
+  expect(await selection()).toBe(before);
+  await page.getByLabel("Buscar questão").fill("algoritmos");
+  await page.getByLabel("Buscar questão").press("Enter");
+  await page.getByRole("button", { name: "Só da área Algoritmos" }).click();
+  await expect(page.locator("#catalog-results")).toBeFocused();
+  await expect(page).toHaveURL(/area=Algoritmos/);
+  await expect(page.locator(".catalog-more-filters summary")).toContainText("Algoritmos");
+  const first = page.locator(".question-list .solve").first();
+  await first.press("Enter");
+  await page.getByRole("button", { name: "Voltar ao banco" }).click();
+  await expect(first).toBeFocused();
+  await expect(page.locator(".catalog-more-filters")).not.toHaveAttribute("open", "");
+});
+
+test("folhear entre provas no Banco preserva a escolha e os riscos da questão anterior", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto(ORIGIN + "/questoes?tracks=all&q=" + encodeURIComponent(TERM));
+  await page.locator(".question-list .solve").first().press("Enter");
+  const reader = page.locator("app-study-reader");
+  const position = reader.locator(".resolution-position");
+  const heading = reader.locator("h1");
+  await expect(position).toContainText("1 de 2");
+  await expect(heading).toBeFocused();
+  await page.keyboard.press("Shift+b");
+  await page.keyboard.press("a");
+  await expect(reader.getByRole("button", { name: "Confirmar resposta" })).toBeFocused();
+  await page.keyboard.press("ArrowRight");
+  await expect(position).toContainText("2 de 2");
+  await expect(heading).toBeFocused();
+  await expect(reader.locator(".crossed, :checked")).toHaveCount(0);
+  await page.keyboard.press("ArrowLeft");
+  await expect(position).toContainText("1 de 2");
+  await expect(heading).toBeFocused();
+  await expect(reader.getByRole("radio").first()).toBeChecked();
+  await expect(reader.getByRole("radio").nth(1)).toHaveAttribute("aria-description", "Riscada");
+});
+
+test("treino da busca mantém as duas provas na correção, na volta e ao refazer os erros", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  const errors = watchErrors(page);
+  const button = (name: string) => page.getByRole("button", { name, exact: true });
+  await page.goto(ORIGIN + "/questoes?tracks=all&q=" + encodeURIComponent(TERM));
+  const trigger = button("Montar treino");
+  await expect(trigger).toBeVisible();
+  const more = page.locator(".catalog-more-filters");
+  await more.locator("summary").press("Enter");
+  const url = page.url();
+  await trigger.press("Enter");
+  const dialog = page.getByRole("dialog");
+  await dialog.getByText("Ver sequência").press("Enter");
+  await expect(dialog.getByRole("listitem")).toHaveText(["ENADE 2091 · Questão 2", "POSCOMP 2090 · Questão 1"]);
+  await page.keyboard.press("Escape");
+  await expect(trigger).toBeFocused();
+  await trigger.click();
+  await button("Começar com 2 questões").click();
+  await expect(page.locator(".exam-bar-kicker")).toContainText("ENADE 2091");
+  await button("Riscar alternativas").click();
+  await page.getByRole("button", { name: /^Riscar alternativa A/ }).click();
+  await button("Concluir riscos").click();
+  await expect(page.locator(".practice-options input").first()).toHaveAttribute("aria-description", "Riscada");
+  await page.locator(".practice-options input").last().check();
+  await page.setViewportSize({ width: 390, height: 460 });
+  await button("Próxima questão").click();
+  await expect(page.locator("#practice-position")).toBeFocused();
+  await expect.poll(() => page.evaluate(() => {
+    const top = document.querySelector(".practice-step")!.getBoundingClientRect().top;
+    return top - document.querySelector(".exam-bar")!.getBoundingClientRect().bottom;
+  })).toBeGreaterThanOrEqual(0);
+  await page.setViewportSize({ width: 390, height: 844 });
+  await expect(page.locator(".exam-bar-kicker")).toContainText("POSCOMP 2090");
+  const origin = page.locator(".question-origin a");
+  await expect(origin).toHaveAccessibleName(/Prova oficial.*questão 1, página/);
+  expect(await origin.evaluate(link => link.firstChild?.textContent?.trim())).toMatch(/^Q1 · p\. \d+$/);
+  const last = page.locator(".practice-options input").last();
+  await last.press("Space");
+  await expect(page.locator(".practice-save-status")).toHaveText("Alterações salvas.");
+  await expect(last).toBeChecked();
+  await expect(last).toBeFocused();
+  await button("Sair do treino").click();
+  await button("Sair").click();
+  await expect(page).toHaveURL(url);
+  await expect(more).toHaveAttribute("open", "");
+  await page.reload();
+  await trigger.click();
+  await button("Retomar treino").click();
+  await expect(page.locator("#practice-position")).toHaveText("Questão 2 de 2");
+  await expect(page.locator(".practice-options input").last()).toBeChecked();
+  await page.reload();
+  await expect(page.locator("#practice-position")).toHaveText("Questão 2 de 2");
+  await page.locator(".practice-options input").last().check();
+  await button("Revisar e finalizar").click();
+  await button("Finalizar treino").click();
+  const corrections = page.locator("app-catalog-review button");
+  await expect(corrections).toHaveCount(2);
+  await corrections.last().click();
+  await expect(page.locator("#practice-position")).toHaveText("Questão 2 de 2");
+  await button("Voltar ao resultado").click();
+  await button("Voltar à busca").click();
+  await expect(page).toHaveURL(url);
+  await expect(page.getByLabel("Buscar questão")).toHaveValue(TERM);
+  await page.goForward();
+  await button("Refazer as erradas (2)").click();
+  await expect(page.locator("#practice-position")).toHaveText("Questão 1 de 2");
+  expect(errors).toEqual([]);
+});
+
+test("treino da busca aceita setas e permite tentar de novo se a seleção falhar", async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 568 });
+  await page.route("**/api/catalog/practice?*", route => route.fulfill({ status: 503 }), { times: 1 });
+  await page.goto(ORIGIN + "/questoes?tracks=all&q=TEST+ONLY");
+  const sheet = page.locator("app-catalog-practice");
+  await sheet.getByRole("button", { name: "Montar treino" }).click();
+  await sheet.getByRole("button", { name: "Atualizar seleção" }).click();
+  await sheet.getByRole("radio", { name: "5", exact: true }).press("ArrowLeft");
+  await expect(sheet.getByRole("button", { name: "Começar com 3 questões" })).toBeVisible();
+  await expect(sheet.getByRole("radio", { name: "3", exact: true })).toBeFocused();
+  await page.keyboard.press("Escape");
+  await expect(sheet.getByRole("button", { name: "Montar treino" })).toBeFocused();
+});
+
+test("disciplinas abrem o Banco global pelo início, refinam por área e sobrevivem ao histórico", async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 844 });
+  await page.goto(ORIGIN);
+  const trigger = page.getByRole("button", { name: "Disciplinas", exact: true });
+  const dialog = page.getByRole("dialog");
+  await trigger.press("Enter");
+  await expect(dialog.getByRole("button", { name: /Computação/ })).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(trigger).toBeFocused();
+  // Verifique a reabertura no mesmo turno do clique, antes de a API devolver a nova lista.
+  const previousListVisible = await trigger.evaluate(button => {
+    (button as HTMLButtonElement).click();
+    return !!document.querySelector("app-discipline-index dialog[open] summary");
+  });
+  expect(previousListVisible).toBe(false);
+  await dialog.getByText(/Ver .* áreas de Computação/).press("Enter");
+  await dialog.getByRole("button", { name: /Algoritmos/ }).press("Enter");
+  await expect(page).toHaveURL(/tracks=all&discipline=computacao&area=Algoritmos/);
+  await expect(page.locator(".catalog-more-filters summary")).toContainText("Algoritmos");
+  const count = page.locator("#catalog-results");
+  await expect(count).toContainText(/questões/);
+  await page.getByRole("button", { name: "Computação", exact: true }).click();
+  await dialog.getByRole("button", { name: /Matemática/ }).click();
+  await expect(page).toHaveURL(/discipline=matematica$/);
+  await page.reload();
+  await page.getByRole("button", { name: "Montar treino" }).click();
+  await expect(dialog.getByRole("heading")).toHaveText("Matemática");
+  await expect(dialog).toContainText("POSCOMP");
+  await page.keyboard.press("Escape");
+  await page.goBack();
+  await expect(page.locator(".catalog-more-filters summary")).toContainText("Algoritmos");
+  await expect(page.getByRole("button", { name: "Computação", exact: true })).toBeVisible();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBe(0);
+});
+
+test("a busca sugere a disciplina sem trocar a prova e o índice recupera falhas", async ({ page }) => {
+  await page.goto(ORIGIN + "/questoes?q=computacao");
+  const suggestion = page.getByRole("button", { name: /Computação em todas as provas/ });
+  await expect(suggestion).toBeVisible();
+  await expect(page.getByText("Nenhuma questão nesta seleção")).toHaveCount(0);
+  await suggestion.click();
+  await expect(page).toHaveURL(/tracks=all&discipline=computacao$/);
+  await expect(page.getByLabel("Buscar questão")).toHaveValue("");
+  await page.route("**/api/catalog/disciplines", route => route.fulfill({ status: 503 }), { times: 1 });
+  await page.getByRole("button", { name: "Computação", exact: true }).click();
+  const dialog = page.getByRole("dialog");
+  await expect(dialog.getByRole("alert")).toContainText("Não foi possível");
+  await dialog.getByRole("button", { name: "Tentar novamente" }).click();
+  await expect(dialog.getByRole("button", { name: /Matemática/ })).toBeVisible();
+  await page.keyboard.press("Escape");
+  await page.route("**/api/catalog/disciplines", route => route.fulfill({ json: [] }));
+  await page.getByRole("button", { name: "Computação", exact: true }).click();
+  await expect(dialog.getByRole("status")).toContainText("Ainda não há");
+});
+
+test("questões por ano começam pela prova recente e a maior barra corresponde à maior contagem", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  // Na massa de teste os dois anos têm o mesmo peso. Aumente só a contagem do mais antigo.
+  await page.route("**/api/catalog?*discipline=formacao-geral*", async route => {
+    const response = await route.fetch();
+    const data = await response.json();
+    const earlier = data.overview.distribution.find((row: { year: number }) => row.year === 2090);
+    earlier.count = 4;
+    await route.fulfill({ response, json: data });
+  }, { times: 1 });
+  await page.goto(ORIGIN + "/questoes?tracks=all&discipline=formacao-geral");
+  const rows = page.locator("app-discipline-page .frequency .row");
+  await expect(rows).toHaveText([/^2091 /, /^2090 /]);
+  expect(await rows.locator(".rule span").evaluateAll(bars => bars.map(bar => (bar as HTMLElement).style.width))).toEqual(["25%", "100%"]);
+  await rows.first().press("Enter");
+  await expect(page).toHaveURL(/discipline=formacao-geral&year=2091$/);
+  await expect(page.locator("#year")).toHaveValue("2091");
+});
+
+test("disciplina abre a área, volta pelo histórico e leva o foco à busca", async ({ page }) => {
+  const errors = watchErrors(page);
+  await page.setViewportSize({ width: 320, height: 700 });
+  const address = ORIGIN + "/questoes?tracks=all&discipline=computacao";
+  await page.goto(address);
+  const panel = page.locator("app-discipline-page");
+  await expect(panel.getByRole("heading", { level: 1 })).toHaveText("Computação");
+  await expect(page).toHaveTitle("Computação · Caderno");
+  const row = panel.getByRole("button", { name: /^Algoritmos / });
+  await row.press("Enter");
+  await expect(page).toHaveURL(/discipline=computacao&area=Algoritmos$/);
+  await expect(panel).toHaveCount(0);
+  await page.goBack();
+  await expect(row).toBeVisible();
+  await panel.getByRole("button", { name: "Buscar nesta disciplina" }).click();
+  await expect(page.locator("#search")).toBeFocused();
+  await expect(page.locator("#catalog-results")).toContainText("questões");
+  expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBe(0);
+  expect(errors).toEqual([]);
+});
+
+test("uma revisão vencida abre em branco e a volta à disciplina compara primeira e última escolha", async ({ page }) => {
+  const errors = watchErrors(page);
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto(ORIGIN + "/questoes?tracks=all&discipline=computacao");
+  const panel = page.locator("app-discipline-page");
+  await expect(panel.locator(".start")).toHaveText(/Resolver questão/);
+  const session = (await page.context().cookies()).find(c => c.name === "enade_session")!;
+  const hash = createHash("sha256").update(session.value).digest("hex");
+  const seed = await pool.query(
+    `INSERT INTO answer_event(owner_id,version_id,option_id,correct,origin,answered_at)
+     SELECT b.identity_id,v.id,o.id,false,'STUDY',now()-interval '25 hours'
+     FROM browser_session b CROSS JOIN question_version v JOIN question_option o ON o.question_id=v.id
+     WHERE b.token_hash=$1 AND v.prompt LIKE 'TEST ONLY 2091: questão 2 sobre uma árvore%'
+       AND o.id<>v.correct_option_id LIMIT 1`, [hash]);
+  expect(seed.rowCount).toBe(1);
+  await page.reload();
+  await panel.getByRole("button", { name: "Refazer questão" }).press("Enter");
+  await expect(page.getByRole("radio").first()).toBeVisible();
+  await expect(page.getByRole("radio", { checked: true })).toHaveCount(0);
+  await page.getByRole("radio").first().check();
+  await page.getByRole("button", { name: "Confirmar resposta" }).click();
+  await page.locator(".dock").getByRole("button", { name: "Voltar para Computação" }).click();
+  await expect(panel.locator(".start")).toContainText("Resolver questão");
+  await panel.locator(".history summary").press("Enter");
+  await expect(panel.locator(".history li")).toContainText("Acertou ao refazer");
+  await expect(panel.locator(".letters")).toHaveText(/B.*→.*A/);
+  await expect(panel.locator(".note")).toHaveCount(0);
+  expect(errors).toEqual([]);
+});
+
+test("girar a tela durante a abertura de uma capa mantém o mapa sem erro de transição", async ({ page }) => {
+  const errors = watchErrors(page);
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto(ORIGIN + "/enade/computacao");
+  const book = books(page).filter({ has: page.locator("img") }).first();
+  await book.scrollIntoViewIfNeeded();
+  await book.locator("img").evaluate((cover: HTMLImageElement) => cover.decode());
+  const path = await book.getAttribute("href");
+  let release!: () => void;
+  const wait = new Promise<void>(resolve => { release = resolve; });
+  await page.route("**/api/tracks/*/editions/*", async route => {
+    await wait;
+    await route.continue();
+  }, { times: 1 });
+  await book.click();
+  await expect(page).toHaveURL(ORIGIN + path);
+  await page.setViewportSize({ width: 844, height: 390 });
+  release();
+  await expect(page.locator(".pe-intro h1")).toBeVisible();
+  await expect(page.locator(".opening-cover")).toHaveCount(0);
   expect(errors).toEqual([]);
 });

@@ -1,3 +1,4 @@
+import { Scratchpad } from "./answer-marks";
 import { signal } from "@angular/core";
 import { requestJson } from "./api-request";
 
@@ -12,11 +13,15 @@ export type ResultRow = {
 
 /** Uma passagem pela seleção. As tentativas continuam no servidor quando a passagem termina. */
 export class StudySession {
+  readonly marks = new Scratchpad();
+  readonly drafts = new Map<string, string>();
   readonly events = signal<string[]>([]);
   readonly results = signal<ResultRow[] | null>(null);
   private reviewId = "";
 
   reset() {
+    this.marks.reset();
+    this.drafts.clear();
     this.events.set([]);
     this.results.set(null);
     this.reviewId = "";

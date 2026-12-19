@@ -2,8 +2,9 @@
   <section class="flash-session" aria-labelledby="flash-session-title">
     <div class="flash-top">
       <button type="button" class="text-button" (click)="leave()"><span aria-hidden="true">←</span> Baralhos</button>
-      <p id="flash-session-title" class="metadata">{{ sessionTitle() }} · faltam {{ queue().length }}</p>
+      <p id="flash-session-title" class="metadata">{{ sessionTitle() }} · {{ queue().length === 1 ? "falta" : "faltam" }} {{ queue().length }}</p>
     </div>
+    <p class="flash-source">Cartões gerados por IA, sem revisão humana.</p>
     <div class="flash-progress" aria-hidden="true"><span [style.--value]="progress()"></span></div>
 
     <div class="flash-stage">
@@ -12,13 +13,10 @@
         <span class="flash-inner" aria-hidden="true">
         <span class="flash-face flash-front">
           <span class="flash-kicker">{{ card.area }}@if (card.isNew) { · novo }</span>
-          <span class="flash-ai">Gerado por IA</span>
           <span class="flash-text">{{ card.front }}</span>
-          <span class="flash-hint">Pense na resposta e toque para virar</span>
         </span>
         <span class="flash-face flash-back">
           <span class="flash-kicker">Resposta</span>
-          <span class="flash-ai">Gerado por IA · confira na fonte</span>
           <span class="flash-text">{{ card.back }}</span>
         </span>
         </span>
@@ -68,6 +66,7 @@
   </section>
   @if (error()) { <p class="notice" role="alert">{{ error() }}</p> }
   @if (decks(); as list) {
+    @if (list.length) {
     <div class="flash-summary">
       @if (totalDue()) {
         <button type="button" (click)="start(null)">Revisar agora ({{ totalDue() }})</button>
@@ -78,15 +77,18 @@
       }
       @if (reviewedToday()) { <p>{{ reviewedToday() }} {{ reviewedToday() === 1 ? "revisão" : "revisões" }} hoje</p> }
     </div>
-    <ul class="deck-grid">
+    <div class="deck-tools">
+      <p class="flash-source">Cartões gerados por IA, sem revisão humana.</p>
+      <button type="button" class="text-button" aria-controls="deck-list" [attr.aria-expanded]="details()" (click)="details.set(!details())">Assuntos e fontes <span aria-hidden="true">{{ details() ? "−" : "+" }}</span></button>
+    </div>
+    }
+    <ul class="deck-grid" id="deck-list">
       @for (deck of list; track deck.deck) {
         <li class="deck">
           <button type="button" class="deck-card" (click)="start(deck)" [disabled]="!deck.due && !deck.fresh">
             <span class="deck-stack" aria-hidden="true"><i></i><i></i><i></i></span>
-            <span class="deck-area">{{ deck.area }}</span>
             <strong>{{ deck.title }}</strong>
-            <span class="deck-desc">{{ deck.description }}</span>
-            <span class="flash-ai">Gerado por IA</span>
+            @if (details()) { <span class="deck-desc">{{ deck.description }}</span> }
             @if (deck.mastered) { <span class="deck-bar" aria-hidden="true"><span [style.--value]="masteredRatio(deck)"></span></span> }
             <span class="deck-counts">
               @if (deck.due) { <em class="is-due">{{ deck.due }} para hoje</em> }
@@ -96,6 +98,8 @@
             </span>
           </button>
         </li>
+      } @empty {
+        <li>Ainda não há baralhos disponíveis.</li>
       }
     </ul>
     <details class="flash-method">
@@ -106,5 +110,7 @@
     </details>
   } @else if (!error()) {
     <p role="status">Carregando os baralhos…</p>
+  } @else {
+    <button type="button" (click)="loadDecks()">Tentar novamente</button>
   }
 }

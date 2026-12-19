@@ -13,20 +13,23 @@ test("answering fills today's goal, unlocks a medal and shows it in Conquistas",
   await expect(page.locator("app-correction")).toBeVisible();
   await page.getByRole("button", { name: "Voltar ao banco" }).click();
   await openAccountMenu(page);
-  await expect(page.getByRole("button", { name: /^Meta do dia: 1 de 5 questões/ })).toBeVisible();
+  await expect(page.getByRole("button", { name: /^Hoje · 1 questão/ })).toBeVisible();
   await expect(page.getByText("Conquista desbloqueada")).toBeVisible();
   await expect(page.getByText("Primeiro passo").first()).toBeVisible();
 
-  await page.getByRole("button", { name: /^Meta do dia/ }).click();
+  await page.getByRole("button", { name: /^Hoje ·/ }).click();
   await expect(page.getByRole("heading", { name: "Conquistas", level: 1 })).toBeVisible();
+  await expect(page.getByText("1 dia de estudo nos últimos 7 dias")).toBeVisible();
+  await expect(page.getByRole("radio", { checked: true })).toHaveCount(0);
+  await expect(page.getByText(/Faltam .*questões hoje/)).toHaveCount(0);
   const medals = page.getByRole("region", { name: /Medalhas/ });
   await expect(medals).toContainText("1 de 14");
   await expect(medals.getByRole("listitem").first()).toContainText("Primeiro passo");
-  await expect(medals.getByRole("listitem")).toHaveCount(3);
+  await expect(medals.getByRole("listitem")).toHaveCount(1);
   await medals.getByRole("button", { name: "Ver todas as medalhas", exact: true }).click();
   await expect(medals.getByRole("listitem")).toHaveCount(14);
   await medals.getByRole("button", { name: "Mostrar menos medalhas", exact: true }).click();
-  await expect(medals.getByRole("listitem")).toHaveCount(3);
+  await expect(medals.getByRole("listitem")).toHaveCount(1);
   // A meta reflete a resposta já registrada.
   await page.getByRole("radiogroup", { name: "Meta de questões por dia" }).getByText("3", { exact: true }).click();
   await page.getByRole("radiogroup", { name: "Meta de questões por dia" }).getByText("3", { exact: true }).click();
@@ -40,7 +43,12 @@ test("a flashcard session flips cards, schedules them and ends with a summary", 
   await page.goto("/");
   await navigateTo(page, "Flashcards");
   await expect(page.getByRole("heading", { name: "Flashcards", level: 1 })).toBeVisible();
+  const sources = page.getByRole("button", { name: "Assuntos e fontes" });
+  await expect(page.locator(".deck-desc")).toHaveCount(0);
+  await sources.press("Enter");
+  await expect(page.locator(".deck-desc").first()).toBeVisible();
   await page.getByRole("button", { name: /Compiladores/ }).click();
+  await expect(page.locator(".flash-session")).toContainText("gerados por IA, sem revisão humana");
   await expect(page.getByText(/faltam 8/)).toBeVisible();
   for (let i = 0; i < 8; i++) {
     await page.keyboard.press("Space");
@@ -52,7 +60,7 @@ test("a flashcard session flips cards, schedules them and ends with a summary", 
     await expect(page.getByRole("group", { name: "Como foi lembrar?" })).toBeHidden();
   }
   // O cartão errado volta no fim da mesma sessão.
-  await expect(page.getByText(/faltam 1/)).toBeVisible();
+  await expect(page.getByText(/falta 1/)).toBeVisible();
   await page.getByRole("button", { name: "Mostrar resposta" }).click();
   await page.getByRole("button", { name: /^Fácil/ }).click();
   await expect(page.getByRole("heading", { name: "9 revisões" })).toBeVisible();

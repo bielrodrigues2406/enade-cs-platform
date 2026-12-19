@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { catalogRowLabel, catalogRowMeta } from "../apps/web/src/catalog-row";
+import { catalogRowLabel, catalogRowMeta, editionHeading } from "../apps/web/src/catalog-row";
 
 const official = {
   title: "POSCOMP 2026 · Questão 1",
@@ -36,4 +36,13 @@ test("authored and generated questions keep their own title", () => {
   assert.deepEqual(catalogRowMeta(authored), ["Algoritmos", "Autoral demonstrativa"]);
   const generated = { ...authored, origin: "AI_GENERATED", demonstration: false };
   assert.deepEqual(catalogRowMeta(generated), ["Algoritmos", "Gerada por IA"]);
+});
+
+test("only adjacent questions from the same original and source share an edition heading", () => {
+  const row = { ...official, familyId: "POSCOMP", editionId: "a", questionNumber: 1 };
+  assert.equal(editionHeading(row), "POSCOMP 2026 · Pós-graduação · Oficial · SBC");
+  assert.equal(editionHeading({ ...row, questionNumber: 2 }, row), null);
+  assert.ok(editionHeading(row, { ...row, editionId: "b" }));
+  assert.ok(editionHeading(row, { ...row, origin: "AI_GENERATED" }));
+  assert.equal(editionHeading({ ...row, origin: "AUTHOR" }), null);
 });

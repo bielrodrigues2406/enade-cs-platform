@@ -7,9 +7,8 @@ import { LETTERS, type ExamPart, type Letter, type ObjectiveQuestion } from "./a
 
 export const ANSWER_KEY_EXAM = {
   title: "ENADE 2026",
-  course: "Ciência da Computação (Bacharelado)",
+  course: "Ciência da Computação · Bacharelado",
   appliedOn: "29 de novembro de 2026",
-  appliedShort: "29/11/2026",
   publishedOn: "30 de novembro de 2026",
 } as const;
 
@@ -80,8 +79,7 @@ export type NotebookLeaf =
 /** Monta caminho + query (?caderno=&q=) para a folha pedida, preservando demais parâmetros. */
 export function answerKeyLeafPath(pathname: string, search: string, code: string, leaf: NotebookLeaf): string {
   const params = new URLSearchParams(search);
-  if (code === DEFAULT_BOOKLET.code) params.delete("caderno");
-  else params.set("caderno", code);
+  params.set("caderno", code);
   if (leaf.kind === "discursive") params.set("q", "discursiva");
   else if (leaf.number === 1) params.delete("q");
   else params.set("q", String(leaf.number));

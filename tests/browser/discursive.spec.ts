@@ -73,6 +73,8 @@ test("an admin confirms a discursive item; a student writes, submits and self-as
   await student.setViewportSize({ width: 390, height: 844 });
   await student.goto("/questoes");
   await navigateTo(student, "Discursivas");
+  await expect(student.locator(".disc-list h2").filter({ hasText: "ENADE 2097" })).toHaveCount(1);
+  await expect(student.locator(".disc-list")).not.toContainText("Não começada");
   await student.getByRole("button", { name: /ENADE 2097 · Discursiva 3/ }).click();
   await expect(student.getByRole("heading", { name: "ENADE 2097 · Discursiva 3", level: 1 })).toBeVisible();
   await expect(student.getByRole("heading", { name: "Padrão de resposta" })).toHaveCount(0);
