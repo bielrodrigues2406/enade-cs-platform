@@ -1,4 +1,6 @@
 /* Página de uma área do núcleo: cabeçalho com confiança, histórico em barras e seções numeradas. */
+.lesson-opening { max-width: 60ch; min-height: 85svh; color: var(--color-text-muted); }
+.lesson-opening h1 { color: var(--color-text); font-size: clamp(2rem, 1.4rem + 2.4vw, 3.2rem); line-height: 1.02; }
 .core-area-bar { margin-bottom: var(--space-4); }
 .core-area-head {
   display: grid;

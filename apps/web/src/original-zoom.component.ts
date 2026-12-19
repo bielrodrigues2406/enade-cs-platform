@@ -17,6 +17,7 @@ export class OriginalZoomComponent {
   readonly action = input<TemplateRef<unknown> | null>(null);
   readonly actionLabel = input("Alternativas");
   readonly panel = signal<Panel | null>(null);
+  readonly guide = signal(false);
   readonly scale = signal(100);
   private readonly zoom = viewChild.required<ElementRef<HTMLDialogElement>>("zoom");
   private readonly viewport = viewChild.required<ElementRef<HTMLElement>>("viewport");
@@ -30,6 +31,7 @@ export class OriginalZoomComponent {
     const dialog = this.zoom().nativeElement;
     const viewport = this.viewport().nativeElement;
     this.gesture = null;
+    this.guide.set(false);
     this.offsets = { text: 0, action: 0 };
     this.panel.set(null);
     // O diálogo nativo devolve o foco a quem o abriu.
@@ -49,6 +51,13 @@ export class OriginalZoomComponent {
     const y = (tap.clientY - original.top) / original.height;
     const part = image.getBoundingClientRect();
     this.align(this.locate(part.left + x * part.width, part.top + y * part.height));
+  }
+
+  toggleGuide() {
+    const center = this.locate();
+    this.guide.update(enabled => !enabled);
+    this.view.detectChanges();
+    this.align(center);
   }
 
   toggle(next: Panel) {

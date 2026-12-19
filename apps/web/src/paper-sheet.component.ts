@@ -1,6 +1,6 @@
 import {
   Component, DestroyRef, ElementRef, Injector, OnInit, afterNextRender,
-  computed, inject, input, output, signal, viewChild,
+  computed, effect, inject, input, output, signal, viewChild,
 } from "@angular/core";
 import { requestJson } from "./api-request";
 import { editionEndpoint, type PublicEdition } from "./public-pages";
@@ -17,6 +17,7 @@ type Sheet = { editionId: string; items: Item[] };
 })
 export class PaperSheetComponent implements OnInit {
   readonly edition = input.required<PublicEdition>();
+  readonly visible = input.required<boolean>();
   readonly close = output<void>();
   readonly questionNumber = questionNumber;
   readonly items = signal<Item[]>([]);
@@ -46,11 +47,13 @@ export class PaperSheetComponent implements OnInit {
   private readonly controller = new AbortController();
 
   constructor() {
+    effect(() => {
+      if (this.visible()) this.focusTitle();
+    });
     inject(DestroyRef).onDestroy(() => this.controller.abort());
   }
 
   ngOnInit() {
-    this.focusTitle();
     void this.load();
   }
 
@@ -114,6 +117,7 @@ export class PaperSheetComponent implements OnInit {
 
   private focusTitle() {
     afterNextRender(() => {
+      if (!this.visible()) return;
       const heading = this.title().nativeElement;
       heading.scrollIntoView({ block: "start" });
       heading.focus({ preventScroll: true });

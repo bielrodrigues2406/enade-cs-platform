@@ -25,3 +25,9 @@ export const eligible = (source: PracticeSource, track?: string) => `SELECT q.id
     AND (q.presentation='TEXT' OR EXISTS(SELECT 1 FROM question_version_image i WHERE i.version_id=q.id))
     AND ${familyEnabledSql("q")}${track ? ` AND ${questionInTrackSql(track, "q")}` : ""}`;
 export const ELIGIBLE = eligible("OFFICIAL");
+
+// Questão já vista pela pessoa: respondida no estudo ou aplicada em treino/prova.
+export const SEEN = `(EXISTS(SELECT 1 FROM answer a JOIN question_version av ON av.id=a.question_id
+    WHERE a.owner_id=$OWNER AND av.question_id=e.question_id)
+  OR EXISTS(SELECT 1 FROM practice_item pi JOIN practice_attempt pa ON pa.id=pi.attempt_id
+    WHERE pa.owner_id=$OWNER AND pi.question_id=e.question_id))`;

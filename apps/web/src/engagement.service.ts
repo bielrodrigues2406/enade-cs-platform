@@ -11,7 +11,7 @@ export type AchievementView = {
   unlockedAt: string | null; isNew: boolean; progress: { value: number; target: number } | null;
 };
 export type Engagement = {
-  goal: number; today: number; streak: number; best: number;
+  goal: number; goalChosen: boolean; today: number; streak: number; best: number;
   days: { day: string; count: number; met: boolean; forgiven: boolean }[];
   achievements: AchievementView[];
 };
@@ -30,8 +30,9 @@ export class EngagementService {
   readonly fresh = computed(() => this.state()?.achievements.filter((a) => a.isNew) ?? []);
   readonly goalMet = computed(() => {
     const s = this.state();
-    return Boolean(s && s.today >= s.goal);
+    return Boolean(s?.goalChosen && s.today >= s.goal);
   });
+  readonly failed = signal(false);
   private pending: Promise<void> | null = null;
   private generation = 0;
 
@@ -39,9 +40,10 @@ export class EngagementService {
   refresh() {
     if (this.pending) return this.pending;
     const generation = this.generation;
+    this.failed.set(false);
     const pending = call<Engagement>("me/engagement")
       .then((data) => { if (generation === this.generation) this.state.set(data); })
-      .catch(() => undefined)
+      .catch(() => { if (generation === this.generation) this.failed.set(true); })
       .finally(() => { if (this.pending === pending) this.pending = null; });
     this.pending = pending;
     return pending;
@@ -64,6 +66,7 @@ export class EngagementService {
     // Leituras e alterações da sessão anterior podem terminar depois do cadastro/login.
     this.generation++;
     this.pending = null;
+    this.failed.set(false);
     this.state.set(null);
   }
 }

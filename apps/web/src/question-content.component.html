@@ -27,8 +27,13 @@
 
 <ng-template #examSource>
   @if (source) {
-    <span class="question-origin">{{ examSourceLine(source) }} · página {{ source.page }} da
-      <a [href]="source.exam.officialUrl" target="_blank" rel="noopener noreferrer" [attr.aria-label]="'Prova oficial: ' + source.exam.title">prova oficial</a></span>
+    <span class="question-origin">
+      <a [href]="source.exam.officialUrl" target="_blank" rel="noopener noreferrer">
+        {{ examSourceLine(source, examHeading) }} · p. {{ source.page }}
+        <span class="visually-hidden"> · Prova oficial, {{ source.exam.title }}, questão {{ source.questionNumber }}, página {{ source.page }}</span>
+        <svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M4 12 12 4M4 4h8v8" /></svg>
+      </a>
+    </span>
   }
 </ng-template>
 
@@ -51,15 +56,21 @@
             [alt]="imageAlt(i)"
             tabindex="-1" (click)="zoom.open($event, i)"
           />
-          @if (assistReading && variant === "page" && i === 0 && loadedOriginal() !== image.url) {
+        }
+      }
+      @if (assistReading && variant === "page") {
+        @let original = q.images![0].url;
+        <span class="original-status" role="status" aria-atomic="true">
+          @if (loadedOriginal() !== original && !failed().includes(original)) {
             @defer (on timer(200ms)) {
-              <span class="original-loading" role="status">
+              @let message = "Carregando original…";
+              <span class="original-loading">
                 @if (source) { <span class="visually-hidden">Questão {{ source.questionNumber }}.&nbsp;</span> }
-                Carregando original…
+                {{ message }}
               </span>
             }
           }
-        }
+        </span>
       }
     </div>
     <figcaption>

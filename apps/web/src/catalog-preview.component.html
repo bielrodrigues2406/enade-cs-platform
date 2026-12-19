@@ -1,5 +1,5 @@
 @if (sheet.error()) {
-  <p role="alert">Não foi possível abrir a prévia.</p>
+  <p role="alert">Não foi possível abrir o enunciado.</p>
   <button class="outline" type="button" (click)="sheet.reload()">Tentar novamente</button>
 } @else if (sheet.hasValue()) {
   <app-question-content [question]="sheet.value()" />

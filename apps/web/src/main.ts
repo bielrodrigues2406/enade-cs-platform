@@ -1,6 +1,11 @@
+import { CatalogService, type Catalog, type CatalogRequest, type Summary } from "./catalog.service";
+import { DisciplinePageComponent } from "./discipline-page.component";
+import { DisciplineIndexComponent } from "./discipline-index.component";
+import { CatalogPracticeComponent } from "./catalog-practice.component";
+import { CatalogScopeComponent } from "./catalog-scope.component";
 import { ReadingPanelComponent } from "./reading-panel.component";
 import { ReadingPreferences, lessMotion } from "./reading-preferences";
-import { type CatalogAnchor, restoreCatalogAnchor } from "./catalog-return";
+import { restoreCatalogAnchor } from "./catalog-return";
 import { CatalogPreviewComponent } from "./catalog-preview.component";
 import { FamilyInk } from "./family-ink.service";
 import { SavedQuestions } from "./saved-questions";
@@ -29,7 +34,7 @@ import { EngagementService } from "./engagement.service";
 import { NewsService, type NewsDestination } from "./news.service";
 import { ResumeService } from "./resume.service";
 import { NewsDialogComponent } from "./news-dialog.component";
-import { ApiRequestError, requestJson } from "./api-request";
+import { api, ApiRequestError } from "./api-request";
 import { ServiceNoticeComponent } from "./service-notice.component";
 import { GoalRingComponent } from "./goal-ring.component";
 import { AchievementToastComponent } from "./achievement-toast.component";
@@ -47,7 +52,7 @@ import {
 } from "./public-pages";
 import { hasPagePreview, revealApp } from "./page-preview";
 import { TrackService } from "./track.service";
-import { supportsEnade2026Format, trackCapabilities, withTrackParam, type ExamTrack } from "./exam-tracks";
+import { supportsEnade2026Format, trackCapabilities, type ExamTrack } from "./exam-tracks";
 import { ChoiceDialogComponent, ChoiceService } from "./choice-dialog";
 import { requestPractice, type PracticeRequest } from "./practice-request";
 import {
@@ -61,38 +66,7 @@ import {
   type Credentials,
   type SessionStatus,
 } from "./account.component";
-import { catalogRowLabel, catalogRowMeta } from "./catalog-row";
-type Summary = {
-  id: string;
-  title: string;
-  topic: string;
-  subject?: string | null;
-  origin: string;
-  authorCredit?: string | null;
-  answered: boolean;
-  demonstration: boolean;
-  versionNumber: number;
-  area?: string | null;
-  year?: number | null;
-  modality?: string | null;
-  questionNumber?: number | null;
-};
-/** origin: vazio = provas e autorais; "generated" = só as geradas por IA. */
-type CatalogFilters = { q: string; topic: string; area: string; year: string; origin: string };
-type Catalog = {
-  items: Summary[];
-  total: number;
-  answeredTotal: number;
-  offset: number;
-  limit: number;
-  facets: {
-    areas: { name: string; count: number }[];
-    unclassified: number;
-    topics: string[];
-    years: number[];
-  };
-};
-const CATALOG_PAGE_SIZE = 20;
+import { catalogRowLabel, catalogRowMeta, editionHeading, hasEdition } from "./catalog-row";
 type PublicDocument = {
   id: string;
   title: string;
@@ -154,6 +128,10 @@ export type Question = Summary & {
   imports: [
     ReadingPanelComponent,
     CatalogPreviewComponent,
+    CatalogScopeComponent,
+    DisciplineIndexComponent,
+    DisciplinePageComponent,
+    CatalogPracticeComponent,
     StudyReaderComponent,
     SavedListComponent,
     StudyResultComponent,
@@ -205,7 +183,7 @@ class App {
   @ViewChild(StudyNavigationComponent) private navigation?: StudyNavigationComponent;
   @ViewChild("accountPopover") private accountPopover?: ElementRef<HTMLElement>;
   @ViewChild("shelf") private shelf?: ExamShelfComponent;
-  readonly extraFilters = signal(false);
+  readonly catalog = inject(CatalogService);
   /** Destinos que a prova aberta oferece (menu, rodapé e troca de prova). */
   readonly capabilities = computed(() => trackCapabilities(this.tracks.activeTrack()));
   navigationBusy() { return this.saving() || this.authBusy() || this.curationBusy() || this.practiceBusy(); }
@@ -232,8 +210,7 @@ class App {
     else if (action === "logout") void this.logout();
     else this.openStudy("conquistas");
   }
-  advancedFiltersActive() { return [this.origin, this.area, this.topic, this.year].filter(Boolean).length; }
-  filtersToggled(event: Event) { this.extraFilters.set((event.target as HTMLDetailsElement).open); }
+  filtersToggled(event: Event) { this.catalog.extraFilters.set((event.target as HTMLDetailsElement).open); }
 
   readonly reflectionState = signal({ dirty: false, saving: false });
   readonly discursiveState = signal({ dirty: false, saving: false });
@@ -255,31 +232,25 @@ class App {
     return false;
   }
 
-  rows = signal<Summary[]>([]);
-  readonly previewId = signal<string | null>(null);
-  catalogTopics = signal<string[]>([]);
-  catalogAreas = signal<{ name: string; count: number }[]>([]);
-  catalogYears = signal<number[]>([]);
-  catalogUnclassified = signal(0);
-  catalogTotal = signal(0);
-  catalogAnswered = signal(0);
-  catalogOffset = signal(0);
-  readonly catalogPageSize = CATALOG_PAGE_SIZE;
-  private appliedFilters: CatalogFilters = { q: "", topic: "", area: "", year: "", origin: "" };
+  readonly pendingHeadingHeight = signal<number | null>(null);
   private currentAddress = location.pathname + location.search;
-  private lastCatalogRequest: { filters: CatalogFilters; offset: number; navigation: "push" | "replace" | "none" } | null = null;
   question = signal<Question | null>(null);
+  readonly stepDirection = signal(1);
+
+  // Só na troca: conservar a questão atual enquanto o navegador prepara a primeira imagem.
+  private async prepareOriginal(q: Question) {
+    const url = q.images?.[0]?.url;
+    if (!url || !this.question() || q.id === this.question()?.id) return;
+    const image = new Image();
+    image.src = url;
+    await Promise.race([image.decode().catch(() => undefined), new Promise(resolve => setTimeout(resolve, 350))]);
+  }
   booting = signal(true);
   bootError = signal("");
   loading = signal(false);
   saving = signal(false);
   error = signal("");
   editing = signal(false);
-  search = "";
-  topic = "";
-  area = "";
-  year = "";
-  origin = "";
   readonly studySession = new StudySession();
   selected = "";
   session = signal<SessionStatus>({ mode: "guest" });
@@ -297,6 +268,7 @@ class App {
   answerKeyView = signal(false);
   /** Página pública de uma trilha (/enade/computacao, /poscomp, /pnd/computacao…). */
   trackView = signal<string | null>(null);
+  readonly openingTrack = computed(() => this.tracks.tracks().find(track => track.id === this.trackView()));
   /** Página pública abaixo de uma trilha: edição, questão ou endereço inexistente (ADR-019). */
   publicPage = signal<PublicAddress | null>(null);
   /** Contexto da questão aberta por uma página pública: prova, posição, vizinhas e gabarito oficial. */
@@ -371,7 +343,7 @@ class App {
         window.scrollTo({ top: 0, behavior: "instant" });
       this.lastSection = section;
     });
-    this.readCatalogAddress();
+    this.catalog.readAddress();
     this.readPracticeAddress();
     if (this.identityChannel) {
       this.identityChannel.onmessage = (event) => {
@@ -387,12 +359,6 @@ class App {
   ngOnDestroy() {
     this.identityChannel?.close();
   }
-  async api<T>(path: string, init?: RequestInit): Promise<T> {
-    return requestJson<T>("/api/" + path, {
-      ...init,
-      headers: { "Content-Type": "application/json", ...init?.headers },
-    });
-  }
   async boot() {
     await this.refreshIdentity(false);
   }
@@ -406,7 +372,7 @@ class App {
     this.accountView.set(null);
     this.accountNotice.set("");
     try {
-      const session = await this.api<SessionStatus>("session", {
+      const session = await api<SessionStatus>("session", {
         method: "POST",
       });
       if (transition !== this.identityTransition) return;
@@ -422,7 +388,7 @@ class App {
       // O aviso de novidades abre sozinho uma vez, para quem já estudou, fora de questão, treino, prova e
       // páginas de prova; por isso só depois de ler o endereço.
       void newsLoaded.then(() => { if (transition === this.identityTransition && this.calmMoment()) this.news.offerOnce(); });
-      await this.loadCatalog(true, this.catalogOffset(), "replace", this.appliedFilters);
+      await this.loadCatalog(this.catalog.currentPage(), true);
       if (fromOtherTab && transition === this.identityTransition)
         this.accountNotice.set("Sua sessão foi atualizada em outra aba.");
     } catch (err) {
@@ -442,8 +408,8 @@ class App {
       return;
     }
     const [roles, curation] = await Promise.allSettled([
-      this.api<{ roles: string[] }>("access"),
-      this.api<{ canCurate: boolean }>("curation/access"),
+      api<{ roles: string[] }>("access"),
+      api<{ canCurate: boolean }>("curation/access"),
     ]);
     if (transition !== this.identityTransition) return;
     this.roles.set(roles.status === "fulfilled" ? roles.value.roles : []);
@@ -701,10 +667,7 @@ class App {
     }
     this.destination.set(this.practiceSection());
     const address = "/" + this.practiceSection() + (params.size ? "?" + params.toString() : "");
-    if (location.pathname + location.search !== address) {
-      if (mode === "push") history.pushState(null, "", address);
-      else history.replaceState(null, "", address);
-    }
+    this.catalog.writePracticeAddress(address, mode, !!this.practiceAttemptId());
     this.currentAddress = address;
   }
   async openReviewQuestion(item: ReviewItem) {
@@ -713,73 +676,63 @@ class App {
     this.reviewCurrentVersion.set(item.currentVersionId);
     await this.open(item.id, item.ready);
   }
-  async loadCatalog(
-    duringTransition = false,
-    offset = 0,
-    navigation: "push" | "replace" | "none" = "push",
-    filters: CatalogFilters = this.filterValues(),
-  ): Promise<Catalog | null> {
+  openCatalogPractice(id: string) {
+    this.catalog.rememberFilters();
+    this.practiceSection.set("treino");
+    this.openPracticeAttempt(id);
+    if (this.practiceAttemptId() === id) this.catalog.markPracticeFromBank();
+  }
+
+  returnToBank() { if (this.catalog.fromBank()) history.back(); else this.back(); }
+
+  async restrictToArea(area: string) {
+    this.catalog.area = area;
+    this.catalog.search = "";
+    await this.loadCatalog();
+    afterNextRender(() => document.getElementById("catalog-results")?.focus(), { injector: this.injector });
+  }
+  changeCatalogScope(value: string) {
+    this.catalog.scope = value;
+    void this.loadCatalog();
+  }
+
+  async loadCatalog(page = this.catalog.searchRequest(), duringTransition = false): Promise<Catalog | null> {
     if (this.authBusy() && !duringTransition) return null;
     const request = ++this.requestNumber;
-    this.previewId.set(null);
-    this.lastCatalogRequest = { filters: { ...filters }, offset, navigation };
+    this.catalog.begin(page);
+    // A lista anterior permanece clicável enquanto a nova busca chega.
+    const heading = document.getElementById("catalog-results")?.parentElement;
+    this.pendingHeadingHeight.set(heading?.getBoundingClientRect().height ?? null);
     this.loading.set(true);
     this.error.set("");
     try {
-      const catalog = await this.api<Catalog>(
-        withTrackParam(
-          "catalog?" + new URLSearchParams({ ...filters, limit: String(CATALOG_PAGE_SIZE), offset: String(offset) }),
-          this.tracks.activeTrackId(),
-        ),
-      );
+      const catalog = await this.catalog.fetch(page);
       if (request !== this.requestNumber) return null;
-      this.applyCatalog(catalog, filters, navigation);
+      this.applyCatalog(catalog, page);
       return catalog;
     } catch (err) {
-      if (request === this.requestNumber) this.error.set(this.message(err));
+      if (request === this.requestNumber) {
+        this.catalog.overview.set(null);
+        this.error.set(this.message(err));
+      }
       return null;
     } finally {
       if (request === this.requestNumber) this.loading.set(false);
     }
   }
-  private applyCatalog(catalog: Catalog, filters: CatalogFilters, navigation: "push" | "replace" | "none") {
-    this.rows.set(catalog.items);
-    this.catalogTopics.set(catalog.facets.topics);
-    this.catalogAreas.set(catalog.facets.areas);
-    this.catalogYears.set(catalog.facets.years);
-    this.catalogUnclassified.set(catalog.facets.unclassified);
-    this.catalogTotal.set(catalog.total);
-    this.catalogAnswered.set(catalog.answeredTotal);
-    this.catalogOffset.set(catalog.offset);
-    this.appliedFilters = { ...filters };
-    if (location.pathname === "/questoes") this.writeCatalogAddress(navigation);
-  }
-  private filterValues(): CatalogFilters {
-    return { q: this.search, topic: this.topic, area: this.area, year: this.year, origin: this.origin };
+  private applyCatalog(data: Catalog, page: CatalogRequest) {
+    const leftPage = this.catalog.overview() && !data.overview && !this.question() && page.navigation === "push";
+    this.catalog.apply(data, page);
+    if (leftPage) this.focusMain();
+    if (location.pathname === "/questoes") this.writeCatalogAddress(page.navigation);
   }
   async retryCatalog() {
-    const pending = this.lastCatalogRequest;
-    if (await this.loadCatalog(false, pending?.offset ?? this.catalogOffset(), pending?.navigation ?? "replace", pending?.filters ?? this.appliedFilters)) {
-      this.restoreFilterFields();
-    }
-  }
-  hasCatalogArea(area: string) {
-    return this.catalogAreas().some((entry) => entry.name === area);
-  }
-  hasCatalogYear(year: string) {
-    return this.catalogYears().includes(Number(year));
-  }
-  catalogPage() {
-    return Math.floor(this.catalogOffset() / CATALOG_PAGE_SIZE) + 1;
-  }
-  catalogPages() {
-    return Math.max(1, Math.ceil(this.catalogTotal() / CATALOG_PAGE_SIZE));
+    if (await this.loadCatalog(this.catalog.retry())) this.catalog.restoreFilterFields(true);
   }
   async changeCatalogPage(direction: number) {
     if (this.loading() || this.authBusy()) return;
-    const offset = Math.max(0, this.catalogOffset() + direction * CATALOG_PAGE_SIZE);
-    if (await this.loadCatalog(false, offset, "push", this.appliedFilters)) {
-      this.restoreFilterFields();
+    if (await this.loadCatalog(this.catalog.changePage(direction))) {
+      this.catalog.restoreFilterFields(true);
       setTimeout(() => document.getElementById("catalog-results")?.focus(), 0);
     }
   }
@@ -810,6 +763,28 @@ class App {
     else if (this.reviewReturn()) this.openReview();
     else this.back();
   }
+  rememberChoice(id: string, option: string) {
+    this.selected = option;
+    this.studySession.drafts.set(id, option);
+  }
+
+  previousQuestion() {
+    const q = this.question();
+    if (!q || this.catalog.fromDiscipline() || this.reviewReturn() || this.studySession.reviewing(q.id)) return null;
+    const context = this.publicQuestion();
+    if (context) return context.previous;
+    const rows = this.catalog.rows();
+    const index = rows.findIndex(row => row.id === q.id);
+    return index > 0 ? rows[index - 1] : null;
+  }
+
+  openPrevious() {
+    const previous = this.previousQuestion();
+    if (!previous || this.loading() || this.saving()) return;
+    if ("id" in previous) void this.open(previous.id);
+    else this.openPublicPath(previous.path);
+  }
+
   async openNext() {
     const publicNext = this.publicQuestion()?.next;
     if (this.loading()) return;
@@ -823,27 +798,24 @@ class App {
     if (!next) return;
     if (next.id) { await this.open(next.id); return; }
     const request = ++this.requestNumber;
-    const filters = { ...this.appliedFilters };
-    const offset = this.catalogOffset() + CATALOG_PAGE_SIZE;
+    const page = this.catalog.changePage(1);
     this.loading.set(true);
     this.error.set("");
     try {
-      const catalog = await this.api<Catalog>(
-        withTrackParam(
-          "catalog?" + new URLSearchParams({ ...filters, limit: String(CATALOG_PAGE_SIZE), offset: String(offset) }),
-          this.tracks.activeTrackId(),
-        ),
-      );
+      const catalog = await this.catalog.fetch(page);
       if (request !== this.requestNumber) return;
-      if (!catalog.items[0] || catalog.offset < offset) {
+      if (!catalog.items[0] || catalog.offset < page.offset) {
         this.error.set("Esta seleção foi atualizada. Volte ao banco para conferir as questões disponíveis.");
         return;
       }
-      const question = await this.api<Question>("questions/" + encodeURIComponent(catalog.items[0].id));
+      const question = await api<Question>("questions/" + encodeURIComponent(catalog.items[0].id));
       if (request !== this.requestNumber) return;
+      await this.prepareOriginal(question);
+      if (request !== this.requestNumber) return;
+      this.stepDirection.set(1);
       // Commit the new page only after its question is available. A network
       // failure keeps the answered question and its original position intact.
-      this.applyCatalog(catalog, filters, "push");
+      this.applyCatalog(catalog, page);
       this.showQuestion(question, false, request);
     } catch (err) {
       if (request === this.requestNumber) this.error.set(this.message(err));
@@ -859,30 +831,41 @@ class App {
       this.studyView.set(null);
       if (!this.question()) this.studySession.reset();
       this.question.set(q);
-      this.selected = retry ? "" : q.answer?.optionId || "";
+      if (retry) this.studySession.drafts.delete(q.id);
+      this.selected = retry ? "" : q.answer?.optionId || this.studySession.drafts.get(q.id) || "";
       this.editing.set(retry);
     }, () => request === this.requestNumber);
     this.leaveHomePath();
     window.scrollTo({ top: 0, behavior: "instant" });
   }
-  private catalogAnchor?: CatalogAnchor;
+
+  openDisciplineQuestion(id: string) {
+    if (this.loading() || this.catalog.overview()?.next?.id !== id) return;
+    this.catalog.anchor = undefined;
+    void this.open(id, true, true);
+  }
 
   openFromCatalog(id: string, button: HTMLButtonElement) {
-    this.catalogAnchor = { id, top: button.getBoundingClientRect().top };
+    this.catalog.anchor = { id, top: button.getBoundingClientRect().top };
     void this.open(id);
   }
 
-  async open(id: string, retry = false) {
-    if (!this.leavePersonalDraft(() => void this.open(id, retry))) return;
+  async open(id: string, retry = false, fromDiscipline = false) {
+    if (!this.leavePersonalDraft(() => void this.open(id, retry, fromDiscipline))) return;
     if (this.authBusy()) return;
     const request = ++this.requestNumber;
     this.loading.set(true);
     this.error.set("");
     try {
-      const q = await this.api<Question>("questions/" + encodeURIComponent(id));
+      const q = await api<Question>("questions/" + encodeURIComponent(id));
       if (request !== this.requestNumber) return;
+      await this.prepareOriginal(q);
+      if (request !== this.requestNumber) return;
+      const previous = this.previousQuestion();
+      this.stepDirection.set(previous && "id" in previous && previous.id === id ? -1 : 1);
+      this.catalog.fromDiscipline.set(fromDiscipline);
       this.showQuestion(q, retry, request);
-      this.resume.record({ kind: "question", id: q.id, title: q.title, completed: !retry && !!q.answer, trackId: this.tracks.activeTrackId() });
+      this.resume.record({ kind: "question", id: q.id, title: q.title, completed: !retry && !!q.answer, trackId: this.catalog.resumeTrack() });
     } catch (err) {
       if (request === this.requestNumber) this.error.set(this.message(err));
     } finally {
@@ -896,7 +879,7 @@ class App {
     this.saving.set(true);
     this.error.set("");
     try {
-      const answer = await this.api<Answer>(`questions/${q.id}/answer`, {
+      const answer = await api<Answer>(`questions/${q.id}/answer`, {
         method: "PUT",
         headers: { "X-Study-Event": "1" },
         body: JSON.stringify({
@@ -908,10 +891,11 @@ class App {
         identity === this.identityGeneration &&
         this.question()?.id === q.id
       ) {
+        this.studySession.drafts.delete(q.id);
         if (answer.eventId) this.studySession.record(answer.eventId);
         const page = this.publicQuestion();
         if (page) this.rememberEdition({ ...q, answer }, page);
-        else this.resume.record({ kind: "question", id: q.id, title: q.title, completed: true, trackId: this.tracks.activeTrackId() });
+        else this.resume.record({ kind: "question", id: q.id, title: q.title, completed: true, trackId: this.catalog.resumeTrack() });
         this.question.set({ ...q, answer });
         this.editing.set(false);
         // Meta, sequência e conquistas mudam a cada resposta.
@@ -926,7 +910,8 @@ class App {
   }
   back() {
     if (this.saving() || this.authBusy() || this.curationBusy() || this.practiceBusy() || !this.leaveExam(() => this.back())) return;
-    const anchor = this.catalogAnchor;
+    this.catalog.fromDiscipline.set(false);
+    const anchor = this.catalog.anchor;
     const currentId = this.question()?.id;
     this.beginSectionChange();
     this.swapView(() => {
@@ -942,10 +927,10 @@ class App {
       this.question.set(null);
       this.error.set("");
     });
-    this.restoreFilterFields();
+    this.catalog.restoreFilterFields(!!anchor && !!currentId);
     this.setPath("/questoes");
     this.writeCatalogAddress("replace");
-    const request = this.loadCatalog(false, this.catalogOffset(), "replace", this.appliedFilters);
+    const request = this.loadCatalog(this.catalog.currentPage());
     if (!anchor || !currentId) return this.focusMain();
 
     const generation = this.requestNumber;
@@ -1019,41 +1004,9 @@ class App {
     }
     this.currentAddress = location.pathname + location.search;
   }
-  private restoreFilterFields() {
-    this.search = this.appliedFilters.q;
-    this.topic = this.appliedFilters.topic;
-    this.area = this.appliedFilters.area;
-    this.year = this.appliedFilters.year;
-    this.origin = this.appliedFilters.origin;
-    this.extraFilters.set(this.advancedFiltersActive() > 0);
-  }
-  private readCatalogAddress() {
-    const params = new URLSearchParams(location.search);
-    const value = (key: string, max: number) => {
-      const entry = params.get(key) ?? "";
-      return params.getAll(key).length === 1 && entry.length <= max ? entry : "";
-    };
-    const year = value("year", 4);
-    this.appliedFilters = location.pathname === "/questoes"
-      ? { q: value("q", 120), topic: value("topic", 80), area: value("area", 80), year: /^(20[0-9]{2}|2100)$/.test(year) ? year : "",
-          origin: value("origin", 12) === "generated" ? "generated" : "" }
-      : { q: "", topic: "", area: "", year: "", origin: "" };
-    this.restoreFilterFields();
-    const page = value("page", 6);
-    const number = /^[1-9][0-9]{0,5}$/.test(page) ? Number(page) : 1;
-    this.catalogOffset.set(number <= 50001 ? (number - 1) * CATALOG_PAGE_SIZE : 0);
-  }
-  private writeCatalogAddress(mode: "push" | "replace" | "none") {
-    if (mode === "none") return;
-    const params = new URLSearchParams();
-    for (const [key, value] of Object.entries(this.appliedFilters)) if (value) params.set(key, value);
-    if (this.catalogPage() > 1) params.set("page", String(this.catalogPage()));
-    const address = "/questoes" + (params.size ? "?" + params.toString() : "");
-    if (location.pathname + location.search !== address) {
-      if (mode === "push") history.pushState(null, "", address);
-      else history.replaceState(null, "", address);
-    }
-    this.currentAddress = address;
+  private writeCatalogAddress(mode: CatalogRequest["navigation"]) {
+    const address = this.catalog.writeAddress(mode);
+    if (address) this.currentAddress = address;
   }
   @HostListener("window:popstate")
   async restoreCatalogNavigation() {
@@ -1081,6 +1034,7 @@ class App {
       return;
     }
     this.studySession.reset();
+    this.catalog.fromDiscipline.set(false);
     this.beginSectionChange();
     this.error.set("");
     this.question.set(null);
@@ -1091,19 +1045,15 @@ class App {
     this.readSectionAddress();
     // As páginas públicas carregam os próprios dados; o banco só quando é ele o destino.
     if (this.destination() === "questoes" && !this.trackView() && !this.publicPage()) {
-      this.readCatalogAddress();
-      await this.loadCatalog(false, this.catalogOffset(), "replace", this.appliedFilters);
+      this.catalog.readAddress();
+      await this.loadCatalog(this.catalog.currentPage());
     }
     this.focusMain();
   }
 
   clearFilters() {
     if (this.authBusy()) return;
-    this.search = "";
-    this.topic = "";
-    this.area = "";
-    this.year = "";
-    this.origin = "";
+    this.catalog.clearFilters();
     void this.loadCatalog();
   }
   accountEmail() {
@@ -1145,7 +1095,7 @@ class App {
     }
     this.accountView.set(null);
     this.authError.set("");
-    if (!this.question() && !this.reviewView() && !this.practiceView()) void this.loadCatalog(false, this.catalogOffset(), "replace", this.appliedFilters);
+    if (!this.question() && !this.reviewView() && !this.practiceView()) void this.loadCatalog(this.catalog.currentPage());
     this.focusMain();
   }
   openAdmin() {
@@ -1277,14 +1227,16 @@ class App {
   private async loadPublicQuestion(address: Extract<PublicAddress, { kind: "question" }>) {
     this.publicError.set("");
     try {
+      // O carregador já espera o primeiro recorte por até 800 ms desde o clique.
       const { context, question } = await this.questionLoader.open(address);
       if (this.publicPage() !== address) return;
+      this.stepDirection.set(context.position < (this.publicQuestion()?.position ?? 0) ? -1 : 1);
       const last = this.resume.edition(address.track);
       if (last?.id === question.id && last.path === context.path) {
         this.studySession.restore(last.eventIds);
       }
       this.question.set(question);
-      this.selected = question.answer?.optionId || "";
+      this.selected = question.answer?.optionId || this.studySession.drafts.get(question.id) || "";
       this.editing.set(false);
       this.publicQuestion.set(context);
       this.rememberEdition(question, context);
@@ -1343,6 +1295,7 @@ class App {
     const page = this.publicPage();
     if (page?.kind === "missing") return MISSING_PAGE_TITLE;
     if (page || this.trackView()) return this.settledTitle();
+    if (this.catalog.overview() && this.sectionLabel() === "Banco de questões") return this.catalog.disciplineName() + " · Caderno";
     return DEFAULT_PAGE_TITLE;
   }
   /** Link de prova no rodapé: abre a página dentro do app; com modificador, deixa o navegador abrir. */
@@ -1365,24 +1318,20 @@ class App {
       this.back();
       return;
     }
-    this.appliedFilters = { q: "", topic: "", area: "", year: "", origin: this.appliedFilters.origin };
-    this.restoreFilterFields();
-    this.catalogOffset.set(0);
+    this.catalog.resetForTrack();
     if (this.question()) {
       this.back();
       return;
     }
     if (this.onCatalog()) {
-      void this.loadCatalog(false, 0, "replace", this.appliedFilters);
+      void this.loadCatalog(this.catalog.currentPage());
     }
   }
   /** "Abrir o banco de questões" ou uma área na página do curso: entra no banco filtrado pela trilha. */
   studyFromTrack(target: { trackId: string; area?: string }) {
     this.tracks.select(target.trackId);
     forgetHomeSnapshot();
-    this.appliedFilters = { q: "", topic: "", area: target.area ?? "", year: "", origin: "" };
-    this.restoreFilterFields();
-    this.catalogOffset.set(0);
+    this.catalog.resetForTrack({ area: target.area ?? "" });
     this.back();
   }
   /** Edição pedida em "Fazer a prova" da página da edição; abre a confirmação dela direto. */
@@ -1445,6 +1394,7 @@ class App {
     this.session.set({ mode: "account", ...account });
   }
   private clearStudyState() {
+    this.catalog.clearResults();
     this.studySession.reset();
     this.sessionError.set("");
     this.reflectionState.set({ dirty: false, saving: false });
@@ -1471,17 +1421,8 @@ class App {
     this.curationBusy.set(false);
     this.identityGeneration++;
     this.requestNumber++;
-    this.rows.set([]);
-    this.catalogTopics.set([]);
-    this.catalogAreas.set([]);
-    this.catalogYears.set([]);
-    this.catalogUnclassified.set(0);
-    this.catalogTotal.set(0);
-    this.catalogAnswered.set(0);
-    this.lastCatalogRequest = null;
     this.question.set(null);
     this.selected = "";
-    this.restoreFilterFields();
     this.error.set("");
     this.editing.set(false);
     this.loading.set(false);
@@ -1496,7 +1437,7 @@ class App {
     this.accountNotice.set("");
     this.clearStudyState();
     try {
-      const session = await this.api<SessionStatus>(`auth/${mode}`, {
+      const session = await api<SessionStatus>(`auth/${mode}`, {
         method: "POST",
         body: JSON.stringify(credentials),
       });
@@ -1517,7 +1458,7 @@ class App {
           ? "Conta criada. Suas respostas confirmadas foram mantidas."
           : "Você entrou na sua conta. Seu histórico está disponível.",
       );
-      await this.loadCatalog(true, this.catalogOffset(), "replace", this.appliedFilters);
+      await this.loadCatalog(this.catalog.currentPage(), true);
       this.focusMain();
     } catch (err) {
       if (transition !== this.identityTransition) {
@@ -1540,7 +1481,7 @@ class App {
     this.accountNotice.set("");
     this.clearStudyState();
     try {
-      const session = await this.api<SessionStatus>("auth/logout", {
+      const session = await api<SessionStatus>("auth/logout", {
         method: "POST",
       });
       this.identityChannel?.postMessage({ type: "identity-changed" });
@@ -1559,7 +1500,7 @@ class App {
       this.accountNotice.set(
         "Você saiu da conta. Seu histórico continua guardado para o próximo acesso.",
       );
-      await this.loadCatalog(true, this.catalogOffset(), "replace", this.appliedFilters);
+      await this.loadCatalog(this.catalog.currentPage(), true);
       this.focusMain();
     } catch (err) {
       if (transition !== this.identityTransition) {
@@ -1582,7 +1523,7 @@ class App {
   private async reconcileSession(transition: number) {
     const previous = this.session();
     try {
-      const session = await this.api<SessionStatus>("session", {
+      const session = await api<SessionStatus>("session", {
         method: "POST",
       });
       if (transition !== this.identityTransition) return;
@@ -1608,7 +1549,7 @@ class App {
         this.setPath(isPracticePath(location.pathname) ? location.pathname : "/questoes", "replace");
         this.readSectionAddress();
       }
-      if (!this.accountView()) await this.loadCatalog(true, this.catalogOffset(), "replace", this.appliedFilters);
+      if (!this.accountView()) await this.loadCatalog(this.catalog.currentPage(), true);
     } catch {
       if (transition !== this.identityTransition) return;
       this.session.set({ mode: "guest" });
@@ -1617,27 +1558,29 @@ class App {
       );
     }
   }
+  readonly editionHeading = editionHeading;
+  readonly hasEdition = hasEdition;
   readonly rowLabel = catalogRowLabel;
   readonly rowMeta = catalogRowMeta;
   /** Gabarito definitivo ou o único publicado, sem atribuir a banca (vale para Inep, SBC e Fundatec). */
   // Posição só faz sentido quando a questão veio do catálogo atual.
   position() {
     const q = this.question();
-    if (!q || this.reviewReturn()) return null;
+    if (!q || this.catalog.fromDiscipline() || this.reviewReturn()) return null;
     const context = this.publicQuestion();
     if (context) return {index: context.position - 1, total: context.total};
-    const index = this.rows().findIndex((row) => row.id === q.id);
-    return index < 0 ? null : { index: this.catalogOffset() + index, total: this.catalogTotal() };
+    const index = this.catalog.rows().findIndex((row) => row.id === q.id);
+    return index < 0 ? null : { index: this.catalog.offset() + index, total: this.catalog.total() };
   }
   nextQuestion() {
     const q = this.question();
-    if (!q || this.reviewReturn() || this.studySession.reviewing(q.id)) return null;
+    if (!q || this.catalog.fromDiscipline() || this.reviewReturn() || this.studySession.reviewing(q.id)) return null;
     // Na página pública, a próxima é a seguinte da prova (openNext segue o endereço dela).
     const context = this.publicQuestion();
     if (context) return context.next ? { id: "", title: context.next.title } : null;
-    const index = this.rows().findIndex((row) => row.id === q.id);
+    const index = this.catalog.rows().findIndex((row) => row.id === q.id);
     if (index < 0) return null;
-    return this.rows()[index + 1] ?? (this.catalogOffset() + index + 1 < this.catalogTotal() ? { id: "", title: "da próxima página" } : null);
+    return this.catalog.rows()[index + 1] ?? (this.catalog.offset() + index + 1 < this.catalog.total() ? { id: "", title: "da próxima página" } : null);
   }
   private message(err: unknown) {
     return err instanceof Error
@@ -1649,7 +1592,7 @@ class App {
   // O callback roda um quadro depois: se a identidade ou a requisição mudaram
   // nesse intervalo, o estado antigo não é aplicado.
   private beginSectionChange() {
-    this.catalogAnchor = undefined;
+    this.catalog.anchor = undefined;
     this.sessionError.set("");
     this.requestNumber++;
     this.sectionGeneration++;
@@ -1669,21 +1612,16 @@ class App {
       this.profileView.set(false);
       update();
     };
-    const doc = document as Document & {
-      startViewTransition?: (callback: () => void) => unknown;
-    };
-    if (
-      !!this.question() ||
-      !doc.startViewTransition ||
-      lessMotion()
-    ) {
+    if (this.question() || !document.startViewTransition || lessMotion()) {
       apply();
       return;
     }
-    doc.startViewTransition(() => {
+    const transition = document.startViewTransition(() => {
       apply();
       this.appRef.tick();
     });
+    // Se a janela mudar de tamanho, o navegador pula a animação.
+    void transition?.ready?.catch(() => undefined);
   }
   /** Nova seção começa do topo: o foco sozinho não rola se o rodapé já estava à vista. */
   private focusMain() {

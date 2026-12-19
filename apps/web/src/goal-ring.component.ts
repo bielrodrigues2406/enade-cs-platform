@@ -25,6 +25,7 @@ export class GoalRingComponent {
   label() {
     const s = this.engagement.state();
     if (!s) return "Meta do dia";
+    if (!s.goalChosen) return `Hoje · ${s.today} ${s.today === 1 ? "questão" : "questões"}. Abrir conquistas`;
     const streak = s.streak === 1 ? "1 dia seguido" : `${s.streak} dias seguidos`;
     return `Meta do dia: ${Math.min(s.today, s.goal)} de ${s.goal} questões. ${streak}. Abrir conquistas`;
   }

@@ -26,18 +26,18 @@ type Queryable = Pick<PoolClient, "query">;
  * curso, por posição. Sem trilha, as de todas as trilhas ligadas; hoje, a
  * Formação Geral e as 17 de Computação.
  */
-export async function trackAreas(track: string | null, client: Queryable = db): Promise<QuestionArea[]> {
+export async function trackAreas(track: string | string[] | null, client: Queryable = db): Promise<QuestionArea[]> {
   return (await client.query<QuestionArea>(
     `WITH tracks AS (
        SELECT exam_family_id,course_slug,position FROM exam_track
-       WHERE exam_family_id=ANY($2::text[]) AND ($1::text IS NULL OR id=$1))
+       WHERE exam_family_id=ANY($2::text[]) AND ($1::text[] IS NULL OR id=ANY($1::text[])))
      SELECT a.slug,a.name,CASE WHEN a.exam_family_id IS NULL THEN 'COURSE' ELSE 'FAMILY' END AS scope
      FROM question_area a
      WHERE a.exam_family_id IN (SELECT exam_family_id FROM tracks)
        OR a.course_slug IN (SELECT course_slug FROM tracks)
      ORDER BY a.exam_family_id IS NULL,
        (SELECT min(t.position) FROM tracks t WHERE t.exam_family_id=a.exam_family_id OR t.course_slug=a.course_slug),
-       a.position`, [track, enabledFamilies()],
+       a.position`, [typeof track === "string" ? [track] : track, enabledFamilies()],
   )).rows;
 }
 

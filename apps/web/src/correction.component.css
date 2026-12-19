@@ -63,7 +63,10 @@ small { overflow-wrap: anywhere; font-size: var(--text-xs); line-height: 1.2; }
 .credit { color: var(--color-text-muted); font: var(--text-sm)/1.55 var(--font-ui); }
 mark { background: linear-gradient(transparent 50%, var(--color-highlight) 50%); color: inherit; }
 @media (prefers-reduced-motion: no-preference) {
-  .verdict { animation: rise 180ms var(--ease-out) both; }
+  .verdict { animation: verdict 150ms var(--ease-out) both; }
+  @keyframes verdict { from { opacity: .2; } }
+  .letters :is(.right, .wrong) b { animation: ink 260ms var(--spring-snappy) backwards; }
+  .letters .right b { animation-delay: 90ms; }
   .compare { animation: rise 200ms var(--ease-out) backwards; }
   .reason { animation: rise 200ms var(--ease-out) backwards; }
 }

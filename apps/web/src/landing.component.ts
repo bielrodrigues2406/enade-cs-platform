@@ -1,3 +1,5 @@
+import { openEdition } from "./open-edition";
+import { DisciplineIndexComponent } from "./discipline-index.component";
 import { lessMotion } from "./reading-preferences";
 import { ResumeService } from "./resume.service";
 import { SavedListComponent } from "./saved-list.component";
@@ -20,14 +22,13 @@ import {
 } from "@angular/core";
 import { requestJson } from "./api-request";
 import { CourseExamComponent } from "./course-exam.component";
-import { courseAskLead, courseFan, courseKicker, courseLead, scopePath } from "./course-page";
+import { courseKicker, courseLead, latestByDegree, scopePath } from "./course-page";
 import { CoverFlight, type FlightBook } from "./cover-flight";
 import { CoverShelfComponent } from "./cover-shelf.component";
-import { entryChoices, destinations, missingFamily } from "./discovery";
+import { entryChoices, destinations, missingFamily, sharedCourse } from "./discovery";
 import type { ExamTrack } from "./exam-tracks";
 import {
   buildShelves,
-  collectionFacts,
   countLine,
   fanPaths,
   hitsByEdition,
@@ -48,7 +49,6 @@ const SEARCH_DEBOUNCE_MS = 140;
 /** Id do campo de busca: o atalho "/" e o botão "Buscar um assunto" levam a ele. */
 export const LANDING_SEARCH_ID = "isso-ja-caiu-assunto";
 
-const HEADING = "Qual prova você vai fazer?";
 type LoadState = "loading" | "ready" | "error";
 
 /** Acervo da última visita, enquanto a aba estiver aberta: voltar à página não pisca vazia. */
@@ -64,7 +64,7 @@ let cachedCollection: ShelfIndex | null = null;
  */
 @Component({
   selector: "app-landing",
-  imports: [SavedListComponent, CourseExamComponent, CoverShelfComponent],
+  imports: [DisciplineIndexComponent, SavedListComponent, CourseExamComponent, CoverShelfComponent],
   templateUrl: "./landing.component.html",
   styleUrl: "./landing.component.css",
 })
@@ -125,19 +125,33 @@ export class LandingComponent implements OnInit, OnChanges, OnDestroy {
   /** Estantes desta página: todas, ou só a do curso. */
   readonly shelves = computed(() => {
     const course = this.course();
-    return course ? this.allShelves().filter((shelf) => shelf.track.id === course) : this.allShelves();
+    return course ? this.allShelves().filter((shelf) => shelf.track.id === course).map(latestByDegree) : this.allShelves();
   });
-  readonly facts = computed(() => collectionFacts(this.shelves()));
   readonly fan = computed(() => {
     // A volta de quem já está estudando leva direto à atividade.
-    if (this.bookmark() || this.signedIn()) return [];
-    return this.course() ? courseFan(this.shelves()[0] ?? null) : fanPaths(this.shelves());
+    if (this.course() || this.bookmark() || this.signedIn()) return [];
+    return fanPaths(this.shelves());
+  });
+  readonly selectedCover = signal<string | null>(null);
+  readonly front = computed(() => {
+    const selected = this.selectedCover();
+    const paths = this.fan();
+    const path = selected && paths.includes(selected) ? selected : paths[0];
+    if (!path) return null;
+    for (const { track, books } of this.shelves()) {
+      const book = books.find(item => item.path === path);
+      if (!book) continue;
+      const name = this.commonCourse() ? track.family.name : track.name;
+      return { path, label: [name + " " + book.year, book.degree].filter(Boolean).join(" · ") };
+    }
+    return null;
   });
   readonly kicker = computed(() => {
     const track = this.courseTrack();
     return track ? courseKicker(track, this.shelves()[0] ?? null) : null;
   });
   readonly choices = computed(() => entryChoices(this.tracks()));
+  readonly commonCourse = computed(() => sharedCourse(this.choices()));
   readonly destinationLimit = signal(6);
   readonly destinations = computed(() => this.resolved() || this.course() ? []
     : destinations(this.shelves(), this.query(), this.scope()));
@@ -145,15 +159,14 @@ export class LandingComponent implements OnInit, OnChanges, OnDestroy {
 
   readonly lead = computed(() => {
     const track = this.courseTrack();
-    return track ? courseLead(track) : "Questões oficiais com gabarito. Grátis, sem cadastro.";
-  });
-  readonly askLead = computed(() => {
-    const track = this.courseTrack();
-    return track ? courseAskLead(track) : "";
+    if (track) return courseLead(track);
+    const course = this.commonCourse();
+    return course
+      ? `Questões oficiais de ${course} com gabarito. Grátis, sem cadastro.`
+      : "Questões oficiais com gabarito. Grátis, sem cadastro.";
   });
   /** Há provas para escolher: a página inicial e os cursos já publicados. */
   readonly browsable = computed(() => this.courseTrack()?.available ?? true);
-  readonly heading = computed(() => this.courseTrack()?.name ?? HEADING);
 
   /** Texto digitado, escopo escolhido e o último resultado mostrado. */
   readonly query = signal("");
@@ -213,11 +226,11 @@ export class LandingComponent implements OnInit, OnChanges, OnDestroy {
     this.state.set(this.collection() ? "ready" : "loading");
     try {
       const collection = await requestJson<ShelfIndex>("/api/collection/index", { signal: this.loadAbort.signal });
-      const first = !this.collection();
+      const previous = this.fan();
       cachedCollection = collection;
       this.collection.set(collection);
       this.state.set("ready");
-      if (first) this.afterRender(() => this.startFlight());
+      if (this.fan().join() !== previous.join()) this.afterRender(() => this.startFlight());
     } catch (error) {
       if (error instanceof Error && error.name === "AbortError") return;
       if (!this.collection()) this.state.set("error");
@@ -316,6 +329,37 @@ export class LandingComponent implements OnInit, OnChanges, OnDestroy {
     if (!target) return this.goToSearch();
     target.scrollIntoView({ behavior: scrollBehavior() });
     (shelf?.querySelector<HTMLAnchorElement>("a") ?? title)?.focus({ preventScroll: true });
+  }
+
+  private touchStart: Touch | null = null;
+
+  beginSwipe(event: TouchEvent) {
+    this.touchStart = event.touches.length === 1 ? event.touches[0] : null;
+  }
+
+  endSwipe(event: TouchEvent) {
+    const start = this.touchStart;
+    this.touchStart = null;
+    const end = event.changedTouches[0];
+    if (!start || !end || start.identifier !== end.identifier) return;
+    const dx = end.clientX - start.clientX;
+    const dy = end.clientY - start.clientY;
+    if (Math.abs(dx) < 40 || Math.abs(dx) < Math.abs(dy) * 1.5) return;
+    if (event.cancelable) event.preventDefault();
+    this.turnCover(dx < 0 ? 1 : -1);
+  }
+
+  turnCover(direction: number, event?: Event) {
+    event?.preventDefault();
+    const path = this.flight?.turn(direction);
+    if (path) this.selectedCover.set(path);
+  }
+
+  openCover(event: MouseEvent, path: string) {
+    if (!isPlainClick(event)) return;
+    event.preventDefault();
+    const cover = this.layer().nativeElement.querySelector<HTMLImageElement>(".in-card.is-front.has-cover img");
+    openEdition(cover, () => this.navigate.emit(path));
   }
 
   /** "Buscar um assunto": desce até a busca e põe o cursor nela. */
@@ -434,6 +478,7 @@ export class LandingComponent implements OnInit, OnChanges, OnDestroy {
   private startFlight() {
     this.flight?.destroy();
     this.flight = null;
+    this.selectedCover.set(null);
     const pile = this.pile()?.nativeElement;
     const shelf = this.shelf()?.nativeElement as HTMLElement | undefined;
     const target = this.ask()?.nativeElement;

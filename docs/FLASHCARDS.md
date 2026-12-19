@@ -74,10 +74,28 @@ cada área, sem revisão humana.** A interface avisa. Uma revisão por professor
 
 - Conta questões distintas por dia (estudo livre e treinos/provas), no fuso
   `America/Sao_Paulo`.
-- Meta de 1 a 50 por dia (padrão 5), em `study_goal`.
-- A sequência conta dias com a meta batida. Um dia perdido por semana ISO é
-  perdoado quando fica entre dois dias batidos; hoje ainda não batido não
-  quebra a sequência.
+- A meta é opcional e vale de 1 a 50 questões por dia, em `study_goal`. Sem
+  linha nessa tabela, a API responde `goalChosen: false`; `goal: 5` é só o
+  valor inicial do seletor. A tela mostra quantas questões houve em cada dia,
+  sem anel, sequência, “meta batida” ou folga.
+- Com meta escolhida, a sequência conta dias com a meta batida. Um dia perdido
+  por semana ISO é perdoado quando fica entre dois dias batidos; hoje ainda
+  não batido não quebra a sequência.
+- A sequência é calculada a partir do histórico dos últimos 400 dias e nunca é
+  gravada. Quem escolhe a meta depois vê a sequência que já tinha com aquele
+  valor. Ninguém perde nada por ter esperado, nem quem estudava com o antigo
+  padrão de 5.
+- Limitação conhecida: a meta atual vale para todo o histórico. Subir a meta
+  pode encurtar a sequência exibida e baixar pode alongá-la. Medalhas já
+  gravadas permanecem.
+
+**Por que a meta é opcional** (D29, 19/12/2026). Uma cota diária imposta
+cobra quantidade de quem ainda não escolheu estudar assim e premia responder
+depressa para não perder a série. A plataforma não depende de sequência para
+cumprir seu objetivo ([MASTER-SPEC](MASTER-SPEC.md)). A auditoria do INT-1
+apontou o “faltam 5” já no primeiro acesso. Quem quer o compromisso escolhe o
+número. O calendário mostra a constância de todos sem transformar falta em
+perda.
 
 ## 5. Conquistas
 
@@ -87,6 +105,12 @@ atingida grava `achievement_unlock`; a medalha nova aparece num aviso discreto
 até `POST /api/me/achievements/seen`. Acrescentar uma medalha: incluir o
 código em `ACHIEVEMENTS`, a contagem em `stats()` e, se preciso, o ícone em
 `badge.component.html`.
+
+As medalhas de meta e de sequência (`meta-batida`, `sequencia-3`, `sequencia-7`
+e `sequencia-30`) dependem de meta escolhida, porque o texto delas é “Bata a
+meta”. Sem escolha, nenhuma delas é concedida e as já gravadas não saem. Na
+primeira avaliação depois da escolha, o histórico conta: quem já teria a
+medalha com aquela meta a recebe na hora.
 
 ## 6. Ranking de constância
 

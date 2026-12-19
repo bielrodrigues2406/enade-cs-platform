@@ -30,3 +30,9 @@ button { min-height: 44px; }
   .top, .line { flex-wrap: wrap; }
   a { flex-basis: 60%; }
 }
+
+.saved-short { display: none; }
+@media (max-width: 600px) {
+  :host-context(.catalog-tools) .saved-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  :host-context(.catalog-tools) .saved-short { display: inline; }
+}

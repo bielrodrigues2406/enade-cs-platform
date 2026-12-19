@@ -20,6 +20,7 @@
   position: relative;
   display: grid;
   gap: var(--space-2);
+  align-content: start;
   width: 100%;
   height: 100%;
   margin: 0;
@@ -45,13 +46,16 @@
 }
 .deck-stack i:nth-child(1) { transform: rotate(-8deg) translateX(-3px); opacity: 0.45; }
 .deck-stack i:nth-child(2) { transform: rotate(-3deg); opacity: 0.7; }
-@media (hover: hover) {
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
   .deck-card:hover { transform: translateY(-3px); box-shadow: 0 16px 30px -18px rgb(15 31 61 / 0.5); }
   .deck-card:hover .deck-stack i:nth-child(1) { transform: rotate(-16deg) translateX(-8px); }
   .deck-card:hover .deck-stack i:nth-child(2) { transform: rotate(-7deg) translateX(-3px); }
   .deck-card:hover .deck-stack i:nth-child(3) { transform: rotate(4deg) translateX(3px); }
 }
-.deck-area { padding-right: 40px; font-family: var(--font-mono); font-size: var(--text-xs); letter-spacing: 0.08em; text-transform: uppercase; color: var(--color-accent); }
+.deck-tools { display: flex; flex-wrap: wrap; gap: var(--space-2); justify-content: space-between; align-items: center; margin-bottom: var(--space-3); }
+.deck-tools button { min-height: 44px; }
+.flash-source { margin: 0; color: var(--color-text-muted); font-size: var(--text-sm); }
+.flash-session .flash-source { margin-top: var(--space-2); }
 .deck-card strong { padding-right: 36px; font-family: var(--font-reading); font-size: 1.25rem; font-weight: 400; line-height: 1.2; }
 .deck-desc { font-size: var(--text-sm); color: var(--color-text-muted); }
 .deck-bar { display: block; height: 5px; margin-top: auto; border-radius: 3px; background: var(--color-border); overflow: hidden; }
@@ -102,7 +106,7 @@
   inset: 0;
   display: block;
   transform-style: preserve-3d;
-  transition: transform 650ms cubic-bezier(0.22, 1, 0.36, 1);
+  transition: transform 400ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 .flash-card.is-flipped .flash-inner { transform: rotateY(180deg); }
 .flash-face {
@@ -110,7 +114,7 @@
   inset: 0;
   display: flex;
   flex-direction: column;
-  justify-content: center;
+  justify-content: safe center;
   gap: var(--space-3);
   padding: var(--space-8);
   border: 1px solid var(--color-border);
@@ -130,22 +134,6 @@
 .flash-kicker { font-family: var(--font-mono); font-size: var(--text-xs); letter-spacing: 0.08em; text-transform: uppercase; color: var(--color-accent); }
 .flash-text { font-family: var(--font-reading); font-size: clamp(1.2rem, 1rem + 1vw, 1.6rem); line-height: 1.45; white-space: pre-line; }
 .flash-back .flash-text { font-family: var(--font-ui); font-size: var(--text-lg); line-height: 1.6; text-align: left; }
-.flash-ai {
-  justify-self: start;
-  align-self: center;
-  width: fit-content;
-  padding: 2px 8px;
-  border: 1px solid var(--color-border);
-  border-radius: 999px;
-  font-family: var(--font-mono);
-  font-size: 0.6875rem;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  color: var(--color-text-muted);
-}
-.flash-face .flash-ai { position: absolute; top: var(--space-4); right: var(--space-4); }
-.deck-card .flash-ai { margin-top: var(--space-1); }
-.flash-hint { font-size: var(--text-xs); color: var(--color-text-muted); }
 .flash-grades {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -203,11 +191,13 @@
 @media (max-width: 520px) {
   .flash-card { min-height: 22rem; }
   .flash-face { padding: var(--space-8) var(--space-4) var(--space-5); }
-  .flash-face .flash-ai { top: var(--space-3); right: var(--space-3); }
   .flash-grades { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .flash-tally { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 @media (prefers-reduced-motion: reduce) {
   .flash-inner, .deck-stack i { transition: none; }
+  .flash-card.is-flipped .flash-inner, .flash-back { transform: none; }
+  .flash-face { transition: opacity 130ms ease-out; }
+  .flash-card:not(.is-flipped) .flash-back, .flash-card.is-flipped .flash-front { opacity: 0; pointer-events: none; }
   .flash-card, .flash-grades, .flash-tally li { animation: none; }
 }

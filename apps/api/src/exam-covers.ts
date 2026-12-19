@@ -91,3 +91,17 @@ export class ExamCoversController {
     res.send(image.bytes);
   }
 }
+
+/** Só a folha de rosto de edições públicas. Algumas provas começam na questão 1. */
+export async function titlePages(track: string | null) {
+  const pages = new Map<string, CoverImage>();
+  const [catalog, covers] = await Promise.all([publicCatalog(), examCovers()]);
+  for (const course of catalog.tracks) {
+    if (track && track !== course.id) continue;
+    for (const exam of course.editions) {
+      const cover = covers.byExam.get(exam.examSha256);
+      if (cover?.titlePage && cover.images[0]) pages.set(exam.sourceId, cover.images[0]);
+    }
+  }
+  return pages;
+}

@@ -68,10 +68,10 @@ export function editionLine(provenance: NonNullable<QuestionContent["provenance"
   return [`Edição ${exam.year}`, exam.area, modalityLabel(exam.modality)].filter(Boolean).join(" · ");
 }
 
-/** "POSCOMP 2024 · questão 12": a fonte curta usada durante a prova. */
-export function examSourceLine(provenance: NonNullable<QuestionContent["provenance"]>): string {
+/** O número no treino pode ser diferente do original. Só omita a edição se a barra já a identifica. */
+export function examSourceLine(provenance: NonNullable<QuestionContent["provenance"]>, heading: string): string {
   const exam = [provenance.exam.examFamily, provenance.exam.year].filter(Boolean).join(" ");
-  return `${exam} · questão ${provenance.questionNumber}`;
+  return `${exam === heading ? "" : exam + " · "}Q${provenance.questionNumber}`;
 }
 
 // Shared public content only: no selected answer, key or explanation belongs here.
@@ -83,6 +83,7 @@ export function examSourceLine(provenance: NonNullable<QuestionContent["provenan
 })
 export class QuestionContentComponent implements OnChanges {
   @Input({ required: true }) question!: QuestionContent;
+  @Input() examHeading = "";
   @Input() variant: QuestionVariant = "page";
   /** O leitor já exibe as alternativas depois do original. */
   @Input() assistReading = false;

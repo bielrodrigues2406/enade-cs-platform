@@ -1,0 +1,69 @@
+<button type="button" class="trigger" aria-haspopup="dialog" (click)="prepare(sheet)">
+  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h12v16H7zM3 6v16h12M10 8h6m-6 4h4"/></svg>
+  Montar treino
+</button>
+<dialog #sheet aria-labelledby="practice-heading" (cancel)="saving() ? $event.preventDefault() : null"
+  (click)="!saving() && $event.target === sheet ? sheet.close() : null">
+  <section>
+    <div class="head">
+      <span>Treino da busca</span>
+      <button type="button" aria-label="Fechar" autofocus (click)="sheet.close()" [disabled]="saving()">×</button>
+    </div>
+    @if (plan(); as data) {
+      @if (data.active; as active) {
+        <h2 id="practice-heading">Você tem um treino em andamento</h2>
+        <p>Retome e finalize essa tentativa para começar outra.</p>
+        <button class="start" (click)="sheet.close(); launch.emit(active.id)">Retomar treino</button>
+      } @else if (data.items.length) {
+        <div class="intro">
+          <div>
+            <h2 id="practice-heading">{{ subject() || 'Questões da busca' }}</h2>
+            <p>Questões oficiais · Sem cronômetro</p>
+          </div>
+          @if (covers().length) {
+            <div class="fan" aria-hidden="true">
+              @for (cover of covers(); track cover) { <img [src]="cover" alt="" (error)="$any($event.target).hidden = true" /> }
+            </div>
+          }
+        </div>
+        @if (sizes().length > 1) {
+          <fieldset [disabled]="saving() || refresh()">
+            <legend>Quantas questões?</legend>
+            @for (n of sizes(); track n) {
+              <label><input type="radio" name="amount" [checked]="size() === n" (change)="choose(n)" />{{ n }}</label>
+            }
+          </fieldset>
+        }
+        <div aria-live="polite" aria-atomic="true" class="split">
+          @for (source of sources(); track source.name) {
+            <div>{{ source.name }} <strong>{{ source.count }} {{ source.count === 1 ? 'questão' : 'questões' }}</strong></div>
+          }
+        </div>
+        <details>
+          <summary>Ver sequência</summary>
+          <ol>
+            @for (item of selected(); track item.id) {
+              <li>{{ item.family }} {{ item.year }} · Questão {{ item.number }}</li>
+            }
+          </ol>
+        </details>
+        @if (!refresh()) {
+          <button class="start" [attr.aria-disabled]="saving()" (click)="start(sheet)">
+            @if (saving()) { Iniciando… } @else { Começar {{ size() === 1 ? 'com 1 questão' : 'com ' + size() + ' questões' }} <span aria-hidden="true">→</span> }
+          </button>
+        }
+      } @else {
+        <h2 id="practice-heading">Sem questões oficiais para treinar</h2>
+        <p>Tente outro assunto ou inclua mais provas na busca.</p>
+        <button class="start" (click)="sheet.close()">Voltar à busca</button>
+      }
+    } @else {
+      <h2 id="practice-heading">Montar treino</h2>
+      @if (!error()) { <p role="status">Selecionando questões oficiais…</p> }
+    }
+    @if (error()) {
+      <p role="alert">{{ error() }}</p>
+      @if (!plan() || refresh()) { <button class="start" (click)="prepare(sheet)">Atualizar seleção</button> }
+    }
+  </section>
+</dialog>

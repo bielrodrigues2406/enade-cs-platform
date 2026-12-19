@@ -157,9 +157,16 @@ test("edition: the server preview reads without JavaScript, then the app takes i
   const trail = page.getByRole("navigation", { name: "Você está em" });
   await expect(trail.getByRole("link", { name: TRACK.name })).toHaveAttribute("href", TRACK.path);
   await expect(trail.getByText(`${YEAR} · Bacharelado`)).toHaveAttribute("aria-current", "page");
+  await expect(page.locator(".pe-questions")).toHaveCount(0);
+  const subjects = page.getByRole("button", { name: "Assuntos", exact: true });
+  await subjects.press("Enter");
+  await expect(subjects).toBeFocused();
+  await expect(subjects).toHaveAttribute("aria-pressed", "true");
+  await expect(page.locator(".pe-map")).toHaveCount(0);
   const list = page.locator(".pe-questions");
   await expect(list.getByRole("link")).toHaveCount(TOPICS.length);
   await expect(list.getByRole("link").first()).toContainText(TOPICS[0]);
+  await page.getByText("Documentos oficiais", { exact: true }).click();
   await expect(page.getByRole("link", { name: "Gabarito publicado (PDF)" })).toBeVisible();
   expect(await layoutShift(page), "CLS on the edition page").toBeLessThan(0.1);
   await expectNoOverflow(page, EDITION);
@@ -174,7 +181,7 @@ test("question: the official key waits behind a summary, the answer replaces it,
   await expectApp(page);
   await markWindow(page);
 
-  await page.getByRole("link", { name: "Começar pela questão 1" }).click();
+  await page.getByRole("link", { name: "Começar na questão 01" }).click();
   await expect(page).toHaveURL(`${ORIGIN}${EDITION}/q1`);
   await expect(page.getByRole("heading", { level: 1, name: "Questão 1" })).toBeVisible();
   await expect(page).toHaveTitle(TITLES.question(1));
@@ -429,14 +436,15 @@ test("a próxima questão abre mesmo com o recorte travado e reserva o espaço d
     await expect(page.getByRole("heading", { name: "Questão 2", exact: true })).toBeFocused({ timeout: 1300 });
     const image = page.locator(".question-images img").first();
     const notice = page.locator(".question-images [role=status]");
-    await expect(notice).toBeVisible();
+    await expect(notice.locator(".original-loading")).toBeVisible();
     await expect(notice).toHaveText("Questão 2. Carregando original…");
     await expect(image).toHaveJSProperty("complete", false);
     const height = await image.evaluate(img => img.clientHeight);
     expect(height).toBeGreaterThan(0);
     release();
     await expect(image).toHaveJSProperty("naturalWidth", 32);
-    await expect(notice).toHaveCount(0);
+    await expect(notice).toBeEmpty();
+    await expect(notice.locator(".original-loading")).toHaveCount(0);
     expect(await image.evaluate(img => img.clientHeight)).toBe(height);
   } finally {
     release();
@@ -847,8 +855,10 @@ test("a prévia da lista não substitui a questão em andamento", async ({ page 
   const original = await marker();
   expect(original).toContain(EDITION + "/q3");
   await page.goto(ORIGIN + "/questoes");
-  const preview = page.getByRole("button", { name: /^Prévia:/ }).first();
+  const preview = page.getByRole("button", { name: /^Ver enunciado:/ }).first();
   const solve = page.locator(".question-list .solve").first();
+  await expect(solve).toHaveText(/\S/);
+  await expect(page.locator(".question-list .edition-line").first()).toContainText(/\d{4}/);
   const position = () => solve.evaluate(button => button.getBoundingClientRect().top + scrollY);
   const before = await position();
   await preview.click();
@@ -856,7 +866,7 @@ test("a prévia da lista não substitui a questão em andamento", async ({ page 
   await expect(page.locator("app-study-reader")).toHaveCount(0);
   expect(Math.abs(await position() - before)).toBeLessThan(2);
   expect(await marker()).toBe(original);
-  await page.getByRole("button", { name: /^Fechar prévia:/ }).click();
+  await page.getByRole("button", { name: /^Ocultar enunciado:/ }).click();
   await expect(preview).toBeFocused();
 });
 
@@ -904,3 +914,118 @@ for (const noKey of [false, true]) {
     await expect(page.locator(".reason h2")).toHaveText(noKey ? "Explicação" : "Por que é a A?");
   });
 }
+
+test("a edição retoma a última questão publicada, mesmo sem o mapa", async ({ page }) => {
+  await page.goto(ORIGIN + EDITION + "/q2");
+  // A prévia também tem “Questão 2” no título. Só o leitor aberto registra a retomada.
+  await expect(page.locator("app-root").getByRole("heading", { level: 1, name: "Questão 2" })).toBeVisible();
+  await page.route("**/api/collection/edition?*", route => route.fulfill({ status: 503 }));
+  await page.goto(ORIGIN + EDITION);
+  await expect(page.locator(".pe-questions a")).toHaveCount(TOPICS.length);
+  const resume = page.getByRole("link", { name: "Continuar na questão 02" });
+  await expect(resume).toHaveAttribute("href", EDITION + "/q2");
+  await resume.press("Enter");
+  await expect(page).toHaveURL(ORIGIN + EDITION + "/q2");
+});
+
+test("um mapa atrasado não substitui a lista sob o foco do teclado", async ({ page }) => {
+  let release!: () => void;
+  const ready = new Promise<void>(resolve => { release = resolve; });
+  await page.route("**/api/collection/edition?*", async route => {
+    await ready;
+    await route.continue();
+  });
+  await page.goto(ORIGIN + EDITION, { waitUntil: "domcontentloaded" });
+  const first = page.locator(".pe-questions a").first();
+  await first.focus();
+  release();
+  await expect(page.getByRole("button", { name: "Assuntos", exact: true })).toHaveAttribute("aria-pressed", "true");
+  await expect(first).toBeFocused();
+  const numbers = page.getByRole("button", { name: "Números", exact: true });
+  await numbers.press("Space");
+  await expect(numbers).toBeFocused();
+  await expect(page.locator(".pe-map a")).toHaveCount(TOPICS.length);
+});
+
+test("riscos e escolha acompanham a questão sem confirmar ao folhear", async ({ page }) => {
+  await page.goto(ORIGIN + EDITION + "/q1");
+  const reader = page.locator("app-study-reader");
+  const confirm = page.getByRole("button", { name: "Confirmar resposta" });
+  const heading = reader.locator("h1");
+  await expect(heading).toBeFocused();
+  await page.getByRole("button", { name: "Riscar alternativas" }).click();
+  await expect(reader.getByRole("radio")).toHaveCount(0);
+  const mark = reader.getByRole("button", { name: /^Riscar alternativa B/ });
+  await mark.click();
+  await expect(mark).toHaveAttribute("aria-pressed", "true");
+  await page.getByRole("button", { name: "Concluir riscos" }).click();
+  await page.keyboard.press("a");
+  await expect(confirm).toBeFocused();
+  await page.keyboard.press("ArrowRight");
+  await expect(heading).toHaveText(/Questão 2/);
+  await expect(heading).toBeFocused();
+  await expect(reader.locator(".crossed, :checked")).toHaveCount(0);
+  await page.keyboard.press("ArrowLeft");
+  await expect(heading).toHaveText(/Questão 1/);
+  await expect(heading).toBeFocused();
+  await expect(reader.getByRole("radio").first()).toBeChecked();
+  const last = reader.getByRole("radio").last();
+  await expect(last).toHaveAttribute("aria-description", "Riscada");
+  await page.keyboard.press("Shift+b");
+  await expect(last).not.toHaveAttribute("aria-description", "Riscada");
+  await page.keyboard.press("Shift+b");
+  await page.keyboard.press("b");
+  await expect(last).toBeChecked();
+  await expect(reader.locator(".crossed")).toHaveCount(0);
+  await page.keyboard.press("Enter");
+  await expect(reader.locator(".verdict")).toBeFocused();
+  await page.keyboard.press("Enter");
+  await expect(heading).toHaveText(/Questão 2/);
+});
+
+test("gesto horizontal respeita a rolagem e a opção de desligar atalhos", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto(ORIGIN + EDITION + "/q1");
+  const title = page.locator("app-study-reader h1");
+  await expect(title).toBeFocused();
+  await page.keyboard.press("Alt+0");
+  await page.getByRole("checkbox", { name: "Atalhos de uma tecla" }).uncheck();
+  await page.keyboard.press("Escape");
+  await page.reload();
+  await expect(title).toBeFocused();
+  await page.keyboard.press("a");
+  await page.keyboard.press("ArrowRight");
+  await expect(page.locator(".dock button")).toHaveAttribute("aria-disabled", "true");
+  const swipe = async (x: number, y: number) => {
+    const options = { pointerId: 4, pointerType: "touch", isPrimary: true };
+    await title.dispatchEvent("pointerdown", { ...options, clientX: 310, clientY: 100 });
+    await title.dispatchEvent("pointermove", { ...options, clientX: x, clientY: y });
+    await expect(page.locator("article[questionGestures]")).not.toHaveClass(/dragging/);
+    await title.dispatchEvent("pointerup", { ...options, clientX: x, clientY: y });
+  };
+  await swipe(200, 320);
+  await expect(page).toHaveURL(ORIGIN + EDITION + "/q1");
+  await swipe(70, 104);
+  await expect(title).toHaveText(/Questão 2/);
+  await expect(title).toBeFocused();
+  await expect.poll(() => page.evaluate(() => document.getAnimations().length)).toBe(0);
+});
+
+test("o deslize iniciado no título sobrevive à transferência de captura para o artigo", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  const cdp = await page.context().newCDPSession(page);
+  await cdp.send("Emulation.setTouchEmulationEnabled", { enabled: true });
+  await page.goto(ORIGIN + EDITION + "/q1");
+  const title = page.locator("app-study-reader h1");
+  await expect(title).toBeFocused();
+  const bounds = (await title.boundingBox())!;
+  const y = bounds.y + bounds.height / 2;
+  await cdp.send("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: [{ x: 300, y }] });
+  for (const x of [270, 240, 180, 120, 75]) {
+    await cdp.send("Input.dispatchTouchEvent", { type: "touchMove", touchPoints: [{ x, y }] });
+  }
+  await cdp.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
+  await expect(title).toHaveText(/Questão 2/);
+  await expect(title).toBeFocused();
+});

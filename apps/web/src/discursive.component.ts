@@ -3,7 +3,7 @@ import { requestJson } from "./api-request";
 import { Component, EventEmitter, HostListener, Input, OnChanges, Output, SimpleChanges, computed, inject, signal } from "@angular/core";
 import { FormsModule } from "@angular/forms";
 import { ChoiceService } from "./choice-dialog";
-import { withTrackParam } from "./exam-tracks";
+import { modalityLabel, withTrackParam } from "./exam-tracks";
 
 // Discursivas (DISC-1): o aluno escreve a resposta (o rascunho é salvo
 // sozinho), envia, vê o padrão de resposta do Inep e se autoavalia em cada
@@ -14,7 +14,7 @@ type Image = { url: string; width: number; height: number; page: number };
 type Criterion = { label: string | null; points: number };
 type Level = 0 | 1 | 2;
 type Status = "NEW" | "DRAFT" | "SUBMITTED" | "ASSESSED";
-type Summary = { id: string; title: string; area: string; subject: string | null; status: Status; score: number | null };
+type Summary = { year: number; modality: string; number: number; id: string; title: string; area: string; subject: string | null; status: Status; score: number | null };
 type Response = { body: string; revision: number; submittedAt: string | null; assessment: { levels: Level[]; score: number } | null };
 type Detail = {
   id: string; title: string; area: string; subject: string | null; criteria: Criterion[];
@@ -46,6 +46,7 @@ export function points(value: number) {
   styleUrl: "./discursive.component.css",
 })
 export class DiscursiveComponent implements OnChanges {
+  readonly modalityLabel = modalityLabel;
   @Input() questionId: string | null = null;
   @Input() trackId: string | null = null;
   @Input() embedded = false;

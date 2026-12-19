@@ -5,36 +5,60 @@
     } @else if (attempt(); as data) {
       @if (data.state === 'COMPLETED' && !reviewing()) {
         <section class="page-intro">
-          @if (data.summary; as result) {
-            <app-mascot [pose]="result.correct / result.total >= 0.7 ? 'comemorando' : result.correct / result.total >= 0.4 ? 'contente' : 'forca'" [size]="80"
-              [motion]="result.correct / result.total >= 0.7 ? 'celebrate' : 'none'" />
-          }
           @if (data.kind === 'FORMAT') {
             <p class="metadata">Simulado autoral no formato ENADE {{ data.formatYear }}</p>
             <h1 id="practice-result-title" tabindex="-1">Desempenho no simulado</h1>
           } @else if (data.edition; as edition) {
-            <p class="metadata">Prova completa · {{ edition.examFamily }} {{ edition.year }} · {{ modalityLabel(edition.modality) }}</p>
+            <p class="metadata">Prova com tempo · {{ edition.examFamily }} {{ edition.year }} · {{ modalityLabel(edition.modality) }}</p>
             <h1 id="practice-result-title" tabindex="-1">Resultado da prova</h1>
           } @else {
-            <p class="metadata">Treino parcial · {{ attemptLabel(data) }}</p>
+            <p class="metadata">{{ data.fromCatalog && !data.area ? "Treino da busca" : "Treino parcial · " + attemptLabel(data) }}</p>
             <h1 id="practice-result-title" tabindex="-1">Resultado do treino</h1>
           }
           @if (data.summary; as result) {
-            <!-- O número visível conta de 0 até o placar (CSS); leitores de tela e testes leem o valor real. -->
-            <p class="practice-score"><strong><span class="visually-hidden">{{ result.correct }}</span><span class="count-up" aria-hidden="true" [style.--count-to]="result.correct"></span> de {{ result.total }}</strong> acertos</p>
-            <p>{{ result.incorrect }} {{ result.incorrect === 1 ? 'errada' : 'erradas' }} · {{ result.unanswered }} {{ result.unanswered === 1 ? 'não respondida' : 'não respondidas' }}.</p>
-            @if (engagement.state(); as g) {
-              <!-- Resumo do dia: meta e sequência depois deste treino. -->
-              <p class="session-goal" [class.is-met]="g.today >= g.goal">
-                <span class="session-goal-ring" aria-hidden="true"><span [style.--value]="g.today / g.goal"></span></span>
-                <span>Hoje: <strong>{{ g.today }}</strong> de {{ g.goal }} questões@if (g.today >= g.goal) { · meta batida }</span>
-                <span class="session-streak">
-                  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3c1 3.5 5 5.5 5 10a5 5 0 0 1-10 0c0-2.5 1.5-4 2.5-5 .3 1.6 1.2 2.6 2.5 3 0-3-.5-5.5 0-8z" /></svg>
-                  {{ g.streak }} {{ g.streak === 1 ? "dia seguido" : "dias seguidos" }}
-                </span>
-              </p>
+            <p class="practice-score">Você acertou <strong>{{ result.correct }} de {{ result.total }}</strong></p>
+            @if (data.fromCatalog) {
+              @if (result.incorrect || result.unanswered) {
+                <p>
+                  @if (result.incorrect) { {{ result.incorrect }} {{ result.incorrect === 1 ? "erro" : "erros" }} }
+                  @if (result.incorrect && result.unanswered) { · }
+                  @if (result.unanswered) { {{ result.unanswered }} em branco }
+                </p>
+              }
+            } @else {
+              <p>{{ result.incorrect }} {{ result.incorrect === 1 ? 'errada' : 'erradas' }} · {{ result.unanswered }} {{ result.unanswered === 1 ? 'não respondida' : 'não respondidas' }}.</p>
             }
-            <p class="muted">Sem previsão de nota. Não altera o estudo livre.</p>
+            <div class="result-actions">
+              <button (click)="beginReview()">Rever respostas</button>
+              @if (result.incorrect) {
+                <button class="outline" (click)="retrySelection('INCORRECT')" [disabled]="saving()">Refazer as erradas ({{ retryCount(result.incorrect) }})</button>
+              }
+              @if (result.unanswered) {
+                <button class="outline" (click)="retrySelection('UNANSWERED')" [disabled]="saving()">Resolver as que deixei em branco ({{ retryCount(result.unanswered) }})</button>
+              }
+            </div>
+            @if (saving()) { <p role="status">Preparando outro treino…</p> }
+            @if (data.fromCatalog) {
+              @defer (on immediate) {
+                <app-catalog-review [items]="data.items" (review)="beginReview($event)" />
+              }
+            } @else {
+              <details class="result-map">
+                <summary>Conferir por questão</summary>
+                <ol class="sheet-grid">
+                  @for (row of data.items; track row.position) {
+                    <li>
+                      <button type="button" class="sheet-cell" [class.is-right]="row.result?.correct === true"
+                        [class.is-wrong]="row.result?.correct === false" [attr.aria-label]="sheetCellLabel(row)"
+                        (click)="beginReview(row.position)">
+                        <span class="sheet-cell-number">{{ row.position }}</span>
+                        <span class="sheet-cell-letter" aria-hidden="true">&ngsp;{{ answerLetter(row) || '–' }}{{ row.result?.correct === true ? ' ✓' : row.result?.correct === false ? ' ×' : '' }}</span>
+                      </button>
+                    </li>
+                  }
+                </ol>
+              </details>
+            }
             @if (result.byBlueprintBlock?.length) {
               <dl class="practice-blocks" aria-label="Acertos por bloco da prova">
                 @for (block of result.byBlueprintBlock!; track block.label) {
@@ -67,23 +91,21 @@
                 }
               </p>
             }
-            <div class="practice-table-wrap">
-              <table class="practice-table">
-                <caption>Resultado por assunto</caption>
-                <thead><tr><th scope="col">Assunto</th><th scope="col">Acertos</th><th scope="col">Em branco</th></tr></thead>
-                <tbody>
-                  @for (row of result.byTopic; track row.topic) {
-                    <tr><th scope="row">{{ row.topic }}</th><td><span class="result-cell">{{ row.correct }} de {{ row.total }}<span class="result-bar" aria-hidden="true"><span [style.--value]="row.total ? row.correct / row.total : 0"></span></span></span></td><td>{{ row.unanswered }}</td></tr>
-                  }
-                </tbody>
-              </table>
-            </div>
+            @if (!data.fromCatalog || result.byTopic.length > 1) {
+              <div class="practice-table-wrap">
+                <table class="practice-table">
+                  <caption>Resultado por assunto</caption>
+                  <thead><tr><th scope="col">Assunto</th><th scope="col">Acertos</th><th scope="col">Em branco</th></tr></thead>
+                  <tbody>
+                    @for (row of result.byTopic; track row.topic) {
+                      <tr><th scope="row">{{ row.topic }}</th><td><span class="result-cell">{{ row.correct }} de {{ row.total }}<span class="result-bar" aria-hidden="true"><span [style.--value]="row.total ? row.correct / row.total : 0"></span></span></span></td><td>{{ row.unanswered }}</td></tr>
+                    }
+                  </tbody>
+                </table>
+              </div>
+            }
             <div class="practice-actions">
-              @if (misses()) {
-                <button (click)="retryMisses()" [disabled]="saving()">{{ saving() ? 'Preparando…' : 'Refazer as erradas (' + misses() + ')' }}</button>
-              }
-              <button [class.outline]="misses()" (click)="beginReview()">Rever respostas</button>
-              <button class="outline" (click)="showSelection()">{{ section === 'provas' ? 'Voltar às provas' : 'Voltar aos treinos' }}</button>
+              <button class="outline" (click)="showSelection()">{{ fromBank ? 'Voltar à busca' : section === 'provas' ? 'Voltar às provas' : 'Voltar aos treinos' }}</button>
             </div>
           }
         </section>
@@ -111,7 +133,7 @@
                     [attr.aria-current]="!discursiveOpen() && position() === row.position ? 'step' : null"
                     [attr.aria-label]="sheetCellLabel(row)" (click)="goFromSheet(row.position)" [disabled]="protectedState()">
                     <span class="sheet-cell-number">{{ row.position }}</span>
-                    <span class="sheet-cell-letter" aria-hidden="true">{{ answerLetter(row) }}</span>
+                    <span class="sheet-cell-letter" aria-hidden="true">&ngsp;{{ answerLetter(row) }}{{ row.result?.correct === true ? ' ✓' : row.result?.correct === false ? ' ×' : '' }}</span>
                   </button>
                 </li>
               }
@@ -162,8 +184,8 @@
             @if (!wide()) {
               <button type="button" class="exam-bar-tool exam-bar-sheet" aria-haspopup="dialog" (click)="openSheet()" [attr.aria-label]="'Folha de respostas, ' + answered() + ' de ' + data.size + ' respondidas'">
                 <svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M3 3h4v4H3zM9 3h4v4H9zM3 9h4v4H3zM9 9h4v4H9z" /></svg>
-                <span class="exam-bar-tool-label">Folha</span>
-                <span class="exam-bar-sheet-count" aria-hidden="true">{{ answered() }}/{{ data.size }}</span>
+                <span class="exam-bar-tool-label">Folha de respostas&ngsp;</span>
+                <span class="exam-bar-sheet-count" aria-hidden="true">{{ answered() }} de {{ data.size }}</span>
               </button>
             }
           </div>
@@ -214,7 +236,9 @@
             } @else {
               <!-- Recria o artigo a cada questão para a entrada animar na direção do passo. -->
               @for (step of [position()]; track step) {
-              <article class="resolution practice-step" [style.--step-dir]="stepDirection()">
+              <article questionGestures [previous]="position() > 1" [next]="position() < data.size"
+                [blocked]="protectedState() || timeUp()" (step)="go(position() + $event)" (letterKey)="shortcut($event)"
+                class="resolution practice-step" [style.--step-dir]="stepDirection()">
                 @if (isWithdrawn(item)) {
                   <section class="practice-withdrawn" role="note" aria-label="Conteúdo temporariamente indisponível">
                     <p class="eyebrow">CONTEÚDO RETIRADO DESTA INSTÂNCIA</p>
@@ -231,14 +255,19 @@
                     </p>
                   </section>
                 } @else {
-                  <app-question-content [question]="item.question" [assistReading]="isImage(item)" [variant]="inProgress ? 'exam' : 'review'" />
+                  <app-question-content [question]="item.question" [examHeading]="kicker.name" [assistReading]="isImage(item)" [variant]="inProgress ? 'exam' : 'review'" />
                 }
-                <fieldset class="practice-options" [class.answer-sheet]="!hasOptionText(item.question)" [disabled]="saving() || saveUncertain() || !inProgress || isWithdrawn(item)">
-                  <legend>{{ isWithdrawn(item) ? 'Alternativas indisponíveis para este item' : !inProgress && isImage(item) ? 'Alternativas' : isImage(item) ? 'Marque a alternativa da imagem' : 'Selecione uma alternativa' }}</legend>
+                @let allowMarks = inProgress && !isWithdrawn(item);
+                @if (allowMarks) {
+                  <app-elimination [class.sheet-tools]="!hasOptionText(item.question)" [selected]="draftOption()" [marks]="marks()"
+                    [options]="item.question.options" [text]="hasOptionText(item.question)" [busy]="protectedState()" />
+                }
+                <fieldset class="practice-options" [class.marking]="allowMarks && marks().active()" [class.answer-sheet]="!hasOptionText(item.question)" [attr.aria-busy]="saving()" [disabled]="saveUncertain() || !inProgress || isWithdrawn(item)">
+                  <legend [class.visually-hidden]="allowMarks">{{ isWithdrawn(item) ? 'Alternativas indisponíveis para este item' : !inProgress && isImage(item) ? 'Alternativas' : isImage(item) ? 'Sua resposta' : 'Selecione uma alternativa' }}</legend>
                   @for (option of item.question.options; track option.id; let i = $index) {
                     <div class="option-row" [class.is-correct]="outcome(item, option.id) === 'correct'" [class.is-wrong]="outcome(item, option.id) === 'wrong'">
-                      <label class="option" [class.selected]="draftOption() === option.id">
-                        <input type="radio" name="practice-answer" [value]="option.id" [checked]="draftOption() === option.id" (change)="selectOption(option.id)" [attr.aria-label]="'Alternativa ' + optionLetter(i) + (isWithdrawn(item) || !hasOptionText(item.question) ? '' : ': ' + option.text)" />
+                      <label class="option" [class.crossed]="allowMarks && marks().has(option.id)" [class.selected]="draftOption() === option.id">
+                        <input type="radio" name="practice-answer" [attr.aria-description]="allowMarks && marks().has(option.id) ? 'Riscada' : null" [disabled]="saving() && draftOption() !== option.id" [value]="option.id" [checked]="draftOption() === option.id" (change)="selectOption(option.id)" [attr.aria-label]="'Alternativa ' + optionLetter(i) + (isWithdrawn(item) || !hasOptionText(item.question) ? '' : ': ' + option.text)" />
                         <span class="letter" aria-hidden="true">{{ optionLetter(i) }}</span>
                         @if (hasOptionText(item.question) && !isWithdrawn(item)) { <span>{{ option.text }}</span> }
                       </label>
@@ -255,7 +284,7 @@
                   <div class="practice-answer-actions">
                     <label class="practice-mark"><input type="checkbox" [checked]="draftMarked()" (change)="setMarked($any($event.target).checked)" [disabled]="saving() || saveUncertain()" /> Marcar para revisar</label>
                     <button class="text-button" (click)="selectOption(null)" [disabled]="saving() || saveUncertain() || draftOption() === null">Limpar resposta</button>
-                    <p class="practice-save-status" role="status">{{ saving() ? 'Salvando…' : dirty() ? 'Seleção ainda não salva.' : item.answer.revision ? 'Alterações salvas.' : 'Ainda não respondida.' }}</p>
+                    <p class="practice-save-status" role="status">{{ saving() ? 'Salvando…' : dirty() ? 'Seleção ainda não salva.' : item.answer.revision ? 'Alterações salvas.' : '' }}</p>
                   </div>
                 } @else if (item.result; as result) {
                   <section class="feedback" [class.is-correct]="result.correct === true" [class.is-wrong]="result.correct === false" aria-label="Correção da questão">
@@ -294,7 +323,7 @@
                     <button (click)="showResult()">Ver resultado</button>
                   }
                 } @else {
-                  <button class="outline" (click)="go(position() + 1)" [disabled]="protectedState()">Próxima questão</button>
+                  <button (click)="go(position() + 1)" [disabled]="protectedState()">Próxima questão</button>
                 }
               </div>
             }
@@ -330,7 +359,7 @@
         @if (data.active; as active) {
           <section class="practice-active" aria-label="Treino em andamento">
             <h2>{{ active.kind === 'EDITION' ? 'Continue sua prova' : active.kind === 'FORMAT' ? 'Continue seu simulado' : 'Continue seu treino' }}</h2>
-            <p>{{ active.answered }} de {{ active.size }} respondidas · {{ active.kind === 'EDITION' ? 'prova completa, pausada' : attemptLabel(active) }}</p>
+            <p>{{ active.answered }} de {{ active.size }} respondidas · {{ active.kind === 'EDITION' ? 'prova pausada' : attemptLabel(active) }}</p>
             <div class="practice-actions">
               <button (click)="openAttempt(active.id)" [disabled]="saving()">{{ active.kind === 'EDITION' ? 'Retomar prova' : active.kind === 'FORMAT' ? 'Retomar simulado' : 'Retomar treino' }}</button>
               <button class="text-button danger-text" (click)="cancelAttempt(active.id, active.kind === 'EDITION' ? 'prova' : 'treino')" [disabled]="saving()">{{ active.kind === 'EDITION' ? 'Cancelar prova' : 'Cancelar treino' }}</button>
@@ -382,7 +411,7 @@
             </ol>
             <dialog #editionDialog class="sheet-dialog" aria-labelledby="practice-edition-confirm-title" (close)="chosenEdition.set(null)">
               @if (chosenEdition(); as edition) {
-                <div class="sheet-dialog-head"><div><p class="sheet-dialog-eyebrow">Prova completa · {{ edition.examFamily }} · {{ modalityLabel(edition.modality) }}</p><h2 id="practice-edition-confirm-title">Começar a prova de {{ edition.year }}?</h2></div><button type="button" class="sheet-close" (click)="editionDialog.close()" aria-label="Fechar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" /></svg></button></div>
+                <div class="sheet-dialog-head"><div><p class="sheet-dialog-eyebrow">Prova com tempo · {{ edition.examFamily }} · {{ modalityLabel(edition.modality) }}</p><h2 id="practice-edition-confirm-title">Começar a prova de {{ edition.year }}?</h2></div><button type="button" class="sheet-close" (click)="editionDialog.close()" aria-label="Fechar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" /></svg></button></div>
                 <div class="sheet-dialog-body">
                   <div class="sheet-dialog-content">
                     <dl class="sheet-stats">
@@ -394,7 +423,7 @@
                         <div><dt>Tempo</dt><dd>{{ dur }}</dd></div>
                       }
                     </dl>
-                    <p>Questões na ordem original. O cronômetro começa agora e você pode pausar quando precisar. Se o tempo acabar, a prova é finalizada com o que estiver salvo.</p>
+                    <p>As questões seguem a ordem da prova. O relógio começa quando você escolher “Começar agora”. Você pode pausar. Quando o tempo acabar, valem as respostas salvas.</p>
                     @if (edition.missing.length) {
                       <p class="muted">{{ missingLabel(edition) }}</p>
                     }
@@ -453,7 +482,7 @@
         @if (data.active; as active) {
           <section class="practice-active" aria-label="Treino em andamento">
             <h2>{{ active.kind === 'EDITION' ? 'Continue sua prova' : active.kind === 'FORMAT' ? 'Continue seu simulado' : 'Continue seu treino' }}</h2>
-            <p>{{ active.answered }} de {{ active.size }} respondidas · {{ active.kind === 'EDITION' ? 'prova completa, pausada' : attemptLabel(active) }}</p>
+            <p>{{ active.answered }} de {{ active.size }} respondidas · {{ active.kind === 'EDITION' ? 'prova pausada' : attemptLabel(active) }}</p>
             <div class="practice-actions">
               <button (click)="openAttempt(active.id)" [disabled]="saving()">{{ active.kind === 'EDITION' ? 'Retomar prova' : active.kind === 'FORMAT' ? 'Retomar simulado' : 'Retomar treino' }}</button>
               <button class="text-button danger-text" (click)="cancelAttempt(active.id, active.kind === 'EDITION' ? 'prova' : 'treino')" [disabled]="saving()">{{ active.kind === 'EDITION' ? 'Cancelar prova' : 'Cancelar treino' }}</button>
@@ -483,9 +512,12 @@
               @if (!eligibleCount()) {
                 Nenhuma questão disponível. Escolha outra área ou origem.
               } @else {
-                {{ eligibleCount() }} {{ eligibleCount() === 1 ? 'questão disponível' : 'questões disponíveis' }}
+                @if (area || eligibleCount() < size) {
+                  {{ eligibleCount() }} {{ eligibleCount() === 1 ? 'questão disponível' : 'questões disponíveis' }}
+                }
                 @if (unseenCount() && unseenCount() < eligibleCount()) {
-                  · {{ unseenCount() }} {{ unseenCount() === 1 ? 'inédita primeiro' : 'inéditas primeiro' }}
+                  @if (area || eligibleCount() < size) { · }
+                  {{ unseenCount() }} {{ unseenCount() === 1 ? 'inédita primeiro' : 'inéditas primeiro' }}
                 }
                 @if (eligibleCount() < size) {
                   {{ eligibleCount() < 3 && !area ? 'Escolha uma área ou outra origem.' : 'Escolha uma quantidade menor.' }}

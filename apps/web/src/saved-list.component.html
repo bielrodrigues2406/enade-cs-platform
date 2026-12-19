@@ -1,5 +1,5 @@
 <button type="button" class="text-button trigger" aria-haspopup="dialog" (click)="open(list)">
-  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3h14v18l-7-5-7 5z"/></svg>Questões salvas
+  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3h14v18l-7-5-7 5z"/></svg><span class="saved-label">Questões salvas</span><span aria-hidden="true" class="saved-short">Salvas</span>
   @if (saved.ids().size) { ({{ saved.ids().size }}) }
 </button>
 <dialog #list aria-labelledby="saved-title" (close)="reset()">

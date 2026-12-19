@@ -9,6 +9,7 @@ import {
 } from "./public-pages";
 import { PublicTrailComponent, type Crumb } from "./public-trail.component";
 import { PaperSheetComponent } from "./paper-sheet.component";
+import { ResumeService } from "./resume.service";
 import { SavedQuestions } from "./saved-questions";
 
 export type EditionAddress = Extract<PublicAddress, { kind: "edition" }>;
@@ -37,6 +38,13 @@ export class PublicEditionComponent implements OnChanges, OnDestroy {
   readonly state = signal<EditionState>("loading");
   readonly edition = signal<PublicEdition | null>(null);
   readonly index = signal<CollectionEdition | null>(null);
+  private readonly resume = inject(ResumeService);
+  readonly lastQuestion = computed(() => {
+    const marker = this.resume.edition(this.address().track);
+    return marker && this.edition()?.questions.find(question => question.path === marker.path);
+  });
+  readonly byTopic = signal(false);
+  readonly subjects = computed(() => new Map(this.index()?.questions.map(q => [q.path, q.subject])));
   readonly slots = computed(() => {
     const edition = this.index();
     return edition ? examMap(edition) : [];
@@ -73,6 +81,7 @@ export class PublicEditionComponent implements OnChanges, OnDestroy {
     this.error.set("");
     this.index.set(null);
     this.paper.set(false);
+    this.byTopic.set(false);
     void this.loadMap(current);
     try {
       const edition = await requestJson<PublicEdition>(editionEndpoint(track.id, segment));
@@ -98,7 +107,7 @@ export class PublicEditionComponent implements OnChanges, OnDestroy {
   private async loadMap(request: number) {
     const { path } = this.address();
     const map = await requestJson<CollectionEdition>(editionMapUrl(path)).catch(() => null);
-    if (request === this.request) this.index.set(map);
+    if (request === this.request && map?.path === path && map.questions.length) this.index.set(map);
   }
 
   mapLabel(question: CollectionQuestion, marked: boolean): string {

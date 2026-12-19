@@ -1,3 +1,4 @@
+import { openEdition } from "./open-edition";
 import { Component, computed, input, output } from "@angular/core";
 import { isPlainClick } from "./public-pages";
 import { plural, shelfNote, type Shelf, type ShelfBook } from "./landing-collection";
@@ -71,6 +72,9 @@ export class CoverShelfComponent {
   follow(event: MouseEvent, path: string) {
     if (!isPlainClick(event)) return;
     event.preventDefault();
-    this.navigate.emit(path);
+    const book = event.currentTarget;
+    const cover = book instanceof HTMLElement && book.dataset["path"] === path
+      ? book.querySelector<HTMLImageElement>(".vt-cover img") : null;
+    openEdition(cover, () => this.navigate.emit(path));
   }
 }

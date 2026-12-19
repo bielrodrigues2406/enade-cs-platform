@@ -86,13 +86,13 @@ test("a student takes the full edition exam with a countdown, pauses, leaves saf
   const editions = page.getByRole("region", { name: "Edições disponíveis" });
   const row = editions.getByRole("listitem").filter({ hasText: "ENADE 2096" });
   await expect(row).toContainText("20 objetivas · 5 discursivas");
-  await expect(row).toContainText("Questão 5 anulada ou ainda não publicada.");
+  await expect(row).toContainText("Questão 5 indisponível nesta edição.");
   // A edição de teste não tem folha de rosto. A primeira questão não pode virar capa.
   await expect(row.locator("img")).toHaveCount(0);
   await page.setViewportSize({ width: 1280, height: 900 });
   await page.screenshot({ path: "test-results/edition-setup-1280.png", fullPage: true });
   await row.getByRole("button", { name: "Fazer esta prova" }).click();
-  await expect(page.getByRole("dialog", { name: "Começar a prova de 2096?" })).toContainText("você pode pausar quando precisar");
+  await expect(page.getByRole("dialog", { name: "Começar a prova de 2096?" })).toContainText(/você pode pausar/i);
   await page.getByRole("button", { name: "Começar agora" }).click();
 
   await expect(page.getByRole("heading", { name: "Questão 1 de 20", level: 1 })).toBeVisible();

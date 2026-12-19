@@ -5,7 +5,7 @@
         <a href="/" class="brand" aria-label="Caderno, início" (click)="openHome($event)">
           <ng-container *ngTemplateOutlet="brandMark" /><span class="brand-name">Caderno</span>
         </a>
-        @if (!booting() && !bootError() && !accountView() && !landingMode() && tracks.availableTracks().length) {
+        @if (!booting() && !bootError() && !accountView() && !landingMode() && !answerKeyView() && tracks.availableTracks().length) {
           <app-exam-shelf
             #shelf
             [tracks]="tracks.tracks()"
@@ -103,8 +103,8 @@
               <p role="status">Carregando as discursivas…</p>
             }
           } @else if (trackView(); as activeTrackViewId) {
-            <!-- Página do curso (PORT-2): a mesma apresentação da inicial, com o acervo da trilha. -->
-            @defer (on immediate) {
+            <!-- O nome do curso já veio com as trilhas. Preserve-o enquanto a estante abre. -->
+            @defer (when activeTrackViewId) {
               <app-landing
                 [tracks]="tracks.tracks()"
                 [course]="activeTrackViewId"
@@ -115,8 +115,11 @@
                 (area)="studyFromTrack({ trackId: activeTrackViewId, area: $event })"
                 (register)="openAccount('register')"
               />
-            } @placeholder (minimum 0ms) {
-              <div class="deferred-placeholder" aria-hidden="true"></div>
+            } @loading {
+              <div class="public-placeholder opening-course">
+                <p class="course-name">{{ openingTrack()?.name }}</p>
+                <p role="status">Abrindo as edições…</p>
+              </div>
             }
           } @else if (publicPage(); as page) {
             <!-- Páginas públicas abaixo da trilha (ADR-019): edição, questão ou endereço inexistente. -->
@@ -194,6 +197,7 @@
             @defer (on immediate) {
               <app-exam
                 [section]="practiceSection()"
+                [fromBank]="catalog.fromBank()" (returnToBank)="returnToBank()"
                 [trackId]="tracks.activeTrackId()"
                 [requestedEditionId]="requestedEditionId()"
                 [attemptId]="practiceAttemptId()"
@@ -269,14 +273,33 @@
               <p class="notice" role="alert">{{ error() }}</p>
             }
           } @else if (!question()) {
+            @let ready = !loading() && !error();
+            @let plan = ready ? catalog.practiceSearch() : null;
+            @if (catalog.overview(); as page) {
+              @if (error()) { <p class="notice" role="alert">{{ error() }}</p> }
+              @defer (on immediate) {
+                <app-discipline-page [data]="page" [id]="catalog.discipline" [name]="catalog.disciplineName()" [total]="catalog.total()"
+                  [plan]="plan" [loading]="loading()" (navigate)="openPublicPath($event)" (browse)="catalogSearch.focus()"
+                  (study)="openDisciplineQuestion($event)" (busy)="practiceBusy.set($event)" (launch)="openCatalogPractice($event)" />
+              } @placeholder { <p role="status">Abrindo disciplina…</p> }
+            }
             <section class="page-intro catalog-intro">
               <div>
-                @if (tracks.activeTrack(); as active) {
-                  <p class="catalog-source">{{ active.family.name }} / {{ active.course.name }}</p>
-                }
-                <h1>Banco <i>de questões</i></h1>
-                @defer (on immediate) { <app-saved-list (navigate)="openPublicPath($event)" /> }
-                @if (origin === "generated") {
+                <div class="catalog-tools">
+                  @if (catalog.overview()) {
+                    <h2>Questões</h2>
+                  } @else {
+                    <h1>Banco <i>de questões</i></h1>
+                  }
+                  @defer (on immediate) { <app-saved-list (navigate)="openPublicPath($event)" /> }
+                </div>
+                <div class="catalog-tools">
+                  @defer (on immediate) {
+                    <app-catalog-scope [value]="catalog.scope" (selectScope)="changeCatalogScope($event)" />
+                    <app-discipline-index [current]="catalog.discipline ? catalog.disciplineName() : ''" (navigate)="openPublicPath($event)" />
+                  } @placeholder { <span class="tools-space"></span> }
+                </div>
+                @if (catalog.origin === "generated") {
                   <p>Questões geradas por IA para treinar cada área, separadas das provas oficiais. Cada uma explica a resposta e por que as outras estão erradas.</p>
                 }
               </div>
@@ -285,50 +308,54 @@
               <div>
                 <label class="visually-hidden" for="search">Buscar questão</label
                 ><input
-                  id="search"
+                  #catalogSearch id="search"
                   type="search"
                   name="search"
-                  [(ngModel)]="search"
+                  [(ngModel)]="catalog.search"
                   maxlength="120"
-                  placeholder="Buscar no título ou enunciado"
+                  placeholder="Área, assunto ou enunciado"
                 />
               </div>
-              <details class="catalog-more-filters" [open]="extraFilters()" (toggle)="filtersToggled($event)">
-                <summary>Filtros @if (advancedFiltersActive()) { <span>({{ advancedFiltersActive() }} {{ advancedFiltersActive() === 1 ? 'ativo' : 'ativos' }})</span> }</summary>
+              <details class="catalog-more-filters" [open]="catalog.extraFilters()" (toggle)="filtersToggled($event)">
+                <summary>Filtros @if (catalog.area && catalog.area !== 'unclassified' && catalog.advancedFiltersActive() === 1) { · {{ catalog.area }} } @else if (catalog.advancedFiltersActive()) { <span>({{ catalog.advancedFiltersActive() }} {{ catalog.advancedFiltersActive() === 1 ? 'ativo' : 'ativos' }})</span> }</summary>
                 <div class="catalog-extra-fields">
                   <div>
                     <label for="origin">Origem</label>
-                    <select id="origin" name="origin" [(ngModel)]="origin">
-                      <option value="">Oficiais e autorais</option>
-                      <option value="generated">Geradas por IA</option>
-                    </select>
+                    @if (catalog.discipline) {
+                      <select id="origin" disabled><option>Oficiais</option></select>
+                    } @else {
+                      <select id="origin" name="origin" [(ngModel)]="catalog.origin">
+                        <option value="">Oficiais e autorais</option>
+                        <option value="generated">Geradas por IA</option>
+                      </select>
+                    }
                   </div>
                   <div>
                     <label for="area">Área</label>
-                    <select id="area" name="area" [(ngModel)]="area">
+                    <select id="area" name="area" [(ngModel)]="catalog.area">
                       <option value="">Todas</option>
-                      @for (availableArea of catalogAreas(); track availableArea.name) {
-                        <option [value]="availableArea.name" [disabled]="availableArea.count === 0 && area !== availableArea.name">
+                      @for (availableArea of catalog.areas(); track availableArea.name) {
+                        <option [value]="availableArea.name" [disabled]="availableArea.count === 0 && catalog.area !== availableArea.name">
                           {{ availableArea.name }} ({{ availableArea.count }})
                         </option>
                       }
-                      @if (area && area !== 'unclassified' && !hasCatalogArea(area)) {
-                        <option [value]="area">{{ area }} (indisponível)</option>
+                      @if (catalog.area && catalog.area !== 'unclassified' && !catalog.hasArea(catalog.area)) {
+                        <option [value]="catalog.area">{{ catalog.area }} (indisponível)</option>
                       }
-                      @if (catalogUnclassified() || area === 'unclassified') {
-                        <option value="unclassified">Sem área classificada ({{ catalogUnclassified() }})</option>
+                      @if (catalog.unclassified() || catalog.area === 'unclassified') {
+                        <option value="unclassified">Sem área classificada ({{ catalog.unclassified() }})</option>
                       }
                     </select>
                   </div>
                   <div>
                     <label for="topic">Assunto</label
-                    ><select id="topic" name="topic" [(ngModel)]="topic">
+                    ><select id="topic" name="topic" [(ngModel)]="catalog.topic">
                       <option value="">Todos os assuntos</option>
-                      @if (topic && !catalogTopics().includes(topic)) {
-                        <option [value]="topic">{{ topic }} (indisponível)</option>
+                      @if (catalog.topic && !catalog.topics().includes(catalog.topic)) {
+                        <option [value]="catalog.topic">{{ catalog.topic }} (indisponível)</option>
                       }
                       @for (
-                        availableTopic of catalogTopics();
+                        availableTopic of catalog.topics();
                         track availableTopic
                       ) {
                         <option [value]="availableTopic">
@@ -339,12 +366,12 @@
                   </div>
                   <div>
                     <label for="year">Ano da prova</label>
-                    <select id="year" name="year" [(ngModel)]="year">
+                    <select id="year" name="year" [(ngModel)]="catalog.year">
                       <option value="">Todos os anos</option>
-                      @if (year && !hasCatalogYear(year)) {
-                        <option [value]="year">{{ year }} (indisponível)</option>
+                      @if (catalog.year && !catalog.hasYear(catalog.year)) {
+                        <option [value]="catalog.year">{{ catalog.year }} (indisponível)</option>
                       }
-                      @for (availableYear of catalogYears(); track availableYear) {
+                      @for (availableYear of catalog.years(); track availableYear) {
                         <option [value]="availableYear">{{ availableYear }}</option>
                       }
                     </select>
@@ -353,88 +380,121 @@
               </details>
               <div class="catalog-filter-actions">
                 <button type="submit" [disabled]="loading()">Buscar</button>
-                @if (search || advancedFiltersActive()) {
+                @if (catalog.search || catalog.discipline || catalog.advancedFiltersActive()) {
                   <button type="button" class="text-button" (click)="clearFilters()">Limpar</button>
                 }
               </div>
             </form>
-            <div class="list-heading">
+            @let suggested = ready ? catalog.matchingDiscipline() : null;
+            <div class="list-heading" [class.found-discipline]="suggested && !catalog.total()" [style.min-height.px]="loading() ? pendingHeadingHeight() : null">
               <h2 id="catalog-results" class="catalog-progress" tabindex="-1" aria-live="polite" aria-atomic="true">
                 @if (loading()) {
                   Carregando…
+                } @else if (suggested && !catalog.total()) {
+                  Disciplina encontrada
+                  <span class="visually-hidden">{{ suggested.name }}, {{ suggested.count }} questões oficiais</span>
                 } @else {
-                  {{ catalogTotal() }} {{ catalogTotal() === 1 ? "questão" : "questões" }}
-                  @if (catalogAnswered()) {
-                    · {{ catalogAnswered() }} {{ catalogAnswered() === 1 ? "respondida" : "respondidas" }}
+                  {{ catalog.total() }} {{ catalog.total() === 1 ? "questão" : "questões" }}
+                  @if (catalog.answered() && !catalog.overview()) {
+                    · {{ catalog.answered() }} {{ catalog.answered() === 1 ? "respondida" : "respondidas" }}
                   }
-                  @if (catalogTotal() > rows().length) {
-                    · {{ catalogOffset() + 1 }}–{{ catalogOffset() + rows().length }} nesta página
+                  @if (catalog.total() > catalog.rows().length) {
+                    · {{ catalog.offset() + 1 }}–{{ catalog.offset() + catalog.rows().length }} nesta página
+                  }
+                  @if (catalog.sources().length > 1) {
+                    <span class="catalog-sources">
+                      @for (source of catalog.sources(); track source.name; let first = $first) {
+                        {{ first ? "" : " · " }}{{ source.name }} {{ source.count }}
+                      }
+                    </span>
                   }
                 }
               </h2>
+              @if (!catalog.overview() && plan; as planUrl) {
+                @defer (on immediate) {
+                  <app-catalog-practice [url]="planUrl" [area]="catalog.area === 'unclassified' ? '' : catalog.area"
+                    [subject]="catalog.area === 'unclassified' ? '' : catalog.area || catalog.topic || catalog.search.trim() || catalog.disciplineName()"
+                    (busy)="practiceBusy.set($event)" (launch)="openCatalogPractice($event)" />
+                }
+              }
+              @if (suggested) {
+                <button type="button" class="text-button area-only"
+                  (click)="openPublicPath('/questoes?tracks=all&discipline=' + suggested.id)">
+                  @if (catalog.total()) {
+                    {{ suggested.name }} em todas as provas ({{ suggested.count }}) →
+                  } @else {
+                    <span><strong>{{ suggested.name }}</strong> em todas as provas
+                      <small>{{ suggested.count }} {{ suggested.count === 1 ? "questão oficial" : "questões oficiais" }}</small>
+                    </span>
+                    <span aria-hidden="true">→</span>
+                  }
+                </button>
+              } @else if (ready && catalog.matchingArea(); as match) {
+                <button type="button" class="text-button area-only" (click)="restrictToArea(match)">Só da área {{ match }}</button>
+              }
             </div>
-            @if (error()) {
+            @if (error() && !catalog.overview()) {
               <div class="notice" role="alert">
                 @defer (on immediate) { <app-mascot pose="bug" [size]="64" motion="none" /> }
                 <p>{{ error() }}</p>
                 <button (click)="retryCatalog()">Tentar novamente</button>
+                @if (catalog.discipline) { <button (click)="clearFilters()">Limpar filtros</button> }
               </div>
-            } @else if (!loading() && rows().length === 0) {
-              <div class="empty">
-                <h3>Nenhuma questão nesta seleção</h3>
-                <p>Experimente outra palavra ou remova os filtros.</p>
-                <button (click)="clearFilters()">Limpar filtros</button>
-              </div>
+            } @else if (!loading() && catalog.rows().length === 0) {
+              @if (!suggested) {
+                <div class="empty">
+                  <h3>Nenhuma questão nesta seleção</h3>
+                  <p>Experimente outra palavra ou remova os filtros.</p>
+                  <button (click)="clearFilters()">Limpar filtros</button>
+                </div>
+              }
             } @else {
               <ol class="question-list">
-                @for (row of rows(); track row.id) {
-                  @let previewing = previewId() === row.id;
+                @for (row of catalog.rows(); track row.id) {
+                  @let previewing = catalog.previewId() === row.id;
                   <li [class.is-answered]="row.answered" [class.previewing]="previewing">
                     @let label = rowLabel(row);
+                    @if (editionHeading(row, catalog.rows()[$index - 1]); as edition) {
+                      <p class="edition-line">{{ edition }}</p>
+                    }
                     <div class="question-summary">
+                      @if (hasEdition(row) && label.reference) {
+                        <span class="catalog-number" aria-hidden="true">{{ row.questionNumber!.toString().padStart(2, '0') }}</span>
+                      }
+                      <h3 [attr.aria-label]="label.heading">
+                        <button type="button" class="solve" #solve [id]="'solve-' + row.id"
+                          (click)="openFromCatalog(row.id, solve)" [disabled]="loading()"
+                          [attr.aria-label]="(row.answered ? 'Revisar: ' : 'Resolver: ') + label.heading + (label.reference ? ', ' + label.reference : '')">
+                          {{ label.heading }}
+                        </button>
+                      </h3>
                       <p class="metadata">
-                        @for (part of rowMeta(row); track $index) {
-                          @if (!$first) { <span>·</span> }{{ part }}
-                        }
+                        {{ hasEdition(row) ? row.topic : rowMeta(row).join(' · ') }}
+                        @if (row.answered) { <span class="state"> · Resposta salva</span> }
                       </p>
-                      <h3>{{ label.heading }}</h3>
-                      @if (row.answered) {
-                        <p class="state">Resposta salva</p>
+                      @if (row.origin === "OFFICIAL") {
+                        <button type="button" class="peek" [attr.aria-expanded]="previewing"
+                          [attr.aria-label]="(previewing ? 'Ocultar enunciado: ' : 'Ver enunciado: ') + label.heading"
+                          (click)="catalog.previewId.set(previewing ? null : row.id)">
+                          {{ previewing ? "Ocultar enunciado" : "Ver enunciado" }}
+                          <svg viewBox="0 0 16 16" aria-hidden="true"><path d="m3 6 5 5 5-5"/></svg>
+                        </button>
                       }
                     </div>
-                    @if (row.origin === "OFFICIAL") {
-                      <button type="button" class="peek text-button" [attr.aria-expanded]="previewing"
-                        [attr.aria-label]="(previewing ? 'Fechar prévia: ' : 'Prévia: ') + label.heading"
-                        (click)="previewId.set(previewing ? null : row.id)">
-                        {{ previewing ? "Fechar prévia" : "Prévia" }}
-                        <svg viewBox="0 0 16 16" aria-hidden="true"><path d="m3 6 5 5 5-5"/></svg>
-                      </button>
-                    }
-                    <button
-                      class="outline solve" #solve [id]="'solve-' + row.id"
-                      (click)="openFromCatalog(row.id, solve)"
-                      [disabled]="loading()"
-                      [attr.aria-label]="
-                        (row.answered ? 'Revisar: ' : 'Resolver: ') + label.heading + (label.reference ? ', ' + label.reference : '')
-                      "
-                    >
-                      {{ row.answered ? "Revisar" : "Resolver" }}
-                      <span aria-hidden="true">→</span>
-                    </button>
                     @if (previewing) {
                       @defer (on immediate) {
                         <app-catalog-preview [id]="row.id" />
-                      } @placeholder { <p role="status">Abrindo prévia…</p> }
+                      } @placeholder { <p role="status">Abrindo enunciado…</p> }
                     }
                   </li>
                 }
               </ol>
             }
-            @if (catalogTotal() > catalogPageSize) {
+            @if (catalog.total() > catalog.pageSize) {
               <nav class="catalog-pagination" aria-label="Paginação do banco de questões">
-                <button class="outline" (click)="changeCatalogPage(-1)" [disabled]="loading() || catalogOffset() === 0">Anterior</button>
-                <p>Página {{ catalogPage() }} de {{ catalogPages() }}</p>
-                <button class="outline" (click)="changeCatalogPage(1)" [disabled]="loading() || catalogOffset() + rows().length >= catalogTotal()">Próxima</button>
+                <button class="outline" (click)="changeCatalogPage(-1)" [disabled]="loading() || catalog.offset() === 0">Anterior</button>
+                <p>Página {{ catalog.page() }} de {{ catalog.pages() }}</p>
+                <button class="outline" (click)="changeCatalogPage(1)" [disabled]="loading() || catalog.offset() + catalog.rows().length >= catalog.total()">Próxima</button>
               </nav>
             }
             <footer>
@@ -524,10 +584,12 @@
         } @else {
           @for (item of [question()!]; track item.id) {
           <app-study-reader
-            [question]="item" [context]="publicQuestion()" [position]="position()"
+            [style.--step-dir]="stepDirection()" [question]="item" [marks]="studySession.marks.forQuestion(item.id)" [previous]="!!previousQuestion()" (retreat)="openPrevious()"
+            [context]="publicQuestion()" [position]="position()"
+            [discipline]="catalog.fromDiscipline() ? catalog.disciplineName() : ''"
             [review]="reviewReturn()" [currentVersion]="reviewCurrentVersion()"
-            [canFinish]="studySession.events().length > 0 && !reviewReturn()" (finish)="finishSession()"
-            [nextTitle]="nextQuestion()?.title" [editing]="editing()" [(selected)]="selected"
+            [canFinish]="studySession.events().length > 0 && !reviewReturn() && !catalog.fromDiscipline()" (finish)="finishSession()"
+            [nextTitle]="nextQuestion()?.title" [editing]="editing()" [selected]="selected" (selectedChange)="rememberChoice(item.id, $event)"
             [saving]="saving()" [loading]="loading()" [error]="error()"
             (confirmAnswer)="save()" (advance)="openNext()"
             (exitReader)="exitReader()" (reopen)="reopenQuestion()" (shown)="publicPageShown()"

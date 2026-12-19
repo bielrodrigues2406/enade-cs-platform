@@ -280,11 +280,23 @@ test("student routes filter by track and reject unknown, disabled or repeated tr
   assert.deepEqual(await byTrack(""), [...Array(10).fill("Sistemas de informação"), "Formação Geral", "Sociedade e ética"].sort());
   assert.deepEqual(await byTrack("pnd-computacao"), Array(10).fill("Sistemas de informação"));
   assert.deepEqual(await byTrack("enade-computacao"), ["Formação Geral", "Sociedade e ética"]);
+  const combined = await json(`catalog?q=${search}&tracks=enade-computacao,pnd-computacao`);
+  assert.equal(combined.total, 12);
+  assert.deepEqual(combined.sources, [{ name: "PND", count: 10 }, { name: "ENADE", count: 2 }]);
+  assert.deepEqual(combined.items.map((row: { topic: string }) => row.topic).sort(), await byTrack(""));
+  assert.equal(combined.facets.areas.filter((area: { name: string }) => area.name === "Algoritmos").length, 1);
+  const selected = await json(`catalog?q=${search}&area=Sociedade+e+ética&tracks=enade-computacao,pnd-computacao`);
+  assert.equal(selected.total, 1);
+  const noMatch = await json("catalog?area=Forma%C3%A7%C3%A3o+Geral&tracks=pnd-computacao");
+  assert.equal(noMatch.total, 0);
   const facets = (await json(`catalog?q=${search}&track=pnd-computacao`)).facets.areas;
   assert.deepEqual(facets[0], { name: "Algoritmos", slug: "algoritmos", count: facets[0].count });
 
   for (const route of [
-    "catalog?track=poscomp", "catalog?track=sem-trilha", "catalog?track=enade-computacao&track=pnd-computacao",
+    "catalog?track=poscomp", "catalog?track=pnd-computacao&tracks=enade-computacao",
+    "catalog?tracks=pnd-computacao,poscomp", "catalog?tracks=pnd-computacao,pnd-computacao",
+    "catalog?tracks=pnd-computacao&tracks=enade-computacao", "catalog?tracks=", "catalog?tracks=sem-trilha",
+    "catalog?tracks=" + Array.from({ length: 26 }, (_, n) => "exame-" + n).join(","), "catalog?track=sem-trilha", "catalog?track=enade-computacao&track=pnd-computacao",
     "catalog?track[x]=1", "catalog?track=pnd-computacao&area=Forma%C3%A7%C3%A3o%20Geral",
     "practice?track=poscomp", "practice?other=1", "editions?track=poscomp", "me/progress?track=poscomp",
     "review?track=poscomp", "discursive?track=poscomp",
@@ -330,4 +342,115 @@ test("a practice started in a track selects only its content and keeps the track
   const listed = await json("practice?track=enade-computacao");
   assert.equal(listed.active.track, "pnd-computacao");
   assert.equal((await post(`practice/${attempt.id}/cancel`, {})).status, 200);
+});
+
+test("o treino usa a busca inteira, intercala provas e fixa só versões oficiais elegíveis", async () => {
+  const route = `catalog/practice?q=${search}&tracks=pnd-computacao,enade-computacao`;
+  const { items, active } = await json(route);
+  assert.equal(active, null);
+  assert.equal(items.length, 12);
+  assert.deepEqual(items.slice(0, 5).map((row: { family: string }) => row.family), ["ENADE","PND","ENADE","PND","PND"]);
+  assert.deepEqual(Object.keys(items[0]).sort(), ["cover","family","id","number","year"]);
+  assert.equal((await json(route + "&area=Sociedade+e+ética")).items.length, 1);
+  assert.equal((await json(route + "&year=2001")).items.length, 0);
+  for (const filter of ["offset=20","origin=generated","limit=1"]) assert.equal((await get(route + "&" + filter)).status, 400);
+
+  const catalogIds = items.slice(0, 4).map((row: { id: string }) => row.id);
+  const body = { requestId: randomUUID(), size: 4, area: null, source: "OFFICIAL_ONLY", catalogIds };
+  for (const invalid of [{ size: 3 }, { catalogIds: Array(4).fill(catalogIds[0]) }, { source: "MIXED" }, { catalogIds: [] }])
+    assert.equal((await post("practice", { ...body, ...invalid })).status, 400);
+  for (const invalid of [{ track: "pnd-computacao" }, { area: "Redes" }, { catalogIds: [...catalogIds.slice(0, 3), "missing"] }])
+    assert.equal((await post("practice", { ...body, ...invalid })).status, 409);
+  const response = await post("practice", body);
+  assert.equal(response.status, 201);
+  const attempt = await response.json();
+  assert.equal(attempt.fromCatalog, true);
+  assert.equal(attempt.track, null);
+  assert.deepEqual(attempt.items.map((item: {question: {id: string}}) => item.question.id), catalogIds);
+  assert.deepEqual((await json(route)).active, { id: attempt.id, size: 4 });
+  assert.equal((await (await post("practice", body)).json()).id, attempt.id);
+  assert.equal((await post("practice", { ...body, catalogIds: [...catalogIds].reverse() })).status, 409);
+  assert.equal((await post(`practice/${attempt.id}/cancel`, {})).status, 200);
+});
+
+test("disciplina usa áreas explícitas e apenas oficiais das famílias ligadas, inclusive no treino", async () => {
+  const index = await json("catalog/disciplines");
+  const computing = index.find((d: {id: string}) => d.id === "computacao");
+  assert.deepEqual((await json("catalog?q=computacao&track=enade-computacao")).disciplineMatch,
+    { id: "computacao", name: "Computação", count: computing.count });
+  assert.equal((await json("catalog?q=computacao&origin=generated")).disciplineMatch, undefined);
+  assert.ok(computing.families.includes("PND"));
+  assert.ok(!computing.families.includes("POSCOMP"));
+  assert.equal(computing.areas.reduce((n: number, a: {count: number}) => n + a.count, 0), computing.count);
+  const route = `?discipline=computacao&q=${search}`;
+  const result = await json("catalog" + route);
+  assert.equal(result.total, 10);
+  assert.equal(result.discipline, "Computação");
+  assert.equal(result.overview, undefined);
+  const page = await json("catalog" + route + "&offset=2&limit=2&year=2097&tracks=pnd-computacao");
+  assert.deepEqual(page.items, result.items.slice(2, 4));
+  assert.equal(page.total, result.total);
+  assert.deepEqual(page.facets, (await json("catalog" + route + "&tracks=pnd-computacao")).facets);
+  assert.deepEqual(result.sources, [{ name: "PND", count: 10 }]);
+  assert.equal((await json("catalog/practice" + route)).items.length, 10);
+  assert.equal((await json("catalog" + route + "&tracks=enade-computacao")).total, 0);
+  assert.equal((await json("catalog" + route + "&area=Redes")).total, 0);
+  for (const id of ["formacao-geral", "sociedade-e-etica"])
+    assert.equal((await json(`catalog?discipline=${id}&q=${search}`)).total, 1);
+  for (const id of ["", "inexistente", "computacao&discipline=computacao", "computacao&origin=generated"])
+    assert.equal((await get("catalog?discipline=" + id)).status, 400);
+});
+
+test("disciplina prioriza erros após 24 h, separa tentativas e não mistura donos ou famílias", async () => {
+  const route = "catalog?discipline=computacao";
+  const page = async () => (await json(route)).overview;
+  const initial = await page();
+  assert.equal(initial.answered, 0);
+  assert.equal(initial.distribution.some((row: { family: string }) => row.family === "POSCOMP"), false);
+  assert.equal((await json(route + "&tracks=pnd-computacao")).overview, undefined);
+  const id = (await json(route + "&q=" + search)).items[0].id;
+  const answer = (letter: string, correct: boolean, hours: number) => db.query(
+    `INSERT INTO answer_event(owner_id,version_id,option_id,correct,origin,answered_at)
+     VALUES($1,$2,$3,$4,'STUDY',now()-$5*interval '1 hour')`,
+    [owners[0], id, id + "-" + letter, correct, hours]);
+  await answer("B", false, 25);
+  const due = await page();
+  assert.equal(due.ready, 1);
+  assert.equal(due.next.retry, true);
+  assert.equal(due.next.id, id);
+  assert.equal((await json("catalog?discipline=formacao-geral")).overview.answered, 0);
+  await answer("A", true, 1);
+  const fixed = await page();
+  assert.deepEqual([fixed.firstCorrect, fixed.correct, fixed.answered, fixed.ready], [0, 1, 1, 0]);
+  assert.equal(fixed.recent[0].correct, true);
+  assert.deepEqual([fixed.recent[0].firstLetter, fixed.recent[0].lastLetter], ["B", "A"]);
+  await answer("B", false, 0);
+  const waiting = await page();
+  assert.equal(waiting.ready, 0);
+  assert.ok(waiting.nextReview);
+  assert.notEqual(waiting.next.id, id);
+  const other = await fetch(base + "/api/session", { method: "POST", headers: { "Content-Type": "application/json" }, body: "{}" });
+  const isolated = other.headers.get("set-cookie")!.split(";")[0];
+  owners.push((await db.query("SELECT identity_id FROM browser_session WHERE token_hash=$1", [sha(isolated.slice(14))])).rows[0].identity_id);
+  const unseen = await fetch(base + "/api/" + route, { headers: { Cookie: isolated } });
+  assert.equal((await unseen.json()).overview.answered, 0);
+});
+
+test("a visão da disciplina só inclui respostas não vazias de treinos finalizados", async () => {
+  const route = "catalog?discipline=computacao";
+  const before = (await json(route)).overview;
+  const ids = (await json(route + "&q=" + search)).items.slice(2, 5).map((q: {id: string}) => q.id);
+  const result = await post("practice", { requestId: randomUUID(), size: 3, area: null, source: "OFFICIAL_ONLY", catalogIds: ids });
+  const { id } = await result.json();
+  assert.equal(result.status, 201);
+  const save = await fetch(base + "/api/practice/" + id + "/items/1", {
+    method: "PUT", headers: { Cookie: cookie, "Content-Type": "application/json" },
+    body: JSON.stringify({ optionId: ids[0] + "-A", baseRevision: 0, marked: false }),
+  });
+  assert.equal(save.status, 200);
+  assert.equal((await json(route)).overview.answered, before.answered);
+  assert.ok((await post("practice/" + id + "/finish", {})).ok);
+  const after = (await json(route)).overview;
+  assert.equal(after.answered, before.answered + 1);
+  assert.equal(after.correct, before.correct + 1);
 });

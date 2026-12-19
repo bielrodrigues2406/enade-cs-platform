@@ -3,20 +3,29 @@
 </section>
 
 @if (engagement.state(); as s) {
+  @if (hasActivity()) {
+    <div class="week-summary">
+      <p><strong>{{ weeks().recent }}</strong> {{ weeks().recent === 1 ? "dia" : "dias" }} de estudo nos últimos 7 dias</p>
+      <small>{{ weeks().previous }} {{ weeks().previous === 1 ? "dia" : "dias" }} nos 7 anteriores</small>
+    </div>
+  }
   <section class="daily-goal" aria-labelledby="daily-title">
-    <h2 id="daily-title">Meta diária</h2>
+    <h2 id="daily-title">Questões por dia</h2>
+    @if (!s.goalChosen) { <p>A meta é opcional.</p> }
     <div class="goal-picker" role="radiogroup" aria-label="Meta de questões por dia">
       @for (goal of goals; track goal) {
-        <label [class.is-on]="s.goal === goal">
-          <input type="radio" name="goal" [value]="goal" [checked]="s.goal === goal" (change)="chooseGoal(goal)" [disabled]="savingGoal()" />
+        <label [class.is-on]="selectedGoal() === goal">
+          <input type="radio" name="goal" [value]="goal" [checked]="selectedGoal() === goal" (change)="chooseGoal(goal)" [disabled]="pendingGoal() !== null && pendingGoal() !== goal" />
           {{ goal }}
         </label>
       }
     </div>
     <p role="status">
-      @if (s.today >= s.goal) { Meta alcançada com {{ s.today }} {{ s.today === 1 ? "questão" : "questões" }} hoje. }
-      @else if (s.goal - s.today === 1) { Falta 1 questão hoje. }
-      @else { Faltam {{ s.goal - s.today }} questões hoje. }
+      @if (s.goalChosen) {
+        @if (s.today >= s.goal) { Meta alcançada com {{ s.today }} {{ s.today === 1 ? "questão" : "questões" }} hoje. }
+        @else if (s.goal - s.today === 1) { Falta 1 questão hoje. }
+        @else { Faltam {{ s.goal - s.today }} questões hoje. }
+      }
     </p>
     @if (error()) { <p class="field-error" role="alert">{{ error() }}</p> }
     <button type="button" (click)="study.emit()">Estudar agora</button>
@@ -25,14 +34,14 @@
   @if (hasActivity()) {
     <section class="calendar" aria-labelledby="calendar-title">
       <h2 id="calendar-title">Últimas quatro semanas</h2>
-      @if (s.streak > 1) { <p>{{ s.streak }} dias seguidos</p> }
+      @if (s.goalChosen && s.streak > 1) { <p>{{ s.streak }} dias seguidos</p> }
       <div class="calendar-grid">
         @for (w of weekdays; track $index) { <span class="calendar-head" aria-hidden="true">{{ w }}</span> }
         @for (cell of calendar(); track $index) {
           @if (cell) {
-            <span class="calendar-day" [class.is-met]="cell.met" [class.is-partial]="!cell.met && cell.count > 0" [class.is-forgiven]="cell.forgiven"
+            <span class="calendar-day" [class.is-met]="s.goalChosen && cell.met" [class.is-partial]="(!s.goalChosen || !cell.met) && cell.count > 0" [class.is-forgiven]="s.goalChosen && cell.forgiven"
               [style.--delay]="$index" [attr.title]="dayLabel(cell.day) + ': ' + cell.count + (cell.count === 1 ? ' questão' : ' questões')">
-              <span class="visually-hidden">{{ dayLabel(cell.day) }}: {{ cell.count }} {{ cell.count === 1 ? "questão" : "questões" }}{{ cell.met ? ", meta batida" : cell.forgiven ? ", folga da semana" : "" }}</span>
+              <span class="visually-hidden">{{ dayLabel(cell.day) }}: {{ cell.count }} {{ cell.count === 1 ? "questão" : "questões" }}{{ !s.goalChosen ? "" : cell.met ? ", meta batida" : cell.forgiven ? ", folga da semana" : "" }}</span>
             </span>
           } @else {
             <span class="calendar-pad" aria-hidden="true"></span>
@@ -40,9 +49,9 @@
         }
       </div>
       <p class="calendar-legend" aria-hidden="true">
-        <span><i class="calendar-day is-met"></i> meta batida</span>
+        @if (s.goalChosen) { <span><i class="calendar-day is-met"></i> meta batida</span> }
         <span><i class="calendar-day is-partial"></i> estudou</span>
-        <span><i class="calendar-day is-forgiven"></i> folga</span>
+        @if (s.goalChosen) { <span><i class="calendar-day is-forgiven"></i> folga</span> }
       </p>
     </section>
   }
@@ -70,10 +79,13 @@
         </li>
       }
     </ul>
-    @if (locked().length > 2) {
+    @if (locked().length) {
       <button type="button" class="text-button" [attr.aria-expanded]="showAllMedals()" aria-controls="medals-list" (click)="showAllMedals.set(!showAllMedals())">{{ showAllMedals() ? 'Mostrar menos medalhas' : 'Ver todas as medalhas' }}</button>
     }
   </section>
+} @else if (engagement.failed()) {
+  <p role="alert">Não foi possível carregar seu progresso.</p>
+  <button type="button" (click)="engagement.refresh()">Tentar novamente</button>
 } @else {
   <p role="status">Carregando suas conquistas…</p>
 }

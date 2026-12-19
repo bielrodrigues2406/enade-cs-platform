@@ -16,14 +16,23 @@ export class ProgressComponent {
   readonly engagement = inject(EngagementService);
   readonly goals = GOALS;
   readonly weekdays = WEEKDAYS;
-  savingGoal = signal(false);
+  readonly pendingGoal = signal<number | null>(null);
+  readonly selectedGoal = computed(() => {
+    const state = this.engagement.state();
+    return this.pendingGoal() ?? (state?.goalChosen ? state.goal : null);
+  });
   readonly showAllMedals = signal(false);
   error = signal("");
 
   readonly unlocked = computed(() => (this.engagement.state()?.achievements ?? []).filter((a) => a.unlockedAt));
   readonly locked = computed(() => (this.engagement.state()?.achievements ?? []).filter((a) => !a.unlockedAt));
-  readonly visibleLocked = computed(() => this.showAllMedals() ? this.locked() : this.locked().slice(0, 2));
+  readonly visibleLocked = computed(() => this.showAllMedals() ? this.locked() : []);
   readonly hasActivity = computed(() => this.engagement.state()?.days.some((day) => day.count > 0));
+  readonly weeks = computed(() => {
+    const days = this.engagement.state()?.days ?? [];
+    const active = (start: number, end?: number) => days.slice(start, end).filter(day => day.count > 0).length;
+    return { recent: active(-7), previous: active(-14, -7) };
+  });
   readonly calendar = computed(() => {
     const days = this.engagement.state()?.days ?? [];
     if (!days.length) return [];
@@ -37,15 +46,15 @@ export class ProgressComponent {
   }
 
   async chooseGoal(goal: number) {
-    if (this.savingGoal()) return;
-    this.savingGoal.set(true);
+    if (this.pendingGoal() !== null) return;
+    this.pendingGoal.set(goal);
     this.error.set("");
     try {
       await this.engagement.setGoal(goal);
     } catch (error) {
       this.error.set(error instanceof Error ? error.message : "Não foi possível salvar a meta.");
     } finally {
-      this.savingGoal.set(false);
+      this.pendingGoal.set(null);
     }
   }
 

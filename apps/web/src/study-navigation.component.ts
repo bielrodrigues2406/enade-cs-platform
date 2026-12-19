@@ -37,7 +37,12 @@ export class StudyNavigationComponent {
   readonly collapsed = signal(false);
   readonly mobile = signal(innerWidth <= 860);
   readonly drawerMode = computed(() => this.mobile() || this.compact());
-  readonly groups = computed(() => studyGroups(trackCapabilities(this.track())));
+  readonly groups = computed(() => {
+    const capabilities = trackCapabilities(this.track());
+    // O link direto do ENADE não troca a prova em estudo.
+    if (this.active() === "gabarito") capabilities.answerKey2026 = true;
+    return studyGroups(capabilities);
+  });
   readonly paths = SECTION_PATHS;
   readonly icons: Partial<Record<Destination, string>> = {
     biblioteca: "M3 4h4v16H3zM10 4v16M14 5l4-1 4 15-4 1z",
