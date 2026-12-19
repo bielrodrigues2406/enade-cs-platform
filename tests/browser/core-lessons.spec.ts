@@ -47,6 +47,28 @@ test("a lesson fits a 320 px screen without sideways scrolling", async ({ page }
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
 });
 
+test("large reading text keeps lesson numbers together and navigation within the screen", async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 844 });
+  await page.goto("/biblioteca/sistemas-operacionais");
+  const index = page.locator(".core-lesson-n");
+  await expect(index.last()).toHaveText("10");
+  await page.keyboard.press("Alt+0");
+  await page.getByRole("button", { name: "125%" }).click();
+  await page.getByRole("button", { name: "Concluir" }).click();
+  await page.evaluate(() => document.fonts.ready);
+  expect(await index.evaluateAll(numbers => numbers.every(number =>
+    number.clientHeight <= Math.ceil(parseFloat(getComputedStyle(number).lineHeight)),
+  ))).toBe(true);
+
+  await page.getByRole("button", { name: "Ler a lição: Deadlock" }).click();
+  const previous = page.getByRole("button", { name: /Produtor-consumidor/ });
+  await expect(previous).toBeVisible();
+  for (const width of [320, 390, 768, 1440]) {
+    await page.setViewportSize({ width, height: 844 });
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+  }
+});
+
 // Revisão do Codex (R9): a lição e a área ficam no endereço; recarregar e
 // Voltar/Avançar não perdem o lugar, e um endereço sem lição volta para a área.
 test("the open lesson lives in the address: reload, Back and Forward keep the place", async ({ page }) => {

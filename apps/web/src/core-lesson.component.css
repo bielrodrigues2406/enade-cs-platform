@@ -43,6 +43,7 @@
 .lesson-recall p { margin: 0; padding: 0 var(--space-4) var(--space-4); line-height: 1.6; }
 
 .lesson-nav { display: flex; flex-wrap: wrap; justify-content: space-between; gap: var(--space-3); margin-top: var(--space-10); }
+.lesson-nav button { max-width: 100%; white-space: normal; overflow-wrap: anywhere; }
 
 .lesson { animation: lesson-in 420ms cubic-bezier(0.22, 1, 0.36, 1) both; }
 @keyframes lesson-in { from { opacity: 0; transform: translateY(8px); } }
