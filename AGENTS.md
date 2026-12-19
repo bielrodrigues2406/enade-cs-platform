@@ -49,6 +49,7 @@ Organize módulos por responsabilidade, separe apresentação, regras e persist�
 - Se o ambiente impedir uma verificação, registre a limitação e não declare que ela passou.
 - Antes de publicar trabalho, revise diff e mudanças remotas. Não sobrescreva commits concorrentes; atualize a base e resolva conflitos preservando a intenção de ambos.
 - Use Conventional Commits com descrição curta no imperativo e escopo quando ajudar: feat, fix, refactor, test, docs ou chore.
+- Autoria (D35): os commits dos agentes saem em nome de Gabriel Rodrigues, com o e-mail noreply do GitHub (`102307122+bielrodrigues2406@users.noreply.github.com`) como autor e como committer, nunca com um e-mail pessoal. O Claude mantém as linhas `Co-Authored-By` e `Claude-Session` no fim da mensagem.
 - Divida incrementos maiores em alguns commits coesos por responsabilidade: banco/API com seus testes, interface com seus testes e documentação quando fizer sentido. Cada commit deve ser revisável e manter o projeto coerente; mudanças pequenas podem ficar em um commit.
 - Use títulos objetivos de PR. Descreva a mudança em uma ou duas frases, informe a validação executada e inclua limitações somente quando relevantes. Siga o template do repositório.
 - Pelo fluxo rápido (D34), PR com CI verde e aprovação do revisor, ou só com CI verde no risco baixo, entra na `main` sem nova autorização. Confirme o HEAD revisado antes de integrar e preserve os commits no merge; use squash somente quando solicitado.
