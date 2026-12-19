@@ -7,7 +7,9 @@
   display: block;
 }
 .cross-ref {
-  margin: calc(-1 * var(--space-3)) 0 var(--space-5);
+  margin: var(--space-4) 0 0;
+  padding-top: var(--space-3);
+  border-top: 1px solid var(--color-border);
   font-family: var(--font-mono);
   font-size: var(--text-xs);
   color: var(--color-text-muted);
@@ -78,28 +80,37 @@
   padding: 0;
   list-style: none;
 }
-.options li {
+.choice {
   display: grid;
   grid-template-columns: 44px minmax(0, 1fr);
   align-items: start;
   gap: var(--space-2);
-  padding: var(--space-2) var(--space-3) var(--space-2) var(--space-2);
-  border: var(--border-thin) solid transparent;
-  border-radius: 4px;
+  padding: var(--space-3) var(--space-2) var(--space-3) 0;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  cursor: pointer;
   font-family: var(--font-reading);
   font-size: clamp(1.03125rem, 0.98rem + 0.25vw, 1.125rem);
   line-height: 1.55;
-  transition: background-color var(--duration-fast) var(--ease-out), border-color var(--duration-fast) var(--ease-out);
+  transition: background-color var(--duration-fast) var(--ease-out);
 }
-.options li.is-answer {
-  border-color: color-mix(in srgb, var(--color-success-border) 38%, transparent);
-  background: var(--color-success-bg);
+.choice:has(.option-pick:focus-visible) {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 2px;
 }
-.options li.is-wrong {
-  border-color: color-mix(in srgb, var(--color-danger-border) 38%, transparent);
-  background: var(--color-danger-bg);
+@media (hover: hover) {
+  .choice:hover { border-color: var(--color-border-control); }
 }
-
+.choice.is-answer:not(.is-disputed) { background: var(--color-success-bg); }
+.choice.is-wrong { background: var(--color-danger-bg); }
+.is-disputed.is-marked {
+  border-color: var(--color-accent);
+  background: var(--color-accent-soft);
+}
+.is-disputed.is-answer:not(.is-marked) .option-letter {
+  border-color: var(--color-accent);
+  color: var(--color-accent);
+}
 /* Botão 44×44 px na letra permite marcar/desmarcar e mantém o texto selecionável. */
 .option-pick {
   position: relative;
@@ -108,7 +119,7 @@
   width: 44px;
   height: 44px;
   min-height: 44px;
-  margin-top: -5px;
+  margin-top: -8px;
   padding: 0;
   border: 0;
   border-radius: 50%;
@@ -119,18 +130,11 @@
   background: transparent;
   border-color: transparent;
 }
-.option-pick:hover:not(:disabled) .option-letter {
-  border-color: var(--color-accent);
-  color: var(--color-accent);
-}
 .option-pick:active:not(:disabled) {
   background: transparent;
   transform: scale(0.92);
 }
-.option-pick:focus-visible {
-  outline: 2px solid var(--color-focus);
-  outline-offset: 2px;
-}
+.option-pick:focus-visible { outline: none; }
 .option-letter {
   display: grid;
   place-items: center;
@@ -147,21 +151,21 @@
     background-color var(--duration-fast) var(--ease-out),
     border-color var(--duration-fast) var(--ease-out),
     color var(--duration-fast) var(--ease-out),
-    transform 260ms var(--spring-snappy);
+    transform var(--duration-fast) var(--ease-out);
 }
 .is-marked .option-letter {
   border-color: var(--color-accent);
   background: var(--color-accent);
   color: var(--color-on-accent);
-  animation: option-pop 280ms var(--spring-snappy);
+  animation: option-pop var(--duration-fast) var(--ease-out);
 }
 /* Gabarito sem marcação do estudante: círculo de papel + volta de caneta verde; se marcou certo, preenche. */
-.is-answer .option-letter {
+.is-answer:not(.is-disputed) .option-letter {
   border-color: var(--color-success-border);
   background: var(--color-surface);
   color: var(--color-success-text);
 }
-.is-answer.is-marked .option-letter {
+.is-answer.is-marked:not(.is-disputed) .option-letter {
   border-color: var(--color-success-text);
   background: var(--color-success-text);
   color: var(--color-on-accent);
@@ -178,16 +182,19 @@
 .option-text {
   min-width: 0;
   max-width: var(--measure-reading);
+  user-select: text;
+  overflow-wrap: anywhere;
 }
 .options-code .option-text { max-width: none; }
-.mark-tag {
-  display: block;
-  margin-top: var(--space-1);
-  font-family: var(--font-mono);
-  font-size: var(--text-xs);
-  color: var(--color-danger-text);
+.mark-tag, .source-tag {
+  display: inline-block;
+  margin: var(--space-1) var(--space-2) 0 0;
+  font: var(--weight-semibold) var(--text-sm)/var(--leading-ui) var(--font-ui);
 }
-
+.source-tag { display: block; color: var(--color-accent); }
+.mark-tag { color: var(--color-text); }
+.is-answer:not(.is-disputed) .mark-tag::before { content: "✓ "; }
+.is-wrong .mark-tag { color: var(--color-danger-text); }
 /* Volta de caneta 1:1 exclusivamente em torno da letra do gabarito. */
 .pen-ring {
   position: absolute;
@@ -209,8 +216,9 @@
 @starting-style {
   .pen-ring path { stroke-dashoffset: 1; }
 }
-.options-code li { font-size: var(--text-base); }
-.options-code pre {
+.options-code code {
+  display: block;
+  white-space: pre;
   margin: 0;
   padding: var(--space-3);
   overflow-x: auto;
@@ -221,15 +229,12 @@
   font-size: var(--text-sm);
   line-height: 1.5;
 }
-.sheet-body.is-spread .options-code pre {
+.sheet-body.is-spread .options-code code {
   padding: var(--space-2) var(--space-3);
   font-size: 0.78rem;
   line-height: 1.45;
 }
-.options-code pre:focus-visible {
-  outline: 2px solid var(--color-focus);
-  outline-offset: 2px;
-}
+
 
 /* Nota editorial de resolução: duplo fio horizontal superior e selo tipográfico da letra certa. */
 .verdict {
@@ -287,13 +292,37 @@
   font-weight: var(--weight-medium);
   color: var(--color-warning-text);
 }
-.caution-dot {
-  flex: none;
-  width: 7px;
-  height: 7px;
-  border-radius: 50%;
-  background: var(--color-warning-border);
-  transform: translateY(-1px);
+.verdict h4 {
+  margin: 0;
+  font-size: var(--text-xl);
+  letter-spacing: -0.025em;
+}
+.comparison {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+  margin: var(--space-4) 0;
+}
+.comparison div {
+  display: flex;
+  align-items: center;
+  flex: 1 1 7.5rem;
+  gap: var(--space-2);
+  font-size: var(--text-md);
+  font-weight: var(--weight-semibold);
+  line-height: var(--leading-tight);
+}
+.comparison div:first-child { color: var(--color-accent); }
+.comparison dd {
+  order: -1;
+  margin: 0;
+  font: 720 var(--text-3xl)/1 var(--font-ui);
+}
+.score-rule {
+  background: var(--color-accent-soft);
+  padding: var(--space-3);
+  font-size: var(--text-md);
+  color: var(--color-text);
 }
 .reasoning {
   line-height: 1.62;
@@ -327,6 +356,6 @@
   .spread-folio { display: none; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .pen-ring path, .option-letter, .options li { transition: none; }
+  .pen-ring path, .option-letter, .choice { transition: none; }
   .is-marked .option-letter { animation: none; }
 }

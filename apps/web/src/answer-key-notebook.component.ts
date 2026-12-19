@@ -10,16 +10,14 @@ export type { NotebookLeaf };
 
 export type NotebookFilter = "todas" | ExamPart | "ressalva" | "erradas";
 
-type FilterOption = { id: NotebookFilter; label: string };
+type FilterOption = { id: NotebookFilter; label: string; shortLabel?: string };
 
 const BASE_FILTERS: readonly FilterOption[] = [
   { id: "todas", label: "Todas" },
-  { id: "geral", label: PART_LABEL.geral },
-  { id: "especifico", label: PART_LABEL.especifico },
+  { id: "geral", label: PART_LABEL.geral, shortLabel: "Geral" },
+  { id: "especifico", label: PART_LABEL.especifico, shortLabel: "Específico" },
   { id: "ressalva", label: "Com ressalva" },
 ];
-
-const TOTAL_LEAVES = 46;
 
 /**
  * Caderno comentado paginado: exibe uma folha por vez com índice lateral
@@ -123,17 +121,12 @@ export class AnswerKeyNotebookComponent {
     return index >= 0 && index < seq.length - 1 ? seq[index + 1] : null;
   });
 
-  readonly pageNumber = computed(() => {
-    const leaf = this.currentLeaf();
-    if (!leaf) return 0;
-    return leaf.kind === "discursive" ? 16 : leaf.number <= 15 ? leaf.number : leaf.number + 1;
-  });
-
-  readonly pageProgress = computed(() => this.pageNumber() / TOTAL_LEAVES);
-
+  // O progresso acompanha a mesma sequência das setas, inclusive numa busca.
+  readonly pageProgress = computed(() => this.sequence().length ? (this.currentIndex() + 1) / this.sequence().length : 0);
   readonly pageLabel = computed(() => {
-    const page = this.pageNumber();
-    return page ? `Folha ${questionLabel(page)} de ${TOTAL_LEAVES}` : "";
+    const position = this.currentIndex() + 1;
+    const total = this.sequence().length;
+    return this.isFiltered() ? `${position} de ${total} no filtro` : `Folha ${questionLabel(position)} de ${total}`;
   });
 
   readonly activeTopic = computed(() => {
@@ -142,12 +135,6 @@ export class AnswerKeyNotebookComponent {
     if (leaf.kind === "discursive") return `Discursiva · ${this.discursive().area}`;
     const q = this.currentQuestion();
     return q ? `Q${questionLabel(q.number)} · ${q.topic}` : "";
-  });
-
-  readonly mobileLeafTitle = computed(() => {
-    const leaf = this.currentLeaf();
-    if (!leaf) return "Sem resultados";
-    return leaf.kind === "discursive" ? "Discursiva" : `Questão ${questionLabel(leaf.number)}`;
   });
 
   readonly label = questionLabel;
@@ -188,8 +175,8 @@ export class AnswerKeyNotebookComponent {
       && (leaf.kind === "discursive" || !this.visibleSet().has(leaf.number));
     if (hiddenByFilter) this.clearSearchAndFilters();
     this.turnDirection.set(null);
-    this.leafChange.emit(leaf);
     this.closeDrawer();
+    this.leafChange.emit(leaf);
   }
 
   step(direction: "prev" | "next") {
@@ -248,7 +235,7 @@ export class AnswerKeyNotebookComponent {
     if (active) {
       const tag = active.tagName;
       if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT") return;
-      if (active.getAttribute("role") === "tab" || active.isContentEditable) return;
+      if (active.getAttribute("role") === "tab" || active.isContentEditable || active.closest("pre, code, .table-scroll")) return;
     }
     if (document.querySelector("dialog[open]")) return;
     const target = event.key === "ArrowLeft" ? this.prevLeaf() : this.nextLeaf();
