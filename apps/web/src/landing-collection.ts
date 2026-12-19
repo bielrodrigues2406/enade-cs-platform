@@ -1,3 +1,4 @@
+import { HOME_FAN } from "../../api/src/home-fan";
 import type { ExamTrack } from "./exam-tracks";
 
 // Acervo da página inicial (PORT-1d): as estantes por trilha vêm de
@@ -62,14 +63,6 @@ export type ShelfBook = {
 export type Shelf = { track: ExamTrack; books: ShelfBook[]; questions: number; first: number; last: number };
 export type CollectionFacts = { editions: number; questions: number; first: number; last: number };
 
-/** Leque da página inicial, escolhido a dedo: os dois exames e as capas de cor mais marcada. */
-export const HOME_FAN = [
-  "/enade/computacao/2021-bacharelado",
-  "/enade/computacao/2017-bacharelado",
-  "/poscomp/2025",
-  "/enade/computacao/2014-bacharelado",
-  "/enade/computacao/2005",
-];
 /** O leque abre no máximo cinco cadernos, sempre em número ímpar (um no centro). */
 const FAN_SIZE = 5;
 /** Cursos fora do escopo citados, no máximo, quando o assunto não caiu no escopo. */

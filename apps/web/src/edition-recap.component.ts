@@ -16,6 +16,7 @@ export class EditionRecapComponent {
   readonly trackId = input.required<string>();
   readonly resume = output<void>();
   readonly navigate = output<string>();
+  readonly opening = signal(true);
   readonly edition = signal<CollectionEdition | null>(null);
   readonly question = computed(() => this.edition()?.questions.find(q => q.versionId === this.place().id));
   readonly next = computed(() => {
@@ -46,7 +47,11 @@ export class EditionRecapComponent {
       const edition = await requestJson<CollectionEdition & { trackId: string }>(editionMapUrl(place.path));
       const matches = edition.trackId === this.trackId() && edition.questions.some(q => q.path === place.path && q.versionId === place.id);
       this.edition.set(matches ? edition : null);
-    } catch { /* O atalho funciona mesmo quando a capa não chega. */ }
+    } catch {
+      // O atalho funciona mesmo quando a capa não chega.
+    } finally {
+      this.opening.set(false);
+    }
   }
 
   revisit(id: string) {
