@@ -265,8 +265,10 @@ test("a question where our resolution diverges shows the Inep letter and explain
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("/gabarito-2026?caderno=3103&q=37");
   const question = page.getByRole("article", { name: "Questão 37" });
-  await expect(question).toContainText("Gabarito do Inep: B");
-  await expect(question).toContainText("A resolução do Caderno marcou D.");
+  await expect(question.locator(".comparison dt")).toHaveText(["Inep · preliminar", "Resolução do Caderno"]);
+  await expect(question.locator(".comparison dd")).toHaveText(["B", "D"]);
+  await expect(question.locator(".score-rule")).toContainText("A contagem de acertos segue o Inep.");
+  await expect(question.locator(".pen-ring")).toHaveCount(0);
   await expect(question.getByText("Alternativa B, resposta do gabarito do Inep")).toBeAttached();
   await expect(page.getByRole("tab", { name: "Caderno 3102" })).toBeVisible();
   expect(await noHorizontalScroll(page)).toBe(true);
@@ -281,8 +283,8 @@ test("the divergence counts as a caution in the total, the sheet, the index and 
     await expect(page.locator(".nb-drawer .nb-cell:has(.nb-dot)")).toHaveText([/10/, /14/, /28/, /37/, /45/]);
     await page.getByRole("group", { name: "Filtrar questões" }).getByRole("button", { name: "Com ressalva" }).click();
     await expect(page.locator(".nb-count")).toContainText("5 questões encontradas");
-    await expect(page.getByRole("article", { name: "Questão 37" })).toContainText("A resolução do Caderno marcou D.");
     await expect(page.locator(".sheet-page")).toHaveText("4 de 5 no filtro");
+    await expect(page.locator(".comparison dd")).toHaveText(["B", "D"]);
     await page.getByRole("button", { name: "Questão 45 →", exact: true }).click();
     const title = page.getByRole("heading", { name: "Questão 45", exact: true });
     await expect(title).toBeFocused();
@@ -290,4 +292,45 @@ test("the divergence counts as a caution in the total, the sheet, the index and 
     expect(await title.evaluate(el => el.getBoundingClientRect().top)).toBeGreaterThanOrEqual(64);
     await expect(page.locator(".sheet-page")).toHaveText("5 de 5 no filtro");
   }
+});
+
+test("clicking the text marks the answer, hiding the key hides both sources and Space clears the mark", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/gabarito-2026?caderno=3103&q=37");
+  await page.getByLabel("Ocultar gabarito").check();
+  const article = page.getByRole("article", { name: "Questão 37" });
+  const sources = article.locator(".source-tag");
+  await expect(sources).toHaveCount(0);
+  await expect(article.locator(".comparison,.is-answer")).toHaveCount(0);
+  const option = article.getByRole("listitem").filter({ has: page.getByRole("button", { name: "Marcar alternativa D" }) });
+  await option.locator("app-inline").click();
+  const marked = article.getByRole("button", { name: "Limpar marcação da alternativa D" });
+  await expect(marked).toHaveAttribute("aria-pressed", "true");
+  await expect(sources).toHaveText(["Inep · preliminar", "Resolução do Caderno"]);
+  await expect(article.locator(".score-rule")).toContainText("Você marcou D.");
+  await expect(page.getByRole("button", { name: /Marcar minha prova/ })).toContainText("0/1");
+  await marked.press("Space");
+  await expect(sources).toHaveCount(0);
+  await expect(article.getByRole("button", { name: "Marcar alternativa D" })).toHaveAttribute("aria-pressed", "false");
+});
+
+test("scrolling or copying code leaves the page and the answer unchanged", async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 844 });
+  await page.goto("/gabarito-2026?caderno=3103&q=42");
+  const article = page.getByRole("article", { name: "Questão 42" });
+  const code = article.locator(".option-text code").first();
+  await code.evaluate(el => el.scrollIntoView({ behavior: "instant", block: "center" }));
+  const box = await code.boundingBox();
+  if (!box) throw new Error("Bloco de código ausente");
+  await page.mouse.move(box.x + 18, box.y + 22);
+  await page.mouse.down();
+  await page.mouse.move(box.x + 102, box.y + 22, { steps: 8 });
+  await page.mouse.up();
+  expect(await page.evaluate(() => window.getSelection()?.toString().length)).toBeGreaterThan(0);
+  await expect(article.locator('[aria-pressed="true"]')).toHaveCount(0);
+  await code.press("ArrowRight");
+  await expect(article).toBeVisible();
+  await code.click();
+  await expect(article.locator('[aria-pressed="true"]')).toHaveCount(1);
+  expect(await noHorizontalScroll(page)).toBe(true);
 });
