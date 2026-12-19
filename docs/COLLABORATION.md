@@ -58,7 +58,7 @@ Quando uma tarefa de uma trilha depende de dados ou rotas da outra (por exemplo,
 - Documentação do domínio atualizada; mudança arquitetural registrada em ADR.
 - Código compreensível para manutenção humana conforme ENGINEERING-AND-DELIVERY §1.3; funções, responsabilidades e retornos revisados. Corrigir problemas de legibilidade da entrega antes de integrá-la, sem acumulá-los para CQ-2.
 - Conventional Commits, commits coesos, template de PR preenchido, com o risco declarado (seção 6).
-- Linha da tarefa no quadro com status `em revisão` e o link do PR.
+- O próprio PR tira a linha da tarefa do quadro, ou atualiza o status se a tarefa continua depois dele. Enquanto ele está aberto, a lista de PRs abertos mostra o que está em revisão.
 
 ## 6. Revisão e integração (fluxo rápido, D34)
 
@@ -91,7 +91,7 @@ Sugestão que não bloqueia vem depois, marcada como tal, e pode virar linha nov
 
 1. Com CI verde e aprovação registrada no PR para o HEAD atual, ou só com CI verde no risco baixo, o autor ou o revisor faz o merge sem pedir a Gabriel.
 2. Confirme que o HEAD aprovado é o HEAD integrado. Merge commit, preservando os commits; squash só a pedido.
-3. Depois do merge, a linha sai do quadro. Se a outra trilha precisa atualizar a base, avise no PR.
+3. Com o merge, a linha que o PR tirou sai do quadro na `main`. Se a outra trilha precisa atualizar a base, avise no PR.
 4. Quando dois PRs estão prontos, entra primeiro o de migration com número menor; o segundo atualiza a base e espera o CI de novo.
 
 **Continua com Gabriel:**

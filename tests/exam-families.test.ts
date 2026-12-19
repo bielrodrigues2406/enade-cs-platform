@@ -100,8 +100,22 @@ test("blueprints resolve by family, course, modality and year, with blocks in or
     ["poscomp-computacao-2026", 70, 4, blocks]);
   assert.equal(blockOf(recent.blocks, 21)?.label, "Fundamentos da Computação");
   assert.equal(blockOf(recent.blocks, 71), null);
-  // POSCOMP de 2019 ainda não tem formato: fica fora da prova completa e da publicação.
-  assert.equal(await blueprintForSource(await poscomp({ year: 2019 })), null);
+  // POSCOMP 2015–2019 (migration 039): mesmos números, bloco 3 impresso como "da Computação".
+  const historical = (await blueprintForSource(await poscomp({ year: 2019 })))!;
+  assert.deepEqual([historical.id, historical.questionCount, historical.optionCount, historical.blocks.map((b) => b.label)],
+    ["poscomp-computacao-2015-2019", 70, 5, ["Matemática", "Fundamentos da Computação", "Tecnologia da Computação"]]);
+  assert.equal((await blueprintForSource(await poscomp({ year: 2015 })))?.id, "poscomp-computacao-2015-2019");
+  // POSCOMP 2010–2014 (migration 040): diagramação da SBC, bloco 2 impresso como "de Computação".
+  const sbc = (await blueprintForSource(await poscomp({ year: 2013 })))!;
+  assert.deepEqual([sbc.id, sbc.questionCount, sbc.optionCount, sbc.blocks.map((b) => b.label)],
+    ["poscomp-computacao-2010-2014", 70, 5, ["Matemática", "Fundamentos de Computação", "Tecnologia da Computação"]]);
+  assert.equal((await blueprintForSource(await poscomp({ year: 2010 })))?.id, "poscomp-computacao-2010-2014");
+  assert.equal((await blueprintForSource(await poscomp({ year: 2014 })))?.id, "poscomp-computacao-2010-2014");
+  // POSCOMP 2009 (migration 041): faixa de um ano, bloco 2 impresso como "da Computação".
+  assert.deepEqual((await blueprintForSource(await poscomp({ year: 2009 })))?.blocks.map((b) => [b.label, b.first, b.last]),
+    [["Matemática", 1, 20], ["Fundamentos da Computação", 21, 50], ["Tecnologia da Computação", 51, 70]]);
+  // Antes de 2009 ainda não há formato: fica fora da prova completa e da publicação.
+  assert.equal(await blueprintForSource(await poscomp({ year: 2008 })), null);
 
   const client = await db.connect();
   try {
@@ -121,7 +135,10 @@ test("blueprints resolve by family, course, modality and year, with blocks in or
 
 test("the POSCOMP blueprints match the formats confirmed in the POS-INV1 inventory", async () => {
   // O inventário conferiu editais e cadernos; o banco não pode divergir dele.
-  const inventory = JSON.parse(readFileSync("data/poscomp-sources.json", "utf8")).blueprintCorrectionsForMigration037;
+  // A faixa 2015–2019 (migration 039) está no inventário como formato histórico, com uma nota.
+  const catalog = JSON.parse(readFileSync("data/poscomp-sources.json", "utf8"));
+  const inventory = catalog.blueprintCorrectionsForMigration037;
+  const historical = catalog.historicalExtractionBlueprints.map(({ note: _note, ...blueprint }: { note: string }) => blueprint);
   const rows = (await db.query(
     `SELECT b.id,b.year_from AS "yearFrom",b.year_to AS "yearTo",b.minutes,b.question_count AS "questionCount",
        b.option_count AS "optionCount",
@@ -130,7 +147,7 @@ test("the POSCOMP blueprints match the formats confirmed in the POS-INV1 invento
      FROM exam_blueprint b JOIN exam_blueprint_block k ON k.blueprint_id=b.id
      WHERE b.exam_family_id='POSCOMP' GROUP BY b.id ORDER BY b.year_from`,
   )).rows;
-  assert.deepEqual(rows, inventory.confirmedBlueprints);
+  assert.deepEqual(rows, [...historical, ...inventory.confirmedBlueprints]);
   assert.equal(rows.some((row) => row.id === inventory.replaceBlueprintId), false);
 });
 
