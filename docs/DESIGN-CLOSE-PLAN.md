@@ -211,7 +211,7 @@ Aceite:
 
 O problema: o recorte de página reduz o corpo do texto a cerca de 7 px a 390 px (Apêndice B). Ampliar e arrastar para ler um enunciado de 1.500 caracteres não é leitura. O texto extraído já existe, mas tem ruído de figura e não tem estrutura.
 
-### LEIT-1a — Claude: ADR-021, migration 043 e piloto
+### LEIT-1a — Claude: ADR-021, migration 046 e piloto
 
 - **Contrato de blocos de leitura.** É texto puro, nunca HTML.
 

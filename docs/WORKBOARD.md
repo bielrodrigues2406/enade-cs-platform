@@ -8,7 +8,7 @@ Status: `pronta` · `em andamento` · `bloqueada` · `backlog`. O PR da tarefa t
 
 | ID | Tarefa | Dono | Status | Depende de | PR / branch |
 | --- | --- | --- | --- | --- | --- |
-| LEIT-1a | ADR-021 (blocos de leitura em texto puro, situação conferida, papel PAGE/FIGURE da imagem) e migration 043; piloto ENADE 2021 Bacharelado (33 questões) em `held/`; limpar ruído de figura nos enunciados ([plano §6](DESIGN-CLOSE-PLAN.md#6-leit-1--ler-a-questão-no-celular)) | Claude | pronta | — | — |
+| LEIT-1a | ADR-021 (blocos de leitura em texto puro, situação conferida, papel PAGE/FIGURE da imagem) e migration 046; piloto ENADE 2021 Bacharelado (33 questões) em `held/`; limpar ruído de figura nos enunciados ([plano §6](DESIGN-CLOSE-PLAN.md#6-leit-1--ler-a-questão-no-celular)) | Claude | em andamento | — | `claude/leit-1a-blocos-leitura` |
 | LEIT-1b | Conferir o piloto de leitura bloco a bloco contra o PDF (quem extrai não confere, ADR-010) | Antigravity | backlog | LEIT-1a | — |
 | LEIT-1c | Exibir os blocos conferidos como corpo de leitura abaixo de 768 px (≥ 16 px calculados), com "Ver original" a um toque e rótulo da ADR-010; desktop sem mudança | Codex · revisão: Claude | backlog | LEIT-1a; merge após LEIT-1b; D31 | — |
 | FECH-1 | T1 espera o ENT-CLS1. T2 passou no #127. T3 depende do piloto de leitura. T4, T5 e T6 passaram no [#140](https://github.com/bielrodrigues2406/enade-cs-platform/pull/140), integrado em 19/12. [Critérios e medidas](DESIGN-CLOSE-PLAN.md#7-congelamento) | Codex · revisão: Claude | bloqueada | ENT-CLS1, LEIT-1c e D32 (prazo) | — |
@@ -73,10 +73,11 @@ Antes de pegar uma linha, confira os PRs abertos: o PR em rascunho é a reserva 
 | 040 | POS-HIST2 — formato do POSCOMP 2010–2014 (70 objetivas, A–E, bloco 2 "Fundamentos de Computação"), conferido nos cadernos de 2010 a 2014 | Claude |
 | 041 | POS-HIST3 — formato do POSCOMP 2009 (70 objetivas, A–E, blocos 1–20, 21–50 e 51–70, bloco 2 "Fundamentos da Computação"), conferido no caderno de 2009; 2004–2008 têm outra divisão de blocos | Claude |
 | 042 | INT-1 — `official_only_practice` (escolha estrita só de oficiais no treino parcial), renumerada da 039 da pilha do Codex, que colidia com a POS-HIST1; aplicada só em bancos locais | Codex |
-| 043 | LEIT-1a — blocos de leitura estruturada, situação da leitura e papel da imagem (ADR-021) | Claude |
+| 043 | reserva do LEIT-1a cancelada: a `main` ganhou a 044 e a 045 antes do primeiro commit; não reutilizar | Claude |
 | 044 | Retomada de treino por erros ou questões em branco | Codex |
 | 045 | Treino com seleção do Banco, sem guardar a busca | Codex |
-| 046 | próxima livre — conferir branches e reservar antes do primeiro commit | |
+| 046 | LEIT-1a — blocos de leitura estruturada, situação da leitura e papel da imagem (ADR-021), no lugar da 043 | Claude |
+| 047 | próxima livre — conferir branches e reservar antes do primeiro commit | |
 
 ## Decisões de Gabriel
 
