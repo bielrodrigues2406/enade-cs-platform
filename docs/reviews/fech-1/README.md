@@ -1,5 +1,7 @@
 # FECH-1 · 19/12/2026
 
+> Histórico da primeira visita, antes da revisão. Estas medidas não cobrem a volta do visitante com cookie em `Path=/`. Veja [o leque corrigido, o retorno e as novas medições](../lapidacao/).
+
 [Celular, 390 × 844](fluxo-390.mp4) · [Computador, 1440 × 960](fluxo-1440.mp4) · [Medições](medicoes.json) · [PR #140](https://github.com/bielrodrigues2406/enade-cs-platform/pull/140)
 
 Gravações do Angular de produção em Chromium com a API local, 520 questões oficiais e conta de teste. Três trechos com cortes. A primeira sessão aguarda de propósito para mostrar a capa antes do leque. Os intertítulos são da edição do vídeo.

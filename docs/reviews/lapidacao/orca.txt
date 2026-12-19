@@ -1,0 +1,19 @@
+Orca em português · Chromium a 390 px · trechos da saída do Speech Dispatcher sem marcações SSML
+
+20:03:27.654225 Questão 37 título 3
+20:03:28.601471 Índice botão.
+20:03:29.723556 Índice botão.
+20:03:30.663536 Marcar alternativa A botão de alternância não pressionado.
+20:03:31.181779 Marcar alternativa B botão de alternância não pressionado.
+20:03:31.728180 Marcar alternativa C botão de alternância não pressionado.
+20:03:32.255449 Marcar alternativa D botão de alternância não pressionado.
+20:03:32.256223 Alternativa D: o tempo de resposta (t) mínimo da aplicação é de 140 milissegundos e acontece quando não há uso do recurso computacional (x). Resolução do Caderno.
+20:03:33.452939 Você marcou D. A contagem de acertos segue o Inep.
+20:03:36.596722 Resolução do Caderno.
+20:03:41.240259 Ver provas botão.
+20:03:41.753981 Capa anterior botão.
+20:03:42.750522 Abrir ENADE 2021 · Bacharelado link.
+20:03:43.135565 Próxima capa botão.
+20:03:44.186055 Questões salvas botão.
+20:03:44.666697 Assunto, prova, curso ou ano entrada Prova, curso, ano ou assunto.
+20:03:45.214177 Onde buscar caixa de combinação Todo o acervo.
