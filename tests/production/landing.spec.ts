@@ -1,5 +1,5 @@
 import "dotenv/config";
-import { createHash } from "node:crypto";
+import { createHash, randomUUID } from "node:crypto";
 import { Pool } from "pg";
 import { test, expect, type Page } from "@playwright/test";
 import { insertExam, insertOfficial, removeTestExams } from "../fixtures/official-questions";
@@ -61,6 +61,7 @@ test.afterAll(async () => {
     const owners = [...sessionOwners];
     if (owners.length) {
       await client.query("DELETE FROM browser_session WHERE identity_id=ANY($1::uuid[])", [owners]);
+      await client.query("DELETE FROM account WHERE identity_id=ANY($1::uuid[]) AND email LIKE 'landing-%@example.invalid'", [owners]);
       await client.query(
         "DELETE FROM study_identity WHERE id=ANY($1::uuid[]) AND NOT EXISTS(SELECT 1 FROM account a WHERE a.identity_id=study_identity.id)",
         [owners],
@@ -88,6 +89,50 @@ function watchErrors(page: Page): string[] {
 
 const book = (page: Page, year: number) => page.locator(`.vt-book[data-path="/enade/computacao/${year}-bacharelado"]`);
 const search = (page: Page) => page.getByRole("searchbox", { name: "Assunto" });
+
+for (const [width, motion] of [[390, "no-preference"], [1440, "no-preference"], [390, "reduce"]] as const) {
+  test(`a primeira capa abre no mesmo lugar a ${width} px (${motion})`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 844 });
+    await page.emulateMedia({ reducedMotion: motion });
+    let release!: () => void;
+    const lock = new Promise<void>(resolve => { release = resolve; });
+    await page.route("**/api/session", async route => { await lock; await route.continue(); });
+    try {
+      await page.goto(ORIGIN, { waitUntil: "domcontentloaded" });
+      await page.locator("#page-preview .in-sheets img").evaluate(async (preview: HTMLImageElement) => {
+        await preview.decode();
+        // O quadro da troca importa. Esperar pela visibilidade no Playwright pode
+        // capturar o leque já aberto e esconder um salto de um único quadro.
+        const firstFrame = () => {
+          if (preview.isConnected) return requestAnimationFrame(firstFrame);
+          const cover = document.querySelector<HTMLImageElement>(".in-card.is-front img");
+          if (!cover?.naturalWidth) return;
+          performance.mark("capa-angular", { detail: cover.getBoundingClientRect().toJSON() });
+        };
+        performance.mark("capa-inicial", { detail: preview.getBoundingClientRect().toJSON() });
+        requestAnimationFrame(firstFrame);
+      });
+    } finally {
+      release();
+    }
+    await expect(page.locator("#page-preview")).toHaveCount(0);
+    await page.waitForFunction(() => performance.getEntriesByName("capa-angular").length > 0);
+    const [before, after] = await page.evaluate(() =>
+      ["capa-inicial", "capa-angular"].map(name => (performance.getEntriesByName(name)[0] as PerformanceMark).detail),
+    );
+    expect(Math.abs(after.width - before.width)).toBeLessThanOrEqual(3);
+    for (const rect of [before, after]) expect(rect.width).toBeGreaterThan(100);
+    expect(Math.abs(after.x + after.width / 2 - before.x - before.width / 2)).toBeLessThan(2);
+    expect(Math.abs(after.y + after.height / 2 - before.y - before.height / 2)).toBeLessThan(2);
+    const front = page.locator(".in-card.is-front");
+    if (motion === "reduce") {
+      await expect(front).toBeVisible();
+      expect((await front.boundingBox())!.width).toBeCloseTo(after.width, 0);
+    } else {
+      await expect.poll(async () => (await front.boundingBox())!.width).toBeLessThan(before.width * 0.85);
+    }
+  });
+}
 
 test("o rodapé mantém os links acessíveis com texto a 200%", async ({ page }) => {
   await page.goto(ORIGIN + "/");
@@ -740,4 +785,59 @@ test("se a sessão falhar, os links públicos da entrada continuam disponíveis"
   await expect(front).toBeVisible();
   await front.click();
   await expect(page.locator("#page-preview h1")).toContainText("2095");
+});
+
+for (const account of [false, true]) {
+  test(`retorno com cookie em Path=/: ${account ? "a conta reserva o menu" : "o visitante mantém a prévia sem menu"}`, async ({ page, context }) => {
+    await page.setViewportSize({ width: 1440, height: 960 });
+    await page.request.post(ORIGIN + "/api/session", { data: {} });
+    if (account) {
+      const response = await page.request.post(ORIGIN + "/api/auth/register", {
+        data: { email: `landing-${randomUUID()}@example.invalid`, name: "Pessoa Teste", password: randomUUID() + "!Az" },
+      });
+      expect(response.status()).toBe(201);
+    }
+    // No ambiente de teste o cookie nasce em /api. Movê-lo, sem manter duas cópias.
+    const cookie = (await context.cookies()).find(c => c.name === "enade_session")!;
+    await context.clearCookies();
+    await context.addCookies([{ ...cookie, path: "/" }, { name: "tema", value: "claro", url: ORIGIN }]);
+    let release!: () => void;
+    const lock = new Promise<void>(resolve => { release = resolve; });
+    await page.route("**/api/session", async route => { await lock; await route.continue(); });
+    const preview = page.locator("#page-preview");
+    const main = page.locator("app-root main");
+    let startX: number;
+    try {
+      const response = await page.goto(ORIGIN, { waitUntil: "domcontentloaded" });
+      expect(response!.headers()["cache-control"]).toBe("no-store");
+      await expect(main).toBeAttached();
+      await expect(page.locator(".opening-home")).toHaveCount(account ? 1 : 0);
+      if (account) await expect(preview).toHaveCount(0);
+      else await expect(preview.locator(".in-stage")).toBeVisible();
+      startX = await (account ? main : preview.locator("main")).evaluate(el => el.getBoundingClientRect().x);
+    } finally {
+      release();
+    }
+    await expect(page.locator(account ? "app-study-navigation" : "a.in-pile")).toBeVisible();
+    const endX = await main.evaluate(el => el.getBoundingClientRect().x);
+    expect(Math.abs(endX - startX)).toBeLessThanOrEqual(1);
+  });
+}
+
+test("o modelo da prévia não é um documento público", async ({ request }) => {
+  for (const folder of ["templates", ".templates"]) {
+    const response = await request.get(ORIGIN + "/" + folder + "/landing-preview.html");
+    expect(response.status()).toBe(404);
+  }
+});
+
+test("a entrada permite tentar de novo sem perder as provas na falha de sessão", async ({ page }) => {
+  await page.route("**/api/session", route => route.abort(), { times: 1 });
+  await page.goto(ORIGIN);
+  const retry = page.getByRole("button", { name: "Tentar novamente" });
+  await expect(retry).toBeVisible();
+  await expect(page.locator("#page-preview .in-stage")).toBeVisible();
+  await retry.press("Enter");
+  await expect(page.locator("#page-preview")).toHaveCount(0);
+  await expect(page.locator("a.in-pile")).toBeVisible();
 });
