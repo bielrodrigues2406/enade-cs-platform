@@ -50,7 +50,7 @@ import {
   DEFAULT_PAGE_TITLE, MISSING_PAGE_TITLE, isPlainClick, parsePublicAddress,
   type KeyFinality, type PublicAddress, type PublicQuestion,
 } from "./public-pages";
-import { hasPagePreview, revealApp } from "./page-preview";
+import { hasPagePreview, revealApp, showPreviewRetry } from "./page-preview";
 import { TrackService } from "./track.service";
 import { supportsEnade2026Format, trackCapabilities, type ExamTrack } from "./exam-tracks";
 import { ChoiceDialogComponent, ChoiceService } from "./choice-dialog";
@@ -280,6 +280,7 @@ class App {
   /** A prévia do servidor (page-preview.ts) fica à vista até a página equivalente estar pronta. */
   private previewShown = hasPagePreview();
   private readonly host: ElementRef<HTMLElement> = inject(ElementRef);
+  readonly accountHome = this.host.nativeElement.hasAttribute("data-account-home");
   private readonly injector = inject(Injector);
   /** Seções de estudo complementar: conquistas, biblioteca e flashcards. */
   studyView = signal<StudyView | null>(null);
@@ -392,8 +393,10 @@ class App {
       if (fromOtherTab && transition === this.identityTransition)
         this.accountNotice.set("Sua sessão foi atualizada em outra aba.");
     } catch (err) {
-      if (transition === this.identityTransition)
+      if (transition === this.identityTransition) {
         this.bootError.set(this.message(err));
+        if (this.previewShown) showPreviewRetry(() => this.boot());
+      }
     } finally {
       if (transition === this.identityTransition) {
         this.booting.set(false);

@@ -8,7 +8,7 @@ import type { Track } from "./track-catalog.js";
 
 /** A mesma capa que abre o leque. Sem capa ou sem acervo, vale a entrada normal do app. */
 export function landingPreview(root: string, origin: string) {
-  const file = join(root, "templates/landing-preview.html");
+  const file = join(root, ".templates/landing-preview.html");
   const html = existsSync(file) ? readFileSync(file, "utf8") : null;
   return async (tracks: Track[], catalog: PublicCatalog): Promise<ServerPage | null> => {
     if (!html) return null;
@@ -17,7 +17,7 @@ export function landingPreview(root: string, origin: string) {
     const covered = editions.filter(e => covers.byExam.get(e.examSha256)?.titlePage);
     const front = HOME_FAN.map(path => covered.find(e => e.path === path)).find(Boolean) ?? covered[0];
     if (!front) return null;
-    const image = covers.byExam.get(front.examSha256)?.images[0];
+    const [image, large] = covers.byExam.get(front.examSha256)?.images ?? [];
     if (!image) return null;
     const active = tracks.filter(t => t.available && t.counts.official > 0);
     const course = active[0]?.course;
@@ -27,7 +27,7 @@ export function landingPreview(root: string, origin: string) {
     const lead = shared ? `Questões oficiais de ${course.name} com gabarito. Grátis, sem cadastro.`
       : "Questões oficiais com gabarito. Grátis, sem cadastro.";
     // Um só passe sobre o modelo estático. Valores do acervo não viram marcadores.
-    const fields: Record<string, string> = { lead, label, path: front.path, image: image.url };
+    const fields: Record<string, string> = { lead, label, path: front.path, image: image.url, large: large?.url ?? image.url };
     const preview = html.replace(/<template>(.*?)<\/template>|{{(\w+)}}/gs, (_, link, name) => {
       if (!link) return escapeMarkup(fields[name]);
       return editions.map(edition => link.replace(/{{(editionPath|editionLabel)}}/g,

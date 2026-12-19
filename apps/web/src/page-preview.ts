@@ -13,6 +13,20 @@ export function hasPagePreview(): boolean {
   return document.getElementById(PREVIEW_ID) !== null;
 }
 
+/** A sessão falhou. Deixe os links da prévia ativos e ofereça a mesma recuperação do app. */
+export function showPreviewRetry(retry: () => Promise<void>): void {
+  const notice = document.querySelector<HTMLElement>("#page-preview .pp-retry");
+  const button = notice?.querySelector("button");
+  if (!notice || !button) return;
+  notice.hidden = false;
+  button.onclick = async () => {
+    if (button.getAttribute("aria-disabled") === "true") return;
+    button.setAttribute("aria-disabled", "true");
+    await retry();
+    button.removeAttribute("aria-disabled");
+  };
+}
+
 /** Tira a prévia e mostra a aplicação; quem estava com o foco na prévia vai para o conteúdo. */
 export function revealApp(root: HTMLElement): void {
   const preview = document.getElementById(PREVIEW_ID);

@@ -1,6 +1,7 @@
 import { randomBytes } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
+import { identity } from "./session.js";
 import { hasEmptyAppRoot, withHead, withPreview, type PageResolver, type ServerPage } from "./page-head.js";
 
 type ShellRequest = { method: string; path: string; headers?: { cookie?: string } };
@@ -54,25 +55,29 @@ export function webShell(root: string, pageFor?: PageResolver) {
   if (!hasEmptyAppRoot(template))
     throw new Error("WEB_DIST: index.html precisa de <app-root> vazio para receber a prévia.");
 
-  return (req: ShellRequest, res: ShellResponse, next: () => void): void => {
+  return async (req: ShellRequest, res: ShellResponse, next: () => void): Promise<void> => {
     if (!["GET", "HEAD"].includes(req.method)
       || req.path === "/api" || req.path.startsWith("/api/")
       || (req.path !== "/index.html" && /\.[a-z0-9]+$/i.test(req.path))) {
       next();
       return;
     }
-    const send = (page: ServerPage | null) => {
+    const send = (page: ServerPage | null, shell = template) => {
       const nonce = randomBytes(16).toString("base64");
-      const html = page ? render(template, page) : template;
+      const html = page ? render(shell, page) : shell;
       res.setHeader("Content-Security-Policy", webContentPolicy(nonce));
       res.setHeader("Cache-Control", "no-store");
       res.status(page?.status ?? 200).type("html").send(html.replaceAll(NONCE_PLACEHOLDER, nonce));
     };
-    // Só a primeira visita recebe a abertura pública. Quem volta pode ter uma questão para retomar.
-    if (!pageFor || (req.path === "/" && req.headers?.cookie)) {
-      send(null);
-      return;
+    // Só a conta válida terá menu lateral. Um visitante que volta usa a mesma
+    // prévia da primeira visita, inclusive com o cookie de produção (Path=/).
+    if (req.path === "/" && req.headers?.cookie) {
+      const user = await identity({ headers: req.headers }).catch(() => null);
+      if (user?.email) {
+        send(null, template.replace(/<app-root\b/, "$& data-account-home"));
+        return;
+      }
     }
-    pageFor(req.path).then(send, () => send(null));
+    send(pageFor ? await pageFor(req.path).catch(() => null) : null);
   };
 }
