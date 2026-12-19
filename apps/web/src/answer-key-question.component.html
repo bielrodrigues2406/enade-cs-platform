@@ -53,7 +53,7 @@
       </ol>
 
       @if (keyVisible()) {
-        <section class="verdict" [class.is-caution]="question().confidence === 'media' || !!question().ownAnswer" [attr.aria-label]="'Comentário da questão ' + label()">
+        <section class="verdict" [class.is-caution]="caution()" [attr.aria-label]="'Comentário da questão ' + label()">
           <p class="verdict-answer">
             <span class="verdict-label">{{ "Gabarito do Inep: " }}</span>
             <strong class="verdict-seal">{{ question().answer }}</strong>

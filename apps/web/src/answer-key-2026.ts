@@ -30,6 +30,15 @@ export function divergentQuestionIds(booklets: readonly Booklet[]): string[] {
   return [...new Set(ids)];
 }
 
+/**
+ * Questão com ressalva: a resolução pede uma segunda leitura (confiança média)
+ * ou marcou uma letra diferente da do Inep. Contagem, filtro, folha, índice e
+ * comentário usam esta mesma regra.
+ */
+export function hasCaution(question: ObjectiveQuestion): boolean {
+  return question.confidence === "media" || question.ownAnswer !== undefined;
+}
+
 /** Respostas marcadas por quem confere: número da questão → letra. */
 export type Marks = Readonly<Record<number, Letter>>;
 

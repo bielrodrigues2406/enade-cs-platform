@@ -203,7 +203,7 @@
           (click)="pickFromIndex({ kind: 'objective', number: q.number })"
         >
           {{ label(q.number) }}
-          @if (q.confidence === "media") { <span class="nb-dot" aria-hidden="true"></span> }
+          @if (hasCaution(q)) { <span class="nb-dot" aria-hidden="true"></span> }
         </button>
       }
     </div>
@@ -236,7 +236,7 @@
           (click)="pickFromIndex({ kind: 'objective', number: q.number })"
         >
           {{ label(q.number) }}
-          @if (q.confidence === "media") { <span class="nb-dot" aria-hidden="true"></span> }
+          @if (hasCaution(q)) { <span class="nb-dot" aria-hidden="true"></span> }
         </button>
       }
     </div>

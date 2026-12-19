@@ -271,3 +271,16 @@ test("a question where our resolution diverges shows the Inep letter and explain
   await expect(page.getByRole("tab", { name: "Caderno 3102" })).toBeVisible();
   expect(await noHorizontalScroll(page)).toBe(true);
 });
+
+test("the divergence counts as a caution in the total, the sheet, the index and the filter", async ({ page }) => {
+  for (const width of [390, 1440]) {
+    await page.setViewportSize({ width, height: 844 });
+    await page.goto("/gabarito-2026?caderno=3103&q=37");
+    await expect(page.locator(".ak-facts")).toContainText("5 com ressalva");
+    await expect(page.locator("app-answer-key-table tr.is-caution th")).toHaveText([/10/, /14/, /28/, /37/, /45/]);
+    await expect(page.locator(".nb-drawer .nb-cell:has(.nb-dot)")).toHaveText([/10/, /14/, /28/, /37/, /45/]);
+    await page.getByRole("group", { name: "Filtrar questões" }).getByRole("button", { name: "Com ressalva" }).click();
+    await expect(page.locator(".nb-count")).toContainText("5 questões encontradas");
+    await expect(page.getByRole("article", { name: "Questão 37" })).toContainText("A resolução do Caderno marcou D.");
+  }
+});

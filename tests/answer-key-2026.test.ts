@@ -4,6 +4,7 @@ import {
   BOOKLETS,
   OFFICIAL_BOOKLET_KEYS,
   divergentQuestionIds,
+  hasCaution,
   otherBookletNumbers,
   DISCURSIVE_QUESTION,
   OBJECTIVE_QUESTIONS,
@@ -107,6 +108,17 @@ test("our resolution matches the Inep key except in two documented questions", (
   assert.deepEqual([b3103.questions[36].answer, b3103.questions[36].ownAnswer], ["B", "D"]);
   const divergent = BOOKLETS.flatMap((b) => b.questions.filter((q) => q.ownAnswer).map((q) => `${b.code}-${q.number}`));
   assert.deepEqual(divergent, ["3102-38", "3103-28", "3103-37", "3104-18", "3104-27", "3105-17"]);
+});
+
+test("every occurrence of a divergence counts as a caution, keeping the editorial confidence", () => {
+  const cautions = (code: string) => BOOKLETS.find((b) => b.code === code)!.questions.filter(hasCaution).map((q) => q.number);
+  // As seis ocorrências das duas divergências entram na contagem, no filtro, na folha e no índice.
+  for (const [code, number] of [["3102", 38], ["3103", 28], ["3103", 37], ["3104", 18], ["3104", 27], ["3105", 17]] as const) {
+    assert.ok(cautions(code).includes(number), `${code}-${number}`);
+  }
+  assert.deepEqual(cautions("3103"), [10, 14, 28, 37, 45]);
+  // A 3103-37 segue com confiança alta na resolução própria: a ressalva vem da divergência.
+  assert.equal(BOOKLETS.find((b) => b.code === "3103")!.questions[36].confidence, "alta");
 });
 
 test("shared questions keep their number mapping across booklets", () => {

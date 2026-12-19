@@ -3,7 +3,7 @@ import { Component, DestroyRef, ElementRef, HostListener, computed, inject, inpu
 import type { MarkChange } from "./answer-key-card.component";
 import { AnswerKeyDiscursiveComponent } from "./answer-key-discursive.component";
 import { AnswerKeyQuestionComponent } from "./answer-key-question.component";
-import { PART_LABEL, answerKeyLeafPath, questionLabel, type Marks, type NotebookLeaf } from "./answer-key-2026";
+import { PART_LABEL, answerKeyLeafPath, hasCaution, questionLabel, type Marks, type NotebookLeaf } from "./answer-key-2026";
 import type { DiscursiveQuestion, ExamPart, ObjectiveQuestion } from "./answer-key-2026.types";
 
 export type { NotebookLeaf };
@@ -151,6 +151,7 @@ export class AnswerKeyNotebookComponent {
   });
 
   readonly label = questionLabel;
+  readonly hasCaution = hasCaution;
 
   leafShortLabel(leaf: NotebookLeaf | null): string {
     if (!leaf) return "";

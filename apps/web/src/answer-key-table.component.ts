@@ -1,5 +1,5 @@
 import { Component, computed, input, output } from "@angular/core";
-import { questionLabel, type Marks } from "./answer-key-2026";
+import { hasCaution, questionLabel, type Marks } from "./answer-key-2026";
 import type { ObjectiveQuestion } from "./answer-key-2026.types";
 
 /** Linha da folha: uma objetiva (com a letra) ou a discursiva (gabarito "***", como o Inep publica). */
@@ -52,7 +52,7 @@ export class AnswerKeyTableComponent {
       const shortNum = questionLabel(question.number);
       rows.push({
         kind: "objetiva", number: question.number, shortNum, label: `Questão ${shortNum}`,
-        answer: question.answer, caution: question.confidence === "media", status,
+        answer: question.answer, caution: hasCaution(question), status,
       });
       if (question.number === 15) rows.push({ kind: "discursiva", label: "Questão discursiva 1" });
     }
