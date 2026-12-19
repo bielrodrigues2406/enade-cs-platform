@@ -10,7 +10,7 @@ Estado em 19/12/2026. O plano foi escrito em 17/12 como proposta; a tabela abaix
 | INT-1 (§4) | Entregue no #127 (`5c4c8ad`, 18/12), com R1–R4 |
 | MOV-1 (§5) | Entregue nos #134 e #135, que entraram na `main` pelo #137 (`8a3b2dd`, 19/12) |
 | LEIT-1 (§6) | Não iniciado. LEIT-1a pode começar; LEIT-1c depende de D31 |
-| Congelamento (§7) | T2 passou no #127. T1, T4, T5 e T6 passaram localmente no #140. T3 espera o LEIT-1c |
+| Congelamento (§7) | T2 passou no #127. T4, T5 e T6 passaram no #140, integrado em 19/12 (`ac583c5`). T1 espera o ENT-CLS1, porque a volta do visitante com retomada ainda salta. T3 espera o LEIT-1c |
 | TEST-1 (§8 e Apêndice A) | Retirado por Gabriel em 18/12. O texto fica como registro |
 | Regras de processo (§9) | Os itens 1 e 2 passaram ao fluxo rápido (D34, [COLLABORATION §6](COLLABORATION.md#6-revisão-e-integração-fluxo-rápido-d34)). Gabriel retirou as rodadas de avaliação por IA (item 3) em 18/12 |
 | CONT-INT e BIN-1 (§10) | CONT-INT em andamento; BIN-1 depende de D30 |
@@ -264,12 +264,15 @@ São seis telas. Cada uma tem sua definição de pronto e, ao atingi-la, congela
 **FECH-1 · 19/12 · [#140](https://github.com/bielrodrigues2406/enade-cs-platform/pull/140)**
 
 - T1 abre a edição pela capa em um toque ou por “Ver provas” e a edição em dois. A primeira revisão encontrou um salto de 258 px no leque e CLS de 0,394 a 0,533 na volta do visitante a 1440 px.
-- Após a correção, o centro da capa variou menos de 2 px na troca. Na volta com cookie em `Path=/`, CLS abaixo de 0,001 para visitante e de 0,007 para conta, com e sem retomada. Na primeira visita, LCP mediano de 2,44 s no Lighthouse 13.0.1 e de 2,45 s no 12.6.0. Três cargas frias por versão, Angular de produção, API local com gzip, 4G lento e CPU 4×. A margem é pequena e a medição não cobre a rede de produção.
+- Após a correção, o centro da capa variou menos de 2 px na troca. Na segunda revisão, variou menos de 1 px, sem quadro vazio.
+- Na volta com cookie em `Path=/`, a medição do autor deu CLS abaixo de 0,001 para visitante e de 0,007 para conta, com e sem retomada. Na segunda revisão, a conta com retomada ficou entre 0 e 0,025.
+- O visitante que volta com uma questão para retomar ainda salta. Na segunda revisão, em 18 cargas, o CLS ficou entre 0 e 0,042 em 13 e entre 0,187 e 0,202 em 5 (3 de 9 a 1440 px e 2 de 9 a 390 px). O `bookmark` depende do recurso `lastEdition` (`/api/collection/edition`), mas o `ready` sai depois de `/api/collection/index`. Quando o índice chega primeiro, a entrada pinta o herói da primeira visita, com o leque, e só depois troca para "Continuar". O defeito já existia na `main` antes do #140 e está na linha ENT-CLS1 do quadro.
+- Na primeira visita, o LCP mediano foi de 2,44 s no Lighthouse 13.0.1 e de 2,45 s no 12.6.0 pela medição do autor. Na segunda revisão, foi de 2,41 s e 2,26 s, com o candidato a LCP na prévia em 9 de 9 cargas. Em ambas: três cargas frias por versão, Angular de produção, API local com gzip, 4G lento e CPU 4×. A margem é pequena e a medição não cobre a rede de produção.
 - T4 mostra o veredito com foco em 150 ms. As letras terminam em 350 ms. Sem movimento com redução ativa.
 - T5 retoma a Q35 de 2021 com um toque depois de fechar a janela e restaurar a conta no mesmo dispositivo.
 - T6 encontra a Q9 de 2017 em três ações. Focar a busca, digitar “árvore AVL” e abrir a questão com toque ou Enter.
 
-T1 aguarda a segunda revisão. T2 passou no #127. T3 depende da conferência dos blocos de leitura. T4, T5 e T6 passaram na primeira revisão do #140. [Evidências iniciais](https://github.com/bielrodrigues2406/enade-cs-platform/tree/codex/midia-edicao/docs/reviews/fech-1) e [nova medição](https://github.com/bielrodrigues2406/enade-cs-platform/tree/codex/midia-edicao/docs/reviews/lapidacao).
+A segunda revisão aprovou o #140 em `32aead7`, mas o T1 não congela até o ENT-CLS1, porque a volta do visitante com retomada passa do limite de CLS de 0,1. T2 passou no #127. T3 depende da conferência dos blocos de leitura. T4, T5 e T6 passaram na primeira revisão do #140, integrado em 19/12 (`ac583c5`). [Evidências iniciais](https://github.com/bielrodrigues2406/enade-cs-platform/tree/codex/midia-edicao/docs/reviews/fech-1) e [nova medição](https://github.com/bielrodrigues2406/enade-cs-platform/tree/codex/midia-edicao/docs/reviews/lapidacao).
 
 | Tela | Onde | Pronta quando |
 | --- | --- | --- |
