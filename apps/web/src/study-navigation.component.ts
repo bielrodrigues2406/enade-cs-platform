@@ -10,7 +10,7 @@ import { trackCapabilities, type ExamTrack } from "./exam-tracks";
  */
 @Component({
   selector: "app-study-navigation",
-  host: { "[class.folded]": "collapsed() && !drawerMode()" },
+  host: { "[class.folded]": "folded()" },
   imports: [NgTemplateOutlet],
   templateUrl: "./study-navigation.component.html",
   styleUrl: "./study-navigation.component.css",
@@ -37,6 +37,7 @@ export class StudyNavigationComponent {
   readonly collapsed = signal(false);
   readonly mobile = signal(innerWidth <= 860);
   readonly drawerMode = computed(() => this.mobile() || this.compact());
+  readonly folded = computed(() => this.collapsed() && !this.drawerMode());
   readonly groups = computed(() => {
     const capabilities = trackCapabilities(this.track());
     // O link direto do ENADE não troca a prova em estudo.

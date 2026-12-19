@@ -271,7 +271,9 @@ test("exam shelf switches exam context, opens the /poscomp course page, and pres
   await expect(sidebar.getByRole("link", { name: "Gabarito ENADE 2026" })).toBeVisible();
 
   // Trocar para o POSCOMP muda a cor da família, envia ?track=poscomp e tira do menu o que ele não tem.
-  await page.getByRole("button", { name: "ENADE Computação Trocar de prova", exact: true }).click();
+  const changeExam = sidebar.getByRole("button", { name: "ENADE Computação Trocar de prova", exact: true });
+  await expect(changeExam).toHaveAccessibleDescription("");
+  await changeExam.click();
   await expect(dialog).toBeVisible();
   await dialog.getByRole("button", { name: /^Estudar POSCOMP Computação, 68 questões oficiais, 1 edição/ }).click();
   await expect(page.locator("app-root")).toHaveAttribute("data-exam", "poscomp");
