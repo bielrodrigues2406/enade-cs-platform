@@ -2,7 +2,7 @@
 
 Atualizado em 19/12/2026. Regras em [COLLABORATION.md](COLLABORATION.md) (fluxo rápido, D34). Aqui ficam só as tarefas ativas, as reservas de migration e as decisões de Gabriel. Cada entrega fica registrada na descrição do seu PR; não há diário. O quadro e o diário até 19/12/2026 estão em [archive/WORKBOARD-ate-2026-12-19.md](archive/WORKBOARD-ate-2026-12-19.md).
 
-Status: `pronta` · `em andamento` · `em revisão` · `bloqueada` · `backlog`. Quando o PR entra na `main`, a linha sai do quadro.
+Status: `pronta` · `em andamento` · `bloqueada` · `backlog`. O PR da tarefa tira a linha do quadro; o que está em revisão aparece na lista de PRs abertos.
 
 ## Tarefas ativas
 
