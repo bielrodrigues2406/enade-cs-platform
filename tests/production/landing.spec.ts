@@ -90,7 +90,7 @@ function watchErrors(page: Page): string[] {
 const book = (page: Page, year: number) => page.locator(`.vt-book[data-path="/enade/computacao/${year}-bacharelado"]`);
 const search = (page: Page) => page.getByRole("searchbox", { name: "Assunto" });
 
-for (const [width, motion] of [[390, "no-preference"], [1440, "no-preference"], [390, "reduce"]] as const) {
+for (const [width, motion] of [[390, "no-preference"], [412, "no-preference"], [1440, "no-preference"], [390, "reduce"]] as const) {
   test(`a primeira capa abre no mesmo lugar a ${width} px (${motion})`, async ({ page }) => {
     await page.setViewportSize({ width, height: 844 });
     await page.emulateMedia({ reducedMotion: motion });
@@ -101,6 +101,12 @@ for (const [width, motion] of [[390, "no-preference"], [1440, "no-preference"], 
       await page.goto(ORIGIN, { waitUntil: "domcontentloaded" });
       await page.locator("#page-preview .in-sheets img").evaluate(async (preview: HTMLImageElement) => {
         await preview.decode();
+        new PerformanceObserver(list => {
+          for (const entry of list.getEntries()) {
+            const { element } = entry as PerformanceEntry & { element: Element | null };
+            performance.mark("candidato-lcp", { detail: element === preview });
+          }
+        }).observe({ type: "largest-contentful-paint", buffered: true });
         // O quadro da troca importa. Esperar pela visibilidade no Playwright pode
         // capturar o leque já aberto e esconder um salto de um único quadro.
         const firstFrame = () => {
@@ -112,6 +118,7 @@ for (const [width, motion] of [[390, "no-preference"], [1440, "no-preference"], 
         performance.mark("capa-inicial", { detail: preview.getBoundingClientRect().toJSON() });
         requestAnimationFrame(firstFrame);
       });
+      await page.waitForFunction(() => performance.getEntriesByName("candidato-lcp").some(e => (e as PerformanceMark).detail));
     } finally {
       release();
     }
@@ -131,6 +138,14 @@ for (const [width, motion] of [[390, "no-preference"], [1440, "no-preference"], 
     } else {
       await expect.poll(async () => (await front.boundingBox())!.width).toBeLessThan(before.width * 0.85);
     }
+    await front.evaluate(async el => {
+      await Promise.all(el.getAnimations().map(a => a.finished));
+      await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+    });
+    const stayedOnPreview = await page.evaluate(() =>
+      (performance.getEntriesByName("candidato-lcp").at(-1) as PerformanceMark).detail,
+    );
+    expect(stayedOnPreview).toBe(true);
   });
 }
 
