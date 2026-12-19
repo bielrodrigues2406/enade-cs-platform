@@ -6,6 +6,7 @@
   [progress]="progress()"
   [spread]="spread()"
 >
+  <ng-container ngProjectAs="[sheetNav]"><ng-content /></ng-container>
   @if (crossReference()) { <p class="cross-ref">{{ crossReference() }}</p> }
 
   <div class="sheet-body" [class.is-spread]="spread()">

@@ -282,5 +282,12 @@ test("the divergence counts as a caution in the total, the sheet, the index and 
     await page.getByRole("group", { name: "Filtrar questões" }).getByRole("button", { name: "Com ressalva" }).click();
     await expect(page.locator(".nb-count")).toContainText("5 questões encontradas");
     await expect(page.getByRole("article", { name: "Questão 37" })).toContainText("A resolução do Caderno marcou D.");
+    await expect(page.locator(".sheet-page")).toHaveText("4 de 5 no filtro");
+    await page.getByRole("button", { name: "Questão 45 →", exact: true }).click();
+    const title = page.getByRole("heading", { name: "Questão 45", exact: true });
+    await expect(title).toBeFocused();
+    await expect(title).toBeInViewport();
+    expect(await title.evaluate(el => el.getBoundingClientRect().top)).toBeGreaterThanOrEqual(64);
+    await expect(page.locator(".sheet-page")).toHaveText("5 de 5 no filtro");
   }
 });

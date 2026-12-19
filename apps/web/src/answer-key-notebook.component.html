@@ -1,21 +1,22 @@
 <div class="nb" [class.is-spread]="spread()">
   <div class="nb-controls">
     <div class="nb-search-row">
-      <label class="nb-search">
-        <span class="nb-search-label">Buscar no enunciado</span>
+      <div class="nb-search">
+        <label class="visually-hidden" for="nb-query">Buscar no enunciado</label>
         <div class="nb-search-field">
           <input
             type="search"
+            id="nb-query"
             [value]="query()"
             (input)="onSearch($event)"
-            placeholder="Ex.: pipeline, Vigenère, LGPD"
+            placeholder="Buscar no enunciado"
             autocomplete="off"
           />
           @if (query()) {
             <button type="button" class="text-button nb-clear-input" (click)="queryChange.emit('')" aria-label="Limpar busca">Limpar</button>
           }
         </div>
-      </label>
+      </div>
 
       <div class="nb-toggles">
         <label class="nb-toggle" [class.is-active]="hideKey()">
@@ -46,8 +47,16 @@
             class="nb-chip"
             [class.is-active]="filter() === option.id"
             [attr.aria-pressed]="filter() === option.id"
+            [attr.aria-label]="option.label"
             (click)="filterChange.emit(option.id)"
-          >{{ option.label }}</button>
+          >
+            @if (option.shortLabel) {
+              <span class="nb-short">{{ option.shortLabel }}</span>
+              <span class="nb-full">{{ option.label }}</span>
+            } @else {
+              {{ option.label }}
+            }
+          </button>
         }
       </div>
       <p class="nb-count" aria-live="polite">
@@ -61,38 +70,41 @@
     </div>
   </div>
 
-  <!-- Barra móvel (e no modo duas páginas): paginação compacta + botão para abrir o índice. -->
-  <nav class="nb-compact-bar" aria-label="Navegação das folhas do caderno">
-    <div class="nb-compact-group">
+  <ng-template #compactBar>
+    <nav class="nb-compact-bar" aria-label="Navegação das folhas do caderno">
       <button
         type="button"
-        class="outline nb-step-btn"
+        class="nb-step-btn"
         [disabled]="!prevLeaf()"
         (click)="step('prev')"
         [attr.aria-label]="prevLeaf() ? 'Folha anterior: ' + leafShortLabel(prevLeaf()) : 'Primeira folha'"
       >←</button>
-      <button type="button" class="outline nb-drawer-trigger" (click)="openDrawer()" aria-haspopup="dialog">
-        <strong>{{ mobileLeafTitle() }}</strong>
-        <span>{{ pageLabel() || "Índice" }} ▾</span>
+      <button type="button" class="nb-drawer-trigger" (click)="openDrawer()" aria-haspopup="dialog">
+        <svg viewBox="0 0 16 16" aria-hidden="true" focusable="false">
+          <path d="M1 3h2m2 0h10M1 8h2m2 0h10M1 13h2m2 0h10"/>
+        </svg>
+        Índice
       </button>
       <button
         type="button"
-        class="outline nb-step-btn"
+        class="nb-step-btn"
         [disabled]="!nextLeaf()"
         (click)="step('next')"
         [attr.aria-label]="nextLeaf() ? 'Próxima folha: ' + leafShortLabel(nextLeaf()) : 'Última folha'"
       >→</button>
-    </div>
-    <p class="nb-spread-hint">Teclas ← e → viram a folha.</p>
-  </nav>
+    </nav>
+  </ng-template>
 
   <div class="nb-stage">
-    <div class="nb-leaf-wrap" [class.turn-next]="turnDirection() === 'next'" [class.turn-prev]="turnDirection() === 'prev'">
+    <div class="nb-leaf-wrap">
       @if (currentLeaf(); as leaf) {
         @if (leaf.kind === "objective" && currentQuestion(); as question) {
-          @for (key of [bookletCode() + '-' + question.number]; track key) {
+          <!-- Trocar a folha reinicia a animação e a revelação manual, inclusive entre cadernos. -->
+          @for (sheet of [{ code: bookletCode(), question }]; track sheet.code + '-' + sheet.question.number) {
             <app-answer-key-question
-              [question]="question"
+              [class.turn-next]="turnDirection() === 'next'"
+              [class.turn-prev]="turnDirection() === 'prev'"
+              [question]="sheet.question"
               [mark]="marks()[question.number]"
               [crossReference]="crossReferenceFn()(question)"
               [pageLabel]="pageLabel()"
@@ -100,10 +112,14 @@
               [hideKey]="hideKey()"
               [spread]="spread()"
               (markChange)="markChange.emit($event)"
-            />
+            >
+              <ng-container *ngTemplateOutlet="compactBar" />
+            </app-answer-key-question>
           }
         } @else if (leaf.kind === "discursive") {
-          <app-answer-key-discursive [question]="discursive()" [pageLabel]="pageLabel()" [progress]="pageProgress()" />
+          <app-answer-key-discursive [question]="discursive()" [pageLabel]="pageLabel()" [progress]="pageProgress()">
+            <ng-container *ngTemplateOutlet="compactBar" />
+          </app-answer-key-discursive>
         }
 
         <nav class="nb-pager" aria-label="Virar folha do caderno">
@@ -111,13 +127,6 @@
             ← {{ prevLeaf() ? leafShortLabel(prevLeaf()) : "Início do caderno" }}
           </button>
           <div class="nb-pager-center">
-            <span class="nb-pager-pos">
-              @if (isFiltered()) {
-                {{ currentIndex() + 1 }} de {{ sequence().length }} neste recorte
-              } @else {
-                {{ pageLabel() }}
-              }
-            </span>
             <button type="button" class="text-button nb-copy-link" (click)="copyLeafLink()">
               {{ copied() ? "Link copiado" : "Copiar link" }}
             </button>

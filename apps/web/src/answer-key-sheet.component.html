@@ -1,9 +1,10 @@
 <article class="sheet" [class.is-spread]="spread()" [attr.aria-labelledby]="headingId()">
   <div class="sheet-head">
     <div class="sheet-title-group">
-      <h3 [id]="headingId()">{{ heading() }}</h3>
+      <h3 tabindex="-1" [id]="headingId()">{{ heading() }}</h3>
       @if (pageLabel()) { <span class="sheet-page">{{ pageLabel() }}</span> }
     </div>
+    <ng-content select="[sheetNav]" />
     @if (meta()) { <p class="sheet-meta">{{ meta() }}</p> }
     @if (progress() > 0) {
       <span class="sheet-progress" aria-hidden="true" [style.--folio-progress]="progress()"></span>
