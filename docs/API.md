@@ -439,7 +439,7 @@ Detalhes do algoritmo e das regras em [FLASHCARDS.md](FLASHCARDS.md). Rotas de q
 
 | Método e caminho (prefixo /api) | Entrada | Retorno |
 | --- | --- | --- |
-| GET /me/engagement | — | `{goal, today, streak, best, days[28]{date,count}, achievements[]{code,title,description,icon,tier,unlockedAt,isNew,progress}}` |
+| GET /me/engagement | — | `{goal, goalChosen, today, streak, best, days[28]{day,count,met,forgiven}, achievements[]{code,title,description,icon,tier,unlockedAt,isNew,progress}}`. Com `goalChosen: false`, `goal` é o valor inicial do seletor (5); `streak`, `best` e `met` são calculados com ele, mas a interface não os mostra e não há medalhas de meta ou sequência |
 | PUT /me/goal | `{dailyTarget}` (1 a 50) | engagement atualizado |
 | POST /me/achievements/seen | `{}` | `{status:"SEEN"}`; tira o "novo" das medalhas |
 | GET /ranking | — | `{top[≤20]{position,name,days7,days30,me}, me{position|null,days7,days30}|null, visible, canJoin}`; só contas visíveis |
