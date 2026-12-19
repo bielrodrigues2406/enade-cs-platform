@@ -104,296 +104,296 @@
     @if (!catalog() && !catalogFailed()) {
       <p class="todo-loading" role="status">Carregando suas questões…</p>
     } @else {
-    <div class="home-board">
-      <section class="home-todo" aria-labelledby="home-todo-title">
-        <h2 id="home-todo-title" class="visually-hidden">Para você estudar</h2>
-        @if (catalogFailed()) {
-          <p role="alert">Não foi possível atualizar suas questões.</p>
-          <button class="outline" (click)="load()">Tentar novamente</button>
-        } @else {
-          @if (readyErrors()) {
-            <section class="todo-group" aria-labelledby="home-ready">
-              <h3 id="home-ready" class="group-title is-danger">Revisar hoje</h3>
-              <article class="todo-card">
-                <div class="todo-text">
-                  <strong>{{ readyErrors() === 1 ? "1 questão" : readyErrors() + " questões" }} do caderno de erros</strong>
-                </div>
-                <button (click)="practiceErrors()" [disabled]="!!active()" [attr.title]="active() ? 'Termine o treino em andamento primeiro' : null">Treinar</button>
-              </article>
-            </section>
-          }
-          @if (isEnadeComputing() && studyArea(); as a) {
-            <section class="todo-group" aria-labelledby="home-library">
-              <h3 id="home-library" class="group-title">Estudar na Biblioteca</h3>
-              <article class="todo-card">
-                <div class="todo-text">
-                  <span class="todo-meta">{{ a.share?.toLocaleString("pt-BR") }}% das específicas do ENADE</span>
-                  <strong>{{ a.title }}</strong>
-
-                </div>
-                <button (click)="openStudyArea(a)">{{ a.lessons ? "Ler as " + a.lessons + " lições" : "Abrir a área" }}</button>
-              </article>
-            </section>
-          }
-          @if (pending().length || (nextQuestion() && unansweredCount() > pending().length + 1)) {
-            <section class="todo-group" aria-labelledby="home-pending">
-              <h3 id="home-pending" class="group-title">
-                {{
-                  answeredCount() ? "Ainda não respondidas" : "Outras questões"
-                }}
-              </h3>
-              @for (row of pending(); track row.id; let i = $index) {
-                <article
-                  class="todo-card"
-                  [style.--i]="i"
-                >
+      <div class="home-board">
+        <section class="home-todo" aria-labelledby="home-todo-title">
+          <h2 id="home-todo-title" class="visually-hidden">Para você estudar</h2>
+          @if (catalogFailed()) {
+            <p role="alert">Não foi possível atualizar suas questões.</p>
+            <button class="outline" (click)="load()">Tentar novamente</button>
+          } @else {
+            @if (readyErrors()) {
+              <section class="todo-group" aria-labelledby="home-ready">
+                <h3 id="home-ready" class="group-title is-danger">Revisar hoje</h3>
+                <article class="todo-card">
                   <div class="todo-text">
-                    <span class="todo-meta"
-                      >{{ label(row).reference || row.topic }} ·
-                      {{ originLabel(row) }}</span
-                    >
-                    <strong>{{ label(row).heading }}</strong>
+                    <strong>{{ readyErrors() === 1 ? "1 questão" : readyErrors() + " questões" }} do caderno de erros</strong>
                   </div>
-                  <button
-                    class="outline"
-                    (click)="openQuestion.emit(row.id)"
-                    [attr.aria-label]="'Resolver: ' + row.title"
-                  >
-                    Resolver
-                  </button>
+                  <button (click)="practiceErrors()" [disabled]="!!active()" [attr.title]="active() ? 'Termine o treino em andamento primeiro' : null">Treinar</button>
                 </article>
-              }
-              @if (unansweredCount() > pending().length) {
-                <button class="text-button" (click)="browse.emit()">
-                  Abrir o banco de questões
-                </button>
-              }
-            </section>
-          }
-          @if (!incorrectCount() && !nextQuestion() && answeredCount()) {
-            <p class="todo-done">
-              Você respondeu todas as questões publicadas e acertou a última
-              resposta de cada uma. Novas questões aparecem aqui assim que forem
-              publicadas.
-            </p>
-          }
-        }
-      </section>
-
-      <!-- div, não aside: o shell estiliza aside como a barra lateral. -->
-      <div class="home-aside">
-        @if (engagement.state()?.goalChosen && engagement.state(); as g) {
-          <section class="panel goal-panel" aria-label="Meta de hoje">
-            <span class="panel-eyebrow">META DE HOJE</span>
-            <p class="goal-line"><strong>{{ g.today }}</strong> de {{ g.goal }} questões
-              @if (g.today >= g.goal) { <span class="goal-done">✓ batida</span> }</p>
-            <span class="goal-bar" aria-hidden="true"><span [style.--value]="g.today / g.goal"></span></span>
-            @if (g.streak > 0) {
-            <p class="goal-week" [attr.aria-label]="'Sequência: ' + g.streak + (g.streak === 1 ? ' dia' : ' dias')">
-              @for (d of g.days.slice(-7); track d.day) { <i [class.is-met]="d.met" [class.is-partial]="!d.met && d.count > 0"></i> }
-              <span>{{ g.streak }} {{ g.streak === 1 ? "dia seguido" : "dias seguidos" }}</span>
-            </p>
+              </section>
             }
-            <button type="button" class="text-button" (click)="progressHub.emit()">Ver conquistas <span aria-hidden="true">→</span></button>
-          </section>
-        }
-        @if (answeredCount() > 0) {
-        <section class="panel" aria-label="Seu andamento">
-          <span class="panel-eyebrow">SEU ANDAMENTO</span>
-          <h2>Banco de questões</h2>
-          @if (catalog(); as data) {
-            <div class="bars">
-              <div class="bar-row">
-                <span>Respondidas</span>
-                <span class="bar-track"
-                  ><span
-                    class="bar-fill"
-                    [style.--value]="ratio(answeredCount(), data.summary.total)"
-                  ></span
-                ></span>
-                <span class="bar-value"
-                  >{{ answeredCount() }} de {{ data.summary.total }}</span
-                >
-              </div>
-              <div class="bar-row">
-                <span>Acertos</span>
-                <span class="bar-track"
-                  ><span
-                    class="bar-fill is-success"
-                    [style.--value]="
-                      ratio(
-                        notebook()?.summary?.correct ?? 0,
-                        notebook()?.summary?.answered ?? 0
-                      )
-                    "
-                  ></span
-                ></span>
-                <span class="bar-value"
-                  >{{ notebook()?.summary?.correct ?? 0 }} de
-                  {{ notebook()?.summary?.answered ?? 0 }}</span
-                >
-              </div>
-            </div>
-            <p class="panel-note" [class.is-danger]="incorrectCount() > 0">
-              {{ progressNote() }}
-            </p>
-            @if (incorrectCount()) {
-              <button class="outline" (click)="review.emit()">
-                Abrir o caderno de erros <span aria-hidden="true">→</span>
-              </button>
+            @if (isEnadeComputing() && studyArea(); as a) {
+              <section class="todo-group" aria-labelledby="home-library">
+                <h3 id="home-library" class="group-title">Estudar na Biblioteca</h3>
+                <article class="todo-card">
+                  <div class="todo-text">
+                    <span class="todo-meta">{{ a.share?.toLocaleString("pt-BR") }}% das específicas do ENADE</span>
+                    <strong>{{ a.title }}</strong>
+
+                  </div>
+                  <button (click)="openStudyArea(a)">{{ a.lessons ? "Ler as " + a.lessons + " lições" : "Abrir a área" }}</button>
+                </article>
+              </section>
+            }
+            @if (pending().length || (nextQuestion() && unansweredCount() > pending().length + 1)) {
+              <section class="todo-group" aria-labelledby="home-pending">
+                <h3 id="home-pending" class="group-title">
+                  {{
+                    answeredCount() ? "Ainda não respondidas" : "Outras questões"
+                  }}
+                </h3>
+                @for (row of pending(); track row.id; let i = $index) {
+                  <article
+                    class="todo-card"
+                    [style.--i]="i"
+                  >
+                    <div class="todo-text">
+                      <span class="todo-meta"
+                        >{{ label(row).reference || row.topic }} ·
+                        {{ originLabel(row) }}</span
+                      >
+                      <strong>{{ label(row).heading }}</strong>
+                    </div>
+                    <button
+                      class="outline"
+                      (click)="openQuestion.emit(row.id)"
+                      [attr.aria-label]="'Resolver: ' + row.title"
+                    >
+                      Resolver
+                    </button>
+                  </article>
+                }
+                @if (unansweredCount() > pending().length) {
+                  <button class="text-button" (click)="browse.emit()">
+                    Abrir o banco de questões
+                  </button>
+                }
+              </section>
+            }
+            @if (!incorrectCount() && !nextQuestion() && answeredCount()) {
+              <p class="todo-done">
+                Você respondeu todas as questões publicadas e acertou a última
+                resposta de cada uma. Novas questões aparecem aqui assim que forem
+                publicadas.
+              </p>
             }
           }
         </section>
 
-        }
-        @if (format(); as current) {
-          <section class="panel" aria-labelledby="home-exam-title">
-            <span class="panel-meta">{{ examName() }} · desde {{ current.yearFrom }}</span>
-            <h2 id="home-exam-title">Formato da prova</h2>
-            <p class="format-facts">{{ formatFacts(current) }}</p>
-            <div class="map-parts" role="img" [attr.aria-label]="formatMapLabel(current)">
-              @for (part of formatParts(); track part.label) {
-                <div class="map-part">
-                  <p class="map-label">
-                    <span>{{ part.label }}</span>
-                    <span>{{ part.count }}</span>
-                  </p>
-                  <div class="map-cells">
-                    @for (cell of part.cells; track cell) {
-                      <span class="map-cell" [style.--cell-index]="cell"></span>
-                    }
-                  </div>
-                </div>
-              }
-            </div>
-            <p class="panel-note">Formato publicado pela banca para as provas desde {{ current.yearFrom }}; pode mudar.</p>
-            <button class="outline" (click)="editionsHub.emit()">
-              Fazer uma prova completa <span aria-hidden="true">→</span>
-            </button>
-          </section>
-        }
-
-        @if (isEnadeComputing() && !daysLeft()) {
-          <a href="/gabarito-2026" class="home-answer-key" (click)="$event.preventDefault(); answerKey.emit()">
-            Gabarito do ENADE 2026 disponível · preliminar do Inep <span aria-hidden="true">→</span>
-          </a>
-        }
-        @if (mascot.enabled()) {
-          <p class="mascot-intro">
-              <span class="home-mascot-slot" aria-hidden="true">
-                @if (introPose(); as pose) {
-                  <app-mascot [pose]="pose" [size]="64" [motion]="pose === 'contente' ? 'greet' : 'none'" />
-                }
-              </span>
-            <span>
-              @if (progress()?.active) { Seu treino está salvo. Retome quando estiver pronto. }
-              @else if (readyErrors()) { Há conceitos esperando uma nova tentativa no caderno. }
-              @else if (justAfterExam()) { Use o caderno de erros para rever suas respostas. }
-              @else if (engagement.state()?.goalChosen && engagement.state(); as goal) {
-                @if (goal.today < goal.goal) { Faltam {{ goal.goal - goal.today }} questões para sua meta de hoje. }
-                @else { Sua meta de hoje está feita. Volte quando quiser. }
-              } @else { Escolha uma área e tente lembrar antes de conferir. }
-            </span>
-          </p>
-        }
-        @if (loadNews().length) {
-          <section class="panel home-news" aria-labelledby="home-news-title">
-            <span class="panel-meta">O que mudou</span>
-            <h2 id="home-news-title">Novidades</h2>
-            <ul>
-              @for (item of loadNews(); track item.id) {
-                <li>@if (!item.seen) { <span class="news-badge">Novo</span> } {{ item.title }}</li>
-              }
-            </ul>
-            <button class="outline" (click)="news.show()">Ver as novidades <span aria-hidden="true">→</span></button>
-          </section>
-        }
-
-      </div>
-    </div>
-
-    <section class="home-areas" aria-labelledby="home-areas-title">
-      <div class="areas-head">
-        <div>
-          <h2 id="home-areas-title">Seu desempenho por área</h2>
-          <p>
-            Conta só a primeira resposta de cada questão.
-            @if (weakest(); as low) {
-              Onde você mais erra:
-              <strong>{{ low.area }}</strong>.
-            }
-          </p>
-        </div>
-        <button class="text-button" (click)="practiceHub.emit()">
-          Montar outro treino <span aria-hidden="true">→</span>
-        </button>
-      </div>
-      @if (!progress()) {
-        <p role="status">Carregando seu desempenho…</p>
-      } @else {
-        <form class="area-practice" (ngSubmit)="simulateSelected()">
-          <div><label for="home-practice-area">Treinar por área</label>
-            <select id="home-practice-area" name="practiceArea" [(ngModel)]="selectedArea">
-              <option value="">Selecione uma área</option>
-              @for (row of availableAreas(); track row.area) { <option [value]="row.area">{{ row.area }} ({{ row.published }})</option> }
-            </select>
-          </div>
-          <button type="submit" class="outline" [disabled]="!selectedArea || !!active()">Preparar treino</button>
-        </form>
-        @if (!studiedAreas().length) {
-          <p class="areas-start">Seu desempenho aparece aqui depois das primeiras respostas. Você já pode treinar qualquer área disponível.</p>
-        } @else {
-        <!-- Barras em ordem de atenção: a mais fraca no alto. A barra grossa é o
-             acerto; a fina, quanto da área já foi visto. -->
-        <ol class="areas-list">
-          @for (row of studiedAreas(); track row.area) {
-            <li [class.is-low]="needsAttention(row)" [class.is-empty]="!row.firstAttempts">
-              <div class="areas-name">
-                <strong>{{ row.area }}</strong>
-                @if (needsAttention(row)) {
-                  <span class="areas-flag">Precisa de atenção</span>
-                }
-              </div>
-              <div class="areas-bars" aria-hidden="true">
-                <span class="areas-track"><span class="areas-fill" [style.--value]="ratio(row.firstCorrect, row.firstAttempts)"></span></span>
-                <span class="areas-track is-thin"><span class="areas-fill is-coverage" [style.--value]="coverage(row)"></span></span>
-              </div>
-              <p class="areas-figure">
-                @if (row.firstAttempts) {
-                  <strong>{{ accuracy(row) }}%</strong>
-                  <span>{{ row.firstCorrect }} de {{ row.firstAttempts }} certas</span>
-                } @else {
-                  <strong>—</strong>
-                  <span>sem respostas</span>
-                }
+        <!-- div, não aside: o shell estiliza aside como a barra lateral. -->
+        <div class="home-aside">
+          @if (engagement.state()?.goalChosen && engagement.state(); as g) {
+            <section class="panel goal-panel" aria-label="Meta de hoje">
+              <span class="panel-eyebrow">META DE HOJE</span>
+              <p class="goal-line"><strong>{{ g.today }}</strong> de {{ g.goal }} questões
+                @if (g.today >= g.goal) { <span class="goal-done">✓ batida</span> }</p>
+              <span class="goal-bar" aria-hidden="true"><span [style.--value]="g.today / g.goal"></span></span>
+              @if (g.streak > 0) {
+              <p class="goal-week" [attr.aria-label]="'Sequência: ' + g.streak + (g.streak === 1 ? ' dia' : ' dias')">
+                @for (d of g.days.slice(-7); track d.day) { <i [class.is-met]="d.met" [class.is-partial]="!d.met && d.count > 0"></i> }
+                <span>{{ g.streak }} {{ g.streak === 1 ? "dia seguido" : "dias seguidos" }}</span>
               </p>
-              <p class="areas-meta">
-                {{ row.firstAttempts }} de {{ row.published }} vistas · simulado de {{ simulationSize(row) }} {{ simulationSize(row) === 1 ? "questão" : "questões" }}
-                @if (smallSample(row)) {
-                  <span class="areas-note">Poucas respostas: é só um indício.</span>
-                }
-              </p>
-              <button
-                class="outline"
-                (click)="simulate(row)"
-                [disabled]="!!active()"
-                [attr.aria-label]="'Simular ' + row.area + ': ' + simulationSize(row) + (simulationSize(row) === 1 ? ' questão' : ' questões')"
-              >
-                Simular
-              </button>
-            </li>
+              }
+              <button type="button" class="text-button" (click)="progressHub.emit()">Ver conquistas <span aria-hidden="true">→</span></button>
+            </section>
           }
-        </ol>
-        <p class="areas-legend" aria-hidden="true">
-          <span><i class="areas-key"></i> acerto na primeira resposta</span>
-          <span><i class="areas-key is-coverage"></i> parte da área já vista</span>
-        </p>
+          @if (answeredCount() > 0) {
+          <section class="panel" aria-label="Seu andamento">
+            <span class="panel-eyebrow">SEU ANDAMENTO</span>
+            <h2>Banco de questões</h2>
+            @if (catalog(); as data) {
+              <div class="bars">
+                <div class="bar-row">
+                  <span>Respondidas</span>
+                  <span class="bar-track"
+                    ><span
+                      class="bar-fill"
+                      [style.--value]="ratio(answeredCount(), data.summary.total)"
+                    ></span
+                  ></span>
+                  <span class="bar-value"
+                    >{{ answeredCount() }} de {{ data.summary.total }}</span
+                  >
+                </div>
+                <div class="bar-row">
+                  <span>Acertos</span>
+                  <span class="bar-track"
+                    ><span
+                      class="bar-fill is-success"
+                      [style.--value]="
+                        ratio(
+                          notebook()?.summary?.correct ?? 0,
+                          notebook()?.summary?.answered ?? 0
+                        )
+                      "
+                    ></span
+                  ></span>
+                  <span class="bar-value"
+                    >{{ notebook()?.summary?.correct ?? 0 }} de
+                    {{ notebook()?.summary?.answered ?? 0 }}</span
+                  >
+                </div>
+              </div>
+              <p class="panel-note" [class.is-danger]="incorrectCount() > 0">
+                {{ progressNote() }}
+              </p>
+              @if (incorrectCount()) {
+                <button class="outline" (click)="review.emit()">
+                  Abrir o caderno de erros <span aria-hidden="true">→</span>
+                </button>
+              }
+            }
+          </section>
+
+          }
+          @if (format(); as current) {
+            <section class="panel" aria-labelledby="home-exam-title">
+              <span class="panel-meta">{{ examName() }} · desde {{ current.yearFrom }}</span>
+              <h2 id="home-exam-title">Formato da prova</h2>
+              <p class="format-facts">{{ formatFacts(current) }}</p>
+              <div class="map-parts" role="img" [attr.aria-label]="formatMapLabel(current)">
+                @for (part of formatParts(); track part.label) {
+                  <div class="map-part">
+                    <p class="map-label">
+                      <span>{{ part.label }}</span>
+                      <span>{{ part.count }}</span>
+                    </p>
+                    <div class="map-cells">
+                      @for (cell of part.cells; track cell) {
+                        <span class="map-cell" [style.--cell-index]="cell"></span>
+                      }
+                    </div>
+                  </div>
+                }
+              </div>
+              <p class="panel-note">Formato publicado pela banca para as provas desde {{ current.yearFrom }}; pode mudar.</p>
+              <button class="outline" (click)="editionsHub.emit()">
+                Fazer uma prova completa <span aria-hidden="true">→</span>
+              </button>
+            </section>
+          }
+
+          @if (isEnadeComputing() && !daysLeft()) {
+            <a href="/gabarito-2026" class="home-answer-key" (click)="$event.preventDefault(); answerKey.emit()">
+              Gabarito do ENADE 2026 disponível · preliminar do Inep <span aria-hidden="true">→</span>
+            </a>
+          }
+          @if (mascot.enabled()) {
+            <p class="mascot-intro">
+                <span class="home-mascot-slot" aria-hidden="true">
+                  @if (introPose(); as pose) {
+                    <app-mascot [pose]="pose" [size]="64" [motion]="pose === 'contente' ? 'greet' : 'none'" />
+                  }
+                </span>
+              <span>
+                @if (progress()?.active) { Seu treino está salvo. Retome quando estiver pronto. }
+                @else if (readyErrors()) { Há conceitos esperando uma nova tentativa no caderno. }
+                @else if (justAfterExam()) { Use o caderno de erros para rever suas respostas. }
+                @else if (engagement.state()?.goalChosen && engagement.state(); as goal) {
+                  @if (goal.today < goal.goal) { Faltam {{ goal.goal - goal.today }} questões para sua meta de hoje. }
+                  @else { Sua meta de hoje está feita. Volte quando quiser. }
+                } @else { Escolha uma área e tente lembrar antes de conferir. }
+              </span>
+            </p>
+          }
+          @if (loadNews().length) {
+            <section class="panel home-news" aria-labelledby="home-news-title">
+              <span class="panel-meta">O que mudou</span>
+              <h2 id="home-news-title">Novidades</h2>
+              <ul>
+                @for (item of loadNews(); track item.id) {
+                  <li>@if (!item.seen) { <span class="news-badge">Novo</span> } {{ item.title }}</li>
+                }
+              </ul>
+              <button class="outline" (click)="news.show()">Ver as novidades <span aria-hidden="true">→</span></button>
+            </section>
+          }
+
+        </div>
+      </div>
+
+      <section class="home-areas" aria-labelledby="home-areas-title">
+        <div class="areas-head">
+          <div>
+            <h2 id="home-areas-title">Seu desempenho por área</h2>
+            <p>
+              Conta só a primeira resposta de cada questão.
+              @if (weakest(); as low) {
+                Onde você mais erra:
+                <strong>{{ low.area }}</strong>.
+              }
+            </p>
+          </div>
+          <button class="text-button" (click)="practiceHub.emit()">
+            Montar outro treino <span aria-hidden="true">→</span>
+          </button>
+        </div>
+        @if (!progress()) {
+          <p role="status">Carregando seu desempenho…</p>
+        } @else {
+          <form class="area-practice" (ngSubmit)="simulateSelected()">
+            <div><label for="home-practice-area">Treinar por área</label>
+              <select id="home-practice-area" name="practiceArea" [(ngModel)]="selectedArea">
+                <option value="">Selecione uma área</option>
+                @for (row of availableAreas(); track row.area) { <option [value]="row.area">{{ row.area }} ({{ row.published }})</option> }
+              </select>
+            </div>
+            <button type="submit" class="outline" [disabled]="!selectedArea || !!active()">Preparar treino</button>
+          </form>
+          @if (!studiedAreas().length) {
+            <p class="areas-start">Seu desempenho aparece aqui depois das primeiras respostas. Você já pode treinar qualquer área disponível.</p>
+          } @else {
+          <!-- Barras em ordem de atenção: a mais fraca no alto. A barra grossa é o
+               acerto; a fina, quanto da área já foi visto. -->
+          <ol class="areas-list">
+            @for (row of studiedAreas(); track row.area) {
+              <li [class.is-low]="needsAttention(row)" [class.is-empty]="!row.firstAttempts">
+                <div class="areas-name">
+                  <strong>{{ row.area }}</strong>
+                  @if (needsAttention(row)) {
+                    <span class="areas-flag">Precisa de atenção</span>
+                  }
+                </div>
+                <div class="areas-bars" aria-hidden="true">
+                  <span class="areas-track"><span class="areas-fill" [style.--value]="ratio(row.firstCorrect, row.firstAttempts)"></span></span>
+                  <span class="areas-track is-thin"><span class="areas-fill is-coverage" [style.--value]="coverage(row)"></span></span>
+                </div>
+                <p class="areas-figure">
+                  @if (row.firstAttempts) {
+                    <strong>{{ accuracy(row) }}%</strong>
+                    <span>{{ row.firstCorrect }} de {{ row.firstAttempts }} certas</span>
+                  } @else {
+                    <strong>—</strong>
+                    <span>sem respostas</span>
+                  }
+                </p>
+                <p class="areas-meta">
+                  {{ row.firstAttempts }} de {{ row.published }} vistas · simulado de {{ simulationSize(row) }} {{ simulationSize(row) === 1 ? "questão" : "questões" }}
+                  @if (smallSample(row)) {
+                    <span class="areas-note">Poucas respostas: é só um indício.</span>
+                  }
+                </p>
+                <button
+                  class="outline"
+                  (click)="simulate(row)"
+                  [disabled]="!!active()"
+                  [attr.aria-label]="'Simular ' + row.area + ': ' + simulationSize(row) + (simulationSize(row) === 1 ? ' questão' : ' questões')"
+                >
+                  Simular
+                </button>
+              </li>
+            }
+          </ol>
+          <p class="areas-legend" aria-hidden="true">
+            <span><i class="areas-key"></i> acerto na primeira resposta</span>
+            <span><i class="areas-key is-coverage"></i> parte da área já vista</span>
+          </p>
+          }
+          @if (active()) {
+            <p class="areas-hint">Para começar um simulado, termine ou retome o treino em andamento.</p>
+          }
         }
-        @if (active()) {
-          <p class="areas-hint">Para começar um simulado, termine ou retome o treino em andamento.</p>
-        }
-      }
-    </section>
+      </section>
 
     }
 
