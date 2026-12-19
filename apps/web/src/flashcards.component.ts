@@ -1,6 +1,7 @@
 import { requestJson } from "./api-request";
 import { Component, ElementRef, HostListener, Injector, Input, afterNextRender, computed, inject, signal } from "@angular/core";
 import { EngagementService } from "./engagement.service";
+import { ReadingPreferences } from "./reading-preferences";
 import { MascotComponent } from "./mascot.component";
 
 // Flashcards (FLASH-1). Prática de recuperação (tentar lembrar antes de ver a
@@ -37,6 +38,8 @@ export class FlashcardsComponent {
   private host: ElementRef<HTMLElement> = inject(ElementRef);
   private injector = inject(Injector);
   private engagement = inject(EngagementService);
+  private readonly reading = inject(ReadingPreferences);
+  readonly shortcuts = computed(() => this.reading.prefs().shortcuts);
   readonly grades = GRADES;
   readonly intervalLabel = intervalLabel;
   readonly details = signal(false);
@@ -101,12 +104,17 @@ export class FlashcardsComponent {
   }
 
   flip() {
-    if (this.current() && !this.saving()) this.flipped.set(!this.flipped());
+    if (!this.current() || this.saving()) return;
+    this.flipped.update(flipped => !flipped);
+    // O botão "Mostrar resposta" sai da tela. O cartão passa a anunciar a
+    // resposta e o próximo Tab leva às avaliações, sem marcar nenhuma.
+    this.focus(".flash-card");
   }
 
   async rate(grade: Grade) {
     const card = this.current();
     if (!card || !this.flipped() || this.saving()) return;
+    this.error.set("");
     this.saving.set(true);
     try {
       await requestJson(`/api/flashcards/${card.id}/review`, {
@@ -118,7 +126,8 @@ export class FlashcardsComponent {
       const rest = this.queue().slice(1);
       this.queue.set(grade === 1 ? [...rest, { ...card, isNew: false, preview: [10, 10, 1440, 2880] }] : rest);
       this.flipped.set(false);
-      if (!this.queue().length) await this.finish();
+      if (this.current()) this.focus(".flash-card");
+      else await this.finish();
       void this.engagement.refresh();
     } catch (error) {
       this.error.set(error instanceof Error ? error.message : "Não foi possível confirmar a revisão. Mantenha esta página aberta e tente novamente.");
@@ -143,8 +152,14 @@ export class FlashcardsComponent {
 
   /** Espaço vira o cartão; 1 a 4 dão a nota (depois de virar). */
   @HostListener("document:keydown", ["$event"]) keys(event: KeyboardEvent) {
-    if (!this.current() || (event.target as HTMLElement)?.closest("input, textarea, select")) return;
-    if (event.key === " " && !(event.target as HTMLElement)?.closest("button")) { event.preventDefault(); this.flip(); }
+    if (!this.current() || !this.shortcuts() || event.defaultPrevented || event.repeat || event.isComposing ||
+        event.ctrlKey || event.metaKey || event.altKey || event.shiftKey || document.querySelector("dialog[open]")) return;
+
+    // Não capturar teclas da navegação nem substituir o Espaço nativo dos botões.
+    const target = event.target;
+    if (!(target instanceof HTMLElement) || target.isContentEditable || target.closest("input, textarea, select, [role=textbox]")) return;
+    if (target !== document.body && !this.host.nativeElement.contains(target)) return;
+    if (event.key === " " && !target.closest("button, a, summary")) { event.preventDefault(); this.flip(); }
     const grade = GRADES.find((g) => g.key === event.key);
     if (grade && this.flipped()) { event.preventDefault(); void this.rate(grade.grade); }
   }
@@ -159,6 +174,7 @@ export class FlashcardsComponent {
   private focus(selector: string) {
     // Cada troca de tela começa no topo; o foco não rola (no celular o topo fixo cobria o cartão).
     afterNextRender(() => {
+      if (document.querySelector("dialog[open]")) return;
       window.scrollTo({ top: 0 });
       this.host.nativeElement.querySelector<HTMLElement>(selector)?.focus({ preventScroll: true });
     }, { injector: this.injector });
