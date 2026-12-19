@@ -1,0 +1,448 @@
+{
+  "document": "enade-2021-gti-exam",
+  "examSha256": "07821239b6a987923d85bc7923b13db556eff546e99ea139f32a1ef8476e0653",
+  "cropsManifestSha256": "6d1954d9c5a57b2ea77253f8a49a94503f80a5c8008db52b52f61a98e5444c38",
+  "extractor": "antigravity",
+  "explainer": "antigravity-enade-2026-12-04",
+  "reviewer": "claude-review-enade-2021-gti",
+  "harness": {
+    "extractor": "antigravity",
+    "explainer": "antigravity",
+    "reviewer": "claude-code"
+  },
+  "reviewedAt": "2026-12-12T23:30:00Z",
+  "items": [
+    {
+      "key": "Q9",
+      "verdict": "APPROVED",
+      "fragments": [
+        "353ab362354e5d181e14e25803938b4a7c3bd1c85e9332f61d57ee555684f311"
+      ],
+      "answer": "C",
+      "optionCount": 5,
+      "area": "Engenharia de software",
+      "subject": "Escopo e renegociação de requisitos no corte de custos",
+      "notes": "Letra resolvida pelo enunciado e pelo recorte antes de ler a explicação. Definir escopo com as partes interessadas: negociar requisitos com direção e demais gerentes (C). Letra conferida no Gabarito Definitivo do Inep (2021_GB_tecnologia_gestao_tecnologia_informacao.pdf, 9e2c73a5), baixado e com SHA igual ao do catálogo.",
+      "studentNote": "",
+      "explanation": "O texto-base destaca que definir objetivos, escopo, soluções alternativas e restrições em conjunto com as partes interessadas precede o cálculo preciso de custos, riscos e cronograma de um projeto de software.\n\nA alternativa C está correta: diante da redução orçamentária de 25% comunicada pela direção enquanto módulos são desenvolvidos simultaneamente por várias equipes, cabe aos gerentes de cada módulo reunir-se com a direção e demais gerentes para revisar globalmente os requisitos e negociar o que pode ser cortado ou adiado preservando a coerência do sistema integrado.\n\nAs demais opções falham por ignorar essa coordenação: A mantém o escopo inalterado esperando cortes posteriores; B repassa arbitrariamente cortes de 25% de tarefas para cada desenvolvedor sem visão integrada; D altera equipes por redução salarial sem revisar escopo/restrições; e E tenta transferir o corte a outros setores sem negociar requisitos.",
+      "explanationCheck": "OK",
+      "explanationNote": ""
+    },
+    {
+      "key": "Q10",
+      "verdict": "APPROVED",
+      "fragments": [
+        "a9ed6dcd820736a58de22779620152f14f940347108aa5455ab9812cdc68baab"
+      ],
+      "answer": "D",
+      "optionCount": 5,
+      "area": "Sociedade e ética",
+      "subject": "Privacidade da informação em códigos de ética de TI",
+      "notes": "Letra resolvida pelo enunciado e pelo recorte antes de ler a explicação. Na divisão de Turban, I é exatidão e III é acessibilidade; privacidade: II, IV e V. Letra conferida no Gabarito Definitivo do Inep (2021_GB_tecnologia_gestao_tecnologia_informacao.pdf, 9e2c73a5), baixado e com SHA igual ao do catálogo.",
+      "studentNote": "",
+      "explanation": "A questão trata de códigos de ética corporativos voltados à categoria **privacidade da informação** (coleta, armazenamento e disseminação de dados pessoais).\n\nA alternativa D está correta (II, IV e V). Em II, definir limites à vigilância exercida pelo empregador sobre funcionários relaciona-se diretamente à privacidade no ambiente corporativo (verdadeira). Em IV, regular quais informações podem ser divulgadas a usuários trata diretamente da disseminação autorizada de dados (verdadeira). Em V, estabelecer quais dados ficam armazenados em bancos de dados e sob qual nível de proteção compõe as diretrizes de guarda e privacidade informacional (verdadeira).\n\nJá I trata da categoria **precisão** (exatidão, fidelidade e autenticidade da informação — falsa), e III trata da categoria **acesso** (alocação e permissão aos canais de informação — falsa). Por isso A, B, C e E ficam descartadas.",
+      "explanationCheck": "OK",
+      "explanationNote": ""
+    },
+    {
+      "key": "Q11",
+      "verdict": "APPROVED",
+      "fragments": [
+        "b0ae2d4b433de4aadd97a28aaf157505fc04b94510dea4e1ec27f1e151990c75"
+      ],
+      "answer": "C",
+      "optionCount": 5,
+      "area": "Engenharia de software",
+      "subject": "Estratégia de testes: integração, regressão e esforço",
+      "notes": "Letra resolvida pelo enunciado e pelo recorte antes de ler a explicação. Muitas interfaces, módulos acrescentados e carga concorrente: integração, regressão e esforço (C). Letra conferida no Gabarito Definitivo do Inep (2021_GB_tecnologia_gestao_tecnologia_informacao.pdf, 9e2c73a5), baixado e com SHA igual ao do catálogo.",
+      "studentNote": "",
+      "explanation": "O sistema descrito apresenta três exigências específicas: grande número de interfaces entre componentes, inclusão/modificação frequente de módulos ao longo do projeto e elevado volume simultâneo de usuários e concorrência com outros sistemas.\n\nA alternativa C está correta: os testes de **integração** verificam a comunicação entre o grande número de interfaces e novos módulos acoplados; os testes de **regressão** garantem que modificações e acréscimos de módulos não quebrem funcionalidades já validadas; e os testes de **esforço** (*stress* / carga extrema) avaliam comportamento e limites do sistema sob grande volume de usuários e concorrência simultânea.\n\nAs alternativas A, B, D e E falham ao omitir testes de regressão (cruciais diante de evoluções/modificações frequentes) ou testes de esforço/desempenho adequados à concorrência, priorizando testes unitários/caixa-branca ou recuperação sem cobrir o conjunto completo das restrições apontadas.",
+      "explanationCheck": "OK",
+      "explanationNote": ""
+    },
+    {
+      "key": "Q12",
+      "verdict": "APPROVED",
+      "fragments": [
+        "9f21d752b4606064221dc88fc92d6beb4d5e6dee7b75a8d97d6df25374215199"
+      ],
+      "answer": "B",
+      "optionCount": 5,
+      "area": "Redes",
+      "subject": "Protocolos de aplicação e transporte no acesso web",
+      "notes": "Letra resolvida pelo enunciado e pelo recorte antes de ler a explicação. Aplicação HTTP com SSL/TLS sobre TCP: B. Letra conferida no Gabarito Definitivo do Inep (2021_GB_tecnologia_gestao_tecnologia_informacao.pdf, 9e2c73a5), baixado e com SHA igual ao do catálogo.",
+      "studentNote": "",
+      "explanation": "No acesso de um cliente via navegador web a um site de comércio eletrônico na arquitetura TCP/IP, trafegam protocolos voltados à transferência segura de páginas web (camada de aplicação com segurança de sessão) sobre transporte confiável orientado a conexão.\n\nA alternativa B está correta (`HTTP, SSL/TLS e TCP`): o navegador comunica-se com o servidor via protocolo de aplicação HTTP, protegido criptograficamente por SSL/TLS (HTTPS — essencial para transações de comércio eletrônico), utilizando o protocolo TCP na camada de transporte para entrega ordenada e confiável dos dados.\n\nAs outras opções contêm erros de função ou camada: A e C substituem TCP por UDP (transporte não confiável inadequado ao HTTP tradicional / comércio eletrônico, além de A citar SSH de acesso remoto via terminal); D e E confundem o sistema de hipermídia WWW com nome de protocolo e citam IP (camada de rede) ou SSH (terminal remoto).",
+      "explanationCheck": "OK",
+      "explanationNote": ""
+    },
+    {
+      "key": "Q13",
+      "verdict": "APPROVED",
+      "fragments": [
+        "5c1ee6b559346cf5df3dab483314fb597f04e3457ae1918dfe99fccad7b09a6a"
+      ],
+      "answer": "B",
+      "optionCount": 5,
+      "area": "Engenharia de software",
+      "subject": "Modelos de processo de software: cascata versus incremental",
+      "notes": "Letra resolvida pelo enunciado e pelo recorte antes de ler a explicação. I e II verdadeiras; II descreve o modelo incremental e não explica a cascata: B. Letra conferida no Gabarito Definitivo do Inep (2021_GB_tecnologia_gestao_tecnologia_informacao.pdf, 9e2c73a5), baixado e com SHA igual ao do catálogo.",
+      "studentNote": "",
+      "explanation": "A questão compara o modelo em cascata (fases sequenciais distintas de especificação, desenvolvimento, validação e evolução) com o modelo incremental (versão inicial rápida refinada por ciclos de *feedback* com o cliente).\n\nA alternativa B está correta (asserções I e II verdadeiras, mas II não justifica I). A asserção I é verdadeira: o modelo em cascata concentra a validação de entrega após a construção completa em estágios finais, não prevendo validação contínua pelo cliente em todas as fases intermediárias. A asserção II também é verdadeira: no desenvolvimento incremental, entregas rápidas e incrementos sucessivos permitem validar cedo e alinhar o produto às necessidades do cliente.\n\nContudo, II não explica a causa de I — elas contrastam características distintas de dois modelos diferentes (a ausência de validação contínua na cascata não decorre de o modelo incremental fazê-lo), tornando A incorreta.",
+      "explanationCheck": "OK",
+      "explanationNote": ""
+    },
+    {
+      "key": "Q14",
+      "verdict": "APPROVED",
+      "fragments": [
+        "809588938205c4345408137725e0987ead4207bd4633c152efdf5143e16b7f35"
+      ],
+      "answer": "E",
+      "optionCount": 5,
+      "area": "Banco de dados",
+      "subject": "Modelagem ER, conectividade e normalização de pedidos",
+      "notes": "Letra resolvida pelo enunciado e pelo recorte antes de ler a explicação. Item Pedido decompõe o N:N; Item Pedido N–1 Produto: E. Letra conferida no Gabarito Definitivo do Inep (2021_GB_tecnologia_gestao_tecnologia_informacao.pdf, 9e2c73a5), baixado e com SHA igual ao do catálogo.",
+      "studentNote": "",
+      "explanation": "A planilha desnormalizada mistura atributos do cliente (`Cliente, CPF, Endereço, Telefone`), do pedido (`Nro Pedido, Data, Valor Total`) e de cada produto vendido dentro do pedido (`Nro Item Pedido, Produto, Qtd, Valor unitário`). Como um mesmo `Pedido` pode conter vários produtos e um mesmo `Produto` pode aparecer em muitos pedidos, a normalização exige decompor o relacionamento N:M usando a entidade associativa `Item Pedido`.\n\nA alternativa E está correta: um `Cliente` faz `1:N` `Pedido` (`1` cliente faz `N` pedidos); um `Pedido` possui `1:N` `Item Pedido` (`1` pedido agrupa `N` itens); e um `Produto` associa-se em `1:N` com `Item Pedido` (`N` itens apontam para `1` produto cadastrado — logo `Item Pedido` `(N)` liga-se a `Produto` `(1)`).\n\nA e B omitem a entidade `Item Pedido` necessária para `Nro Item Pedido` e `Qtd`; C inverte para `Item Pedido 1:N Produto`; e D mantém `N:N` sem decompor o lado de `Produto`.",
+      "explanationCheck": "OK",
+      "explanationNote": ""
+    },
+    {
+      "key": "Q15",
+      "verdict": "APPROVED",
+      "fragments": [
+        "cf8a9952706beee3c5ba0097974e8d184097403b32ab076a8e50ec40f56d4cbd"
+      ],
+      "answer": "A",
+      "optionCount": 5,
+      "area": "Sistemas distribuídos",
+      "subject": "Software como Serviço (SaaS) em computação em nuvem",
+      "notes": "Letra resolvida pelo enunciado e pelo recorte antes de ler a explicação. SaaS na nuvem, acessado por navegador e mantido pelo provedor: A. Letra conferida no Gabarito Definitivo do Inep (2021_GB_tecnologia_gestao_tecnologia_informacao.pdf, 9e2c73a5), baixado e com SHA igual ao do catálogo.",
+      "studentNote": "",
+      "explanation": "A questão analisa a estrutura técnica e operacional do modelo de computação em nuvem SaaS (*Software as a Service*), exemplificado por ferramentas corporativas acessadas pela internet.\n\nA alternativa A está correta (asserções I e II verdadeiras, e II justifica I). A asserção I é verdadeira porque aplicações SaaS são hospedadas centralmente na nuvem para atender simultaneamente a múltiplos clientes corporativos ou individuais sem exigir instalação e processamento locais pesados. A asserção II também é verdadeira porque os clientes acessam o aplicativo diretamente por navegadores web (clientes leves), enquanto toda a administração de rede, sistemas operacionais, servidores físicos/virtuais e armazenamento fica a cargo do provedor de serviços.\n\nAlém disso, II justifica exatamente por que o modelo SaaS descrito em I funciona como alternativa viável ao processamento local: ao delegar toda a infraestrutura ao provedor via acesso em navegador, o cliente consome apenas o serviço hospedado na nuvem.",
+      "explanationCheck": "OK",
+      "explanationNote": ""
+    },
+    {
+      "key": "Q16",
+      "verdict": "APPROVED",
+      "fragments": [
+        "416059878ddc209ddb92908fe45d0413405794529163196a6ec3abe4279b7eca"
+      ],
+      "answer": "B",
+      "optionCount": 5,
+      "area": "Sistemas de informação",
+      "subject": "Ciência de dados, cognição e vieses na tomada de decisão",
+      "notes": "Letra resolvida pelo enunciado e pelo recorte antes de ler a explicação. Mais informação não garante decisão melhor; a apresentação influencia: II e IV. Letra conferida no Gabarito Definitivo do Inep (2021_GB_tecnologia_gestao_tecnologia_informacao.pdf, 9e2c73a5), baixado e com SHA igual ao do catálogo.",
+      "studentNote": "",
+      "explanation": "Os textos contrastam o suporte de dados e Big Data na decisão estratégica (Texto I) com as limitações racionais e cognitivas humanas descritas no processo decisório (Texto II).\n\nA alternativa B está correta (II e IV). Em II, como a qualidade bruta dos dados não basta e a mente humana interpreta a informação para decidir, recursos e abordagens visuais facilitam a compreensão e qualificam a tomada de decisão (verdadeira). Em IV, heurísticas cognitivas que simplificam escolhas rápidas ignorando parte das evidências podem gerar vieses sistemáticos e prejudicar decisões não totalmente racionais (verdadeira).\n\nEm I, maior volume bruto de informações não assegura melhores decisões sem filtragem e interpretação qualificada (falsa). Em III, contradiz diretamente os processos cognitivos ao afirmar que o formato de apresentação não influencia o decisor (falsa). Por isso A, C, D e E são incorretas.",
+      "explanationCheck": "OK",
+      "explanationNote": ""
+    },
+    {
+      "key": "Q17",
+      "verdict": "APPROVED",
+      "fragments": [
+        "14c459bda55d093b4d73c60d1ed1e4cf371a4b2d1955d510657076ca19376c60"
+      ],
+      "answer": "D",
+      "optionCount": 5,
+      "area": "Sistemas de informação",
+      "subject": "Conceito de Business Intelligence (BI)",
+      "notes": "Letra resolvida pelo enunciado e pelo recorte antes de ler a explicação. BI como infraestrutura de armazenamento, integração e análise para decisão: D. Letra conferida no Gabarito Definitivo do Inep (2021_GB_tecnologia_gestao_tecnologia_informacao.pdf, 9e2c73a5), baixado e com SHA igual ao do catálogo.",
+      "studentNote": "",
+      "explanation": "O enunciado apresenta *Business Intelligence* (BI) e análise de dados como meios de entregar a informação correta aos gestores no momento oportuno para apoiar a decisão organizacional.\n\nA alternativa D está correta: BI engloba uma arquitetura e infraestrutura integrada voltada ao armazenamento consolidado (como *data warehouses*), integração, geração de relatórios, painéis e análise de dados oriundos do ambiente empresarial com informações relevantes para apoiar decisões estratégicas e táticas.\n\nAs demais alternativas definem outros conceitos ou subconjuntos restritos: A descreve sistemas de processamento de transações (SPT/OLTP) operacionais; B descreve sistemas integrados de gestão empresarial (ERP) unificando áreas funcionais; C reduz o BI a uma ferramenta sobre dados apenas transacionais brutos; e E descreve gerenciamento da cadeia de suprimentos (SCM) com fornecedores.",
+      "explanationCheck": "OK",
+      "explanationNote": ""
+    },
+    {
+      "key": "Q18",
+      "verdict": "APPROVED",
+      "fragments": [
+        "7638d68fa7501faae412982302f02335c5461e28e10d1bb6ba5031cfc91b0a51"
+      ],
+      "answer": "E",
+      "optionCount": 5,
+      "area": "Sistemas de informação",
+      "subject": "Seleção, implantação e motivação estratégica de sistemas ERP",
+      "notes": "Letra resolvida pelo enunciado e pelo recorte antes de ler a explicação. Análise de processos precede a aquisição: I, II e IV. Letra conferida no Gabarito Definitivo do Inep (2021_GB_tecnologia_gestao_tecnologia_informacao.pdf, 9e2c73a5), baixado e com SHA igual ao do catálogo.",
+      "studentNote": "",
+      "explanation": "A questão aborda critérios de contratação, implantação e objetivos estratégicos de sistemas integrados ERP (*Enterprise Resource Planning*) baseados em dados centralizados.\n\nA alternativa E está correta (I, II e IV). Em I, escolher fornecedores sem rigor e sem observar critérios pré-estabelecidos compromete a implantação e gera conflitos entre contratante e fornecedor (verdadeira). Em II, postura ética, qualidade dos serviços e capacidade evolutiva do fornecedor devem nortear a seleção alinhada aos requisitos de negócio (verdadeira). Em IV, organizações implantam ERPs tanto para substituir sistemas legados obsoletos quanto para integrar dados transacionais dispersos em uma base única (verdadeira).\n\nA afirmação III está incorreta porque a análise e o redesenho dos processos organizacionais devem ocorrer **antes** da aquisição e implantação definitiva do ERP (e não somente após a compra), para assegurar aderência entre sistema e negócio — descartando B, C e D.",
+      "explanationCheck": "OK",
+      "explanationNote": ""
+    },
+    {
+      "key": "Q19",
+      "verdict": "APPROVED",
+      "fragments": [
+        "0f000bd2efe094bd95c5a61e4779db7d5146106fb091d40308ce4628bfad5143"
+      ],
+      "answer": "C",
+      "optionCount": 5,
+      "area": "Engenharia de software",
+      "subject": "Papéis e cerimônias da metodologia ágil Scrum",
+      "notes": "Letra resolvida pelo enunciado e pelo recorte antes de ler a explicação. Composição do time não muda na Sprint; revisão do processo é na retrospectiva: III e IV. Letra conferida no Gabarito Definitivo do Inep (2021_GB_tecnologia_gestao_tecnologia_informacao.pdf, 9e2c73a5), baixado e com SHA igual ao do catálogo.",
+      "studentNote": "",
+      "explanation": "A questão avalia papéis (*Product Owner*, *ScrumMaster*, time) e eventos (*Sprint*, *Daily Scrum*, planejamento) do método ágil Scrum.\n\nA alternativa C está correta (III e IV). A afirmação III define corretamente a reunião diária (*Daily Scrum*) como evento curto de até 15 minutos voltado ao alinhamento diário sobre o que foi concluído, o plano até a reunião seguinte e eventuais impedimentos (verdadeira). A afirmação IV descreve corretamente o *Product Owner* como responsável por gerir, esclarecer, disponibilizar e priorizar o *Product Backlog* para orientar as entregas de valor do projeto (verdadeira).\n\nJá I é falsa porque alterar composição do time ou metas de qualidade no meio da *Sprint* compromete o foco do ciclo (e o *ScrumMaster* é facilitador, não gerente controlador); e II é falsa porque revisar práticas de processo para melhoria contínua ocorre na **Retrospectiva da Sprint**, não na reunião de planejamento.",
+      "explanationCheck": "OK",
+      "explanationNote": ""
+    },
+    {
+      "key": "Q20",
+      "verdict": "APPROVED",
+      "fragments": [
+        "90bc53d0a677533adfe69466c2d9f03713a2b29e4ac18e8fc692a26ade9ab208"
+      ],
+      "answer": "A",
+      "optionCount": 5,
+      "area": "Programação",
+      "subject": "Expressão lógica composta em pseudocódigo",
+      "notes": "Letra resolvida pelo enunciado e pelo recorte antes de ler a explicação. Conjunção com limites inclusivos sobre salario: A. Letra conferida no Gabarito Definitivo do Inep (2021_GB_tecnologia_gestao_tecnologia_informacao.pdf, 9e2c73a5), baixado e com SHA igual ao do catálogo.",
+      "studentNote": "",
+      "explanation": "No pseudocódigo `\"bonus_salarial_1\"`, a linha 03 declara as variáveis `salario, bonus : real`, e a linha 05 lê a entrada via `leia(salario)`. O critério para conceder o bônus de 10% exige que o salário esteja na faixa **entre 1.045,00 e 1.544,00 reais, inclusive** (ou seja, simultaneamente `>= 1045.00` e `<= 1544.00`).\n\nA alternativa A está correta: `se((salario >= 1045.00) e (salario <= 1544.00)) entao` utiliza exatamente a variável declarada (`salario`), os operadores relacionais inclusivos pedidos (`>=`, `<=`) e o conectivo lógico de conjunção `e` listado no enunciado.\n\nNas demais alternativas: B emprega disjunção `ou` (aceitaria qualquer valor real); C e E referenciam variável inexistente `valor`; e D erra os limites (`>= 1046.00` e `< 1545.00`, excluindo 1045,00 e centavos acima de 1544,00) além de empregar `ou`.",
+      "explanationCheck": "OK",
+      "explanationNote": "Aceita. Detalhe em D: os limites \">= 1046.00\" e \"< 1545.00\" excluiriam 1045,00 a 1045,99 e incluiriam (não excluiriam) 1544,01 a 1544,99. Com \"ou\", D aceita qualquer valor."
+    },
+    {
+      "key": "Q21",
+      "verdict": "APPROVED",
+      "fragments": [
+        "5297b9e73d793f188f52321e273cbdaa07230dbc5f2e5a4ac16492ff9ab05412"
+      ],
+      "answer": "E",
+      "optionCount": 5,
+      "area": "Sistemas de informação",
+      "subject": "Objetivos, benefícios e natureza não prescritiva do ITIL",
+      "notes": "Letra resolvida pelo enunciado e pelo recorte antes de ler a explicação. ITIL é conjunto de boas práticas, não metodologia prescritiva: II, III e IV. Letra conferida no Gabarito Definitivo do Inep (2021_GB_tecnologia_gestao_tecnologia_informacao.pdf, 9e2c73a5), baixado e com SHA igual ao do catálogo.",
+      "studentNote": "",
+      "explanation": "O texto apresenta o ITIL (*Information Technology Infrastructure Library*) como biblioteca de boas práticas para alinhar o gerenciamento de serviços de TI às demandas do negócio.\n\nA alternativa E está correta (II, III e IV). Em II, o ITIL promove transparência e vocabulário compartilhado sobre níveis de serviço entre TI e áreas de negócio (verdadeira). Em III, seus processos estruturados facilitam identificar pontos falhos e implantar ciclos de melhoria contínua (verdadeira). Em IV, a padronização orientada a serviços eleva a qualidade operacional e a entrega de valor ao cliente (verdadeira).\n\nA afirmação I é falsa porque o ITIL consiste em um conjunto de **boas práticas flexíveis e adaptáveis** (não em uma metodologia rígida ou prescritiva que imponha detalhadamente passo a passo fixo para qualquer empresa), invalidando A, B e D.",
+      "explanationCheck": "OK",
+      "explanationNote": ""
+    },
+    {
+      "key": "Q22",
+      "verdict": "APPROVED",
+      "fragments": [
+        "13769f35162df5b48588b015619b8ce4f0a81acaaa9ec098bc5e4dd202b09828"
+      ],
+      "answer": "B",
+      "optionCount": 5,
+      "area": "Sistemas de informação",
+      "subject": "Melhoria Continuada de Serviço no ITIL",
+      "notes": "Letra resolvida pelo enunciado e pelo recorte antes de ler a explicação. Gestão da qualidade para melhorar serviço, eficiência e continuidade: B. Letra conferida no Gabarito Definitivo do Inep (2021_GB_tecnologia_gestao_tecnologia_informacao.pdf, 9e2c73a5), baixado e com SHA igual ao do catálogo.",
+      "studentNote": "",
+      "explanation": "A questão solicita caracterizar a etapa de Melhoria Continuada de Serviço (*Continual Service Improvement* — CSI) dentro do ciclo de vida dos serviços do ITIL.\n\nA alternativa B está correta: a Melhoria Continuada de Serviço orienta, por meio de princípios, práticas e métodos de gerenciamento da qualidade, como medir, analisar e aprimorar continuamente a qualidade dos serviços, a eficiência operacional e o alinhamento contínuo com o negócio.\n\nAs outras alternativas descrevem as demais etapas do ciclo de vida do ITIL: A corresponde à **Operação de Serviço** (atividades cotidianas de entrega e suporte); C corresponde à **Estratégia de Serviço** (ativos estratégicos, políticas e diretrizes); D corresponde à **Transição de Serviço** (implantação de serviços novos/alterados, mudanças, configuração e liberação); e E enfatiza concepção/desenho e mudanças amplas de gerenciamento mais associadas ao desenho/transição.",
+      "explanationCheck": "OK",
+      "explanationNote": "Aceita. O descarte de E é vago (\"mais associadas ao desenho/transição\"). Dizer que orientar o desenvolvimento dos serviços e das práticas de gerenciamento é atribuição do Desenho de Serviço."
+    },
+    {
+      "key": "Q23",
+      "verdict": "APPROVED",
+      "fragments": [
+        "74720c5511b988285fe52e2ce32073bf00e56bb4883e16be985e6c1a53013e2e"
+      ],
+      "answer": "E",
+      "optionCount": 5,
+      "area": "Sistemas de informação",
+      "subject": "Fases do ciclo de vida de serviços segundo o ITIL",
+      "notes": "Letra resolvida pelo enunciado e pelo recorte antes de ler a explicação. II descreve a Transição, não o Desenho: I, III e IV. Letra conferida no Gabarito Definitivo do Inep (2021_GB_tecnologia_gestao_tecnologia_informacao.pdf, 9e2c73a5), baixado e com SHA igual ao do catálogo.",
+      "studentNote": "",
+      "explanation": "A questão avalia as atribuições das fases do ciclo de vida de gerenciamento de serviços em TI segundo a biblioteca ITIL.\n\nA alternativa E está correta (I, III e IV). Em I, a **Estratégia de Serviço** define direcionamento estratégico, clientes-alvo e portfólio de serviços (verdadeira). Em III, a **Transição de Serviço** estrutura recursos, testes e implantações para colocar serviços novos ou modificados em produção garantindo fidelidade aos requisitos definidos na Estratégia e no Desenho (verdadeira). Em IV, a **Operação de Serviço** executa a entrega diária em que clientes e usuários consomem o serviço e percebem seu valor efetivo (verdadeira).\n\nA afirmação II está incorreta por atribuir ao **Desenho de Serviço** atividades de planejamento e execução de mudanças e implantações de liberações em produção — responsabilidades que pertencem à fase de **Transição de Serviço**, descartando A, B e D.",
+      "explanationCheck": "OK",
+      "explanationNote": ""
+    },
+    {
+      "key": "Q24",
+      "verdict": "APPROVED",
+      "fragments": [
+        "dde64c7be4d950c67a64cd2775102c29399382ed37e574c6a847c4f2867bb9d3"
+      ],
+      "answer": "B",
+      "optionCount": 5,
+      "area": "Sociedade e ética",
+      "subject": "Impactos sociais e éticos das tecnologias digitais",
+      "notes": "Letra resolvida pelo enunciado e pelo recorte antes de ler a explicação. III nega impacto social da desinformação; II trata o crime como efeito da tecnologia: I e IV. Letra conferida no Gabarito Definitivo do Inep (2021_GB_tecnologia_gestao_tecnologia_informacao.pdf, 9e2c73a5), baixado e com SHA igual ao do catálogo.",
+      "studentNote": "",
+      "explanation": "A partir do texto sobre ética na tecnologia, analisa-se como o avanço tecnológico acelera impactos sociais positivos e dilemas morais pré-existentes na sociedade.\n\nA alternativa B está correta (I e IV, apenas). A afirmação I é verdadeira porque a internet e as tecnologias da informação ampliam conexões sociais e fluxos colaborativos em rede. A afirmação IV também é verdadeira: o uso excessivo de telas e aparelhos móveis conectados associa-se a prejuízos documentados à saúde física (sedentarismo, distúrbios do sono) e emocional.\n\nA afirmação II falha diante do texto ao colocar os crimes cibernéticos simplesmente como consequência causada pelo avanço tecnológico (o texto ressalta que dilemas éticos preexistem e não são exclusividade da tecnologia, que apenas amplia proporção e velocidade). A afirmação III falha grosseiramente ao dissociar a disseminação de informações falsas de impactos sociais graves.",
+      "explanationCheck": "OK",
+      "explanationNote": ""
+    },
+    {
+      "key": "Q25",
+      "verdict": "APPROVED",
+      "fragments": [
+        "57b24d86e113132a3aeb29492045f1c6ad46f39e179ffb985ab11d21096f8bb7"
+      ],
+      "answer": "D",
+      "optionCount": 5,
+      "area": "Engenharia de software",
+      "subject": "Atividades fundamentais do processo de software",
+      "notes": "Letra resolvida pelo enunciado e pelo recorte antes de ler a explicação. Especificação define requisitos, não projeta nem programa: II e III. Letra conferida no Gabarito Definitivo do Inep (2021_GB_tecnologia_gestao_tecnologia_informacao.pdf, 9e2c73a5), baixado e com SHA igual ao do catálogo.",
+      "studentNote": "",
+      "explanation": "A questão examina três atividades fundamentais da Engenharia de Software: especificação, validação e evolução.\n\nA alternativa D está correta (II e III, apenas). Na afirmação II, a **Validação de Software** verifica e assegura junto ao cliente que o sistema construído atende aos requisitos e expectativas especificados (verdadeira). Na afirmação III, a **Evolução do Software** engloba a manutenção e modificação contínua do produto para adaptá-lo a mudanças nas necessidades dos clientes e nas condições de mercado (verdadeira).\n\nJá a afirmação I está incorreta ao misturar papéis das atividades fundamentais: **Especificação de Software** define o que o sistema deve fazer e suas restrições operacionais (requisitos); o ato de **projetar e programar** o software constitui a fase subsequente de **Projeto e Implementação** (desenvolvimento).",
+      "explanationCheck": "OK",
+      "explanationNote": ""
+    },
+    {
+      "key": "Q26",
+      "verdict": "APPROVED",
+      "fragments": [
+        "1e89e4ce3c626f5ddd9cb5cccbb184b69d69c907b77db067e773f7fddb3aceb9"
+      ],
+      "answer": "A",
+      "optionCount": 5,
+      "area": "Segurança",
+      "subject": "Política de Segurança e Política de Uso Aceitável",
+      "notes": "Letra resolvida pelo enunciado e pelo recorte antes de ler a explicação. A política de segurança origina a de uso aceitável, que II descreve: A. Letra conferida no Gabarito Definitivo do Inep (2021_GB_tecnologia_gestao_tecnologia_informacao.pdf, 9e2c73a5), baixado e com SHA igual ao do catálogo.",
+      "studentNote": "",
+      "explanation": "A questão analisa a hierarquia documental da segurança da informação baseada em padrões como a ISO 27001, relacionando a Política de Segurança da Informação (PSI) corporativa às políticas específicas derivadas, como a Política de Uso Aceitável (AUP).\n\nA alternativa A está correta (asserções I e II verdadeiras, e II justifica I). Na asserção I, a Política de Segurança define a postura global e desdobra-se em normas e políticas derivadas que disciplinam permissões de acesso e condutas permitidas sobre ativos de informação (verdadeira). Na asserção II, a Política de Uso Aceitável materializa exatamente esse detalhamento ao especificar regras aceitáveis de uso para computadores, dispositivos sem fio, telefonia e acesso à internet (verdadeira).\n\nPor definir diretamente como os usuários utilizam os recursos sob o guarda-chuva da PSI, II exemplifica e justifica por que a Política de Segurança origina essas políticas específicas (I).",
+      "explanationCheck": "OK",
+      "explanationNote": ""
+    },
+    {
+      "key": "Q27",
+      "verdict": "APPROVED",
+      "fragments": [
+        "71fc11caf5ea289d4e2f07affb9079bdc5aeb6622e9f0b95aee8c047312616c1"
+      ],
+      "answer": "D",
+      "optionCount": 5,
+      "area": "Sistemas de informação",
+      "subject": "Plano de Continuidade de Negócios e impacto estratégico",
+      "notes": "Letra resolvida pelo enunciado e pelo recorte antes de ler a explicação. PCN protege receita e reputação, logo afeta o valor de mercado: I falsa, II verdadeira. Letra conferida no Gabarito Definitivo do Inep (2021_GB_tecnologia_gestao_tecnologia_informacao.pdf, 9e2c73a5), baixado e com SHA igual ao do catálogo.",
+      "studentNote": "",
+      "explanation": "A questão relaciona governança de TI e gerenciamento de continuidade de negócios ao exemplo de operações globais tolerantes a eventos catastróficos.\n\nA alternativa D está correta (asserção I falsa, asserção II verdadeira). A asserção I é falsa porque, embora o Plano de Continuidade de Negócios (PCN) organize respostas operacionais contra falhas de instalações, pessoas ou sistemas, manter operações críticas funcionando em crises protege receitas, reputação, confiança de clientes e conformidade regulatória — impactando **diretamente** a competitividade e o valor de mercado da organização.\n\nA asserção II é verdadeira: descreve fielmente o propósito central de um PCN de mapear processos críticos de negócio e definir procedimentos e recursos de contingência caso os sistemas ou instalações tornem-se inoperantes. Por isso A, B, C e E são incorretas.",
+      "explanationCheck": "OK",
+      "explanationNote": ""
+    },
+    {
+      "key": "Q28",
+      "verdict": "APPROVED",
+      "fragments": [
+        "fdf5df83632fd927a7043146ccd7a20b31e4748279d7622a9932c178ce30428a"
+      ],
+      "answer": "C",
+      "optionCount": 5,
+      "area": "Engenharia de software",
+      "subject": "Gerenciamento por Processos (BPM) e notação BPMN",
+      "notes": "Letra resolvida pelo enunciado e pelo recorte antes de ler a explicação. BPMN não exige detalhar todas as atividades: I e II. Letra conferida no Gabarito Definitivo do Inep (2021_GB_tecnologia_gestao_tecnologia_informacao.pdf, 9e2c73a5), baixado e com SHA igual ao do catálogo.",
+      "studentNote": "",
+      "explanation": "Os textos definem BPM (*Business Process Management*) como abordagem de gestão e melhoria contínua de processos e BPMN (*Business Process Model and Notation*) como linguagem gráfica padronizada inteligível a analistas de negócio e equipes técnicas.\n\nA alternativa C está correta (I e II, apenas). Em I, a abordagem de BPM permite mapear e modelar processos atuais (*as-is*) e simular cenários futuros (*to-be*) com propostas de melhoria (verdadeira). Em II, além de desenhar e implantar fluxos, o BPM envolve governança, monitoramento contínuo, controle administrativo e supervisão para manter os processos alinhados aos objetivos estratégicos de negócio (verdadeira).\n\nJá a afirmação III é falsa: embora forneça notação gráfica padrão, a BPMN permite múltiplos níveis de abstração (visões de alto nível descritivas até detalhamento executável), **não exigindo** que todo diagrama represente todas as atividades no nível máximo de detalhe.",
+      "explanationCheck": "OK",
+      "explanationNote": ""
+    },
+    {
+      "key": "Q29",
+      "verdict": "APPROVED",
+      "fragments": [
+        "a33f2b9d78f48473dce2840b31c699ebeeb9eb8201968451432dacf4d56e55a4"
+      ],
+      "answer": "A",
+      "optionCount": 5,
+      "area": "Engenharia de software",
+      "subject": "Grupos de processos no Guia PMBOK",
+      "notes": "Letra resolvida pelo enunciado e pelo recorte antes de ler a explicação. Monitoramento e controle tem processos nas dez áreas: A. Letra conferida no Gabarito Definitivo do Inep (2021_GB_tecnologia_gestao_tecnologia_informacao.pdf, 9e2c73a5), baixado e com SHA igual ao do catálogo.",
+      "studentNote": "",
+      "explanation": "O Guia PMBOK (6ª edição) organiza 49 processos em cinco grupos (Iniciação, Planejamento, Execução, Monitoramento e Controle, Encerramento) distribuídos por dez áreas de conhecimento.\n\nA alternativa A está correta: o grupo de processos de **Monitoramento e Controle** acompanha, analisa e regula o progresso e o desempenho do projeto para identificar variações e áreas onde mudanças no plano sejam necessárias.\n\nAs outras opções trocam os grupos correspondentes segundo o guia: B está errada porque Iniciação abrange apenas *Desenvolver o Termo de Abertura* (Integração) e *Identificar as Partes Interessadas* (EAP e cronograma ficam no Planejamento); C troca para Planejamento os dois processos da Iniciação; D atribui ao único processo de Integração na Execução avaliações/aceites ligados ao Encerramento/Controle; e E descreve gerenciamento de trabalho/qualidade/conhecimento/equipe típicos da Execução como se fossem do Encerramento.",
+      "explanationCheck": "REJECTED",
+      "explanationNote": "Ao descartar D, a explicação fala no \"único processo de Integração na Execução\". No PMBOK 6, a Execução tem dois processos de Integração: Orientar e gerenciar o trabalho do projeto e Gerenciar o conhecimento do projeto. Esse é justamente um dos erros de D. Reescrever o descarte de D."
+    },
+    {
+      "key": "Q30",
+      "verdict": "APPROVED",
+      "fragments": [
+        "d833d203ae4312df8e0651ecae3bfac0d7a7acd364cf257003771a2f2de100a6"
+      ],
+      "answer": "A",
+      "optionCount": 5,
+      "area": "Sistemas de informação",
+      "subject": "Colaboração interfuncional na gestão de processos de negócio",
+      "notes": "Letra resolvida pelo enunciado e pelo recorte antes de ler a explicação. Colaboração e escuta, sem interesses particulares nem silos: I e III. Letra conferida no Gabarito Definitivo do Inep (2021_GB_tecnologia_gestao_tecnologia_informacao.pdf, 9e2c73a5), baixado e com SHA igual ao do catálogo.",
+      "studentNote": "",
+      "explanation": "O texto-base enfatiza que nenhum analista de processos resolve problemas isoladamente: mapear e aprimorar processos exige trabalho conjunto e envolvimento precoce dos colaboradores de toda a organização.\n\nA alternativa A está correta (I e III, apenas). Em I, ouvir atentamente cada ator envolvido sobre suas responsabilidades no processo novo ou aprimorado reflete diretamente a postura colaborativa preconizada (verdadeira). Em III, adotar dinâmicas e métodos voltados à criação coletiva e colaboração alinha-se integralmente à necessidade de envolvimento compartilhado descrita no texto (verdadeira).\n\nEm II, orientar reformas de processo segundo interesses particulares individuais prejudica a visão sistêmica organizacional (falsa). Em IV, restringir as discussões às fronteiras departamentais isoladas (visão em silos) contraria a natureza interfuncional de processos ponta a ponta (falsa). Logo B, C, D e E são incorretas.",
+      "explanationCheck": "OK",
+      "explanationNote": ""
+    },
+    {
+      "key": "Q31",
+      "verdict": "APPROVED",
+      "fragments": [
+        "30dd26780e844be9c68fa35e79418b63f53298a8e16939ae092acbccab79093c"
+      ],
+      "answer": "E",
+      "optionCount": 5,
+      "area": "Sistemas de informação",
+      "subject": "Adoção e adaptação (tropicalização) do COBIT",
+      "notes": "Letra resolvida pelo enunciado e pelo recorte antes de ler a explicação. COBIT não é condição necessária; adaptação não exige outros modelos: ambas falsas (E). Letra conferida no Gabarito Definitivo do Inep (2021_GB_tecnologia_gestao_tecnologia_informacao.pdf, 9e2c73a5), baixado e com SHA igual ao do catálogo.",
+      "studentNote": "",
+      "explanation": "O texto-base afirma que o sucesso do COBIT depende de considerar maturidade e cultura da empresa, podendo requerer adaptação (*tropicalização*) à realidade organizacional.\n\nA alternativa E está correta (ambas as asserções I e II são falsas). A asserção I falha ao afirmar que o uso do COBIT é **necessário** (condição indispensável) para garantir êxito no planejamento estratégico de TI — muitas empresas atingem êxito estratégico com outras práticas ou arcabouços sem adotar obrigatoriamente o COBIT. A asserção II também falha ao condicionar a tropicalização do COBIT à obrigatoriedade de combiná-lo com outros modelos apenas em nível operacional, e ao descrever como obrigatória essa dependência quando o texto trata da adequação cultural e de nível de controle dentro da própria realidade da empresa.",
+      "explanationCheck": "OK",
+      "explanationNote": "Aceita. A frase sobre II é confusa: II não diz \"apenas em nível operacional\". Basta dizer que adaptar o COBIT à realidade da empresa não exige combiná-lo com outros modelos."
+    },
+    {
+      "key": "Q32",
+      "verdict": "APPROVED",
+      "fragments": [
+        "54fd84008f4d9e0d31bc93488570948592888f0e87c589e35bee6cdbaadbef5c"
+      ],
+      "answer": "C",
+      "optionCount": 5,
+      "area": "Sistemas operacionais",
+      "subject": "Kernel e camada de apresentação em sistemas móveis",
+      "notes": "Letra resolvida pelo enunciado e pelo recorte antes de ler a explicação. Mudanças na interface; o kernel segue escalonando processos: C. Letra conferida no Gabarito Definitivo do Inep (2021_GB_tecnologia_gestao_tecnologia_informacao.pdf, 9e2c73a5), baixado e com SHA igual ao do catálogo.",
+      "studentNote": "",
+      "explanation": "A notícia descreve atualizações na interface do usuário e em aplicativos de usuário (tela inicial, tela de bloqueio, app de fotos, mensagens e API aberta de assistente de voz) no sistema operacional móvel ABC.\n\nA alternativa C está correta: alterações em página inicial, tela de bloqueio e aplicativos situam-se na camada de apresentação/espaço de usuário (implementadas por um ou mais processos), enquanto o núcleo (*kernel*) preserva seu papel essencial de gerenciar recursos e escalonar a execução dos processos dos aplicativos.\n\nAs outras opções distorcem o conceito de *kernel*: A e D afirmam erroneamente que recursos de aplicativos mudam funções básicas do *kernel* tornando execução independente do *hardware* ou removendo o *kernel* da memória principal; B erra ao dizer que um aplicativo mais complexo reduz a quantidade de processos no *kernel*; e E nega funções centrais do *kernel* na gerência de memória e escalonamento.",
+      "explanationCheck": "OK",
+      "explanationNote": ""
+    },
+    {
+      "key": "Q33",
+      "verdict": "APPROVED",
+      "fragments": [
+        "fbf588f66f00ec91cd3b53083518f1b11fdc351ee755c4a98b76e6a8bc904c7f"
+      ],
+      "answer": "E",
+      "optionCount": 5,
+      "area": "Sistemas de informação",
+      "subject": "Alinhamento estratégico entre TI e negócio",
+      "notes": "Letra resolvida pelo enunciado e pelo recorte antes de ler a explicação. Planejamento de TI independente contraria o alinhamento: I, III e IV. Letra conferida no Gabarito Definitivo do Inep (2021_GB_tecnologia_gestao_tecnologia_informacao.pdf, 9e2c73a5), baixado e com SHA igual ao do catálogo.",
+      "studentNote": "",
+      "explanation": "A questão examina o alinhamento estratégico entre TI e organização por meio de governança, papéis claros e atendimento a requisitos de negócio e conformidade.\n\nA alternativa E está correta (I, III e IV). A afirmação I é verdadeira: o alinhamento estratégico concretiza-se quando investimentos e projetos de TI apoiam diretamente missão, objetivos e metas organizacionais. A afirmação III é verdadeira: patrocínio e apoio da alta administração são fatores críticos para priorizar recursos e legitimar a integração entre TI e negócio. A afirmação IV é verdadeira: conforme citado no texto-base, a governança alinhada também assegura atendimento a demandas regulamentares, legais, sociais e ambientais.\n\nJá a afirmação II está incorreta justamente por pregar um planejamento estratégico de TI desenvolvido de forma **independente** do negócio — contrariando o princípio central do alinhamento conjunto entre planejamento corporativo e de TI.",
+      "explanationCheck": "OK",
+      "explanationNote": ""
+    },
+    {
+      "key": "Q34",
+      "verdict": "APPROVED",
+      "fragments": [
+        "343beb7125c866a817994d4ddf7226c03dfe082d41838c1500568a9ab9f66bbe"
+      ],
+      "answer": "D",
+      "optionCount": 5,
+      "area": "Sistemas de informação",
+      "subject": "Perfil gerencial, liderança executiva e alinhamento em TI",
+      "notes": "Letra resolvida pelo enunciado e pelo recorte antes de ler a explicação. IV hierarquiza competências sem base no texto: I, II e III (ver nota CEO/CIO). Letra conferida no Gabarito Definitivo do Inep (2021_GB_tecnologia_gestao_tecnologia_informacao.pdf, 9e2c73a5), baixado e com SHA igual ao do catálogo.",
+      "studentNote": "O enunciado e as afirmações dizem CEO (diretor executivo), mas o artigo citado trata de CIO (diretor de TI). As afirmações II e III fazem sentido lidas como CIO. O gabarito oficial é D.",
+      "explanation": "A questão aborda o papel crescente da liderança executiva de TI nas decisões corporativas e a integração entre competências gerenciais e objetivos estratégicos de negócio.\n\nA alternativa D está correta (I, II e III). Em I, políticas de governança e alinhamento aproximam continuamente o perfil do gestor de TI ao dos demais executivos da empresa (verdadeira). Em II, a dependência estratégica da TI ampliou o espaço de executivos ligados à tecnologia nos conselhos diretivos (verdadeira). Em III, construir relações de confiança e engajamento com a equipe é essencial para comprometimento e melhoria contínua (verdadeira).\n\nJá a afirmação IV é incorreta ao hierarquizar de forma absoluta o relacionamento interpessoal como mais relevante que o domínio e a experiência técnica na área (ambos são competências complementares exigidas na gestão de TI), invalidando B, C e E.",
+      "explanationCheck": "OK",
+      "explanationNote": "Aceita. A troca CEO/CIO estava só na ressalva interna; foi para a nota ao estudante."
+    },
+    {
+      "key": "Q35",
+      "verdict": "APPROVED",
+      "fragments": [
+        "2fcccd16b97630b6e32c52503f60bd38b747a1bce08e27e0cf3adb06eca0707a"
+      ],
+      "answer": "C",
+      "optionCount": 5,
+      "area": "Engenharia de software",
+      "subject": "Auditoria de TI e classificação dos controles gerais de TI",
+      "notes": "Letra resolvida pelo enunciado e pelo recorte antes de ler a explicação. III descreve controles organizacionais, não de ambiente técnico: I e II. Letra conferida no Gabarito Definitivo do Inep (2021_GB_tecnologia_gestao_tecnologia_informacao.pdf, 9e2c73a5), baixado e com SHA igual ao do catálogo.",
+      "studentNote": "",
+      "explanation": "O enunciado organiza os controles gerais de auditoria de TI em três grupos: Controles Gerais de Governança, Controles Gerais de Gerenciamento e Controles Gerais de Ambiente Técnico.\n\nA alternativa C está correta (I e II, apenas). A afirmação I é verdadeira porque o grupo de **Governança de TI** engloba controles voltados a assegurar princípios diretores, políticas institucionais e processos estruturados de gerenciamento e segurança. A afirmação II é verdadeira porque o grupo de **Gerenciamento de TI** cobre controles sobre ciclo de vida de sistemas, aquisição de *software*, documentação técnica e procedimentos operacionais de controle.\n\nJá a afirmação III é falsa por atribuir ao grupo de **Ambiente Técnico** controles organizacionais amplos relacionados à estrutura da organização e definição geral de deveres e responsabilidades administrativas (que pertencem à esfera de governança/gerenciamento administrativo, não ao ambiente técnico de infraestrutura, redes e bancos).",
+      "explanationCheck": "OK",
+      "explanationNote": ""
+    }
+  ]
+}

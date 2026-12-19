@@ -1,0 +1,755 @@
+{
+  "schemaVersion": 1,
+  "origin": "AI_GENERATED",
+  "humanReviewed": false,
+  "status": "PENDING_INDEPENDENT_REVIEW",
+  "packet": "poscomp-2013-exam",
+  "document": "poscomp-2013-exam",
+  "cropsManifestSha256": "d85ff169540ea430d6eae602ab0970d30ae323b9c8003f8276439aff418febe3",
+  "extractor": "claude",
+  "explainer": "claude-explain-19",
+  "harness": {
+    "extractor": "claude-code",
+    "explainer": "claude-code"
+  },
+  "items": [
+    {
+      "key": "Q1",
+      "answer": "D",
+      "area": "Matemática",
+      "subject": "Comparação assintótica de tempos de execução",
+      "fragments": [
+        "ef7ddb9b6164f6cea1739710f3f4f22111d7e7ee665d99fc900ec71d352d69f3"
+      ],
+      "explanation": "A questão cobra comparação de crescimento: um polinômio e uma exponencial tendem ambos ao infinito, mas em ritmos muito diferentes.\n\nA alternativa D está correta. T₂(n) − T₁(n) = 2ⁿ⁻¹ − n⁴ tende a ∞, porque a exponencial domina qualquer polinômio. Então existe N a partir do qual T₂(n) > T₁(n), isto é, P₁ responde em menos tempo que P₂. Para n = 10, ainda vale 2⁹ = 512 < 10⁴ = 10 000; para n = 20, já 2¹⁹ = 524 288 > 20⁴ = 160 000.\n\nA e B dividem e subtraem limites infinitos como se fossem números: ∞/∞ e ∞ − ∞ são indeterminações, e o quociente T₂/T₁ na verdade tende a ∞. C confunde \"ambos tendem a ∞\" com \"levam o mesmo tempo\". E tira a conclusão oposta do mesmo limite.",
+      "keyConcern": ""
+    },
+    {
+      "key": "Q2",
+      "answer": "C",
+      "area": "Matemática",
+      "subject": "Autovalores, inversa e polinômio minimal de uma matriz 3×3",
+      "fragments": [
+        "e8ac08fcd52a125d33a0c385f0dd9aceeb3b753e500d7ab01a4a24982c2b64c3"
+      ],
+      "explanation": "Para julgar as afirmativas, basta calcular o polinômio característico e conferir a inversa pelo produto.\n\nA alternativa C está correta. det(A − λI) = −(λ³ − 3λ² − 3λ + 9) = −(λ − 3)(λ² − 3), logo os autovalores são 3, √3 e −√3, e a II é falsa. Para λ = 3, o sistema (A − 3I)v = 0 dá v = (x, x, x); testando v = (1, 2, −1), Av = (4, −1, 3), que não é múltiplo de v, então a I é falsa. Multiplicando A pela matriz da III, cada linha resulta na linha correspondente da identidade (por exemplo, 2·4/9 + 1·1/9 = 1), então a III é verdadeira; det A = −9 confirma o denominador.\n\nA IV também é verdadeira: com três autovalores distintos, o polinômio minimal tem grau 3 e coincide com o característico (normalizado). As demais combinações incluem a I ou a II, ambas falsas.",
+      "keyConcern": ""
+    },
+    {
+      "key": "Q3",
+      "answer": "E",
+      "area": "Matemática",
+      "subject": "Interpretação geométrica de sistema linear 3×3",
+      "fragments": [
+        "1732f85e5f71682df38b7b87ca30904b0ab79b0ea7a06cc8085ca700d99ff30c"
+      ],
+      "explanation": "Cada equação de um sistema 3×3 representa um plano; o tipo de solução diz como os planos se encontram.\n\nA alternativa E está correta. O determinante da matriz dos coeficientes é 3(3·8 − 2·7) − 1(5·8 − 2·7) + 1(5·7 − 3·7) = 30 − 26 + 14 = 18 ≠ 0. Logo o sistema tem solução única, e os três planos, de normais (3, 1, 1), (5, 3, 2) e (7, 7, 8), nenhuma múltipla de outra, se cortam num único ponto. Resolvendo, obtém-se (x, y, z) = (0, 1, 1), que satisfaz as três equações.\n\nA, B e C exigem planos paralelos, o que não ocorre porque nenhuma normal é múltipla de outra. D descreve um sistema com infinitas soluções, o que exigiria determinante nulo.",
+      "keyConcern": ""
+    },
+    {
+      "key": "Q5",
+      "answer": "E",
+      "area": "Matemática",
+      "subject": "Núcleo, imagem e inversibilidade de transformação linear",
+      "fragments": [
+        "2bea315698f182ea60c8dddd804aed460f3e73422dde527cdfe96ba1e8f785a3"
+      ],
+      "explanation": "Uma transformação linear do plano é inversível exatamente quando o determinante de sua matriz é diferente de zero.\n\nA alternativa E está correta. A matriz de T na base canônica é [[15, 1], [34, 27]], com determinante 15·27 − 1·34 = 405 − 34 = 371 ≠ 0. Logo T é bijetora: o núcleo é só {(0, 0)} e a imagem é todo o R².\n\nAs outras alternativas negam isso de formas diferentes. A dimensão do núcleo é 0, não 1 (A). Se T(a, b) = T(c, d) com pares distintos, então T(a − c, b − d) = (0, 0) com vetor não nulo, o que contraria o núcleo trivial (B). Pelo teorema do núcleo e da imagem, dim Im T = 2 − 0 = 2, então a imagem é R² (C). D afirma núcleo não trivial, também falso; o \"0\" do item indica o subespaço nulo {(0, 0)}.",
+      "keyConcern": ""
+    },
+    {
+      "key": "Q6",
+      "answer": "D",
+      "area": "Matemática",
+      "subject": "Propriedades do produto vetorial",
+      "fragments": [
+        "01e68d045f95d013e4af6925571b2d21dfe5f413fe71c340ad70c30708c6520c"
+      ],
+      "explanation": "O produto vetorial em R³ é bilinear, mas não é comutativo nem associativo.\n\nA alternativa D está correta: u × (v + w) = u × v + u × w, e o mesmo vale à direita. Isso decorre da bilinearidade do determinante simbólico que define o produto.\n\nAs outras falham com exemplos simples na base canônica i, j, k. Não há cancelamento (A): i × i = 0 = i × (2i), mas i ≠ 2i. Não é associativo (B): (i × i) × j = 0, enquanto i × (i × j) = i × k = −j. Não é comutativo, e sim anticomutativo (C): i × j = k e j × i = −k. Por fim, o produto é nulo sempre que os vetores são paralelos, mesmo não nulos (E): i × 2i = 0.",
+      "keyConcern": ""
+    },
+    {
+      "key": "Q7",
+      "answer": "A",
+      "area": "Matemática",
+      "subject": "Esboço de gráfico a partir dos sinais de f′ e f″",
+      "fragments": [
+        "cbacdeb094aac9cac3cb1d856beaeb7395296ac6b7b9a5348ec7b9e0cab97882"
+      ],
+      "explanation": "Os sinais de f′ dizem onde a função cresce ou decresce; os de f″, para que lado é a concavidade.\n\nA alternativa A está correta. Pelas condições i e ii, f cresce em [0, 1), decresce em (1, 3), cresce em (3, 5) e decresce em (5, 6]: há máximos locais em x = 1 e x = 5 e mínimo local em x = 3. Pelas condições iii e iv, a concavidade é para baixo em [0, 2), para cima em (2, 4) e para baixo em (4, 6], com inflexões em x = 2 e x = 4. O esboço a tem exatamente esses picos, esse vale e essas mudanças de curvatura.\n\nEm b, o segundo máximo aparece antes de x = 5. Em c, o gráfico é constante entre 3 e 4, o que exigiria f′ = 0 nesse intervalo. Em d, há patamares, isto é, trechos com derivada nula, incompatíveis com f′ ≠ 0 fora dos pontos críticos. Em e, a função começa decrescendo, contrariando f′ > 0 em [0, 1).",
+      "keyConcern": ""
+    },
+    {
+      "key": "Q8",
+      "answer": "B",
+      "area": "Matemática",
+      "subject": "Bases, ortogonalidade e Gram-Schmidt no plano",
+      "fragments": [
+        "676aa6408050bdb516ddac7c50106b5179597a27d3252c4c7d52e2b368357ffa"
+      ],
+      "explanation": "A questão testa a definição de base e o processo de ortonormalização.\n\nA alternativa B está correta. Os vetores (1, 2) e (3, 4) são linearmente independentes, pois det [[1, 3], [2, 4]] = 4 − 6 = −2 ≠ 0; logo B é base do plano (I). Aplicando Gram-Schmidt, o primeiro vetor normalizado é (1, 2)/√5; o segundo, sem a projeção sobre o primeiro, fica (3, 4) − (11/5)(1, 2) = (4/5, −2/5), paralelo a (2, −1), que normalizado dá (2/√5, −1/√5). É exatamente o par da IV.\n\nA II é falsa: qualquer par de vetores linearmente independentes do plano é base, não só os de coordenadas 0 ou 1. A III é falsa porque o produto interno (1, 2)·(3, 4) = 3 + 8 = 11 ≠ 0.",
+      "keyConcern": ""
+    },
+    {
+      "key": "Q9",
+      "answer": "A",
+      "area": "Matemática",
+      "subject": "Posição relativa entre reta e plano",
+      "fragments": [
+        "6a1785d48a092ee1f6da33055b080a25f7c00737c38cbb6cb479879bf0a56100"
+      ],
+      "explanation": "A posição de uma reta em relação a um plano depende de o vetor diretor da reta estar ou não no subespaço gerado pelos vetores do plano.\n\nA alternativa A está correta. Se t, a e b são linearmente independentes, t não é combinação linear de a e b, ou seja, não é paralelo ao plano α. Uma reta cujo vetor diretor não é paralelo ao plano corta esse plano em exatamente um ponto: reta e plano são transversais.\n\nB e C exigiriam t no plano gerado por a e b (reta paralela ou contida), o que contradiz a independência. D afirma justamente essa combinação linear. E é falsa para qualquer t não nulo, porque −t = (−1)·t: um vetor e seu oposto são sempre linearmente dependentes.",
+      "keyConcern": ""
+    },
+    {
+      "key": "Q10",
+      "answer": "B",
+      "area": "Matemática",
+      "subject": "Leitura de gráfico: pontos críticos, extremos e inflexão",
+      "fragments": [
+        "b746166c1dfe1943ce1ad06c0773ac160371663cfc961241297a9c1dc036fb86"
+      ],
+      "explanation": "A questão pede para ler no gráfico o sinal da derivada, os extremos e a concavidade.\n\nA alternativa B (V, F, V, V, F) está correta. Primeira: entre o mínimo em b e o máximo em c, a curva passa de côncava para cima a côncava para baixo, e o desenho faz essa troca na altura do eixo vertical, em x = 0: V. Segunda: em x = 0 a função cresce com inclinação claramente não nula, então f′(0) ≠ 0 e 0 não é ponto crítico: F. Terceira: em c o gráfico atinge um pico com tangente horizontal, um máximo local: V. Quarta: em d há um bico, com inclinações diferentes à esquerda e à direita, então f não é diferenciável ali: V. Quinta: a função cresce até o extremo direito do domínio, então f(e) é máximo local e e é ponto extremo: F.",
+      "keyConcern": "A primeira afirmativa depende de o desenho situar a inflexão exatamente em x = 0, o que a figura não permite medir; a leitura adotada é a pretendida pelo item."
+    },
+    {
+      "key": "Q11",
+      "answer": "C",
+      "area": "Matemática",
+      "subject": "Negação da condicional",
+      "fragments": [
+        "3d316c1f4bfe08418d7e0e646e77120204a87171b68ff610e62960f1c6f99a8b"
+      ],
+      "explanation": "A negação de uma condicional não é outra condicional: P → Q só é falsa quando P é verdadeira e Q é falsa.\n\nA alternativa C está correta. Como P → Q equivale a ∼P ∨ Q, pela lei de De Morgan ∼(P → Q) ≡ P ∧ ∼Q: \"Pedro faz as tarefas todos os dias e não terá boas notas no final do ano\".\n\nA repete a própria sentença. B troca por uma bicondicional. D (∼P ∧ ∼Q) e E (∼P ∧ Q) negam a hipótese P, mas a negação da condicional exige que a hipótese aconteça e a conclusão falhe. Uma tabela-verdade confirma: só a fórmula da C é verdadeira exatamente na linha P = V, Q = F, a única em que P → Q é falsa.",
+      "keyConcern": ""
+    },
+    {
+      "key": "Q12",
+      "answer": "B",
+      "area": "Matemática",
+      "subject": "Relação de recorrência e fatorial",
+      "fragments": [
+        "e0d71dff1891b8b1da6343909e575fffa93a03ee8aa3b067636fde1983eec9cc"
+      ],
+      "explanation": "Desenrolando a recorrência Xₙ₊₁ = n·Xₙ, cada passo multiplica pelo índice anterior, o que leva a um fatorial.\n\nA alternativa B está correta. Com X₁ = 3: X₂ = 1·3 = 3, X₃ = 2·3 = 6 e X₄ = 3·6 = 18 = 3!·3. Em geral, Xₙ = (n − 1)!·X₁.\n\nAs outras falham na conta. Com X₁ = 1, X₅ = 4!·1 = 24, não 25 (A). Com X₆ = 240, X₁ = 240/5! = 2, não 3 (C). D e E propõem n! e (n + 1)! vezes uma constante, mas a forma geral é (n − 1)! vezes X₁. Em D, por exemplo, X₂ seria 2A, enquanto a recorrência dá X₂ = 1·X₁ = A, o que só vale com A = 0.",
+      "keyConcern": ""
+    },
+    {
+      "key": "Q13",
+      "answer": "C",
+      "area": "Matemática",
+      "subject": "Novo conectivo definido por tabela-verdade",
+      "fragments": [
+        "79ff388e7ef3d1f5e6e50d9ad71b4dd92f2f878c3a4b51beb235fcfd36fde501"
+      ],
+      "explanation": "Lendo a tabela, P ↕ Q só é verdadeiro na linha P = V e Q = F; portanto P ↕ Q ≡ P ∧ ∼Q, e Q ↕ P ≡ Q ∧ ∼P.\n\nA alternativa C está correta. A III é verdadeira: (Q ∧ ∼P) ∧ (P ∧ ∼Q) exige P e ∼P ao mesmo tempo, logo é sempre falsa, uma contradição. A IV é a negação dessa contradição, portanto uma tautologia.\n\nA I é falsa: com P = V e Q = F, P ↕ Q = V, mas Q ↕ P = F; o conectivo não é comutativo. A II é falsa: (P ∧ ∼Q) ∨ (Q ∧ ∼P) é o ou-exclusivo, verdadeiro quando P e Q diferem e falso quando são iguais. Como assume os dois valores, é uma contingência.",
+      "keyConcern": ""
+    },
+    {
+      "key": "Q15",
+      "answer": "E",
+      "area": "Matemática",
+      "subject": "Regras de inferência: simplificação e modus ponens",
+      "fragments": [
+        "f62032f93e060c34b9bc6f91033def6276d89f71e133adcbf031b98c22652117"
+      ],
+      "explanation": "As premissas são P → Q (\"se treina, será um grande tenista\") e P ∧ R (\"treina e come alimentos saudáveis\").\n\nA alternativa E está correta. Da segunda premissa, por simplificação, obtém-se P. Com P e P → Q, o modus ponens leva a Q: Daniel será um grande tenista. É a conclusão que usa as duas premissas.\n\nB nega R, que é dado pela segunda premissa. C e D negam Q, o que contradiz o modus ponens. A também decorre das premissas, por simplificação, mas não usa a condicional; a banca considerou como conclusão a que combina as duas premissas.",
+      "keyConcern": "A alternativa A também é conclusão logicamente válida (simplificação de P ∧ R). O gabarito E se apoia na ideia de \"a\" conclusão obtida pelas duas premissas. Cabe ao conferente decidir se vale uma nota ao estudante."
+    },
+    {
+      "key": "Q16",
+      "answer": "D",
+      "area": "Matemática",
+      "subject": "Propriedades de operações definidas por tabela",
+      "fragments": [
+        "532fe49dd9fe0a058b754c3945e67ecfe3d779794c65492d2506783b06e46506"
+      ],
+      "explanation": "As tabelas são a soma (#) e o produto (@) módulo 5 em S = {0, 1, 2, 3, 4}; por exemplo, 3 # 4 = 7 mod 5 = 2 e 3 @ 4 = 12 mod 5 = 2.\n\nA alternativa D está correta. Ambas as tabelas são simétricas em relação à diagonal principal, então @ e # são comutativas (I e II). Na tabela de #, a linha e a coluna do 0 repetem os cabeçalhos: 0 é o elemento neutro (III).\n\nA IV é falsa: em @, o 1 é o elemento neutro, pois sua linha repete os cabeçalhos, e não \"o elemento inverso\". Inverso é sempre relativo a um elemento: o inverso de 2 em @ é 3, porque 2 @ 3 = 1, e o 0 não tem inverso.",
+      "keyConcern": ""
+    },
+    {
+      "key": "Q17",
+      "answer": "B",
+      "area": "Matemática",
+      "subject": "Permutações com repetição",
+      "fragments": [
+        "3d4f7ee6eaa22d1cc814ad340bebc53aa9a9db7c1cbf85c3957234b2a9ab8021"
+      ],
+      "explanation": "As bolas de mesma cor são indistinguíveis, então o que importa é apenas a sequência de cores nas 12 extrações.\n\nA alternativa B está correta. O número de sequências com 7 bolas vermelhas e 5 azuis é a permutação com repetição 12!/(7!·5!), igual a escolher as 5 posições das azuis entre 12: C(12, 5) = (12·11·10·9·8)/120 = 95 040/120 = 792.\n\nE (95 040) é o arranjo 12·11·10·9·8, que conta as posições das azuis como se elas fossem bolas diferentes entre si, sem dividir pelas 5! ordens. A, C e D não correspondem a uma contagem do problema.",
+      "keyConcern": ""
+    },
+    {
+      "key": "Q18",
+      "answer": "E",
+      "area": "Matemática",
+      "subject": "Probabilidade do evento complementar",
+      "fragments": [
+        "8430e473a67e96d2e8697715eab4802399ec5e641e0e72741ab212d479327fc3"
+      ],
+      "explanation": "\"Insucesso em obter um 2 ou um 5\" é o complemento do evento \"sair 2 ou 5\".\n\nA alternativa E está correta. Num dado honesto, P(2 ou 5) = 2/6 = 1/3, pois os eventos são disjuntos. O insucesso tem probabilidade 1 − 1/3 = 2/3; contando diretamente, são 4 faces favoráveis (1, 3, 4 e 6) em 6.\n\nD (1/3) é a probabilidade de sucesso, não a de insucesso. C (1/6) é a probabilidade de uma face específica. A (1/36) e B (1/12) envolvem dois lançamentos ou produtos de probabilidades, mas há um único lance do dado.",
+      "keyConcern": ""
+    },
+    {
+      "key": "Q19",
+      "answer": "C",
+      "area": "Matemática",
+      "subject": "Partições de um conjunto",
+      "fragments": [
+        "db8c569aea2e3ed4ce4516d20a9ac17140225c301496adc6d19d9e22cb42df77"
+      ],
+      "explanation": "Uma partição de A é uma coleção de subconjuntos não vazios, disjuntos dois a dois, cuja união é A.\n\nA alternativa C está correta. Em III, {1, 2} e {3, 4} são não vazios, disjuntos e cobrem A. Em IV, os quatro conjuntos unitários também cumprem as três condições.\n\nA I falha duas vezes: contém o conjunto vazio, e a união ∅ ∪ {2, 3, 4} não inclui o 1. A II contém ∅ e, além disso, {1, 2, 3} e {3, 4} se sobrepõem no 3.\n\nO item usa P(A) para nomear cada coleção, notação que costuma indicar o conjunto das partes; aqui ela designa apenas a família proposta, sem mudar a análise.",
+      "keyConcern": ""
+    },
+    {
+      "key": "Q20",
+      "answer": "D",
+      "area": "Matemática",
+      "subject": "Média, moda e mediana",
+      "fragments": [
+        "fb61bc2737eaf01b3204337d9e5b7d164d457668fb5c9b58fd888e7ee2ced405"
+      ],
+      "explanation": "O conjunto tem 12 valores já ordenados: 2, 2, 3, 3, 3, 5, 5, 8, 8, 8, 8, 17.\n\nA alternativa D está correta. A média é a soma dividida por 12: (4 + 9 + 10 + 32 + 17)/12 = 72/12 = 6. A mediana, com quantidade par de valores, é a média do 6º e do 7º: (5 + 5)/2 = 5. A moda é o valor mais frequente, 8, que aparece quatro vezes. Logo MO = 8 > MA = 6 > ME = 5.\n\nA, B e C exigem igualdades que não ocorrem. E inverte a ordem entre média e mediana. O valor 17, isolado no alto, puxa a média para cima e a deixa acima da mediana.",
+      "keyConcern": ""
+    },
+    {
+      "key": "Q21",
+      "answer": "E",
+      "area": "Algoritmos",
+      "subject": "Poda em busca em profundidade para o caixeiro viajante",
+      "fragments": [
+        "08152b4dbbb19f89f78dc80d2dc29f5716fb02c08b07d59fed511e0d143b2b1d"
+      ],
+      "explanation": "A árvore mostra uma busca em profundidade que gera todos os ciclos a partir da cidade 0. A poda típica é o branch and bound: guardar o custo do melhor ciclo hamiltoniano já encontrado e abandonar ramos cujo custo parcial já o ultrapassa.\n\nA alternativa E (F, F, V, F, V) está correta. A terceira afirmativa descreve exatamente esse limite: V. A quinta também vale: o grafo não é dirigido, então 0-1-2-3-4-0 e 0-4-3-2-1-0 têm o mesmo custo, e metade das folhas da árvore repete ao contrário ciclos já avaliados: V.\n\nA primeira é falsa porque todos os ciclos hamiltonianos têm o mesmo número de vértices; contar vértices não poda nada. A segunda fala em comparar \"um ciclo\" durante a abertura de nós, quando o que se compara é o custo parcial do caminho ainda incompleto. A quarta usa a distância do próprio caminho atual como limite, em vez do melhor custo conhecido.",
+      "keyConcern": "A segunda e a quarta afirmativas são versões imprecisas da regra de limite da terceira; o gabarito depende da redação (\"ciclo\" e \"distância atual\"). Cabe ao conferente decidir se vale uma nota ao estudante."
+    },
+    {
+      "key": "Q22",
+      "answer": "D",
+      "area": "Sistemas operacionais",
+      "subject": "Alocação contígua de arquivos em disco",
+      "fragments": [
+        "1e1985e93d558a8c29d2bde71a6d2114ab15d50cc2a274215d118ca06f6924b1"
+      ],
+      "explanation": "Na alocação contígua, cada arquivo ocupa uma sequência de blocos consecutivos do disco.\n\nA alternativa D está correta. Basta guardar o número do primeiro bloco, junto com o tamanho, para localizar o arquivo (I). A leitura sequencial é excelente, porque exige um único posicionamento da cabeça e lê blocos vizinhos (II). O acesso aleatório também é simples: o bloco k do arquivo está na posição início + k, sem percorrer ponteiros (III).\n\nA IV é falsa: a alocação contígua sofre de fragmentação externa. À medida que arquivos são apagados, o disco fica com lacunas entre arquivos, e um arquivo novo só cabe em uma lacuna grande o bastante. Por isso é preciso compactar o disco ou prever o tamanho final do arquivo.",
+      "keyConcern": ""
+    },
+    {
+      "key": "Q23",
+      "answer": "C",
+      "area": "Algoritmos",
+      "subject": "Sequência de inserção em árvore binária de busca",
+      "fragments": [
+        "2f7e49bf5c9bc2dc2b02b542cac3f7eca3c28312eeb948bb391fbeb64213bc9e"
+      ],
+      "explanation": "Na ABB, cada valor inserido desce comparando com os nós: menores à esquerda, maiores à direita. A árvore da figura tem 30 na raiz, 15 e 60 como filhos, 10 e 20 sob o 15, e 40 e 80 sob o 60.\n\nA alternativa C está correta. Inserindo 30, 15, 60, 10, 20, 40, 80: o 15 vai à esquerda de 30; o 60, à direita; 10 e 20 ficam à esquerda e à direita de 15; 40 e 80, à esquerda e à direita de 60.\n\nEm A e B, o 40 é inserido antes do 60 e se torna o filho direito da raiz. Em D, o 20 entra antes do 15 e se torna o filho esquerdo de 30, e o 15 desce para baixo dele. Em E, o 10 é o primeiro menor que 30 e se torna o filho esquerdo da raiz, com 20 e 15 abaixo dele.",
+      "keyConcern": ""
+    },
+    {
+      "key": "Q24",
+      "answer": "A",
+      "area": "Sistemas operacionais",
+      "subject": "Alocação de arquivos por lista encadeada",
+      "fragments": [
+        "351cd313cbf43942fc1b1ca09c5945fdb418ebc858ee4c1155534a83be1166c7"
+      ],
+      "explanation": "Na alocação por lista encadeada, cada bloco do arquivo guarda, numa parte reservada, o endereço do próximo bloco.\n\nA alternativa A está correta. A I descreve a organização: a primeira palavra do bloco é o ponteiro para o seguinte. A II é consequência dela: para ler o bloco k é preciso percorrer os k − 1 anteriores, então o acesso aleatório é lento.\n\nA III é falsa e inverte o efeito: como o ponteiro ocupa parte do bloco, a área de dados deixa de ser uma potência de 2, o que complica programas que leem e escrevem em blocos desse tamanho. A IV é falsa: a entrada de diretório precisa do endereço do primeiro bloco; saber quantos blocos o arquivo ocupa não diz onde a cadeia começa.",
+      "keyConcern": "A III diz \"múltiplo de 2\". Com ponteiro de 4 bytes num bloco de 1 024 bytes, a área de dados (1 020 bytes) ainda é múltiplo de 2; a afirmação falsa clássica fala em potência de 2, e a leitura adotada é essa."
+    },
+    {
+      "key": "Q25",
+      "answer": "C",
+      "area": "Algoritmos",
+      "subject": "Operações básicas de um tipo abstrato de dados",
+      "fragments": [
+        "e07dd91e2de0f32dd924a95734a5629a8be16bb7ae0e3248052764d04537e197"
+      ],
+      "explanation": "O item parte da ideia de que todo TAD precisa, além do tipo do dado, de uma operação de criação (inicialização) e das operações que alteram o conteúdo: inserir e remover.\n\nA alternativa C está correta segundo essa convenção: o TAD de fila é definido pelo tipo do dado e pelas operações de inicialização, inserção (no fim) e remoção (do início). Sem criar a estrutura, não há estado válido sobre o qual inserir ou remover.\n\nA e B trocam a inicialização pela impressão, uma operação de consulta conveniente, mas não essencial; A ainda repete a inserção. D omite a remoção. E troca a remoção de um elemento pela destruição da lista inteira, que não é a operação básica de remoção.",
+      "keyConcern": "Não há consenso na literatura sobre \"três operações básicas obrigatórias em qualquer TAD\"; a letra depende da convenção do item (criar, inserir e remover). Vale uma nota ao estudante."
+    },
+    {
+      "key": "Q27",
+      "answer": "B",
+      "area": "Programação",
+      "subject": "Paradigmas de linguagens de programação",
+      "fragments": [
+        "a7be4abb46e4769b15adcda8dcd7fcaf258873190d295a2f6764cce7e2126b72"
+      ],
+      "explanation": "Cada afirmativa associa um paradigma a uma característica.\n\nA alternativa B está correta. A I é verdadeira: a programação funcional, com LISP, nasceu com forte suporte a listas, motivado pelas primeiras aplicações de inteligência artificial. A IV também: na programação lógica, os programas são escritos em cálculo de predicados e declaram propriedades do resultado, deixando ao mecanismo de inferência o modo de calculá-lo.\n\nA II é falsa: modelos conexionistas são redes neurais, um tema de aprendizado de máquina, não uma classificação feita pela programação imperativa. A III é falsa: tipos abstratos, vinculação dinâmica e herança têm algum custo, mas a orientação a objetos é amplamente usada em sistemas reais, e o paradigma não é \"impróprio\" para eles.",
+      "keyConcern": ""
+    },
+    {
+      "key": "Q28",
+      "answer": "E",
+      "area": "Programação",
+      "subject": "Tipos de dados básicos por linguagem",
+      "fragments": [
+        "cf957277442678d40ddb9a40f8a8c016736245b66b01c43b207e202dd040d4c9"
+      ],
+      "explanation": "A questão associa cada linguagem ao nome de seus tipos primitivos.\n\nA alternativa E está correta. C (I) tem char, int, float e double, sem tipo lógico nativo na versão clássica: E. C# (II) chama o lógico de bool: D. Java (III) usa boolean: C. Pascal (IV) tem char, boolean, integer e real: B. VisuAlg (V), pseudolinguagem em português, usa caractere, logico, inteiro e real: A.\n\nAs outras alternativas trocam pelo menos um par. A atribui a C os tipos em português do VisuAlg; B dá a Java um conjunto sem tipo lógico; C atribui a C os nomes do Pascal; D associa Java aos tipos em português.",
+      "keyConcern": "O C99 acrescentou _Bool (e bool, via stdbool.h); a associação de C a E vale para o C clássico, como o item pressupõe."
+    },
+    {
+      "key": "Q29",
+      "answer": "B",
+      "area": "Programação",
+      "subject": "Verificação estática e dinâmica de tipos",
+      "fragments": [
+        "7316127aa245b5fba1cb0442c9334986196a1387b46640f20d6fab6125947258"
+      ],
+      "explanation": "A questão trata de quando e como uma linguagem confere a compatibilidade de tipos.\n\nA alternativa B está correta. A I define corretamente a verificação de tipos, incluindo as conversões implícitas (coerções) que o compilador pode gerar. A IV também: com vinculação estática de tipos, quase toda a verificação pode ocorrer na compilação; com vinculação dinâmica, ela precisa acontecer em tempo de execução.\n\nA II inverte a recomendação: detectar erros na compilação é mais barato e mais seguro do que na execução. A III é falsa: quando a mesma célula de memória pode guardar valores de tipos diferentes, como em uniões, a verificação não se torna desnecessária; ela fica mais difícil e passa a exigir checagem em execução, ou o programa fica sujeito a erros de tipo.",
+      "keyConcern": ""
+    },
+    {
+      "key": "Q30",
+      "answer": "E",
+      "area": "Programação",
+      "subject": "Laço while sem atualização da variável de controle",
+      "fragments": [
+        "0955967814e963e9c8e0d4556bef7055a896f3a60abc4bc5270a78909dc0a9c7"
+      ],
+      "explanation": "O laço só termina quando a condição myCount < 10 fica falsa, o que exige alterar myCount dentro do corpo.\n\nA alternativa E está correta. myCount começa em 0 e nunca muda: o printf calcula myCount + 1 apenas para imprimir, sem atribuir o resultado. A condição 0 < 10 é sempre verdadeira, e o programa imprime \"1\" indefinidamente, sem chegar ao system(\"pause\").\n\nA e B descrevem o que aconteceria com um incremento (myCount++) no corpo; B seria a saída desse printf com o +1. C confunde o nome da variável com o seu valor. D erra o valor impresso, que é 1, e não 0, e também o número de repetições.",
+      "keyConcern": ""
+    },
+    {
+      "key": "Q31",
+      "answer": "B",
+      "area": "Programação",
+      "subject": "Características de Java e C++",
+      "fragments": [
+        "a355aac8087e7f5cc5926099201c03b113380448882f3a2a019fb973276a3900"
+      ],
+      "explanation": "A questão compara as duas linguagens em origem, execução, exceções, tipagem e gerenciamento de memória.\n\nA alternativa B (V, F, V, F, V) está correta. C++ nasceu como extensão de C: V. A segunda é considerada F: Java é compilada para bytecode, que a JVM executa, em geral com compilação just-in-time, então chamá-la simplesmente de \"interpretada\" é impreciso. Java tem tratamento de exceções com try, catch e finally: V. As duas têm tipagem estática, verificada na compilação: F. Java tem coleta de lixo automática; em C++, a memória dinâmica é liberada pelo programador com delete: V.",
+      "keyConcern": "A segunda e a quinta são discutíveis: muitos materiais descrevem Java como \"compilada e interpretada\", e C++ não tem coletor de lixo, então \"manual\" descreve a liberação explícita de memória. O gabarito depende dessas leituras."
+    },
+    {
+      "key": "Q32",
+      "answer": "D",
+      "area": "Programação",
+      "subject": "Percurso de matriz com índices e com ponteiro",
+      "fragments": [
+        "b33b1ba6198c6ffd77ee9507d395d934787785e55e5fb2deadeca126989babcb"
+      ],
+      "explanation": "Em C, uma matriz declarada como int mat[2][2] ocupa memória contígua, linha após linha.\n\nA alternativa D está correta. O Trecho 1 percorre i e j e imprime 1, 2, 3 e 4. No Trecho 2, p aponta para mat[0][0], e *(p + i), com i de 0 a 3, visita as mesmas quatro posições na mesma ordem: imprime 1, 2, 3 e 4. As duas saídas são iguais.\n\nA e B apontam erros de sintaxe inexistentes: &mat[0][0] tem tipo int *, compatível com p, e o laço é comum. C supõe leitura fora da matriz, mas i para em 3, a última posição. E erra porque a inicialização com chaves aninhadas é válida.\n\nEm rigor, o padrão de C considera p + 2 e p + 3 fora da linha mat[0], mas os compiladores tratam a matriz como um bloco contíguo e o resultado é o esperado.",
+      "keyConcern": ""
+    },
+    {
+      "key": "Q33",
+      "answer": "B",
+      "area": "Algoritmos",
+      "subject": "Complexidade do Merge Sort",
+      "fragments": [
+        "7f8f98bd8183d08b12b4a2ebcd5427608eb990895091003068b041bb987f154d"
+      ],
+      "explanation": "O Merge Sort divide o vetor ao meio, ordena cada metade recursivamente e mescla as duas metades em tempo linear.\n\nA alternativa B está correta. O custo satisfaz T(n) = 2T(n/2) + Θ(n). A árvore de recursão tem cerca de log₂ n níveis, e cada nível mescla, no total, os n elementos; logo T(n) = Θ(n log n) em todos os casos, não só no médio.\n\nA (log n) é o custo da busca binária, que descarta metade do vetor sem examiná-la. C (n²) é o pior caso de ordenações como a por inserção ou o Quick Sort. D (n³) e E (2ⁿ) não correspondem a nenhum caso deste algoritmo.",
+      "keyConcern": ""
+    },
+    {
+      "key": "Q34",
+      "answer": "A",
+      "area": "Algoritmos",
+      "subject": "Conexidade, matriz de adjacência e grau em multigrafo",
+      "fragments": [
+        "8b1e0ac8f2d03dc1a5ae9af8b77d608cc441f2910acf91cd9e6f389e5abc8914"
+      ],
+      "explanation": "O grafo tem duas arestas paralelas entre 1 e 2, um laço em 3 e as arestas 2–3, 2–4 e 3–4.\n\nA alternativa A está correta. Há caminho entre quaisquer dois vértices, então G é conexo (I). A matriz da II registra 2 na posição (1, 2), pelas duas arestas paralelas, e 1 na diagonal de 3, pelo laço; as demais entradas conferem com as arestas da figura (II).\n\nA III é falsa: o vértice 2 recebe as duas arestas paralelas vindas de 1 e as arestas para 3 e 4, logo tem grau 4. A IV é falsa: um grafo simples não tem laços nem arestas múltiplas, e G tem ambos.",
+      "keyConcern": "Há convenções que registram o laço com 2 na diagonal, porque ele conta duas vezes no grau. O item usa 1, convenção também comum; com a outra, a II seria falsa e nenhuma alternativa ficaria certa."
+    },
+    {
+      "key": "Q35",
+      "answer": "C",
+      "area": "Teoria da computação",
+      "subject": "Propriedades de fechamento das linguagens livres de contexto",
+      "fragments": [
+        "7df06fd65394a644f68bd86344961a768671ae34c731e8bea7f54bcf43210195"
+      ],
+      "explanation": "As linguagens livres de contexto (LLC) são fechadas sob operações que se fazem combinando gramáticas, mas não sob as que exigem impor duas restrições ao mesmo tempo.\n\nA alternativa C (V, F, V, F, V) está correta. Concatenação: com S → S₁S₂, a gramática gera L₁L₂: V. Homomorfismo: basta trocar cada terminal pela sua imagem nas regras: V. Reverso: basta inverter o lado direito de cada produção: V.\n\nInterseção é F: {aⁿbⁿcᵐ} e {aᵐbⁿcⁿ} são LLC, mas a interseção delas, {aⁿbⁿcⁿ}, não é. Complemento também é F: como as LLC são fechadas sob união, se fossem fechadas sob complemento também seriam sob interseção, pela lei de De Morgan.",
+      "keyConcern": ""
+    },
+    {
+      "key": "Q36",
+      "answer": "D",
+      "area": "Algoritmos",
+      "subject": "Escolha de algoritmos de ordenação",
+      "fragments": [
+        "2c833cc9b9cad37d327e088d6f143b6d5e557e0b579ebe32e5bdfd4e5ebdf22d"
+      ],
+      "explanation": "A questão compara algoritmos pelo comportamento no pior caso, no caso médio e em entradas quase ordenadas.\n\nA alternativa D está correta. O Heap Sort garante O(n log n) no pior caso, ordenando no próprio vetor (I). O Insertion Sort roda em tempo próximo de O(n) quando quase todos os elementos já estão no lugar, porque cada inserção desloca poucos elementos (II). O Quick Sort tem O(n log n) no caso médio com constantes pequenas e costuma ser o mais rápido na prática (III).\n\nA IV é falsa. Na versão com parada antecipada, o Bubble Sort tem melhor caso O(n) e pior caso O(n²), complexidades diferentes. Na versão sem parada, em que é sempre O(n²), ele também não seria a escolha ideal: o Merge Sort e o Heap Sort têm o mesmo custo no melhor e no pior caso, só que O(n log n).",
+      "keyConcern": ""
+    },
+    {
+      "key": "Q37",
+      "answer": "A",
+      "area": "Algoritmos",
+      "subject": "Número cromático de um grafo",
+      "fragments": [
+        "3ad43822f42762183e35e923bf5ee19a95ffb455a1e3e6235f6a37469c761a01"
+      ],
+      "explanation": "O número cromático é o menor número de cores que pinta os vértices sem que vizinhos tenham a mesma cor.\n\nA alternativa A está correta. O vértice logo acima da base forma um triângulo com os dois vértices da base, então são necessárias pelo menos 3 cores. Três bastam: pinte esse vértice com a cor 1 e os da base com 2 e 3; o vértice central, vizinho do primeiro, recebe 2; o da esquerda, vizinho do central e da base esquerda (ambos 2), recebe 1; o da direita, vizinho do central (2) e da base direita (3), recebe 1; o do topo, vizinho dos dois laterais (1), recebe 2. Nenhuma aresta liga vértices da mesma cor.\n\nComo 3 é ao mesmo tempo limite inferior e coloração possível, χ(G) = 3; os valores de B a E superestimam.",
+      "keyConcern": ""
+    },
+    {
+      "key": "Q38",
+      "answer": "E",
+      "area": "Teoria da computação",
+      "subject": "Lema do bombeamento para linguagens regulares",
+      "fragments": [
+        "f3c768a6eff4111c1fac2d1de4395b4c7f36d75d3c90e4bd107a407ee56606f5"
+      ],
+      "explanation": "O lema do bombeamento é uma condição necessária para a regularidade; ele só serve para provar que uma linguagem não é regular.\n\nA alternativa E é a do gabarito. A I é falsa: \"cadeias que terminam com b\" é a linguagem da expressão (a + b)*b, regular, e nenhuma prova por absurdo a tornaria não regular. A III é verdadeira: L₃ = {a^(n!)} tem lacunas entre comprimentos consecutivos que crescem sem limite, o que o bombeamento contradiz; em L₄ e L₅, bombear os a iniciais desequilibra a relação entre os expoentes. A IV é verdadeira: as linguagens do tipo 3 da hierarquia de Chomsky são as regulares, e toda linguagem regular satisfaz o lema.\n\nPara a II ser verdadeira, L₂ precisa ser {a^(n²) | n ≥ 1}, cujos comprimentos quadrados se afastam cada vez mais, o que o bombeamento também contradiz.",
+      "keyConcern": "Como impressa, L₂ = {(aⁿ)² | n ≥ 1} = {a²ⁿ | n ≥ 1}, as cadeias de a de comprimento par e positivo, que é regular. Com essa leitura, a II é falsa e a resposta seria a C (III e IV). O gabarito E pressupõe a leitura a^(n²). Recomenda-se nota ao estudante."
+    },
+    {
+      "key": "Q39",
+      "answer": "B",
+      "area": "Algoritmos",
+      "subject": "Recursão, programação dinâmica e tentativa e erro",
+      "fragments": [
+        "add18595ac2ac6af1349bbbbfce640da2614acc48c16786154ad5400a6742360"
+      ],
+      "explanation": "A questão mistura afirmações corretas e generalizações falsas sobre algoritmos recursivos.\n\nA alternativa B está correta. A I é verdadeira: quando uma recursão exponencial recalcula os mesmos subproblemas, como no Fibonacci ingênuo, a programação dinâmica guarda os resultados e pode reduzir o custo a polinomial. A IV é aceita pelo gabarito: a árvore binária de pesquisa é definida recursivamente (cada subárvore é uma ABB), e suas operações de busca, inserção e percurso se escrevem naturalmente com recursão.\n\nA II é falsa: algoritmos de tentativa e erro (backtracking) são normalmente escritos de forma recursiva, e a poda os torna praticáveis em muitos casos. A III é falsa: a recursão não é mais rápida por natureza; costuma até custar mais, pelas chamadas e pelo uso da pilha.",
+      "keyConcern": "A IV é vaga (\"adequada para a solução de problemas de natureza recursiva\"); a leitura adotada é que a ABB é uma estrutura recursiva, tratada naturalmente por algoritmos recursivos."
+    },
+    {
+      "key": "Q40",
+      "answer": "D",
+      "area": "Algoritmos",
+      "subject": "Caminho euleriano",
+      "fragments": [
+        "06b419922b6164ec33a82705dfb7d5966b67391c1aeab27c6a3b1142807ab806"
+      ],
+      "explanation": "Um grafo conexo admite caminho euleriano, que usa cada aresta exatamente uma vez, se e só se tem zero ou dois vértices de grau ímpar.\n\nA alternativa D está correta. Em I, há duas arestas entre o vértice da esquerda e o da direita e duas entre o do meio e o da direita: graus 2, 2 e 4, todos pares. Em II, os dois vértices do topo não estão ligados entre si; o mais alto tem grau 2, o de baixo dele, 4, o da base, 6, e os quatro do meio, 2: todos pares. Em III, o vértice da ponta esquerda tem grau 1 e o penúltimo da direita tem grau 3; os demais têm grau par. Com exatamente dois vértices ímpares, há caminho euleriano entre eles.\n\nIV é o grafo completo K₄: quatro vértices de grau 3. Com quatro vértices ímpares, não há caminho euleriano.",
+      "keyConcern": ""
+    },
+    {
+      "key": "Q41",
+      "answer": "D",
+      "area": "Teoria da computação",
+      "subject": "Cadeia vazia em autômato finito",
+      "fragments": [
+        "dcf6115662f33a8e7892123c1cb42b0fff1db433c0a41aa61f4b2fd25055e676"
+      ],
+      "explanation": "Um autômato finito aceita uma cadeia quando, ao terminar de lê-la, está num estado final.\n\nA alternativa D está correta. Para a cadeia vazia, nenhum símbolo é lido e o autômato termina no estado inicial. Se esse estado também é final, a cadeia vazia é aceita.\n\nA diz o contrário. B não decorre: o autômato pode ter quantos estados finais quiser. C e E também não decorrem: ser determinístico ou não depende da função de transição, não de o estado inicial ser final. O mesmo raciocínio vale para autômatos não determinísticos, inclusive com transições vazias, porque o estado inicial pertence ao conjunto de estados alcançados com a cadeia vazia.",
+      "keyConcern": ""
+    },
+    {
+      "key": "Q42",
+      "answer": "C",
+      "area": "Arquitetura de computadores",
+      "subject": "Desempenho: ciclos de clock e frequência",
+      "fragments": [
+        "2f341eefe0db0c2ae17cb9b838679364e1be5a69d6712ebc3a843999d0b1b329"
+      ],
+      "explanation": "O tempo de CPU é o número de ciclos dividido pela frequência do clock.\n\nA alternativa C está correta. Em C₁, o programa leva 5 s a 2 GHz, ou seja, usa 5 × 2·10⁹ = 10·10⁹ ciclos. Em C₂, gasta 50% mais ciclos: 1,5 × 10·10⁹ = 15·10⁹. Para terminar em 3 s, C₂ precisa executar 15·10⁹ / 3 = 5·10⁹ ciclos por segundo, isto é, 5 GHz.\n\nA e B não alcançam os 15·10⁹ ciclos em 3 s: a 3 GHz e a 4 GHz, seriam executados só 9·10⁹ e 12·10⁹ ciclos. D e E sobram: a 6 GHz, por exemplo, o programa terminaria em 2,5 s.",
+      "keyConcern": ""
+    },
+    {
+      "key": "Q43",
+      "answer": "C",
+      "area": "Sistemas operacionais",
+      "subject": "Exclusão mútua no acesso ao bloco de controle de processos",
+      "fragments": [
+        "1791b55aa085bcf765131916e8e19de55138303b918102d6d56cd609290e83b7"
+      ],
+      "explanation": "O BCP é uma estrutura do núcleo acessada pelo escalonador, pelos tratadores de interrupção e pelos gerenciadores de memória e de E/S; o acesso a ele precisa de exclusão mútua.\n\nA alternativa C está correta segundo o gabarito. Dentro do núcleo, as seções que alteram o BCP são curtas, e inibir interrupções durante elas impede que um tratador ou o escalonador interrompa a atualização no meio. Como o intervalo é de poucas instruções, o custo é desprezível.\n\nA é falsa: com várias threads, há ainda mais acessos concorrentes. B é falsa: há outras técnicas, como a própria inibição de interrupções e os spinlocks. D ignora a condição de corrida, que é o problema a resolver. E é falsa: a gerência de memória e a de E/S também atualizam o BCP, por exemplo no estado do processo, na tabela de páginas e na lista de arquivos abertos.",
+      "keyConcern": "A inibição de interrupções só garante exclusão mútua num único processador; em multiprocessadores, o núcleo precisa de spinlocks. \"Sem prejuízo de desempenho\" vale apenas para seções muito curtas."
+    },
+    {
+      "key": "Q44",
+      "answer": "D",
+      "area": "Arquitetura de computadores",
+      "subject": "Equivalência de circuitos lógicos",
+      "fragments": [
+        "8aed708eabc594d84c8bbed290a4b0bdcb6c9a44d90438471cedd7ca60d32bac"
+      ],
+      "explanation": "Basta escrever a expressão de cada circuito e simplificá-la.\n\nA alternativa D está correta. I: as portas AND dão ¬a·c e ¬b·c; o OR resulta em c(¬a + ¬b); o NAND final com c dá ¬(c(¬a + ¬b)) = ¬c + ab. II: as NAND dão ¬(¬a·c) = a + ¬c e ¬(¬b·c) = b + ¬c; o AND entre elas vale (a + ¬c)(b + ¬c) = ab + ¬c; o OR com ¬c mantém ab + ¬c. III: os OR dão a + ¬c e b + ¬c; o AND, ab + ¬c; o OR final com ¬c, ab + ¬c.\n\nIV é diferente: os OR dão a + c e b + c; a segunda porta tem corpo de OR com bolha na saída, isto é, um NOR, que dá ¬((a + c) + (b + c)) = ¬a·¬b·¬c; o OR final com c resulta em ¬a·¬b·¬c + c = ¬a·¬b + c. Com a = b = 1 e c = 0, I, II e III dão 1 e IV dá 0.",
+      "keyConcern": ""
+    },
+    {
+      "key": "Q45",
+      "answer": "E",
+      "area": "Arquitetura de computadores",
+      "subject": "Hierarquia de memória",
+      "fragments": [
+        "e2a132bfb3ee7e39014fc3c893781fb886f04cb62e1fe6946d999f60ac817f6f"
+      ],
+      "explanation": "A hierarquia de memória vai do nível mais rápido, menor e mais caro por byte, no topo, ao mais lento, maior e mais barato, na base.\n\nA alternativa E está correta. No topo ficam os registradores do processador, acessados em um ciclo e disponíveis em quantidade muito pequena. Abaixo vêm a cache L1, a L2 (e eventualmente a L3), a memória principal DRAM e, na base, o armazenamento secundário, como o disco rígido.\n\nA e B são os níveis imediatamente abaixo dos registradores, D é a memória principal e C é o nível mais baixo entre as opções.",
+      "keyConcern": ""
+    },
+    {
+      "key": "Q46",
+      "answer": "A",
+      "area": "Sistemas operacionais",
+      "subject": "Paginação e tradução de endereços",
+      "fragments": [
+        "cc5fa467aaa77d91bede687d7669ca3427e137f1857a4aba90503bd99a32e7f0"
+      ],
+      "explanation": "A questão trata da tradução de endereços em memória organizada em blocos (páginas).\n\nA alternativa A está correta. A I é verdadeira: a tradução de cada acesso é feita por hardware dedicado, a MMU, com a TLB para evitar consultas à tabela de páginas. A II também: com páginas de tamanho 2ᵏ, o endereço se divide diretamente em número de página (bits altos) e deslocamento (k bits baixos), sem divisões.\n\nA III é falsa: a cache também é endereçada; o endereço é dividido em tag, índice e deslocamento para localizar a linha. A IV é falsa: mesmo sem memória virtual, sistemas multiprogramados usam endereços lógicos, traduzidos por registradores de base e limite ou por segmentação, para que cada programa possa ser carregado em qualquer região da memória.",
+      "keyConcern": "A IV depende do sentido de \"endereço virtual\": se for tomado só como endereço de memória virtual paginada, a afirmativa fica próxima de uma tautologia. A leitura adotada é a de endereço lógico."
+    },
+    {
+      "key": "Q47",
+      "answer": "A",
+      "area": "Arquitetura de computadores",
+      "subject": "Contador assíncrono com reset: divisor de frequência",
+      "fragments": [
+        "2a442ad569002e5351634e6ab406769f43092d88986db019d1f28a2548eff2b4"
+      ],
+      "explanation": "Com J = K = 1, cada flip-flop inverte a saída a cada borda ativa do seu clock; em cascata, formam um contador binário de 4 bits, com Q₀ como bit menos significativo.\n\nA alternativa A está correta. A porta NAND recebe Q₃ e Q₂ e aciona o CLR, ativo em nível baixo, quando ambos valem 1, isto é, quando a contagem chega a 1100₂ = 12. Nesse instante o contador volta a 0. Logo ele percorre os estados de 0 a 11, um contador módulo 12, e Q₃ completa um ciclo a cada 12 pulsos do relógio: 60 Hz / 12 = 5 Hz.\n\nAs outras opções correspondem a outros módulos (60/10 = 6 Hz, 60/5 = 12 Hz, 60/4 = 15 Hz) ou, no caso de 16 Hz, a nenhum divisor inteiro de 60.",
+      "keyConcern": ""
+    },
+    {
+      "key": "Q48",
+      "answer": "A",
+      "area": "Arquitetura de computadores",
+      "subject": "Mapeamento direto e associativo em cache",
+      "fragments": [
+        "379f7afe9495217a3ef6efc755259d7f104b8090bf84ff4b22063e3f5d8bb95a"
+      ],
+      "explanation": "A questão compara as políticas de mapeamento entre blocos da memória principal e linhas da cache.\n\nA alternativa A está correta. No mapeamento associativo, qualquer bloco pode ocupar qualquer linha (I). No direto, cada bloco tem uma única linha possível, em geral o número do bloco módulo o número de linhas (II).\n\nA III é falsa e descreve o problema clássico do mapeamento direto: blocos diferentes que disputam a mesma linha se expulsam a cada acesso, o que gera muitas faltas, não muitos acertos. A IV é falsa: o associativo exige comparar a tag com todas as linhas ao mesmo tempo, com um comparador por linha, o que torna o hardware complexo e caro.",
+      "keyConcern": ""
+    },
+    {
+      "key": "Q49",
+      "answer": "D",
+      "area": "Sistemas operacionais",
+      "subject": "Diagnóstico de lentidão em servidor de arquivos",
+      "fragments": [
+        "1ae0406d158cc3cea3514a5c1a1e2f89d89c5ca39ea58ef7f58d3f3f2d5234d9"
+      ],
+      "explanation": "A pista do enunciado é que a lentidão ocorre só em determinados períodos do dia, o que indica picos de demanda concentrados no tempo (rajadas), e não um defeito permanente.\n\nA alternativa D está correta segundo o gabarito. Se a carga vem em rajadas, distribuir os serviços entre mais de um servidor aumenta a capacidade disponível nesses picos sem limitar os usuários.\n\nA atribui a lentidão ao algoritmo de escalonamento de disco, que atuaria o dia todo. B e E restringem os usuários simultâneos, o que esconde o sintoma em vez de atender à demanda. C supõe thrashing, que é paginação excessiva por falta de memória; num servidor de arquivos, o enunciado não dá evidência disso.",
+      "keyConcern": "O enunciado não tem dados que excluam a C: o thrashing também aparece só nos picos de carga, e aumentar a memória também seria uma solução. A escolha da D se apoia no julgamento do examinador."
+    },
+    {
+      "key": "Q50",
+      "answer": "C",
+      "area": "Arquitetura de computadores",
+      "subject": "Leitura de PAL: matriz AND programável e OR fixa",
+      "fragments": [
+        "e7e9ff1e67dba1107d995b650cfa6df604bfeffca7d63dfb4aebfe5a33a6a489"
+      ],
+      "explanation": "Numa PAL, cada linha horizontal é uma porta AND ligada às entradas marcadas por círculos, e cada entrada aparece direta e complementada. As portas OR somam linhas fixas, marcadas por x.\n\nA alternativa C está correta. O₁ recebe as quatro primeiras linhas. A primeira liga A, B̄, D̄ e E: A·B̄·D̄·E. A segunda liga Ā, C̄ e D: Ā·C̄·D. A terceira liga B, C e Ē: B·C·Ē. A quarta tem todas as conexões ativas, inclusive uma entrada e o seu complemento, então vale sempre 0 e não contribui. Logo O₁ = A·B̄·D̄·E + Ā·C̄·D + B·C·Ē.\n\nAs demais alternativas trocam o complemento de alguma variável em pelo menos um dos produtos; na A, por exemplo, a primeira parcela também nega o A.",
+      "keyConcern": "Na impressão, as barras sobre variáveis vizinhas se encostam (B̄D̄ parece uma barra única sobre BD). A leitura adotada é de barras separadas, coerente com produtos de literais numa PAL."
+    },
+    {
+      "key": "Q51",
+      "answer": "B",
+      "area": "Banco de dados",
+      "subject": "Autojunção em SQL para encontrar homônimos",
+      "fragments": [
+        "65ff62a289dc059b3ff697f8c809366adbfe033152fdb183062071e8c38eaa45"
+      ],
+      "explanation": "Para comparar médicos entre si, a tabela precisa ser juntada com ela mesma, sob dois apelidos.\n\nA alternativa B está correta. Ela junta M1 e M2 pelo nome e exige M1.crm > M2.crm, o que descarta o par de um médico com ele mesmo e evita listar o mesmo par duas vezes em ordem invertida; ORDER BY M1.nome ordena o resultado pelo nome.\n\nA e E usam colunas inexistentes (crm1 e crm2) e GROUP BY no lugar da ordenação; E ainda usa LIKE, que trata % e _ no nome como curingas. C seleciona M2.crm fora do escopo em que M2 existe, que é só a subconsulta. D usa NATURAL JOIN, que iguala todas as colunas de mesmo nome, inclusive crm; com crm igual, nenhuma linha satisfaz M1.crm > M2.crm.",
+      "keyConcern": ""
+    },
+    {
+      "key": "Q52",
+      "answer": "E",
+      "area": "Engenharia de software",
+      "subject": "Características do desenvolvimento rápido de software",
+      "fragments": [
+        "346403e6dba372a1c3be00f857d7b957a7161de77fcc18655e22363419ffbf07"
+      ],
+      "explanation": "Os métodos de desenvolvimento rápido, como os ágeis, intercalam especificação, projeto e implementação.\n\nA alternativa E está correta. O software é construído em incrementos, cada um com novas funcionalidades (II). Usuários e outros interessados participam da especificação e da avaliação de cada versão e podem propor mudanças e novos requisitos para as seguintes (III). As entregas são frequentes, a cada poucas semanas (IV).\n\nA I é falsa: exigir todos os requisitos especificados antes de projetar, construir e testar descreve o modelo em cascata, justamente o que essas abordagens evitam, porque os requisitos mudam durante o projeto e o retorno dos usuários só vem com o software em uso.",
+      "keyConcern": ""
+    },
+    {
+      "key": "Q53",
+      "answer": "A",
+      "area": "Banco de dados",
+      "subject": "Conflitos, recuperação e bloqueios em transações",
+      "fragments": [
+        "f159492c0dc07d4bb1109b2e0ccc4821df735457ed65dc6abd6d077f1edfc0aa",
+        "2e641849541af724a532afbafc291923047fd44491138371f4e38bc7dad4ebbd"
+      ],
+      "explanation": "A questão aborda conceitos de controle de concorrência e de recuperação em SGBDs.\n\nA alternativa A está correta. A I é a definição de operações em conflito: transações diferentes, mesmo item de dados e ao menos uma escrita. A II também é verdadeira: algoritmos de recuperação como o ARIES usam o log para desfazer transações incompletas e refazer as confirmadas, levando o banco a um estado consistente após uma falha.\n\nA III é falsa: bloqueios compartilhados permitem que várias transações leiam o mesmo item ao mesmo tempo; só o bloqueio exclusivo impede outros acessos. A IV é falsa em dois pontos: ACID significa atomicidade, consistência, isolamento e durabilidade, e descreve propriedades das transações, não um mecanismo de controle de concorrência.",
+      "keyConcern": ""
+    },
+    {
+      "key": "Q54",
+      "answer": "A",
+      "area": "Engenharia de software",
+      "subject": "Técnicas de teste de software",
+      "fragments": [
+        "11822b724bc36f6cfe746e7d476e29aac8a3f0cb76074531fc8d91ec1a9dad9d"
+      ],
+      "explanation": "A questão distingue os focos dos testes de caixa preta, de caixa branca e baseados em cenários.\n\nA alternativa A está correta. O teste de caixa preta parte da especificação e procura, entre outros, funções incorretas ou ausentes e erros de interface (I). O de caixa branca usa a estrutura do código para garantir que cada caminho independente seja executado ao menos uma vez e que cada decisão seja exercitada nos lados verdadeiro e falso (II).\n\nA III é falsa: o teste de estruturas de controle é uma técnica de caixa branca que exercita condições, laços e fluxo de dados dentro de um módulo, e não a hierarquia entre classes. A IV é falsa: testes baseados em cenários se concentram no que o usuário faz, nas tarefas reais, e não no produto em si.",
+      "keyConcern": ""
+    },
+    {
+      "key": "Q55",
+      "answer": "A",
+      "area": "Banco de dados",
+      "subject": "Mapeamento de diagrama ER para o modelo relacional",
+      "fragments": [
+        "9f56dfa3cdcbd4db4bc7f6763a788a9934ca781ef87cfd6ed2e1dda6ac152859"
+      ],
+      "explanation": "O diagrama tem Médico, com chave CRM e o atributo multivalorado especialidade, e Telefone, entidade fraca identificada por Médico num relacionamento 1:N, com chave parcial número.\n\nA alternativa A (V, V, F, V, F) está correta. A entidade fraca vira tabela cuja chave primária combina a chave do dono com a chave parcial, (CRM, número): V. Médico e Telefone viram tabelas, e Telefone leva CRM como chave estrangeira: V; portanto a terceira, \"sem qualquer chave estrangeira\", é F. O atributo multivalorado vira tabela própria, com CRM como chave estrangeira para Médico: V. Um relacionamento 1:N, identificador ou não, é representado pela chave estrangeira do lado N, sem tabela própria: F.",
+      "keyConcern": ""
+    },
+    {
+      "key": "Q56",
+      "answer": "D",
+      "area": "Computação gráfica",
+      "subject": "Iluminação, projeção, rasterização e aliasing",
+      "fragments": [
+        "b094d9c08d73150d24bafbeb92d092661ab84209df69e26abb82675073b602ad"
+      ],
+      "explanation": "A questão reúne conceitos básicos de computação gráfica.\n\nA alternativa D está correta. A I é verdadeira: o sombreamento de Gouraud calcula a iluminação nos vértices e a interpola nas faces; numa malha grosseira, as transições e os brilhos aparecem em faixas, e a suavidade melhora com mais triângulos. A II também: na projeção paralela ortográfica, o volume de visualização é um paralelepípedo retangular, ao contrário do tronco de pirâmide da perspectiva. A III também: o algoritmo de Bresenham traça segmentos de reta com aritmética inteira.\n\nA IV é falsa: o serrilhado aparece na rasterização de qualquer primitiva com bordas inclinadas, inclusive triângulos 2D, porque a borda contínua é amostrada numa grade de pixels.",
+      "keyConcern": ""
+    },
+    {
+      "key": "Q57",
+      "answer": "B",
+      "area": "Computação gráfica",
+      "subject": "Filtro da mediana para ruído impulsivo",
+      "fragments": [
+        "7ae9411c26115e6884c0da19ad64b582f737b0f5c92806dd8b14a928e1057aea"
+      ],
+      "explanation": "Os pontos isolados à direita são ruído impulsivo, do tipo sal e pimenta: pixels escuros dispersos num fundo claro.\n\nA alternativa B está correta. O filtro da mediana troca cada pixel pela mediana da vizinhança. Um ponto isolado é minoria na janela e some, enquanto as bordas do triângulo, onde a maioria dos pixels de cada lado é coerente, são preservadas sem borrar.\n\nO filtro da média também reduz o ruído, mas espalha os pontos em manchas cinzentas e borra as bordas do triângulo (A). Prewitt, Roberts e Sobel (C, D e E) são operadores de gradiente para detectar bordas: realçariam os contornos do triângulo e os próprios pontos, em vez de eliminá-los.",
+      "keyConcern": ""
+    },
+    {
+      "key": "Q58",
+      "answer": "D",
+      "area": "Computação gráfica",
+      "subject": "Técnicas de computação gráfica e suas funções",
+      "fragments": [
+        "8d16fc9843f60e4ab3cb48e7f14f76e02919a8ba0fa0ee1e2277c795da091b1b"
+      ],
+      "explanation": "Cada técnica pertence a uma etapa diferente da síntese de imagens.\n\nA alternativa D está correta. Phong é um modelo, e um sombreamento, de iluminação: I-C. O algoritmo do pintor desenha os polígonos do mais distante ao mais próximo, resolvendo a remoção de superfícies ocultas: II-A. Cohen-Sutherland recorta segmentos contra uma janela retangular usando códigos de região: III-B. A BSP (binary space partitioning) subdivide o espaço recursivamente por planos: IV-D. Bézier aproxima curvas a partir de pontos de controle: V-E.\n\nA, B e C associam Phong à remoção de superfícies ou ao recorte, e E liga a BSP à aproximação de curvas. A BSP também serve para ordenar superfícies na remoção de ocultas, mas essa função já cabe ao pintor no item, e a associação que sobra é a subdivisão espacial.",
+      "keyConcern": ""
+    },
+    {
+      "key": "Q59",
+      "answer": "E",
+      "area": "Computação gráfica",
+      "subject": "Histograma e equalização",
+      "fragments": [
+        "bfff7ddaedbf6c03baec76c3d6be8c0f0b0a5bbf261353f7b1b83947d4de967c"
+      ],
+      "explanation": "O histograma de uma imagem em níveis de cinza conta quantos pixels há em cada nível, sem informação sobre onde eles estão.\n\nA alternativa E está correta. A II é verdadeira: a equalização usa a distribuição acumulada como função de transformação, e aplicá-la a uma imagem já equalizada leva cada nível ao próprio valor, então C = B. A III também: normalizado pelo número de pixels, o histograma é uma função discreta que dá a probabilidade de cada nível. A IV também: a concentração do histograma em níveis altos ou baixos indica imagem mais clara ou mais escura.\n\nA I é falsa: imagens muito diferentes podem ter o mesmo histograma. Basta embaralhar os pixels de uma imagem, o que preserva o histograma e destrói a cena.",
+      "keyConcern": ""
+    },
+    {
+      "key": "Q60",
+      "answer": "B",
+      "area": "Computação gráfica",
+      "subject": "Custo de memória do mipmap",
+      "fragments": [
+        "baa1335f484f5f832e1ca391d8053cd1d012b31a2639d2ea4773b10d5fe65b49"
+      ],
+      "explanation": "O mipmap guarda, além da textura original, versões com metade da resolução em cada dimensão, até chegar a 1×1.\n\nA alternativa B está correta. Cada nível tem 1/4 dos texels do anterior. O acréscimo é a soma 1/4 + 1/16 + 1/64 + … = (1/4)/(1 − 1/4) = 1/3, ou cerca de 33% da textura original.\n\nA (25%) conta só o primeiro nível reduzido. C, D e E superestimam; 100% corresponderia a guardar uma segunda cópia completa. O ganho compensa: em superfícies distantes, a amostra é lida de um nível de resolução compatível com o tamanho do pixel, o que reduz o serrilhado e o número de texels consultados.",
+      "keyConcern": ""
+    },
+    {
+      "key": "Q61",
+      "answer": "C",
+      "area": "Redes",
+      "subject": "Meios físicos de transmissão",
+      "fragments": [
+        "3ba4e957ebe104da994a06e0daddf1dc51433fa9fc139b616bc8a7d60f0754d7"
+      ],
+      "explanation": "A questão compara fibras óticas, par trançado e cabo coaxial.\n\nA alternativa C está correta. As fibras óticas usam como fonte de luz LEDs, mais baratos e em geral com fibra multimodo, ou lasers semicondutores (III). Cabos coaxiais modernos alcançam larguras de banda da ordem de GHz, como nas redes de TV a cabo (IV).\n\nA I inverte as comparações: a fibra monomodo tem atenuação menor que a multimodo, e o sistema monomodo costuma ser mais caro, sobretudo pelos lasers e conectores de precisão. A II é falsa: no par trançado, a largura de banda útil cai com a distância, porque a atenuação cresce com a frequência; por isso as normas limitam o comprimento dos lances.",
+      "keyConcern": ""
+    },
+    {
+      "key": "Q62",
+      "answer": "B",
+      "area": "Sistemas distribuídos",
+      "subject": "Máquinas virtuais",
+      "fragments": [
+        "7dfb0bddf08dac853c7c53f133c96b8118cab561b66e8a88f289e1fc5be63b51"
+      ],
+      "explanation": "A virtualização permite que um hipervisor reparta um computador físico entre várias máquinas virtuais isoladas.\n\nA alternativa B está correta: várias máquinas virtuais executam ao mesmo tempo sobre a mesma máquina física, cada uma com seu sistema operacional, e o hipervisor reparte entre elas processador, memória e E/S.\n\nA e D são falsas: a máquina virtual pode emular outra arquitetura de hardware, e o sistema convidado pode ser diferente do hospedeiro, como Linux sobre Windows. C exagera: o isolamento entre máquinas virtuais costuma até ser usado como medida de segurança. E também exagera: com suporte de hardware à virtualização, a perda de desempenho é pequena na maior parte das cargas.",
+      "keyConcern": ""
+    },
+    {
+      "key": "Q63",
+      "answer": "D",
+      "area": "Redes",
+      "subject": "IPSec e associações de segurança",
+      "fragments": [
+        "79f5d89ece5d9cfe89bae01f2db69c344089e3dfad783b14d31d11ec72c2d380"
+      ],
+      "explanation": "O IPSec protege o tráfego na camada de rede, com autenticação e, opcionalmente, criptografia.\n\nA alternativa D está correta. Antes de proteger os pacotes, as duas pontas estabelecem uma SA (Security Association), uma relação unidirecional que fixa algoritmos, chaves e parâmetros, em geral negociada pelo IKE. Cada pacote protegido indica a SA a que pertence pelo SPI.\n\nA é falsa: no IPv6, o IPSec usa cabeçalhos de extensão (AH e ESP), não o cabeçalho principal. B é falsa: o IPSec também funciona com IPv4. C é falsa: VPNs com IPSec em modo túnel são um dos usos mais comuns. E é falsa: a autenticação é uma das funções centrais, tanto no AH quanto no ESP.",
+      "keyConcern": ""
+    },
+    {
+      "key": "Q64",
+      "answer": "E",
+      "area": "Sistemas distribuídos",
+      "subject": "Algoritmos de eleição em sistemas distribuídos",
+      "fragments": [
+        "46527e2bdffd44902e4a43725ef17115891e1c62d4c6934b28cad4343096e57a"
+      ],
+      "explanation": "Algoritmos de eleição escolhem um novo coordenador quando o anterior falha.\n\nA alternativa E está correta. O algoritmo do valentão (bully) supõe comunicação confiável e um sistema síncrono, com limites de tempo para as respostas; só assim a falta de resposta indica com segurança que um processo falhou, e o processo ativo de maior identificador vence.\n\nA é falsa: o relógio de Lamport ordena eventos e não é um algoritmo de eleição. B é falsa: a eleição serve justamente para substituir o controle central quando o coordenador falha. C é falsa: o algoritmo de Maekawa é de exclusão mútua distribuída, não de eleição. D é falsa: a eleição em anel não tolera, sem mecanismos adicionais, falhas como a ruptura do anel durante a própria eleição.",
+      "keyConcern": ""
+    },
+    {
+      "key": "Q65",
+      "answer": "A",
+      "area": "Redes",
+      "subject": "Protocolos de aplicação TCP/IP",
+      "fragments": [
+        "60f9ac6d2754d46949cbe1cf3909f708137b2c49c915d8701598d6af98560741"
+      ],
+      "explanation": "A questão confere características de FTP, SMTP, SNMP, DNS e HTTP.\n\nA alternativa A (V, V, F, V, F) está correta. O FTP usa uma conexão de controle, na porta 21, e conexões de dados separadas: V. O SMTP transfere mensagens do servidor de correio do remetente para o do destinatário: V. O SNMP usa UDP, normalmente nas portas 161 e 162, e a aplicação trata perdas repetindo consultas: F. O DNS é um banco de dados distribuído e hierárquico, com servidores raiz, de domínios de topo e autoritativos: V. INVITE é um método do SIP, protocolo de sinalização de sessões de voz e vídeo; o HTTP não tem esse método: F.",
+      "keyConcern": ""
+    },
+    {
+      "key": "Q66",
+      "answer": "E",
+      "area": "Teoria da computação",
+      "subject": "Equivalência de estados em autômato finito",
+      "fragments": [
+        "9198cf44585b7a12e915c5cf0afe81647d5d0c20615fbe738d50e5d3e96bfe50"
+      ],
+      "explanation": "Dois estados são equivalentes quando, para toda cadeia, ambos levam à aceitação ou ambos levam à rejeição. O primeiro passo é separar estados finais de não finais.\n\nA alternativa E está correta. Pela figura, 4 e 6 vão para 3 com 0 e para 7 com 1; 2 e 8 vão para 7 com 0 e para 3 com 1. Transições idênticas tornam cada par equivalente (II e IV). O estado 1 vai para 2 com 0 e para 6 com 1; o 5 vai para 8 com 0 e para 6 com 1. Como 2 e 8 são equivalentes, 1 e 5 também são (III).\n\nA I é falsa: 3 é o único estado final e 7 não é final, então a cadeia vazia já os distingue.",
+      "keyConcern": ""
+    },
+    {
+      "key": "Q67",
+      "answer": "C",
+      "area": "Inteligência artificial",
+      "subject": "Mapas auto-organizáveis de Kohonen",
+      "fragments": [
+        "9b7a5a4a9835e9b77811712aa7ce9f74ce1de57c9413f120f5076e060915a4b9"
+      ],
+      "explanation": "Num mapa auto-organizável, os neurônios de saída competem por cada entrada, e o vencedor e seus vizinhos ajustam os pesos.\n\nA alternativa C está correta. Agrupamento é a organização das classes na camada de saída, em geral uma grade (I-B). Aprendizado competitivo é a técnica em que só um neurônio fornece a saída para cada entrada (II-E). O neurônio vencedor é o resultado desse mecanismo, que dá a um neurônio, ou a um por grupo, o direito de responder a um subconjunto dos dados (III-D). Redes recorrentes têm conexões de volta da saída para a entrada e estado interno que muda com as entradas (IV-C). A vizinhança define quantos neurônios em torno do vencedor ajustam os pesos (V-A).\n\nAs demais alternativas trocam pares já fixados; a A, por exemplo, liga agrupamento à vizinhança.",
+      "keyConcern": "As definições D e E são próximas (a D também descreve o aprendizado competitivo); a associação II-E e III-D é a única que fecha com as demais."
+    },
+    {
+      "key": "Q68",
+      "answer": "C",
+      "area": "Compiladores",
+      "subject": "Ambiguidade e classes LL e LR de uma gramática de expressões",
+      "fragments": [
+        "fdb2592255a822fbfd693d515a0b13e511857addd7119af1fa1ab4940bb6dfa7"
+      ],
+      "explanation": "A gramática E → num | E + E | E − E não define precedência nem associatividade dos operadores.\n\nA alternativa C (V, F, F, F, V) está correta. É ambígua: num − num − num tem duas árvores, (num − num) − num e num − (num − num): V. Nenhuma gramática ambígua é LL(1), LR(1) ou SLR, porque essas classes exigem uma única derivação para cada cadeia; a tabela de análise teria conflitos. Por isso as três afirmativas do meio são F. Há recursão à esquerda nas regras E → E + E e E → E − E, o que por si só já impediria a análise LL(1): V.\n\nNa prática, geradores de analisadores LR resolvem esses conflitos com declarações de precedência e associatividade, mas isso equivale a mudar a gramática efetiva.",
+      "keyConcern": ""
+    },
+    {
+      "key": "Q69",
+      "answer": "D",
+      "area": "Inteligência artificial",
+      "subject": "Algoritmos de busca em inteligência artificial",
+      "fragments": [
+        "8de95e4d088bcedec436364908ca643ffe54fb1c96d6a2838c6997519ec9b62e"
+      ],
+      "explanation": "A questão confere definições clássicas de busca.\n\nA alternativa D está correta. A I descreve o algoritmo genético como busca local estocástica com uma população de estados, mutação e crossover. A II é verdadeira no sentido usado nos livros-texto: largura, profundidade e custo uniforme são buscas pela melhor escolha com funções de avaliação particulares (profundidade do nó, seu oposto e custo do caminho g(n)). A III também: o A* ordena por f(n) = g(n) + h(n) e é completo e ótimo com h admissível na busca em árvore.\n\nA IV é falsa: a busca local guarda apenas o estado atual, e eventualmente os vizinhos, não o caminho percorrido. É isso que a torna econômica em memória.",
+      "keyConcern": "A III omite a exigência de h consistente na busca em grafo, e a I chama de subida de encosta o que os livros-texto descrevem como variante da busca em feixe estocástica; o gabarito aceita as duas com essas leituras."
+    },
+    {
+      "key": "Q70",
+      "answer": "C",
+      "area": "Compiladores",
+      "subject": "Conjuntos FIRST e FOLLOW",
+      "fragments": [
+        "2e26d2c524a2f2c5ce7554726e6d2e2ce27346d98f83fe4c192ffc167f576bcc"
+      ],
+      "explanation": "A gramática é A → a | C B A, B → ε | b, C → B | c, com A como símbolo inicial; B e C são anuláveis.\n\nA alternativa C é a do gabarito. FIRST(B) = {b, ε} e FIRST(C) = {b, c, ε}; FIRST(A) = {a, b, c}, pois em C B A tanto C quanto B podem desaparecer. A só aparece no fim de C B A, então FOLLOW(A) recebe apenas o que segue o próprio A, ou seja, o marcador de fim de entrada. Sem contar esse marcador, nenhum terminal segue A, e o conjunto é vazio.\n\nA erra porque c não começa B e porque falta ε. B confunde com FIRST(A), sem o c. D é falsa: C é seguido por B A, então FOLLOW(C) = {a, b, c}. E é falsa: B é seguido por A em C B A e herda FOLLOW(C) pela regra C → B, logo FOLLOW(B) = {a, b, c}.",
+      "keyConcern": "Na convenção usual, o símbolo inicial tem FOLLOW(A) = {$}, que não é vazio; com ela, nenhuma alternativa está correta. O gabarito C só vale sem contar o marcador de fim. Recomenda-se nota ao estudante."
+    }
+  ]
+}

@@ -1,0 +1,765 @@
+{
+  "schemaVersion": 1,
+  "origin": "AI_GENERATED",
+  "humanReviewed": false,
+  "status": "PENDING_INDEPENDENT_REVIEW",
+  "packet": "poscomp-2015-exam",
+  "document": "poscomp-2015-exam",
+  "cropsManifestSha256": "3c9d1272a459063e8a0c046efd9faec42f7405b4e6104dfbdf898aa8fe7cda56",
+  "extractor": "claude",
+  "explainer": "claude-explain-18",
+  "harness": {
+    "extractor": "claude-code",
+    "explainer": "claude-code"
+  },
+  "items": [
+    {
+      "key": "Q1",
+      "answer": "D",
+      "area": "Matemática",
+      "subject": "Transformações lineares e imagem de um plano",
+      "fragments": [
+        "979a095210c5b20bc160302233660643eed91aba593dde4fb382001489d56b56"
+      ],
+      "explanation": "A questão cobra a imagem de um subespaço por uma transformação linear: basta aplicar T a dois vetores que geram o plano e achar o plano gerado pelas imagens.\n\nA alternativa D está correta. O plano x + y + 2z = 0 é gerado, por exemplo, por (1, −1, 0) e (2, 0, −1). Pela matriz, T(1, −1, 0) = (−1, −2, 2) e T(2, 0, −1) = (3, −3, 1). O vetor normal ao plano imagem é o produto vetorial dessas imagens: (−1, −2, 2) × (3, −3, 1) = (4, 7, 9). Logo a imagem é 4x + 7y + 9z = 0. Como det[T] = 13 ≠ 0, a imagem é mesmo um plano, e não uma reta.\n\nA repete o plano original, que não é invariante. B, C e E não contêm as imagens calculadas: em E, por exemplo, 4(−1) − 7(−2) + 9(2) = 28 ≠ 0.",
+      "keyConcern": ""
+    },
+    {
+      "key": "Q2",
+      "answer": "A",
+      "area": "Matemática",
+      "subject": "Autovalores e determinante",
+      "fragments": [
+        "6452e56bddabccbb06103705541558fcf89a1983a144d19b35f3a958d4f8289c"
+      ],
+      "explanation": "A questão cobra a relação entre autovalores e determinante: o produto dos autovalores de uma matriz quadrada, contados com multiplicidade, é igual ao seu determinante.\n\nA alternativa A está correta. Expandindo pela primeira coluna, que só tem o 1 fora de zeros, det[A] = 1 · (3 · (−1) − 1 · 5) = −3 − 5 = −8. Então o produto dos autovalores é −8, sem precisar calcular cada autovalor.\n\nB (−4) e D (4) não correspondem ao determinante; C (0) exigiria um autovalor nulo, isto é, matriz singular, o que não ocorre; E (8) troca o sinal do resultado.",
+      "keyConcern": ""
+    },
+    {
+      "key": "Q3",
+      "answer": "D",
+      "area": "Matemática",
+      "subject": "Coordenadas polares e distância de ponto a reta",
+      "fragments": [
+        "3db5ff16cc865783e61310abc090002c9993e1b8b4375f449ff54ec8a6e3544c"
+      ],
+      "explanation": "A questão cobra a conversão de uma curva polar para coordenadas cartesianas e a fórmula da distância de ponto a reta.\n\nA alternativa D está correta. Multiplicando r = 2 cos θ + 2√3 sen θ por r, vem x² + y² = 2x + 2√3 y, ou seja, (x − 1)² + (y − √3)² = 4: circunferência de centro (1, √3) e raio 2. A distância do centro à reta −2x + y − 4 = 0 é |−2 · 1 + √3 − 4| / √(4 + 1) = |√3 − 6| / √5 = (6 − √3)/√5.\n\nA não divide pela norma √5 do vetor normal; C também não divide e troca √3 por √5; B inverte os radicais; E vale (6 − √3/2)/√5, que não é a distância calculada.",
+      "keyConcern": ""
+    },
+    {
+      "key": "Q4",
+      "answer": "B",
+      "area": "Matemática",
+      "subject": "Retas e planos no espaço",
+      "fragments": [
+        "c64fd75342a92d3dc917df318e664f453cb251c41392476a055cd291a8637a45"
+      ],
+      "explanation": "A questão cobra a equação de um plano dado um ponto e um vetor normal, e a interseção desse plano com o plano xOy.\n\nA alternativa B está correta. O vetor diretor da reta r é (3, 4, −3); um plano perpendicular a r tem esse vetor como normal. Passando por P(1, 2, 3): 3(x − 1) + 4(y − 2) − 3(z − 3) = 0, isto é, 3x + 4y − 3z − 2 = 0. No plano xOy, z = 0, o que dá a reta 3x + 4y = 2.\n\nAs demais não saem desse plano: A mantém z, que é nulo em xOy; C troca os coeficientes de x e y; D usa outras variáveis; E troca o sinal do termo em y.",
+      "keyConcern": ""
+    },
+    {
+      "key": "Q5",
+      "answer": "B",
+      "area": "Matemática",
+      "subject": "Gráfico da derivada e extremos locais",
+      "fragments": [
+        "3a5ff043ef8b846025647a4991df022943105bbe72063be315a909ae59377069"
+      ],
+      "explanation": "A questão cobra a leitura do gráfico de f′: onde f′ troca de sinal, f tem extremo local; onde f′ tem extremo, f tem ponto de inflexão.\n\nA alternativa B está correta. Em x4, o gráfico da derivada cruza o eixo passando de positivo para negativo: f cresce antes e decresce depois, então x4 é máximo local de f.\n\nAs outras confundem os papéis. Em x1 e x5, f′ tem mínimo, o que indica inflexão de f, não mínimo local (A e D). Em x0, f′ cruza o eixo de positivo para negativo, o que dá máximo local, não inflexão (C). Em x6, f′ passa de negativo para positivo, então f tem mínimo local, não máximo (E).",
+      "keyConcern": ""
+    },
+    {
+      "key": "Q6",
+      "answer": "C",
+      "area": "Matemática",
+      "subject": "Equação da onda e mudança de variáveis",
+      "fragments": [
+        "bc694b1b65d8f44668645019bb22cdc89afab628dd7796c3ce502cabec8eb284"
+      ],
+      "explanation": "A questão cobra a regra da cadeia em derivadas parciais aplicada à equação da onda, com as variáveis características u = x + ct e v = x − ct.\n\nA alternativa C está correta. Com F(x, t) = F(u, v): F_x = F_u + F_v e F_xx = F_uu + 2F_uv + F_vv. No tempo, F_t = c(F_u − F_v) e F_tt = c²(F_uu − 2F_uv + F_vv). Substituindo, F_xx − (1/c²)F_tt = 4F_uv, e a equação fica F_uv = 0. É essa forma que leva à solução de d'Alembert, F = φ(x + ct) + ψ(x − ct).\n\nA, B, D e E mantêm termos F_uu ou F_vv, que se cancelam na subtração, ou erram os coeficientes do termo misto.",
+      "keyConcern": ""
+    },
+    {
+      "key": "Q7",
+      "answer": "E",
+      "area": "Matemática",
+      "subject": "Dualidade em programação linear",
+      "fragments": [
+        "a52b5d7151005362c2ca478d5ed4a13c6f492f39f765bcbcab1efdd8139766cc"
+      ],
+      "explanation": "A questão cobra a construção do dual de um problema de maximização, com as regras de sinal para restrições de igualdade, ≤ e ≥.\n\nA alternativa E está correta. Cada restrição primal gera uma variável dual: a igualdade x1 + x2 = 4 gera y1 livre (y1 ∈ ℝ); x1 ≤ 3 gera y2 ≥ 0; x2 ≥ 2, num problema de máximo, gera y3 ≤ 0. A função dual usa os lados direitos: minimizar 4y1 + 3y2 + 2y3. Cada variável primal não negativa gera uma restrição ≥ com seu custo: x1 aparece na 1ª e na 2ª restrições, então y1 + y2 ≥ 2; x2 aparece na 1ª e na 3ª, então y1 + y3 ≥ 1.\n\nA e C usam coeficientes errados no objetivo; B exige y1 ≥ 0, mas a variável de uma igualdade é livre; D troca os lados direitos das restrições e o sinal de y3.",
+      "keyConcern": ""
+    },
+    {
+      "key": "Q8",
+      "answer": "E",
+      "area": "Matemática",
+      "subject": "Volume de prisma limitado por planos",
+      "fragments": [
+        "a9f8a6e2575dcb4136ac7090ec2e3031b0df386461988f832506b75e200457ad"
+      ],
+      "explanation": "A questão cobra o cálculo do volume de um prisma: área da base vezes a altura.\n\nA alternativa E está correta. Os planos x = 0, z = 0 e 3x + 7z = 21 delimitam, no plano xz, um triângulo retângulo com catetos x = 7 (quando z = 0) e z = 3 (quando x = 0). A área da base é 7 · 3 / 2 = 10,5. Os planos y = 0 e y = 5 dão a altura 5. Volume = 10,5 · 5 = 52,5.\n\nAs demais saem de contas erradas: 37,5, 39,5, 43,5 e 47,5 não correspondem a nenhuma combinação correta da base triangular com a altura 5.",
+      "keyConcern": ""
+    },
+    {
+      "key": "Q9",
+      "answer": "D",
+      "area": "Matemática",
+      "subject": "Relações de equivalência e de ordem",
+      "fragments": [
+        "a1095628ec1d02e53bbee3928b99a477282a114b28c1ece93c9849ebd4d0cc3f"
+      ],
+      "explanation": "A questão cobra as propriedades das relações: equivalência (reflexiva, simétrica, transitiva) e ordem total (reflexiva, antissimétrica, transitiva e com todos os pares comparáveis).\n\nA alternativa D está correta. A relação x ≤ y em ℝ é reflexiva, antissimétrica e transitiva, e quaisquer dois reais são comparáveis; é uma ordem total.\n\nA falha: x + y = 10 não é reflexiva (1 + 1 ≠ 10). B falha porque a congruência módulo m tem m classes, não m − 1. C falha porque a divisibilidade em ℕ é ordem parcial: 2 e 3 não se comparam. E falha porque R = {(a,a), (b,b), (c,c), (a,c), (c,a)} tem duas classes, {a, c} e {b}, e não três.",
+      "keyConcern": ""
+    },
+    {
+      "key": "Q10",
+      "answer": "B",
+      "area": "Matemática",
+      "subject": "Teorema de Green e trabalho de um campo",
+      "fragments": [
+        "11948febd919e382bc1e1b71a6fb49e2f8e1c6da74e6a8d99c7fb51168e3664c"
+      ],
+      "explanation": "A questão cobra o teorema de Green: a circulação de um campo F = (P, Q) numa curva fechada, percorrida no sentido anti-horário, é a integral dupla de ∂Q/∂x − ∂P/∂y na região interna.\n\nA alternativa B está correta. Com P = x⁴ − y³ e Q = x³ + y⁵, ∂Q/∂x − ∂P/∂y = 3x² + 3y² = 3r². No disco unitário, em coordenadas polares: ∫₀^{2π} ∫₀^1 3r² · r dr dθ = 3 · (1/4) · 2π = 3π/2.\n\nAs demais são outros múltiplos de 3π que não saem da integral: o fator radial é exatamente 1/4 e o angular, 2π, o que fixa o resultado em 3π/2.",
+      "keyConcern": ""
+    },
+    {
+      "key": "Q11",
+      "answer": "E",
+      "area": "Matemática",
+      "subject": "Equivalências da lógica proposicional",
+      "fragments": [
+        "d5b054affa90e737304635b667fb0bc0270fa9a41aba5652ff37ee37b995bc25"
+      ],
+      "explanation": "A questão cobra equivalências lógicas: a implicação p → q equivale a ¬p ∨ q, e as leis de De Morgan e a distributiva permitem reescrever a expressão.\n\nA alternativa E está correta. (x ∨ y) → z ≡ ¬(x ∨ y) ∨ z ≡ (¬x ∧ ¬y) ∨ z ≡ (¬x ∨ z) ∧ (¬y ∨ z) ≡ (x → z) ∧ (y → z). Em palavras: se x ou y leva a z, então cada um deles, sozinho, leva a z.\n\nB, com ∨ no lugar de ∧, equivale a (x ∧ y) → z, que é mais fraca: com x verdadeiro, y falso e z falso, B é verdadeira e a expressão original é falsa. A e D envolvem x → y, que não está na expressão; C, (x ∧ z) → y, põe y como conclusão.",
+      "keyConcern": ""
+    },
+    {
+      "key": "Q12",
+      "answer": "A",
+      "area": "Matemática",
+      "subject": "Silogismo disjuntivo com conjuntos",
+      "fragments": [
+        "1b130a84970760fb20531ef2bf71d5c71597b7749da21da706a219e70a3d0c24"
+      ],
+      "explanation": "A questão cobra o silogismo disjuntivo: de \"P ou Q\" e \"não Q\", conclui-se P.\n\nA alternativa A está correta. P1 diz: (X ⊆ Y e X ⊆ Z) ou X ⊆ W. P2 nega a segunda parte, X ⊄ W. Então vale a primeira: X ⊆ Y e X ⊆ Z. Em particular, X está contido em Z.\n\nAs outras não decorrem das premissas. B, C e E falam da relação entre Y e os outros conjuntos, sobre a qual nada foi dito. D contradiz a conclusão, porque X está contido em Y.",
+      "keyConcern": ""
+    },
+    {
+      "key": "Q13",
+      "answer": "E",
+      "area": "Matemática",
+      "subject": "Análise combinatória: combinações e permutações",
+      "fragments": [
+        "821544586392826600b8c941c2603213cc1529680fd2e655c8c66e705968eb92"
+      ],
+      "explanation": "A questão cobra a contagem com combinações (escolha sem ordem) e permutações (arranjo em fila).\n\nA alternativa E está correta. Se os quatro homens ocupam as quatro primeiras posições da fila, eles podem ser permutados entre si de 4! maneiras e as seis mulheres, nas posições restantes, de 6! maneiras. Pelo princípio multiplicativo, o total é 4! · 6!.\n\nAs outras fórmulas falham. A: uma comissão de cinco entre dez pessoas é C(10,5) = 252, e 6!4!/5! = 144. B: um homem e duas mulheres dão 4 · C(6,2) = 60, não 4! + 6!/2!. C: quatro pessoas sem homens são C(6,4) = 15, não 10! − 4!. D: dez pessoas em fila são 10!, e não 10!/(4!6!), que conta escolhas de grupos.",
+      "keyConcern": ""
+    },
+    {
+      "key": "Q14",
+      "answer": "A",
+      "area": "Matemática",
+      "subject": "Operações com conjuntos e conjunto das partes",
+      "fragments": [
+        "12c610a459b92122e83d3488c26b3059140b40f9d262c33e6160532cdf94eb38"
+      ],
+      "explanation": "A questão cobra identidades da teoria dos conjuntos, incluindo diferença, complemento e conjunto das partes.\n\nA alternativa A está correta. A − B são os elementos de A que não estão em B, isto é, que estão em A e no complemento de B: A − B = A ∩ Bᶜ.\n\nB contraria De Morgan: (A ∩ B)ᶜ = Aᶜ ∪ Bᶜ. C erra a contagem: o conjunto das partes de um conjunto com n elementos tem 2ⁿ elementos, não 2ⁿ⁻¹. D falha na segunda parte: como a ∈ A, vale {a} ⊆ A. E: (A ∩ B) ∪ Bᶜ = A ∪ Bᶜ pela distributiva, que não é Aᶜ ∩ B.",
+      "keyConcern": ""
+    },
+    {
+      "key": "Q15",
+      "answer": "C",
+      "area": "Matemática",
+      "subject": "Simplificação de expressões lógicas",
+      "fragments": [
+        "a2a601c574d9dab14cab76894bce4a2d397a03bfe0c803ee3c2a3a4183f13874"
+      ],
+      "explanation": "A questão cobra a simplificação de uma expressão com De Morgan, dupla negação e distributiva.\n\nA alternativa C está correta. Primeiro, ¬(¬p ∨ q) = p ∧ ¬q. Então p ∧ (p ∧ ¬q) = p ∧ ¬q. A expressão vira (p ∧ ¬q) ∨ (p ∧ q) = p ∧ (¬q ∨ q) = p ∧ V = p.\n\nAs outras não são equivalentes a p. Com p falso e q verdadeiro, a expressão é falsa, mas A (¬p ∨ q), B (q) e E (p ∨ q) são verdadeiras. Com p verdadeiro e q falso, a expressão é verdadeira, mas D (p ∧ q) é falsa.",
+      "keyConcern": ""
+    },
+    {
+      "key": "Q16",
+      "answer": "C",
+      "area": "Matemática",
+      "subject": "Grupos, subgrupos e homomorfismos",
+      "fragments": [
+        "e6e99c0cd0ac32eb6e967b4ee113fea12dc35edd7d3fd5a0b65d6c8b57a867c3"
+      ],
+      "explanation": "A questão cobra as definições de grupo, subgrupo, homomorfismo e isomorfismo.\n\nA alternativa C está correta. Os racionais positivos com a multiplicação estão contidos em ℚ − {0}, contêm o 1, são fechados para o produto e o inverso de x > 0 é 1/x > 0. Formam, portanto, um subgrupo de (ℚ − {0}, ·).\n\nA falha porque, com a adição, os racionais positivos não têm o elemento neutro 0 nem opostos. B falha porque 0 não tem inverso multiplicativo, nem o 3 (1/3 não está em B); aliás, ℚ inteiro com a multiplicação nem é grupo. D falha porque f(x) = x + 1 leva 0 em 1, e um homomorfismo da adição leva 0 em 0. E falha porque |x| é homomorfismo, mas não é injetora (|1| = |−1|), logo não é isomorfismo.",
+      "keyConcern": ""
+    },
+    {
+      "key": "Q17",
+      "answer": "B",
+      "area": "Matemática",
+      "subject": "Princípio da inclusão-exclusão",
+      "fragments": [
+        "77c8405704e049b80b8b4df0917351f19c1a281cace3fef19f8f66168f37a2ea"
+      ],
+      "explanation": "A questão cobra a contagem de inteiros que não são múltiplos de 2, de 3 nem de 5, pelo princípio da inclusão-exclusão.\n\nA alternativa B está correta. Como 42.000 é múltiplo de 30, a proporção de números coprimos com 2, 3 e 5 é exata: 42.000 · (1/2) · (2/3) · (4/5) = 11.200. Pela inclusão-exclusão dá o mesmo: 42.000 − (21.000 + 14.000 + 8.400) + (7.000 + 4.200 + 2.800) − 1.400 = 11.200.\n\n8.400 é só a quantidade de múltiplos de 5. Os demais valores não resultam da contagem e não satisfazem a conta acima.",
+      "keyConcern": ""
+    },
+    {
+      "key": "Q18",
+      "answer": "A",
+      "area": "Matemática",
+      "subject": "Probabilidade condicional em extrações sem reposição",
+      "fragments": [
+        "88c7c4fd5592c33d90883b640608caaee47e3e417b397f3ed5eac37bcffd35c2"
+      ],
+      "explanation": "A questão cobra probabilidade condicional, P(A | B) = P(A ∩ B) / P(B), em duas retiradas sem reposição.\n\nA alternativa A está correta. Com 10 brancas e n pretas, P(1ª branca e 2ª preta) = 10/(n + 10) · n/(n + 9). Por simetria, a chance de a segunda bola ser preta é igual à da primeira: P(2ª preta) = n/(n + 10). Dividindo, P(1ª branca | 2ª preta) = 10/(n + 9). Igualando a 1/3, n + 9 = 30 e n = 21.\n\nPara os outros valores, 10/(n + 9) não dá 1/3: com n = 25, por exemplo, dá 10/34.",
+      "keyConcern": ""
+    },
+    {
+      "key": "Q19",
+      "answer": "D",
+      "area": "Matemática",
+      "subject": "Grafos: subgrafos, conexidade e planaridade",
+      "fragments": [
+        "d391278698dfeb9f7f30ea9167f3ad13cc3e34284c835eb67eeb259e4a71818b"
+      ],
+      "explanation": "A questão cobra conceitos básicos de grafos: soma dos graus, grafo euleriano, conexidade, subgrafo e planaridade.\n\nA alternativa D está correta. H tem os vértices a, c, f e h, todos de G, e as arestas {a, c}, {c, f} e {f, h}, todas presentes no desenho. Logo H é subgrafo de G.\n\nA contraria o lema do aperto de mãos: a soma dos graus é exatamente 2|A|, sem o \"+1\". B falha porque um grafo euleriano exige todos os graus pares, e a, b, d, e, g e h têm grau 1. C falha porque há caminho entre quaisquer dois vértices. E falha porque G é uma árvore, desenhada sem cruzamentos, portanto planar.",
+      "keyConcern": ""
+    },
+    {
+      "key": "Q20",
+      "answer": "C",
+      "area": "Matemática",
+      "subject": "Teste de hipóteses e p-valor",
+      "fragments": [
+        "b2d28e3fc8316fc28fd526bb18b711069c06a0d3a52c53f001d245ee5c129b22"
+      ],
+      "explanation": "A questão cobra a interpretação do p-valor num teste t para duas amostras independentes.\n\nA alternativa C está correta. Rejeita-se a hipótese nula de médias iguais quando o p-valor é menor que o nível de significância. Aqui, 0,2343 > 0,05, então não se rejeita a hipótese nula: não há evidência de diferença significativa entre os tempos médios dos dois sistemas, e a resposta é \"não\".\n\nA e D concluem que existe diferença, o que exigiria p-valor menor que α. B responde \"sim\", contradizendo a própria justificativa. E erra a regra: o p-valor bilateral já é comparado diretamente com α, sem dividir o nível de significância por dois.",
+      "keyConcern": ""
+    },
+    {
+      "key": "Q21",
+      "answer": "B",
+      "area": "Algoritmos",
+      "subject": "Teorema Mestre",
+      "fragments": [
+        "06e85343eeafe99b255e0dfc843655d58730c8db0118b8e71f52db562edab91e"
+      ],
+      "explanation": "A questão cobra o Teorema Mestre na forma F(n) = a·F(n/b) + c·nᵏ: compara-se log a / log b, isto é, log_b a, com k.\n\nA alternativa B está correta. Para F_A, a = 8, b = 4 e k = 1: log₄ 8 = 3/2 > 1, então F_A ∈ Θ(n^1,5). Para F_B, a = 4, b = 2 e k = 2: log₂ 4 = 2 = k, então F_B ∈ Θ(n² log n). Para F_C, a = 2, b = 4 e k = 3: log₄ 2 = 1/2 < 3, então F_C ∈ Θ(n³). Como n^1,5 < n² log n < n³ assintoticamente, Θ(F_A) < Θ(F_B) < Θ(F_C).\n\nA, C e D invertem alguma dessas comparações, e E supõe as três ordens iguais.",
+      "keyConcern": ""
+    },
+    {
+      "key": "Q22",
+      "answer": "C",
+      "area": "Algoritmos",
+      "subject": "Complexidade de algoritmos de ordenação",
+      "fragments": [
+        "b85aec9ecd92549b5b581e9ec74c153900f399c465cdba81b2d5035036e104a1"
+      ],
+      "explanation": "A questão cobra a complexidade de pior caso dos algoritmos de ordenação clássicos.\n\nA alternativa C está correta. O MergeSort divide o vetor ao meio e intercala as metades em tempo linear, o que dá Θ(n log n) em qualquer caso. O HeapSort constrói um heap em O(n) e faz n remoções de custo O(log n), também O(n log n) no pior caso.\n\nAs demais incluem algoritmos quadráticos no pior caso. O QuickSort chega a O(n²) quando os pivôs ficam sempre nos extremos, por exemplo num vetor já ordenado com pivô no primeiro elemento. SelectionSort e BubbleSort fazem O(n²) comparações.",
+      "keyConcern": ""
+    },
+    {
+      "key": "Q23",
+      "answer": "D",
+      "area": "Algoritmos",
+      "subject": "Pilhas e o princípio LIFO",
+      "fragments": [
+        "9c0afb076d77562eacbc4df286a23eff1acc82c1602a52c3c065503187d614ee"
+      ],
+      "explanation": "A questão cobra o princípio LIFO (último a entrar, primeiro a sair), que define a pilha.\n\nA alternativa D está correta. O histórico de páginas do navegador devolve, ao clicar em \"voltar\", o endereço visitado mais recentemente. O desfazer dos editores reverte primeiro a última operação. Os dois são pilhas.\n\nAs demais misturam outras estruturas. A acerta a verificação de tags, que usa pilha, mas a fila de impressão é FIFO. B descreve filas: o escalonamento round-robin e o buffer de pacotes nos roteadores. C acerta o balanceamento de parênteses, mas o placar dos maiores escores é uma lista ordenada. E traz o cálculo do espaço de um diretório e a busca de padrões por força bruta; nenhum dos dois é, por si, uma aplicação de lista LIFO.",
+      "keyConcern": ""
+    },
+    {
+      "key": "Q24",
+      "answer": "E",
+      "area": "Algoritmos",
+      "subject": "Propriedades de árvores binárias cheias",
+      "fragments": [
+        "7dda5d006f2d9115e46eed66f207c5c7bff8792243b319780e3a55011b693a74"
+      ],
+      "explanation": "A questão cobra as relações entre número de nós, nós internos, nós externos e altura numa árvore binária cheia (cada nó tem zero ou dois filhos).\n\nA alternativa E está correta. Com altura h, a árvore mais \"magra\" tem um nó interno por nível, com uma folha pendurada em cada um: n = 2h + 1. A mais \"cheia\" completa todos os níveis: n = 2^(h+1) − 1. Logo 2h + 1 ≤ n ≤ 2^(h+1) − 1.\n\nA inverte a relação: numa árvore cheia, nₑ = nᵢ + 1. C erra os limites dos internos, que são h ≤ nᵢ ≤ 2ʰ − 1. D falha no limite inferior da altura, que é log₂(n + 1) − 1: com h = 1 e n = 3, log₂ 4 = 2 > 1. B troca o limite inferior dos externos (h + 1) por h − 1.",
+      "keyConcern": "Pelo mesmo raciocínio, h + 1 ≤ nₑ ≤ 2ʰ, e então h − 1 ≤ nₑ ≤ 2ʰ também é verdadeira, só que mais fraca. A B parece ser a forma correta com o limite inferior alterado, mas como impressa não é falsa. Fica a critério do conferente uma nota ao estudante."
+    },
+    {
+      "key": "Q25",
+      "answer": "A",
+      "area": "Algoritmos",
+      "subject": "Notação O e ordem de crescimento",
+      "fragments": [
+        "2a5c09e832c477ea08aa37efbe7edb771f80e59754f20efb07db1244dff2a449"
+      ],
+      "explanation": "A questão cobra a notação O: na ordem de crescimento de um polinômio, valem só o termo de maior grau e nenhuma constante multiplicativa.\n\nA alternativa A está correta. T₁(n) = 100n + 15 é dominado por n, então está em O(n). T₂(n) = 10n² + 2n está em O(n²). T₃(n) = 0,5n³ + n² + 3 está em O(n³).\n\nB falha porque 0,5n³ cresce mais que qualquer c·n², então T₃ não está em O(n²). C confunde os coeficientes com a ordem: O(100), O(10) e O(0,5) são a mesma classe, a das funções limitadas por constante. D e E põem na mesma classe algoritmos de graus diferentes.",
+      "keyConcern": ""
+    },
+    {
+      "key": "Q26",
+      "answer": "B",
+      "area": "Algoritmos",
+      "subject": "Ordenação por troca (bolha)",
+      "fragments": [
+        "593b8039bf62a46ca97e2d4859e9c5b476e34911c92da0c64446a6e305e15a47"
+      ],
+      "explanation": "A questão cobra o reconhecimento do algoritmo da bolha (bubble sort), da família da ordenação por troca.\n\nA alternativa B está correta. O laço interno percorre o vetor comparando cada elemento com o vizinho e trocando os dois quando X[i] < X[i+1]; com isso, o menor valor \"afunda\" até o fim a cada passada, o que dá ordem decrescente. A flag registra se houve troca, e o laço externo para quando uma passada inteira não troca nada.\n\nAs outras têm estruturas diferentes. A ordenação rápida particiona em torno de um pivô; a por seleção busca o extremo do trecho restante e faz uma troca por passada; a por inserção desloca elementos para encaixar cada novo valor; a por intercalação divide o vetor e junta metades ordenadas.",
+      "keyConcern": ""
+    },
+    {
+      "key": "Q27",
+      "answer": "D",
+      "area": "Programação",
+      "subject": "Paradigmas de programação: LISP",
+      "fragments": [
+        "8337c7b2b97e4b6ae0699077e023d483ac55267df85478b55fe91ac25942fd54"
+      ],
+      "explanation": "A questão cobra a classificação de linguagens por paradigma.\n\nA alternativa D está correta. LISP é a linguagem funcional clássica: os programas são expressões e aplicações de funções, as funções são valores de primeira classe e a recursão substitui os laços. Tem origem no cálculo lambda.\n\nA programação procedural (A) organiza o código em sequências de comandos que alteram o estado, como em C ou Pascal. Tipos abstratos de dados (B) são um recurso de modularização, não um paradigma da linguagem. A orientação a objetos (C) se baseia em classes e objetos, como em Java ou Smalltalk. Programação declarativa (E) é uma categoria ampla, que inclui a funcional e a lógica; a resposta específica é funcional.",
+      "keyConcern": ""
+    },
+    {
+      "key": "Q28",
+      "answer": "A",
+      "area": "Programação",
+      "subject": "Herança, sobrescrita e super em Java",
+      "fragments": [
+        "cd71f91a48a31683cdd6a27f64be1c67d24373eaedb9960c1d3239e3e904dd70"
+      ],
+      "explanation": "A questão cobra a ligação dinâmica de métodos em Java: o método executado depende do tipo do objeto criado, não do tipo da variável. Também cobra o uso de super.\n\nA alternativa A está correta. Em gato.fale(), a variável é do tipo Gato, mas o objeto é um GatoPersa; vale a sobrescrita de GatoPersa, que imprime \"miauuuu\". Em cao.fale(), imprime \"au au\". Em tigre.fale(), o método de Tigre chama primeiro super.fale(), que é o de Gato e imprime \"miau\", e depois imprime \"rrrrrr\". A saída tem quatro linhas: miauuuu, au au, miau, rrrrrr.\n\nB tem um \"u\" a mais e omite o \"miau\" do super. C, D e E começam com \"miau\", como se valesse o método de Gato para o GatoPersa; C e D ainda erram as linhas do Tigre.",
+      "keyConcern": ""
+    },
+    {
+      "key": "Q29",
+      "answer": "C",
+      "area": "Sistemas de informação",
+      "subject": "Metadados e formatos de arquivo autodescritivos",
+      "fragments": [
+        "0336e3cd05ff552e5e216250d1a0b92606826449889956a9e22fa269e1fc97be"
+      ],
+      "explanation": "A questão cobra o papel dos metadados num formato de arquivo: guardar junto com os dados a descrição de como interpretá-los.\n\nA alternativa C está correta. No FITS, o cabeçalho em ASCII descreve os dados binários que vêm depois (dimensões, tipo dos valores, instrumento e outras informações). Quem recebe o arquivo consegue lê-lo sem documentação externa, porque o conteúdo explica a si mesmo. Isso favorece o acesso por terceiros.\n\nA e D dizem o contrário: metadados embutidos facilitam o uso e a conversão, não os dificultam. B acerta a portabilidade, mas erra ao dizer que os metadados dificultam a conversão entre padrões.",
+      "keyConcern": "O cabeçalho FITS é formado justamente por registros do tipo palavra-chave = valor, então a E também pode ser lida como verdadeira. O gabarito aceita só a C. Fica a critério do conferente uma nota ao estudante."
+    },
+    {
+      "key": "Q30",
+      "answer": "E",
+      "area": "Programação",
+      "subject": "Rastreamento de laços e incrementos em C",
+      "fragments": [
+        "642c56a881b120d39fcc0c07e358c597d9822b25acf8927a6f2bc7fb6bebe563"
+      ],
+      "explanation": "A questão cobra o rastreamento de laços em C e a diferença entre pós-incremento e atribuição.\n\nA alternativa E está correta. Começa com y = 12, z = −4, w = 0. Com x = 0, o while roda com w = 0, 1 e 2 (y = z + w++ faz y = −4, −3, −2) e termina com w = 3. Como 0 é par, y = z + x = −4; depois z++ faz z = −3. Imprime x:0 y:−4 z:−3. Com x = 3, o while não roda; 3 é ímpar, então y++ dá −3 e z vai a −2. Imprime x:3 y:−3 z:−2. Com x = 6, y = z + x = −2 + 6 = 4 e z vai a −1. Imprime x:6 y:4 z:−1. Com x = 9, o for termina.\n\nA, B e C trazem valores de x que o passo 3 não produz (4 ou 5). D erra z a partir da segunda linha.",
+      "keyConcern": ""
+    },
+    {
+      "key": "Q31",
+      "answer": "A",
+      "area": "Programação",
+      "subject": "Polimorfismo de coerção",
+      "fragments": [
+        "1657ef56070f9925c561f7e0457310a58197778954f1cac9c16f2485302f5c29"
+      ],
+      "explanation": "A questão cobra a classificação dos tipos de polimorfismo: coerção, sobrecarga, paramétrico e de inclusão.\n\nA alternativa A está correta. A função espera um float e recebe um long. O compilador C converte o valor automaticamente, sem que o programador escreva o cast. Essa conversão implícita, que permite usar um valor de um tipo onde se espera outro, é o polimorfismo de coerção.\n\nA sobrecarga (B) seria ter várias funções com o mesmo nome e parâmetros diferentes, o que C nem permite. O polimorfismo paramétrico (C) é o de funções genéricas, que funcionam para qualquer tipo, como os templates de C++. Abstração (D) e público (E) não são tipos de polimorfismo: a primeira é um princípio de projeto e o segundo, um modificador de acesso.",
+      "keyConcern": ""
+    },
+    {
+      "key": "Q32",
+      "answer": "E",
+      "area": "Algoritmos",
+      "subject": "Matriz de adjacência de grafo orientado",
+      "fragments": [
+        "b5da68ee60b6a0489225ce9d9a8f0f78da5560e02b2b7c8a50f8d94951bda939"
+      ],
+      "explanation": "A questão cobra a leitura de uma matriz de adjacência de um grafo orientado: a posição (i, j) vale 1 quando há aresta de i para j.\n\nA alternativa E está correta. Lendo linha por linha, as arestas são 1→2, 1→4, 2→5, 3→5, 3→6, 4→2, 5→4 e o laço 6→6. O desenho de E tem exatamente essas arestas, com o sentido certo, inclusive 4→2 e 5→4.\n\nA desenha 2→4 e 4→5, invertendo essas duas arestas. B repete o erro de A e ainda inverte as arestas de 3, desenhando 5→3 e 6→3. C e D fazem as arestas de 1 chegarem a 1 em vez de saírem dele, entre outras inversões; D também desenha 5→3 e 6→3.",
+      "keyConcern": ""
+    },
+    {
+      "key": "Q33",
+      "answer": "B",
+      "area": "Programação",
+      "subject": "Encapsulamento e modificadores de acesso em Java",
+      "fragments": [
+        "0f346c4ba6eb62cdc427f68564a976a0bd06649df56f25e60ccb6e732b9f4e83"
+      ],
+      "explanation": "A questão cobra o encapsulamento: esconder os detalhes internos de uma classe e expor só o que outras partes do programa podem usar.\n\nA alternativa B está correta. Em Java, o encapsulamento é implementado pelos modificadores de acesso. private restringe o membro à própria classe, protected o abre para subclasses e para o pacote, e public o expõe a todos. O padrão é atributos privados acessados por métodos públicos.\n\nstatic (A e E) indica que o membro pertence à classe, não ao objeto, e não controla visibilidade. Classes abstratas (C), interfaces (D) e herança (E) são recursos de abstração e reutilização, não de encapsulamento. Além disso, C e D escrevem \"protect\", que não é palavra reservada de Java.",
+      "keyConcern": ""
+    },
+    {
+      "key": "Q34",
+      "answer": "B",
+      "area": "Banco de dados",
+      "subject": "Índices densos, esparsos e secundários",
+      "fragments": [
+        "acc2363f25899b89805b20eca463438b7986776e26e975f8f08837859617c29d"
+      ],
+      "explanation": "A questão cobra os tipos de índice: denso (uma entrada por registro ou valor de chave), esparso (entradas só para alguns valores), primário e secundário.\n\nA alternativa B está correta. Num índice secundário sobre um campo que não é chave, vários registros podem ter o mesmo valor. Uma das formas de organizá-lo é a densa: uma entrada para cada registro, o que repete o mesmo valor no índice várias vezes.\n\nA troca as definições de denso e esparso. C chama de esparso um índice com uma entrada por registro, o que é a definição de denso. D inverte os papéis: é o índice primário que segue a ordem física do arquivo, e só pode haver um; secundários podem ser vários. E descreve o índice denso: no esparso, nem toda inserção ou remoção de registro altera o índice.",
+      "keyConcern": ""
+    },
+    {
+      "key": "Q35",
+      "answer": "D",
+      "area": "Sistemas operacionais",
+      "subject": "Organização de diretórios",
+      "fragments": [
+        "6b09231421a536d35782eb8aa018852ec9c4102f292bb823cfe0a9b5d5667977"
+      ],
+      "explanation": "A questão cobra as estruturas de diretório: nível único, dois níveis e hierárquica (em árvore).\n\nA alternativa D está correta. Na estrutura hierárquica, cada diretório pode conter subdiretórios sem limite de profundidade. Um arquivo é localizado por um caminho absoluto, a partir da raiz, ou relativo, a partir do diretório corrente do processo.\n\nA falha porque o diretório de nível único não tem subdiretórios: todos os arquivos ficam num só lugar. B e C falham porque, na estrutura de dois níveis, cada usuário tem um diretório próprio, mas não pode criar subdiretórios nele. E falha nos significados: \".\" é o próprio diretório e \"..\" é o diretório pai; o \"~\" é uma convenção de shells Unix para o diretório pessoal do usuário, não uma entrada do diretório nem uma referência ao administrador.",
+      "keyConcern": ""
+    },
+    {
+      "key": "Q36",
+      "answer": "B",
+      "area": "Matemática",
+      "subject": "Isomorfismo, bipartição e planaridade de grafos",
+      "fragments": [
+        "6341a8fbef1f5bd578a7251a77b0507e5d22285858b222cb6b40b32e6958599d"
+      ],
+      "explanation": "A questão cobra propriedades de grafos: isomorfismo, grafo completo, bipartido, planar e multigrafo.\n\nA alternativa B está correta. G1 é o K₃,₃ desenhado em duas linhas de três vértices: cada vértice de cima liga-se aos três de baixo. G2 é um hexágono com as três diagonais longas; separando os vértices alternados em dois grupos de três, cada vértice liga-se exatamente aos três do outro grupo. É também o K₃,₃, e os dois são isomorfos.\n\nA falha porque, com seis vértices, um grafo completo teria 15 arestas, e G3 e G4 têm bem menos. C falha porque G3 tem um triângulo (os dois cantos da esquerda e o vértice interno ligado a eles), e grafo bipartido não tem ciclo ímpar. D falha porque G2, sendo K₃,₃, não é planar. E falha porque nem G4 nem G1 têm arestas paralelas.",
+      "keyConcern": ""
+    },
+    {
+      "key": "Q37",
+      "answer": "C",
+      "area": "Algoritmos",
+      "subject": "Busca em largura e em profundidade",
+      "fragments": [
+        "1faba0ecf82ead5a5bc8fa47ad5f3e88fc4b13a31843b8bb0298710c205cd5e1"
+      ],
+      "explanation": "A questão cobra as diferenças entre a busca em largura (BFS) e a busca em profundidade (DFS).\n\nA alternativa C está correta. Na DFS, um vértice só termina depois de todos os seus descendentes. Ordenando os vértices pelo tempo de término decrescente, obtém-se uma ordenação topológica de um grafo dirigido acíclico: toda aresta u→v vai de um vértice que termina depois para um que termina antes.\n\nA inverte as estruturas: a BFS usa fila e a DFS, pilha ou recursão. B falha porque o vértice inicial é escolhido por quem chama o algoritmo. D descreve a DFS, que segue sempre a partir do vértice visitado mais recentemente. E descreve a BFS, que avança a fronteira em camadas, por distância à origem.",
+      "keyConcern": ""
+    },
+    {
+      "key": "Q38",
+      "answer": "D",
+      "area": "Engenharia de software",
+      "subject": "Associações e multiplicidade em diagramas de classes",
+      "fragments": [
+        "e42920e8e31c4d6650ea15745b26f7f1d04ed7e735e967e2e07794f228641435"
+      ],
+      "explanation": "A questão cobra como associações de um diagrama de classes UML viram código: cada extremidade navegável gera um atributo, e a multiplicidade define se ele é um objeto ou uma coleção.\n\nA alternativa D está correta. Cliente navega para Compra com multiplicidade 1..*, então Cliente tem um atributo \"compras\" que guarda várias compras, uma lista. Compra se liga a Item com 1..*, então Compra tem um atributo \"itens\", também uma lista.\n\nA falha porque \"compras\" não é um único objeto Compra, mas uma coleção deles. B falha porque o losango preenchido é composição, não agregação, e quem diz que não há compra sem item é a multiplicidade 1..*. C falha porque \"itens\" está em Compra, não em Cliente. E falha porque as duas associações geram atributos.",
+      "keyConcern": ""
+    },
+    {
+      "key": "Q39",
+      "answer": "C",
+      "area": "Teoria da computação",
+      "subject": "Gramáticas livres de contexto e autômatos com pilha",
+      "fragments": [
+        "21df08d5fe2d1778f54a38fe9b837be714a928631408ade85cb2aa58b3bca44b"
+      ],
+      "explanation": "A questão cobra a relação entre gramáticas livres de contexto e autômatos com pilha.\n\nA alternativa C está correta. Todas as regras de G têm uma única variável do lado esquerdo, então G é livre de contexto. Toda linguagem livre de contexto é aceita por um autômato com pilha, que simula as derivações da gramática. A afirmação vale só pela forma de G, sem depender de mais nada.\n\nB falha porque toda derivação começa com S → 0AB ou S → 1BA e produz pelo menos um símbolo. E falha porque \"0\" é gerada (S → 0AB, com A e B vazios) e tem um zero e nenhum um. A e D dizem a mesma coisa, pois uma linguagem é regular se e somente se pode ser denotada por expressão regular; com uma única resposta, nenhuma das duas pode ser a esperada.",
+      "keyConcern": "Testando todas as cadeias até o tamanho 8, a gramática gera todas as cadeias não vazias sobre {0, 1}, uma linguagem regular. Nesse caso A e D também são verdadeiras. O texto não as chama de falsas, mas o conferente deve decidir se o estudante recebe essa ressalva."
+    },
+    {
+      "key": "Q40",
+      "answer": "A",
+      "area": "Teoria da computação",
+      "subject": "Fechamento das linguagens livres de contexto",
+      "fragments": [
+        "7059e5dc2d3a61b4fa8621cdd8f3ef38b5ac188f6ce62569ba96ae9360cbf3ba"
+      ],
+      "explanation": "A questão cobra as propriedades de fechamento das linguagens livres de contexto: são fechadas para a união, mas não para a interseção.\n\nA alternativa A está correta. L = {0ⁿ1ⁿ2ⁱ} é livre de contexto: uma gramática gera 0ⁿ1ⁿ e depois qualquer quantidade de 2. M = {0ⁱ1ⁿ2ⁿ} também é. Como a classe é fechada para a união, L ∪ M tem gramática livre de contexto: basta uma regra inicial que escolha entre as duas gramáticas.\n\nB e E falham porque M exige contar os 1 e os 2, o que um autômato finito não faz; pelo lema do bombeamento, M não é regular. C falha pelo mesmo motivo em L. D falha porque L ∩ M = {0ⁿ1ⁿ2ⁿ}, o exemplo clássico de linguagem que não é livre de contexto.",
+      "keyConcern": ""
+    },
+    {
+      "key": "Q41",
+      "answer": "E",
+      "area": "Teoria da computação",
+      "subject": "Classes P, NP e co-NP",
+      "fragments": [
+        "1228a961b971e0d3c1936e70ae728659a16aed114399eb6a0e8eb10b95d22830"
+      ],
+      "explanation": "A questão cobra o fechamento da classe P para o complemento e a inclusão P ⊆ NP, aplicados à definição de co-NP dada no enunciado.\n\nA alternativa E está correta. I vale porque P é fechada para o complemento: se uma máquina decide L em tempo polinomial, basta inverter a resposta para decidir L̄. II e III valem porque P ⊆ NP: um algoritmo determinístico polinomial é um caso particular de não determinístico. IV vale pela própria definição do enunciado, co-NP = {L ∈ NP | L̄ ∈ NP}. Com as quatro implicações verdadeiras, a prova está correta.\n\nA, B, C e D apontam como falsa uma implicação que é verdadeira. C e D ainda se contradizem, porque uma prova com uma implicação falsa não pode estar correta.",
+      "keyConcern": "A definição usual de co-NP é {L | L̄ ∈ NP}, sem exigir L ∈ NP. A definição do enunciado corresponde a NP ∩ co-NP. A prova está correta para a definição dada, que é a que o texto usa, mas o conferente pode querer avisar o estudante."
+    },
+    {
+      "key": "Q42",
+      "answer": "C",
+      "area": "Arquitetura de computadores",
+      "subject": "Máquinas de Moore e de Mealy",
+      "fragments": [
+        "99280f745fe348fa3b59b71f14e783a4b87249521ef3903ebebb959de2911f50"
+      ],
+      "explanation": "A questão cobra a diferença entre as máquinas de estados de Moore e de Mealy: na de Moore, as saídas dependem só do estado atual; na de Mealy, dependem do estado e das entradas.\n\nA alternativa C está correta. Na figura, as entradas e o estado atual passam pelo primeiro circuito combinatório, que calcula o próximo estado guardado nos registradores. O segundo circuito, que produz as saídas, recebe apenas o conteúdo dos registradores, sem ligação direta com as entradas. Logo as saídas dependem só do estado: é uma máquina de Moore.\n\nA e B falham porque, numa máquina de Mealy, as entradas também chegariam ao circuito de saída. D não é um modelo de máquina de estados. E falha porque a máquina de Turing tem uma fita de memória ilimitada e não é uma máquina de estados finitos.",
+      "keyConcern": ""
+    },
+    {
+      "key": "Q43",
+      "answer": "E",
+      "area": "Arquitetura de computadores",
+      "subject": "Simplificação algébrica de funções booleanas",
+      "fragments": [
+        "d178502921dbd62f531300a16675a87d5d445539dabe9c650c34a83b79bee951"
+      ],
+      "explanation": "A questão cobra a simplificação de uma função booleana com De Morgan e as propriedades de absorção.\n\nA alternativa E está correta. Por De Morgan, (A'C')' = A + C. Então AB'(A + C) = AB' + AB'C = AB', por absorção. A função fica F = ABC + AB' = A(BC + B'). Como BC + B' = C + B', F = A(C + B') = AC + AB'.\n\nA e C são equivalentes a F, mas não estão simplificadas: em ambas, os termos com B' se reduzem a AB', e o resultado volta a ser AC + AB'. B omite o termo AB': com A = 1 e B = C = 0, F vale 1 e B vale 0. D também falha nessa combinação, pois (A' + C')(A' + B) vale 0.",
+      "keyConcern": ""
+    },
+    {
+      "key": "Q44",
+      "answer": "A",
+      "area": "Sistemas operacionais",
+      "subject": "Paginação: número de página e deslocamento",
+      "fragments": [
+        "d0b45876eb8de8ee4c9f88327256d54de3765dd21c600cfa5ae28c6de4227e65"
+      ],
+      "explanation": "A questão cobra a divisão do endereço virtual em número de página e deslocamento na paginação.\n\nA alternativa A está correta. O deslocamento precisa endereçar cada posição dentro de uma página. Com páginas de 2K endereços, isto é, 2¹¹, são necessários 11 bits. Os bits restantes do endereço virtual de 16 bits, 16 − 11 = 5, formam o número da página, o que permite até 2⁵ = 32 páginas.\n\nAs outras divisões correspondem a páginas de outros tamanhos: 10 bits de deslocamento seriam páginas de 1K, 9 bits de 512 e assim por diante. Os dados sobre o working set e a sequência de páginas referenciadas não influenciam essa resposta.",
+      "keyConcern": ""
+    },
+    {
+      "key": "Q45",
+      "answer": "E",
+      "area": "Sistemas operacionais",
+      "subject": "Seções críticas e recursos compartilhados",
+      "fragments": [
+        "b74bc027a9c0fe597419c76ce4fbc6d19512f3cdcc418255db88c782a48e2efb"
+      ],
+      "explanation": "A questão cobra o conceito de seção crítica: o trecho de código em que um processo acessa um recurso compartilhado e que precisa de exclusão mútua.\n\nA alternativa E está correta. A pergunta é pelo mínimo. Um processo que compartilha recursos tem pelo menos um trecho em que os acessa, e esse trecho é uma seção crítica. Nada obriga a ter mais de um: o processo pode acessar os dois recursos dentro da mesma seção crítica, protegida por um único mecanismo de exclusão mútua. Assim, cada processo tem no mínimo uma seção crítica.\n\nAs demais supõem um mínimo maior. D supõe uma seção por recurso; C, uma por processo; A e B combinam processos e recursos. Nenhuma dessas contagens é obrigatória.",
+      "keyConcern": "Uma leitura comum associa uma seção crítica a cada recurso, o que daria D (duas). O gabarito se apoia em \"no mínimo\", e um único trecho pode acessar os dois recursos. O conferente pode avaliar se cabe nota ao estudante."
+    },
+    {
+      "key": "Q46",
+      "answer": "D",
+      "area": "Sistemas operacionais",
+      "subject": "Alocação encadeada e fragmentação de arquivos",
+      "fragments": [
+        "2d5d97ba4366b40dc2d350b71c15ac55aaa167141ccc109105c5e96a95f71c7b"
+      ],
+      "explanation": "A questão cobra a alocação encadeada, como na FAT: o arquivo ocupa clusters que podem estar espalhados no disco, ligados por uma tabela.\n\nA alternativa D está correta. A fragmentação de um arquivo acontece quando ele ocupa clusters não contíguos. O cluster é a menor unidade de alocação, com 2048 bytes. ARQ.DAT tem 1024 bytes e cabe inteiro num único cluster, cujos setores são contíguos. Com um cluster só, não há como o conteúdo estar fragmentado.\n\nA e B falham porque a existência de outros arquivos ou a escrita concorrente só fragmentam arquivos que ocupam mais de um cluster. C falha porque os dois setores usados ficam no mesmo cluster. E falha porque a FAT permite fragmentação; é justamente o que a alocação encadeada possibilita.",
+      "keyConcern": ""
+    },
+    {
+      "key": "Q47",
+      "answer": "B",
+      "area": "Arquitetura de computadores",
+      "subject": "Mapa de Karnaugh e produto de somas",
+      "fragments": [
+        "ab050648992ef479564d1e9dcc628ef8926386146e0c0c95b33bff37cea26b74"
+      ],
+      "explanation": "A questão cobra a simplificação com mapa de Karnaugh, usando os termos irrelevantes (don't care), e a escrita como produto de somas.\n\nA alternativa B está correta. Todos os mintermos 1, 3, 5, 7 e 9 têm D = 1. Os de A = 0 (1, 3, 5, 7) formam o grupo A'D. Usando o 13 como irrelevante, 1, 5, 9 e 13 formam C'D. Assim F = A'D + C'D = D(A' + C'), um produto de somas com dois fatores.\n\nC, (DA') + (DC'), é a mesma função, mas escrita como soma de produtos. D também representa F, mas não está simplificada nem é produto de somas. E é um produto de somas válido, porém com fatores sobrando. A está errada: no mintermo 1, com A = 0 e D = 1, D' + AC vale 0.",
+      "keyConcern": ""
+    },
+    {
+      "key": "Q48",
+      "answer": "D",
+      "area": "Arquitetura de computadores",
+      "subject": "Características da arquitetura RISC",
+      "fragments": [
+        "4be4246a03bf2586685a4e19e6b2385b7c24363d29baf00f941eb4e829f61c00"
+      ],
+      "explanation": "A questão cobra as características da arquitetura RISC (computador com conjunto reduzido de instruções).\n\nA alternativa D está correta. Instruções simples e de formato fixo têm decodificação simples e levam tempos parecidos para executar. Isso permite um pipeline eficiente, com uma instrução concluída por ciclo, que é o objetivo central do RISC.\n\nA descreve uma das motivações do CISC, que aproximava as instruções de máquina das construções das linguagens de alto nível. B e E descrevem o CISC: conjunto grande e complexo de instruções, com muitos modos de endereçamento. C inverte uma característica do RISC, que tem muitos registradores de uso geral para reduzir os acessos à memória.",
+      "keyConcern": ""
+    },
+    {
+      "key": "Q49",
+      "answer": "B",
+      "area": "Arquitetura de computadores",
+      "subject": "Acesso a vetores em assembly MIPS",
+      "fragments": [
+        "48dfd139ea03d5d75f84c86a9e39bfd9f6f89186b7ce4c3ee51398c022b19af8"
+      ],
+      "explanation": "A questão cobra a tradução de acessos a vetores para MIPS. Cada inteiro ocupa 4 bytes, então o elemento de índice i fica no deslocamento 4i a partir do endereço base.\n\nA alternativa B está correta, com h em $s2 e a base do vetor em $s3. a[8] está no deslocamento 8 × 4 = 32: lw $t0, 32($s3). Depois, add $t0, $s2, $t0 soma h. O resultado vai para a[12], no deslocamento 12 × 4 = 48: sw $t0, 48($s3).\n\nA e E usam os índices sem multiplicar por 4 em pelo menos um acesso, e E usa $s2 como base. C usa deslocamentos que não correspondem aos índices e grava $t1. D carrega em $t1, mas soma $t0, e grava num endereço com base em $s1.",
+      "keyConcern": "O enunciado escreve \"A[12]\" e \"a[8]\" e não diz em quais registradores estão h e a base do vetor. As alternativas trazem \"$to\" no lugar de \"$t0\". A leitura usa a convenção do livro de Patterson e Hennessy: h em $s2 e a base em $s3."
+    },
+    {
+      "key": "Q50",
+      "answer": "B",
+      "area": "Sistemas operacionais",
+      "subject": "Alocação de memória pelo sistema buddy",
+      "fragments": [
+        "5e8c2262f17b52d5fb36ed0bffcea26da8abc2bee75ea1b4a8b66c3ce957effa"
+      ],
+      "explanation": "A questão cobra o sistema buddy: os blocos têm tamanho potência de 2, são divididos ao meio até caberem no pedido, e os \"pares\" livres se juntam de novo.\n\nA alternativa B está correta. São 16 unidades de 64 bytes. malloc(64) divide o bloco até chegar a 64 e ocupa a unidade 0. malloc(192) pede um bloco de 256 e ocupa as unidades 4 a 7. O segundo malloc(64) usa a unidade 1. Os dois free liberam as unidades 1 e 4–7; a 1 não se junta à 0, que segue ocupada. malloc(193) precisa de 256 bytes e volta às unidades 4 a 7. O mapa fica 1000111100000000.\n\nA não respeita a divisão em blocos do buddy. C marca três unidades, 192 bytes, que não comportam 193. D esquece ptr1, que nunca foi liberado. E não corresponde à sequência de operações.",
+      "keyConcern": ""
+    },
+    {
+      "key": "Q51",
+      "answer": "D",
+      "area": "Banco de dados",
+      "subject": "Agrupamento com GROUP BY e HAVING em SQL",
+      "fragments": [
+        "89f96a8fd536baae5b23ff44bfe226c7e50a6e9e7bc5d04795c3cdecfb9b5284"
+      ],
+      "explanation": "A questão cobra o uso de GROUP BY com HAVING para filtrar grupos pela contagem.\n\nA alternativa D está correta. As junções ligam cada prescrição à consulta, ao paciente, ao médico e ao medicamento, e o WHERE mantém só as consultas em que paciente e médico têm o mesmo nome. O GROUP BY por Y.CPF, Y.CRM e X.CODIGO forma um grupo para cada combinação de paciente, médico e medicamento. HAVING COUNT(*) > 1 mantém só os grupos com mais de uma prescrição, como pede o enunciado.\n\nB faz o mesmo agrupamento, mas sem HAVING, e devolve todos os medicamentos prescritos. A conta mais de duas prescrições e C, menos de duas; nenhuma das duas separa por médico e paciente. E usa NATURAL JOIN, que também igualaria colunas de mesmo nome, como Nome e Sexo, entre tabelas que não deveriam ser ligadas por elas.",
+      "keyConcern": "As alternativas encadeiam vários JOIN com um único ON no final, sintaxe que não é SQL padrão e que muitos SGBDs rejeitam. Vale a leitura pretendida: as condições do ON são as de junção."
+    },
+    {
+      "key": "Q52",
+      "answer": "C",
+      "area": "Banco de dados",
+      "subject": "Protocolos de prevenção de deadlock",
+      "fragments": [
+        "edc3ae7d2231bbcb1c80030b29edbd9a0091ca61c46deb6b30d1a7ebdd35d7c6"
+      ],
+      "explanation": "A questão cobra os protocolos de prevenção de deadlock em bancos de dados.\n\nA alternativa C está correta. Na espera cautelosa (cautious waiting), quando T2 pede um item bloqueado por T1, o sistema verifica só se T1 está esperando por algum outro item. Se T1 não estiver bloqueada, T2 espera; se estiver, T2 é abortada. Como nenhuma transação espera por outra que já está esperando, não se formam ciclos de espera. A regra não usa timestamps, como descreve o enunciado.\n\nesperar-ou-morrer (D) e ferir-ou-esperar (E) também são de prevenção, mas decidem pela idade das transações, dada pelo timestamp. O grafo de espera (B) serve para detectar deadlocks já formados, não para preveni-los. O tempo expirado (A) aborta a transação que espera demais, sem examinar o estado de T1.",
+      "keyConcern": ""
+    },
+    {
+      "key": "Q54",
+      "answer": "A",
+      "area": "Redes",
+      "subject": "Roteamento e encaminhamento",
+      "fragments": [
+        "6337138948f5049da743739a8a2dd57ab53af42b3a7c252ed5a310a80b8d960d"
+      ],
+      "explanation": "A questão cobra a distinção entre roteamento e encaminhamento na camada de rede.\n\nA alternativa A está correta. Roteamento é o processo de descobrir caminhos entre origem e destino: os roteadores trocam informações, executam algoritmos como os de vetor de distância ou de estado de enlace, e montam as tabelas de rotas.\n\nO encaminhamento (B) é a ação local de cada roteador: consultar a tabela e passar o pacote para a interface de saída certa. Ele usa o caminho, mas não o descobre. Nomeação (C) associa nomes a recursos, como no DNS. Endereçamento (E) atribui identificadores, como os endereços IP. Descobrimento (D) não é o nome técnico do processo.",
+      "keyConcern": ""
+    },
+    {
+      "key": "Q55",
+      "answer": "A",
+      "area": "Banco de dados",
+      "subject": "Recuperação com log: UNDO e REDO",
+      "fragments": [
+        "c4cc5cfd13c92a01716e142417cd6e8aefe2170b853a0f66fc9fb1d18671e2f4"
+      ],
+      "explanation": "A questão cobra a relação entre o momento da gravação dos dados e as operações de recuperação após falha.\n\nA alternativa A está correta. Em NO-UNDO/REDO, a atualização é adiada: os dados só vão para o banco depois que o commit é gravado no log. Uma transação que falha antes do commit não deixou nada no banco, e não há o que desfazer; uma confirmada pode não ter chegado ao disco, e é preciso refazê-la. Em UNDO/NO-REDO, a atualização é imediata e todos os dados vão para o banco antes do commit ser registrado. Uma transação confirmada já está no disco e nunca precisa ser refeita; uma interrompida precisa ser desfeita.\n\nAs demais trocam esses momentos ou admitem \"antes ou após\", o que exigiria tanto UNDO quanto REDO.",
+      "keyConcern": ""
+    },
+    {
+      "key": "Q56",
+      "answer": "E",
+      "area": "Engenharia de software",
+      "subject": "Modelos de processo iterativos e incrementais",
+      "fragments": [
+        "360aa75541d76e4020cb1d4d67b4064c06d57f201527b668aff57e785f8df34e"
+      ],
+      "explanation": "A questão cobra a classificação de modelos de processo de software.\n\nA alternativa E está correta. O Scrum organiza o trabalho em sprints curtas. Em cada uma, a equipe planeja, constrói e entrega uma parte funcional do produto, escolhida da Product Backlog, e o ciclo se repete. Repetir o ciclo é o caráter iterativo; acrescentar funcionalidades a cada entrega é o incremental. Práticas do XP, como as histórias e o design simples, se encaixam nesse ciclo.\n\nO modelo em cascata (A) executa as fases uma vez, em sequência, sem ciclos. Os métodos formais (C) especificam e verificam o software com notação matemática. \"Orientado a eventos\" (B) e \"orientado a objetos\" (D) descrevem estilos de programação ou de análise, não modelos de processo.",
+      "keyConcern": ""
+    },
+    {
+      "key": "Q57",
+      "answer": "E",
+      "area": "Computação gráfica",
+      "subject": "Ray tracing e algoritmos clássicos",
+      "fragments": [
+        "55daa241392ef9670c0025fda0269b15a164226b59452389ea5b47463405069b"
+      ],
+      "explanation": "A questão cobra os algoritmos clássicos da computação gráfica e o que cada um faz.\n\nA alternativa E está correta. O ray tracing lança raios a partir do observador e os segue pela cena. A cada interseção com um objeto, calcula a contribuição das fontes de luz e gera novos raios de reflexão, refração e sombra. Assim simula a propagação da luz e sua interação com as superfícies.\n\nOs demais tratam de outros problemas. Cohen-Sutherland (A) recorta segmentos de reta numa janela. Bresenham (B) rasteriza retas usando só inteiros. Boundary-Fill (C) preenche uma região delimitada por uma borda. Sutherland-Hodgman (D) recorta polígonos.",
+      "keyConcern": ""
+    },
+    {
+      "key": "Q58",
+      "answer": "B",
+      "area": "Computação gráfica",
+      "subject": "Superfícies de Bézier",
+      "fragments": [
+        "799454024c5eb8267d4d7a5ee12d4f241a7c0e5987a00b09b4c5d33e66a4c410"
+      ],
+      "explanation": "A questão cobra a definição das superfícies paramétricas pelo tipo de função de base.\n\nA alternativa B está correta. A superfície de Bézier é o produto tensorial de duas curvas de Bézier: cada ponto P(s, t) é uma soma dos vértices de controle Bᵢⱼ ponderados pelos polinômios de Bernstein Jᵢ,ₙ(s) e Jⱼ,ₘ(t), com s e t entre 0 e 1. É exatamente a expressão do enunciado.\n\nA superfície de Hermite (A) usa pontos e vetores tangentes nas bordas, com outras funções de base. A B-Spline (C) usa funções B-spline definidas por um vetor de nós, que dão controle local. A paramétrica bicúbica (D) é uma família geral, sem uma base específica. A racional (E) acrescenta pesos e divide por uma soma ponderada, como nas NURBS.",
+      "keyConcern": ""
+    },
+    {
+      "key": "Q59",
+      "answer": "D",
+      "area": "Computação gráfica",
+      "subject": "Filtros no processamento de imagens",
+      "fragments": [
+        "d0b0b6fbaf5d647f278b13e7efeab9533486a9943224036ebebd911a57d5480f"
+      ],
+      "explanation": "A questão cobra o papel dos filtros digitais no processamento de imagens.\n\nA alternativa D está correta. Um filtro transforma os valores dos pixels a partir de uma vizinhança ou do espectro de frequências. Ele pode corrigir defeitos, como ruído, suavizar a imagem, com filtros passa-baixa como a média e a gaussiana, ou realçar informações, como bordas e detalhes, com filtros passa-alta.\n\nAs outras descrevem etapas diferentes. A descreve visão computacional, que pode usar filtros, mas tem outro objetivo. B fala de avaliação da qualidade da imagem. C trata do equipamento de aquisição, que um filtro digital não altera. E descreve armazenamento e compressão.",
+      "keyConcern": ""
+    },
+    {
+      "key": "Q60",
+      "answer": "B",
+      "area": "Redes",
+      "subject": "Controle de fluxo e controle de congestionamento",
+      "fragments": [
+        "b58acc78ba0e28c68c44ea23d65d45cad4dddb41b4e79e07e96e8df7bae283b0"
+      ],
+      "explanation": "A questão cobra a diferença entre controle de fluxo e controle de congestionamento.\n\nA alternativa B está correta. O controle de fluxo trata da relação entre um transmissor e um receptor: impede que um transmissor rápido sobrecarregue um receptor lento. No TCP, o receptor anuncia o espaço livre no seu buffer (a janela de recepção) e o transmissor não envia mais que isso.\n\nO controle de congestionamento (A) trata de outro problema: a sobrecarga da rede, quando muitos transmissores disputam enlaces e roteadores. Os dois são confundidos com frequência, mas o enunciado descreve só a relação entre as duas pontas. Retroalimentação (C) é um mecanismo genérico; adaptação (D) e transferência (E) não são nomes técnicos de mecanismos para esse problema.",
+      "keyConcern": ""
+    },
+    {
+      "key": "Q62",
+      "answer": "D",
+      "area": "Sistemas distribuídos",
+      "subject": "Relação acontece-antes e ordenação causal",
+      "fragments": [
+        "19c3a392ea49ffdae97bf88965471234b7762563da43a0536a17d78797dd6cae"
+      ],
+      "explanation": "A questão cobra a relação acontece-antes de Lamport. Uma ordenação causal precisa respeitar a ordem dos eventos em cada processo e colocar cada envio antes do recebimento correspondente.\n\nA alternativa D está correta. As restrições são: a, b, c, d em P1; e, f, g, h em P2; i, k, m em P3; e as mensagens e→b, f→c, k→g e d→m. Na sequência e i a b k f c g d m h, e vem antes de b, f antes de c, k antes de g e d antes de m, e a ordem dentro de cada processo é preservada.\n\nA e E colocam b antes de e, mas b é o recebimento da mensagem enviada em e. B coloca m antes de d, invertendo a mensagem de P1 para P3. C coloca c antes de f, invertendo a mensagem de P2 para P1.",
+      "keyConcern": ""
+    },
+    {
+      "key": "Q63",
+      "answer": "B",
+      "area": "Compiladores",
+      "subject": "Fases de análise de um compilador",
+      "fragments": [
+        "d5b68c417efaa11a65539886431b5495cf5c8d52a300516533fd3d725b7f5225"
+      ],
+      "explanation": "A questão cobra as fases de análise de um compilador e o que cada uma faz.\n\nA alternativa B está correta. O analisador léxico separa o texto em tokens e identifica a categoria de cada palavra: identificador, palavra reservada, número, operador. O analisador sintático verifica se a sequência de tokens segue a gramática da linguagem e constrói a árvore sintática. O analisador semântico verifica o significado, como tipos compatíveis e variáveis declaradas antes do uso.\n\nAs outras misturam essas fases com as de síntese. O gerador de código e o otimizador de código intermediário não identificam palavras nem verificam a estrutura dos comandos: atuam depois da análise. Além disso, C e E começam pelo analisador sintático, que não faz a identificação das palavras.",
+      "keyConcern": ""
+    },
+    {
+      "key": "Q64",
+      "answer": "C",
+      "area": "Sistemas distribuídos",
+      "subject": "Tipos de transparência em sistemas distribuídos",
+      "fragments": [
+        "f20364a5c140832a2d480e3cd2ea3c8bbbb0d82ea56244a930e83674b7e26d05"
+      ],
+      "explanation": "A questão cobra os tipos de transparência em sistemas distribuídos.\n\nA alternativa C está correta. A transparência de replicação esconde do usuário que existem várias cópias de um recurso, mantidas para aumentar a disponibilidade e o desempenho. O usuário acessa o recurso como se ele fosse único, e o sistema cuida de escolher a cópia e de mantê-las consistentes.\n\nAs demais escondem outros aspectos. A de acesso (A) esconde as diferenças na representação dos dados e na forma de acessar recursos locais e remotos. A de transação (B) esconde a coordenação de operações que precisam ser atômicas. A de concorrência (D) esconde que outros usuários compartilham o recurso ao mesmo tempo. A de migração (E) esconde que um recurso mudou de lugar.",
+      "keyConcern": ""
+    },
+    {
+      "key": "Q65",
+      "answer": "A",
+      "area": "Redes",
+      "subject": "Camada de sessão do modelo OSI",
+      "fragments": [
+        "7af5a3d42e1eae4540d6a2a7582a753812ee9c66138645e14e2ef30d36c1a332"
+      ],
+      "explanation": "A questão cobra as funções das camadas do modelo de referência OSI.\n\nA alternativa A está correta. A camada de sessão controla o diálogo entre as partes. Uma de suas funções é o gerenciamento de tokens: só quem tem o token pode executar uma operação crítica, o que impede que as duas partes a executem ao mesmo tempo. Ela também cuida da sincronização, com pontos de verificação que permitem retomar uma transferência interrompida.\n\nA camada de transporte (B) cuida da entrega fim a fim, com controle de fluxo e de erros. A de apresentação (C) trata da sintaxe e da codificação dos dados. A de aplicação (E) oferece serviços diretamente aos programas. \"Sincronização\" (D) é uma função da camada de sessão, não uma camada do modelo.",
+      "keyConcern": ""
+    },
+    {
+      "key": "Q66",
+      "answer": "C",
+      "area": "Inteligência artificial",
+      "subject": "Operadores de algoritmos genéticos",
+      "fragments": [
+        "b26d3112d5e3bd0fe20f057efcb047f68d0f58dea89883c19e05e6a0675eebb5"
+      ],
+      "explanation": "A questão cobra os operadores dos algoritmos genéticos e o papel de cada um.\n\nA alternativa C está correta. No cruzamento (crossover), as características de dois indivíduos selecionados são recombinadas para gerar novos indivíduos. No cruzamento de um ponto, por exemplo, os cromossomos são cortados numa posição e os pedaços são trocados. A ideia é combinar partes boas de soluções diferentes.\n\nAs demais descrevem as outras etapas do algoritmo. A é a avaliação pela função de aptidão (fitness). B é a mutação, que altera aleatoriamente os genes dos novos indivíduos para manter a diversidade. D é a verificação do critério de parada. E é a seleção, que escolhe os pais da próxima geração.",
+      "keyConcern": ""
+    },
+    {
+      "key": "Q67",
+      "answer": "D",
+      "area": "Engenharia de software",
+      "subject": "Consistência entre diagramas UML",
+      "fragments": [
+        "604ef214106860692927147a658b051b6f3e2a238656cf2fecebfd5f50923fe5"
+      ],
+      "explanation": "A questão cobra a consistência entre o diagrama de sequência e o de classes: cada objeto deve ser instância de uma classe existente e cada mensagem deve corresponder a um método dessa classe.\n\nA alternativa D está correta. No diagrama de sequência há uma linha de vida \"Users\", mas o diagrama de classes não tem classe com esse nome; a classe existente é \"Usuarios\". Por isso Users é um objeto órfão. Além disso, a mensagem enviada é \"valida()\", sem parâmetros, enquanto o método da classe é validar(userName, password).\n\nA e C falham porque a mensagem capturar tem o mesmo nome e os mesmos parâmetros do método da classe InterfaceLogin. B falha porque o ator Usuário corresponde à classe Usuário, estereotipada como ator. C e E falham porque InterfaceLogin existe no diagrama de classes. E também falha porque logar() é enviado sem os parâmetros que o método exige.",
+      "keyConcern": ""
+    },
+    {
+      "key": "Q68",
+      "answer": "B",
+      "area": "Compiladores",
+      "subject": "Análise sintática ascendente LR",
+      "fragments": [
+        "8dcf279a61ee3c7add436b7539899626fae146f17d84c9765c75f679845e66ff"
+      ],
+      "explanation": "A questão cobra a classificação dos métodos de análise sintática determinísticos.\n\nA alternativa B está correta. Os analisadores LR leem a entrada da esquerda para a direita (o L, de left-to-right) e reconstroem uma derivação mais à direita em ordem inversa (o R, de rightmost). Eles são ascendentes (bottom-up): partem dos tokens e fazem reduções até chegar ao símbolo inicial. A família inclui SLR, LALR e LR canônico.\n\nOs analisadores LL (A) também leem da esquerda para a direita, mas são descendentes (top-down): partem do símbolo inicial e expandem as regras. A árvore de derivação anotada (C) é o resultado da análise semântica, não um método de análise. GAD (D) e árvore associativa (E) não designam classes de analisadores sintáticos.",
+      "keyConcern": ""
+    },
+    {
+      "key": "Q69",
+      "answer": "D",
+      "area": "Inteligência artificial",
+      "subject": "Retropropagação em redes multicamadas",
+      "fragments": [
+        "e2f635c3f9df277d523c49e907fa3d789f11c10a82f3e680af10c6854035ef38"
+      ],
+      "explanation": "A questão cobra o algoritmo de retropropagação do erro (backpropagation) e a arquitetura em que ele é usado.\n\nA alternativa D está correta. Numa rede perceptron multicamadas (MLP), as camadas ocultas não têm saída desejada conhecida. A retropropagação resolve isso: calcula o erro na saída e o propaga para trás, camada por camada, pela regra da cadeia, obtendo o gradiente de cada peso. Os pesos são então ajustados por descida do gradiente.\n\nO perceptron simples (C) tem uma só camada de pesos e é treinado pela regra do perceptron, sem retropropagação. A rede de Kohonen (A) é treinada sem supervisão, por competição entre neurônios. A de Hopfield (B) define os pesos pela regra de Hebb, a partir dos padrões a memorizar. A RBF (E) é treinada tipicamente em duas etapas: os centros por agrupamento e os pesos da saída por mínimos quadrados.",
+      "keyConcern": ""
+    },
+    {
+      "key": "Q70",
+      "answer": "A",
+      "area": "Computação gráfica",
+      "subject": "Modificadores, texturas e sombreamento",
+      "fragments": [
+        "b61bdb87914a34238dff22e41734da01239fe2fe49531311c73e7b3d21e56d52"
+      ],
+      "explanation": "A questão cobra a classificação de recursos usados em modelagem e renderização 3D.\n\nA alternativa A está correta. MeshSmooth é um modificador: altera a geometria da malha, subdividindo e suavizando as faces, como nos programas de modelagem 3D. Bump map é uma textura (um mapa): usa uma imagem para perturbar as normais e simular relevo sem mudar a geometria. Flat shading é um método de renderização (de sombreamento): calcula uma única cor por face, o que dá aparência facetada.\n\nAs demais trocam a ordem dessas três classificações. Nenhum dos três recursos pertence a mais de uma categoria, e só a sequência modificador, textura, método de renderização corresponde a eles.",
+      "keyConcern": ""
+    }
+  ]
+}
