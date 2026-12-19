@@ -2,7 +2,7 @@
 
 Status: **aceita** (05/12/2026).
 - Proposta do Claude.
-- Gabriel decidiu as quatro questões em aberto: D25 a D28 no [quadro](WORKBOARD.md#decisões-pendentes-gabriel).
+- Gabriel decidiu as quatro questões em aberto: D25 a D28 no [quadro](WORKBOARD.md#tomadas).
 - O modelo de dados do ENEM ainda não tem migration. Ele sai como contrato (`ENEM-MOD1`) antes do código, com número reservado no quadro.
 
 Complementa a [ADR-017](ADR-017-multi-exam-architecture.md) (famílias de provas), a [ADR-018](ADR-018-tracks-courses-areas.md) (trilhas) e a [ADR-019](ADR-019-public-question-pages.md) (página pública por questão).

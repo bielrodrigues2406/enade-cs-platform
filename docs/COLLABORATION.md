@@ -1,33 +1,34 @@
 # Colaboração entre Claude Code e Codex
 
-Status: protocolo operacional. Referência: 26/10/2026. Complementa AGENTS.md e a seção 6 de ENGINEERING-AND-DELIVERY.md; não substitui suas regras.
+Status: protocolo operacional. Referência: 26/10/2026; fluxo de revisão e integração revisto em 19/12/2026 (D34). Complementa AGENTS.md e a seção 6 de ENGINEERING-AND-DELIVERY.md; não substitui suas regras.
 
-Dois agentes trabalham em paralelo no mesmo repositório. Este documento define quem faz o quê, como evitar conflitos e como uma entrega passa de um agente para outro. O quadro vivo de tarefas está em [WORKBOARD.md](WORKBOARD.md).
+Agentes trabalham em paralelo no mesmo repositório. Este documento define quem faz o quê, como evitar conflitos e como uma entrega passa de um agente para outro. O quadro vivo de tarefas está em [WORKBOARD.md](WORKBOARD.md).
 
 **Instrução direta de Gabriel em 30/10/2026 para Claude Code e Codex:** escrevam código para manutenção por pessoas da fábrica de software. Claude deve aplicar isso também nas funcionalidades e branches que já está desenvolvendo: responsabilidades separadas, nomes claros, funções pequenas, retornos previsíveis e ausência de redundância acidental. Não basta adotar a separação de HTML/CSS; legibilidade e arquitetura são critérios de cada revisão. Após estabilizar os fluxos prioritários, ambos devem executar CQ-2, a revisão de toda a base com simplificação e reescrita quando necessárias, antes da passagem institucional. Seguir [ENGINEERING-AND-DELIVERY §1.3](ENGINEERING-AND-DELIVERY.md#13-manutenção-humana-e-passagem-à-fábrica-de-software); a etapa final não permite adiar problemas introduzidos agora.
 
-Pedido de Gabriel em 28/10/2026: estudar questões como imagens e importação de prova + gabarito. A [proposta compartilhada](QUESTION-IMAGES-AND-IMPORT.md) reúne medição de peso, apresentação ao aluno, fluxo de revisão e divisão proposta CT-1/IMG-I1/IMG-U1/CAT-1. A [análise de produto](reviews/2026-10-28-product-perspectives.md) distingue perspectivas simuladas de agentes e validação humana. O handoff do PR #16 da trilha Claude (ADR-010, CNT-C1/CT-1b e CNT-T1/CNT-V1/PUB-A1) foi considerado, incluindo suas reservas 010/011; a entrega final foi integrada na main `42a45d6`. D8 transferiu imagens/publicação/catálogo ao Claude; Codex continua na conferência e corrige os achados de integridade no PR #18. Consulte o quadro antes de iniciar trabalho; upload/editor em lote continuam pendentes. Em 29/10, o pedido direto de Gabriel transferiu somente CAT-1 ao Codex (D12/WORKBOARD); publicação e imagens continuam com Claude.
-
 ## 1. Papéis
+
+Divisão de Gabriel desde 12/12/2026: o Codex é responsável pelo design, pela experiência e pela implementação visual; o Claude, pela revisão, pela qualidade técnica, pelas questões e pelo conteúdo; Gabriel decide a direção do produto.
 
 | Papel | Responsável | Decide |
 | --- | --- | --- |
-| Produto e conteúdo | Gabriel (humano) | Escopo, prioridades, regras de produto, revisão editorial, concessão de curadoria, merge em main e deploy |
-| Trilha Claude | Claude Code | Tarefas marcadas `Claude` no quadro |
-| Trilha Codex | Codex | Tarefas marcadas `Codex` no quadro |
-| Revisor cruzado | O outro agente | Revisa o PR antes do merge (seção 6) |
+| Produto e conteúdo | Gabriel (humano) | Direção, escopo, prioridades, regras de produto, revisão editorial, concessão de curadoria, publicação de conteúdo oficial e deploy |
+| Trilha Codex | Codex | Design, experiência e implementação visual; tarefas `Codex` no quadro |
+| Trilha Claude | Claude Code | Revisão, qualidade técnica, questões e conteúdo; tarefas `Claude` no quadro |
+| Conferência independente | Antigravity | Conferência às cegas do que outro agente extraiu ou explicou (ADR-010); tarefas `Antigravity` no quadro |
+| Revisor | O outro agente | Revisa o PR conforme o risco (seção 6). O Claude revisa os PRs do Codex, e o Codex, os do Claude |
 
 Nenhum agente transcreve questões oficiais, gabaritos ou comentários editoriais por conta própria. Conteúdo oficial exige fonte conferida e revisão independente; o caminho humano permanece e as ADR-010/011 acrescentam conferência ASSISTED por agentes distintos, sem simular contas humanas.
 
 ## 2. Uma tarefa, uma branch, um dono
 
 1. Pegue a próxima tarefa `pronta` da sua trilha no quadro. Não pegue tarefa da outra trilha sem registrar a transferência no quadro.
-2. Antes de começar, atualize o quadro na main ou na sua branch: status `em andamento`, branch e data. Se o outro agente já marcou a tarefa, não a inicie.
+2. Antes de começar, confira os PRs abertos. Se outro agente já tem PR ou linha `em andamento` para a tarefa, não a inicie. Abra cedo um PR em rascunho: ele reserva a tarefa, e a linha do quadro muda no próprio PR.
 3. Branch a partir de `origin/main` atualizada, com o prefixo da trilha:
    - Claude: `claude/<tipo>-<assunto>` (ou a branch designada pela sessão)
    - Codex: `codex/<tipo>-<assunto>`
 4. Um PR por tarefa. Se a tarefa crescer, divida no quadro antes de dividir no código.
-5. Não faça commit na branch do outro agente. Para sugerir mudança, comente no PR dele ou registre no quadro.
+5. Não faça commit na branch do outro agente. A exceção é do revisor, num PR de risco médio: ajuste técnico pequeno (nome, tipo, teste, lint) vai direto na branch, em commit próprio e com aviso no PR (seção 6). Mudança de comportamento ou de visual se pede por comentário.
 
 ## 3. Ownership de arquivos e pontos de conflito
 
@@ -43,7 +44,7 @@ A divisão por domínio evita a maior parte dos conflitos. Cada tarefa do quadro
 | `apps/web/src/styles.css` | Durante a tarefa DS-1 (tokens), o dono é a trilha de design. Outras tarefas acrescentam blocos ao final do arquivo com comentário `/* <dominio> */` e usam apenas tokens existentes. |
 | `README.md`, `docs/API.md`, `docs/ARCHITECTURE.md` | Cada PR atualiza apenas a seção do seu domínio. Contagens de testes do README são atualizadas por quem integra por último, depois de rodar as suítes. |
 | `package.json`, `package-lock.json` | Nova dependência exige justificativa no PR (AGENTS.md). Em conflito no lockfile, regenerar com `npm install` sobre a main atualizada; nunca editar à mão. |
-| `docs/WORKBOARD.md` | Ambos editam. Mudanças pequenas, linha a linha, sem reordenar a tabela inteira. |
+| `docs/WORKBOARD.md` | Só tarefas ativas, reservas de migration e decisões de Gabriel. Cada PR muda apenas a linha da sua tarefa ou a sua reserva; não há diário. O histórico até 19/12/2026 está em `docs/archive/`. |
 
 ## 4. Contratos antes de código paralelo
 
@@ -52,36 +53,73 @@ Quando uma tarefa de uma trilha depende de dados ou rotas da outra (por exemplo,
 ## 5. Definição de pronto (por PR)
 
 - Fluxo completo: banco, API e interface coerentes, com estados de carregamento, vazio, erro e sucesso.
-- Validação executada e informada no PR com os comandos reais do README: `npm run build`, `npm test`, `npm run test:e2e` (em sequência, não simultâneos). Se o ambiente impediu algum, escrever qual e por quê; não declarar que passou.
+- Validação executada e informada no PR. O CI roda `npm run build`, `npm test`, `npm run test:e2e` e `npm run test:e2e:production`; localmente, rode o que a mudança afeta, em sequência, não simultâneos. Se o ambiente impediu algum, escrever qual e por quê; não declarar que passou.
 - Mudança de UI verificada no navegador em 320/390/768/1440 px e por teclado.
 - Documentação do domínio atualizada; mudança arquitetural registrada em ADR.
 - Código compreensível para manutenção humana conforme ENGINEERING-AND-DELIVERY §1.3; funções, responsabilidades e retornos revisados. Corrigir problemas de legibilidade da entrega antes de integrá-la, sem acumulá-los para CQ-2.
-- Conventional Commits, commits coesos, template de PR preenchido.
-- Quadro atualizado: status `em revisão`, link do PR.
+- Conventional Commits, commits coesos, template de PR preenchido, com o risco declarado (seção 6).
+- Linha da tarefa no quadro com status `em revisão` e o link do PR.
 
-## 6. Revisão cruzada e integração
+## 6. Revisão e integração (fluxo rápido, D34)
 
-1. O autor abre o PR e marca a tarefa como `em revisão` no quadro.
-2. O outro agente revisa: correção, propriedades P01–P16 afetadas, segurança e escopo. Achados com arquivo/linha e evidência (ENGINEERING §7).
-3. Gabriel decide o merge, ou autoriza explicitamente um agente a fazê-lo. Merge preserva os commits (sem squash, salvo pedido).
-4. Depois do merge, quem integrou marca `entregue` com o hash e avisa no quadro se a outra trilha precisa atualizar a base.
+Decisão de Gabriel em 19/12/2026. Substitui as rodadas de revisão sem fim, as pilhas de PRs e a espera por autorização a cada merge.
 
-Ordem de merge quando dois PRs estão prontos: primeiro o que tem migration de número menor; o segundo atualiza a base e roda as suítes de novo.
+**PRs pequenos.**
+
+1. Cada PR sai da `main` atualizada e resolve uma linha do quadro. Um PR depende de no máximo um PR aberto; não há pilhas mais fundas.
+2. PRs abertos por autor, rascunhos incluídos: até 2 do Codex e 1 do Claude. No limite, feche os seus antes de abrir outro.
+3. O autor declara o risco no campo "Risco" do template.
+
+**Revisão pelo risco.**
+
+| Risco | Exemplos | Revisão |
+| --- | --- | --- |
+| Baixo | Texto, documentação, CSS sem mudança de comportamento, testes | Só o CI |
+| Médio | Comportamento de interface | Uma rodada do outro agente. Ajuste técnico pequeno, o revisor faz direto na branch (seção 2) |
+| Alto | Banco e migrations, autenticação e permissões, privacidade, desempenho, conteúdo oficial | Revisão completa, com execução local quando couber |
+
+A revisão cobre correção, propriedades P01–P16 afetadas, segurança, escopo e manutenção humana. Na dúvida entre dois níveis, vale o mais alto. A segunda rodada revisa só o que mudou desde a primeira; não reabra o que já foi aprovado sem defeito novo.
+
+**Conversa no PR.** Os agentes conversam por review e comentários no próprio PR, com arquivo, linha e evidência (ENGINEERING §7); Gabriel não repassa mensagens. Todos os agentes usam a conta de Gabriel no GitHub, que não aceita "Approve" nem "Request changes" no próprio PR. Por isso o review vai como comentário e começa por uma destas linhas:
+
+- **Aprovado em `<sha curto>`**: libera o merge daquele HEAD;
+- **Bloqueia o merge**: cada achado bloqueante com o que precisa mudar.
+
+Sugestão que não bloqueia vem depois, marcada como tal, e pode virar linha nova no quadro.
+
+**Merge.**
+
+1. Com CI verde e aprovação registrada no PR para o HEAD atual, ou só com CI verde no risco baixo, o autor ou o revisor faz o merge sem pedir a Gabriel.
+2. Confirme que o HEAD aprovado é o HEAD integrado. Merge commit, preservando os commits; squash só a pedido.
+3. Depois do merge, a linha sai do quadro. Se a outra trilha precisa atualizar a base, avise no PR.
+4. Quando dois PRs estão prontos, entra primeiro o de migration com número menor; o segundo atualiza a base e espera o CI de novo.
+
+**Continua com Gabriel:**
+
+- deploy;
+- publicação de conteúdo oficial (tirar arquivo de `held/`, incluir família em `EXAM_FAMILIES`);
+- regras de produto, inclusive coleta nova de dados pessoais ou telemetria;
+- migration que apaga ou reescreve dados.
+
+O merge de um PR que inclui um desses itens espera a autorização de Gabriel para aquele item.
+
+**Evidência.** Vídeo ou captura só quando Gabriel precisar julgar o visual; nos outros casos, o E2E do CI é a evidência. Binários pesados não entram na `main`: até D30 decidir o destino, vídeos ficam numa branch de mídia, com link no PR. Por PR, até 6 `.webp` de até 200 KB cada.
 
 ## 7. Passagem de bastão (handoff)
 
-Quando um agente para no meio de uma tarefa (fim de sessão, bloqueio), registra no **Diário** do quadro:
+O registro de cada entrega é a descrição do PR: o que mudou, a validação, as limitações e o próximo passo. O diário do quadro foi encerrado em 19/12/2026 e está em [archive/WORKBOARD-ate-2026-12-19.md](archive/WORKBOARD-ate-2026-12-19.md).
 
-- tarefa e branch;
-- último commit enviado (`git push` feito);
-- o que falta, em itens verificáveis;
-- bloqueios e decisões pendentes para Gabriel.
+Quando um agente para no meio de uma tarefa (fim de sessão, limite de uso, bloqueio):
+
+- faz push do que estiver estável e abre ou atualiza o PR em rascunho;
+- escreve no PR o que falta, em itens verificáveis, e os bloqueios;
+- atualiza a linha da tarefa no quadro, no próprio PR.
 
 Trabalho não enviado ao remoto não existe para o outro agente. Os ambientes são efêmeros: faça push antes de encerrar.
 
-**Pedido de Gabriel em 03/12/2026:** toda passagem de bastão traz também uma análise do trabalho recente do outro agente (Antigravity, Codex ou Claude). A análise aponta o que melhorar, com evidência: arquivo e linha, edição e página, captura ou número. Também define os próximos passos ambiciosos para ele. Antes de o limite de uso acabar, o agente faz commit e push do que estiver estável e registra no Diário onde o outro deve seguir. Exemplo: [revisão de 03/12](reviews/2026-12-03-antigravity-review.md).
+**Pedido de Gabriel em 03/12/2026:** analisar o trabalho recente do outro agente e apontar o que melhorar, com evidência (arquivo e linha, edição e página, captura ou número). Desde D34, essa análise é a própria revisão no PR, que também sugere os próximos passos ambiciosos para ele. Exemplo do formato: [revisão de 03/12](reviews/2026-12-03-antigravity-review.md).
 
-Depois de entregar o prompt para o outro agente, cada agente diz a Gabriel o que pode fazer em paralelo enquanto espera. É uma frente própria, que não disputa arquivos com a do outro, e vem com uma recomendação.
+Depois de entregar um prompt para outro agente, cada agente diz a Gabriel o que pode fazer em paralelo enquanto espera. É uma frente própria, que não disputa arquivos com a do outro, e vem com uma recomendação.
 
 ## 8. Ambiente
 
