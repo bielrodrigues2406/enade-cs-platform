@@ -1,3 +1,4 @@
+import { ttlCache } from "./ttl-cache.js";
 import { db } from "./database.js";
 import { familyEnabledSql } from "./exam-families.js";
 
@@ -21,7 +22,7 @@ export const areaKeySql = `(SELECT coalesce('family:' || a.exam_family_id, 'cour
   FROM question_area a WHERE a.name=q.topic AND (a.exam_family_id=s.exam_family_id OR a.course_slug=c.course_slug)
   ORDER BY a.exam_family_id IS NULL LIMIT 1)`;
 
-export async function disciplineIndex() {
+async function loadDisciplineIndex() {
   const { rows } = await db.query<{ key: string; name: string; family: string; count: number }>(
     `SELECT ${areaKeySql} AS key,q.topic AS name,s.exam_family_id AS family,count(*)::int AS count
      FROM editorial_question c JOIN question_version q ON q.id=c.current_version_id
@@ -43,3 +44,6 @@ export async function disciplineIndex() {
       areas: Array.from(areas, ([name, count]) => ({ name, count })) }] : [];
   });
 }
+
+// Só contagens públicas. A visão da disciplina depende da pessoa e nunca entra aqui.
+export const disciplineIndex = ttlCache(loadDisciplineIndex, 60_000);
