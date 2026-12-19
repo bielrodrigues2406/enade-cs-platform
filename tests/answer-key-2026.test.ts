@@ -2,6 +2,8 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import {
   BOOKLETS,
+  OFFICIAL_BOOKLET_KEYS,
+  divergentQuestionIds,
   otherBookletNumbers,
   DISCURSIVE_QUESTION,
   OBJECTIVE_QUESTIONS,
@@ -13,8 +15,8 @@ import {
 } from "../apps/web/src/answer-key-2026.js";
 import { LETTERS } from "../apps/web/src/answer-key-2026.types.js";
 
-// Gabarito extraoficial do ENADE 2026 (GAB-26): integridade da transcrição do
-// caderno 3103 e das contas que a página mostra.
+// Gabarito do ENADE 2026 (GAB-26): integridade da transcrição do caderno 3103,
+// conferência com o gabarito preliminar do Inep e contas que a página mostra.
 
 test("the booklet has 45 objective items in order, 15 general and 30 specific", () => {
   assert.deepEqual(OBJECTIVE_QUESTIONS.map((q) => q.number), Array.from({ length: 45 }, (_, i) => i + 1));
@@ -75,27 +77,40 @@ test("the Dudu poses made for the answer key are published", async () => {
     assert.ok(existsSync(`apps/web/public/mascot/${pose}.webp`), pose);
 });
 
-// Gabaritos extraoficiais fixados depois da conferência da ordem nas fotos.
-const EXPECTED: Record<string, string> = {
+// Gabarito preliminar do Inep (PDFs GB_1 a GB_5, conferidos em 15/12/2026).
+const OFFICIAL: Record<string, string> = {
   "3101": "CAABADDCABBABBC" + "DDDDBADAACAADBCACADBBCDACBABDC",
-  "3103": "BABBCDCBCCDABDD" + "BCDACBABDCDABBDCCCDCCDCDBDAAAD",
-  "3104": "DCBCCDABDDCAABA" + "DABBDCCCDCCDCDBDAAADDDDDBADAAC",
-  "3105": "DABDDCAABADDCAB" + "CDCDBDAAADDDDDBADAACAADBCACADB",
+  "3102": "DDCABBABBCDCBCC" + "AADBCACADBBCDACBABDCDAABDCCCDC",
+  "3103": "BABBCDCBCCDABDD" + "BCDACBABDCDAABDCCCDCCBCDBDAAAD",
+  "3104": "DCBCCDABDDCAABA" + "DAABDCCCDCCBCDBDAAADDDDDBADAAC",
+  "3105": "DABDDCAABADDCAB" + "CBCDBDAAADDDDDBADAACAADBCACADB",
 };
 
-test("each booklet has 45 items and the expected unofficial answers", () => {
-  assert.deepEqual(BOOKLETS.map((b) => b.code), ["3101", "3103", "3104", "3105"]);
+test("each booklet has 45 items and the Inep preliminary key", () => {
+  assert.deepEqual(BOOKLETS.map((b) => b.code), ["3101", "3102", "3103", "3104", "3105"]);
   for (const booklet of BOOKLETS) {
     assert.equal(booklet.questions.length, 45, booklet.code);
-    assert.equal(booklet.questions.map((q) => q.answer).join(""), EXPECTED[booklet.code], booklet.code);
+    assert.equal(booklet.questions.map((q) => q.answer).join(""), OFFICIAL[booklet.code], booklet.code);
+    assert.equal(OFFICIAL_BOOKLET_KEYS[booklet.code].letters, OFFICIAL[booklet.code], booklet.code);
     assert.equal(booklet.questions.filter((q) => q.part === "geral").length, 15, booklet.code);
     assert.equal(new Set(booklet.ids).size, 45, `${booklet.code}: questão repetida`);
   }
   assert.equal(new Set(BOOKLETS.flatMap((booklet) => booklet.ids)).size, 75);
 });
 
+test("our resolution matches the Inep key except in two documented questions", () => {
+  // 3103-28 (problema da parada): o Inep marca A; a resolução do Caderno, B.
+  // 3103-37 (regressão): o Inep marca B; o texto impresso sustenta D.
+  assert.deepEqual(divergentQuestionIds(BOOKLETS).sort(), ["3103-28", "3103-37"]);
+  const b3103 = BOOKLETS.find((b) => b.code === "3103")!;
+  assert.deepEqual([b3103.questions[27].answer, b3103.questions[27].ownAnswer], ["A", "B"]);
+  assert.deepEqual([b3103.questions[36].answer, b3103.questions[36].ownAnswer], ["B", "D"]);
+  const divergent = BOOKLETS.flatMap((b) => b.questions.filter((q) => q.ownAnswer).map((q) => `${b.code}-${q.number}`));
+  assert.deepEqual(divergent, ["3102-38", "3103-28", "3103-37", "3104-18", "3104-27", "3105-17"]);
+});
+
 test("shared questions keep their number mapping across booklets", () => {
-  const [b3101, b3103, b3104, b3105] = BOOKLETS;
+  const [b3101, , b3103, b3104, b3105] = BOOKLETS;
   assert.equal(OBJECTIVE_QUESTIONS, b3103.questions);
   // Ordem fotografada do 3101: dois blocos finais de cada parte, depois o bloco inicial do 3103.
   assert.deepEqual(b3101.ids, [
@@ -107,7 +122,7 @@ test("shared questions keep their number mapping across booklets", () => {
   // Vigenère: 40 no 3103, 30 no 3104, 20 no 3105.
   assert.deepEqual(otherBookletNumbers(b3103, 40), [{ code: "3104", number: 30 }, { code: "3105", number: 20 }]);
   assert.equal(b3104.questions[29].topic, b3103.questions[39].topic);
-  assert.deepEqual(otherBookletNumbers(b3103, 1), [{ code: "3101", number: 11 }]);
+  assert.deepEqual(otherBookletNumbers(b3103, 1), [{ code: "3101", number: 11 }, { code: "3102", number: 6 }]);
   // Autômato: 17 no 3101, 37 no 3104 e 27 no 3105.
   assert.deepEqual(otherBookletNumbers(b3104, 37), [{ code: "3101", number: 17 }, { code: "3105", number: 27 }]);
   assert.equal(b3105.questions[26].topic, "Autômato de detecção de ataques");

@@ -274,7 +274,7 @@ export class HomeComponent implements OnChanges {
     return whole ? Math.min(1, part / whole) : 0;
   }
   readonly originLabel = originLabel;
-  /** Até duas semanas depois da prova o painel lembra do gabarito extraoficial. */
+  /** Até duas semanas depois da prova o painel lembra do gabarito de 2026. */
   justAfterExam() {
     if (!this.isEnadeComputing()) return false;
     const daysSince = Math.round((startOfDay(this.now).getTime() - EXAM_DATE.getTime()) / DAY);

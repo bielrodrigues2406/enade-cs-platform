@@ -8,10 +8,12 @@ import {
   ANSWER_KEY_EXAM,
   BOOKLETS,
   DISCURSIVE_QUESTION,
+  OFFICIAL_KEY,
   PART_LABEL,
   answerKeyLeafPath,
   areaBreakdown,
   bookletByCode,
+  divergentQuestionIds,
   normalizeForSearch,
   otherBookletNumbers,
   questionLabel,
@@ -23,7 +25,7 @@ import {
 import { readMarks, writeMarks } from "./answer-key-2026.marks";
 import type { ObjectiveQuestion } from "./answer-key-2026.types";
 
-// Página pública do gabarito extraoficial do ENADE 2026 (/gabarito-2026).
+// Página pública do gabarito do ENADE 2026 (/gabarito-2026): letras do Inep e resolução comentada.
 // Tudo vem de dados estáticos do pacote: não chama a API nem exige conta.
 // Caderno (?caderno=3101) e folha aberta (?q=20 ou ?q=discursiva) ficam no endereço.
 // Arquitetura A: mesa única de conferência no topo (Folha de gabarito | Marcar minha prova)
@@ -44,8 +46,10 @@ const bookletList = new Intl.ListFormat("pt-BR");
 })
 export class AnswerKey2026Component {
   readonly exam = ANSWER_KEY_EXAM;
+  readonly official = OFFICIAL_KEY;
+  readonly poolSize = new Set(BOOKLETS.flatMap((b) => b.ids)).size;
+  readonly divergentCount = divergentQuestionIds(BOOKLETS).length;
   readonly booklets = BOOKLETS;
-  readonly bookletCodes = bookletList.format(BOOKLETS.map((b) => b.code));
   readonly discursive = DISCURSIVE_QUESTION;
   readonly label = questionLabel;
   readonly partLabel = PART_LABEL;
