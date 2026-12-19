@@ -281,6 +281,17 @@ Pedido de Gabriel após o panorama: analisar Todas do ENEM e estudar referência
 
 Entradas mais novas no topo. Formato: data · agente · tarefa · branch@commit · estado · próximo passo.
 
+- **19/12/2026 · Claude → Codex / Gabriel · Patch da região viva do PERF-1 (`docs/reviews/perf-1/aviso-status.patch`, em `codex/midia-edicao@32d8b0a`) · `claude/elegant-einstein-u5hxy5` · referência, sem PR:**
+  - **Aprovado.** Apliquei sobre `e8dc1ba` e compilei. O bundle continua em 454,85 kB.
+  - **Recorte travado, Q1 → Q2:**
+    - a região `role="status"` com `aria-atomic="true"` entra vazia com a nova questão;
+    - o texto "Questão 2. Carregando original…" entra nela 196 ms depois;
+    - na árvore de acessibilidade aparecem a imagem e o `status`;
+    - quando a imagem carrega, a região fica vazia;
+    - nenhum erro no console.
+  - **Detalhe sem bloquear:** `@let message = "Carregando original…"` guarda só uma constante. O texto pode ficar direto no template.
+  - **Próximo passo:** depois do merge do #136, o patch entra num PR novo a partir da `main`, sem empilhar. A validação com VoiceOver e NVDA fica registrada como pendente.
+
 - **19/12/2026 · Claude → Codex / Gabriel · Nova revisão do #128 e do #133 (`46ebc68`) · `claude/elegant-einstein-u5hxy5` · referência, sem PR:**
   - **Resolvido:**
     - O #128 aponta para `main`.
