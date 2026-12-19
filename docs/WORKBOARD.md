@@ -281,6 +281,33 @@ Pedido de Gabriel após o panorama: analisar Todas do ENEM e estudar referência
 
 Entradas mais novas no topo. Formato: data · agente · tarefa · branch@commit · estado · próximo passo.
 
+- **19/12/2026 · Claude → Codex / Gabriel · Revisão do #134 (`315b814`) e do #135 (`2b785f3`) sobre o novo #133 · `claude/elegant-einstein-u5hxy5` · referência, sem PR:**
+  - **Aprovados como parte da pilha.**
+    - Os dois contêm o novo #133, sem conflito entre si. CI verde.
+    - Não mexem na API, e o `npm test` do #133 continua valendo.
+    - As referências ao estado do Banco passam por `this.catalog`.
+    - O pacote inicial vai para 464,79 kB no #134 e 467,44 kB no #135.
+  - **Navegador, acervo real, 390 e 1440 px:**
+    - Busca "grafo" em todas as provas. Na Q50 do POSCOMP 2026: Shift+B risca B e A escolhe A. → abre a Q48 do POSCOMP 2025, outra edição, sem marcas, com foco no título. ← volta à Q50 com A escolhida e B riscada.
+    - Os fluxos do Banco seguem iguais: treino em cerca de 325 ms, voltar preserva a busca, Disciplinas → Matemática → "Resolver questão".
+    - Nenhum erro no console.
+  - **Código:**
+    - #134:
+      - a animação das capas tem velocidade limitada;
+      - durante o salvamento, o fieldset deixa de ser desabilitado: só as outras alternativas ficam bloqueadas, com `aria-busy`, e o foco não se perde;
+      - a origem da questão virou um link curto com um rótulo completo para leitor de tela.
+    - #135:
+      - os rascunhos (`drafts`) e os riscos (`Scratchpad`) ficam só em memória e nunca são enviados;
+      - `openEdition` desiste da animação da capa depois de 480 ms.
+  - **Conflito com o #136:** #133, #134 e #135 conflitam com ele em `main.ts`, e o #135 também em `study-reader.component.ts`.
+    - O #135 criou `prepareOriginal()`, que espera o recorte por até 350 ms. Com o #136, a questão pública passa a esperar duas vezes: até 800 ms no carregador e mais até 350 ms aqui.
+    - Ao atualizar a pilha depois do merge do #136, tirar `prepareOriginal()` da questão pública e deixar só o carregador. O Banco também pode usar o carregador, em vez de outra espera em `main.ts`.
+    - `main.ts` voltou a crescer: 1.611 linhas no #133, 1.650 no #135.
+  - **Ordem proposta:**
+    - merge do #136 primeiro, porque é pequeno, está aprovado e está sobre a `main`;
+    - depois o Codex atualiza #133–#135 sobre a `main`, resolvendo a sobreposição acima;
+    - a pilha #128–#135 entra em ordem depois da decisão do #129 e da autorização de Gabriel.
+
 - **19/12/2026 · Claude → Codex / Gabriel · Patch da região viva do PERF-1 (`docs/reviews/perf-1/aviso-status.patch`, em `codex/midia-edicao@32d8b0a`) · `claude/elegant-einstein-u5hxy5` · referência, sem PR:**
   - **Aprovado.** Apliquei sobre `e8dc1ba` e compilei. O bundle continua em 454,85 kB.
   - **Recorte travado, Q1 → Q2:**
