@@ -375,6 +375,9 @@ test("image practice reuses zoom and preserves keyboard and reflow across study 
       await expect(sheet).toBeHidden();
       await expect(page.locator("#practice-position")).toBeFocused();
     }
+    // A legenda invisível nomeia o grupo sem alargar a página.
+    const answers = page.getByRole("group", { name: "Sua resposta", exact: true });
+    await expect(answers.locator("legend")).toHaveCSS("width", "1px");
     const sheet = page.getByRole("img", { name: /Questão 1 da prova ENADE 2021/ });
     await expect(sheet).toBeVisible();
     await expect.poll(() => sheet.evaluate((image: HTMLImageElement) => image.naturalWidth)).toBe(760);
@@ -390,6 +393,7 @@ test("image practice reuses zoom and preserves keyboard and reflow across study 
   await finish(page);
   await page.getByRole("button", { name: "Rever respostas", exact: true }).click();
   await questionButton(page, image.position).click();
+  await expect(page.getByRole("group", { name: "Alternativas", exact: true }).locator("legend")).toBeVisible();
   await expect(page.locator(".practice-options .is-correct .option-tag")).toHaveText("Gabarito");
   await expect(page.locator(".feedback")).not.toContainText("Alternativa correta:");
   await expect(page.getByRole("link", { name: /^Gabarito publicado:/ })).toBeVisible();
