@@ -3,6 +3,7 @@ import { EXTRA_SPECIFIC_3104 } from "./answer-key-2026.extra-specific-3104";
 import { EXTRA_SPECIFIC_3105 } from "./answer-key-2026.extra-specific-3105";
 import { GENERAL_QUESTIONS } from "./answer-key-2026.general";
 import { SPECIFIC_QUESTIONS } from "./answer-key-2026.specific";
+import { officialLetter } from "./answer-key-2026.official";
 import type { ObjectiveQuestion, QuestionContent } from "./answer-key-2026.types";
 
 // Os cadernos de Ciência da Computação de 2026 compartilham um acervo de
@@ -28,13 +29,24 @@ const FG_3105 = ["fg-anuncios", "fg-saude-indigena", "fg-demografia", "fg-simula
 const CE_3104 = EXTRA_SPECIFIC_3104.map((q) => q.id);
 const CE_3105 = EXTRA_SPECIFIC_3105.map((q) => q.id);
 
-/** Ordem de cada caderno, conferida nas fotos (ver docs/ENADE-2026-GABARITO.md). */
+/**
+ * Ordem de cada caderno, conferida nas fotos e nos PDFs do Inep. O 3102 não
+ * foi fotografado: a ordem saiu do PDF oficial (ver docs/ENADE-2026-GABARITO.md).
+ */
 const BOOKLET_ORDER: Record<string, string[]> = {
   "3101": [...FG_3104, ...FG_3105, ...from3103(1, 5), ...CE_3104, ...CE_3105, ...from3103(16, 25)],
+  "3102": [...FG_3105, ...from3103(1, 10), ...CE_3105, ...from3103(16, 35)],
   "3103": [...from3103(1, 45)],
   "3104": [...from3103(6, 15), ...FG_3104, ...from3103(26, 45), ...CE_3104],
   "3105": [...from3103(11, 15), ...FG_3104, ...FG_3105, ...from3103(36, 45), ...CE_3104, ...CE_3105],
 };
+
+/** Troca a resolução do Caderno pela letra do Inep e guarda a nossa quando elas divergem. */
+function officialAnswer(content: QuestionContent, code: string, number: number): Pick<ObjectiveQuestion, "answer" | "ownAnswer"> {
+  const official = officialLetter(code, number);
+  if (!official) return { answer: content.answer };
+  return official === content.answer ? { answer: official } : { answer: official, ownAnswer: content.answer };
+}
 
 export type Booklet = {
   code: string;
@@ -50,7 +62,8 @@ function buildBooklet(code: string, ids: string[]): Booklet {
     const content = POOL.get(id);
     if (!content) throw new Error(`Caderno ${code}: questão ${id} não está no acervo.`);
     const number = index + 1;
-    return { ...content, number, part: number <= GENERAL_COUNT ? "geral" : "especifico" };
+    const part = number <= GENERAL_COUNT ? "geral" : "especifico";
+    return { ...content, number, part, ...officialAnswer(content, code, number) };
   });
   return { code, label: `Caderno ${code}`, ids, questions };
 }

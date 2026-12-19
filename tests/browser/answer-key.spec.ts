@@ -1,24 +1,26 @@
 import { test, expect, type Page } from "@playwright/test";
 
-// Gabarito extraoficial do ENADE 2026 (GAB-26): página pública, sem conta,
+// Gabarito do ENADE 2026 (GAB-26): letras do gabarito preliminar do Inep, página pública, sem conta,
 // mesa unificada de conferência (folha Inep | cartão-resposta), painel rápido sem perder a rolagem,
 // caderno paginado, busca e abas de caderno.
 
 const noHorizontalScroll = (page: Page) =>
   page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth);
 
-test("the public page header links to the unofficial answer key", async ({ page }) => {
+test("the public page header links to the 2026 answer key", async ({ page }) => {
   await page.goto("/");
   await page.getByRole("navigation", { name: "Principal" }).getByRole("link", { name: "Gabarito ENADE 2026" }).click();
   await expect(page).toHaveURL(/\/gabarito-2026$/);
-  await expect(page.getByRole("heading", { level: 1 })).toContainText("Gabarito extraoficial");
-  await expect(page.getByRole("note")).toContainText("sem vínculo com o Inep");
+  await expect(page.getByRole("heading", { level: 1 })).toContainText("Gabarito ENADE 2026");
+  const note = page.getByRole("note");
+  await expect(note).toContainText("sem vínculo com o Inep");
+  await expect(note.getByRole("link", { name: "gabarito preliminar do Inep (abre em nova aba)" })).toHaveAttribute("href", /provas-e-gabaritos$/);
   const about = page.getByText("Sobre este gabarito", { exact: true });
   const method = page.getByRole("heading", { name: "Como fizemos" });
   await expect(method).toBeHidden();
   await about.press("Enter");
   await expect(method).toBeVisible();
-  await expect(page.getByText(/consulte o gabarito oficial do Inep/)).toBeVisible();
+  await expect(page.getByText(/gabarito preliminar: 73 das 75 questões batem/)).toBeVisible();
   await about.press("Space");
   await expect(method).toBeHidden();
 });
@@ -36,7 +38,7 @@ test("the answer sheet peeks questions without losing scroll and can jump into t
   await q20Btn.click();
   const peek = page.locator("dialog.peek");
   await expect(peek).toBeVisible();
-  await expect(peek.getByRole("article", { name: "Questão 20" })).toContainText("Resposta: C");
+  await expect(peek.getByRole("article", { name: "Questão 20" })).toContainText("Gabarito do Inep: C");
   const scrollDuringPeek = await page.evaluate(() => Math.round(window.scrollY));
   expect(Math.abs(scrollDuringPeek - scrollBefore)).toBeLessThanOrEqual(2);
   await page.keyboard.press("Escape");
@@ -153,7 +155,7 @@ test("the notebook turns one leaf at a time, supports spoiler-free mode and two-
   const reveal = page.getByRole("button", { name: "Revelar gabarito" });
   await expect(reveal).toBeVisible();
   await reveal.click();
-  await expect(page.getByRole("article", { name: "Questão 02" })).toContainText("Resposta: A");
+  await expect(page.getByRole("article", { name: "Questão 02" })).toContainText("Gabarito do Inep: A");
   await page.getByLabel("Ocultar gabarito").uncheck();
 
   // Modo duas páginas no desktop largo.
@@ -223,8 +225,8 @@ test("caderno 3101 has a direct link, its own marks and a complete key", async (
   await expect(page.locator(".ak-score")).toContainText("1 de 1 marcada");
   await tab.focus();
   await page.keyboard.press("ArrowRight");
-  await expect(page.getByRole("tab", { name: "Caderno 3103" })).toBeFocused();
-  await expect(page).toHaveURL(/caderno=3103$/);
+  await expect(page.getByRole("tab", { name: "Caderno 3102" })).toBeFocused();
+  await expect(page).toHaveURL(/caderno=3102$/);
   await expect(page.locator(".ak-score")).toContainText("Nenhuma questão marcada ainda.");
   await page.keyboard.press("Home");
   await expect(tab).toBeFocused();
@@ -243,7 +245,7 @@ test("a capa e o assunto da primeira questão identificam o caderno antes de exi
     await page.setViewportSize({ width, height: 844 });
     await page.goto("/gabarito-2026" + query);
     const picker = page.getByRole("region", { name: "Qual é o seu caderno?" });
-    await expect(picker.getByRole("button")).toHaveCount(4);
+    await expect(picker.getByRole("button")).toHaveCount(5);
     await expect(page.locator("header app-exam-shelf")).toHaveCount(0);
     await expect(picker.getByRole("alert")).toHaveCount(query.includes("caderno") ? 1 : 0);
     await expect(page.locator("app-answer-key-table, app-answer-key-notebook")).toHaveCount(0);
@@ -256,5 +258,29 @@ test("a capa e o assunto da primeira questão identificam o caderno antes de exi
     if (query.includes("q=17")) await expect(page.getByRole("article", { name: "Questão 17" })).toBeVisible();
     await page.reload();
     await expect(page.getByRole("tab", { name: "Caderno 3101" })).toHaveAttribute("aria-selected", "true");
+  }
+});
+
+test("a question where our resolution diverges shows the Inep letter and explains the difference", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/gabarito-2026?caderno=3103&q=37");
+  const question = page.getByRole("article", { name: "Questão 37" });
+  await expect(question).toContainText("Gabarito do Inep: B");
+  await expect(question).toContainText("A resolução do Caderno marcou D.");
+  await expect(question.getByText("Alternativa B, resposta do gabarito do Inep")).toBeAttached();
+  await expect(page.getByRole("tab", { name: "Caderno 3102" })).toBeVisible();
+  expect(await noHorizontalScroll(page)).toBe(true);
+});
+
+test("the divergence counts as a caution in the total, the sheet, the index and the filter", async ({ page }) => {
+  for (const width of [390, 1440]) {
+    await page.setViewportSize({ width, height: 844 });
+    await page.goto("/gabarito-2026?caderno=3103&q=37");
+    await expect(page.locator(".ak-facts")).toContainText("5 com ressalva");
+    await expect(page.locator("app-answer-key-table tr.is-caution th")).toHaveText([/10/, /14/, /28/, /37/, /45/]);
+    await expect(page.locator(".nb-drawer .nb-cell:has(.nb-dot)")).toHaveText([/10/, /14/, /28/, /37/, /45/]);
+    await page.getByRole("group", { name: "Filtrar questões" }).getByRole("button", { name: "Com ressalva" }).click();
+    await expect(page.locator(".nb-count")).toContainText("5 questões encontradas");
+    await expect(page.getByRole("article", { name: "Questão 37" })).toContainText("A resolução do Caderno marcou D.");
   }
 });

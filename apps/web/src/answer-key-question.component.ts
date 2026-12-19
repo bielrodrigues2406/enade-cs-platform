@@ -3,7 +3,7 @@ import { AnswerKeyBlocksComponent } from "./answer-key-blocks.component";
 import { AnswerKeyInlineComponent } from "./answer-key-inline.component";
 import { AnswerKeySheetComponent } from "./answer-key-sheet.component";
 import type { MarkChange } from "./answer-key-card.component";
-import { PART_LABEL, questionLabel } from "./answer-key-2026";
+import { PART_LABEL, hasCaution, questionLabel } from "./answer-key-2026";
 import { LETTERS, type Letter, type ObjectiveQuestion } from "./answer-key-2026.types";
 
 /** Uma questão objetiva como folha de prova, com marcação direta, modo sem spoiler e comentário editorial. */
@@ -33,6 +33,7 @@ export class AnswerKeyQuestionComponent {
 
   readonly letters = LETTERS;
   readonly label = computed(() => questionLabel(this.question().number));
+  readonly caution = computed(() => hasCaution(this.question()));
   /** Parte, área e assunto; na Formação Geral a área repete a parte e sai da linha. */
   readonly meta = computed(() => {
     const { part, area, topic } = this.question();

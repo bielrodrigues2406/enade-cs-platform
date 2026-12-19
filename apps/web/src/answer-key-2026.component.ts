@@ -8,10 +8,13 @@ import {
   ANSWER_KEY_EXAM,
   BOOKLETS,
   DISCURSIVE_QUESTION,
+  OFFICIAL_KEY,
   PART_LABEL,
   answerKeyLeafPath,
   areaBreakdown,
   bookletByCode,
+  divergentQuestionIds,
+  hasCaution,
   normalizeForSearch,
   otherBookletNumbers,
   questionLabel,
@@ -23,7 +26,7 @@ import {
 import { readMarks, writeMarks } from "./answer-key-2026.marks";
 import type { ObjectiveQuestion } from "./answer-key-2026.types";
 
-// Página pública do gabarito extraoficial do ENADE 2026 (/gabarito-2026).
+// Página pública do gabarito do ENADE 2026 (/gabarito-2026): letras do Inep e resolução comentada.
 // Tudo vem de dados estáticos do pacote: não chama a API nem exige conta.
 // Caderno (?caderno=3101) e folha aberta (?q=20 ou ?q=discursiva) ficam no endereço.
 // Arquitetura A: mesa única de conferência no topo (Folha de gabarito | Marcar minha prova)
@@ -44,8 +47,10 @@ const bookletList = new Intl.ListFormat("pt-BR");
 })
 export class AnswerKey2026Component {
   readonly exam = ANSWER_KEY_EXAM;
+  readonly official = OFFICIAL_KEY;
+  readonly poolSize = new Set(BOOKLETS.flatMap((b) => b.ids)).size;
+  readonly divergentCount = divergentQuestionIds(BOOKLETS).length;
   readonly booklets = BOOKLETS;
-  readonly bookletCodes = bookletList.format(BOOKLETS.map((b) => b.code));
   readonly discursive = DISCURSIVE_QUESTION;
   readonly label = questionLabel;
   readonly partLabel = PART_LABEL;
@@ -61,7 +66,7 @@ export class AnswerKey2026Component {
   readonly questions = computed(() => this.booklet()?.questions ?? []);
   readonly general = computed(() => this.questions().filter((q) => q.part === "geral"));
   readonly specific = computed(() => this.questions().filter((q) => q.part === "especifico"));
-  readonly cautionCount = computed(() => this.questions().filter((q) => q.confidence === "media").length);
+  readonly cautionCount = computed(() => this.questions().filter(hasCaution).length);
   readonly areas = computed(() => areaBreakdown(this.specific()));
   readonly largestArea = computed(() => Math.max(...this.areas().map((a) => a.numbers.length)));
   /** Texto normalizado de cada questão do caderno, montado uma vez por caderno para a busca. */
@@ -215,7 +220,7 @@ export class AnswerKey2026Component {
 
 function matchesFilter(question: ObjectiveQuestion, filter: NotebookFilter, marks: Marks): boolean {
   if (filter === "todas") return true;
-  if (filter === "ressalva") return question.confidence === "media";
+  if (filter === "ressalva") return hasCaution(question);
   if (filter === "erradas") {
     const mark = marks[question.number];
     return !!mark && mark !== question.answer;

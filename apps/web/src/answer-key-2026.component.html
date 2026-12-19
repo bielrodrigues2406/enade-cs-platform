@@ -1,7 +1,7 @@
 <div class="ak" [class.identifying]="!booklet()">
   <div class="ak-heading">
     <p>{{ exam.course }}</p>
-    <h1>Gabarito extraoficial <span>{{ exam.title }}</span></h1>
+    <h1>Gabarito <span>{{ exam.title }}</span></h1>
   </div>
 
   @if (!booklet()) {
@@ -23,7 +23,10 @@
   }
 
   <div class="ak-about">
-    <p role="note">Resoluções com auxílio de IA, sem vínculo com o Inep.</p>
+    <p role="note">
+      Letras do <a [href]="official.pageUrl" target="_blank" rel="noopener noreferrer">gabarito preliminar do Inep<span class="visually-hidden"> (abre em nova aba)</span></a>;
+      o definitivo sai até {{ official.finalExpectedBy }}. Comentários da equipe do Caderno, escritos com IA, sem vínculo com o Inep.
+    </p>
     <details class="ak-method">
       <summary>Sobre este gabarito</summary>
       <div class="ak-method-head">
@@ -33,19 +36,19 @@
       <ul class="ak-colophon">
         <li>
           <h3>Transcrição e figuras</h3>
-          <p>Transcrevemos as fotos dos cadernos {{ bookletCodes }} e removemos as marcas a lápis. Recortamos os dois mapas, redesenhamos os diagramas e passamos os gráficos para tabelas com os mesmos valores.</p>
+          <p>Transcrevemos as fotos dos cadernos 3101, 3103, 3104 e 3105, removemos as marcas a lápis e conferimos o texto com os PDFs do Inep. O 3102 usa as mesmas questões, na ordem do PDF oficial. Recortamos os dois mapas, redesenhamos os diagramas e passamos os gráficos para tabelas com os mesmos valores.</p>
         </li>
         <li>
           <h3>Resolução e autoria</h3>
-          <p>A equipe do Caderno usou IA para escrever as respostas e os comentários. O material ainda não passou pela revisão de um professor.</p>
+          <p>As letras são do gabarito preliminar do Inep. A equipe do Caderno usou IA para escrever os comentários, que ainda não passaram pela revisão de um professor e não são o padrão de resposta do Inep.</p>
         </li>
         <li>
           <h3>Questões com ressalva</h3>
-          <p>As questões marcadas com ressalva são as que admitem outra leitura. Na questão do desmatamento (SQL), a tabela impressa repete o ano 2023 para Tocantins; pelo total da consulta, a linha deve ser de 2024.</p>
+          <p>As questões com ressalva admitem outra leitura ou divergem da nossa resolução. Na questão do desmatamento (SQL), a tabela impressa repete o ano 2023 para Tocantins; pelo total da consulta, a linha deve ser de 2024.</p>
         </li>
         <li>
-          <h3>Conferência oficial</h3>
-          <p>Para conferir o resultado, consulte o gabarito oficial do Inep.</p>
+          <h3>Conferência com o Inep</h3>
+          <p>Em {{ official.checkedOn }}, comparamos a nossa resolução com o gabarito preliminar: {{ poolSize - divergentCount }} das {{ poolSize }} questões batem. Nas {{ divergentCount }} restantes, a página usa a letra do Inep e o comentário explica a diferença. A discursiva só terá padrão de resposta com o gabarito definitivo.</p>
         </li>
       </ul>
     </details>
@@ -134,7 +137,7 @@
           (openDiscursive)="openPeek({ kind: 'discursive' })"
         />
         <div class="ak-table-notes">
-          <p class="ak-legend"><span class="ak-legend-dot" aria-hidden="true"></span> Questões com ressalva admitem outra interpretação. Confira o gabarito oficial.</p>
+          <p class="ak-legend"><span class="ak-legend-dot" aria-hidden="true"></span> Questões com ressalva admitem outra leitura ou divergem da nossa resolução. O comentário explica.</p>
           <p class="ak-booklet">
             <strong>Numeração do caderno {{ current.code }}.</strong>
             A ordem das questões varia entre cadernos. Os comentários indicam os números equivalentes.

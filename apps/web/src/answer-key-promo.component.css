@@ -1,4 +1,4 @@
-/* Cartão-link com o carimbo de "extraoficial": o aviso vem antes do título. */
+/* Cartão-link com o carimbo do status do gabarito: o aviso vem antes do título. */
 :host { display: block; }
 .promo {
   display: grid;

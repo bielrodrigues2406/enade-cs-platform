@@ -35,6 +35,6 @@ Acrescente um item no início de `data/news/news.json`:
 ```
 
 - `id` único, só minúsculas, números e hífen. **Não mude o `id`** de uma novidade publicada: quem já a viu voltaria a ver.
-- `destination` aceita `inicio`, `questoes`, `geradas` (o banco filtrado nas geradas), `biblioteca`, `flashcards`, `conquistas`, `provas` e `treino`. `action` pode ser `null`.
+- `destination` aceita `inicio`, `questoes`, `geradas` (o banco filtrado nas geradas), `gabarito` (a página `/gabarito-2026`), `biblioteca`, `flashcards`, `conquistas`, `provas` e `treino`. `action` pode ser `null`.
 - O validador recusa id repetido, data fora do formato `AAAA-MM-DD` e destino desconhecido; `npm test` roda essa validação.
 - A novidade entra no ar com o próximo deploy, sem migration.
