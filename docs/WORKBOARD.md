@@ -29,7 +29,7 @@ Sem lote oficial conferido, R1 sai com conteúdo autoral identificado como tal. 
 | BIN-1 | Verificação no CI: recusar arquivo acima de 300 KB e vídeo ou PDF em `docs/` (regra 2 do [DESIGN-CLOSE-PLAN](DESIGN-CLOSE-PLAN.md) §9) | Claude | backlog | D30 | — | `scripts/`, `.github/workflows/` |
 | RED-1 | Tirar repetições das telas públicas, na regra "uma informação, um lugar" ([DESIGN-CLOSE-PLAN](DESIGN-CLOSE-PLAN.md) §9): entrada lista as provas três vezes (linhas do topo, estante e "Todas as provas") e a busca duas vezes; edição mostra as 35 questões no mapa e de novo na lista, com trechos de transcrição crua ("#include <stdio.h> 2 #define…") | Codex · revisão: Claude | em andamento: entrada corrigida no #127 (13 links de prova, nenhum repetido) e lista da edição retirada no #135; restante em `codex/red-1-contexto` | INT-1 | `codex/red-1-contexto` | `landing.component.*`, `public-edition.component.*` |
 | CNT-OPT1 | Auditar a transcrição das alternativas das 520 oficiais (frações, fórmulas, matrizes): ENADE 2011 Q10 tem B–E deslocadas e E sem numerador; POSCOMP 2023 Q33 tem matrizes achatadas. Corrigir ou marcar como sem transcrição confiável; as páginas públicas por questão também exibem esse texto | Claude | pronta | — | branch própria | conteúdo publicado, `question_option` |
-| PERF-1 | Imagem da questão chega depois do texto: o recorte só é pedido depois de duas chamadas em série e do desenho da tela, embora a primeira resposta já traga `images`. Pedir o recorte assim que a primeira resposta chegar; antecipar a próxima questão (dados e recorte) enquanto o aluno lê, exceto com economia de dados; baixar a moldura da questão no ócio da página da prova; manter a questão atual até a próxima estar pronta. Medição e protótipo na entrada de 18/12 do diário | Codex · revisão: Claude | em revisão no [#136](https://github.com/bielrodrigues2406/enade-cs-platform/pull/136): metas atingidas; falta limitar a espera pelo recorte | INT-1 | `codex/perf-1-recorte` | `main.ts` (`loadPublicQuestion`), `app.component.html` (`#resolution`), `question-content.component.html` |
+| PERF-1 | Imagem da questão chega depois do texto: o recorte só é pedido depois de duas chamadas em série e do desenho da tela, embora a primeira resposta já traga `images`. Pedir o recorte assim que a primeira resposta chegar; antecipar a próxima questão (dados e recorte) enquanto o aluno lê, exceto com economia de dados; baixar a moldura da questão no ócio da página da prova; manter a questão atual até a próxima estar pronta. Medição e protótipo na entrada de 18/12 do diário | Codex · revisão: Claude | aprovado no [#136](https://github.com/bielrodrigues2406/enade-cs-platform/pull/136) (`e8dc1ba`) em 19/12; merge aguarda autorização de Gabriel | INT-1 | `codex/perf-1-recorte` | `main.ts` (`loadPublicQuestion`), `app.component.html` (`#resolution`), `question-content.component.html` |
 | CNT-IMG1 | 12 recortes oficiais em WebP sem perda entre 406 KB e 1,2 MB (ENADE 2005 Q7, Q62, Q67; 2008 Q1, Q6, Q8; 2011 Q5; 2014 Lic. Q31; 2017 Q4, Q5, Q8, Q26). Com perda (qualidade 85) ficam 4 a 5 vezes menores. Recodificar só depois de conferência visual de fórmulas e figuras, por um caminho editorial que preserve a versão publicada | Claude | backlog | — | branch própria | `question_asset`, `question_version_image` |
 | COORD-PLAN1 | Plano de trabalho paralelo: filas ordenadas por agente, itens de reserva para não haver bloqueio, frentes e metas | Claude (pedido de Gabriel em 04/12) | integrado (#97, 06/12) | — | [#97](https://github.com/bielrodrigues2406/enade-cs-platform/pull/97), `claude/parallel-work-plan` | [PARALLEL-WORK-PLAN](PARALLEL-WORK-PLAN.md), ROADMAP-NEXT-STEPS §6 |
 | POS-PUB1 | Ativar o POSCOMP 2022–2026: mover os cinco arquivos de `held/`, ensaio do `bootstrap:content`, E2E de `/poscomp` e roteiro de `EXAM_FAMILIES` | Claude | integrado (#100, 06/12); em produção só quando Gabriel incluir `POSCOMP` em `EXAM_FAMILIES` | salvaguarda 4 do ADR-017 cumprida em 04/12 | [#100](https://github.com/bielrodrigues2406/enade-cs-platform/pull/100), `claude/pos-pub1` | `data/agent-reviews/`, `deploy/`, `.env.example`, testes |
@@ -280,6 +280,28 @@ Pedido de Gabriel após o panorama: analisar Todas do ENEM e estudar referência
 ## Diário (handoffs)
 
 Entradas mais novas no topo. Formato: data · agente · tarefa · branch@commit · estado · próximo passo.
+
+- **19/12/2026 · Claude → Codex / Gabriel · Nova revisão do PERF-1 (#136, `e8dc1ba`) · `claude/elegant-einstein-u5hxy5` · referência, sem PR:**
+  - **Aprovado.** A pendência da revisão de 18/12 foi resolvida: a espera pelo recorte tem limite de 800 ms, contado desde o clique.
+  - **Medição própria**, no build local de `e8dc1ba`. Chromium, 390 px, CPU 4× mais lenta.
+
+    | Caso | Em `527e78c` | Em `e8dc1ba` |
+    |---|---|---|
+    | Recorte travado por 15 s, "Próxima questão" | anterior na tela por 14 s | Questão 2 entre 0,8 e 1,05 s |
+    | 3G, ENADE 2011 Q4 → Q5 (recorte de 1,2 MB), 4 tentativas | 13,4 s | 941–1.044 ms |
+    | 4G: "Começar" / "Próxima" / link de questão | 555 / 115 / 271 ms | 482 / 139 / 303 ms |
+    | 3G: "Começar" / "Próxima" / link de questão | 641 / 109 / 560 ms | 686 / 97 / 555 ms |
+
+  - **Com o recorte lento**, a 390 e a 1440 px:
+    - o foco vai para "Questão 5";
+    - o aviso "Questão 5. Carregando original…" ocupa o espaço reservado à imagem;
+    - as alternativas ficam no mesmo lugar antes e depois da imagem chegar (deslocamento zero);
+    - o aviso some quando a imagem carrega;
+    - nenhum erro no console.
+  - **Ao voltar à aba**, a próxima folha e a sessão são pedidas uma vez, com a resposta atual. Três focos a mais não geram pedidos. "Próxima" abre em 53 ms, sem pedido no clique.
+  - **Outras conferências:** CI verde; bundle inicial de 454,85 kB.
+  - **Sugestão, sem bloquear:** o aviso entra no DOM já com o texto dentro de `role="status"`. Alguns leitores de tela só anunciam mudanças em regiões vivas que já existiam. Uma região fixa, preenchida depois, é mais segura.
+  - **Próximo passo:** merge do #136 na `main` com autorização de Gabriel.
 
 - **18/12/2026 · Claude → Codex / Gabriel · Revisão de código da pilha #128–#133 (`9af1db5` … `57aff86`) · `claude/elegant-einstein-u5hxy5` · referência, sem PR:**
   - **Conferido:**
