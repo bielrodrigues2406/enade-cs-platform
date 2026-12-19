@@ -235,6 +235,7 @@
             @defer (on immediate) {
               <app-landing
                 [tracks]="tracks.tracks()"
+                (ready)="publicPageShown()"
                 (navigate)="openPublicPath($event)"
                 (resume)="resumeEdition($event)"
                 (start)="back()"

@@ -108,6 +108,7 @@ export class LandingComponent implements OnInit, OnChanges, OnDestroy {
   readonly area = output<string>();
   /** Página de curso desenhada, com o título dela: a aplicação troca a prévia do servidor. */
   readonly settled = output<string>();
+  readonly ready = output<void>();
 
   readonly mascot = inject(MascotService);
   readonly questionNumber = questionNumber;
@@ -234,6 +235,10 @@ export class LandingComponent implements OnInit, OnChanges, OnDestroy {
     } catch (error) {
       if (error instanceof Error && error.name === "AbortError") return;
       if (!this.collection()) this.state.set("error");
+    }
+    if (!this.course()) {
+      this.ready.emit();
+      this.revealWhenShown();
     }
     this.settleCourse();
   }
@@ -420,8 +425,7 @@ export class LandingComponent implements OnInit, OnChanges, OnDestroy {
     this.revealPending = true;
     this.afterRender(() => {
       if (this.collection()) this.startFlight();
-      // A página de curso só aparece quando sai da prévia (settleCourse).
-      if (!this.course()) this.revealWhenShown();
+      if (!this.course() && this.collection()) this.revealWhenShown();
     });
   }
 

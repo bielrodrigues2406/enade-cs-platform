@@ -18,7 +18,7 @@ export function revealApp(root: HTMLElement): void {
   const preview = document.getElementById(PREVIEW_ID);
   // Uma edição sob o dedo ainda pertence à prévia. Deixe o clique nativo
   // terminar antes de trocar o texto pelas capas em outra posição.
-  if (preview?.querySelector(".pp-ledger a:active")) {
+  if (preview?.querySelector(".pp-ledger a:active, .pp-home a:active")) {
     const controller = new AbortController();
     const release = () => {
       controller.abort();
@@ -34,12 +34,24 @@ export function revealApp(root: HTMLElement): void {
 
 function swapPreview(root: HTMLElement, preview: HTMLElement | null): void {
   const focused = document.activeElement;
+  const atShelf = preview?.classList.contains("pp-home") && location.hash === "#provas-disponiveis";
   const hadFocus = preview?.contains(focused) ?? false;
   const href = hadFocus && focused instanceof HTMLAnchorElement ? focused.href : null;
   preview?.remove();
   root.removeAttribute("hidden");
+  if (atShelf) {
+    history.replaceState(history.state, "", "#todas-as-provas");
+    const shelf = document.getElementById("todas-as-provas");
+    shelf?.scrollIntoView();
+    if (shelf && !focused?.closest("#provas-disponiveis a")) {
+      shelf.focus({ preventScroll: true });
+      return;
+    }
+  }
   if (!hadFocus) return;
   const sameEdition = href && [...root.querySelectorAll<HTMLAnchorElement>(".vt-book")].find(a => a.href === href);
-  if (sameEdition) sameEdition.focus();
+  if (focused?.classList.contains("in-stage")) root.querySelector<HTMLElement>(".in-pile")?.focus();
+  else if (focused?.classList.contains("in-browse")) root.querySelector<HTMLElement>(".in-browse")?.focus();
+  else if (sameEdition) sameEdition.focus();
   else document.getElementById("content")?.focus({ preventScroll: true });
 }

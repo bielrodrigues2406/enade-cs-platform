@@ -29,7 +29,8 @@ test.beforeAll(async () => {
     for (const [index, year] of YEARS.entries()) {
       const exam = await insertExam(client, "ENADE", year, "computacao", "BACHARELADO", covers[index]);
       for (const number of [1, 2, 3]) {
-        const subject = year === 2095 && number === 2 ? "uma árvore AVL" : number === 2 && year !== 2094 ? `uma ${TERM} binária de busca` : "um grafo dirigido";
+        const tree = year === 2095 ? "uma árvore AVL" : "uma árvore binária de busca";
+        const subject = number === 2 && year !== 2094 ? tree : "um grafo dirigido";
         await insertOfficial(client, exam, number, "Algoritmos", `TEST ONLY ${year}: questão ${number} sobre ${subject}, longa o bastante para a lista.`);
       }
     }
@@ -692,4 +693,39 @@ test("a busca no celular deixa a única questão à vista e Enter abre o resulta
   await field.fill("outro assunto");
   await field.press("Enter");
   await expect(page.locator("#in-count")).toContainText("Nada sobre");
+});
+
+test("a primeira capa abre uma prova mesmo sem JavaScript", async ({ browser }) => {
+  const page = await browser.newPage({ javaScriptEnabled: false, viewport: { width: 390, height: 844 } });
+  try {
+    await page.goto(ORIGIN);
+    const preview = page.locator("#page-preview");
+    await expect(preview.locator("h1")).toHaveText("Qual prova você vai fazer?");
+    await expect(preview.getByRole("navigation").getByRole("link")).toHaveCount(YEARS.length);
+    const front = preview.locator("a.in-stage");
+    await expect(front.locator("img")).toHaveAttribute("fetchpriority", "high");
+    await front.click();
+    await expect(page).toHaveURL(ORIGIN + "/enade/computacao/2095-bacharelado");
+    await expect(preview.locator("h1")).toContainText("2095");
+  } finally {
+    await page.close();
+  }
+});
+
+test("o leque conserva a capa em foco quando a sessão chega", async ({ page }) => {
+  let release!: () => void;
+  const lock = new Promise<void>(resolve => { release = resolve; });
+  await page.route("**/api/session", async route => { await lock; await route.continue(); });
+  await page.goto(ORIGIN, { waitUntil: "domcontentloaded" });
+  const cover = page.locator("#page-preview .in-stage");
+  try {
+    await expect(cover).toBeInViewport();
+    await cover.focus();
+  } finally {
+    release();
+  }
+  await expect(page.locator("#page-preview")).toHaveCount(0);
+  await expect(page.locator("a.in-pile")).toBeFocused();
+  await page.keyboard.press("Enter");
+  await expect(page).toHaveURL(ORIGIN + "/enade/computacao/2095-bacharelado");
 });

@@ -164,11 +164,23 @@ export class CoverFlight {
     img.alt = "";
     if (slot < this.angles.length) img.fetchPriority = "high";
     img.decoding = "async";
+    // A primeira capa já está visível no HTML. Reuse esses pixels enquanto a maior chega.
+    const first = slot === 0 && document.querySelector<HTMLImageElement>(".pp-home .in-sheets img");
+    if (first && first.complete && first.naturalWidth && first.getAttribute("src") === book.small) {
+      card.append(first.cloneNode());
+      card.classList.add("has-cover");
+      if (!lessMotion()) card.classList.add("from-preview");
+    }
     img.src = slot < this.angles.length ? book.large : book.small;
     // Papel e sombra só entram quando a capa já pode ser pintada.
     // Uma imagem ausente não deve impedir a abertura das demais provas.
-    void img.decode().then(() => card.classList.add("has-cover"), () => card.classList.add("no-cover"));
-    card.append(img);
+    if (!card.firstChild) card.append(img);
+    void img.decode().then(() => {
+      if (card.firstChild !== img) card.replaceChildren(img);
+      card.classList.add("has-cover");
+    }, () => {
+      if (!card.classList.contains("has-cover")) card.classList.add("no-cover");
+    });
     this.parts.layer.append(card);
     return card;
   }

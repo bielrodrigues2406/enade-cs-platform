@@ -3,7 +3,7 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { hasEmptyAppRoot, withHead, withPreview, type PageResolver, type ServerPage } from "./page-head.js";
 
-type ShellRequest = { method: string; path: string };
+type ShellRequest = { method: string; path: string; headers?: { cookie?: string } };
 type ShellResponse = {
   setHeader(name: string, value: string): unknown;
   status(code: number): ShellResponse;
@@ -31,7 +31,11 @@ export function webContentPolicy(nonce?: string): string {
 
 /** O index.html com o cabeçalho da página e, se houver, a prévia do corpo (ADR-019). */
 function render(template: string, page: ServerPage): string {
-  const html = withHead(template, page.head);
+  let html = withHead(template, page.head);
+  // A primeira prova já funciona por link. Deixe a fonte e a capa chegarem antes dos módulos.
+  if (page.prioritizePreview) {
+    html = html.replace(/(rel="modulepreload"|type="module")/g, '$1 fetchpriority="low"');
+  }
   return page.preview ? withPreview(html, page.preview) : html;
 }
 
@@ -64,7 +68,8 @@ export function webShell(root: string, pageFor?: PageResolver) {
       res.setHeader("Cache-Control", "no-store");
       res.status(page?.status ?? 200).type("html").send(html.replaceAll(NONCE_PLACEHOLDER, nonce));
     };
-    if (!pageFor) {
+    // Só a primeira visita recebe a abertura pública. Quem volta pode ter uma questão para retomar.
+    if (!pageFor || (req.path === "/" && req.headers?.cookie)) {
       send(null);
       return;
     }

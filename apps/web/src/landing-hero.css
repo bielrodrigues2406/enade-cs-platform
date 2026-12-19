@@ -1,0 +1,105 @@
+/* A capa única (51% da largura) se recolhe até o tamanho da carta central (40%). */
+@media (prefers-reduced-motion: no-preference) {
+  .in-card.from-preview { animation: open-fan 380ms var(--ease-out); }
+}
+@keyframes open-fan { from { scale: 1.275; } }
+
+/* Mesma geometria no HTML do primeiro acesso e na abertura interativa. */
+/* Usada só na frase fixa. Ver scripts/landing-font.py e /fonts/OFL.txt. */
+@font-face {
+  font-family: CadernoAbertura;
+  src: url("/fonts/abertura.woff2") format("woff2");
+  font-weight: 470;
+  font-display: swap;
+}
+/* Dobra: a intenção à esquerda, o leque à direita. */
+.in-hero {
+  width: min(1320px, 100% - 48px);
+  margin-inline: auto;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  align-items: center;
+  gap: 32px 64px;
+  min-height: min(720px, calc(100svh - var(--header-height)));
+  padding: 32px 0 48px;
+}
+.in-intro .home-name {
+  max-width: 8.4em;
+  overflow-wrap: anywhere;
+  margin: 0;
+  font: 820 5.5rem/0.9 var(--font-ui);
+  font-stretch: 62%;
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+}
+.in-lead {
+  max-width: 40ch;
+  margin: 24px 0 0;
+  font-size: 1.15625rem;
+  line-height: 1.55;
+  color: var(--color-text-muted);
+  text-wrap: balance;
+}
+.in-intro .home-name i {
+  display: block;
+  color: var(--color-study);
+  font: italic 470 .83em/1.13 CadernoAbertura, Georgia, serif;
+  letter-spacing: -.055em;
+}
+.in-sheets {
+  display: block;
+  aspect-ratio: 1.22;
+  margin-bottom: var(--space-2);
+}
+.in-caption {
+  min-height: 44px;
+  display: grid;
+  place-content: center;
+  background: transparent;
+  margin-inline: 46px;
+  font: 570 var(--text-sm)/1.25 var(--font-ui);
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+.in-browse {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-3);
+  margin-top: var(--space-5);
+  min-height: 48px;
+  padding-inline: var(--space-5);
+  background: var(--color-study);
+  color: var(--color-paper);
+}
+.in-browse span { font-size: 1.2em; }
+@media (max-width: 1024px) {
+  .in-hero {
+    grid-template-columns: minmax(0, 1fr);
+    min-height: 0;
+  }
+  .in-intro .home-name { font-size: 4.5rem; }
+  .in-stage {
+    width: min(100%, 600px);
+    justify-self: center;
+  }
+}
+@media (max-width: 900px) {
+  .in-hero {
+    width: calc(100% - 32px);
+    gap: 20px;
+    padding: 24px 0 32px;
+  }
+  .in-intro .home-name { font-size: 3.125rem; }
+  .in-lead {
+    margin-top: 14px;
+    font-size: 1rem;
+  }
+  .in-sheets { aspect-ratio: 1.35; }
+}
+@media (max-width: 380px) {
+  .in-intro .home-name { font-size: 2.875rem; }
+}
+
+@media (max-width: 900px) {
+  .in-hero:not(.course-header) { gap: var(--space-3); padding-bottom: var(--space-5); }
+}

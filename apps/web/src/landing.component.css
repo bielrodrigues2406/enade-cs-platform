@@ -13,7 +13,6 @@
   isolation: isolate;
   overflow-x: clip;
 }
-.in-hero,
 .course-shelf,
 .in-ask,
 .in-close {
@@ -21,15 +20,6 @@
   margin-inline: auto;
 }
 
-/* Dobra: a intenção à esquerda, o leque à direita. */
-.in-hero {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-  align-items: center;
-  gap: 32px 64px;
-  min-height: min(720px, calc(100svh - var(--header-height)));
-  padding: 32px 0 48px;
-}
 /* Sem capas para o leque (acervo vazio ou falha), a dobra fica numa coluna só. */
 .in-hero.is-bare {
   grid-template-columns: minmax(0, 1fr);
@@ -41,26 +31,9 @@
   font: 600 var(--text-md)/1.4 var(--font-ui);
   color: var(--color-study-ink);
 }
-.in-intro .home-name {
-  max-width: 8.4em;
-  overflow-wrap: anywhere;
-  margin: 0;
-  font: 820 5.5rem/0.9 var(--font-ui);
-  font-stretch: 62%;
-  letter-spacing: -0.02em;
-  text-wrap: balance;
-}
 /* Página de curso aberta por quem tem conta: a coluna do painel é mais estreita. */
 @media (min-width: 901px) {
   :host-context(app-root:not(.landing-mode)) .in-intro .home-name { font-size: 4.5rem; }
-}
-.in-lead {
-  max-width: 40ch;
-  margin: 24px 0 0;
-  font-size: 1.15625rem;
-  line-height: 1.55;
-  color: var(--color-text-muted);
-  text-wrap: pretty;
 }
 .in-actions {
   display: flex;
@@ -74,12 +47,6 @@
   font-size: 0.96875rem;
 }
 
-.in-intro .home-name i {
-  display: block;
-  color: var(--color-study);
-  font: italic 470 .83em/1.13 var(--font-reading);
-  letter-spacing: -.055em;
-}
 .in-stage {
   position: relative;
   transition: opacity var(--duration-fast) var(--ease-out);
@@ -94,29 +61,13 @@
   color: var(--color-study-ink);
   text-decoration: none;
 }
-.in-sheets {
-  display: block;
-  aspect-ratio: 1.22;
-  margin-bottom: var(--space-2);
-}
-.in-caption, .in-stage button {
-  min-height: 44px;
-  display: grid;
-  place-content: center;
-  background: transparent;
-}
-.in-caption {
-  margin-inline: 46px;
-  font: 570 var(--text-sm)/1.25 var(--font-ui);
-  text-align: center;
-  overflow-wrap: anywhere;
-}
 .in-pile:is(:hover, :focus-visible) .in-caption {
   color: var(--color-study);
   text-decoration: underline;
   text-underline-offset: .22em;
 }
 .in-stage button {
+  min-height: 44px; display: grid; place-content: center; background: transparent;
   position: absolute;
   bottom: 0;
   width: 44px;
@@ -395,35 +346,16 @@
 }
 
 @media (max-width: 1024px) {
-  .in-hero {
-    grid-template-columns: minmax(0, 1fr);
-    min-height: 0;
-  }
-  .in-intro .home-name { font-size: 4.5rem; }
-  .in-stage {
-    width: min(100%, 600px);
-    justify-self: center;
-  }
   .in-ask-head {
     grid-template-columns: minmax(0, 1fr);
     align-items: start;
   }
 }
 @media (max-width: 900px) {
-  .in-hero,
   .course-shelf,
   .in-ask,
   .in-close { width: calc(100% - 32px); }
-  .in-hero {
-    gap: 20px;
-    padding: 24px 0 32px;
-  }
   .in-kicker { margin-bottom: 12px; font-size: 0.875rem; }
-  .in-intro .home-name { font-size: 3.125rem; }
-  .in-lead {
-    margin-top: 14px;
-    font-size: 1rem;
-  }
   .in-actions { margin-top: 20px; }
   .in-actions button {
     flex: 1 1 auto;
@@ -433,7 +365,6 @@
     padding: 0 14px;
     font-size: 0.9375rem;
   }
-  .in-sheets { aspect-ratio: 1.35; }
   .in-ask { padding-bottom: 48px; }
   .in-ask-head { padding: 24px 0 4px; gap: var(--space-4); }
   .in-search {
@@ -488,10 +419,6 @@
     margin-left: -8px;
   }
 }
-@media (max-width: 380px) {
-  .in-intro .home-name { font-size: 2.875rem; }
-}
-
 /* Números e links vêm da mesma edição que acende na estante. */
 .in-results {
   display: grid;
@@ -576,17 +503,6 @@
 .continue-study { min-height: 50px; width: min(100%, 21rem); font-size: var(--text-base); }
 .continue-study span { margin-left: var(--space-3); }
 
-.in-browse {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--space-3);
-  margin-top: var(--space-5);
-  min-height: 48px;
-  padding-inline: var(--space-5);
-  background: var(--color-study);
-  color: var(--color-paper);
-}
-.in-browse span { font-size: 1.2em; }
 #todas-as-provas { scroll-margin-top: calc(var(--header-height) + var(--space-5)); }
 .in-shelf-title {
   display: flex;
@@ -631,11 +547,6 @@ app-cover-shelf[hidden] { display: none; }
   .in-browse span { transition: transform 150ms var(--ease-out); }
   .in-browse:is(:hover, :focus-visible) span { transform: translateY(3px); }
 }
-@media (max-width: 900px) {
-  .in-hero:not(.course-header) { gap: var(--space-3); padding-bottom: var(--space-5); }
-}
-.in-hero .in-lead { text-wrap: balance; }
-
 .in-hero.course-header {
   display: block;
   min-height: 0;

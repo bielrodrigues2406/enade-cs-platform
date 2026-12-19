@@ -384,7 +384,7 @@ class App {
       if (transition !== this.identityTransition) return;
       if (fromOtherTab) this.setPath("/questoes", "replace");
       this.readSectionAddress();
-      if (!this.awaitingPublicPage()) this.pageSettled();
+      if (!this.awaitingPublicPage() && (!this.homeView() || session.mode === "account")) this.pageSettled();
       // O aviso de novidades abre sozinho uma vez, para quem já estudou, fora de questão, treino, prova e
       // páginas de prova; por isso só depois de ler o endereço.
       void newsLoaded.then(() => { if (transition === this.identityTransition && this.calmMoment()) this.news.offerOnce(); });
@@ -396,6 +396,7 @@ class App {
         this.bootError.set(this.message(err));
     } finally {
       if (transition === this.identityTransition) {
+        if (this.bootError()) this.pageSettled();
         this.booting.set(false);
         this.authBusy.set(false);
       }
