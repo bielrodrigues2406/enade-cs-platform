@@ -63,7 +63,7 @@
         <p class="note">Próxima revisão em {{ reviewDate() }}.</p>
       }
     }
-    <button type="button" class="text-button browse" (click)="browse()">Buscar nesta disciplina <span aria-hidden="true">↓</span></button>
+    <button type="button" class="text-button browse" (click)="browse.emit()">Buscar nesta disciplina <span aria-hidden="true">↓</span></button>
   </section>
   <section class="frequency">
     <h2>{{ byArea() ? 'O que mais caiu?' : 'Questões por ano' }}</h2>
@@ -82,7 +82,7 @@
       <button type="button" class="row" (click)="explore(byArea() ? 'area' : 'year', row.name)">
         <span>{{ row.name }} <small>{{ row.editions }} {{ row.editions === 1 ? 'edição' : 'edições' }}</small></span>
         <b>{{ row.count }}<span class="visually-hidden"> {{ row.count === 1 ? 'questão' : 'questões' }}</span></b>
-        <span aria-hidden="true" class="rule"><span [style.width.%]="100 * row.count / rows[0].count"></span></span>
+        <span aria-hidden="true" class="rule"><span [style.width.%]="100 * row.count / peak()"></span></span>
       </button>
     }
     @if (rows.length > 5) {

@@ -317,6 +317,8 @@ test("treino da busca mantém as duas provas na correção, na volta e ao refaze
   await page.goto(ORIGIN + "/questoes?tracks=all&q=" + encodeURIComponent(TERM));
   const trigger = button("Montar treino");
   await expect(trigger).toBeVisible();
+  const more = page.locator(".catalog-more-filters");
+  await more.locator("summary").press("Enter");
   const url = page.url();
   await trigger.press("Enter");
   const dialog = page.getByRole("dialog");
@@ -341,6 +343,7 @@ test("treino da busca mantém as duas provas na correção, na volta e ao refaze
   await button("Sair do treino").click();
   await button("Sair").click();
   await expect(page).toHaveURL(url);
+  await expect(more).toHaveAttribute("open", "");
   await page.reload();
   await trigger.click();
   await button("Retomar treino").click();
@@ -427,6 +430,25 @@ test("a busca sugere a disciplina sem trocar a prova e o índice recupera falhas
   await page.route("**/api/catalog/disciplines", route => route.fulfill({ json: [] }));
   await page.getByRole("button", { name: "Computação", exact: true }).click();
   await expect(dialog.getByRole("status")).toContainText("Ainda não há");
+});
+
+test("questões por ano começam pela prova recente e a maior barra corresponde à maior contagem", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  // Na massa de teste os dois anos têm o mesmo peso. Aumente só a contagem do mais antigo.
+  await page.route("**/api/catalog?*discipline=formacao-geral*", async route => {
+    const response = await route.fetch();
+    const data = await response.json();
+    const earlier = data.overview.distribution.find((row: { year: number }) => row.year === 2090);
+    earlier.count = 4;
+    await route.fulfill({ response, json: data });
+  }, { times: 1 });
+  await page.goto(ORIGIN + "/questoes?tracks=all&discipline=formacao-geral");
+  const rows = page.locator("app-discipline-page .frequency .row");
+  await expect(rows).toHaveText([/^2091 /, /^2090 /]);
+  expect(await rows.locator(".rule span").evaluateAll(bars => bars.map(bar => (bar as HTMLElement).style.width))).toEqual(["25%", "100%"]);
+  await rows.first().press("Enter");
+  await expect(page).toHaveURL(/discipline=formacao-geral&year=2091$/);
+  await expect(page.locator("#year")).toHaveValue("2091");
 });
 
 test("disciplina abre a área, volta pelo histórico e leva o foco à busca", async ({ page }) => {

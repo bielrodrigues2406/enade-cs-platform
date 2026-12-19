@@ -283,7 +283,7 @@
               @if (error()) { <p class="notice" role="alert">{{ error() }}</p> }
               @defer (on immediate) {
                 <app-discipline-page [data]="page" [id]="catalog.discipline" [name]="catalog.disciplineName()" [total]="catalog.total()"
-                  [plan]="plan" [loading]="loading()" (navigate)="openPublicPath($event)"
+                  [plan]="plan" [loading]="loading()" (navigate)="openPublicPath($event)" (browse)="catalogSearch.focus()"
                   (study)="openDisciplineQuestion($event)" (busy)="practiceBusy.set($event)" (launch)="openCatalogPractice($event)" />
               } @placeholder { <p role="status">Abrindo disciplina…</p> }
             }
@@ -312,7 +312,7 @@
               <div>
                 <label class="visually-hidden" for="search">Buscar questão</label
                 ><input
-                  id="search"
+                  #catalogSearch id="search"
                   type="search"
                   name="search"
                   [(ngModel)]="catalog.search"
