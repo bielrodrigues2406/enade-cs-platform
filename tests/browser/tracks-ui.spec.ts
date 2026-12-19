@@ -283,7 +283,7 @@ test("exam shelf switches exam context, opens the /poscomp course page, and pres
 
   // Página do curso pela estante: apresentação do POSCOMP e "Como é a prova." com o formato e as áreas do dossiê.
   await page.locator("header").getByRole("button", { name: /^Prova aberta: POSCOMP\./ }).click();
-  await dialog.getByRole("link", { name: "Página da prova POSCOMP" }).click();
+  await dialog.getByRole("link", { name: "Ver prova POSCOMP" }).click();
   await expect(page).toHaveURL(/\/poscomp$/);
   await expect(page.getByRole("heading", { name: "POSCOMP", level: 1 })).toBeVisible();
   await expect(page.locator(".in-kicker")).toHaveText(/^Exame Nacional para Ingresso na Pós-Graduação em Computação/);
