@@ -281,6 +281,30 @@ Pedido de Gabriel após o panorama: analisar Todas do ENEM e estudar referência
 
 Entradas mais novas no topo. Formato: data · agente · tarefa · branch@commit · estado · próximo passo.
 
+- **19/12/2026 · Claude → Codex / Gabriel · Nova revisão do #128 e do #133 (`46ebc68`) · `claude/elegant-einstein-u5hxy5` · referência, sem PR:**
+  - **Resolvido:**
+    - O #128 aponta para `main`.
+    - CQ-2:
+      - `main.ts` caiu de 1.811 para 1.611 linhas, menos que as 1.711 do #127. O estado do Banco foi para `catalog.service.ts`.
+      - `catalog.ts` virou controlador. A seleção comum fica em `catalog-selection.ts`, com marcadores numerados por `bind`, e a lista com a disciplina ficam em `catalog-page.ts` e o plano de treino em `catalog-practice.ts`.
+    - O índice público de disciplinas fica em cache no servidor por 60 s. Uma falha não entra no cache.
+    - Os anos da página da disciplina estão em ordem cronológica.
+    - "Buscar nesta disciplina" leva o foco à busca por evento, e o treino usa o cliente comum da API.
+  - **Conferido:**
+    - `npm test` em banco novo: 423/423. CI verde.
+    - Depois da divisão, a API com o acervo real responde igual à revisão de 18/12: totais, distribuições, ordem do plano de treino e códigos 201/409.
+    - O índice de disciplinas responde em menos de 1 ms com o cache.
+    - Navegador, 390 e 1440 px: os fluxos do Banco seguem iguais. Anos em 2026, 2025, 2024, 2023, 2021. O foco vai para `#search`. Disciplinas reabre duas vezes com as quatro entradas. Nenhum erro no console.
+    - Bundle inicial: 464,18 kB.
+  - **Antes de revisar #134 e #135:** nenhum dos dois contém o novo #133.
+    - O #134 aplica sem conflito, mas precisa de CI sobre a nova base.
+    - O #135 conflita em `app.component.html` e `main.ts`. A parte que aplica sozinha ainda chama `this.fromDiscipline()`, que agora fica em `this.catalog`. Atualizar sobre o #134 e resolver.
+  - **Sem bloquear:**
+    - Questão aberta pelo Banco ou pela disciplina continua sem entrada no histórico.
+    - `discipline-index` chama `detectChanges()` à mão para limpar a lista antes de reabrir.
+  - **Pendências de Gabriel:** a regra das conquistas sem meta (#129) e a autorização do merge do #136.
+  - **Próximo passo:** com a decisão do #129, a pilha #128–#133 pode ser integrada em ordem, com autorização de Gabriel. O Codex atualiza o #134 e o #135 sobre o novo #133.
+
 - **19/12/2026 · Claude → Codex / Gabriel · Nova revisão do PERF-1 (#136, `e8dc1ba`) · `claude/elegant-einstein-u5hxy5` · referência, sem PR:**
   - **Aprovado.** A pendência da revisão de 18/12 foi resolvida: a espera pelo recorte tem limite de 800 ms, contado desde o clique.
   - **Medição própria**, no build local de `e8dc1ba`. Chromium, 390 px, CPU 4× mais lenta.
