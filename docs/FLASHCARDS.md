@@ -89,7 +89,7 @@ cada área, sem revisão humana.** A interface avisa. Uma revisão por professor
   pode encurtar a sequência exibida e baixar pode alongá-la. Medalhas já
   gravadas permanecem.
 
-**Por que a meta é opcional** (D29, 19/12/2026). Uma cota diária imposta
+**Por que a meta é opcional** (D33, 19/12/2026). Uma cota diária imposta
 cobra quantidade de quem ainda não escolheu estudar assim e premia responder
 depressa para não perder a série. A plataforma não depende de sequência para
 cumprir seu objetivo ([MASTER-SPEC](MASTER-SPEC.md)). A auditoria do INT-1

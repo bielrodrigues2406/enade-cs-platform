@@ -1,14 +1,16 @@
-# Passagem para o próximo agente (18/12/2026)
+# Passagem para o próximo agente (19/12/2026)
 
-Leia antes: `AGENTS.md`, `docs/WORKBOARD.md` (diário no topo/fim, reservas de migration), `docs/ADR-017-multi-exam-architecture.md`, `docs/ENGINEERING-AND-DELIVERY.md` §1.3 (manutenção humana) e `docs/UX-DESIGN-SPEC.md`. Responda a Gabriel sempre em pt-BR.
+Leia antes: `AGENTS.md`, `docs/COLLABORATION.md` §6 (fluxo rápido), `docs/WORKBOARD.md` (tarefas ativas, reservas de migration e decisões de Gabriel), `docs/ADR-017-multi-exam-architecture.md`, `docs/ENGINEERING-AND-DELIVERY.md` §1.3 (manutenção humana) e `docs/UX-DESIGN-SPEC.md`. Responda a Gabriel sempre em pt-BR.
 
 ## 1. Estado atual
+
+- **19/12 · fluxo rápido (D34).** A pilha #128–#135 e o PERF-1 (#136) estão na `main` desde o #137 (`8a3b2dd`). Os PRs #117 a #126 foram fechados sem merge; as branches continuam no remoto. Desde esta data: PRs pequenos saídos da `main`, revisão pelo risco no próprio PR e merge com CI verde e aprovação, sem esperar Gabriel ([COLLABORATION §6](COLLABORATION.md#6-revisão-e-integração-fluxo-rápido-d34)). Deploy, publicação de conteúdo oficial, regras de produto e migrations que apagam dados continuam com Gabriel. O quadro tem só o que está ativo; o diário até 19/12 está no [arquivo](archive/WORKBOARD-ate-2026-12-19.md). O plano de fechamento do design, com o estado de cada item, está em [DESIGN-CLOSE-PLAN](DESIGN-CLOSE-PLAN.md).
 
 - [Decisão posterior a R2 e auditoria](reviews/int-1/AUDITORIA.md). No estudo livre, focar o título visível “✓ Você acertou.” ou “✕ Você errou.” acima das letras. A consulta da resposta não inicia outra tentativa. Revisão em branco pelo Caderno de erros quando a API indicar que chegou a hora.
 
 - **18/12 · [INT-1](reviews/int-1/README.md)** entrou na main pelo #127 (`5c4c8ad`) após revisão de Claude e autorização de Gabriel. Substitui a sequência de PRs #120, #122, #123, #124, #125 e #126 sem incorporar suas mídias. O #118 já está incluído no #122. Não reaplique esses patches. Os registros históricos em `docs/reviews` apontam para a versão arquivada.
 - A migration `042_official_only_practice.sql` preserva o valor histórico `OFFICIAL`. As posições 039 a 041 são do POSCOMP. Não apague registros de bancos locais que já aplicaram a numeração antiga.
-- Gabriel retirou TEST-1 e as rodadas de avaliação por IA. PERF-1 parte da main em `codex/perf-1-recorte`. Aguardar revisão de Claude e autorização de Gabriel para integrar. Seguir um PR por vez. Não abrir novos PRs empilhados. A regra de autoria dos novos commits é Gabriel Rodrigues, sem coautoria de agentes.
+- Gabriel retirou TEST-1 e as rodadas de avaliação por IA. Autoria dos commits: o Codex assina como Gabriel Rodrigues desde 13/12, pela regra do #117; o #117 foi fechado sem merge e a regra não está no AGENTS.md. A confirmação é a decisão pendente D35.
 
 
 - **Redesign do laboratório (06/12, Claude, `claude/design-caderno`):** decisão de Gabriel: as telas do laboratório de design (`design/lab`, PR #105) **substituem** as antigas; recolorir tela velha não conta como redesign. A página inicial deslogada já é a do laboratório (PORT-1d: leque de capas oficiais, "Isso já caiu?", estantes, todas as provas); a "Preparação ENADE" saiu. A página de cada curso também (PORT-2: a mesma apresentação só com o acervo do curso e "Como é a prova."); o dossiê antigo saiu e a prova completa começa pela página da edição. Seguem a página do ENEM, PORT-3 (prova e questão), PORT-4 (shell e início logado) e as telas de estudo. Etapas e mapa do código em [DESIGN-CADERNO](DESIGN-CADERNO.md#porte-do-laboratório-122026).
@@ -30,7 +32,7 @@ Leia antes: `AGENTS.md`, `docs/WORKBOARD.md` (diário no topo/fim, reservas de m
 - Gabriel publicou `https://cadernocc.com.br` em Docker Compose numa EC2 dos EUA (04/11) e relatou a plataforma online e funcionando em 06/11. PROD-CSS1 corrige estilos Angular bloqueados pela CSP e cache de chunks; ver [diagnóstico de produção](reviews/2026-11-04-production-css.md). O servidor não foi acessado por SSH nesta análise. Não desativar a CSP como contorno.
 - Base do ajuste SIM-UX1: `main` em `c6d6d5c`, com DS-6/7/8 integrados nos PRs #39–#41. A auditoria DS-5 usou `0db9671`; MAS-4 já está integrado no PR #37. Veja MASCOT §10.
 - Gabriel autorizou criar PR e fazer merge após revisão/validação, com commits preservados e descrições curtas. Também pediu o deploy no servidor IFSP PEP; faltam acesso SSH e domínio para concretizá-lo. Não fazer force push. Para atualizar a branch, faça merge da `main` nela.
-- Antes de encerrar: commit, push e entrada no diário do WORKBOARD.
+- Antes de encerrar: commit, push e o estado da tarefa na descrição do PR ([COLLABORATION §7](COLLABORATION.md#7-passagem-de-bastão-handoff)).
 - **ERR-UX1, PR #50:** mensagens de erro e manutenção preparadas por pedido adicional de Gabriel; integração condicionada às verificações finais. [Operação e contrato](SERVICE-MESSAGES.md): helper HTTP tipado sem retry automático, aviso informativo programado e fallback Caddy independente do app. Manter status/conflitos/rascunhos; 503 comum não comprova manutenção. Arquivos do proxy precisam ser instalados no host pelo operador; não houve SSH/deploy.
 -Preparação para publicar no servidor do câmpus IFSP (`ADM-2`, `DEP-4` e `SEC-AUDIT` em 03/11):
   - **Manutenção administrativa de contas (`ADM-2`) pronta:** modal `Gerenciar` em Administração permite corrigir nome, prontuário e e-mail (com senha do admin), redefinir senha provisória (encerrando sessões), revogar sessões avulsas e excluir conta/dados de estudo conforme LGPD (`POST /api/admin/accounts/:id/delete`), além do CLI de servidor `admin:role grant|revoke|reset-password|delete-account`.
@@ -84,6 +86,8 @@ O plano completo, com a ordem dos PRs (A a H), metas até 29/11 e o critério de
 - **Migrations:** 032 usada (GEN-4); 033 reservada (NEWS-1).
 
 ## 5. O que falta (por prioridade)
+
+A lista viva está no [quadro](WORKBOARD.md): tarefas ativas por dono e decisões pendentes de Gabriel. A lista abaixo é de 07/11 e fica como contexto; o que dela ainda vale (revisão humana de flashcards e fichas, CQ-2, prévia do servidor para `/` e `/gabarito-2026`, LGL-1) já está no quadro.
 
 1. **Preservar a publicação AWS em cadernocc.com.br:** Gabriel relatou funcionamento em 06/11. Conferências operacionais de backups/restauração continuam próprias; não reabrir o diagnóstico CSS como falha atual sem evidência. O mesmo Compose de [`deploy/campus/`](../deploy/campus/README.md) serve como referência; eventual implantação IFSP PEP depende da infraestrutura institucional.
 2. **Design aplicado (DS-6/7/8):** [implementação e validação](reviews/2026-11-03-design-implementation.md). PRs #39–#42 integrados. Preservar o nome Questões, escolhido por Gabriel.

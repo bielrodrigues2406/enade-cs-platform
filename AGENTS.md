@@ -2,7 +2,7 @@
 
 ## Trabalho paralelo (Claude Code × Codex)
 
-Siga docs/COLLABORATION.md e mantenha docs/WORKBOARD.md atualizado: pegue apenas tarefas da sua trilha, reserve número de migration antes de criar, registre handoff no diário e faça push antes de encerrar a sessão.
+Siga docs/COLLABORATION.md, com o fluxo rápido de revisão e integração (D34, §6): pegue apenas tarefas da sua trilha, reserve número de migration no quadro antes de criar, registre a entrega e a passagem de bastão na descrição do PR e faça push antes de encerrar a sessão. O docs/WORKBOARD.md tem só tarefas ativas, reservas de migration e decisões de Gabriel.
 
 Comece por docs/HANDOFF.md: estado atual, como testar, regras de design, mascote, pendências e melhorias.
 
@@ -51,5 +51,5 @@ Organize módulos por responsabilidade, separe apresentação, regras e persist�
 - Use Conventional Commits com descrição curta no imperativo e escopo quando ajudar: feat, fix, refactor, test, docs ou chore.
 - Divida incrementos maiores em alguns commits coesos por responsabilidade: banco/API com seus testes, interface com seus testes e documentação quando fizer sentido. Cada commit deve ser revisável e manter o projeto coerente; mudanças pequenas podem ficar em um commit.
 - Use títulos objetivos de PR. Descreva a mudança em uma ou duas frases, informe a validação executada e inclua limitações somente quando relevantes. Siga o template do repositório.
-- Quando a criação do PR e o merge já estiverem autorizados no contexto, conclua ambos após validar e revisar o diff. Confirme o HEAD revisado antes de integrar e preserve os commits no merge; use squash somente quando solicitado.
-- Não faça force push, merge em main, deploy ou mudanças destrutivas sem autorização que cubra a ação.
+- Pelo fluxo rápido (D34), PR com CI verde e aprovação do revisor, ou só com CI verde no risco baixo, entra na `main` sem nova autorização. Confirme o HEAD revisado antes de integrar e preserve os commits no merge; use squash somente quando solicitado.
+- Não faça force push, deploy, publicação de conteúdo oficial, migration que apaga dados ou outra mudança destrutiva sem autorização de Gabriel que cubra a ação.
