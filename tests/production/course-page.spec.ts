@@ -310,6 +310,29 @@ test("Banco combina provas, mantém a busca ao voltar e não troca a prova em es
   await expect(page.locator(".catalog-more-filters")).not.toHaveAttribute("open", "");
 });
 
+test("folhear entre provas no Banco preserva a escolha e os riscos da questão anterior", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto(ORIGIN + "/questoes?tracks=all&q=" + encodeURIComponent(TERM));
+  await page.locator(".question-list .solve").first().press("Enter");
+  const reader = page.locator("app-study-reader");
+  const position = reader.locator(".resolution-position");
+  const heading = reader.locator("h1");
+  await expect(position).toContainText("1 de 2");
+  await expect(heading).toBeFocused();
+  await page.keyboard.press("Shift+b");
+  await page.keyboard.press("a");
+  await expect(reader.getByRole("button", { name: "Confirmar resposta" })).toBeFocused();
+  await page.keyboard.press("ArrowRight");
+  await expect(position).toContainText("2 de 2");
+  await expect(heading).toBeFocused();
+  await expect(reader.locator(".crossed, :checked")).toHaveCount(0);
+  await page.keyboard.press("ArrowLeft");
+  await expect(position).toContainText("1 de 2");
+  await expect(heading).toBeFocused();
+  await expect(reader.getByRole("radio").first()).toBeChecked();
+  await expect(reader.getByRole("radio").nth(1)).toHaveAttribute("aria-description", "Riscada");
+});
+
 test("treino da busca mantém as duas provas na correção, na volta e ao refazer os erros", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   const errors = watchErrors(page);
@@ -317,6 +340,8 @@ test("treino da busca mantém as duas provas na correção, na volta e ao refaze
   await page.goto(ORIGIN + "/questoes?tracks=all&q=" + encodeURIComponent(TERM));
   const trigger = button("Montar treino");
   await expect(trigger).toBeVisible();
+  const more = page.locator(".catalog-more-filters");
+  await more.locator("summary").press("Enter");
   const url = page.url();
   await trigger.press("Enter");
   const dialog = page.getByRole("dialog");
@@ -352,6 +377,7 @@ test("treino da busca mantém as duas provas na correção, na volta e ao refaze
   await button("Sair do treino").click();
   await button("Sair").click();
   await expect(page).toHaveURL(url);
+  await expect(more).toHaveAttribute("open", "");
   await page.reload();
   await trigger.click();
   await button("Retomar treino").click();
@@ -399,7 +425,12 @@ test("disciplinas abrem o Banco global pelo início, refinam por área e sobrevi
   await expect(dialog.getByRole("button", { name: /Computação/ })).toBeVisible();
   await page.keyboard.press("Escape");
   await expect(trigger).toBeFocused();
-  await trigger.click();
+  // Verifique a reabertura no mesmo turno do clique, antes de a API devolver a nova lista.
+  const previousListVisible = await trigger.evaluate(button => {
+    (button as HTMLButtonElement).click();
+    return !!document.querySelector("app-discipline-index dialog[open] summary");
+  });
+  expect(previousListVisible).toBe(false);
   await dialog.getByText(/Ver .* áreas de Computação/).press("Enter");
   await dialog.getByRole("button", { name: /Algoritmos/ }).press("Enter");
   await expect(page).toHaveURL(/tracks=all&discipline=computacao&area=Algoritmos/);
@@ -438,6 +469,25 @@ test("a busca sugere a disciplina sem trocar a prova e o índice recupera falhas
   await page.route("**/api/catalog/disciplines", route => route.fulfill({ json: [] }));
   await page.getByRole("button", { name: "Computação", exact: true }).click();
   await expect(dialog.getByRole("status")).toContainText("Ainda não há");
+});
+
+test("questões por ano começam pela prova recente e a maior barra corresponde à maior contagem", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  // Na massa de teste os dois anos têm o mesmo peso. Aumente só a contagem do mais antigo.
+  await page.route("**/api/catalog?*discipline=formacao-geral*", async route => {
+    const response = await route.fetch();
+    const data = await response.json();
+    const earlier = data.overview.distribution.find((row: { year: number }) => row.year === 2090);
+    earlier.count = 4;
+    await route.fulfill({ response, json: data });
+  }, { times: 1 });
+  await page.goto(ORIGIN + "/questoes?tracks=all&discipline=formacao-geral");
+  const rows = page.locator("app-discipline-page .frequency .row");
+  await expect(rows).toHaveText([/^2091 /, /^2090 /]);
+  expect(await rows.locator(".rule span").evaluateAll(bars => bars.map(bar => (bar as HTMLElement).style.width))).toEqual(["25%", "100%"]);
+  await rows.first().press("Enter");
+  await expect(page).toHaveURL(/discipline=formacao-geral&year=2091$/);
+  await expect(page.locator("#year")).toHaveValue("2091");
 });
 
 test("disciplina abre a área, volta pelo histórico e leva o foco à busca", async ({ page }) => {

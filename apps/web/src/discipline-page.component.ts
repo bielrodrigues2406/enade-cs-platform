@@ -32,6 +32,7 @@ export class DisciplinePageComponent {
   readonly loading = input(false);
   readonly navigate = output<string>();
   readonly study = output<string>();
+  readonly browse = output<void>();
   readonly busy = output<boolean>();
   readonly launch = output<string>();
   readonly family = signal("");
@@ -52,11 +53,11 @@ export class DisciplinePageComponent {
       entry.editions += row.editions;
       rows.set(name, entry);
     }
-    return [...rows.values()].sort((a, b) => {
-      const tie = this.byArea() ? a.name.localeCompare(b.name, "pt-BR") : Number(b.name) - Number(a.name);
-      return b.count - a.count || b.editions - a.editions || tie;
-    });
+    const entries = [...rows.values()];
+    if (!this.byArea()) return entries.sort((a, b) => Number(b.name) - Number(a.name));
+    return entries.sort((a, b) => b.count - a.count || b.editions - a.editions || a.name.localeCompare(b.name, "pt-BR"));
   });
+  readonly peak = computed(() => Math.max(1, ...this.chart().map(row => row.count)));
 
   selectFamily(value: string) {
     this.family.set(value);
@@ -67,9 +68,5 @@ export class DisciplinePageComponent {
     const tracks = new Set(this.data().distribution.filter(row => row.family === this.family()).map(row => row.track));
     const query = new URLSearchParams({ tracks: tracks.size ? [...tracks].join(",") : "all", discipline: this.id(), [key]: value });
     this.navigate.emit("/questoes?" + query);
-  }
-
-  browse() {
-    document.getElementById("search")?.focus();
   }
 }

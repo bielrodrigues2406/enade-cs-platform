@@ -269,6 +269,14 @@ Pedido de Gabriel após o panorama: analisar Todas do ENEM e estudar referência
 
 ## Diário (handoffs)
 
+- **19/12/2026 · [#135](https://github.com/bielrodrigues2406/enade-cs-platform/pull/135) · Gestos de leitura**. Base atualizada para o #134 (`315b814`). O leitor usa `catalog.fromDiscipline()` e `catalog.rows()` ao voltar. Novo E2E no Banco entre provas confere setas, foco, rascunho e riscos. Quatro fluxos de integração passaram no build de produção.
+
+- **19/12/2026 · [#134](https://github.com/bielrodrigues2406/enade-cs-platform/pull/134) · Voo e resposta**. Claude aprovou #128 e #133. Base atualizada para `46ebc68`. O teste do treino entre provas verifica a origem abreviada, o foco após salvar e a volta ao Banco com os filtros abertos.
+
+- **19/12/2026 · CQ-2 · [Banco #133](https://github.com/bielrodrigues2406/enade-cs-platform/pull/133)**. #128 agora aponta para `main`. No topo da pilha, `CatalogService` cuida da busca, filtros e retorno. Lista, disciplina e treino usam a mesma seleção parametrizada. Cache de 60 s só no índice público. Anos do mais recente ao mais antigo, foco por evento e treino pelo cliente comum da API. 423 testes passaram. [Capturas e vídeos](https://github.com/bielrodrigues2406/enade-cs-platform/tree/codex/midia-edicao/docs/reviews/pagina-da-disciplina).
+  - Reabrir Disciplinas permitia acionar a lista antiga antes da resposta. O teste falhou no build anterior. Com a lista retirada antes de mover o foco, reabertura e recuperação de erro passaram em três rodadas.
+  - **#129 aguarda Gabriel.** Sem meta escolhida, a série é calculada com 5 questões por dia. O código atual preserva conquistas anteriores e não concede novas conquistas de série ou de meta até a escolha.
+
 - **18/12/2026 · Revisão de Claude, #127 a #135**. No estudo livre, o foco anuncia o título visível de acerto ou erro acima das letras. “Ver provas” leva à única estante da entrada. [Capturas e vídeos](https://github.com/bielrodrigues2406/enade-cs-platform/tree/codex/midia-edicao/docs/reviews/veredito-e-estante). Sem nova pilha. Depois do #127, seguir em ordem e aguardar revisão de cada PR.
 
 - **18/12/2026 · [Gestos de leitura](https://github.com/bielrodrigues2406/enade-cs-platform/tree/codex/midia-edicao/docs/reviews/gestos-de-leitura) · `codex/gestos-de-leitura` sobre #134**. Conferir no POSCOMP 2026 Q21 a régua, o modo Riscar e a volta da Q22. Riscos e escolhas ainda não confirmadas do estudo livre vivem só em memória. O treino continua salvando a escolha por toque. Atalhos opcionais em Aa. Sem migration, transcrição automática ou mudança de conteúdo. Claude revisa antes de integrar.

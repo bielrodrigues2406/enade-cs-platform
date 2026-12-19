@@ -44,7 +44,7 @@ A web usa páginas de 20 e registra a seleção em `/questoes?q=...&topic=...&ar
 
 ### Treinar a busca
 
-`GET /catalog/disciplines` é público. Lista apenas grupos com questões oficiais publicadas de famílias ligadas. Cada entrada traz `id`, `name`, `count`, `families` e `areas` com nome e contagem. O índice usa o escopo e o slug da área em `apps/api/src/disciplines.ts`. Para ligar outra taxonomia, conferir o significado das áreas com a curadoria e incluir as chaves explícitas. Nomes iguais em cursos diferentes não criam equivalência.
+`GET /catalog/disciplines` é público. O servidor compartilha o índice por 60 s. A visão individual da disciplina continua sem cache. Lista apenas grupos com questões oficiais publicadas de famílias ligadas. Cada entrada traz `id`, `name`, `count`, `families` e `areas` com nome e contagem. O índice usa o escopo e o slug da área em `apps/api/src/disciplines.ts`. Para ligar outra taxonomia, conferir o significado das áreas com a curadoria e incluir as chaves explícitas. Nomes iguais em cursos diferentes não criam equivalência.
 
 `GET /catalog` e `GET /catalog/practice` aceitam `discipline=computacao`, por exemplo, com os filtros de área, assunto, prova e ano. A disciplina restringe às oficiais. ID inválido ou combinação com geradas retorna 400. O Banco devolve `discipline` com o nome do filtro. Se a busca simples corresponder a uma disciplina publicada, `disciplineMatch` sugere abrir o grupo no acervo inteiro sem alterar o resultado literal.
 
