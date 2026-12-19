@@ -1,10 +1,6 @@
     @if (editionPlace(); as place) {
       <section class="return-home">
-        @defer (on immediate) {
-          <app-edition-recap [place]="place" [trackId]="track!.id" (resume)="continueFrom(place)" (navigate)="navigate.emit($event)" />
-        } @placeholder {
-          <p role="status">Abrindo {{ place.title }}…</p>
-        }
+        <app-edition-recap [place]="place" [trackId]="track!.id" (resume)="continueFrom(place)" (navigate)="navigate.emit($event)" />
       </section>
     } @else {
       <section class="home-cover" aria-labelledby="home-title">
@@ -105,14 +101,15 @@
       </section>
 
     }
+    @if (!catalog() && !catalogFailed()) {
+      <p class="todo-loading" role="status">Carregando suas questões…</p>
+    } @else {
     <div class="home-board">
       <section class="home-todo" aria-labelledby="home-todo-title">
         <h2 id="home-todo-title" class="visually-hidden">Para você estudar</h2>
         @if (catalogFailed()) {
           <p role="alert">Não foi possível atualizar suas questões.</p>
           <button class="outline" (click)="load()">Tentar novamente</button>
-        } @else if (!catalog()) {
-          <p class="todo-loading" role="status">Carregando suas questões…</p>
         } @else {
           @if (readyErrors()) {
             <section class="todo-group" aria-labelledby="home-ready">
@@ -397,6 +394,8 @@
         }
       }
     </section>
+
+    }
 
     @if (sessionMode === "guest") {
       <p class="home-guest-cta">

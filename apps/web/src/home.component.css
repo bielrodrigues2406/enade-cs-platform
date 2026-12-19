@@ -268,7 +268,7 @@
   }
 }
 
-:host { --color-accent: var(--color-study); --color-focus: var(--color-study); }
+:host { display: block; min-height: calc(100svh - var(--header-height)); --color-accent: var(--color-study); --color-focus: var(--color-study); }
 .return-home { color: var(--color-study-ink); }
 /* Abertura com a mesma hierarquia da última questão. */
 .home-cover {
