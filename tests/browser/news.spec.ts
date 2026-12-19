@@ -36,8 +36,8 @@ test("after studying, a non-blocking nudge offers the news once and they lead to
   await page.goto("/questoes");
   const dialog = page.getByRole("dialog", { name: "Novidades" });
   const nudge = page.locator(".news-nudge");
-  // O aviso traz a novidade mais recente: o gabarito extraoficial de 2026.
-  await expect(nudge).toContainText("Gabarito extraoficial do ENADE 2026");
+  // O aviso traz a novidade mais recente: o gabarito preliminar do Inep de 2026.
+  await expect(nudge).toContainText("Gabarito preliminar do Inep no ENADE 2026");
   await expect(dialog).toBeHidden();
   await expect(page.getByRole("button", { name: /^Resolver: / }).first()).toBeEnabled();
   await nudge.getByRole("button", { name: /^Ver novidades/ }).click();
