@@ -396,7 +396,6 @@ class App {
         this.bootError.set(this.message(err));
     } finally {
       if (transition === this.identityTransition) {
-        if (this.bootError()) this.pageSettled();
         this.booting.set(false);
         this.authBusy.set(false);
       }

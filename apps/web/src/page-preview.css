@@ -343,6 +343,8 @@ app-root[hidden] {
   width: 51%; height: auto; aspect-ratio: 210 / 297;
   border-radius: 5px; box-shadow: var(--shadow-cover-lift);
 }
+/* Evita mostrar uma lista de links que a busca substituiria no meio de um toque. */
+.pp-home nav:not(:target) { display: none; }
 .pp-home nav {
   margin: 0 auto; width: min(1320px, 100% - 32px);
   scroll-margin-top: var(--header-height);

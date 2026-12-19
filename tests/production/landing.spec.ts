@@ -701,6 +701,8 @@ test("a primeira capa abre uma prova mesmo sem JavaScript", async ({ browser }) 
     await page.goto(ORIGIN);
     const preview = page.locator("#page-preview");
     await expect(preview.locator("h1")).toHaveText("Qual prova você vai fazer?");
+    await expect(preview.getByRole("navigation")).toHaveCount(0);
+    await preview.getByRole("link", { name: "Ver provas" }).click();
     await expect(preview.getByRole("navigation").getByRole("link")).toHaveCount(YEARS.length);
     const front = preview.locator("a.in-stage");
     await expect(front.locator("img")).toHaveAttribute("fetchpriority", "high");
@@ -728,4 +730,14 @@ test("o leque conserva a capa em foco quando a sessão chega", async ({ page }) 
   await expect(page.locator("a.in-pile")).toBeFocused();
   await page.keyboard.press("Enter");
   await expect(page).toHaveURL(ORIGIN + "/enade/computacao/2095-bacharelado");
+});
+
+test("se a sessão falhar, os links públicos da entrada continuam disponíveis", async ({ page }) => {
+  await page.route("**/api/session", route => route.abort());
+  await page.goto(ORIGIN);
+  await expect(page.locator("app-root .notice")).toBeAttached();
+  const front = page.locator("#page-preview a.in-stage");
+  await expect(front).toBeVisible();
+  await front.click();
+  await expect(page.locator("#page-preview h1")).toContainText("2095");
 });
