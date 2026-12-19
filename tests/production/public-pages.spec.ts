@@ -1029,3 +1029,27 @@ test("o deslize iniciado no título sobrevive à transferência de captura para 
   await expect(title).toHaveText(/Questão 2/);
   await expect(title).toBeFocused();
 });
+
+test("a conta reaberta retoma a questão em um toque mesmo se o mapa falhar", async ({ page, browser }) => {
+  await page.request.post(ORIGIN + "/api/session", { data: {} });
+  const account = await page.request.post(ORIGIN + "/api/auth/register", {
+    data: { email: `recap-volta-${randomUUID()}@example.invalid`, name: "Pessoa Teste", password: randomUUID() + "!Az" },
+  });
+  expect(account.status()).toBe(201);
+  await page.goto(ORIGIN + EDITION + "/q3");
+  await expect(page.getByRole("radio").first()).toBeVisible();
+  const storageState = await page.context().storageState();
+  await page.close();
+  const again = await browser.newPage({ storageState, viewport: { width: 390, height: 844 } });
+  try {
+    await again.route("**/api/collection/edition?*", route => route.abort());
+    await again.goto(ORIGIN);
+    const resume = again.getByRole("button", { name: "Continuar", exact: true });
+    await expect(resume).toBeInViewport();
+    await resume.click();
+    await expect(again).toHaveURL(ORIGIN + EDITION + "/q3");
+    await expect(again.getByRole("radio").first()).toBeVisible();
+  } finally {
+    await again.close();
+  }
+});

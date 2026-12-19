@@ -12,13 +12,14 @@
             "browser": "apps/web/src/main.ts",
             "index": "apps/web/src/index.html",
             "tsConfig": "apps/web/tsconfig.json",
-            "assets": [{ "glob": "**/*", "input": "apps/web/public" }, { "glob": "common-passwords.txt", "input": "data/security", "output": "security" }],
+            "assets": [{ "glob": "**/*", "input": "apps/web/public" }, { "glob": "landing-preview.html", "input": "apps/web/src", "output": ".templates" }, { "glob": "common-passwords.txt", "input": "data/security", "output": "security" }],
             "styles": [
               "node_modules/@fontsource-variable/archivo/wdth.css",
               "node_modules/@fontsource-variable/source-serif-4/opsz.css",
               "node_modules/@fontsource-variable/jetbrains-mono/index.css",
               "apps/web/src/styles.css",
-              "apps/web/src/page-preview.css"
+              "apps/web/src/page-preview.css",
+              "apps/web/src/landing-hero.css"
             ],
             "outputPath": "dist/web"
           },

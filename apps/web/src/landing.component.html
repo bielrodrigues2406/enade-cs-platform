@@ -60,7 +60,9 @@
               type="search"
               [id]="searchId"
               [value]="query()"
+              (focus)="showSearchField()"
               (input)="onType($any($event.target).value)"
+              (keydown.enter)="openSingleResult($event)"
               maxlength="80"
               autocomplete="off"
               spellcheck="false"
@@ -138,7 +140,7 @@
                 <button type="button" class="text-button" (click)="showDestinations()">Ver mais provas</button>
               }
             </nav>
-          } @else if (suggestions().length && !missing()) {
+          } @else if (suggestions().length && !missing() && result()?.total !== 1) {
             <div class="in-tries" role="group" aria-label="Assuntos para testar">
               @for (suggestion of suggestions(); track suggestion.term) {
                 <button type="button" class="in-chip" [attr.aria-pressed]="suggestion.term === query().trim()" (click)="pickSuggestion(suggestion.term)">

@@ -1,3 +1,4 @@
+import { landingPreview } from "./landing-preview.js";
 import { EngagementController } from "./engagement.js";
 import { FlashcardsController } from "./flashcards.js";
 import { CoreConceptsController } from "./core-progress.js";
@@ -401,7 +402,7 @@ export async function createApp() {
     // robots.txt e os sitemaps (ADR-018 e ADR-019).
     const tracks = availableTracks();
     app.use(seoRoutes(tracks, publicCatalog, appOrigin()));
-    app.use(webShell(web, sitePages(tracks, publicCatalog, appOrigin())));
+    app.use(webShell(web, sitePages(tracks, publicCatalog, appOrigin(), landingPreview(web, appOrigin()))));
     app.useStaticAssets(web, {
       index: false,
       setHeaders: (res: any, path: string) =>

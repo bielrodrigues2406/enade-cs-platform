@@ -1,0 +1,26 @@
+<div id="page-preview" class="landing-mode pp-home">
+  <header>
+    <div class="brand"><svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true" focusable="false"><path class="brand-cover" d="M2 6q8-1 13 3v21Q10 26 2 27ZM17 9q5-4 13-3v21q-8-1-13 3Z"/><path class="brand-ribbon" d="M6 2q6 0 10 5 4-5 10-5v19q-6 0-10 5-4-5-10-5Z"/><path class="brand-cover" d="M14 6h4v13l-2-2-2 2Z"/></svg><span class="brand-name">Caderno</span></div>
+  </header>
+  <div class="pp-retry" role="alert" hidden>
+    <span>Não foi possível abrir sua sessão. As provas continuam disponíveis.</span>
+    <button type="button">Tentar novamente</button>
+  </div>
+  <main><section class="in-hero">
+    <div class="in-intro">
+      <h1 class="home-name">Qual prova <i>você vai fazer?</i></h1>
+      <p class="in-lead">{{lead}}</p>
+      <a class="in-browse" href="#provas-disponiveis">Ver provas <span aria-hidden="true">↓</span></a>
+    </div>
+    <a class="in-stage" href="{{path}}" aria-label="Abrir {{label}}">
+      <picture class="in-sheets">
+        <source media="(min-width: 600px)" srcset="{{large}}">
+        <img src="{{image}}" fetchpriority="high" alt="" width="300" height="424">
+      </picture>
+      <span class="in-caption">{{label}}</span>
+    </a>
+  </section></main>
+  <nav id="provas-disponiveis" tabindex="-1" aria-label="Todas as provas">
+    <template><a href="{{editionPath}}">{{editionLabel}}</a></template>
+  </nav>
+</div>
