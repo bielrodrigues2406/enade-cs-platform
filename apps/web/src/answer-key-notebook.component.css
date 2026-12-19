@@ -403,7 +403,6 @@
 .nb-discursive-tag {
   font-family: var(--font-mono);
   font-weight: var(--weight-regular);
-  opacity: 0.78;
 }
 .nb-index-topic {
   margin: var(--space-3) 0 0;
