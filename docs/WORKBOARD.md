@@ -8,7 +8,6 @@ Status: `pronta` · `em andamento` · `bloqueada` · `backlog`. O PR da tarefa t
 
 | ID | Tarefa | Dono | Status | Depende de | PR / branch |
 | --- | --- | --- | --- | --- | --- |
-| GAB-26-OF | Gabarito preliminar do Inep no `/gabarito-2026` e caderno 3102: 73 de 75 questões batem; as duas divergências ficam explicadas na questão | Claude | pronta: reabrir a partir da `main` | OK de Gabriel (conteúdo oficial) | `claude/enade-2026-gabarito-oficial` (ex-#119, fechado em 19/12 sem merge) |
 | LEIT-1a | ADR-021 (blocos de leitura em texto puro, situação conferida, papel PAGE/FIGURE da imagem) e migration 043; piloto ENADE 2021 Bacharelado (33 questões) em `held/`; limpar ruído de figura nos enunciados ([plano §6](DESIGN-CLOSE-PLAN.md#6-leit-1--ler-a-questão-no-celular)) | Claude | pronta | — | — |
 | LEIT-1b | Conferir o piloto de leitura bloco a bloco contra o PDF (quem extrai não confere, ADR-010) | Antigravity | backlog | LEIT-1a | — |
 | LEIT-1c | Exibir os blocos conferidos como corpo de leitura abaixo de 768 px (≥ 16 px calculados), com "Ver original" a um toque e rótulo da ADR-010; desktop sem mudança | Codex · revisão: Claude | backlog | LEIT-1a; merge após LEIT-1b; D31 | — |

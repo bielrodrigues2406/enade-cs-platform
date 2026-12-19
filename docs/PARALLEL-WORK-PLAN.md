@@ -35,7 +35,7 @@ Complementa o [plano mestre](ROADMAP-NEXT-STEPS.md) (o que e por quê) e o [WORK
 | 2 | **Revisar o #93 (extrator 2017–2019) e conferir às cegas o POSCOMP 2019** (69 itens) | — | `held/poscomp-2019-exam.json` + relatório; revisão de código no PR |
 | 3 | **Migration 039 — formato 2017–2019** (blueprint do POSCOMP antigo, medido no inventário) | revisão do #93 | blueprints testados contra o catálogo, como na 037 |
 | 4 | **CQ2-WEB1 / ARCH-VIEW1:** `AppView` no lugar dos 11 signals de `apps/web/src/main.ts`; remover `authorCredit: "Inep"` fixo da curadoria | — | E2E completo, teclado e 1440/390 px |
-| 5 | **ENADE26-OFF1 — gabarito oficial do ENADE 2026** (Inep, até 11/12): comparativo oficial × extraoficial em `/gabarito-2026`, anuladas e divergências | publicação do Inep | página atualizada com fonte e data; nenhuma letra sem PDF oficial |
+| 5 | **ENADE26-OFF1 — gabarito oficial do ENADE 2026** (Inep): preliminar conferido em 15/12, com letras do Inep e divergências em `/gabarito-2026`; falta o definitivo (até 30/04/2027) | publicação do Inep | página atualizada com fonte e data; nenhuma letra sem PDF oficial |
 | 6 | **Adendo ao ADR-018 + qualificador de curso no título** (pré-requisito de SI/ADS) | — | `officialQuestionTitle()` distingue cursos sem republicar CC |
 | 7 | **A11Y-FIG1:** descrição de figura como campo próprio por recorte | POSCOMP no ar | descrição lida por leitor de tela, curadoria edita |
 | 8 | **Conferências cruzadas** do que o Antigravity entregar (2018, 2017, SI/ADS) | entrega do Antigravity | arquivo em `held/` ou publicação + relatório |
