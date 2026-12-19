@@ -49,6 +49,8 @@ const DEAL_MS = 45;
 /** Carta do leque em relação à área: largura máxima por largura e por altura. */
 const CARD_PER_WIDTH = 1 / 2.5;
 const CARD_PER_HEIGHT = 1 / 1.5;
+/** Mesmos 52% da primeira capa em page-preview.css. */
+const PREVIEW_SCALE = 0.52 / CARD_PER_WIDTH;
 /** Raio do arco do leque, em larguras de carta. */
 const RADIUS_IN_CARDS = 2;
 /** Proporção da página A4 do caderno (altura por largura). */
@@ -75,6 +77,10 @@ export class CoverFlight {
   private still = true;
   private spread = 0;
   private ready = false;
+  private awaitingRoot?: MutationObserver;
+  private dealFrame = 0;
+  private fromPreview = false;
+  private staticCover = false;
   private pending = 0;
   private stale = true;
 
@@ -102,10 +108,30 @@ export class CoverFlight {
     pile.addEventListener("pointerleave", this.close);
     pile.addEventListener("focus", this.open);
     pile.addEventListener("blur", this.close);
-    const deal = () => { this.ready = true; this.spread = 1; this.schedule(); };
-    if (lessMotion()) { deal(); return; }
+    // A aplicação nasce com display:none. A primeira medida precisa ocorrer
+    // depois da troca e antes da pintura, inclusive com o movimento reduzido.
+    const hiddenRoot = pile.closest("app-root[hidden]");
+    if (!hiddenRoot) return this.drawFirstFrame();
+    this.awaitingRoot = new MutationObserver(() => {
+      this.awaitingRoot?.disconnect();
+      this.drawFirstFrame();
+    });
+    this.awaitingRoot.observe(hiddenRoot, { attributes: true, attributeFilter: ["hidden"] });
+  }
+
+  private drawFirstFrame() {
+    if (lessMotion()) {
+      this.ready = true;
+      this.spread = 1;
+    }
+    this.stale = true;
     this.frame();
-    requestAnimationFrame(() => requestAnimationFrame(deal));
+    if (this.ready) return;
+    this.dealFrame = requestAnimationFrame(() => {
+      this.ready = true;
+      this.spread = 1;
+      this.schedule();
+    });
   }
 
   destroy() {
@@ -118,6 +144,8 @@ export class CoverFlight {
     pile.removeEventListener("pointerleave", this.close);
     pile.removeEventListener("focus", this.open);
     pile.removeEventListener("blur", this.close);
+    this.awaitingRoot?.disconnect();
+    cancelAnimationFrame(this.dealFrame);
     this.observer.disconnect();
     this.parts.layer.classList.remove("is-flying", "is-resting");
     cancelAnimationFrame(this.pending);
@@ -167,9 +195,11 @@ export class CoverFlight {
     // A primeira capa já está visível no HTML. Reuse esses pixels enquanto a maior chega.
     const first = slot === 0 && document.querySelector<HTMLImageElement>(".pp-home .in-sheets img");
     if (first && first.complete && first.naturalWidth && first.getAttribute("src") === book.small) {
-      card.append(first.cloneNode());
+      this.fromPreview = true;
+      const copy = first.cloneNode() as HTMLImageElement;
+      copy.src = first.currentSrc;
+      card.append(copy);
       card.classList.add("has-cover");
-      if (!lessMotion()) card.classList.add("from-preview");
     }
     img.src = slot < this.angles.length ? book.large : book.small;
     // Papel e sombra só entram quando a capa já pode ser pintada.
@@ -229,7 +259,8 @@ export class CoverFlight {
     this.end = Math.max(1, targetTop - margin - 1);
     // Preserve a leitura e o toque até a abertura começar a sair da tela.
     this.departure = Math.min(this.end * 0.12, Math.max(0, pileBox.top + scrollY - margin));
-    this.still = lessMotion() || shelfTop < innerHeight * SHELF_IN_FOLD;
+    this.staticCover = lessMotion();
+    this.still = this.staticCover || shelfTop < innerHeight * SHELF_IN_FOLD;
   }
 
   // Siga o dedo em movimentos lentos. Em um salto, limite só a velocidade das
@@ -268,7 +299,13 @@ export class CoverFlight {
   private place(card: Card, angle: number, t: number) {
     const { width, height, radius, x, y } = this.fan;
     const fromX = x + radius * Math.sin(angle * RAD);
-    const fromY = y + radius * (1 - Math.cos(angle * RAD));
+    // A carta central começa sobre a imagem da prévia. A mesma transformação
+    // interpola posição e escala, sem multiplicar o deslocamento da página.
+    const opening = card.slot === 0 && (this.staticCover || (!this.ready && this.fromPreview));
+    // Dois pixels de folga mantêm a prévia como maior pintura mesmo com arredondamentos.
+    const startScale = opening && width > 0 ? PREVIEW_SCALE - 2 / width : 1;
+    const lift = opening ? radius * (1 - Math.cos(Math.max(0, ...this.angles) * RAD)) / 2 : 0;
+    const fromY = y + lift + radius * (1 - Math.cos(angle * RAD));
     // A capa atravessa a busca por trás e só então desliza de lado até a
     // vaga. Separar os eixos deixa o pouso visível sem cobrir os controles.
     const fall = easeInOut(clamp01(t / 0.68));
@@ -276,6 +313,6 @@ export class CoverFlight {
     const cx = card.onShelf ? lerp(fromX, card.to.x, 0.3 * fall + 0.7 * settle) : fromX;
     const cy = lerp(fromY, card.to.y, fall);
     card.el.style.transform =
-      `translate(${cx - width / 2}px, ${cy - height / 2}px) rotate(${angle * (1 - settle)}deg) scale(${lerp(1, card.to.scale, fall)})`;
+      `translate(${cx - width / 2}px, ${cy - height / 2}px) rotate(${angle * (1 - settle)}deg) scale(${lerp(startScale, card.to.scale, fall)})`;
   }
 }

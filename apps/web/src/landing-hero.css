@@ -1,9 +1,3 @@
-/* A capa única (51% da largura) se recolhe até o tamanho da carta central (40%). */
-@media (prefers-reduced-motion: no-preference) {
-  .in-card.from-preview { animation: open-fan 380ms var(--ease-out); }
-}
-@keyframes open-fan { from { scale: 1.275; } }
-
 /* Mesma geometria no HTML do primeiro acesso e na abertura interativa. */
 /* Usada só na frase fixa. Ver scripts/landing-font.py e /fonts/OFL.txt. */
 @font-face {
