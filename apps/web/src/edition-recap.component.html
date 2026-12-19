@@ -5,12 +5,16 @@
       <h1 id="resume-title">{{ question()?.subject || question()?.topic || place().title }}</h1>
       @if (edition(); as book) {
         <p class="reference">{{ book.shortLabel }} · Questão {{ question()?.number }}</p>
+      } @else if (opening()) {
+        <p class="reference" aria-hidden="true"></p>
       }
     </div>
     @if (cover(); as image) {
       <div class="book" aria-hidden="true">
         <img [src]="image.url" [width]="image.width" [height]="image.height" alt="" />
       </div>
+    } @else if (opening()) {
+      <div class="book reserved" aria-hidden="true"></div>
     }
     <div class="actions">
       @if (place().completed) {
@@ -26,6 +30,9 @@
       }
     </div>
   </div>
+  @if (opening() && place().eventIds?.length) {
+    <div class="pending-summary" aria-hidden="true"></div>
+  }
   @if (edition() && place().eventIds?.length) {
     <details #changes (toggle)="changes.open && compare()">
       <summary>Respostas da sessão</summary>
