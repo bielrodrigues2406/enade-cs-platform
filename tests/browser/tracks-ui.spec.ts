@@ -253,14 +253,14 @@ test("exam shelf switches exam context, opens the /poscomp course page, and pres
   await expect(page.getByRole("heading", { name: "Banco de questões", exact: true })).toBeVisible();
 
   // O caderno aberto no topo abre a estante pelo teclado; Esc fecha e devolve o foco.
-  const trigger = page.locator("header").getByRole("button", { name: "Prova aberta: ENADE · Computação. Trocar de prova" });
+  const trigger = page.locator("header").getByRole("button", { name: "Prova aberta: ENADE Computação. Trocar de prova" });
   await expect(trigger).toBeVisible();
   await trigger.focus();
   await page.keyboard.press("Enter");
   const dialog = page.getByRole("dialog", { name: "Escolha a prova" });
   await expect(dialog).toBeVisible();
   await expect(dialog.getByRole("heading", { name: /ENADE/, level: 3 })).toBeVisible();
-  await expect(dialog.getByRole("button", { name: /^Estudar ENADE · Computação, 246 questões oficiais/ })).toHaveAttribute("aria-current", "true");
+  await expect(dialog.getByRole("button", { name: /^Estudar ENADE Computação, 246 questões oficiais/ })).toHaveAttribute("aria-current", "true");
   await page.keyboard.press("Escape");
   await expect(dialog).toBeHidden();
   await expect(trigger).toBeFocused();
@@ -271,18 +271,18 @@ test("exam shelf switches exam context, opens the /poscomp course page, and pres
   await expect(sidebar.getByRole("link", { name: "Gabarito ENADE 2026" })).toBeVisible();
 
   // Trocar para o POSCOMP muda a cor da família, envia ?track=poscomp e tira do menu o que ele não tem.
-  await page.getByRole("button", { name: "Trocar de prova", exact: true }).click();
+  await page.getByRole("button", { name: "ENADE Computação Trocar de prova", exact: true }).click();
   await expect(dialog).toBeVisible();
-  await dialog.getByRole("button", { name: /^Estudar POSCOMP, 68 questões oficiais, 1 edição/ }).click();
+  await dialog.getByRole("button", { name: /^Estudar POSCOMP Computação, 68 questões oficiais, 1 edição/ }).click();
   await expect(page.locator("app-root")).toHaveAttribute("data-exam", "poscomp");
   await expect.poll(() => seenCatalogTracks.includes("poscomp")).toBe(true);
-  await expect(page.locator("header").getByRole("button", { name: /^Prova aberta: POSCOMP\./ })).toBeVisible();
+  await expect(page.locator("header").getByRole("button", { name: /^Prova aberta: POSCOMP Computação\./ })).toBeVisible();
   await expect(sidebar.getByRole("link", { name: "Discursivas" })).toHaveCount(0);
   await expect(sidebar.getByRole("link", { name: "Gabarito ENADE 2026" })).toHaveCount(0);
   await expect(sidebar.getByRole("link", { name: "Biblioteca" })).toBeVisible();
 
   // Página do curso pela estante: apresentação do POSCOMP e "Como é a prova." com o formato e as áreas do dossiê.
-  await page.locator("header").getByRole("button", { name: /^Prova aberta: POSCOMP\./ }).click();
+  await page.locator("header").getByRole("button", { name: /^Prova aberta: POSCOMP Computação\./ }).click();
   await dialog.getByRole("link", { name: "Ver prova POSCOMP" }).click();
   await expect(page).toHaveURL(/\/poscomp$/);
   await expect(page.getByRole("heading", { name: "POSCOMP", level: 1 })).toBeVisible();
@@ -489,7 +489,7 @@ test("estante pesquisa o catálogo inteiro e expande uma família por vez", asyn
   await page.goto("/questoes");
   await page.getByRole("button", { name: "Recolher menu" }).click();
   const menu = page.getByRole("navigation", { name: "Estudo" });
-  await expect(menu.getByRole("button", { name: "Trocar de prova" }).locator("svg")).toBeVisible();
+  await expect(menu.getByRole("button", { name: "Trocar de prova", exact: true }).locator("svg")).toBeVisible();
   await page.setViewportSize({ width: 320, height: 568 });
   await page.getByRole("button", { name: /^Prova aberta:/ }).click();
   const shelf = page.getByRole("dialog", { name: "Escolha a prova" });

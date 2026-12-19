@@ -735,10 +735,10 @@ test("o marcador da prova sobrevive à troca da última atividade e recupera a s
   await page.evaluate(() => localStorage.removeItem("enade:resume:guest"));
   await page.goto(ORIGIN + "/questoes");
   await page.getByRole("button", { name: "Menu", exact: true }).click();
-  const marker = page.getByRole("button", { name: `Continuar · ${YEAR} · Q3`, exact: true });
+  const marker = page.getByRole("button", { name: `Em aberto ENADE ${YEAR} Questão 3 Continuar`, exact: true });
   await expect(marker).toContainText("Questão 3");
   await expect(marker.locator("img")).toHaveCount(0);
-  await page.getByRole("button", { name: "Trocar de prova", exact: true }).click();
+  await page.getByRole("button", { name: "Trocar de prova, ENADE · Computação", exact: true }).click();
   const shelf = page.getByRole("dialog", { name: "Escolha a prova" });
   await shelf.getByRole("button", { name: `Continuar · ${YEAR} · Questão 3` }).click();
   await expect(page).toHaveURL(ORIGIN + EDITION + "/q3");

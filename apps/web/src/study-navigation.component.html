@@ -6,9 +6,9 @@
         <span>Início</span>
       </a>
       @if (active() !== "gabarito" && marker() && track(); as open) {
-        <button type="button" title="Trocar de prova" aria-haspopup="dialog" aria-label="Trocar de prova" aria-describedby="open-notebook-name"
+        <button type="button" title="Trocar de prova" aria-haspopup="dialog" [attr.aria-label]="'Trocar de prova, ' + open.family.name + ' · ' + open.course.name"
             [disabled]="disabled()" (click)="requestTrackChange()">
-          <span id="open-notebook-name">{{ open.family.name }} · {{ open.course.name }}</span>
+          <span>{{ open.family.name }} · {{ open.course.name }}</span>
           <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M2 6h15l-4-4M18 14H3l4 4"/></svg>
         </button>
       }
@@ -16,7 +16,7 @@
     @if (track(); as open) {
       @if (marker(); as mark) {
         <button class="folder marker" type="button" [disabled]="disabled()" (click)="close(); resume.emit(mark.path)"
-            [attr.aria-label]="'Continuar · ' + mark.year + ' · Q' + mark.number" [title]="'Continuar · ' + mark.year + ' · Questão ' + mark.number">
+            [title]="'Continuar · ' + mark.year + ' · Questão ' + mark.number">
           <span class="tab">Em aberto</span>
           <span class="year">{{ open.family.name }} {{ mark.year }}</span>
           <strong>Questão {{ mark.number }}</strong>
@@ -27,8 +27,8 @@
           <svg class="ribbon" viewBox="0 0 18 24" aria-hidden="true"><path d="M1 0h16v23l-8-6-8 6z"/></svg>
         </button>
       } @else if (active() !== "gabarito") {
-        <button type="button" class="family" aria-label="Trocar de prova" title="Trocar de prova" aria-describedby="family-name" aria-haspopup="dialog" [disabled]="disabled()" (click)="requestTrackChange()">
-          <span id="family-name"><strong>{{ open.family.name }}</strong>{{ open.course.name }}</span>
+        <button type="button" class="family" title="Trocar de prova" aria-haspopup="dialog" [disabled]="disabled()" (click)="requestTrackChange()">
+          <span><strong>{{ open.family.name }}</strong> {{ open.course.name }}</span>
           <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M2 6h15l-4-4M18 14H3l4 4"/></svg>
           <span>Trocar de prova <span aria-hidden="true">→</span></span>
         </button>

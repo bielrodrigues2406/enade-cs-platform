@@ -371,7 +371,7 @@ test("folha de papel só confere marcas explícitas e conserva os erros ao rever
   expect(writes).toEqual([]);
   await page.goto(ORIGIN + "/");
   await page.getByRole("button", { name: /Questões salvas.*2/ }).click();
-  await expect(page.getByRole("dialog").getByRole("link", { name: /Questão 1/ })).toHaveAttribute("href", path + "/q1");
+  await expect(page.getByRole("dialog").getByRole("link", { name: /^Questão 01 / })).toHaveAttribute("href", path + "/q1");
 });
 
 test("sem armazenamento local, uma falha ao salvar preserva a conferência", async ({ page }) => {

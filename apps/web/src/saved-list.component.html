@@ -29,7 +29,7 @@
                 } @else {
                   @if (row.item; as item) {
                     <a [href]="item.path" (click)="follow($event, item.path, list)"
-                       [attr.aria-label]="'Questão ' + item.number + ', ' + item.title + ', ' + item.label">
+                       [attr.aria-label]="'Questão ' + number(item.number) + ' ' + item.title + ', ' + item.label">
                       <b>{{ number(item.number) }}</b><span>{{ item.title }}</span>
                     </a>
                   } @else {
