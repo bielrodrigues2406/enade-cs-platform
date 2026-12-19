@@ -74,10 +74,19 @@ test("a mention of the survey in instructions does not end extraction", () => {
   assert.equal(questions.length, 12);
 });
 
-test("shared passages are included with each referenced item instead of the preceding options", () => {
+// ENADE: "Texto para as questões…"; POSCOMP 2011–2014: "Para responder às
+// questões…" ou "Considere o algoritmo… e responda às questões…". Rótulos
+// curtos: linhas longas cruzariam a calha da grade sintética de duas colunas.
+const sharedPassageLabels = [
+  ["Texto", "para", "questões", "2", "e", "3"],
+  ["Para", "responder", "às", "questões", "2", "e", "3,", "considere:"],
+  ["Considere", "o", "QS", "e", "responda", "às", "questões", "2", "e", "3."],
+];
+
+for (const label of sharedPassageLabels) test(`shared passages are included with each referenced item: "${label.slice(0, 3).join(" ")}…"`, () => {
   const lines = [
     ["QUESTÃO", "1"], ["Texto da primeira."],
-    ["Texto para questões 2 e 3"], ["Passagem comum."],
+    label, ["Passagem comum."],
     ["QUESTÃO", "2"], ["Enunciado dois."],
     ["QUESTÃO", "3"], ["Enunciado três."],
   ];
@@ -92,6 +101,18 @@ test("shared passages are included with each referenced item instead of the prec
     assert.equal(question.sharedContext, true);
     assert.ok(question.lines.some((l) => l.text === "Passagem comum."));
   }
+});
+
+test("a stem that only starts with Considere is not a shared passage", () => {
+  const lines = [["QUESTÃO", "1"], ["Considere", "a", "matriz", "A", "e", "assinale", "a", "correta."],
+    ["QUESTÃO", "2"], ["Enunciado dois."]];
+  const words = lines.flatMap((tokens, index) => {
+    let x = 30;
+    return tokens.map((text) => { const w = word(text, x, 40 + index * 30); x = w.xMax + 4; return w; });
+  });
+  const questions = segmentQuestions([{ width: 600, height: 800, words }]);
+  assert.deepEqual(questions.map((q) => Boolean(q.sharedContext)), [false, false]);
+  assert.ok(questions[0].lines.some((l) => l.text.startsWith("Considere a matriz")));
 });
 
 test("OCR TSV preserves coordinates and confidence and never yields a clean draft", () => {

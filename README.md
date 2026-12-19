@@ -5,7 +5,7 @@ Plataforma aberta de estudo com questões oficiais, simulados e materiais estrut
 ## O que tem
 
 - **Trilhas multiexame e multi-curso:** navegação por família de exame, curso e modalidade (`/enade/computacao`, `/poscomp`, `/pnd/computacao`), com formatos de prova configurados em dados (4 ou 5 alternativas, blocos e duração por edição) e famílias ligáveis por configuração (`EXAM_FAMILIES`).
-- **Banco de questões oficiais:** recortes das provas oficiais em WebP, gabarito definitivo, área, assunto, transcrição de apoio e explicações comentadas com conferência independente entre agentes (além do acervo autoral e do gabarito extraoficial do ENADE 2026 em `/gabarito-2026`).
+- **Banco de questões oficiais:** recortes das provas oficiais em WebP, gabarito definitivo, área, assunto, transcrição de apoio e explicações comentadas com conferência independente entre agentes (além do acervo autoral e do gabarito do ENADE 2026 em `/gabarito-2026`, com as letras do preliminar do Inep).
 - **Treinos e provas completas:** treinos parciais por quantidade ou área com cronômetro opcional; prova completa da edição com pausa e relatório por bloco do edital; "Refazer as erradas".
 - **Revisão e estudo ativo:** caderno de erros com revisão espaçada, discursivas com padrão de resposta e autoavaliação, núcleo por área, biblioteca de fichas e flashcards com algoritmo FSRS-5.
 - **Curadoria e importação de provas:** importador de PDFs oficiais (prova + gabarito) com verificação de SHA-256, editor de caixas de recorte e fluxo de revisão por segunda conta/agente.

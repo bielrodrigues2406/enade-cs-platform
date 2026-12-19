@@ -2,21 +2,20 @@
 
 Atualizado em 19/12/2026. Regras em [COLLABORATION.md](COLLABORATION.md) (fluxo rápido, D34). Aqui ficam só as tarefas ativas, as reservas de migration e as decisões de Gabriel. Cada entrega fica registrada na descrição do seu PR; não há diário. O quadro e o diário até 19/12/2026 estão em [archive/WORKBOARD-ate-2026-12-19.md](archive/WORKBOARD-ate-2026-12-19.md).
 
-Status: `pronta` · `em andamento` · `em revisão` · `bloqueada` · `backlog`. Quando o PR entra na `main`, a linha sai do quadro.
+Status: `pronta` · `em andamento` · `bloqueada` · `backlog`. O PR da tarefa tira a linha do quadro; o que está em revisão aparece na lista de PRs abertos.
 
 ## Tarefas ativas
 
 | ID | Tarefa | Dono | Status | Depende de | PR / branch |
 | --- | --- | --- | --- | --- | --- |
-| CONT-INT | Levar à `main` o conteúdo do POSCOMP 2009–2019 e as migrations 039–041 que estão só em `claude/elegant-einstein-u5hxy5`, sem o código web do PORT-3. A publicação do 2018 e do 2019 foi autorizada por Gabriel em 12/12; os demais lotes entram em `held/` | Claude | em andamento | — | branch própria a partir da `main` |
-| GAB-26-OF | Gabarito preliminar do Inep no `/gabarito-2026` e caderno 3102: 73 de 75 questões batem; as duas divergências ficam explicadas na questão | Claude | pronta: reabrir a partir da `main` | OK de Gabriel (conteúdo oficial) | `claude/enade-2026-gabarito-oficial` (ex-#119, fechado em 19/12 sem merge) |
 | LEIT-1a | ADR-021 (blocos de leitura em texto puro, situação conferida, papel PAGE/FIGURE da imagem) e migration 043; piloto ENADE 2021 Bacharelado (33 questões) em `held/`; limpar ruído de figura nos enunciados ([plano §6](DESIGN-CLOSE-PLAN.md#6-leit-1--ler-a-questão-no-celular)) | Claude | pronta | — | — |
 | LEIT-1b | Conferir o piloto de leitura bloco a bloco contra o PDF (quem extrai não confere, ADR-010) | Antigravity | backlog | LEIT-1a | — |
 | LEIT-1c | Exibir os blocos conferidos como corpo de leitura abaixo de 768 px (≥ 16 px calculados), com "Ver original" a um toque e rótulo da ADR-010; desktop sem mudança | Codex · revisão: Claude | backlog | LEIT-1a; merge após LEIT-1b; D31 | — |
 | FECH-1 | Falta T3 no piloto de leitura. T2 passou no #127. T1, T4, T5 e T6 passaram na validação local do [#140](https://github.com/bielrodrigues2406/enade-cs-platform/pull/140). [Critérios e medidas](DESIGN-CLOSE-PLAN.md#7-congelamento) | Codex · revisão: Claude | bloqueada | LEIT-1c e D32 (prazo) | — |
 | CNT-OPT1 | Auditar a transcrição das alternativas das oficiais (frações, fórmulas, matrizes): ENADE 2011 Q10 tem B–E deslocadas e E sem numerador; POSCOMP 2023 Q33 tem matrizes achatadas. Corrigir ou marcar como sem transcrição confiável; as páginas públicas por questão também exibem esse texto | Claude | pronta | — | — |
 | CNT-IMG1 | 12 recortes oficiais em WebP sem perda entre 406 KB e 1,2 MB (ENADE 2005 Q7, Q62, Q67; 2008 Q1, Q6, Q8; 2011 Q5; 2014 Lic. Q31; 2017 Q4, Q5, Q8, Q26); no 3G, o maior leva cerca de 14 s. Recodificar com perda só depois de conferência visual de fórmulas e figuras, por um caminho editorial que preserve a versão publicada | Claude | backlog | — | — |
-| CONF-POS | Conferência às cegas das explicações do POSCOMP 2009, 2011 e 2015 (`data/agent-reviews/explanations/`) | Antigravity | pronta depois do CONT-INT | CONT-INT | — |
+| CONF-POS | Conferência às cegas das explicações do POSCOMP 2009 (67), 2011 (69) e 2015 (68), em `data/agent-reviews/explanations/` | Antigravity | pronta | — | — |
+| POS-PUB2 | Aceitar na publicação assistida o recibo `renderCopy` que `extract-questions.mjs` grava no manifesto das provas com gabarito marcado no caderno; hoje `loadAndValidateBundle` (`assisted-publication.ts`) recusa o campo. Validar o recibo contra o catálogo e a cópia reproduzida, com testes de recibo válido, ausente e adulterado, e manter a recusa nas provas sem marcação. Necessário antes de publicar o POSCOMP 2011 e 2013. Alerta do Codex no #139 | Claude | pronta | — | — |
 | POS-2016 | Extrair e explicar o POSCOMP 2016 (passado em 12/12) | Antigravity | sem retorno desde 12/12 | — | — |
 | CONF-ENADE21 | Refazer as explicações ENADE 2021 SI Q12 e Q29, ADS Q15 e Q34 e GTI Q29; o lote de 2021 (SI, ADS, Redes, GTI) e o de 2023 EngComp seguem em `held/` | Antigravity | pronta | — | — |
 | PUB-CURSOS | Publicar ENADE 2021 SI, ADS, Redes e GTI e 2023 EngComp: capa, modelagem de curso (adendo à ADR-018), formato de 2023 e `officialQuestionTitle()` por curso | Claude | bloqueada | CONF-ENADE21; OK de Gabriel | — |
@@ -89,7 +88,6 @@ Decisões que mudam regra de produto ou o processo. Nenhum agente as altera; pro
 | D30 | Onde ficam vídeos, PDFs e capturas pesadas | Release no próprio repositório (ex.: tag `revisoes-design`), fora do clone, ou o Drive. Depois, decidir se as branches de mídia podem ser apagadas: `git clone` baixa todas as branches | BIN-1 |
 | D31 | Leitura no celular (muda a forma de exibição da ADR-010, não a regra de fonte) | Abaixo de 768 px, com texto de leitura conferido, o texto estruturado vira o corpo de leitura e o original fica a um toque. Sem texto conferido, a questão fica como hoje. O desktop não muda | LEIT-1c |
 | D32 | Prazo do fechamento do design | Uma data-limite. O TEST-1 saiu em 18/12 e os PRs #117, #118 e #121 foram fechados em 19/12 | FECH-1 |
-| D35 | Autoria dos commits feitos por agentes | O Codex assina como Gabriel Rodrigues desde 13/12, pela regra do #117, fechado sem merge; o Claude assina como Claude, com coautoria. Escolher uma regra e gravá-la no AGENTS.md | — |
 
 ### Tomadas
 
@@ -125,3 +123,4 @@ Decisões que mudam regra de produto ou o processo. Nenhum agente as altera; pro
 | D29 | **Merge do #127 autorizado por Gabriel em 18/12:** a pilha #120, #122–#126 entrou pelo INT-1 em branch nova da `main`, sem binários (opção A do [plano de fechamento](DESIGN-CLOSE-PLAN.md#2-decisões-de-gabriel)); os PRs foram fechados com link | INT-1 entregue |
 | D33 | **Escolhida por Claude a pedido de Gabriel em 19/12 (#129):** a meta diária é opcional. Sem escolha, não há anel, sequência nem medalhas de meta ou sequência; as já gravadas ficam. Ao escolher, a sequência e as medalhas vêm do histórico de 400 dias | [FLASHCARDS §4–5](FLASHCARDS.md#4-meta-diária-e-sequência); próxima melhoria em ENG-2 |
 | D34 | **Decidida por Gabriel em 19/12:** fluxo rápido. PRs pequenos saídos da `main`, revisão por risco no próprio PR e merge com CI verde e aprovação, sem pedir a Gabriel. Deploy, publicação de conteúdo oficial, regras de produto e migrations que apagam dados continuam com ele. O quadro fica só com o que está ativo | [COLLABORATION §6](COLLABORATION.md#6-revisão-e-integração-fluxo-rápido-d34); resolve D4 |
+| D35 | **Decidida por Gabriel em 19/12:** os commits dos agentes saem em nome de Gabriel Rodrigues, com o e-mail noreply do GitHub. O Claude mantém a coautoria e o link da sessão na mensagem | [AGENTS.md](../AGENTS.md#validação-e-conclusão) |

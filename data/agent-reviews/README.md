@@ -85,6 +85,8 @@ A partir de 30/10 os recortes ficam commitados em `data/question-crops/` e o man
 
 ## Conferências retidas (`held/`)
 
-`held/` guarda conferências completas cuja publicação ainda não foi liberada, por exemplo uma edição do POSCOMP cujo formato ainda não está no banco. O `bootstrap-content` do deploy publica toda conferência da pasta principal e busca prova e gabarito nos catálogos (Inep, auxiliar e POSCOMP). O teste `tests/agent-reviews.test.ts` exige que cada conferência da pasta principal tenha prova e gabarito catalogados.
+`held/` guarda conferências completas cuja publicação ainda não foi liberada, por exemplo uma edição do POSCOMP cujo formato ainda não está no banco ou um curso do ENADE ainda sem modelagem e capa. O `bootstrap-content` do deploy publica toda conferência da pasta principal e busca prova e gabarito nos catálogos (Inep, auxiliar e POSCOMP). O teste `tests/agent-reviews.test.ts` exige que cada conferência da pasta principal tenha prova e gabarito catalogados e que cada conferência retida tenha a prova em um desses catálogos.
+
+Retido hoje: POSCOMP 2017 Tipo 1 (autorizado em 12/12; falta a capa, que depende do PDF da SBC, `1be85035…`). POSCOMP 2018 e 2019 saíram de `held/` em 12/12. Também retidos: ENADE 2021 SI, ADS, Redes e GTI e 2023 Engenharia de Computação (aguardam autorização, capa, modelagem de curso e formato de 2023). Relatórios em [docs/reviews/](../../docs/reviews/).
 
 O POSCOMP 2022–2026 saiu de `held/` no `POS-PUB1` (04/12/2026), com as salvaguardas do ADR-017 cumpridas. Relatórios em [docs/reviews/](../../docs/reviews/). Publicar no banco não basta para aparecer no site: a família só é servida quando `EXAM_FAMILIES` inclui `POSCOMP`.

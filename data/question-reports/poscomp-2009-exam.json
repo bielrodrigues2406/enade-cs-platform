@@ -1,0 +1,3214 @@
+{
+  "document": "poscomp-2009-exam",
+  "completeness": {
+    "missing": [],
+    "unexpected": []
+  },
+  "extraction": {
+    "method": "PDF_TEXT",
+    "optionFonts": {
+      "fonts": [],
+      "markers": 0,
+      "unmatched": 0
+    }
+  },
+  "warnings": [
+    "Marcadores das edições antigas foram comparados ao XML de fontes do próprio PDF; alternativas e reconstruções de layout continuam exigindo conferência visual.",
+    "Caderno compartilhado: os blocos de outros cursos foram preservados com courseScope e não são automaticamente questões de Ciência da Computação.",
+    "O gabarito não se declara definitivo; confirmação documental pendente."
+  ],
+  "items": [
+    {
+      "key": "Q1",
+      "kind": "OBJECTIVE",
+      "number": 1,
+      "block": "Matemática",
+      "pages": [
+        2
+      ],
+      "ligatureJoins": [],
+      "status": "sem-gabarito-definitivo",
+      "flags": [
+        "fonte-de-simbolos"
+      ],
+      "answer": "B",
+      "prompt": "Seja uma transformação linear de em que transforma o vetor genérico , em , . Seja a matriz associada a e seja a matriz associada a a transformação inversa de .\nConsidere as seguintes afirmativas:\n0 1 I.\n1 0 II.\nIII. A transformação linear que transforma o vetor genérico , em 0, não possui transformação inversa.\nAssinale a alternativa CORRETA:",
+      "options": [
+        {
+          "letter": "A",
+          "text": "Apenas a afirmativa I é CORRETA."
+        },
+        {
+          "letter": "B",
+          "text": "Apenas a afirmativa II é FALSA."
+        },
+        {
+          "letter": "C",
+          "text": "Apenas a afirmativa III é CORRETA."
+        },
+        {
+          "letter": "D",
+          "text": "Todas as afirmativas são corretas."
+        },
+        {
+          "letter": "E",
+          "text": "Todas as afirmativas são falsas."
+        }
+      ],
+      "source": {
+        "examId": "poscomp-2009-exam",
+        "examSha256": "34ea1c30dcbbb3da703c0bd4c799b395d06f3bdfac7e6fb086c62667f01e4289",
+        "answerKeyId": "poscomp-2009-answer-key",
+        "answerKeySha256": "8faa389ec403d7434ae04a453ae1611aceb7b522d42adb52eb6cccaff0e995d4",
+        "answerKeyDefinitive": false,
+        "answerKeyPage": 1
+      }
+    },
+    {
+      "key": "Q2",
+      "kind": "OBJECTIVE",
+      "number": 2,
+      "block": "Matemática",
+      "pages": [
+        2
+      ],
+      "ligatureJoins": [],
+      "status": "sem-gabarito-definitivo",
+      "flags": [
+        "fonte-de-simbolos"
+      ],
+      "answer": "C",
+      "prompt": "1 2 5 6 1 3 Dadas as matrizes , e , o resultado de 3 4 7 8 5 2\né:\n20 25",
+      "options": [
+        {
+          "letter": "A",
+          "text": " 48 52 19 22"
+        },
+        {
+          "letter": "B",
+          "text": " 43 50 20 27"
+        },
+        {
+          "letter": "C",
+          "text": " 46 52 24 39"
+        },
+        {
+          "letter": "D",
+          "text": " 34 48"
+        },
+        {
+          "letter": "E",
+          "text": "Nenhuma das respostas anteriores."
+        }
+      ],
+      "source": {
+        "examId": "poscomp-2009-exam",
+        "examSha256": "34ea1c30dcbbb3da703c0bd4c799b395d06f3bdfac7e6fb086c62667f01e4289",
+        "answerKeyId": "poscomp-2009-answer-key",
+        "answerKeySha256": "8faa389ec403d7434ae04a453ae1611aceb7b522d42adb52eb6cccaff0e995d4",
+        "answerKeyDefinitive": false,
+        "answerKeyPage": 1
+      }
+    },
+    {
+      "key": "Q3",
+      "kind": "OBJECTIVE",
+      "number": 3,
+      "block": "Matemática",
+      "pages": [
+        2
+      ],
+      "ligatureJoins": [],
+      "status": "sem-gabarito-definitivo",
+      "flags": [
+        "fonte-de-simbolos"
+      ],
+      "answer": "C",
+      "prompt": "Se 7 3 e 5 1 , onde 0 , qual o menor valor inteiro possível para x?",
+      "options": [
+        {
+          "letter": "A",
+          "text": "17"
+        },
+        {
+          "letter": "B",
+          "text": "25"
+        },
+        {
+          "letter": "C",
+          "text": "31"
+        },
+        {
+          "letter": "D",
+          "text": "Existe um valor inteiro para x, que é diferente dos anteriores."
+        },
+        {
+          "letter": "E",
+          "text": "Não existe um valor inteiro para x."
+        }
+      ],
+      "source": {
+        "examId": "poscomp-2009-exam",
+        "examSha256": "34ea1c30dcbbb3da703c0bd4c799b395d06f3bdfac7e6fb086c62667f01e4289",
+        "answerKeyId": "poscomp-2009-answer-key",
+        "answerKeySha256": "8faa389ec403d7434ae04a453ae1611aceb7b522d42adb52eb6cccaff0e995d4",
+        "answerKeyDefinitive": false,
+        "answerKeyPage": 1
+      }
+    },
+    {
+      "key": "Q4",
+      "kind": "OBJECTIVE",
+      "number": 4,
+      "block": "Matemática",
+      "pages": [
+        3
+      ],
+      "ligatureJoins": [],
+      "status": "sem-gabarito-definitivo",
+      "flags": [
+        "fonte-de-simbolos"
+      ],
+      "answer": "B",
+      "prompt": "Considere um conjunto S definido como a interseção de n semi-espaços planos , , 0, 1 , onde , , . Então, pode-se dizer que para o ponto , , :",
+      "options": [
+        {
+          "letter": "A",
+          "text": "min , , 0"
+        },
+        {
+          "letter": "B",
+          "text": "max , , 0"
+        },
+        {
+          "letter": "C",
+          "text": "min , , 0"
+        },
+        {
+          "letter": "D",
+          "text": "min , , 0"
+        },
+        {
+          "letter": "E",
+          "text": "max , , 0"
+        }
+      ],
+      "source": {
+        "examId": "poscomp-2009-exam",
+        "examSha256": "34ea1c30dcbbb3da703c0bd4c799b395d06f3bdfac7e6fb086c62667f01e4289",
+        "answerKeyId": "poscomp-2009-answer-key",
+        "answerKeySha256": "8faa389ec403d7434ae04a453ae1611aceb7b522d42adb52eb6cccaff0e995d4",
+        "answerKeyDefinitive": false,
+        "answerKeyPage": 1
+      }
+    },
+    {
+      "key": "Q5",
+      "kind": "OBJECTIVE",
+      "number": 5,
+      "block": "Matemática",
+      "pages": [
+        3
+      ],
+      "ligatureJoins": [],
+      "status": "sem-gabarito-definitivo",
+      "flags": [
+        "fonte-de-simbolos",
+        "texto-ilegivel"
+      ],
+      "answer": "D",
+      "prompt": "Considere as seguintes afirmativas:\nI. As bissetrizes de dois ângulos adjacentes suplementares, i.e., que somam 180°, são perpendiculares.\nII. Se e são vetores paralelos não nulos, então existe real tal que\nIII. As medianas de um triângulo passam por um mesmo ponto.\nIV. A área do triângulo com lados de comprimento , e é dada por cos , onde α é o ângulo entre os lados de tamanho a e b.\nAssinale a quantidade de afirmativas CORRETAS.",
+      "options": [
+        {
+          "letter": "A",
+          "text": "0"
+        },
+        {
+          "letter": "B",
+          "text": "1"
+        },
+        {
+          "letter": "C",
+          "text": "2"
+        },
+        {
+          "letter": "D",
+          "text": "3"
+        },
+        {
+          "letter": "E",
+          "text": "4"
+        }
+      ],
+      "source": {
+        "examId": "poscomp-2009-exam",
+        "examSha256": "34ea1c30dcbbb3da703c0bd4c799b395d06f3bdfac7e6fb086c62667f01e4289",
+        "answerKeyId": "poscomp-2009-answer-key",
+        "answerKeySha256": "8faa389ec403d7434ae04a453ae1611aceb7b522d42adb52eb6cccaff0e995d4",
+        "answerKeyDefinitive": false,
+        "answerKeyPage": 1
+      }
+    },
+    {
+      "key": "Q6",
+      "kind": "OBJECTIVE",
+      "number": 6,
+      "block": "Matemática",
+      "pages": [
+        3
+      ],
+      "ligatureJoins": [],
+      "status": "sem-gabarito-definitivo",
+      "flags": [
+        "fonte-de-simbolos"
+      ],
+      "answer": "C",
+      "prompt": "Dada a reta 1 : ,\ne os pontos 1,1,1 e 0,0,1 .\nO ponto da reta que é eqüidistante do ponto e do ponto é:",
+      "options": [
+        {
+          "letter": "A",
+          "text": "0,1,0"
+        },
+        {
+          "letter": "B",
+          "text": "1,1,0"
+        },
+        {
+          "letter": "C",
+          "text": "1,0,0"
+        },
+        {
+          "letter": "D",
+          "text": "0,1,1"
+        },
+        {
+          "letter": "E",
+          "text": "0,0,1"
+        }
+      ],
+      "source": {
+        "examId": "poscomp-2009-exam",
+        "examSha256": "34ea1c30dcbbb3da703c0bd4c799b395d06f3bdfac7e6fb086c62667f01e4289",
+        "answerKeyId": "poscomp-2009-answer-key",
+        "answerKeySha256": "8faa389ec403d7434ae04a453ae1611aceb7b522d42adb52eb6cccaff0e995d4",
+        "answerKeyDefinitive": false,
+        "answerKeyPage": 1
+      }
+    },
+    {
+      "key": "Q7",
+      "kind": "OBJECTIVE",
+      "number": 7,
+      "block": "Matemática",
+      "pages": [
+        4
+      ],
+      "ligatureJoins": [],
+      "status": "sem-gabarito-definitivo",
+      "flags": [
+        "fonte-de-simbolos"
+      ],
+      "answer": "A",
+      "prompt": "Em um cabo de fibra ótica a quantidade de informação I que passa por ele durante a hora , é aproximada pela função\n50 10 sin 12 Calcule o horário de pico de tráfego de informação no período de 9h às 21h.",
+      "options": [
+        {
+          "letter": "A",
+          "text": "18 horas."
+        },
+        {
+          "letter": "B",
+          "text": "6 horas."
+        },
+        {
+          "letter": "C",
+          "text": "9 horas."
+        },
+        {
+          "letter": "D",
+          "text": "6 horas e 18 horas."
+        },
+        {
+          "letter": "E",
+          "text": "Nenhuma das respostas anteriores."
+        }
+      ],
+      "source": {
+        "examId": "poscomp-2009-exam",
+        "examSha256": "34ea1c30dcbbb3da703c0bd4c799b395d06f3bdfac7e6fb086c62667f01e4289",
+        "answerKeyId": "poscomp-2009-answer-key",
+        "answerKeySha256": "8faa389ec403d7434ae04a453ae1611aceb7b522d42adb52eb6cccaff0e995d4",
+        "answerKeyDefinitive": false,
+        "answerKeyPage": 1
+      }
+    },
+    {
+      "key": "Q8",
+      "kind": "OBJECTIVE",
+      "number": 8,
+      "block": "Matemática",
+      "pages": [
+        4
+      ],
+      "ligatureJoins": [],
+      "status": "sem-gabarito-definitivo",
+      "flags": [
+        "fonte-de-simbolos"
+      ],
+      "answer": "D",
+      "prompt": "A quantidade de acessos por mês a um portal de internet ao longo do tempo t em meses, é estimada pela função\n4 3 100 4 6\nEm quantos meses o número de acessos atinge ou ultrapassa 200 e para qual valor tende a quantidade de acessos quando t tende ao infinito?",
+      "options": [
+        {
+          "letter": "A",
+          "text": "1,5 mês e 400 acessos."
+        },
+        {
+          "letter": "B",
+          "text": "1,5 mês e 4000 acessos."
+        },
+        {
+          "letter": "C",
+          "text": "4 meses e 4000 acessos."
+        },
+        {
+          "letter": "D",
+          "text": "4 meses e 400 acessos."
+        },
+        {
+          "letter": "E",
+          "text": "4 meses e 40000 acessos."
+        }
+      ],
+      "source": {
+        "examId": "poscomp-2009-exam",
+        "examSha256": "34ea1c30dcbbb3da703c0bd4c799b395d06f3bdfac7e6fb086c62667f01e4289",
+        "answerKeyId": "poscomp-2009-answer-key",
+        "answerKeySha256": "8faa389ec403d7434ae04a453ae1611aceb7b522d42adb52eb6cccaff0e995d4",
+        "answerKeyDefinitive": false,
+        "answerKeyPage": 1
+      }
+    },
+    {
+      "key": "Q9",
+      "kind": "OBJECTIVE",
+      "number": 9,
+      "block": "Matemática",
+      "pages": [
+        4
+      ],
+      "ligatureJoins": [],
+      "status": "sem-gabarito-definitivo",
+      "flags": [
+        "fonte-de-simbolos",
+        "alternativa-vazia"
+      ],
+      "answer": "B",
+      "prompt": "Considere duas variáveis aleatórias discretas e independentes. Sejam e as variâncias de e respectivamente.\nSe e são constantes, o que pode ser dito a respeito da variância de ?",
+      "options": [
+        {
+          "letter": "A",
+          "text": ""
+        },
+        {
+          "letter": "B",
+          "text": ""
+        },
+        {
+          "letter": "C",
+          "text": ""
+        },
+        {
+          "letter": "D",
+          "text": ""
+        },
+        {
+          "letter": "E",
+          "text": ""
+        }
+      ],
+      "source": {
+        "examId": "poscomp-2009-exam",
+        "examSha256": "34ea1c30dcbbb3da703c0bd4c799b395d06f3bdfac7e6fb086c62667f01e4289",
+        "answerKeyId": "poscomp-2009-answer-key",
+        "answerKeySha256": "8faa389ec403d7434ae04a453ae1611aceb7b522d42adb52eb6cccaff0e995d4",
+        "answerKeyDefinitive": false,
+        "answerKeyPage": 1
+      }
+    },
+    {
+      "key": "Q10",
+      "kind": "OBJECTIVE",
+      "number": 10,
+      "block": "Matemática",
+      "pages": [
+        5
+      ],
+      "ligatureJoins": [],
+      "status": "sem-gabarito-definitivo",
+      "flags": [
+        "fonte-de-simbolos"
+      ],
+      "answer": "B",
+      "prompt": "Qual é o número possível de anagramas que se pode montar com as letras da palavra POSCOMP, mesmo que a palavra formada não exista?",
+      "options": [
+        {
+          "letter": "A",
+          "text": "7!"
+        },
+        {
+          "letter": "B",
+          "text": "7!/ 2! 2!"
+        },
+        {
+          "letter": "C",
+          "text": "3! 2! 2!"
+        },
+        {
+          "letter": "D",
+          "text": "2! 2! 1! 1! 1!"
+        },
+        {
+          "letter": "E",
+          "text": "7! 2 2!"
+        }
+      ],
+      "source": {
+        "examId": "poscomp-2009-exam",
+        "examSha256": "34ea1c30dcbbb3da703c0bd4c799b395d06f3bdfac7e6fb086c62667f01e4289",
+        "answerKeyId": "poscomp-2009-answer-key",
+        "answerKeySha256": "8faa389ec403d7434ae04a453ae1611aceb7b522d42adb52eb6cccaff0e995d4",
+        "answerKeyDefinitive": false,
+        "answerKeyPage": 1
+      }
+    },
+    {
+      "key": "Q11",
+      "kind": "OBJECTIVE",
+      "number": 11,
+      "block": "Matemática",
+      "pages": [
+        5
+      ],
+      "ligatureJoins": [],
+      "status": "sem-gabarito-definitivo",
+      "flags": [
+        "fonte-de-simbolos"
+      ],
+      "answer": "D",
+      "prompt": "Seja uma variável aleatória discreta. Sejam , , … , os valores que pode assumir e , , … , a probabilidade de ocorrência de cada um destes valores. Neste caso o valor esperado de é dado por:",
+      "options": [
+        {
+          "letter": "A",
+          "text": "∑ ∑"
+        },
+        {
+          "letter": "B",
+          "text": "∑ ∑"
+        },
+        {
+          "letter": "C",
+          "text": "∑ ∑"
+        },
+        {
+          "letter": "D",
+          "text": "∑"
+        },
+        {
+          "letter": "E",
+          "text": "∏"
+        }
+      ],
+      "source": {
+        "examId": "poscomp-2009-exam",
+        "examSha256": "34ea1c30dcbbb3da703c0bd4c799b395d06f3bdfac7e6fb086c62667f01e4289",
+        "answerKeyId": "poscomp-2009-answer-key",
+        "answerKeySha256": "8faa389ec403d7434ae04a453ae1611aceb7b522d42adb52eb6cccaff0e995d4",
+        "answerKeyDefinitive": false,
+        "answerKeyPage": 1
+      }
+    },
+    {
+      "key": "Q12",
+      "kind": "OBJECTIVE",
+      "number": 12,
+      "block": "Matemática",
+      "pages": [
+        5
+      ],
+      "ligatureJoins": [],
+      "status": "sem-gabarito-definitivo",
+      "flags": [
+        "fonte-de-simbolos"
+      ],
+      "answer": "C",
+      "prompt": "Chama-se palíndromo um número que não se altera quando invertida a ordem de seus algarismos. Exemplos: 515, 7887, 30503. Quantos são os palíndromos de exatamente 5 algarismos?",
+      "options": [
+        {
+          "letter": "A",
+          "text": "20"
+        },
+        {
+          "letter": "B",
+          "text": "500"
+        },
+        {
+          "letter": "C",
+          "text": "900"
+        },
+        {
+          "letter": "D",
+          "text": "1000"
+        },
+        {
+          "letter": "E",
+          "text": "Nenhuma das respostas anteriores."
+        }
+      ],
+      "source": {
+        "examId": "poscomp-2009-exam",
+        "examSha256": "34ea1c30dcbbb3da703c0bd4c799b395d06f3bdfac7e6fb086c62667f01e4289",
+        "answerKeyId": "poscomp-2009-answer-key",
+        "answerKeySha256": "8faa389ec403d7434ae04a453ae1611aceb7b522d42adb52eb6cccaff0e995d4",
+        "answerKeyDefinitive": false,
+        "answerKeyPage": 1
+      }
+    },
+    {
+      "key": "Q13",
+      "kind": "OBJECTIVE",
+      "number": 13,
+      "block": "Matemática",
+      "pages": [
+        5
+      ],
+      "ligatureJoins": [],
+      "status": "sem-gabarito-definitivo",
+      "flags": [
+        "fonte-de-simbolos",
+        "caracteres-suspeitos"
+      ],
+      "answer": "E",
+      "prompt": "A sentença lógica A(BC) é equivalente a",
+      "options": [
+        {
+          "letter": "A",
+          "text": "A(BC)"
+        },
+        {
+          "letter": "B",
+          "text": "A (BC)"
+        },
+        {
+          "letter": "C",
+          "text": "A (BC)"
+        },
+        {
+          "letter": "D",
+          "text": "Todas as respostas anteriores."
+        },
+        {
+          "letter": "E",
+          "text": "Nenhuma das respostas anteriores."
+        }
+      ],
+      "source": {
+        "examId": "poscomp-2009-exam",
+        "examSha256": "34ea1c30dcbbb3da703c0bd4c799b395d06f3bdfac7e6fb086c62667f01e4289",
+        "answerKeyId": "poscomp-2009-answer-key",
+        "answerKeySha256": "8faa389ec403d7434ae04a453ae1611aceb7b522d42adb52eb6cccaff0e995d4",
+        "answerKeyDefinitive": false,
+        "answerKeyPage": 1
+      }
+    },
+    {
+      "key": "Q14",
+      "kind": "OBJECTIVE",
+      "number": 14,
+      "block": "Matemática",
+      "pages": [
+        6
+      ],
+      "ligatureJoins": [],
+      "status": "sem-gabarito-definitivo",
+      "flags": [
+        "fonte-de-simbolos",
+        "caracteres-suspeitos"
+      ],
+      "answer": "C",
+      "prompt": "Se é verdade que as três sentenças a seguir são verdade\nentão é verdade que:",
+      "options": [
+        {
+          "letter": "A",
+          "text": " s"
+        },
+        {
+          "letter": "B",
+          "text": "r s"
+        },
+        {
+          "letter": "C",
+          "text": "q r"
+        },
+        {
+          "letter": "D",
+          "text": "Todas as respostas anteriores."
+        },
+        {
+          "letter": "E",
+          "text": "Nenhuma das respostas anteriores."
+        }
+      ],
+      "source": {
+        "examId": "poscomp-2009-exam",
+        "examSha256": "34ea1c30dcbbb3da703c0bd4c799b395d06f3bdfac7e6fb086c62667f01e4289",
+        "answerKeyId": "poscomp-2009-answer-key",
+        "answerKeySha256": "8faa389ec403d7434ae04a453ae1611aceb7b522d42adb52eb6cccaff0e995d4",
+        "answerKeyDefinitive": false,
+        "answerKeyPage": 1
+      }
+    },
+    {
+      "key": "Q15",
+      "kind": "OBJECTIVE",
+      "number": 15,
+      "block": "Matemática",
+      "pages": [
+        6
+      ],
+      "ligatureJoins": [],
+      "status": "sem-gabarito-definitivo",
+      "flags": [
+        "fonte-de-simbolos"
+      ],
+      "answer": "E",
+      "prompt": "Existem três suspeitos de invadir uma rede de computadores: André, Bruna e Carlos. Sabe-se que a invasão foi efetivamente cometida por um ou por mais de um deles, já que podem ter agido individualmente ou não. Sabe-se, ainda, que:\nI. Se André é inocente, então Bruna é culpada.\nII. Ou Carlos é culpado ou Bruna é culpada, mas não os dois.\nIII. Carlos não é inocente.\nCom base nestas considerações, conclui-se que:",
+      "options": [
+        {
+          "letter": "A",
+          "text": "Somente André é inocente."
+        },
+        {
+          "letter": "B",
+          "text": "Somente Bruna é culpada."
+        },
+        {
+          "letter": "C",
+          "text": "Somente Carlos é culpado."
+        },
+        {
+          "letter": "D",
+          "text": "São culpados apenas Bruna e Carlos."
+        },
+        {
+          "letter": "E",
+          "text": "São culpados apenas André e Carlos."
+        }
+      ],
+      "source": {
+        "examId": "poscomp-2009-exam",
+        "examSha256": "34ea1c30dcbbb3da703c0bd4c799b395d06f3bdfac7e6fb086c62667f01e4289",
+        "answerKeyId": "poscomp-2009-answer-key",
+        "answerKeySha256": "8faa389ec403d7434ae04a453ae1611aceb7b522d42adb52eb6cccaff0e995d4",
+        "answerKeyDefinitive": false,
+        "answerKeyPage": 1
+      }
+    },
+    {
+      "key": "Q16",
+      "kind": "OBJECTIVE",
+      "number": 16,
+      "block": "Matemática",
+      "pages": [
+        6
+      ],
+      "ligatureJoins": [],
+      "status": "sem-gabarito-definitivo",
+      "flags": [
+        "fonte-de-simbolos"
+      ],
+      "answer": "D",
+      "prompt": "Uma urna contém 6 bolas brancas e 4 bolas vermelhas iguais em tudo menos na cor. Retiramos uma bola, anotamos a cor, recolocamos a bola na urna e retiramos mais uma bola. Qual a probabilidade do resultado ser uma bola vermelha seguida de uma branca?",
+      "options": [
+        {
+          "letter": "A",
+          "text": "10%"
+        },
+        {
+          "letter": "B",
+          "text": "12%"
+        },
+        {
+          "letter": "C",
+          "text": "18%"
+        },
+        {
+          "letter": "D",
+          "text": "24%"
+        },
+        {
+          "letter": "E",
+          "text": "36%"
+        }
+      ],
+      "source": {
+        "examId": "poscomp-2009-exam",
+        "examSha256": "34ea1c30dcbbb3da703c0bd4c799b395d06f3bdfac7e6fb086c62667f01e4289",
+        "answerKeyId": "poscomp-2009-answer-key",
+        "answerKeySha256": "8faa389ec403d7434ae04a453ae1611aceb7b522d42adb52eb6cccaff0e995d4",
+        "answerKeyDefinitive": false,
+        "answerKeyPage": 1
+      }
+    },
+    {
+      "key": "Q17",
+      "kind": "OBJECTIVE",
+      "number": 17,
+      "block": "Matemática",
+      "pages": [
+        7
+      ],
+      "ligatureJoins": [],
+      "status": "sem-gabarito-definitivo",
+      "flags": [
+        "fonte-de-simbolos"
+      ],
+      "answer": "C",
+      "prompt": "Considere os somatórios a seguir\nI. ∑\nII. ∑\nIII. ∑ ,0 1\nIV. ∑ 1\nAssinale a alternativa CORRETA:",
+      "options": [
+        {
+          "letter": "A",
+          "text": "Apenas os somatórios I e II convergem."
+        },
+        {
+          "letter": "B",
+          "text": "Apenas os somatórios I e III convergem."
+        },
+        {
+          "letter": "C",
+          "text": "Apenas os somatórios II e III convergem."
+        },
+        {
+          "letter": "D",
+          "text": "Apenas os somatórios II e IV convergem."
+        },
+        {
+          "letter": "E",
+          "text": "Apenas os somatórios III e IV convergem."
+        }
+      ],
+      "source": {
+        "examId": "poscomp-2009-exam",
+        "examSha256": "34ea1c30dcbbb3da703c0bd4c799b395d06f3bdfac7e6fb086c62667f01e4289",
+        "answerKeyId": "poscomp-2009-answer-key",
+        "answerKeySha256": "8faa389ec403d7434ae04a453ae1611aceb7b522d42adb52eb6cccaff0e995d4",
+        "answerKeyDefinitive": false,
+        "answerKeyPage": 1
+      }
+    },
+    {
+      "key": "Q18",
+      "kind": "OBJECTIVE",
+      "number": 18,
+      "block": "Matemática",
+      "pages": [
+        7
+      ],
+      "ligatureJoins": [],
+      "status": "sem-gabarito-definitivo",
+      "flags": [
+        "fonte-de-simbolos"
+      ],
+      "answer": "C",
+      "prompt": "Calcule o valor de\n1 3 √",
+      "options": [
+        {
+          "letter": "A",
+          "text": "25,3333 …"
+        },
+        {
+          "letter": "B",
+          "text": "34 √2"
+        },
+        {
+          "letter": "C",
+          "text": "68"
+        },
+        {
+          "letter": "D",
+          "text": "69,33333 …"
+        },
+        {
+          "letter": "E",
+          "text": "Nenhuma das respostas anteriores."
+        }
+      ],
+      "source": {
+        "examId": "poscomp-2009-exam",
+        "examSha256": "34ea1c30dcbbb3da703c0bd4c799b395d06f3bdfac7e6fb086c62667f01e4289",
+        "answerKeyId": "poscomp-2009-answer-key",
+        "answerKeySha256": "8faa389ec403d7434ae04a453ae1611aceb7b522d42adb52eb6cccaff0e995d4",
+        "answerKeyDefinitive": false,
+        "answerKeyPage": 1
+      }
+    },
+    {
+      "key": "Q19",
+      "kind": "OBJECTIVE",
+      "number": 19,
+      "block": "Matemática",
+      "pages": [
+        7
+      ],
+      "ligatureJoins": [],
+      "status": "sem-gabarito-definitivo",
+      "flags": [
+        "fonte-de-simbolos"
+      ],
+      "answer": "D",
+      "prompt": "Dado um conjunto , , , , quantas são as possíveis relações de equivalência em ?",
+      "options": [
+        {
+          "letter": "A",
+          "text": "4"
+        },
+        {
+          "letter": "B",
+          "text": "7"
+        },
+        {
+          "letter": "C",
+          "text": "8"
+        },
+        {
+          "letter": "D",
+          "text": "15"
+        },
+        {
+          "letter": "E",
+          "text": "16"
+        }
+      ],
+      "source": {
+        "examId": "poscomp-2009-exam",
+        "examSha256": "34ea1c30dcbbb3da703c0bd4c799b395d06f3bdfac7e6fb086c62667f01e4289",
+        "answerKeyId": "poscomp-2009-answer-key",
+        "answerKeySha256": "8faa389ec403d7434ae04a453ae1611aceb7b522d42adb52eb6cccaff0e995d4",
+        "answerKeyDefinitive": false,
+        "answerKeyPage": 1
+      }
+    },
+    {
+      "key": "Q20",
+      "kind": "OBJECTIVE",
+      "number": 20,
+      "block": "Matemática",
+      "pages": [
+        8
+      ],
+      "ligatureJoins": [],
+      "status": "sem-gabarito-definitivo",
+      "flags": [
+        "fonte-de-simbolos",
+        "caracteres-suspeitos"
+      ],
+      "answer": "D",
+      "prompt": "Três empresas, X, Y e Z estão competindo por clientes, usando uma campanha de marketing.\nComo resultado dessa campanha, houve a seguinte mudança de clientes:\n 7% dos clientes de X trocam para Y  5% dos clientes de X trocam para Z  14% dos clientes de Y trocam para X  8% dos clientes de Y trocam para Z  3% dos clientes de Z trocam para X  5% dos clientes de Z trocam para Y\nSe no início da campanha a distribuição de clientes era\n 39% para X  26% para Y  35% para Z\nQue operação matricial pode ser usada para representar o cálculo da distribuição de clientes após o fim da campanha?\n0,39 0,12 0,14 0,03",
+      "options": [
+        {
+          "letter": "A",
+          "text": "0,26 0,07 0,22 0,05 0,35 0,05 0,08 0,08\n0,12 0,14 0,03 0,39"
+        },
+        {
+          "letter": "B",
+          "text": "0,07 0,22 0,05 0,26 0,05 0,08 0,08 0,35\n0,39 0,88 0,14 0,03"
+        },
+        {
+          "letter": "C",
+          "text": "0,26 0,07 0,78 0,05 0,35 0,05 0,08 0,92\n0,88 0,14 0,03 0,39"
+        },
+        {
+          "letter": "D",
+          "text": "0,07 0,78 0,05 0,26 0,05 0,08 0,92 0,35"
+        },
+        {
+          "letter": "E",
+          "text": "Nenhuma das respostas anteriores."
+        }
+      ],
+      "source": {
+        "examId": "poscomp-2009-exam",
+        "examSha256": "34ea1c30dcbbb3da703c0bd4c799b395d06f3bdfac7e6fb086c62667f01e4289",
+        "answerKeyId": "poscomp-2009-answer-key",
+        "answerKeySha256": "8faa389ec403d7434ae04a453ae1611aceb7b522d42adb52eb6cccaff0e995d4",
+        "answerKeyDefinitive": false,
+        "answerKeyPage": 1
+      }
+    },
+    {
+      "key": "Q21",
+      "kind": "OBJECTIVE",
+      "number": 21,
+      "block": "Fundamentos da Computação",
+      "pages": [
+        9
+      ],
+      "ligatureJoins": [],
+      "status": "sem-gabarito-definitivo",
+      "flags": [
+        "fonte-de-simbolos"
+      ],
+      "answer": "E",
+      "prompt": "A sequência de Fibonacci é uma sequência de inteiros, cujo primeiro termo é 0, o segundo termo é 1, e a partir do terceiro, cada termo é igual à soma dos dois anteriores. O seguinte algoritmo recursivo retorna o n-ésimo termo da sequência\nProcedimento F(n)\nse n < 3 então retornar n-1 senão retornar F(n-1) + F(n-2)\nA chamada externa é F(n), sendo n > 0.\nAssinale a alternativa CORRETA:",
+      "options": [
+        {
+          "letter": "A",
+          "text": "O algoritmo não está correto, pois não retorna o n-ésimo termo da sequência."
+        },
+        {
+          "letter": "B",
+          "text": "O algoritmo é ótimo, no que diz respeito ao número de passos."
+        },
+        {
+          "letter": "C",
+          "text": "O número de passos efetuados pelo algoritmo é linear em n."
+        },
+        {
+          "letter": "D",
+          "text": "O número de passos efetuados pelo algoritmo é polinomial em n."
+        },
+        {
+          "letter": "E",
+          "text": "O número de passos efetuados pelo algoritmo é exponencial em n."
+        }
+      ],
+      "source": {
+        "examId": "poscomp-2009-exam",
+        "examSha256": "34ea1c30dcbbb3da703c0bd4c799b395d06f3bdfac7e6fb086c62667f01e4289",
+        "answerKeyId": "poscomp-2009-answer-key",
+        "answerKeySha256": "8faa389ec403d7434ae04a453ae1611aceb7b522d42adb52eb6cccaff0e995d4",
+        "answerKeyDefinitive": false,
+        "answerKeyPage": 1
+      }
+    },
+    {
+      "key": "Q22",
+      "kind": "OBJECTIVE",
+      "number": 22,
+      "block": "Fundamentos da Computação",
+      "pages": [
+        9
+      ],
+      "ligatureJoins": [],
+      "status": "sem-gabarito-definitivo",
+      "flags": [
+        "fonte-de-simbolos",
+        "mencao-a-figura"
+      ],
+      "answer": "D",
+      "prompt": "Deseja-se efetuar uma busca para localizar uma certa chave fixa x, em uma tabela contendo n elementos. A busca considerada pode ser a linear ou binária. No primeiro caso pode-se considerar que a tabela esteja ordenada ou não. No segundo caso a tabela está, de forma óbvia, ordenada.\nAssinale a alternativa CORRETA:",
+      "options": [
+        {
+          "letter": "A",
+          "text": "A busca binária sempre localiza x, efetuando menos comparações que a busca linear."
+        },
+        {
+          "letter": "B",
+          "text": "A busca linear ordenada sempre localiza x, efetuando menos comparações que a não ordenada."
+        },
+        {
+          "letter": "C",
+          "text": "A busca linear não ordenada sempre localiza x, com menos comparações que a ordenada."
+        },
+        {
+          "letter": "D",
+          "text": "A busca binária requer O(log n) comparações, no máximo, para localizar x."
+        },
+        {
+          "letter": "E",
+          "text": "A busca linear ordenada nunca requer mais do que n/2 comparações para localizar x."
+        }
+      ],
+      "source": {
+        "examId": "poscomp-2009-exam",
+        "examSha256": "34ea1c30dcbbb3da703c0bd4c799b395d06f3bdfac7e6fb086c62667f01e4289",
+        "answerKeyId": "poscomp-2009-answer-key",
+        "answerKeySha256": "8faa389ec403d7434ae04a453ae1611aceb7b522d42adb52eb6cccaff0e995d4",
+        "answerKeyDefinitive": false,
+        "answerKeyPage": 1
+      }
+    },
+    {
+      "key": "Q23",
+      "kind": "OBJECTIVE",
+      "number": 23,
+      "block": "Fundamentos da Computação",
+      "pages": [
+        10
+      ],
+      "ligatureJoins": [],
+      "status": "sem-gabarito-definitivo",
+      "flags": [
+        "fonte-de-simbolos",
+        "codigo"
+      ],
+      "answer": "C",
+      "prompt": "Considere o seguinte programa escrito em C:\n#include<stdio.h> #include<string.h> int main (void)\n{ char texto[]= \"foi muito facil\"; int i;\nfor (i = 0; i < strlen(texto); i++)\n{ if (texto[i] == ' ') break;\n} i++; for ( ; i < strlen(texto); i++)\n{ printf(\"%c\", texto[i]);\n} return 0;\n}\nO que será impresso quando o programa for executado?",
+      "options": [
+        {
+          "letter": "A",
+          "text": "foi muito facil"
+        },
+        {
+          "letter": "B",
+          "text": "facil"
+        },
+        {
+          "letter": "C",
+          "text": "muito facil"
+        },
+        {
+          "letter": "D",
+          "text": "uito facil"
+        },
+        {
+          "letter": "E",
+          "text": "acil"
+        }
+      ],
+      "source": {
+        "examId": "poscomp-2009-exam",
+        "examSha256": "34ea1c30dcbbb3da703c0bd4c799b395d06f3bdfac7e6fb086c62667f01e4289",
+        "answerKeyId": "poscomp-2009-answer-key",
+        "answerKeySha256": "8faa389ec403d7434ae04a453ae1611aceb7b522d42adb52eb6cccaff0e995d4",
+        "answerKeyDefinitive": false,
+        "answerKeyPage": 1
+      }
+    },
+    {
+      "key": "Q24",
+      "kind": "OBJECTIVE",
+      "number": 24,
+      "block": "Fundamentos da Computação",
+      "pages": [
+        10
+      ],
+      "ligatureJoins": [],
+      "status": "anulada",
+      "flags": [
+        "fonte-de-simbolos"
+      ],
+      "answer": "ANULADA",
+      "prompt": "Assinalar a afirmativa correta, em relação a um grafo completo G com n > 2 vértices.",
+      "options": [
+        {
+          "letter": "A",
+          "text": "O grau de cada vértice é n."
+        },
+        {
+          "letter": "B",
+          "text": "O número cromático de G é igual a n-1."
+        },
+        {
+          "letter": "C",
+          "text": "G não pode ser um grafo bipartido."
+        },
+        {
+          "letter": "D",
+          "text": "G possui caminho hamiltoniano."
+        },
+        {
+          "letter": "E",
+          "text": "G possui ciclo euleriano."
+        }
+      ],
+      "source": {
+        "examId": "poscomp-2009-exam",
+        "examSha256": "34ea1c30dcbbb3da703c0bd4c799b395d06f3bdfac7e6fb086c62667f01e4289",
+        "answerKeyId": "poscomp-2009-answer-key",
+        "answerKeySha256": "8faa389ec403d7434ae04a453ae1611aceb7b522d42adb52eb6cccaff0e995d4",
+        "answerKeyDefinitive": false,
+        "answerKeyPage": 2
+      }
+    },
+    {
+      "key": "Q25",
+      "kind": "OBJECTIVE",
+      "number": 25,
+      "block": "Fundamentos da Computação",
+      "pages": [
+        11
+      ],
+      "ligatureJoins": [],
+      "status": "sem-gabarito-definitivo",
+      "flags": [
+        "fonte-de-simbolos"
+      ],
+      "answer": "D",
+      "prompt": "Dada uma rede de interconexão estática com topologia hipercúbica de dimensão seis, com 64 nós, considere as afirmativas a seguir:\nI. Os nós com numeração binária igual a 010101 e 101010 são vizinhos.\nII. São necessários 192 canais (links) para a construção desta rede.\nIII. Existem 5 nós conectados diretamente ao nó 111000.\nIV. O maior caminho mínimo entre dois nós da rede é igual a 6.\nV. Se cada canal (link) da rede tem taxa de transmissão de 100 Mb/s, a largura de banda da bisseção é igual a 3,2 Gb/s.\nAssinale a alternativa CORRETA:",
+      "options": [
+        {
+          "letter": "A",
+          "text": "Apenas a afirmativa IV está correta."
+        },
+        {
+          "letter": "B",
+          "text": "Apenas as afirmativas III e IV estão corretas."
+        },
+        {
+          "letter": "C",
+          "text": "Apenas as afirmativas I e V estão corretas."
+        },
+        {
+          "letter": "D",
+          "text": "Apenas as afirmativas II, IV e V estão corretas."
+        },
+        {
+          "letter": "E",
+          "text": "Todas as afirmativas estão corretas."
+        }
+      ],
+      "source": {
+        "examId": "poscomp-2009-exam",
+        "examSha256": "34ea1c30dcbbb3da703c0bd4c799b395d06f3bdfac7e6fb086c62667f01e4289",
+        "answerKeyId": "poscomp-2009-answer-key",
+        "answerKeySha256": "8faa389ec403d7434ae04a453ae1611aceb7b522d42adb52eb6cccaff0e995d4",
+        "answerKeyDefinitive": false,
+        "answerKeyPage": 2
+      }
+    },
+    {
+      "key": "Q26",
+      "kind": "OBJECTIVE",
+      "number": 26,
+      "block": "Fundamentos da Computação",
+      "pages": [
+        11
+      ],
+      "ligatureJoins": [],
+      "status": "sem-gabarito-definitivo",
+      "flags": [
+        "fonte-de-simbolos",
+        "caracteres-suspeitos"
+      ],
+      "answer": "B",
+      "prompt": "Considere uma arquitetura de memória com as seguintes características:\n Memória logicamente particionada em segmentos paginados.\n Endereços virtuais de 32 bits:\no 8 para segmentos o 11 para páginas o O restante para o endereçamento na página  Endereços físicos de 20 bits e páginas de 8KB;\nCaso o particionamento lógico fosse o de paginação pura, a relação entre o número de páginas virtuais e o número de frames seria equivalente a:",
+      "options": [
+        {
+          "letter": "A",
+          "text": "8192"
+        },
+        {
+          "letter": "B",
+          "text": "4096"
+        },
+        {
+          "letter": "C",
+          "text": "1024"
+        },
+        {
+          "letter": "D",
+          "text": "128"
+        },
+        {
+          "letter": "E",
+          "text": "32"
+        }
+      ],
+      "source": {
+        "examId": "poscomp-2009-exam",
+        "examSha256": "34ea1c30dcbbb3da703c0bd4c799b395d06f3bdfac7e6fb086c62667f01e4289",
+        "answerKeyId": "poscomp-2009-answer-key",
+        "answerKeySha256": "8faa389ec403d7434ae04a453ae1611aceb7b522d42adb52eb6cccaff0e995d4",
+        "answerKeyDefinitive": false,
+        "answerKeyPage": 2
+      }
+    },
+    {
+      "key": "Q27",
+      "kind": "OBJECTIVE",
+      "number": 27,
+      "block": "Fundamentos da Computação",
+      "pages": [
+        12
+      ],
+      "ligatureJoins": [],
+      "status": "anulada",
+      "flags": [
+        "fonte-de-simbolos",
+        "caracteres-suspeitos"
+      ],
+      "answer": "ANULADA",
+      "prompt": "Considere as estruturas de dados a seguir.\n Uma lista é um conjunto de dados onde cada elemento contido na lista ocupa sozinho uma posição de 1 até n, onde n é a quantidade de elementos na lista. Uma inserção ou remoção pode ser realizada em qualquer posição da lista.  Uma fila é um caso especial de lista onde a inserção só pode ser realizada em uma extremidade e uma remoção na outra.\n Uma pilha é um caso especial de lista onde uma inserção ou uma remoção só podem ser realizadas em uma extremidade.\nAnalise as afirmativas seguintes sobre essas estruturas de dados:\nI. Uma fila pode ser implementada usando duas pilhas;\nII. Uma pilha pode ser implementada usando duas filas;\nIII. Uma lista pode ser implementada usando uma fila e uma pilha.\nAssinale a alternativa CORRETA:",
+      "options": [
+        {
+          "letter": "A",
+          "text": "Apenas a afirmativa I está correta."
+        },
+        {
+          "letter": "B",
+          "text": "Apenas a afirmativa II está correta."
+        },
+        {
+          "letter": "C",
+          "text": "Apenas a afirmativa III está correta."
+        },
+        {
+          "letter": "D",
+          "text": "Apenas as afirmativas I e II estão corretas."
+        },
+        {
+          "letter": "E",
+          "text": "Apenas as afirmativas I e III estão corretas."
+        }
+      ],
+      "source": {
+        "examId": "poscomp-2009-exam",
+        "examSha256": "34ea1c30dcbbb3da703c0bd4c799b395d06f3bdfac7e6fb086c62667f01e4289",
+        "answerKeyId": "poscomp-2009-answer-key",
+        "answerKeySha256": "8faa389ec403d7434ae04a453ae1611aceb7b522d42adb52eb6cccaff0e995d4",
+        "answerKeyDefinitive": false,
+        "answerKeyPage": 2
+      }
+    },
+    {
+      "key": "Q28",
+      "kind": "OBJECTIVE",
+      "number": 28,
+      "block": "Fundamentos da Computação",
+      "pages": [
+        12
+      ],
+      "ligatureJoins": [],
+      "status": "sem-gabarito-definitivo",
+      "flags": [
+        "fonte-de-simbolos"
+      ],
+      "answer": "C",
+      "prompt": "Considere uma árvore binária de busca T com n nós e altura h. A altura de uma árvore é o número máximo de nós de um caminho entre a raiz e as folhas. Analise as afirmativas a seguir:\nI. h < 1 + log2 n ;\nII. Todo nó que pertence à subárvore esquerda de um nó x tem valor maior que o pai de x.\nIII. Uma busca em ordem simétrica (in-order) em T produz uma ordenação crescente dos elementos de T.\nAssinale a alternativa CORRETA:",
+      "options": [
+        {
+          "letter": "A",
+          "text": "Apenas a afirmativa I está correta;"
+        },
+        {
+          "letter": "B",
+          "text": "Apenas a afirmativa II está correta;"
+        },
+        {
+          "letter": "C",
+          "text": "Apenas a afirmativa III está correta;"
+        },
+        {
+          "letter": "D",
+          "text": "Apenas as afirmativas I e II estão corretas;"
+        },
+        {
+          "letter": "E",
+          "text": "Apenas as afirmativas I e III estão corretas."
+        }
+      ],
+      "source": {
+        "examId": "poscomp-2009-exam",
+        "examSha256": "34ea1c30dcbbb3da703c0bd4c799b395d06f3bdfac7e6fb086c62667f01e4289",
+        "answerKeyId": "poscomp-2009-answer-key",
+        "answerKeySha256": "8faa389ec403d7434ae04a453ae1611aceb7b522d42adb52eb6cccaff0e995d4",
+        "answerKeyDefinitive": false,
+        "answerKeyPage": 2
+      }
+    },
+    {
+      "key": "Q29",
+      "kind": "OBJECTIVE",
+      "number": 29,
+      "block": "Fundamentos da Computação",
+      "pages": [
+        13
+      ],
+      "ligatureJoins": [],
+      "status": "sem-gabarito-definitivo",
+      "flags": [
+        "fonte-de-simbolos",
+        "codigo"
+      ],
+      "answer": "A",
+      "prompt": "A função PASCAL-like abaixo deve implementar o algoritmo de busca binária num vetor de inteiros A, com N elementos, ordenado crescentemente, onde o argumento v é a chave de busca.\nfunction buscabinaria (v:integer); var x, e, d : integer; begin e :=1; d := N; repeat x := (e+d) div 2; if v < A[x] then d := x-1 else e := x+1 until ............\nif v=A[x] then buscabinaria := x else buscabinaria := N+1 end;\nPara que isso ocorra, o trecho pontilhado no corpo da função deve ser substituído por:",
+      "options": [
+        {
+          "letter": "A",
+          "text": "(v=A[x]) or (e>d);"
+        },
+        {
+          "letter": "B",
+          "text": "(v=A[x]) and (e>d);"
+        },
+        {
+          "letter": "C",
+          "text": "(v=A[x]);"
+        },
+        {
+          "letter": "D",
+          "text": "(e>d);"
+        },
+        {
+          "letter": "E",
+          "text": "not ((v=A[x]) or (e>d));"
+        }
+      ],
+      "source": {
+        "examId": "poscomp-2009-exam",
+        "examSha256": "34ea1c30dcbbb3da703c0bd4c799b395d06f3bdfac7e6fb086c62667f01e4289",
+        "answerKeyId": "poscomp-2009-answer-key",
+        "answerKeySha256": "8faa389ec403d7434ae04a453ae1611aceb7b522d42adb52eb6cccaff0e995d4",
+        "answerKeyDefinitive": false,
+        "answerKeyPage": 2
+      }
+    },
+    {
+      "key": "Q30",
+      "kind": "OBJECTIVE",
+      "number": 30,
+      "block": "Fundamentos da Computação",
+      "pages": [
+        13
+      ],
+      "ligatureJoins": [],
+      "status": "sem-gabarito-definitivo",
+      "flags": [
+        "figura",
+        "fonte-de-simbolos"
+      ],
+      "answer": "A",
+      "prompt": "Considere o algoritmo de busca em largura em grafos. Dado o grafo a seguir e o vértice A como ponto de partida, a ordem em que os vértices são descobertos é dada por:",
+      "options": [
+        {
+          "letter": "A",
+          "text": "A B C D E F"
+        },
+        {
+          "letter": "B",
+          "text": "A B D C E F"
+        },
+        {
+          "letter": "C",
+          "text": "A C D B F E"
+        },
+        {
+          "letter": "D",
+          "text": "A B C E D F"
+        },
+        {
+          "letter": "E",
+          "text": "A B D F E C"
+        }
+      ],
+      "source": {
+        "examId": "poscomp-2009-exam",
+        "examSha256": "34ea1c30dcbbb3da703c0bd4c799b395d06f3bdfac7e6fb086c62667f01e4289",
+        "answerKeyId": "poscomp-2009-answer-key",
+        "answerKeySha256": "8faa389ec403d7434ae04a453ae1611aceb7b522d42adb52eb6cccaff0e995d4",
+        "answerKeyDefinitive": false,
+        "answerKeyPage": 2
+      }
+    },
+    {
+      "key": "Q31",
+      "kind": "OBJECTIVE",
+      "number": 31,
+      "block": "Fundamentos da Computação",
+      "pages": [
+        14
+      ],
+      "ligatureJoins": [],
+      "status": "sem-gabarito-definitivo",
+      "flags": [
+        "fonte-de-simbolos",
+        "mencao-a-figura",
+        "caracteres-suspeitos"
+      ],
+      "answer": "E",
+      "prompt": "Considere uma tabela de espalhamento (tabela hash) de comprimento 11, que usa endereçamento aberto (open addressing), a técnica de tentativa linear (linear probing) para resolver colisões e com a função de dispersão (função hash)\n, onde é a chave a ser inserida. Considere as seguintes operações sobre essa tabela:\n Inserção das chaves 3, 14, 15, 92, 65, 35 (nesta ordem);  Remoção da chave 15; e  Inserção da chave 43.\nEscolha a opção que representa esta tabela após estas operações:",
+      "options": [
+        {
+          "letter": "A",
+          "text": "65 – ø – 35 – 14 – ø – 92 – 3 – ø – ø – ø – 43"
+        },
+        {
+          "letter": "B",
+          "text": "43 – ø – 35 – 3 – 14 – 92 – ø – ø – ø – ø – 65"
+        },
+        {
+          "letter": "C",
+          "text": "65 – ø – 35 – X - 14 – 92 – 3 – ø – ø – ø – 43"
+        },
+        {
+          "letter": "D",
+          "text": "65 – ø – 35 – 3 – 14 – 92 – ø – ø – ø – ø – 43"
+        },
+        {
+          "letter": "E",
+          "text": "43 – ø – 35 – 3 – 14 – X – 92 – ø – ø – ø – 65"
+        }
+      ],
+      "source": {
+        "examId": "poscomp-2009-exam",
+        "examSha256": "34ea1c30dcbbb3da703c0bd4c799b395d06f3bdfac7e6fb086c62667f01e4289",
+        "answerKeyId": "poscomp-2009-answer-key",
+        "answerKeySha256": "8faa389ec403d7434ae04a453ae1611aceb7b522d42adb52eb6cccaff0e995d4",
+        "answerKeyDefinitive": false,
+        "answerKeyPage": 2
+      }
+    },
+    {
+      "key": "Q32",
+      "kind": "OBJECTIVE",
+      "number": 32,
+      "block": "Fundamentos da Computação",
+      "pages": [
+        14
+      ],
+      "ligatureJoins": [],
+      "status": "sem-gabarito-definitivo",
+      "flags": [
+        "fonte-de-simbolos",
+        "codigo"
+      ],
+      "answer": "B",
+      "prompt": "O que imprime o programa escrito em “C” abaixo?\nint f (int a [], int n) { if (n <= 0) return 1; return a[n-1] * f (a, n-2) + 1; }\nint a [6] = { 0, 1, 2, 3, 4, 5};\n#include <stdio.h>\nint main() { printf (\"%d\\n\", f(a,6)); }",
+      "options": [
+        {
+          "letter": "A",
+          "text": "35"
+        },
+        {
+          "letter": "B",
+          "text": "36"
+        },
+        {
+          "letter": "C",
+          "text": "49"
+        },
+        {
+          "letter": "D",
+          "text": "79"
+        },
+        {
+          "letter": "E",
+          "text": "1957"
+        }
+      ],
+      "source": {
+        "examId": "poscomp-2009-exam",
+        "examSha256": "34ea1c30dcbbb3da703c0bd4c799b395d06f3bdfac7e6fb086c62667f01e4289",
+        "answerKeyId": "poscomp-2009-answer-key",
+        "answerKeySha256": "8faa389ec403d7434ae04a453ae1611aceb7b522d42adb52eb6cccaff0e995d4",
+        "answerKeyDefinitive": false,
+        "answerKeyPage": 2
+      }
+    },
+    {
+      "key": "Q33",
+      "kind": "OBJECTIVE",
+      "number": 33,
+      "block": "Fundamentos da Computação",
+      "pages": [
+        15
+      ],
+      "ligatureJoins": [],
+      "status": "sem-gabarito-definitivo",
+      "flags": [
+        "figura",
+        "fonte-de-simbolos"
+      ],
+      "answer": "E",
+      "prompt": "Percorrendo a árvore binária a seguir em pré-ordem, obtemos que seqüência de caracteres?",
+      "options": [
+        {
+          "letter": "A",
+          "text": "A C G F B E D"
+        },
+        {
+          "letter": "B",
+          "text": "G C F A E B D"
+        },
+        {
+          "letter": "C",
+          "text": "A B C D E F G"
+        },
+        {
+          "letter": "D",
+          "text": "D B E A F C G"
+        },
+        {
+          "letter": "E",
+          "text": "A B D E C F G"
+        }
+      ],
+      "source": {
+        "examId": "poscomp-2009-exam",
+        "examSha256": "34ea1c30dcbbb3da703c0bd4c799b395d06f3bdfac7e6fb086c62667f01e4289",
+        "answerKeyId": "poscomp-2009-answer-key",
+        "answerKeySha256": "8faa389ec403d7434ae04a453ae1611aceb7b522d42adb52eb6cccaff0e995d4",
+        "answerKeyDefinitive": false,
+        "answerKeyPage": 2
+      }
+    },
+    {
+      "key": "Q34",
+      "kind": "OBJECTIVE",
+      "number": 34,
+      "block": "Fundamentos da Computação",
+      "pages": [
+        15
+      ],
+      "ligatureJoins": [],
+      "status": "sem-gabarito-definitivo",
+      "flags": [
+        "fonte-de-simbolos"
+      ],
+      "answer": "B",
+      "prompt": "Dado um conjunto C contendo n inteiros distintos, qual das seguintes estruturas de dados em memória principal permite construir um algoritmo para encontrar o valor máximo de C em tempo constante?",
+      "options": [
+        {
+          "letter": "A",
+          "text": "Um vetor não ordenado."
+        },
+        {
+          "letter": "B",
+          "text": "Um vetor ordenado."
+        },
+        {
+          "letter": "C",
+          "text": "Uma árvore binária de busca balanceada."
+        },
+        {
+          "letter": "D",
+          "text": "Uma lista encadeada simples ordenada em ordem crescente."
+        },
+        {
+          "letter": "E",
+          "text": "Uma árvore rubro-negra."
+        }
+      ],
+      "source": {
+        "examId": "poscomp-2009-exam",
+        "examSha256": "34ea1c30dcbbb3da703c0bd4c799b395d06f3bdfac7e6fb086c62667f01e4289",
+        "answerKeyId": "poscomp-2009-answer-key",
+        "answerKeySha256": "8faa389ec403d7434ae04a453ae1611aceb7b522d42adb52eb6cccaff0e995d4",
+        "answerKeyDefinitive": false,
+        "answerKeyPage": 2
+      }
+    },
+    {
+      "key": "Q35",
+      "kind": "OBJECTIVE",
+      "number": 35,
+      "block": "Fundamentos da Computação",
+      "pages": [
+        15
+      ],
+      "ligatureJoins": [],
+      "status": "sem-gabarito-definitivo",
+      "flags": [
+        "fonte-de-simbolos",
+        "caracteres-suspeitos",
+        "codigo"
+      ],
+      "answer": "D",
+      "prompt": "Seja o alfabeto  = {a, b} e a linguagem regular\nL = {  |   * e o nº de a’s em  é par }.\nQual das expressões regulares abaixo gera essa linguagem?",
+      "options": [
+        {
+          "letter": "A",
+          "text": "(a b* a b*)*"
+        },
+        {
+          "letter": "B",
+          "text": "( ( a a )* | b* )*"
+        },
+        {
+          "letter": "C",
+          "text": "( b* | ( a a )* | b* )*"
+        },
+        {
+          "letter": "D",
+          "text": "( b* a b* a b* )*"
+        },
+        {
+          "letter": "E",
+          "text": "( a a | b )*"
+        }
+      ],
+      "source": {
+        "examId": "poscomp-2009-exam",
+        "examSha256": "34ea1c30dcbbb3da703c0bd4c799b395d06f3bdfac7e6fb086c62667f01e4289",
+        "answerKeyId": "poscomp-2009-answer-key",
+        "answerKeySha256": "8faa389ec403d7434ae04a453ae1611aceb7b522d42adb52eb6cccaff0e995d4",
+        "answerKeyDefinitive": false,
+        "answerKeyPage": 2
+      }
+    },
+    {
+      "key": "Q36",
+      "kind": "OBJECTIVE",
+      "number": 36,
+      "block": "Fundamentos da Computação",
+      "pages": [
+        16
+      ],
+      "ligatureJoins": [],
+      "status": "sem-gabarito-definitivo",
+      "flags": [
+        "fonte-de-simbolos"
+      ],
+      "answer": "E",
+      "prompt": "Considere as seguintes afirmativas relativas à ocorrência de \"deadlocks\" (ou impasses).\nI. A estratégia de tratamento de \"deadlocks\" conhecida como prevenção requer que se determine uma condição suficiente a que eles ocorram. Uma vez determinada a condição, os algoritmos de manipulação dos recursos compartilhados em questão devem ser projetados de forma que, garantidamente, ela jamais ocorra.\nII. A estratégia de tratamento de \"deadlocks\" conhecida como detecção requer que se determine uma condição suficiente a que eles ocorram. Uma vez determinada a condição, o tratamento por detecção consiste em verificar sua validade e, em caso afirmativo, concluir que existe um \"deadlock\".\nIII. As estratégias conhecidas como prevenção e detecção para o tratamento de \"deadlocks\" são complementares uma à outra: Enquanto a primeira guia o projeto dos algoritmos de compartilhamento de recursos para que \"deadlocks\" jamais ocorram, a segunda trata de impedir que ocorram quaisquer condições necessárias à ocorrência de \"deadlocks\".\nIV. Para que ocorra um \"deadlock\" é necessário que haja um ciclo de espera envolvendo um determinado conjunto de processos. Uma estratégia comum de prevenção é a criação de algoritmos de compartilhamento de recursos que impeçam a ocorrência desses ciclos.\nAssinale a alternativa CORRETA:",
+      "options": [
+        {
+          "letter": "A",
+          "text": "Apenas a afirmativa I é verdadeira."
+        },
+        {
+          "letter": "B",
+          "text": "Apenas a afirmativa II é verdadeira."
+        },
+        {
+          "letter": "C",
+          "text": "Apenas as afirmativas I e III são verdadeiras."
+        },
+        {
+          "letter": "D",
+          "text": "Apenas as afirmativas II e III são verdadeiras."
+        },
+        {
+          "letter": "E",
+          "text": "Apenas as afirmativas II e IV são verdadeiras."
+        }
+      ],
+      "source": {
+        "examId": "poscomp-2009-exam",
+        "examSha256": "34ea1c30dcbbb3da703c0bd4c799b395d06f3bdfac7e6fb086c62667f01e4289",
+        "answerKeyId": "poscomp-2009-answer-key",
+        "answerKeySha256": "8faa389ec403d7434ae04a453ae1611aceb7b522d42adb52eb6cccaff0e995d4",
+        "answerKeyDefinitive": false,
+        "answerKeyPage": 2
+      }
+    },
+    {
+      "key": "Q37",
+      "kind": "OBJECTIVE",
+      "number": 37,
+      "block": "Fundamentos da Computação",
+      "pages": [
+        16
+      ],
+      "ligatureJoins": [],
+      "status": "sem-gabarito-definitivo",
+      "flags": [
+        "fonte-de-simbolos",
+        "codigo"
+      ],
+      "answer": "A",
+      "prompt": "Considere as afirmativas abaixo:\nI. Fortran, Pascal e Java são linguagens de terceira geração.\nII. C++ e Java permitem a criação de classes e o uso de herança múltipla.\nIII. Prolog é uma linguagem funcional pura.\nIV. PHP, Perl e Ruby são linguagens de sexta geração.\nAssinale a alternativa CORRETA:",
+      "options": [
+        {
+          "letter": "A",
+          "text": "Apenas a afirmativa I é verdadeira."
+        },
+        {
+          "letter": "B",
+          "text": "Apenas a afirmativa II é verdadeira."
+        },
+        {
+          "letter": "C",
+          "text": "Apenas a afirmativa III é verdadeira."
+        },
+        {
+          "letter": "D",
+          "text": "Apenas as afirmativas I e IV são verdadeiras."
+        },
+        {
+          "letter": "E",
+          "text": "Apenas as afirmativas II e III são verdadeiras."
+        }
+      ],
+      "source": {
+        "examId": "poscomp-2009-exam",
+        "examSha256": "34ea1c30dcbbb3da703c0bd4c799b395d06f3bdfac7e6fb086c62667f01e4289",
+        "answerKeyId": "poscomp-2009-answer-key",
+        "answerKeySha256": "8faa389ec403d7434ae04a453ae1611aceb7b522d42adb52eb6cccaff0e995d4",
+        "answerKeyDefinitive": false,
+        "answerKeyPage": 2
+      }
+    },
+    {
+      "key": "Q38",
+      "kind": "OBJECTIVE",
+      "number": 38,
+      "block": "Fundamentos da Computação",
+      "pages": [
+        17
+      ],
+      "ligatureJoins": [],
+      "status": "sem-gabarito-definitivo",
+      "flags": [
+        "fonte-de-simbolos"
+      ],
+      "answer": "B",
+      "prompt": "Após a execução do pedaço de programa a seguir, escrito na linguagem de montagem do 8086, que valores estarão em AL e BL?\n; if 25=10 then VAR = 30 MOV AL, 25 MOV BL, 10 CMP AL, BL JNZ rot1 MOV AL, 30 MOV VAR,AL rot1:\n...\n...\nVAR DB 0",
+      "options": [
+        {
+          "letter": "A",
+          "text": "AL=15 BL=10"
+        },
+        {
+          "letter": "B",
+          "text": "AL=25 BL=10"
+        },
+        {
+          "letter": "C",
+          "text": "AL=15 BL=30"
+        },
+        {
+          "letter": "D",
+          "text": "AL=25 BL=30"
+        },
+        {
+          "letter": "E",
+          "text": "AL=30 BL=10"
+        }
+      ],
+      "source": {
+        "examId": "poscomp-2009-exam",
+        "examSha256": "34ea1c30dcbbb3da703c0bd4c799b395d06f3bdfac7e6fb086c62667f01e4289",
+        "answerKeyId": "poscomp-2009-answer-key",
+        "answerKeySha256": "8faa389ec403d7434ae04a453ae1611aceb7b522d42adb52eb6cccaff0e995d4",
+        "answerKeyDefinitive": false,
+        "answerKeyPage": 2
+      }
+    },
+    {
+      "key": "Q39",
+      "kind": "OBJECTIVE",
+      "number": 39,
+      "block": "Fundamentos da Computação",
+      "pages": [
+        17
+      ],
+      "ligatureJoins": [],
+      "status": "sem-gabarito-definitivo",
+      "flags": [
+        "figura",
+        "fonte-de-simbolos"
+      ],
+      "answer": "E",
+      "prompt": "Considere o circuito digital abaixo\nQual o valor de Q?",
+      "options": [
+        {
+          "letter": "A",
+          "text": "A+BC"
+        },
+        {
+          "letter": "B",
+          "text": "B(A+B+C)"
+        },
+        {
+          "letter": "C",
+          "text": "C(A+B)"
+        },
+        {
+          "letter": "D",
+          "text": "A(B+C)"
+        },
+        {
+          "letter": "E",
+          "text": "B(A+C)"
+        }
+      ],
+      "source": {
+        "examId": "poscomp-2009-exam",
+        "examSha256": "34ea1c30dcbbb3da703c0bd4c799b395d06f3bdfac7e6fb086c62667f01e4289",
+        "answerKeyId": "poscomp-2009-answer-key",
+        "answerKeySha256": "8faa389ec403d7434ae04a453ae1611aceb7b522d42adb52eb6cccaff0e995d4",
+        "answerKeyDefinitive": false,
+        "answerKeyPage": 2
+      }
+    },
+    {
+      "key": "Q40",
+      "kind": "OBJECTIVE",
+      "number": 40,
+      "block": "Fundamentos da Computação",
+      "pages": [
+        18
+      ],
+      "ligatureJoins": [],
+      "status": "sem-gabarito-definitivo",
+      "flags": [
+        "fonte-de-simbolos"
+      ],
+      "answer": "E",
+      "prompt": "Assinale a alternativa FALSA",
+      "options": [
+        {
+          "letter": "A",
+          "text": "O conjunto de todas as Máquinas de Turing é enumerável."
+        },
+        {
+          "letter": "B",
+          "text": "O conjunto de todas as Expressões Regulares é enumerável."
+        },
+        {
+          "letter": "C",
+          "text": "Toda Linguagem Regular é enumerável."
+        },
+        {
+          "letter": "D",
+          "text": "Todo Conjunto Finito é enumerável."
+        },
+        {
+          "letter": "E",
+          "text": "Nenhum Conjunto Infinito é enumerável."
+        }
+      ],
+      "source": {
+        "examId": "poscomp-2009-exam",
+        "examSha256": "34ea1c30dcbbb3da703c0bd4c799b395d06f3bdfac7e6fb086c62667f01e4289",
+        "answerKeyId": "poscomp-2009-answer-key",
+        "answerKeySha256": "8faa389ec403d7434ae04a453ae1611aceb7b522d42adb52eb6cccaff0e995d4",
+        "answerKeyDefinitive": false,
+        "answerKeyPage": 2
+      }
+    },
+    {
+      "key": "Q41",
+      "kind": "OBJECTIVE",
+      "number": 41,
+      "block": "Fundamentos da Computação",
+      "pages": [
+        18
+      ],
+      "ligatureJoins": [],
+      "status": "sem-gabarito-definitivo",
+      "flags": [
+        "fonte-de-simbolos"
+      ],
+      "answer": "C",
+      "prompt": "Quais das seguintes propriedades não se aplicam a árvores rubro-negras?",
+      "options": [
+        {
+          "letter": "A",
+          "text": "Todo nó é vermelho ou preto."
+        },
+        {
+          "letter": "B",
+          "text": "Todo nó folha é preto."
+        },
+        {
+          "letter": "C",
+          "text": "Se um nó é preto, ambos seus filhos são vermelhos."
+        },
+        {
+          "letter": "D",
+          "text": "Se um nó é vermelho, ambos seus filhos são negros."
+        },
+        {
+          "letter": "E",
+          "text": "Todos os caminhos simples entre um nó e suas folhas descendentes contêm o mesmo número de nós pretos."
+        }
+      ],
+      "source": {
+        "examId": "poscomp-2009-exam",
+        "examSha256": "34ea1c30dcbbb3da703c0bd4c799b395d06f3bdfac7e6fb086c62667f01e4289",
+        "answerKeyId": "poscomp-2009-answer-key",
+        "answerKeySha256": "8faa389ec403d7434ae04a453ae1611aceb7b522d42adb52eb6cccaff0e995d4",
+        "answerKeyDefinitive": false,
+        "answerKeyPage": 2
+      }
+    },
+    {
+      "key": "Q42",
+      "kind": "OBJECTIVE",
+      "number": 42,
+      "block": "Fundamentos da Computação",
+      "pages": [
+        18
+      ],
+      "ligatureJoins": [],
+      "status": "sem-gabarito-definitivo",
+      "flags": [
+        "figura",
+        "fonte-de-simbolos",
+        "mencao-a-figura"
+      ],
+      "answer": "C",
+      "prompt": "Suponha que a tabela a seguir apresenta a freqüência de cada letra de um alfabeto em uma string. Quantos bits seriam necessários para representar essa string usando um código de Huffman?\nLetra a b c d e f Freqüência 20 10 8 5 4 2",
+      "options": [
+        {
+          "letter": "A",
+          "text": "392"
+        },
+        {
+          "letter": "B",
+          "text": "147"
+        },
+        {
+          "letter": "C",
+          "text": "113"
+        },
+        {
+          "letter": "D",
+          "text": "108"
+        },
+        {
+          "letter": "E",
+          "text": "Nenhuma das respostas anteriores."
+        }
+      ],
+      "source": {
+        "examId": "poscomp-2009-exam",
+        "examSha256": "34ea1c30dcbbb3da703c0bd4c799b395d06f3bdfac7e6fb086c62667f01e4289",
+        "answerKeyId": "poscomp-2009-answer-key",
+        "answerKeySha256": "8faa389ec403d7434ae04a453ae1611aceb7b522d42adb52eb6cccaff0e995d4",
+        "answerKeyDefinitive": false,
+        "answerKeyPage": 2
+      }
+    },
+    {
+      "key": "Q43",
+      "kind": "OBJECTIVE",
+      "number": 43,
+      "block": "Fundamentos da Computação",
+      "pages": [
+        19
+      ],
+      "ligatureJoins": [],
+      "status": "sem-gabarito-definitivo",
+      "flags": [
+        "fonte-de-simbolos"
+      ],
+      "answer": "A",
+      "prompt": "Considere as afirmativas abaixo:\nI. A linguagem Java possui tipos de dados primitivos.\nII. Nas linguagens de programação de terceira geração, o desempenho de uma operação com uma matriz é independente da forma como elas são organizadas em memória.\nIII. Uma estrutura de dados do tipo união (union) é representada em memória da mesma forma que um registro (record).\nAssinale a alternativa CORRETA:",
+      "options": [
+        {
+          "letter": "A",
+          "text": "Apenas a afirmativa I é verdadeira."
+        },
+        {
+          "letter": "B",
+          "text": "Apenas a afirmativa II é verdadeira."
+        },
+        {
+          "letter": "C",
+          "text": "Apenas a afirmativa III é verdadeira."
+        },
+        {
+          "letter": "D",
+          "text": "Todas as afirmativas são verdadeiras."
+        },
+        {
+          "letter": "E",
+          "text": "Nenhuma das afirmativas é verdadeira."
+        }
+      ],
+      "source": {
+        "examId": "poscomp-2009-exam",
+        "examSha256": "34ea1c30dcbbb3da703c0bd4c799b395d06f3bdfac7e6fb086c62667f01e4289",
+        "answerKeyId": "poscomp-2009-answer-key",
+        "answerKeySha256": "8faa389ec403d7434ae04a453ae1611aceb7b522d42adb52eb6cccaff0e995d4",
+        "answerKeyDefinitive": false,
+        "answerKeyPage": 2
+      }
+    },
+    {
+      "key": "Q44",
+      "kind": "OBJECTIVE",
+      "number": 44,
+      "block": "Fundamentos da Computação",
+      "pages": [
+        19
+      ],
+      "ligatureJoins": [],
+      "status": "sem-gabarito-definitivo",
+      "flags": [
+        "fonte-de-simbolos"
+      ],
+      "answer": "C",
+      "prompt": "Dada a seguinte expressão em LISP, qual o seu resultado?\n(CAR (CDR (CDR ‘( A B C D E ))))",
+      "options": [
+        {
+          "letter": "A",
+          "text": "A"
+        },
+        {
+          "letter": "B",
+          "text": "B"
+        },
+        {
+          "letter": "C",
+          "text": "C"
+        },
+        {
+          "letter": "D",
+          "text": "D"
+        },
+        {
+          "letter": "E",
+          "text": "nil"
+        }
+      ],
+      "source": {
+        "examId": "poscomp-2009-exam",
+        "examSha256": "34ea1c30dcbbb3da703c0bd4c799b395d06f3bdfac7e6fb086c62667f01e4289",
+        "answerKeyId": "poscomp-2009-answer-key",
+        "answerKeySha256": "8faa389ec403d7434ae04a453ae1611aceb7b522d42adb52eb6cccaff0e995d4",
+        "answerKeyDefinitive": false,
+        "answerKeyPage": 2
+      }
+    },
+    {
+      "key": "Q45",
+      "kind": "OBJECTIVE",
+      "number": 45,
+      "block": "Fundamentos da Computação",
+      "pages": [
+        20
+      ],
+      "ligatureJoins": [],
+      "status": "sem-gabarito-definitivo",
+      "flags": [
+        "figura",
+        "fonte-de-simbolos"
+      ],
+      "answer": "A",
+      "prompt": "Considere o autômato finito não-determinístico a seguir, sendo A o estado inicial e D o único estado de aceitação.\nQue autômato finito determinístico com d como sua função de transição de estado aceita a mesma linguagem?",
+      "options": [
+        {
+          "letter": "A",
+          "text": "Estado Inicial A, estados de aceitação C e D d (A, b) = B d (B, a) = C d (C, a) = D"
+        },
+        {
+          "letter": "B",
+          "text": "Estado Inicial A, estado de aceitação C d (A, b) = B d (B, a) = C d (C, a) = C"
+        },
+        {
+          "letter": "C",
+          "text": "Estado Inicial A, estado de aceitação D d (A, b) = B d (B, a) = D d (B, b) = C d (C, a) = D"
+        },
+        {
+          "letter": "D",
+          "text": "Todas as respostas acima estão corretas."
+        },
+        {
+          "letter": "E",
+          "text": "É impossível converter esse autômato finito não determinístico em um autômato finito determinístico."
+        }
+      ],
+      "source": {
+        "examId": "poscomp-2009-exam",
+        "examSha256": "34ea1c30dcbbb3da703c0bd4c799b395d06f3bdfac7e6fb086c62667f01e4289",
+        "answerKeyId": "poscomp-2009-answer-key",
+        "answerKeySha256": "8faa389ec403d7434ae04a453ae1611aceb7b522d42adb52eb6cccaff0e995d4",
+        "answerKeyDefinitive": false,
+        "answerKeyPage": 2
+      }
+    },
+    {
+      "key": "Q46",
+      "kind": "OBJECTIVE",
+      "number": 46,
+      "block": "Fundamentos da Computação",
+      "pages": [
+        21
+      ],
+      "ligatureJoins": [],
+      "status": "sem-gabarito-definitivo",
+      "flags": [
+        "fonte-de-simbolos",
+        "codigo"
+      ],
+      "answer": "D",
+      "prompt": "Qual o resultado do programa em Java a seguir:\npublic class Prova { static int v1; int v2;\nstatic { v1=1 ;} { v2 = 2; }\nvoid troca() { v1=v2 ;\n}\npublic static void main(String[] args) {\nProva a=new Prova(); Prova b=new Prova(); a.v2=5; a.troca(); System.out.print(a.v1); System.out.print(a.v2); System.out.print(b.v1); System.out.print(b.v2); } }",
+      "options": [
+        {
+          "letter": "A",
+          "text": "1522"
+        },
+        {
+          "letter": "B",
+          "text": "5512"
+        },
+        {
+          "letter": "C",
+          "text": "1512"
+        },
+        {
+          "letter": "D",
+          "text": "5552"
+        },
+        {
+          "letter": "E",
+          "text": "Nenhuma das respostas anteriores."
+        }
+      ],
+      "source": {
+        "examId": "poscomp-2009-exam",
+        "examSha256": "34ea1c30dcbbb3da703c0bd4c799b395d06f3bdfac7e6fb086c62667f01e4289",
+        "answerKeyId": "poscomp-2009-answer-key",
+        "answerKeySha256": "8faa389ec403d7434ae04a453ae1611aceb7b522d42adb52eb6cccaff0e995d4",
+        "answerKeyDefinitive": false,
+        "answerKeyPage": 2
+      }
+    },
+    {
+      "key": "Q47",
+      "kind": "OBJECTIVE",
+      "number": 47,
+      "block": "Fundamentos da Computação",
+      "pages": [
+        22
+      ],
+      "ligatureJoins": [],
+      "status": "sem-gabarito-definitivo",
+      "flags": [
+        "fonte-de-simbolos",
+        "alternativas",
+        "versalete"
+      ],
+      "answer": "C",
+      "prompt": "Seja o programa em Prolog a seguir:\npai(abel,bernardo).\npai(abel,bia).\nmae(ana,bernardo).\nmae(ana,bia).\nparenteSimples(X,Y) :- pai(X,Y).\nparenteSimples(X,Y) :- mae(X,Y).\nirmao(X,Y) :- parenteSimples(Z,X),parenteSimples(Z,Y),X\\=Y.\nQual a resposta para a entrada:\nirmao(X,Y).\nSupondo que para cada resposta do programa é digitado “;” (ponto e vírgula).\nA) X = bernardo, B) X = bernardo, Y = bia ; Y = bia ; X = bia, X = bernardo, Y = bernardo ; Y = bia ; false. X = bia, Y = bernardo ; X = bia, Y = bernardo ; false.\nC) X = bernardo, D) X = bernardo, Y = bia ; Y = bia ; X = bia, false.\nY = bernardo ; X = bernardo, Y = bia ; X = bia, Y = bernardo ; false.\nE) Nenhuma das respostas anteriores.",
+      "options": [],
+      "optionLetters": "ACE",
+      "source": {
+        "examId": "poscomp-2009-exam",
+        "examSha256": "34ea1c30dcbbb3da703c0bd4c799b395d06f3bdfac7e6fb086c62667f01e4289",
+        "answerKeyId": "poscomp-2009-answer-key",
+        "answerKeySha256": "8faa389ec403d7434ae04a453ae1611aceb7b522d42adb52eb6cccaff0e995d4",
+        "answerKeyDefinitive": false,
+        "answerKeyPage": 2
+      }
+    },
+    {
+      "key": "Q48",
+      "kind": "OBJECTIVE",
+      "number": 48,
+      "block": "Fundamentos da Computação",
+      "pages": [
+        23
+      ],
+      "ligatureJoins": [],
+      "status": "sem-gabarito-definitivo",
+      "flags": [
+        "figura",
+        "fonte-de-simbolos",
+        "mencao-a-figura"
+      ],
+      "answer": "E",
+      "prompt": "Seja o circuito multiplexador da figura a seguir\nConsidere a seguintes afirmativas:\nI. Se S1=0 e S2=0, então X terá sempre o mesmo valor que D1\nII. Se S1=0 e S2=1, então X terá sempre o mesmo valor que D2\nIII. Se S1=1 e S2=1, então X terá sempre o mesmo valor que D0\nAssinale a alternativa CORRETA:",
+      "options": [
+        {
+          "letter": "A",
+          "text": "Apenas a afirmativa I está correta."
+        },
+        {
+          "letter": "B",
+          "text": "Apenas a afirmativa II está correta."
+        },
+        {
+          "letter": "C",
+          "text": "Apenas a afirmativa III está correta."
+        },
+        {
+          "letter": "D",
+          "text": "Apenas as afirmativas I e II estão corretas."
+        },
+        {
+          "letter": "E",
+          "text": "Apenas as afirmativas I e III estão corretas."
+        }
+      ],
+      "source": {
+        "examId": "poscomp-2009-exam",
+        "examSha256": "34ea1c30dcbbb3da703c0bd4c799b395d06f3bdfac7e6fb086c62667f01e4289",
+        "answerKeyId": "poscomp-2009-answer-key",
+        "answerKeySha256": "8faa389ec403d7434ae04a453ae1611aceb7b522d42adb52eb6cccaff0e995d4",
+        "answerKeyDefinitive": false,
+        "answerKeyPage": 2
+      }
+    },
+    {
+      "key": "Q49",
+      "kind": "OBJECTIVE",
+      "number": 49,
+      "block": "Fundamentos da Computação",
+      "pages": [
+        24
+      ],
+      "ligatureJoins": [],
+      "status": "anulada",
+      "flags": [
+        "figura",
+        "fonte-de-simbolos",
+        "alternativas",
+        "mencao-a-figura"
+      ],
+      "answer": "ANULADA",
+      "prompt": "Dada a tabela verdade abaixo:\nA B C X 0 0 0 0 0 0 1 0 0 1 0 0 0 1 1 1 1 0 0 0 1 0 1 1 1 1 0 1 1 1 1 1\nQue circuito digital a representa?\nA) B)\nC) D)\nE) Nenhum dos circuitos anteriores\nObs: em cada imagem, apenas as portas lógicas são alteradas, as ligações são sempre as mesmas.",
+      "options": [],
+      "optionLetters": "ACE",
+      "source": {
+        "examId": "poscomp-2009-exam",
+        "examSha256": "34ea1c30dcbbb3da703c0bd4c799b395d06f3bdfac7e6fb086c62667f01e4289",
+        "answerKeyId": "poscomp-2009-answer-key",
+        "answerKeySha256": "8faa389ec403d7434ae04a453ae1611aceb7b522d42adb52eb6cccaff0e995d4",
+        "answerKeyDefinitive": false,
+        "answerKeyPage": 3
+      }
+    },
+    {
+      "key": "Q50",
+      "kind": "OBJECTIVE",
+      "number": 50,
+      "block": "Fundamentos da Computação",
+      "pages": [
+        25
+      ],
+      "ligatureJoins": [],
+      "status": "sem-gabarito-definitivo",
+      "flags": [
+        "fonte-de-simbolos",
+        "tabela"
+      ],
+      "answer": "E",
+      "prompt": "Dado o programa em Pascal a seguir, qual o valor impresso no final?\nprogram project1;\nvar v1 : integer; v2 : integer;\nprocedure a; var v1 : integer; begin v1 := 1; v2 := 2; end;\nprocedure b(var v1 : integer; v2:integer) ; begin v1 := 3; v2 := 4; end;\nbegin v1:=5; v2:=6; a; b(v2,v1); writeln(v1,' ',v2); end.",
+      "options": [
+        {
+          "letter": "A",
+          "text": "3 5"
+        },
+        {
+          "letter": "B",
+          "text": "4 3"
+        },
+        {
+          "letter": "C",
+          "text": "3 4"
+        },
+        {
+          "letter": "D",
+          "text": "5 6"
+        },
+        {
+          "letter": "E",
+          "text": "5 3"
+        }
+      ],
+      "source": {
+        "examId": "poscomp-2009-exam",
+        "examSha256": "34ea1c30dcbbb3da703c0bd4c799b395d06f3bdfac7e6fb086c62667f01e4289",
+        "answerKeyId": "poscomp-2009-answer-key",
+        "answerKeySha256": "8faa389ec403d7434ae04a453ae1611aceb7b522d42adb52eb6cccaff0e995d4",
+        "answerKeyDefinitive": false,
+        "answerKeyPage": 3
+      }
+    },
+    {
+      "key": "Q51",
+      "kind": "OBJECTIVE",
+      "number": 51,
+      "block": "Tecnologia da Computação",
+      "pages": [
+        26
+      ],
+      "ligatureJoins": [],
+      "status": "sem-gabarito-definitivo",
+      "flags": [
+        "fonte-de-simbolos"
+      ],
+      "answer": "A",
+      "prompt": "A questão abaixo refere-se ao seguinte trecho de programa.\nbegin read (a,b,c)\ntipo = “escaleno” if (a=b) or (b=c) or (a=c) then tipo = “isosceles”; if (a=b) and (b=c) then tipo = “eqüilátero”; if (a>=b+c) or (b>=a+c) or (c>=a+b) then tipo = “não é um triângulo”; if (a<=0) or (b<=0) or (c<=0) then tipo = “dados inválidos”; write (tipo)\nend\nConsidere as seguintes afirmativas:\nI. É possível exercitar todos os comandos do programa com 5 casos de teste.\nII. Um limite superior do número de caminhos linearmente independentes do grafo de fluxo do programa é 4.\nIII. Admitindo que os nós do grafo de fluxo possam representar condições compostas, e que, portanto, cada comando do programa acima possa ser representado num único nó, o número de regiões de seu grafo de fluxo é 4.\nAssinale a alternativa CORRETA:",
+      "options": [
+        {
+          "letter": "A",
+          "text": "Apenas a afirmativa I é verdadeira."
+        },
+        {
+          "letter": "B",
+          "text": "Apenas a afirmativa II é verdadeira."
+        },
+        {
+          "letter": "C",
+          "text": "Apenas a afirmativa III é verdadeira."
+        },
+        {
+          "letter": "D",
+          "text": "Apenas as afirmativas I e II são verdadeiras."
+        },
+        {
+          "letter": "E",
+          "text": "Todas as afirmativas são verdadeiras."
+        }
+      ],
+      "source": {
+        "examId": "poscomp-2009-exam",
+        "examSha256": "34ea1c30dcbbb3da703c0bd4c799b395d06f3bdfac7e6fb086c62667f01e4289",
+        "answerKeyId": "poscomp-2009-answer-key",
+        "answerKeySha256": "8faa389ec403d7434ae04a453ae1611aceb7b522d42adb52eb6cccaff0e995d4",
+        "answerKeyDefinitive": false,
+        "answerKeyPage": 3
+      }
+    },
+    {
+      "key": "Q52",
+      "kind": "OBJECTIVE",
+      "number": 52,
+      "block": "Tecnologia da Computação",
+      "pages": [
+        27
+      ],
+      "ligatureJoins": [],
+      "status": "sem-gabarito-definitivo",
+      "flags": [
+        "fonte-de-simbolos"
+      ],
+      "answer": "E",
+      "prompt": "Considere as seguintes afirmativas sobre os modelos prescritivos de processos de desenvolvimento de software\nI. Uma das vantagens do modelo de prototipação é servir como base para entendimento dos requisitos do sistema.\nII. Um dos problemas do modelo RAD (Rapid Application Development) é a necessidade de conseguir recursos suficientes para a montagem de vários grupos operando em paralelo.\nIII. O caso negócio (Business Case) é um dos produtos da fase de Concepção do Processo Unificado (Unified Process).\nAssinale a alternativa CORRETA:",
+      "options": [
+        {
+          "letter": "A",
+          "text": "Apenas a afirmativa I é verdadeira"
+        },
+        {
+          "letter": "B",
+          "text": "Apenas a afirmativa II é verdadeira"
+        },
+        {
+          "letter": "C",
+          "text": "Apenas a afirmativa III é verdadeira"
+        },
+        {
+          "letter": "D",
+          "text": "Apenas as afirmativas I e II são verdadeiras"
+        },
+        {
+          "letter": "E",
+          "text": "Todas as afirmativas são verdadeiras"
+        }
+      ],
+      "source": {
+        "examId": "poscomp-2009-exam",
+        "examSha256": "34ea1c30dcbbb3da703c0bd4c799b395d06f3bdfac7e6fb086c62667f01e4289",
+        "answerKeyId": "poscomp-2009-answer-key",
+        "answerKeySha256": "8faa389ec403d7434ae04a453ae1611aceb7b522d42adb52eb6cccaff0e995d4",
+        "answerKeyDefinitive": false,
+        "answerKeyPage": 3
+      }
+    },
+    {
+      "key": "Q53",
+      "kind": "OBJECTIVE",
+      "number": 53,
+      "block": "Tecnologia da Computação",
+      "pages": [
+        27
+      ],
+      "ligatureJoins": [],
+      "status": "sem-gabarito-definitivo",
+      "flags": [
+        "fonte-de-simbolos"
+      ],
+      "answer": "B",
+      "prompt": "Considere as afirmativas abaixo:\nI. Requisitos não-funcionais não são mensuráveis.\nII. Requisitos funcionais descrevem as funções que o software deverá executar.\nIII. Requisitos não-funcionais expressam condições que o software deve atender ou qualidades específicas que o software deve ter.\nAssinale a alternativa CORRETA:",
+      "options": [
+        {
+          "letter": "A",
+          "text": "Somente as afirmativas I e II são verdadeiras."
+        },
+        {
+          "letter": "B",
+          "text": "Somente as afirmativas II e III são verdadeiras."
+        },
+        {
+          "letter": "C",
+          "text": "Somente a afirmativa III é verdadeira."
+        },
+        {
+          "letter": "D",
+          "text": "As afirmativas I, II e III são falsas."
+        },
+        {
+          "letter": "E",
+          "text": "Todas as afirmativas são verdadeiras."
+        }
+      ],
+      "source": {
+        "examId": "poscomp-2009-exam",
+        "examSha256": "34ea1c30dcbbb3da703c0bd4c799b395d06f3bdfac7e6fb086c62667f01e4289",
+        "answerKeyId": "poscomp-2009-answer-key",
+        "answerKeySha256": "8faa389ec403d7434ae04a453ae1611aceb7b522d42adb52eb6cccaff0e995d4",
+        "answerKeyDefinitive": false,
+        "answerKeyPage": 3
+      }
+    },
+    {
+      "key": "Q54",
+      "kind": "OBJECTIVE",
+      "number": 54,
+      "block": "Tecnologia da Computação",
+      "pages": [
+        28
+      ],
+      "ligatureJoins": [],
+      "status": "sem-gabarito-definitivo",
+      "flags": [
+        "fonte-de-simbolos"
+      ],
+      "answer": "E",
+      "prompt": "Em relação à arquitetura cliente/servidor, usada na implementação de sistemas distribuídos, analise as seguintes afirmativas:\nI. A arquitetura cliente/servidor define um modelo de interação entre processos clientes e servidores que resolve o problema do rendezvous: clientes iniciam a comunicação e servidores esperam por requisições.\nII. Em servidores sem estado (informações de estado não são mantidas entre o processamento de requisições), o significado de uma mensagem do cliente não deve depender da sequência de mensagens anteriores.\nIII. Um programa cliente individual opera como um programa convencional, ele não precisa gerenciar concorrência explicitamente na comunicação com o servidor.\nAssinale a alternativa CORRETA:",
+      "options": [
+        {
+          "letter": "A",
+          "text": "Apenas a afirmativa I é verdadeira"
+        },
+        {
+          "letter": "B",
+          "text": "Apenas a afirmativa II é verdadeira"
+        },
+        {
+          "letter": "C",
+          "text": "Apenas a afirmativa III é verdadeira"
+        },
+        {
+          "letter": "D",
+          "text": "Apenas as afirmativas I e II são verdadeiras"
+        },
+        {
+          "letter": "E",
+          "text": "Todas as afirmativas são verdadeiras"
+        }
+      ],
+      "source": {
+        "examId": "poscomp-2009-exam",
+        "examSha256": "34ea1c30dcbbb3da703c0bd4c799b395d06f3bdfac7e6fb086c62667f01e4289",
+        "answerKeyId": "poscomp-2009-answer-key",
+        "answerKeySha256": "8faa389ec403d7434ae04a453ae1611aceb7b522d42adb52eb6cccaff0e995d4",
+        "answerKeyDefinitive": false,
+        "answerKeyPage": 3
+      }
+    },
+    {
+      "key": "Q55",
+      "kind": "OBJECTIVE",
+      "number": 55,
+      "block": "Tecnologia da Computação",
+      "pages": [
+        28
+      ],
+      "ligatureJoins": [],
+      "status": "sem-gabarito-definitivo",
+      "flags": [
+        "fonte-de-simbolos"
+      ],
+      "answer": "A",
+      "prompt": "A análise léxica é usualmente implementada a partir de:",
+      "options": [
+        {
+          "letter": "A",
+          "text": "Gramática regular"
+        },
+        {
+          "letter": "B",
+          "text": "Gramática livre de contexto"
+        },
+        {
+          "letter": "C",
+          "text": "Gramática sensível ao contexto"
+        },
+        {
+          "letter": "D",
+          "text": "Gramática irrestrita"
+        },
+        {
+          "letter": "E",
+          "text": "Gramática de pilha"
+        }
+      ],
+      "source": {
+        "examId": "poscomp-2009-exam",
+        "examSha256": "34ea1c30dcbbb3da703c0bd4c799b395d06f3bdfac7e6fb086c62667f01e4289",
+        "answerKeyId": "poscomp-2009-answer-key",
+        "answerKeySha256": "8faa389ec403d7434ae04a453ae1611aceb7b522d42adb52eb6cccaff0e995d4",
+        "answerKeyDefinitive": false,
+        "answerKeyPage": 3
+      }
+    },
+    {
+      "key": "Q56",
+      "kind": "OBJECTIVE",
+      "number": 56,
+      "block": "Tecnologia da Computação",
+      "pages": [
+        28
+      ],
+      "ligatureJoins": [],
+      "status": "sem-gabarito-definitivo",
+      "flags": [
+        "fonte-de-simbolos",
+        "caracteres-suspeitos",
+        "codigo"
+      ],
+      "answer": "D",
+      "prompt": "Qual é a linguagem da gramática com as seguintes regras de produção\nS  ASb | c A  a",
+      "options": [
+        {
+          "letter": "A",
+          "text": "{ n | n  } a cb"
+        },
+        {
+          "letter": "B",
+          "text": "{ n | n  } acb"
+        },
+        {
+          "letter": "C",
+          "text": "{ n n | n  } a c b"
+        },
+        {
+          "letter": "D",
+          "text": "{ n n | n  } a cb"
+        },
+        {
+          "letter": "E",
+          "text": "Nenhuma das respostas anteriores"
+        }
+      ],
+      "source": {
+        "examId": "poscomp-2009-exam",
+        "examSha256": "34ea1c30dcbbb3da703c0bd4c799b395d06f3bdfac7e6fb086c62667f01e4289",
+        "answerKeyId": "poscomp-2009-answer-key",
+        "answerKeySha256": "8faa389ec403d7434ae04a453ae1611aceb7b522d42adb52eb6cccaff0e995d4",
+        "answerKeyDefinitive": false,
+        "answerKeyPage": 3
+      }
+    },
+    {
+      "key": "Q57",
+      "kind": "OBJECTIVE",
+      "number": 57,
+      "block": "Tecnologia da Computação",
+      "pages": [
+        29
+      ],
+      "ligatureJoins": [],
+      "status": "sem-gabarito-definitivo",
+      "flags": [
+        "fonte-de-simbolos",
+        "caracteres-suspeitos"
+      ],
+      "answer": "B",
+      "prompt": "Considere uma produção pertencente a uma gramática G dada por:\nL  L a S | S\nAssinale a alternativa abaixo que, substituindo essa produção, elimina a recursividade à esquerda criando uma gramática equivalente:",
+      "options": [
+        {
+          "letter": "A",
+          "text": "L  R S R  a S R |  "
+        },
+        {
+          "letter": "B",
+          "text": "L  S R R  a S R |  "
+        },
+        {
+          "letter": "C",
+          "text": "L  S R R  S a R |  "
+        },
+        {
+          "letter": "D",
+          "text": "L  S a R R  S a R |  "
+        },
+        {
+          "letter": "E",
+          "text": "L  R S R  a R S | "
+        }
+      ],
+      "source": {
+        "examId": "poscomp-2009-exam",
+        "examSha256": "34ea1c30dcbbb3da703c0bd4c799b395d06f3bdfac7e6fb086c62667f01e4289",
+        "answerKeyId": "poscomp-2009-answer-key",
+        "answerKeySha256": "8faa389ec403d7434ae04a453ae1611aceb7b522d42adb52eb6cccaff0e995d4",
+        "answerKeyDefinitive": false,
+        "answerKeyPage": 3
+      }
+    },
+    {
+      "key": "Q58",
+      "kind": "OBJECTIVE",
+      "number": 58,
+      "block": "Tecnologia da Computação",
+      "pages": [
+        29
+      ],
+      "ligatureJoins": [],
+      "status": "sem-gabarito-definitivo",
+      "flags": [
+        "fonte-de-simbolos",
+        "mencao-a-figura"
+      ],
+      "answer": "A",
+      "prompt": "Qual das afirmativas abaixo está INCORRETA?",
+      "options": [
+        {
+          "letter": "A",
+          "text": "Se uma transformação linear afim T é aplicada sobre uma superfície, então o vetor normal N a um ponto da superfície é mapeado em T N."
+        },
+        {
+          "letter": "B",
+          "text": "Algoritmos para compressão de imagens digitais costumam ser mais eficientes, isto é, conseguem maior compressão, quando as imagens a serem comprimidas possuem grandes áreas com a mesma cor."
+        },
+        {
+          "letter": "C",
+          "text": "Modelos locais de iluminação de cenas sintéticas são incapazes de reproduzir efeitos globais tais como sombras."
+        },
+        {
+          "letter": "D",
+          "text": "Duas cores com saturações diferentes podem ter a mesma luminosidade."
+        },
+        {
+          "letter": "E",
+          "text": "Uma transformação linear afim sempre transforma objetos convexos em objetos convexos."
+        }
+      ],
+      "source": {
+        "examId": "poscomp-2009-exam",
+        "examSha256": "34ea1c30dcbbb3da703c0bd4c799b395d06f3bdfac7e6fb086c62667f01e4289",
+        "answerKeyId": "poscomp-2009-answer-key",
+        "answerKeySha256": "8faa389ec403d7434ae04a453ae1611aceb7b522d42adb52eb6cccaff0e995d4",
+        "answerKeyDefinitive": false,
+        "answerKeyPage": 3
+      }
+    },
+    {
+      "key": "Q59",
+      "kind": "OBJECTIVE",
+      "number": 59,
+      "block": "Tecnologia da Computação",
+      "pages": [
+        30
+      ],
+      "ligatureJoins": [],
+      "status": "sem-gabarito-definitivo",
+      "flags": [
+        "fonte-de-simbolos",
+        "mencao-a-figura"
+      ],
+      "answer": "A",
+      "prompt": "Sobre o conceito de segmentação de imagens, é CORRETO afirmar:",
+      "options": [
+        {
+          "letter": "A",
+          "text": "Processo que agrupa partes de uma imagem em regiões homogêneas com respeito a uma ou mais características (brilho, tons de cinza, cor, textura)."
+        },
+        {
+          "letter": "B",
+          "text": "Operação que objetiva particionar uma imagem em um conjunto de regiões de mesmo tamanho."
+        },
+        {
+          "letter": "C",
+          "text": "Processo que objetiva identificar objetos na imagem de acordo com uma descrição prévia com base em uma ou mais características (brilho, tons de cinza, cor, textura)."
+        },
+        {
+          "letter": "D",
+          "text": "É a mesma coisa que detecção de bordas de imagens."
+        },
+        {
+          "letter": "E",
+          "text": "Nenhuma das opções acima."
+        }
+      ],
+      "source": {
+        "examId": "poscomp-2009-exam",
+        "examSha256": "34ea1c30dcbbb3da703c0bd4c799b395d06f3bdfac7e6fb086c62667f01e4289",
+        "answerKeyId": "poscomp-2009-answer-key",
+        "answerKeySha256": "8faa389ec403d7434ae04a453ae1611aceb7b522d42adb52eb6cccaff0e995d4",
+        "answerKeyDefinitive": false,
+        "answerKeyPage": 3
+      }
+    },
+    {
+      "key": "Q60",
+      "kind": "OBJECTIVE",
+      "number": 60,
+      "block": "Tecnologia da Computação",
+      "pages": [
+        30
+      ],
+      "ligatureJoins": [],
+      "status": "sem-gabarito-definitivo",
+      "flags": [
+        "figura",
+        "fonte-de-simbolos",
+        "alternativas",
+        "mencao-a-figura"
+      ],
+      "answer": "B",
+      "prompt": "Considere a transformação T ilustrada abaixo, que mapeia a figura da esquerda na figura da direita.\nSabendo que os pontos da imagem são representados em coordenadas homogêneas\npor matrizes coluna da forma e a imagem transformada é obtida por uma pré- 1 multiplicação, isto é, , então, a transformação é dada por:\ncos 30 sen 30 0 cos 30 sen 30 0 cos 30 cos 30 0 A) sen 30 cos 30 0 B) sen 30 cos 30 2 C) sen 30 sen 30 0 0 2 1 0 0 1 2 0 1\ncos 30 sen 30 0 sen 30 cos 30 0 D) sen 30 cos 30 2 E) sen 30 cos 30 0 0 0 1 0 2 1",
+      "options": [],
+      "optionLetters": "AD",
+      "source": {
+        "examId": "poscomp-2009-exam",
+        "examSha256": "34ea1c30dcbbb3da703c0bd4c799b395d06f3bdfac7e6fb086c62667f01e4289",
+        "answerKeyId": "poscomp-2009-answer-key",
+        "answerKeySha256": "8faa389ec403d7434ae04a453ae1611aceb7b522d42adb52eb6cccaff0e995d4",
+        "answerKeyDefinitive": false,
+        "answerKeyPage": 3
+      }
+    },
+    {
+      "key": "Q61",
+      "kind": "OBJECTIVE",
+      "number": 61,
+      "block": "Tecnologia da Computação",
+      "pages": [
+        31
+      ],
+      "ligatureJoins": [],
+      "status": "sem-gabarito-definitivo",
+      "flags": [
+        "figura",
+        "fonte-de-simbolos"
+      ],
+      "answer": "B",
+      "prompt": "Considere a árvore minimax abaixo, representando um jogo onde queremos maximizar o valor da função de avaliação estática:\nAssinale a alternativa que apresenta a quantidade de nós que não deverão ser visitados em uma busca da melhor jogada se a estratégia de poda alfa-beta for utilizada.",
+      "options": [
+        {
+          "letter": "A",
+          "text": "5"
+        },
+        {
+          "letter": "B",
+          "text": "8"
+        },
+        {
+          "letter": "C",
+          "text": "9"
+        },
+        {
+          "letter": "D",
+          "text": "10"
+        },
+        {
+          "letter": "E",
+          "text": "11"
+        }
+      ],
+      "source": {
+        "examId": "poscomp-2009-exam",
+        "examSha256": "34ea1c30dcbbb3da703c0bd4c799b395d06f3bdfac7e6fb086c62667f01e4289",
+        "answerKeyId": "poscomp-2009-answer-key",
+        "answerKeySha256": "8faa389ec403d7434ae04a453ae1611aceb7b522d42adb52eb6cccaff0e995d4",
+        "answerKeyDefinitive": false,
+        "answerKeyPage": 3
+      }
+    },
+    {
+      "key": "Q62",
+      "kind": "OBJECTIVE",
+      "number": 62,
+      "block": "Tecnologia da Computação",
+      "pages": [
+        31
+      ],
+      "ligatureJoins": [],
+      "status": "sem-gabarito-definitivo",
+      "flags": [
+        "fonte-de-simbolos"
+      ],
+      "answer": "B",
+      "prompt": "Os mecanismos de controle de congestionamento e controle de fluxo desempenham um papel fundamental no projeto de uma rede de computadores. Considere as afirmativas a seguir sobre os dois mecanismos.\nI. O mecanismo de controle de congestionamento regula (ou seja, aumenta e diminui dinamicamente) a taxa com a qual o transmissor envia dados pela rede.\nII. O mecanismo de controle de congestionamento garante que o receptor irá receber todos os dados enviados pelo transmissor.\nIII. O mecanismo de controle de fluxo regula (ou seja, aumenta e diminui dinamicamente) a taxa com a qual o transmissor envia dados pela rede.\nIV. O mecanismo de controle de fluxo garante que o receptor irá receber todos os dados enviados pelo transmissor.\nAssinale a alternativa CORRETA:",
+      "options": [
+        {
+          "letter": "A",
+          "text": "Apenas as alternativas I, II e III são verdadeiras."
+        },
+        {
+          "letter": "B",
+          "text": "Apenas as alternativas I e III são verdadeiras."
+        },
+        {
+          "letter": "C",
+          "text": "Apenas as alternativas II e IV são verdadeiras."
+        },
+        {
+          "letter": "D",
+          "text": "Apenas as alternativas III e IV são verdadeiras."
+        },
+        {
+          "letter": "E",
+          "text": "Todas as alternativas são verdadeiras."
+        }
+      ],
+      "source": {
+        "examId": "poscomp-2009-exam",
+        "examSha256": "34ea1c30dcbbb3da703c0bd4c799b395d06f3bdfac7e6fb086c62667f01e4289",
+        "answerKeyId": "poscomp-2009-answer-key",
+        "answerKeySha256": "8faa389ec403d7434ae04a453ae1611aceb7b522d42adb52eb6cccaff0e995d4",
+        "answerKeyDefinitive": false,
+        "answerKeyPage": 3
+      }
+    },
+    {
+      "key": "Q63",
+      "kind": "OBJECTIVE",
+      "number": 63,
+      "block": "Tecnologia da Computação",
+      "pages": [
+        32
+      ],
+      "ligatureJoins": [],
+      "status": "sem-gabarito-definitivo",
+      "flags": [
+        "fonte-de-simbolos"
+      ],
+      "answer": "C",
+      "prompt": "Um dos problemas importantes na Internet é o endereçamento de processos, ou seja, aplicações em execução em um determinado computador.\nConsidere as afirmativas a seguir.\nI. Todo pacote transmitido precisa conter o endereço IP e a porta do processo destino.\nII. Pacotes do protocolo TCP não precisam conter o endereço IP nem a porta do processo do transmissor.\nIII. A tupla endereço IP de origem e destino e porta de origem e destino identificam unicamente uma conexão TCP.\nIV. Um processo que utiliza o protocolo UDP para se comunicar nunca recebe pacotes fora da ordem em que foram transmitidos.\nAssinale a alternativa CORRETA:",
+      "options": [
+        {
+          "letter": "A",
+          "text": "Apenas as alternativas I e II são verdadeiras."
+        },
+        {
+          "letter": "B",
+          "text": "Apenas as alternativas II e III são verdadeiras."
+        },
+        {
+          "letter": "C",
+          "text": "Apenas as alternativas I e III são verdadeiras."
+        },
+        {
+          "letter": "D",
+          "text": "Apenas as alternativas I, III e IV são verdadeiras."
+        },
+        {
+          "letter": "E",
+          "text": "Todas as alternativas são verdadeiras."
+        }
+      ],
+      "source": {
+        "examId": "poscomp-2009-exam",
+        "examSha256": "34ea1c30dcbbb3da703c0bd4c799b395d06f3bdfac7e6fb086c62667f01e4289",
+        "answerKeyId": "poscomp-2009-answer-key",
+        "answerKeySha256": "8faa389ec403d7434ae04a453ae1611aceb7b522d42adb52eb6cccaff0e995d4",
+        "answerKeyDefinitive": false,
+        "answerKeyPage": 3
+      }
+    },
+    {
+      "key": "Q64",
+      "kind": "OBJECTIVE",
+      "number": 64,
+      "block": "Tecnologia da Computação",
+      "pages": [
+        32
+      ],
+      "ligatureJoins": [],
+      "status": "sem-gabarito-definitivo",
+      "flags": [
+        "fonte-de-simbolos",
+        "mencao-a-figura"
+      ],
+      "answer": "A",
+      "prompt": "Assinale a alternativa que indica apenas estilos de interação com o usuário em um projeto de interface:",
+      "options": [
+        {
+          "letter": "A",
+          "text": "Linguagem de comandos, linguagem natural e Seleção de Menu."
+        },
+        {
+          "letter": "B",
+          "text": "Navegação, Linguagem de Consulta, Interfaces Gráficas."
+        },
+        {
+          "letter": "C",
+          "text": "Internet, Computação Móvel, Processamento em “batch”."
+        },
+        {
+          "letter": "D",
+          "text": "Voz, Imagem, Texto."
+        },
+        {
+          "letter": "E",
+          "text": "Mouse, Touch Screen, Teclado."
+        }
+      ],
+      "source": {
+        "examId": "poscomp-2009-exam",
+        "examSha256": "34ea1c30dcbbb3da703c0bd4c799b395d06f3bdfac7e6fb086c62667f01e4289",
+        "answerKeyId": "poscomp-2009-answer-key",
+        "answerKeySha256": "8faa389ec403d7434ae04a453ae1611aceb7b522d42adb52eb6cccaff0e995d4",
+        "answerKeyDefinitive": false,
+        "answerKeyPage": 3
+      }
+    },
+    {
+      "key": "Q65",
+      "kind": "OBJECTIVE",
+      "number": 65,
+      "block": "Tecnologia da Computação",
+      "pages": [
+        33
+      ],
+      "ligatureJoins": [],
+      "status": "sem-gabarito-definitivo",
+      "flags": [
+        "figura",
+        "fonte-de-simbolos",
+        "mencao-a-figura"
+      ],
+      "answer": "A",
+      "prompt": "Considere o diagrama de caso de uso abaixo:\nAssinale a alternativa FALSA:",
+      "options": [
+        {
+          "letter": "A",
+          "text": "O Ator 1 pode participar do Caso de Uso B."
+        },
+        {
+          "letter": "B",
+          "text": "O Ator 1 pode participar do Caso de Uso D."
+        },
+        {
+          "letter": "C",
+          "text": "O Ator 2 pode participar do Caso de Uso A."
+        },
+        {
+          "letter": "D",
+          "text": "O Ator 2 pode participar do Caso de Uso B."
+        },
+        {
+          "letter": "E",
+          "text": "O Ator 2 pode participar do Caso de Uso C."
+        }
+      ],
+      "source": {
+        "examId": "poscomp-2009-exam",
+        "examSha256": "34ea1c30dcbbb3da703c0bd4c799b395d06f3bdfac7e6fb086c62667f01e4289",
+        "answerKeyId": "poscomp-2009-answer-key",
+        "answerKeySha256": "8faa389ec403d7434ae04a453ae1611aceb7b522d42adb52eb6cccaff0e995d4",
+        "answerKeyDefinitive": false,
+        "answerKeyPage": 3
+      }
+    },
+    {
+      "key": "Q66",
+      "kind": "OBJECTIVE",
+      "number": 66,
+      "block": "Tecnologia da Computação",
+      "pages": [
+        33
+      ],
+      "ligatureJoins": [],
+      "status": "sem-gabarito-definitivo",
+      "flags": [
+        "figura",
+        "fonte-de-simbolos",
+        "mencao-a-figura"
+      ],
+      "answer": "E",
+      "prompt": "Considere o diagrama de classes abaixo:\nAssinale a alternativa FALSA:",
+      "options": [
+        {
+          "letter": "A",
+          "text": "Todo Professor está associado a um Departamento."
+        },
+        {
+          "letter": "B",
+          "text": "Todo Funcionario está associado a um Departamento."
+        },
+        {
+          "letter": "C",
+          "text": "Um Departamento pode ter nenhum Professor associado."
+        },
+        {
+          "letter": "D",
+          "text": "Um Departamento pode ter nenhum Funcionário associado."
+        },
+        {
+          "letter": "E",
+          "text": "Todo Departamento tem ao menos um Funcionário."
+        }
+      ],
+      "source": {
+        "examId": "poscomp-2009-exam",
+        "examSha256": "34ea1c30dcbbb3da703c0bd4c799b395d06f3bdfac7e6fb086c62667f01e4289",
+        "answerKeyId": "poscomp-2009-answer-key",
+        "answerKeySha256": "8faa389ec403d7434ae04a453ae1611aceb7b522d42adb52eb6cccaff0e995d4",
+        "answerKeyDefinitive": false,
+        "answerKeyPage": 3
+      }
+    },
+    {
+      "key": "Q67",
+      "kind": "OBJECTIVE",
+      "number": 67,
+      "block": "Tecnologia da Computação",
+      "pages": [
+        34
+      ],
+      "ligatureJoins": [],
+      "status": "sem-gabarito-definitivo",
+      "flags": [
+        "fonte-de-simbolos",
+        "codigo"
+      ],
+      "answer": "B",
+      "prompt": "Considere a relação abaixo, obtida via processo de engenharia reversa em documentos de uma empresa.\nEmp (CodEmp, CodDept, CodMaq, Nome, Sala, NomeDept, NomeMáquina)\nAtravés de um processo de normalização (não necessariamente completo), chegou-se ao seguinte conjunto de relações:\nR1 (CodEmp, Nome, CodDept, CodMaq)\nR2 (CodDept, NomeDept, Sala)\nR3 (CodMaq, NomeMáquina).\nConsidere que as seguintes dependências funcionais se aplicam a estas relações:\nCodEmp → Nome CodDept → {NomeDept, Sala} CodMáquina → NomeMáquina\nAssinale a alternativa CORRETA:",
+      "options": [
+        {
+          "letter": "A",
+          "text": "A relação Emp encontra-se na segunda forma normal (2FN)."
+        },
+        {
+          "letter": "B",
+          "text": "Todas as três relações R1, R2 e R3 encontram-se na segunda forma normal (2FN)."
+        },
+        {
+          "letter": "C",
+          "text": "Somente as relações R1 e R3 encontram-se na segunda forma normal (2FN)."
+        },
+        {
+          "letter": "D",
+          "text": "Somente a relação R3 encontra-se na terceira forma normal (3FN)."
+        },
+        {
+          "letter": "E",
+          "text": "Nenhuma das afirmativas anteriores é verdadeira."
+        }
+      ],
+      "source": {
+        "examId": "poscomp-2009-exam",
+        "examSha256": "34ea1c30dcbbb3da703c0bd4c799b395d06f3bdfac7e6fb086c62667f01e4289",
+        "answerKeyId": "poscomp-2009-answer-key",
+        "answerKeySha256": "8faa389ec403d7434ae04a453ae1611aceb7b522d42adb52eb6cccaff0e995d4",
+        "answerKeyDefinitive": false,
+        "answerKeyPage": 3
+      }
+    },
+    {
+      "key": "Q68",
+      "kind": "OBJECTIVE",
+      "number": 68,
+      "block": "Tecnologia da Computação",
+      "pages": [
+        34
+      ],
+      "ligatureJoins": [],
+      "status": "sem-gabarito-definitivo",
+      "flags": [
+        "fonte-de-simbolos"
+      ],
+      "answer": "D",
+      "prompt": "Com relação às operações da álgebra relacional está ERRADO afirmar que o comando:",
+      "options": [
+        {
+          "letter": "A",
+          "text": "SELECT extrai tuplas específicas de uma relação específica."
+        },
+        {
+          "letter": "B",
+          "text": "UNION constrói uma relação consistindo em todas as tuplas que aparecem em um par de relações específicas que são compatíveis."
+        },
+        {
+          "letter": "C",
+          "text": "PROJECT extrai atributos específicos de uma relação específica."
+        },
+        {
+          "letter": "D",
+          "text": "JOIN constrói uma relação a partir de duas relações específicas, consistindo em todas as possibilidades de pares de tuplas, uma de cada uma das relações específicas."
+        },
+        {
+          "letter": "E",
+          "text": "DIFFERENCE constrói uma relação a partir de duas relações específicas que são compatíveis, consistindo em todas as tuplas que aparecem na primeira relação e não aparecem na segunda."
+        }
+      ],
+      "source": {
+        "examId": "poscomp-2009-exam",
+        "examSha256": "34ea1c30dcbbb3da703c0bd4c799b395d06f3bdfac7e6fb086c62667f01e4289",
+        "answerKeyId": "poscomp-2009-answer-key",
+        "answerKeySha256": "8faa389ec403d7434ae04a453ae1611aceb7b522d42adb52eb6cccaff0e995d4",
+        "answerKeyDefinitive": false,
+        "answerKeyPage": 3
+      }
+    },
+    {
+      "key": "Q69",
+      "kind": "OBJECTIVE",
+      "number": 69,
+      "block": "Tecnologia da Computação",
+      "pages": [
+        35
+      ],
+      "ligatureJoins": [],
+      "status": "sem-gabarito-definitivo",
+      "flags": [
+        "figura",
+        "fonte-de-simbolos",
+        "mencao-a-figura",
+        "versalete"
+      ],
+      "answer": "E",
+      "prompt": "Dado o diagrama de entidades e relacionamentos abaixo, qual o conjunto de relações que representam as tabelas estritamente necessárias para implementá-lo, onde as chaves primárias aparecem sublinhadas:",
+      "options": [
+        {
+          "letter": "A",
+          "text": "Aluno (registroAcad, nomeAluno) Curso (nomeCurso, registroAcad)"
+        },
+        {
+          "letter": "B",
+          "text": "Aluno (codAluno, registroAcad, nomeAluno, codCurso) Curso (codCurso, nomeDept)"
+        },
+        {
+          "letter": "C",
+          "text": "Aluno (codAluno, registroAcad, nomeAluno) Curso (codCurso, nomeCurso)\nEstuda(codAluno, codCurso)"
+        },
+        {
+          "letter": "D",
+          "text": "Aluno (registroAcad, nomeAluno) Curso (nomeCurso)\nEstuda (registroAcad, nomeCurso)"
+        },
+        {
+          "letter": "E",
+          "text": "Aluno (registroAcad, nomeAluno, nomeCurso) Curso (nomeCurso)"
+        }
+      ],
+      "source": {
+        "examId": "poscomp-2009-exam",
+        "examSha256": "34ea1c30dcbbb3da703c0bd4c799b395d06f3bdfac7e6fb086c62667f01e4289",
+        "answerKeyId": "poscomp-2009-answer-key",
+        "answerKeySha256": "8faa389ec403d7434ae04a453ae1611aceb7b522d42adb52eb6cccaff0e995d4",
+        "answerKeyDefinitive": false,
+        "answerKeyPage": 3
+      }
+    },
+    {
+      "key": "Q70",
+      "kind": "OBJECTIVE",
+      "number": 70,
+      "block": "Tecnologia da Computação",
+      "pages": [
+        36
+      ],
+      "ligatureJoins": [],
+      "status": "sem-gabarito-definitivo",
+      "flags": [
+        "figura",
+        "fonte-de-simbolos",
+        "alternativas",
+        "mencao-a-figura"
+      ],
+      "answer": "C",
+      "prompt": "Sejam as seguintes tabelas em um banco de dados relacional:\nCOMPRADORES CID CNOME CIDADE DESCONTO\nC001 Lojas Cacique Rio de Janeiro 10,00\nC002 Lojas Livres São Paulo 12,00\nC003 Mercado Fácil Curitiba 8,00\nC004 Papelaria Simão Recife 6,00\nC005 Lojas da Silva Manaus 0,00\nPRODUTO PID NOME CLIENTE QUANT PRECO\np01 Pente C001 11000 10\np02 Escova C002 20000 10\np03 Barbeador C003 15000 20\np04 Caneta C003 20000 1\np05 Lápis C004 10000 1\np06 Caderno C004 14000 5\np07 Bloco C005 5000 1,5\nQual o resultado da seguinte consulta em SQL\nSELECT CNOME, NOME, PRECO*(1-DESCONTO/100) AS PF FROM COMPRADORES, PRODUTO WHERE DESCONTO>(SELECT AVG(DESCONTO) FROM COMPRADORES) AND CID=CLIENTE ORDER BY NOME,CNOME;\nA) CNOME NOME PF B) CNOME NOME PF\nLojas Cacique Pente 9 Lojas Cacique Pente 9\nLojas Livres Escova 8,8 Lojas Livres Escova 8,8\nMercado Fácil Barbeador 18,4 Mercado Fácil Barbeador 18,4\nMercado Fácil Caneta 0,92 Mercado Fácil Caneta 0,92\nPapelaria Simão Lápis 0,94\nPapelaria Simão Caderno 4,7\nLojas da Silva Bloco 1,5\nC) CNOME NOME PF D) CNOME NOME PF\nMercado Fácil Barbeador 18,4 Mercado Fácil Barbeador 20\nMercado Fácil Caneta 0,92 Mercado Fácil Caneta 1\nLojas Livres Escova 8,8 Lojas Livres Escova 10\nLojas Cacique Pente 9 Lojas Cacique Pente 10\nE) Nenhuma das respostas anteriores.",
+      "options": [],
+      "optionLetters": "ACE",
+      "source": {
+        "examId": "poscomp-2009-exam",
+        "examSha256": "34ea1c30dcbbb3da703c0bd4c799b395d06f3bdfac7e6fb086c62667f01e4289",
+        "answerKeyId": "poscomp-2009-answer-key",
+        "answerKeySha256": "8faa389ec403d7434ae04a453ae1611aceb7b522d42adb52eb6cccaff0e995d4",
+        "answerKeyDefinitive": false,
+        "answerKeyPage": 3
+      }
+    }
+  ]
+}

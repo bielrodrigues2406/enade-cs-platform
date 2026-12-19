@@ -100,7 +100,9 @@ CREATE TABLE tb_pedidos (
     area: "Arquitetura de computadores",
     topic: "Semáforo e soma de produtos",
     blocks: [
-      { kind: "paragraph", text: "No cruzamento entre as ruas A e B, será implantado um sistema automático de controle semafórico. Na figura do caderno, os semáforos 1 controlam a rua A e os semáforos 2 controlam a rua B." },
+      { kind: "paragraph", text: "No cruzamento entre as ruas A e B, será implantado um sistema automático de controle semafórico, conforme ilustrado na figura a seguir." },
+      { kind: "label", text: "Cruzamento ruas A e B" },
+      { kind: "paragraph", text: "Na figura do caderno, os semáforos 1 controlam a rua A e os semáforos 2 controlam a rua B." },
       { kind: "paragraph", text: "O sistema deve operar da seguinte forma: se houver veículos apenas na rua B, os semáforos 2 deverão permanecer verdes; se houver veículos apenas na rua A, os semáforos 1 deverão permanecer verdes; e, caso haja veículos simultaneamente nas duas vias, os semáforos 1 deverão permanecer verdes, uma vez que a rua A tem preferência." },
       { kind: "paragraph", text: "A tabela-verdade para as saídas V1 e V2, que representam o sinal verde dos semáforos 1 e 2, respectivamente, é apresentada a seguir." },
       { kind: "table", header: ["A", "B", "V1", "V2"], rows: [

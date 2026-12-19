@@ -1,14 +1,21 @@
 {
   "news": [
     {
-      "id": "2026-11-gabarito-enade-2026",
-      "date": "2026-11-30",
-      "title": "Gabarito extraoficial do ENADE 2026",
-      "summary": "Os cadernos 3101, 3103, 3104 e 3105 de Ciência da Computação, com a resposta e um comentário em cada questão, quanto caiu de cada área e um roteiro para a discursiva. Marque o que você respondeu e confira os acertos. É resolução nossa: quando o Inep publicar o oficial, vale o oficial.",
+      "id": "2026-12-gabarito-preliminar-inep-2026",
+      "date": "2026-12-19",
+      "title": "Gabarito preliminar do Inep no ENADE 2026",
+      "summary": "O gabarito de Ciência da Computação agora usa as letras do gabarito preliminar do Inep nos cinco cadernos, incluindo o 3102, e a conferência dos seus acertos segue essas letras. Os comentários continuam sendo da equipe do Caderno, escritos com IA; nas duas questões em que a nossa resolução marcou outra letra, o comentário explica a diferença. O gabarito definitivo sai até 30 de abril de 2027.",
       "action": {
         "label": "Ver o gabarito",
         "destination": "gabarito"
       }
+    },
+    {
+      "id": "2026-11-gabarito-enade-2026",
+      "date": "2026-11-30",
+      "title": "Gabarito extraoficial do ENADE 2026",
+      "summary": "Os cadernos 3101, 3103, 3104 e 3105 de Ciência da Computação, com a resposta e um comentário em cada questão, quanto caiu de cada área e um roteiro para a discursiva. Marque o que você respondeu e confira os acertos. É resolução nossa: quando o Inep publicar o oficial, vale o oficial.",
+      "action": null
     },
     {
       "id": "2026-11-treino-misturado",

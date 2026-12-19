@@ -480,6 +480,34 @@
      }
     ]
    }
+  },
+  "poscomp-2015-exam": {
+   "Q42": {
+    "note": "Estende a direita até x1=426 para incluir as setas e o rótulo \"Saídas\" da figura (borda em x=420), finos demais para a detecção de figuras (página 17).",
+    "boxes": [
+     {
+      "page": 17,
+      "x0": 26.8,
+      "y0": 273.79,
+      "x1": 426.0,
+      "y1": 487.26
+     }
+    ]
+   }
+  },
+  "poscomp-2013-exam": {
+   "Q40": {
+    "note": "Estende a direita até x1=538 para incluir o arco do grafo IV (borda em x=532), que passa da última palavra da página (página 16).",
+    "boxes": [
+     {
+      "page": 16,
+      "x0": 35.35,
+      "y0": 53.17,
+      "x1": 538.0,
+      "y1": 259.51
+     }
+    ]
+   }
   }
  }
 }
