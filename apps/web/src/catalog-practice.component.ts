@@ -1,5 +1,5 @@
 import { Component, computed, input, output, signal } from "@angular/core";
-import { ApiRequestError, requestJson } from "./api-request";
+import { api, ApiRequestError } from "./api-request";
 
 type Picked = { id: string; family: string; year: number; number: number; cover: string | null };
 type Plan = { active: { id: string } | null; items: Picked[] };
@@ -42,7 +42,7 @@ export class CatalogPracticeComponent {
     if (!dialog.open) dialog.showModal();
     dialog.scrollTop = 0;
     try {
-      const plan = await requestJson<Plan>(this.url());
+      const plan = await api<Plan>(this.url());
       if (generation !== this.generation || !dialog.open) return;
       this.plan.set(plan);
       this.choose(Math.min(5, plan.items.length));
@@ -64,8 +64,8 @@ export class CatalogPracticeComponent {
     this.busy.emit(true);
     this.error.set("");
     try {
-      const { id } = await requestJson<{ id: string }>("/api/practice", {
-        method: "POST", headers: { "Content-Type": "application/json" },
+      const { id } = await api<{ id: string }>("practice", {
+        method: "POST",
         body: JSON.stringify({ requestId: this.requestId, size: this.size(), source: "OFFICIAL_ONLY",
           area: this.area() || null, catalogIds: this.selected().map(item => item.id) }),
       });

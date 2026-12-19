@@ -1,15 +1,15 @@
 // A mesma seleção de oficiais do Banco, na mesma leitura. Contamos somente
 // versões atuais: uma revisão editorial não herda a letra da versão anterior.
 // Treinos de erros já gravam answer_event ao finalizar (reviewErrorsInStudy).
-export const disciplinePageSql = `(
+export const disciplinePageSql = (owner: `$${number}`) => `(
   WITH events AS (
     SELECT e.version_id,e.correct,e.answered_at AS at,e.id AS ord,e.option_id
-    FROM answer_event e JOIN filtered f ON f.id=e.version_id WHERE e.owner_id=$1
+    FROM answer_event e JOIN filtered f ON f.id=e.version_id WHERE e.owner_id=${owner}
     UNION ALL
     SELECT i.version_id,i.option_id=v.correct_option_id,p.finished_at,0,i.option_id
     FROM practice_attempt p JOIN practice_item i ON i.attempt_id=p.id
     JOIN filtered f ON f.id=i.version_id JOIN question_version v ON v.id=f.id
-    WHERE p.owner_id=$1 AND p.state='COMPLETED' AND p.focus IS DISTINCT FROM 'ERRORS' AND i.option_id IS NOT NULL
+    WHERE p.owner_id=${owner} AND p.state='COMPLETED' AND p.focus IS DISTINCT FROM 'ERRORS' AND i.option_id IS NOT NULL
   ), history AS (
     SELECT DISTINCT ON (version_id) version_id,at,correct,
       first_value(correct) OVER chronological AS first_correct,

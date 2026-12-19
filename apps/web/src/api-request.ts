@@ -57,3 +57,10 @@ export async function requestJson<T>(url: string, init?: RequestInit): Promise<T
   if (data === null) throw new ApiRequestError("O serviço enviou uma resposta inesperada. Tente novamente em instantes.", response.status);
   return data as T;
 }
+
+export function api<T>(path: string, init?: RequestInit): Promise<T> {
+  return requestJson<T>("/api/" + path, {
+    ...init,
+    headers: { "Content-Type": "application/json", ...init?.headers },
+  });
+}

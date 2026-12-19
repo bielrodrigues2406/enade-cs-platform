@@ -386,6 +386,11 @@ test("disciplina usa áreas explícitas e apenas oficiais das famílias ligadas,
   const result = await json("catalog" + route);
   assert.equal(result.total, 10);
   assert.equal(result.discipline, "Computação");
+  assert.equal(result.overview, undefined);
+  const page = await json("catalog" + route + "&offset=2&limit=2&year=2097&tracks=pnd-computacao");
+  assert.deepEqual(page.items, result.items.slice(2, 4));
+  assert.equal(page.total, result.total);
+  assert.deepEqual(page.facets, (await json("catalog" + route + "&tracks=pnd-computacao")).facets);
   assert.deepEqual(result.sources, [{ name: "PND", count: 10 }]);
   assert.equal((await json("catalog/practice" + route)).items.length, 10);
   assert.equal((await json("catalog" + route + "&tracks=enade-computacao")).total, 0);

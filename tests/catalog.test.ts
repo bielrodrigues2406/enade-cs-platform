@@ -206,7 +206,8 @@ test("catalog answer totals cover the selection beyond a page and isolate identi
 test("catalog year and provenance come only from current public exam versions", async () => {
   const user = await actor();
   const exam = await source("EXAM", 2098), key = await source("ANSWER_KEY", 2098);
-  const oldExam = await source("EXAM", 2097), oldKey = await source("ANSWER_KEY", 2097);
+  // O teste paralelo de trilhas publica 2097. Reserve outro ano para esta versão privada.
+  const oldExam = await source("EXAM", 2068), oldKey = await source("ANSWER_KEY", 2068);
   const one = await fixture("Formação Geral", 97, { exam, key });
   await fixture("Segurança", 98, { exam: oldExam, key: oldKey, published: false });
   const data = await catalog(user, { year: "2098", area: "Formação Geral", q: batch });
@@ -214,6 +215,6 @@ test("catalog year and provenance come only from current public exam versions", 
   assert.equal(data.items[0].year, 2098); assert.equal(data.items[0].modality, "BACHARELADO");
   assert.equal(data.items[0].questionNumber, 97);
   assert.equal(data.items[0].editionId, exam);
-  assert.ok(data.facets.years.includes(2098)); assert.equal(data.facets.years.includes(2097), false);
-  assert.deepEqual((await catalog(user, { year: "2097", q: batch })).items, []);
+  assert.ok(data.facets.years.includes(2098)); assert.equal(data.facets.years.includes(2068), false);
+  assert.deepEqual((await catalog(user, { year: "2068", q: batch })).items, []);
 });
