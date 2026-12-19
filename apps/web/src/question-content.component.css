@@ -165,18 +165,21 @@
   background: var(--color-paper);
   justify-items: center;
 }
-/* O aviso ocupa a primeira imagem sem alterar a altura da folha. */
-.original-loading {
+/* A região existe vazia antes do anúncio e não desloca a folha. */
+.original-status {
   position: absolute;
   grid-area: 1 / 1;
   inset: 0;
+  pointer-events: none;
+  display: grid;
+}
+.original-loading {
   display: grid;
   place-items: center;
   background: var(--color-study-soft);
   border-radius: var(--radius-sm);
   color: var(--color-text-muted);
   font-size: var(--text-sm);
-  pointer-events: none;
 }
 :host(.study) .question-source {
   margin-bottom: var(--space-3);

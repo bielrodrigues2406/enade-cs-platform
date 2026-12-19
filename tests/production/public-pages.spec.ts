@@ -436,14 +436,15 @@ test("a próxima questão abre mesmo com o recorte travado e reserva o espaço d
     await expect(page.getByRole("heading", { name: "Questão 2", exact: true })).toBeFocused({ timeout: 1300 });
     const image = page.locator(".question-images img").first();
     const notice = page.locator(".question-images [role=status]");
-    await expect(notice).toBeVisible();
+    await expect(notice.locator(".original-loading")).toBeVisible();
     await expect(notice).toHaveText("Questão 2. Carregando original…");
     await expect(image).toHaveJSProperty("complete", false);
     const height = await image.evaluate(img => img.clientHeight);
     expect(height).toBeGreaterThan(0);
     release();
     await expect(image).toHaveJSProperty("naturalWidth", 32);
-    await expect(notice).toHaveCount(0);
+    await expect(notice).toBeEmpty();
+    await expect(notice.locator(".original-loading")).toHaveCount(0);
     expect(await image.evaluate(img => img.clientHeight)).toBe(height);
   } finally {
     release();

@@ -56,15 +56,21 @@
             [alt]="imageAlt(i)"
             tabindex="-1" (click)="zoom.open($event, i)"
           />
-          @if (assistReading && variant === "page" && i === 0 && loadedOriginal() !== image.url) {
+        }
+      }
+      @if (assistReading && variant === "page") {
+        @let original = q.images![0].url;
+        <span class="original-status" role="status" aria-atomic="true">
+          @if (loadedOriginal() !== original && !failed().includes(original)) {
             @defer (on timer(200ms)) {
-              <span class="original-loading" role="status">
+              @let message = "Carregando original…";
+              <span class="original-loading">
                 @if (source) { <span class="visually-hidden">Questão {{ source.questionNumber }}.&nbsp;</span> }
-                Carregando original…
+                {{ message }}
               </span>
             }
           }
-        }
+        </span>
       }
     </div>
     <figcaption>
