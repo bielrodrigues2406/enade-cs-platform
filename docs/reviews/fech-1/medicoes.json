@@ -1,0 +1,443 @@
+{
+  "lighthouse": "13.0.1",
+  "chrome": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.0.0 Safari/537.36",
+  "throttling": {
+    "rttMs": 150,
+    "throughputKbps": 1638.4,
+    "requestLatencyMs": 562.5,
+    "downloadThroughputKbps": 1474.5600000000002,
+    "uploadThroughputKbps": 675,
+    "cpuSlowdownMultiplier": 4
+  },
+  "encoding": "gzip",
+  "base": "a1fc691",
+  "branch": "c9e72d2",
+  "before": [
+    {
+      "lcpMs": 6654,
+      "cls": 0.005390354892999396,
+      "element": "div.in > div.in-flight > span.in-card > img"
+    },
+    {
+      "lcpMs": 6422,
+      "cls": 0.005390354892999396,
+      "element": "div.in > div.in-flight > span.in-card > img"
+    },
+    {
+      "lcpMs": 6802,
+      "cls": 0.005403599378008022,
+      "element": "div.in > div.in-flight > span.in-card > img"
+    }
+  ],
+  "after": [
+    {
+      "lcpMs": 2449,
+      "cls": 0.0005652341986879445,
+      "element": "section.in-hero > a.in-stage > span.in-sheets > img"
+    },
+    {
+      "lcpMs": 2417,
+      "cls": 0.0005784786836965707,
+      "element": "section.in-hero > a.in-stage > span.in-sheets > img"
+    },
+    {
+      "lcpMs": 2429,
+      "cls": 0.0005784786836965707,
+      "element": "section.in-hero > a.in-stage > span.in-sheets > img"
+    }
+  ],
+  "pages": [
+    {
+      "width": 390,
+      "reduced": false,
+      "screen": "entrada",
+      "overflow": 0,
+      "cls": 0.000013
+    },
+    {
+      "width": 390,
+      "reduced": false,
+      "screen": "mapa",
+      "overflow": 0,
+      "cls": 0.000013
+    },
+    {
+      "width": 390,
+      "reduced": false,
+      "screen": "busca",
+      "overflow": 0,
+      "cls": 0
+    },
+    {
+      "width": 390,
+      "reduced": false,
+      "screen": "questao",
+      "overflow": 0,
+      "cls": 0
+    },
+    {
+      "width": 390,
+      "reduced": false,
+      "screen": "correcao",
+      "overflow": 0,
+      "cls": 0
+    },
+    {
+      "width": 390,
+      "reduced": false,
+      "screen": "retomada",
+      "overflow": 0,
+      "cls": 0.010286
+    },
+    {
+      "width": 390,
+      "reduced": false,
+      "screen": "volta",
+      "overflow": 0,
+      "cls": 0.010286
+    },
+    {
+      "width": 390,
+      "reduced": true,
+      "screen": "entrada",
+      "overflow": 0,
+      "cls": 0.000013
+    },
+    {
+      "width": 390,
+      "reduced": true,
+      "screen": "mapa",
+      "overflow": 0,
+      "cls": 0.000013
+    },
+    {
+      "width": 390,
+      "reduced": true,
+      "screen": "busca",
+      "overflow": 0,
+      "cls": 0.002498
+    },
+    {
+      "width": 390,
+      "reduced": true,
+      "screen": "questao",
+      "overflow": 0,
+      "cls": 0.002498
+    },
+    {
+      "width": 390,
+      "reduced": true,
+      "screen": "correcao",
+      "overflow": 0,
+      "cls": 0
+    },
+    {
+      "width": 390,
+      "reduced": true,
+      "screen": "retomada",
+      "overflow": 0,
+      "cls": 0.030924
+    },
+    {
+      "width": 390,
+      "reduced": true,
+      "screen": "volta",
+      "overflow": 0,
+      "cls": 0.030924
+    },
+    {
+      "width": 320,
+      "reduced": false,
+      "screen": "entrada",
+      "overflow": 0,
+      "cls": 0.000016
+    },
+    {
+      "width": 320,
+      "reduced": false,
+      "screen": "mapa",
+      "overflow": 0,
+      "cls": 0.000016
+    },
+    {
+      "width": 320,
+      "reduced": false,
+      "screen": "busca",
+      "overflow": 0,
+      "cls": 0.003279
+    },
+    {
+      "width": 320,
+      "reduced": false,
+      "screen": "questao",
+      "overflow": 0,
+      "cls": 0.003279
+    },
+    {
+      "width": 320,
+      "reduced": false,
+      "screen": "correcao",
+      "overflow": 0,
+      "cls": 0
+    },
+    {
+      "width": 320,
+      "reduced": false,
+      "screen": "retomada",
+      "overflow": 0,
+      "cls": 0.027609
+    },
+    {
+      "width": 320,
+      "reduced": false,
+      "screen": "volta",
+      "overflow": 0,
+      "cls": 0.027609
+    },
+    {
+      "width": 320,
+      "reduced": true,
+      "screen": "entrada",
+      "overflow": 0,
+      "cls": 0.000016
+    },
+    {
+      "width": 320,
+      "reduced": true,
+      "screen": "mapa",
+      "overflow": 0,
+      "cls": 0.000016
+    },
+    {
+      "width": 320,
+      "reduced": true,
+      "screen": "busca",
+      "overflow": 0,
+      "cls": 0
+    },
+    {
+      "width": 320,
+      "reduced": true,
+      "screen": "questao",
+      "overflow": 0,
+      "cls": 0
+    },
+    {
+      "width": 320,
+      "reduced": true,
+      "screen": "correcao",
+      "overflow": 0,
+      "cls": 0
+    },
+    {
+      "width": 320,
+      "reduced": true,
+      "screen": "retomada",
+      "overflow": 0,
+      "cls": 0.044452
+    },
+    {
+      "width": 320,
+      "reduced": true,
+      "screen": "volta",
+      "overflow": 0,
+      "cls": 0.044452
+    },
+    {
+      "width": 768,
+      "reduced": false,
+      "screen": "entrada",
+      "overflow": 0,
+      "cls": 0.000316
+    },
+    {
+      "width": 768,
+      "reduced": false,
+      "screen": "mapa",
+      "overflow": 0,
+      "cls": 0.000316
+    },
+    {
+      "width": 768,
+      "reduced": false,
+      "screen": "busca",
+      "overflow": 0,
+      "cls": 0.00029
+    },
+    {
+      "width": 768,
+      "reduced": false,
+      "screen": "questao",
+      "overflow": 0,
+      "cls": 0.00029
+    },
+    {
+      "width": 768,
+      "reduced": false,
+      "screen": "correcao",
+      "overflow": 0,
+      "cls": 0
+    },
+    {
+      "width": 768,
+      "reduced": false,
+      "screen": "retomada",
+      "overflow": 0,
+      "cls": 0.005142
+    },
+    {
+      "width": 768,
+      "reduced": false,
+      "screen": "volta",
+      "overflow": 0,
+      "cls": 0.005142
+    },
+    {
+      "width": 768,
+      "reduced": true,
+      "screen": "entrada",
+      "overflow": 0,
+      "cls": 0.000316
+    },
+    {
+      "width": 768,
+      "reduced": true,
+      "screen": "mapa",
+      "overflow": 0,
+      "cls": 0.000316
+    },
+    {
+      "width": 768,
+      "reduced": true,
+      "screen": "busca",
+      "overflow": 0,
+      "cls": 0.00029
+    },
+    {
+      "width": 768,
+      "reduced": true,
+      "screen": "questao",
+      "overflow": 0,
+      "cls": 0.00029
+    },
+    {
+      "width": 768,
+      "reduced": true,
+      "screen": "correcao",
+      "overflow": 0,
+      "cls": 0
+    },
+    {
+      "width": 768,
+      "reduced": true,
+      "screen": "retomada",
+      "overflow": 0,
+      "cls": 0.008916
+    },
+    {
+      "width": 768,
+      "reduced": true,
+      "screen": "volta",
+      "overflow": 0,
+      "cls": 0.008916
+    },
+    {
+      "width": 1440,
+      "reduced": false,
+      "screen": "entrada",
+      "overflow": 0,
+      "cls": 0.00042
+    },
+    {
+      "width": 1440,
+      "reduced": false,
+      "screen": "mapa",
+      "overflow": 0,
+      "cls": 0.00042
+    },
+    {
+      "width": 1440,
+      "reduced": false,
+      "screen": "busca",
+      "overflow": 0,
+      "cls": 0
+    },
+    {
+      "width": 1440,
+      "reduced": false,
+      "screen": "questao",
+      "overflow": 0,
+      "cls": 0
+    },
+    {
+      "width": 1440,
+      "reduced": false,
+      "screen": "correcao",
+      "overflow": 0,
+      "cls": 0
+    },
+    {
+      "width": 1440,
+      "reduced": false,
+      "screen": "retomada",
+      "overflow": 0,
+      "cls": 0.004765
+    },
+    {
+      "width": 1440,
+      "reduced": false,
+      "screen": "volta",
+      "overflow": 0,
+      "cls": 0.004765
+    },
+    {
+      "width": 1440,
+      "reduced": true,
+      "screen": "entrada",
+      "overflow": 0,
+      "cls": 0.002791
+    },
+    {
+      "width": 1440,
+      "reduced": true,
+      "screen": "mapa",
+      "overflow": 0,
+      "cls": 0.002791
+    },
+    {
+      "width": 1440,
+      "reduced": true,
+      "screen": "busca",
+      "overflow": 0,
+      "cls": 0.001953
+    },
+    {
+      "width": 1440,
+      "reduced": true,
+      "screen": "questao",
+      "overflow": 0,
+      "cls": 0.001953
+    },
+    {
+      "width": 1440,
+      "reduced": true,
+      "screen": "correcao",
+      "overflow": 0,
+      "cls": 0
+    },
+    {
+      "width": 1440,
+      "reduced": true,
+      "screen": "retomada",
+      "overflow": 0,
+      "cls": 0.007934
+    },
+    {
+      "width": 1440,
+      "reduced": true,
+      "screen": "volta",
+      "overflow": 0,
+      "cls": 0.007934
+    }
+  ]
+}
