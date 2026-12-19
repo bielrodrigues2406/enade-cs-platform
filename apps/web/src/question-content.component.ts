@@ -90,6 +90,7 @@ export class QuestionContentComponent implements OnChanges {
   readonly zoomLabel = input("Alternativas");
   readonly reading = signal(false);
   readonly failed = signal<string[]>([]);
+  readonly loadedOriginal = signal("");
 
   unavailable(url: string) {
     this.failed.update(urls => [...urls, url]);

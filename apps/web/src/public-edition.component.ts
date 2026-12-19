@@ -1,7 +1,8 @@
-import { Component, OnChanges, SimpleChanges, computed, inject, input, output, signal } from "@angular/core";
+import { Component, OnChanges, OnDestroy, SimpleChanges, computed, inject, input, output, signal } from "@angular/core";
 import { ApiRequestError, requestJson } from "./api-request";
 import { formatMinutesLabel } from "./exam-tracks";
 import { examMap, questionNumber, editionMapUrl, type CollectionEdition, type CollectionQuestion } from "./landing-collection";
+import { PublicQuestionLoader } from "./public-question-loader.service";
 import { PublicMissingComponent } from "./public-missing.component";
 import {
   MISSING_PAGE_TITLE, editionEndpoint, isPlainClick, keyLabel, type PublicAddress, type PublicEdition,
@@ -23,7 +24,7 @@ type EditionState = "loading" | "ready" | "missing" | "error";
   templateUrl: "./public-edition.component.html",
   styleUrl: "./public-edition.component.css",
 })
-export class PublicEditionComponent implements OnChanges {
+export class PublicEditionComponent implements OnChanges, OnDestroy {
   readonly saved = inject(SavedQuestions);
   readonly address = input.required<EditionAddress>();
   /** Clique comum num link desta página: a aplicação navega sem recarregar. */
@@ -54,6 +55,13 @@ export class PublicEditionComponent implements OnChanges {
     return [...trail, { name: this.edition()?.shortLabel ?? "Prova", path }];
   });
 
+  private readonly loader = inject(PublicQuestionLoader);
+
+  ngOnDestroy() {
+    this.request++;
+    this.loader.discardNext();
+  }
+
   ngOnChanges(changes: SimpleChanges) {
     if (changes["address"]) void this.load();
   }
@@ -69,6 +77,8 @@ export class PublicEditionComponent implements OnChanges {
     try {
       const edition = await requestJson<PublicEdition>(editionEndpoint(track.id, segment));
       if (current !== this.request) return;
+      // A primeira publicação pode não ser a questão 1. Use a ordem da edição.
+      this.loader.prepareFirst(edition);
       this.edition.set(edition);
       this.state.set("ready");
       this.settled.emit(edition.pageTitle);
@@ -93,7 +103,7 @@ export class PublicEditionComponent implements OnChanges {
 
   mapLabel(question: CollectionQuestion, marked: boolean): string {
     const resolution = question.hasResolution ? "com resolução" : "só gabarito";
-    return `Questão ${question.number}, ${question.subject || question.topic}, ${resolution}${marked ? ", salva" : ""}`;
+    return `Questão ${questionNumber(question.number)}, ${question.subject || question.topic}, ${resolution}${marked ? ", salva" : ""}`;
   }
 
   follow(event: MouseEvent, path: string) {

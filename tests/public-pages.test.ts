@@ -227,6 +227,7 @@ test("addresses under an available track that are not pages answer 404 outside t
 
 test("the public API reads editions and questions without a session and never returns the explanation", async () => {
   const edition = await json(`/api/tracks/enade-computacao/editions/${YEAR}-bacharelado`);
+  assert.equal(edition.firstImage, null);
   assert.deepEqual([edition.label, edition.shortLabel], [`ENADE Computação ${YEAR} · Bacharelado`, `${YEAR} · Bacharelado`]);
   assert.equal(edition.pageTitle, `ENADE Computação ${YEAR} · Bacharelado: prova oficial com gabarito · Caderno`);
   assert.deepEqual([edition.track.id, edition.family.id, edition.questionCount, edition.answerKey.finality],
@@ -252,6 +253,7 @@ test("the public API reads editions and questions without a session and never re
   assert.equal(image.coverUrl, `/api/exam-covers/${covers.published}.webp`);
   assert.equal(question.coverUrl, null, "licenciatura sem capa própria não herda a de bacharelado");
   assert.equal(image.presentation, "IMAGE");
+  assert.equal(image.images[0].byteSize, (await (await fetch(base + image.images[0].url)).arrayBuffer()).byteLength);
   assert.deepEqual(image.images.map((item: any) => item.url), [`/api/question-images/${images.published}.webp`]);
 
   const missing = [`enade-computacao/editions/${YEAR}`, `ENADE/editions/${YEAR}-bacharelado`, `poscomp/editions/${YEAR}-bacharelado`,

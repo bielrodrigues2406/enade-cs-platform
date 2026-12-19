@@ -340,16 +340,209 @@ test("marcação por ID da versão sobrevive ao reload e pode ser removida nas s
   await expect(dialog).toBeHidden();
 });
 
-test("a correção fica na tela até chegar a próxima questão e a edição sobrevive à recarga", async ({ page }) => {
-  await page.goto(ORIGIN + EDITION + "/q2");
-  await page.getByRole("radio").last().check();
+test("o mapa poupa o recorte grande e o clique baixa a imagem junto com a sessão", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  const crops = [1, 2].map(i => "/api/question-images/" + String(i).repeat(64) + ".webp");
+  const requests: string[] = [];
+  page.on("request", request => requests.push(new URL(request.url()).pathname));
+  const image = (index: number) => [{ url: crops[index], width: 32, height: 32, page: index + 1, byteSize: 256 * 1024 }];
+  let releaseSession!: () => void;
+  const session = new Promise<void>(resolve => releaseSession = resolve);
+  let releaseCrop!: () => void;
+  const crop = new Promise<void>(resolve => releaseCrop = resolve);
+  await page.route("**/editions/*/questions/*", async route => {
+    const response = await route.fetch();
+    const data = await response.json();
+    await route.fulfill({ response, json: { ...data, presentation: "IMAGE", images: image(data.number - 1) } });
+  });
+  let opened = 0;
+  await page.route("**/api/questions/*", async route => {
+    const index = opened++;
+    if (!index) await session;
+    const response = await route.fetch();
+    const data = await response.json();
+    await route.fulfill({ response, json: { ...data, presentation: "IMAGE", images: image(index) } });
+  });
+  await page.route("**/api/question-images/*", async route => {
+    if (route.request().url().endsWith(crops[1])) await crop;
+    await route.fulfill({ path: "apps/web/public/icons/favicon-32.png", contentType: "image/png" });
+  });
+  try {
+    await page.goto(ORIGIN + EDITION, { waitUntil: "networkidle" });
+    await expect.poll(() => requests.some(path => path.endsWith("/questions/1"))).toBe(true);
+    expect(requests).not.toContain(crops[0]);
+    expect(opened).toBe(0);
+    await page.locator(".pe-start").click();
+    await expect.poll(() => requests.includes(crops[0])).toBe(true);
+    expect(requests.filter(path => path.endsWith("/questions/1"))).toHaveLength(1);
+    releaseSession();
+    await expect(page.getByRole("heading", { name: "Questão 1", exact: true })).toBeVisible();
+    await expect.poll(() => requests.includes(crops[1])).toBe(true);
+    expect(opened).toBe(1);
+    expect(requests.some(path => path.endsWith("/questions/3"))).toBe(false);
+    await page.getByRole("radio").first().check();
+    await page.keyboard.press("Enter");
+    await expect.poll(() => opened).toBe(2);
+    await page.getByRole("button", { name: /Próxima questão/ }).click();
+    await expect(page.locator(".dock button")).toHaveText("Abrindo…");
+    await expect(page.locator(".verdict")).toBeVisible();
+    expect(requests.filter(path => path.endsWith("/questions/2"))).toHaveLength(1);
+    releaseCrop();
+    await expect(page.getByRole("heading", { name: "Questão 2", exact: true })).toBeFocused();
+    expect(await page.locator(".question-images img").first().evaluate((img: HTMLImageElement) => img.naturalWidth)).toBe(32);
+    expect(opened).toBe(2);
+  } finally {
+    releaseSession();
+    releaseCrop();
+  }
+});
+
+test("a próxima questão abre mesmo com o recorte travado e reserva o espaço da imagem", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  const path = "/api/tracks/enade-computacao/editions/" + YEAR + "-bacharelado/questions/2";
+  const { versionId } = await (await page.request.get(ORIGIN + path)).json();
+  const session = ORIGIN + "/api/questions/" + versionId;
+  const url = "/api/question-images/" + "b".repeat(64) + ".webp";
+  const images = [{ url, width: 32, height: 32, page: 2 }];
+  for (const endpoint of [ORIGIN + path, session]) {
+    await page.route(endpoint, async route => {
+      const response = await route.fetch();
+      await route.fulfill({ response, json: { ...await response.json(), presentation: "IMAGE", images } });
+    });
+  }
+  let release!: () => void;
+  const blocked = new Promise<void>(resolve => release = resolve);
+  const requested = page.waitForRequest(ORIGIN + url);
+  await page.route(ORIGIN + url, async route => {
+    await blocked;
+    await route.fulfill({ path: "apps/web/public/icons/favicon-32.png", contentType: "image/png" });
+  });
+  try {
+    await page.goto(ORIGIN + EDITION + "/q1", { waitUntil: "domcontentloaded" });
+    await requested;
+    const ready = page.waitForResponse(session);
+    await page.getByRole("radio").first().check();
+    await page.keyboard.press("Enter");
+    await ready;
+    await page.getByRole("button", { name: /Próxima questão/ }).click();
+    // 800 ms de espera máxima pelo recorte, com margem para renderizar e mover o foco na CI.
+    await expect(page.getByRole("heading", { name: "Questão 2", exact: true })).toBeFocused({ timeout: 1300 });
+    const image = page.locator(".question-images img").first();
+    const notice = page.locator(".question-images [role=status]");
+    await expect(notice).toBeVisible();
+    await expect(notice).toHaveText("Questão 2. Carregando original…");
+    await expect(image).toHaveJSProperty("complete", false);
+    const height = await image.evaluate(img => img.clientHeight);
+    expect(height).toBeGreaterThan(0);
+    release();
+    await expect(image).toHaveJSProperty("naturalWidth", 32);
+    await expect(notice).toHaveCount(0);
+    expect(await image.evaluate(img => img.clientHeight)).toBe(height);
+  } finally {
+    release();
+  }
+});
+
+test("o mapa antecipa um recorte pequeno sem consultar a sessão nem abrir o leitor", async ({ page }) => {
+  const url = "/api/question-images/" + "a".repeat(64) + ".webp";
+  const requests: string[] = [];
+  page.on("request", request => requests.push(new URL(request.url()).pathname));
+  await page.route("**/api/tracks/enade-computacao/editions/*", async route => {
+    const response = await route.fetch();
+    const firstImage = { url, byteSize: 8192 };
+    await route.fulfill({ response, json: { ...await response.json(), firstImage } });
+  });
+  // A imagem deve chegar mesmo se a consulta da primeira questão falhar.
+  await page.route("**/editions/*/questions/1", route => route.fulfill({ status: 503, json: {} }));
+  await page.route("**" + url, route => route.fulfill({ path: "apps/web/public/icons/favicon-32.png" }));
+  await page.goto(ORIGIN + EDITION);
+  await expect.poll(() => requests.includes(url)).toBe(true);
+  expect(requests.some(path => path.startsWith("/api/questions/"))).toBe(false);
+  await expect(page.locator(".pe-start")).toBeVisible();
+  await expect(page.locator("app-study-reader")).toHaveCount(0);
+});
+
+test("economia de dados só busca a próxima questão ao navegar", async ({ page }) => {
+  await page.addInitScript(() => Object.defineProperty(navigator, "connection", { value: { saveData: true } }));
+  const requests: string[] = [];
+  page.on("request", request => requests.push(new URL(request.url()).pathname));
+  await page.goto(ORIGIN + EDITION, { waitUntil: "networkidle" });
+  const scripts = () => requests.filter(path => path.endsWith(".js"));
+  const before = scripts().length;
+  expect(requests.some(path => path.includes("/questions/"))).toBe(false);
+  await page.locator(".pe-start").click();
+  await expect(page.getByRole("radio").first()).toBeVisible();
+  await page.waitForLoadState("networkidle");
+  expect(scripts().length).toBeGreaterThan(before);
+  expect(requests.filter(path => path.endsWith("/questions/2"))).toHaveLength(0);
+  await page.locator(".pq-pager a[rel=next]").click();
+  await expect(page).toHaveTitle(TITLES.question(2));
+  expect(requests.filter(path => path.endsWith("/questions/2"))).toHaveLength(1);
+});
+
+test("falha ao antecipar é silenciosa e não impede nova tentativa ao navegar", async ({ page }) => {
+  let attempts = 0;
+  await page.route("**/editions/*/questions/2", route => {
+    if (++attempts === 1) return route.fulfill({ status: 503, json: {} });
+    return route.continue();
+  });
+  await page.goto(ORIGIN + EDITION + "/q1");
+  await expect.poll(() => attempts).toBe(1);
+  await expect(page.getByRole("alert")).toHaveCount(0);
+  await page.locator(".pq-pager a[rel=next]").click();
+  await expect(page).toHaveTitle(TITLES.question(2));
+  expect(attempts).toBe(2);
+});
+
+test("ao voltar à aba, prepara a próxima questão com a resposta mais recente", async ({ page }) => {
+  await page.goto(ORIGIN + EDITION + "/q1");
+  const publicPath = "/api/tracks/enade-computacao/editions/" + YEAR + "-bacharelado/questions/2";
+  const { versionId } = await (await page.request.get(ORIGIN + publicPath)).json();
+  const url = ORIGIN + "/api/questions/" + versionId;
+  const preview = page.waitForResponse(url);
+  await page.getByRole("radio").first().check();
   await page.keyboard.press("Enter");
+  const { options, answer } = await (await preview).json();
+  expect(answer).toBeNull();
+  await page.evaluate(() => window.dispatchEvent(new Event("blur")));
+  const saved = await page.request.put(url + "/answer", {
+    headers: { Origin: ORIGIN }, data: { optionId: options[0].id, baseRevision: 0 },
+  });
+  expect(saved.ok()).toBe(true);
+  const refreshed = page.waitForResponse(url, { timeout: 3000 });
+  await page.evaluate(() => window.dispatchEvent(new Event("focus")));
+  expect((await (await refreshed).json()).answer).not.toBeNull();
+  await page.getByRole("button", { name: /Próxima questão/ }).click();
+  await expect(page).toHaveTitle(TITLES.question(2));
+  await expect(page.locator(".verdict")).toHaveText("✓ Você acertou.");
+});
+
+test("um recorte indisponível mantém a prova e a transcrição acessíveis", async ({ page }) => {
+  const url = "/api/question-images/" + "e".repeat(64) + ".webp";
+  await page.route("**/api/questions/*", async route => {
+    const response = await route.fetch();
+    const question = await response.json();
+    const images = [{ url, width: 32, height: 32, page: 1 }];
+    await route.fulfill({ response, json: { ...question, presentation: "IMAGE", images } });
+  });
+  await page.route("**" + url, route => route.fulfill({ status: 404 }));
+  await page.goto(ORIGIN + EDITION + "/q1");
+  await expect(page.locator(".question-images .missing")).toContainText("não carregou");
+  await page.getByRole("button", { name: "Ler em texto" }).click();
+  await expect(page.getByText(/enunciado da questão 1, longo/).first()).toBeVisible();
+  await expect(page.locator("app-question-content a").first()).toBeVisible();
+});
+
+test("a correção fica na tela até chegar a próxima questão e a edição sobrevive à recarga", async ({ page }) => {
   let release!: () => void;
   const ready = new Promise<void>(resolve => { release = resolve; });
   await page.route("**/editions/*/questions/3", async route => {
     await ready;
     await route.continue();
   }, { times: 1 });
+  await page.goto(ORIGIN + EDITION + "/q2");
+  await page.getByRole("radio").last().check();
+  await page.keyboard.press("Enter");
   await page.getByRole("button", { name: /Próxima questão/ }).click();
   await expect(page.locator(".dock")).toContainText("Abrindo");
   await expect(page.locator(".verdict")).toBeVisible();

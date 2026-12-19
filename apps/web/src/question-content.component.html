@@ -40,6 +40,7 @@
           <p class="missing" role="alert">O recorte da página {{ image.page }} não carregou. Abra a prova oficial ou use “Ler em texto” para consultar a transcrição automática.</p>
         } @else {
           <img
+            (load)="i === 0 && loadedOriginal.set(image.url)"
             (error)="unavailable(image.url)"
             [src]="image.url"
             [width]="image.width"
@@ -50,6 +51,14 @@
             [alt]="imageAlt(i)"
             tabindex="-1" (click)="zoom.open($event, i)"
           />
+          @if (assistReading && variant === "page" && i === 0 && loadedOriginal() !== image.url) {
+            @defer (on timer(200ms)) {
+              <span class="original-loading" role="status">
+                @if (source) { <span class="visually-hidden">Questão {{ source.questionNumber }}.&nbsp;</span> }
+                Carregando original…
+              </span>
+            }
+          }
         }
       }
     </div>

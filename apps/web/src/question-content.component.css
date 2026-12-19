@@ -147,10 +147,24 @@
 }
 
 :host(.study) .question-images {
+  position: relative;
   border: none;
   padding: 0;
   background: var(--color-paper);
   justify-items: center;
+}
+/* O aviso ocupa a primeira imagem sem alterar a altura da folha. */
+.original-loading {
+  position: absolute;
+  grid-area: 1 / 1;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  background: var(--color-study-soft);
+  border-radius: var(--radius-sm);
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+  pointer-events: none;
 }
 :host(.study) .question-source {
   margin-bottom: var(--space-3);
