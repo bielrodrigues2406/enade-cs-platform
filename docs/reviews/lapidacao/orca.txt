@@ -17,3 +17,11 @@ Orca em português · Chromium a 390 px · trechos da saída do Speech Dispatche
 20:03:44.186055 Questões salvas botão.
 20:03:44.666697 Assunto, prova, curso ou ano entrada Prova, curso, ano ou assunto.
 20:03:45.214177 Onde buscar caixa de combinação Todo o acervo.
+
+Menu e Flashcards · Chromium a 390 px
+22:55:25.481864 Prova aberta: ENADE Computação. Trocar de prova botão.
+22:55:26.588842 ENADE Computação Trocar de prova botão.
+22:55:29.492883 Ver prova ENADE Computação link.
+22:55:33.941494 Mostrar resposta botão.
+22:55:40.323691 Errei 10 min botão.
+22:55:40.988691 Difícil 1 dia botão.

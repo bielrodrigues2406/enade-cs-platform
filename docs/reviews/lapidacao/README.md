@@ -31,3 +31,9 @@ Na volta a 1440 px com cookie em `Path=/`, com e sem questão para retomar, o CL
 - O Orca 48.1 no Chromium a 390 px anunciou a Q37, o índice, as alternativas, “Você marcou D. A contagem de acertos segue o Inep.”, a capa e a busca. [Trechos da saída de fala em português](orca.txt).
 - A auditoria inicial encontrou rolagem lateral no treino, no simulado e em uma lição com texto a 125%. A correção restringe a largura da legenda à versão visível e permite quebrar títulos longos na Biblioteca. O contraste mínimo medido nas avaliações dos cartões passou de 4,31 para 5,23 em repouso.
 - A validação cobre os fluxos descritos. Ainda falta conferir em iPhone com VoiceOver e em Android com TalkBack.
+
+## Conferência após a gravação
+
+O [ajuste do menu e de Salvas](https://github.com/bielrodrigues2406/enade-cs-platform/tree/c6b40219cf046ef302c8b756145b8527e2ae9d0e) preserva os nomes visíveis no comando por voz. Na saída do Orca, “Trocar de prova” aparecia duas vezes ao focar a família. Agora o título auxiliar só aparece na lateral recolhida. O teste de Discursivas também passou a exigir o número da questão simulada.
+
+Os 16 testes direcionados de navegação e mensagens passaram no último ajuste. Na cópia conjunta anterior a esse ajuste, 91 testes de produção passaram. Ainda há alertas automáticos sobre nomes de capas e os indicadores “Novo” e “Aa”. O comando por voz em aparelho físico continua sem validação.
