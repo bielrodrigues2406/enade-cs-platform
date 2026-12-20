@@ -88,8 +88,10 @@ const LIMIT = {
 } as const;
 
 // Controle (menos a quebra de linha), formatação invisível, como o hífen
-// condicional e as marcas de direção, e separadores de linha Unicode.
-const FORBIDDEN = /[\u0000-\u0009\u000b-\u001f\u007f-\u009f\p{Cf}\u2028\u2029]/u;
+// condicional e as marcas de direção, separadores de linha Unicode, uso
+// privado (glifo de fonte de símbolos, que aparece como caixa vazia) e
+// substituto isolado.
+const FORBIDDEN = /[\u0000-\u0009\u000b-\u001f\u007f-\u009f\p{Cf}\u2028\u2029\p{Co}\p{Cs}]/u;
 
 /** Onde a quebra de linha vale: em nenhum lugar, dentro de parágrafo (poema, endereço) ou em código. */
 type Lines = "none" | "paragraph" | "code";
@@ -97,7 +99,7 @@ type Lines = "none" | "paragraph" | "code";
 function plainText(value: unknown, label: string, max: number, lines: Lines, empty = false): string {
   if (typeof value !== "string" || value.length > max)
     return fail(`${label}: informe um texto de até ${max} caracteres.`, 400);
-  if (FORBIDDEN.test(value)) fail(`${label}: tabulação, \\r ou caractere invisível no texto.`, 400);
+  if (FORBIDDEN.test(value)) fail(`${label}: tabulação, \\r, caractere invisível ou de uso privado no texto.`, 400);
   if (value !== value.normalize("NFC")) fail(`${label}: use texto em NFC.`, 400);
   if (!value && !empty) fail(`${label}: texto vazio.`, 400);
   if (lines === "none" && value.includes("\n")) fail(`${label}: quebra de linha fora de parágrafo ou código.`, 400);

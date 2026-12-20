@@ -51,8 +51,9 @@ test("aceita os seis tipos de bloco e devolve o conteúdo em forma canônica", (
 test("trata sinais de HTML como texto e recusa caracteres invisíveis ou de controle", () => {
   const html = "TEST ONLY <script>alert(1)</script> & <b>negrito</b>";
   assert.equal((parseItem([{ kind: "paragraph", text: html }]).blocks[0] as { text: string }).text, html);
-  for (const text of ["com\ttabulação", "com\r\nretorno", "hífen\u00adcondicional", "direção\u202eoposta", "sem\u200bespaço"])
-    rejects([{ kind: "paragraph", text }], /tabulação, \\r ou caractere invisível/);
+  for (const text of ["com\ttabulação", "com\r\nretorno", "hífen\u00adcondicional", "direção\u202eoposta", "sem\u200bespaço",
+    "chave\uf07d de símbolo", "substituto\ud800isolado"])
+    rejects([{ kind: "paragraph", text }], /tabulação, \\r, caractere invisível ou de uso privado/);
   rejects([{ kind: "paragraph", text: "cafe\u0301" }], /NFC/);
 });
 
