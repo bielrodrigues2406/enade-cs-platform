@@ -64,8 +64,16 @@ function swapPreview(root: HTMLElement, preview: HTMLElement | null): void {
   }
   if (!hadFocus) return;
   const sameEdition = href && [...root.querySelectorAll<HTMLAnchorElement>(".vt-book")].find(a => a.href === href);
-  if (focused?.classList.contains("in-stage")) root.querySelector<HTMLElement>(".in-pile")?.focus();
-  else if (focused?.classList.contains("in-browse")) root.querySelector<HTMLElement>(".in-browse")?.focus();
-  else if (sameEdition) sameEdition.focus();
+  // Na retomada não há leque. Preserve o destino de quem já tabulou
+  // até a capa ou "Ver provas", sem levar o Enter para outra questão.
+  if (focused?.classList.contains("in-stage")) {
+    const front = root.querySelector<HTMLElement>("a.in-pile");
+    if (front) return front.focus();
+  }
+  if (focused?.classList.contains("in-browse")) {
+    const browse = root.querySelector<HTMLElement>(".in-browse, #todas-as-provas");
+    if (browse) return browse.focus();
+  }
+  if (sameEdition) sameEdition.focus();
   else document.getElementById("content")?.focus({ preventScroll: true });
 }
