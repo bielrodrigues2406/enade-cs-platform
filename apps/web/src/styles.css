@@ -395,14 +395,6 @@ header {
 .brand-ribbon {
   fill: var(--cobalt-100);
 }
-/* Sobre a capa escura, o caderno fica claro. */
-.account-cover-mark .brand-cover {
-  fill: var(--color-on-cover);
-}
-.brand-mark.is-large {
-  width: 56px;
-  height: 56px;
-}
 /* Cor de cada família de prova: estante, menu, dossiê e páginas públicas. */
 [data-exam] {
   --color-family: var(--blue-700);
@@ -1283,71 +1275,8 @@ fieldset:disabled .option:active {
   border-radius: 999px;
   font-size: var(--text-base);
 }
-.account-cover {
-  position: sticky;
-  top: var(--header-height);
-  align-self: start;
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  min-height: calc(100vh - var(--header-height));
-  height: auto;
-  padding: clamp(40px, 6vw, 88px);
-  border: 0;
-  background:
-    var(--color-cover);
-  color: var(--color-on-cover);
-  overflow: hidden;
-}
-.account-cover-mark {
-  margin: 0 0 var(--space-8);
-  font-family: var(--font-mono);
-  font-size: var(--text-2xl);
-  font-weight: 700;
-  color: var(--color-highlight);
-}
-.account-cover-quote {
-  max-width: 22ch;
-  margin: 0;
-  font-size: clamp(1.6rem, 1.2rem + 1.4vw, 2.4rem);
-  font-weight: 650;
-  line-height: 1.15;
-  letter-spacing: -0.025em;
-}
-.account-cover-list {
-  margin: var(--space-10) 0 0;
-  padding: 0;
-  list-style: none;
-  border-top: 1px solid color-mix(in srgb, var(--color-on-cover) 18%, transparent);
-}
-.account-cover-list li {
-  padding: var(--space-4) 0;
-  border-bottom: 1px solid color-mix(in srgb, var(--color-on-cover) 18%, transparent);
-  color: color-mix(in srgb, var(--color-on-cover) 86%, transparent);
-}
-@media (prefers-reduced-motion: no-preference) {
-  .account-form-side > * {
-    animation: account-fade 600ms var(--ease-out) both;
-  }
-  .account-cover-quote {
-    animation: account-rise var(--spring-gentle-duration) var(--spring-gentle) both;
-  }
-}
-@keyframes account-fade {
-  from { opacity: 0; transform: translateY(14px); }
-}
-@keyframes account-rise {
-  from { transform: translateY(105%); }
-}
 @media (max-width: 860px) {
-  .account-page {
-    grid-template-columns: minmax(0, 1fr);
-  }
-  .account-cover {
-    position: static;
-    min-height: 0;
-    padding: var(--space-10) var(--space-6);
-  }
+  .account-page { grid-template-columns: minmax(0, 1fr); }
 }
 .account-intro {
   font-size: var(--text-lg);

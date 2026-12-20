@@ -309,6 +309,13 @@ test("account forms validate and reflow at 320/390/768/1440 CSS pixels", async (
         () => document.documentElement.scrollWidth <= innerWidth,
       ),
     ).toBe(true);
+    const cover = page.locator(".account-cover");
+    if (width === 1440) {
+      await expect(cover).toBeVisible();
+      await expect(cover).toHaveAttribute("aria-hidden", "true");
+    } else {
+      await expect(cover).toBeHidden();
+    }
     await page.screenshot({
       path: `test-results/account-register-${width}.png`,
       fullPage: true,
