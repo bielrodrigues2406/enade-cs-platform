@@ -21,6 +21,7 @@ Status: **proposta** (LEIT-1a, 20/12/2026). Passa a aceita no merge, depois da r
 - A tabela `question_reading` tem como chave `editorial_question.id` e só aceita questão oficial. Uma chave estrangeira composta para `editorial_question(id, origin)` garante isso no banco.
 - A leitura transcreve a questão N impressa na prova S. Esse texto é o mesmo em todas as versões da questão lógica, porque prova, número e impressão não mudam entre versões. Uma versão nova, por exemplo com outra explicação, mantém a leitura.
 - Publicar, corrigir ou retirar uma leitura não toca em `question_version`, `question_option`, `question_version_image` nem no gabarito. Letras e gabarito nunca mudam.
+- A tabela `question_reading_decision` guarda a última conferência aplicada a cada questão, aprovação ou bloqueio, também depois da retirada. Uma chave estrangeira adiada para o commit garante que a leitura publicada é a da última aprovação.
 - **Não é `editorial_revision` nem versão nova.**
   - `editorial_revision` é a trava otimista dos rascunhos da curadoria (migration 003). Versão publicada não muda.
   - Versão nova por leitura apagaria do banco a marca de respondida de cada estudante naquela questão. Também multiplicaria versões para uma mudança de apresentação.
@@ -64,8 +65,9 @@ type ReadingOption = { letter: string; blocks: ReadingBlock[] };
 - **Extrator:** commita a leitura em `data/question-readings/<prova>.json` e as figuras em `data/question-reading-figures/<prova>/`. O `npm run crop:readings` recorta as figuras das caixas informadas, registra pixels e SHA-256 no arquivo e o valida como a publicação ([formato e convenções](../data/question-readings/README.md)).
 - **Conferente:** outro agente, em outro harness (ADR-010 e regra de harness de 03/12). Confere cada questão bloco a bloco contra o PDF: ordem, indentação de código, células de tabela, texto alternativo de figura, numeração das afirmativas e alternativas. Grava `data/question-reading-reviews/<prova>.json` com o SHA-256 do arquivo de leitura e o veredito de cada questão.
 - **Publicação:** `npm run publish:readings -- --review <arquivo>` valida tudo e grava numa transação.
-  - A leitura só entra em questão com versão atual publicada e com as mesmas letras da versão.
-  - Republicar o mesmo conteúdo não muda nada (resumo SHA-256).
+  - A leitura só entra em questão com versão atual publicada e com as mesmas letras da versão, comparadas posição a posição.
+  - Vale a conferência mais nova de cada questão. A publicação recusa conferência anterior à última aplicada e outra do mesmo horário com decisão diferente. Reaplicar a mesma conferência não muda nada.
+  - Republicar o mesmo conteúdo não muda nada (resumo SHA-256) e não gera evento, mas repõe a figura que falte no disco.
   - Conteúdo aprovado e diferente substitui a leitura.
   - Questão bloqueada perde a leitura publicada e volta a ficar sem leitura.
   - Cada mudança gera um evento `READING_PUBLISHED` ou `READING_WITHDRAWN` em `editorial_event`, com o agente.
@@ -86,6 +88,7 @@ type QuestionReadingView = {
 
 - Com `NONE`, os três arrays vêm vazios.
 - Com `CONFERRED`, as letras de `reading.options` são as de `options`, na mesma ordem. A publicação confere as letras da versão atual. Ao servir, a API confere de novo: uma tentativa antiga pode apontar para outra versão, e versão com outras letras recebe `NONE`.
+- Blocos, alternativas e figuras saem de uma única consulta, portanto do mesmo instante. Uma troca ou retirada concorrente nunca mistura duas publicações.
 - Questão de família desligada recebe `NONE`, como já acontece com os recortes.
 - A prévia pública e `GET /api/tracks/:trackId/editions/:segment/questions/:number` continuam com o texto atual. Levar a leitura para lá é tarefa separada, depois do LEIT-1b.
 
@@ -109,7 +112,7 @@ A extração de prova nova passa a gerar a leitura junto com os recortes, e a co
 - **O trabalho de extração cresce:** blocos, figuras e texto alternativo. A conferência bloco a bloco é o LEIT-1b.
 - **Busca e prévia pública ainda usam a extração bruta.**
 - **Não há marca dentro do texto.** Na Q22 do piloto, o sublinhado das chaves primárias é o próprio conteúdo da questão, e texto puro não o representa. A questão fica sem leitura e continua com o recorte da página. Uma marca de trecho no contrato será avaliada se o caso se repetir.
-- **Reverter:** apagar as linhas de `question_reading` (as figuras saem em cascata) faz a API devolver `NONE`. Nenhum dado de estudante depende da leitura.
+- **Reverter:** apagar as linhas de `question_reading` (as figuras saem em cascata) faz a API devolver `NONE`. O bootstrap publica a leitura de novo enquanto a conferência estiver liberada; para retirá-la de vez, vale uma conferência nova com bloqueio. Nenhum dado de estudante depende da leitura.
 
 ## Alternativas consideradas
 

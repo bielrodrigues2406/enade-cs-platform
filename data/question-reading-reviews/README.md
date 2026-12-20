@@ -41,7 +41,8 @@ Abra o PDF oficial e, em cada questão listada, compare a leitura bloco a bloco 
 - **`readingSha256`:** a saída de `sha256sum data/question-readings/<prova>.json`. Qualquer mudança no arquivo invalida a conferência inteira. A publicação responde `409` e o teste `tests/question-reading-data.test.ts` falha para conferência liberada.
 - **`reviewer` e `harness`:** letras minúsculas, dígitos e hífen. Os dois precisam ser diferentes do `extractor` e do `harness` da leitura.
 - **Itens processados:** só as questões listadas. `APPROVED` publica a leitura, ou a mantém quando o conteúdo é o mesmo. `BLOCKED` exige `reason` e retira a leitura já publicada da questão.
-- **Depois de um bloqueio:** o extrator corrige a leitura e roda `npm run crop:readings` de novo. A nova conferência usa o SHA-256 do arquivo corrigido.
+- **`reviewedAt`:** vale a conferência mais nova de cada questão, também depois de um bloqueio. A publicação recusa a questão quando a conferência é anterior à última aplicada a ela, ou quando outra do mesmo horário decidiu outra coisa. Reaplicar a mesma conferência não muda nada.
+- **Depois de um bloqueio:** o extrator corrige a leitura e roda `npm run crop:readings` de novo. A nova conferência usa o SHA-256 do arquivo corrigido e um `reviewedAt` posterior.
 
 ## Publicar
 
