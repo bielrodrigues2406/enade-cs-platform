@@ -209,7 +209,9 @@ async function publishItem(client: PoolClient, ctx: Context, key: string, notes:
 /** Bloqueada na conferência: a leitura publicada sai, e a questão volta ao recorte. */
 async function withdrawItem(client: PoolClient, ctx: Context, key: string, reason: string): Promise<Outcome> {
   const question = await officialQuestion(client, ctx.examSourceId, key);
-  if (!question) return "blocked";
+  // Sem a questão não há onde guardar a decisão, e uma aprovação anterior
+  // passaria depois da publicação dela. Por isso a recusa explícita.
+  if (!question) return { rejected: "questão ainda não publicada: o bloqueio não fica registrado" };
   const decision: Decision = { verdict: "BLOCKED", digest: null };
   const conflict = await decisionConflict(client, question.id, ctx.review, decision);
   if (conflict) return { rejected: conflict };

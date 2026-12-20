@@ -360,7 +360,7 @@ test("questão bloqueada perde a leitura publicada e volta ao recorte", async ()
   assert.deepEqual(detail.reading, { status: "NONE", blocks: [], options: [], figures: [] });
 });
 
-test("recusa leitura sem questão publicada, com outras letras ou sem conferência independente", async () => {
+test("recusa leitura ou bloqueio sem questão publicada, com outras letras ou sem conferência independente", async () => {
   const exam = await publishedExam();
   const missing = readingInput(exam, { verdicts: [
     { key: "Q2", verdict: "APPROVED" },
@@ -373,6 +373,9 @@ test("recusa leitura sem questão publicada, com outras letras ou sem conferênc
     { key: "Q2", reason: "questão sem versão publicada" },
     { key: "Q3", reason: "questão ausente do arquivo de leitura" },
   ]);
+  // Sem a questão, o bloqueio não teria onde ficar e não barraria uma aprovação anterior depois.
+  const early = await publishReadings(readingInput(exam, { verdicts: [{ key: "Q2", verdict: "BLOCKED", reason: "TEST ONLY" }] }));
+  assert.deepEqual([early.blocked, early.rejected], [[], [{ key: "Q2", reason: "questão ainda não publicada: o bloqueio não fica registrado" }]]);
 
   const letters = readingInput(exam);
   letters.reading.items[0].options = options(4);

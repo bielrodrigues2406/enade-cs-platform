@@ -128,6 +128,16 @@ test("a conferência exige outro agente, outro harness e a mesma leitura", () =>
   assert.throws(() => parseReadingReview(review({ items: [{ key: "Q1", verdict: "OK" }] })), /Veredito/);
 });
 
+test("a data da conferência é um instante com fuso e existe no calendário", () => {
+  // Sem fuso, o mesmo texto mudaria de instante com o fuso da conexão e trocaria a ordem das conferências.
+  for (const reviewedAt of ["2026-12-20T12:00:00", "2026-12-20", "2026-12-20 12:00:00Z", "2026-12-20T12:00Z", 1797768000000])
+    assert.throws(() => parseReadingReview(review({ reviewedAt })), /use data, hora e Z ou deslocamento/, String(reviewedAt));
+  for (const reviewedAt of ["2026-02-30T12:00:00Z", "2026-12-20T24:00:00Z", "2026-12-20T12:00:00+24:00"])
+    assert.throws(() => parseReadingReview(review({ reviewedAt })), /inexistente no calendário/, reviewedAt);
+  for (const reviewedAt of ["2026-12-20T09:00:00-03:00", "2026-12-20T12:00:00.123456Z", "2028-02-29T12:00:00Z"])
+    assert.equal(parseReadingReview(review({ reviewedAt })).reviewedAt, reviewedAt);
+});
+
 test("o resumo muda só quando o conteúdo publicado muda", () => {
   const first = parseItem([{ kind: "paragraph", text: "TEST ONLY enunciado" }]);
   const same = parseItem([{ kind: "paragraph", text: "TEST ONLY enunciado" }]);

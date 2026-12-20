@@ -240,6 +240,28 @@ function parseVerdict(raw: unknown, keys: Set<string>): ReadingVerdict {
   return { key, verdict: "APPROVED", notes };
 }
 
+/** Instante ISO 8601 com data, hora e Z ou deslocamento explícito. */
+const INSTANT = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2}):(\d{2})(?:\.\d{1,6})?(?:Z|[+-](\d{2}):(\d{2}))$/;
+
+/**
+ * Horário da conferência, que ordena as decisões de cada questão. Sem fuso, o
+ * mesmo texto mudaria de instante com o fuso da conexão; a data precisa
+ * existir no calendário.
+ */
+function parseInstant(value: unknown): string {
+  const match = typeof value === "string" ? INSTANT.exec(value) : null;
+  if (!match) return fail("Data da conferência da leitura inválida: use data, hora e Z ou deslocamento, como 2026-12-21T12:00:00Z.", 400);
+  const [year, month, day, hour, minute, second] = match.slice(1, 7).map(Number);
+  const [offsetHour, offsetMinute] = [match[7], match[8]].map((part) => Number(part ?? 0));
+  const date = new Date(Date.UTC(year, month - 1, day));
+  if (
+    date.getUTCFullYear() !== year || date.getUTCMonth() !== month - 1 || date.getUTCDate() !== day ||
+    hour > 23 || minute > 59 || second > 59 || offsetHour > 23 || offsetMinute > 59
+  )
+    fail("Data da conferência da leitura inexistente no calendário.", 400);
+  return match[0];
+}
+
 /** Arquivo do conferente (`data/question-reading-reviews/<prova>.json`). */
 export function parseReadingReview(value: unknown): ParsedReadingReview {
   const input = closedRecord(
@@ -247,9 +269,7 @@ export function parseReadingReview(value: unknown): ParsedReadingReview {
     ["document", "examSha256", "readingSha256", "reviewer", "harness", "reviewedAt", "items"],
     "Conferência da leitura",
   );
-  const reviewedAt = input.reviewedAt;
-  if (typeof reviewedAt !== "string" || reviewedAt.length > 40 || Number.isNaN(Date.parse(reviewedAt)))
-    fail("Data da conferência da leitura inválida.", 400);
+  const reviewedAt = parseInstant(input.reviewedAt);
   const keys = new Set<string>();
   return {
     document: matching(input.document, DOCUMENT, "Prova da conferência"),
@@ -257,7 +277,7 @@ export function parseReadingReview(value: unknown): ParsedReadingReview {
     readingSha256: matching(input.readingSha256, SHA, "SHA-256 da leitura"),
     reviewer: matching(input.reviewer, AGENT, "Agente conferente"),
     harness: matching(input.harness, AGENT, "Harness do conferente"),
-    reviewedAt: reviewedAt as string,
+    reviewedAt,
     items: list(input.items, "Questões conferidas", 1, 1000).map((raw) => parseVerdict(raw, keys)),
   };
 }
