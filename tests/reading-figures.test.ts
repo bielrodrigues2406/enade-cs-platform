@@ -1,10 +1,10 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
-import { mkdir, mkdtemp, readdir, readFile, rm, writeFile } from "node:fs/promises";
+import { mkdir, mkdtemp, readdir, readFile, rename, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import path from "node:path";
-import { cropReadingFigures, type ReadingFigurePaths } from "../scripts/lib/reading-figures.js";
+import { cropReadingFigures, replaceOutputs, type ReadingFigurePaths } from "../scripts/lib/reading-figures.js";
 import { minimalPdf } from "./minimal-pdf.js";
 
 // Recorte das figuras da leitura (ADR-021) sobre PDF sintético TEST ONLY: uma
@@ -57,6 +57,7 @@ test("duas execuções seguidas gravam a mesma caixa e os mesmos bytes", async (
     assert.equal(await readFile(paths.reading, "utf8"), first.reading);
     assert.deepEqual(await readFile(figure), first.figure);
     assert.deepEqual(await readdir(path.dirname(paths.figures)), [DOCUMENT]);
+    assert.deepEqual(await readdir(path.dirname(paths.reading)), [`${DOCUMENT}.json`]);
   } finally {
     await rm(root, { recursive: true, force: true });
   }
@@ -83,6 +84,42 @@ test("um erro deixa as figuras e o arquivo de leitura anteriores como estavam", 
     assert.deepEqual(await readFile(figure), previous);
     assert.equal(await readFile(paths.reading, "utf8"), JSON.stringify(unused));
     assert.deepEqual(await readdir(path.dirname(paths.figures)), [DOCUMENT]);
+    assert.deepEqual(await readdir(path.dirname(paths.reading)), [`${DOCUMENT}.json`]);
+  } finally {
+    await rm(root, { recursive: true, force: true });
+  }
+});
+
+test("se a troca do arquivo de leitura falhar, as figuras anteriores voltam", async () => {
+  const root = await mkdtemp(path.join(tmpdir(), "enade-reading-swap-"));
+  const target = { figures: path.join(root, "figures", DOCUMENT), reading: path.join(root, "readings", `${DOCUMENT}.json`) };
+  const staged = { figures: `${target.figures}.staging-test`, reading: `${target.reading}.test.tmp` };
+  // A falha vem da função de troca, e não de permissão: o teste vale também para quem roda como root.
+  const failOnReading = async (from: string, to: string) => {
+    if (to === target.reading) throw Object.assign(new Error("TEST ONLY: falha ao trocar o arquivo de leitura"), { code: "EACCES" });
+    await rename(from, to);
+  };
+  const prepare = async () => {
+    await mkdir(staged.figures, { recursive: true });
+    await writeFile(path.join(staged.figures, "Q1-f1.webp"), "TEST ONLY figura nova");
+    await mkdir(path.dirname(target.reading), { recursive: true });
+    await writeFile(staged.reading, "TEST ONLY leitura nova");
+  };
+  try {
+    // Sem saídas anteriores, a pasta nova não fica no lugar sem o arquivo de leitura.
+    await prepare();
+    await assert.rejects(replaceOutputs(staged, target, failOnReading), /TEST ONLY: falha ao trocar/);
+    assert.deepEqual(await readdir(path.dirname(target.figures)), []);
+
+    // Com saídas anteriores, as figuras voltam e o arquivo de leitura fica como estava.
+    await mkdir(target.figures);
+    await writeFile(path.join(target.figures, "Q1-f1.webp"), "TEST ONLY figura anterior");
+    await writeFile(target.reading, "TEST ONLY leitura anterior");
+    await prepare();
+    await assert.rejects(replaceOutputs(staged, target, failOnReading), /TEST ONLY: falha ao trocar/);
+    assert.equal(await readFile(path.join(target.figures, "Q1-f1.webp"), "utf8"), "TEST ONLY figura anterior");
+    assert.equal(await readFile(target.reading, "utf8"), "TEST ONLY leitura anterior");
+    assert.deepEqual(await readdir(path.dirname(target.figures)), [DOCUMENT]);
   } finally {
     await rm(root, { recursive: true, force: true });
   }
