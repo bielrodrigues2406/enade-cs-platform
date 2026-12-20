@@ -6,41 +6,41 @@ import type { QuestionReadingView, ReadingBlock, ReadingOption } from "./questio
 /** Questão sem leitura conferida: o cliente mostra o recorte, como antes da ADR-021. */
 export const noReading = (): QuestionReadingView => ({ status: "NONE", blocks: [], options: [], figures: [] });
 
-type ReadingRow = { versionId: string; questionId: string; blocks: ReadingBlock[]; options: ReadingOption[] };
-type FigureRow = QuestionImage & { questionId: string };
+type ReadingRow = { versionId: string; blocks: ReadingBlock[]; options: ReadingOption[]; figures: QuestionImage[] };
 
 /**
  * Leitura conferida de cada versão pedida. A leitura é da questão lógica, então
  * vale para as versões dela (ADR-021), desde que a versão tenha as mesmas
- * letras: a publicação só confere as da versão atual, e uma tentativa antiga
- * pode apontar para outra. Versão sem leitura válida fica fora do mapa.
+ * letras, na mesma ordem: a publicação só confere as da versão atual, e uma
+ * tentativa antiga pode apontar para outra. Versão sem leitura válida fica
+ * fora do mapa.
+ *
+ * Blocos e figuras saem da mesma consulta, portanto do mesmo instante: uma
+ * retirada ou troca concorrente nunca devolve blocos de uma publicação com as
+ * figuras de outra.
  */
 export async function readingsForVersions(
   versionIds: readonly string[],
   client?: PoolClient,
 ): Promise<Map<string, QuestionReadingView>> {
   if (!versionIds.length) return new Map();
-  const query = client ?? db;
-  const readings = (await query.query<ReadingRow>(
-    `SELECT v.id AS "versionId",r.question_id AS "questionId",r.blocks,r.options
+  const rows = (await (client ?? db).query<ReadingRow>(
+    `SELECT v.id AS "versionId",r.blocks,r.options,
+       COALESCE((SELECT json_agg(json_build_object('sha256',f.asset_sha256,'page',f.source_page,'width',a.width,'height',a.height)
+                   ORDER BY f.position)
+                 FROM question_reading_figure f JOIN question_asset a ON a.sha256=f.asset_sha256
+                 WHERE f.question_id=r.question_id),'[]') AS figures
      FROM question_version v JOIN question_reading r ON r.question_id=v.question_id
      WHERE v.id=ANY($1::text[])
-       AND (SELECT string_agg(o.id,',' ORDER BY o.position) FROM question_option o WHERE o.question_id=v.id)
-         = (SELECT string_agg(e.option->>'letter',',' ORDER BY e.n) FROM jsonb_array_elements(r.options) WITH ORDINALITY AS e(option,n))`,
+       AND ARRAY(SELECT o.id FROM question_option o WHERE o.question_id=v.id ORDER BY o.position)
+         = ARRAY(SELECT e.option->>'letter' FROM jsonb_array_elements(r.options) WITH ORDINALITY AS e(option,n) ORDER BY e.n)`,
     [versionIds],
   )).rows;
-  if (!readings.length) return new Map();
-  const figures = (await query.query<FigureRow>(
-    `SELECT f.question_id AS "questionId",f.asset_sha256 AS sha256,f.source_page AS page,a.width,a.height
-     FROM question_reading_figure f JOIN question_asset a ON a.sha256=f.asset_sha256
-     WHERE f.question_id=ANY($1::text[]) ORDER BY f.question_id,f.position`,
-    [[...new Set(readings.map((reading) => reading.questionId))]],
-  )).rows;
-  return new Map(readings.map((reading): [string, QuestionReadingView] => [reading.versionId, {
+  return new Map(rows.map((row): [string, QuestionReadingView] => [row.versionId, {
     status: "CONFERRED",
-    blocks: reading.blocks,
-    options: reading.options,
-    figures: figures.filter((figure) => figure.questionId === reading.questionId).map(imageView),
+    blocks: row.blocks,
+    options: row.options,
+    figures: row.figures.map(imageView),
   }]));
 }
 

@@ -2,6 +2,24 @@
 -- questão lógica: a questão N impressa na prova S tem o mesmo texto em todas
 -- as versões. Publicar, corrigir ou retirar a leitura não toca na versão, nas
 -- alternativas, nos recortes de página nem no gabarito.
+
+-- Última conferência aplicada a cada questão, guardada também depois da
+-- retirada. Uma conferência anterior ou conflitante não desfaz a decisão mais
+-- nova, e reaplicar a mesma decisão não muda nada.
+CREATE TABLE question_reading_decision (
+  question_id text PRIMARY KEY,
+  origin text NOT NULL DEFAULT 'OFFICIAL' CHECK (origin = 'OFFICIAL'),
+  verdict text NOT NULL CHECK (verdict IN ('APPROVED', 'BLOCKED')),
+  -- Resumo da leitura aprovada; a decisão de bloqueio não tem.
+  reading_digest text CHECK (reading_digest ~ '^[a-f0-9]{64}$'),
+  reviewer text NOT NULL CHECK (reviewer ~ '^[a-z][a-z0-9-]{1,39}$'),
+  reviewed_at timestamptz NOT NULL,
+  decided_at timestamptz NOT NULL DEFAULT clock_timestamp(),
+  CHECK ((verdict = 'APPROVED') = (reading_digest IS NOT NULL)),
+  UNIQUE (question_id, reading_digest),
+  FOREIGN KEY (question_id, origin) REFERENCES editorial_question(id, origin) ON DELETE CASCADE
+);
+
 -- Blocos e alternativas são texto puro, validados na publicação
 -- (apps/api/src/question-reading.ts); o banco confere forma e tamanho.
 CREATE TABLE question_reading (
@@ -18,7 +36,13 @@ CREATE TABLE question_reading (
   published_at timestamptz NOT NULL DEFAULT clock_timestamp(),
   CHECK (extractor <> reviewer),
   CHECK (octet_length(blocks::text) + octet_length(options::text) <= 131072),
-  FOREIGN KEY (question_id, origin) REFERENCES editorial_question(id, origin) ON DELETE CASCADE
+  FOREIGN KEY (question_id, origin) REFERENCES editorial_question(id, origin) ON DELETE CASCADE,
+  -- A leitura publicada é sempre a da última aprovação. O banco confere isso
+  -- no commit, porque a publicação grava a leitura e a decisão na mesma
+  -- transação.
+  CONSTRAINT question_reading_is_last_approval
+    FOREIGN KEY (question_id, reading_digest) REFERENCES question_reading_decision(question_id, reading_digest)
+    DEFERRABLE INITIALLY DEFERRED
 );
 
 -- Figuras recortadas do mesmo PDF, na ordem do índice usado pelos blocos

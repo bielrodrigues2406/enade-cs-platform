@@ -4,6 +4,7 @@ import { createHash, randomUUID } from "node:crypto";
 import { mkdtemp, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import path from "node:path";
+import type { PoolClient } from "pg";
 import type { CatalogDocument } from "../apps/api/src/source-catalog.js";
 
 // Fixtures sintéticos (TEST ONLY): a questão sai pela publicação assistida e
@@ -17,7 +18,7 @@ const { createApp, db } = await import("../apps/api/src/main.js");
 const { publishAssisted } = await import("../apps/api/src/assisted-publication.js");
 const { publishReadings } = await import("../apps/api/src/question-reading-publication.js");
 const { readingsForVersions } = await import("../apps/api/src/question-reading-view.js");
-const { webpSize } = await import("../apps/api/src/question-images.js");
+const { assetPath, webpSize } = await import("../apps/api/src/question-images.js");
 
 const PAGE = Buffer.from("UklGRh4AAABXRUJQVlA4TBEAAAAvAkAAAAdQs840s/+BiOh/AAA=", "base64");
 const FIGURE = Buffer.from("UklGRh4AAABXRUJQVlA4TBEAAAAvBMAAAAfQmWbWrP+BiOh/AAA=", "base64");
@@ -115,11 +116,14 @@ async function publishedExam() {
 }
 
 type Exam = Awaited<ReturnType<typeof publishedExam>>;
-const figures: Record<string, Buffer> = {};
+const TEXT = "TEST ONLY: enunciado com <b>sinais</b> que são texto.";
+const reviewedOn = (day: number) => `2026-12-${day}T12:00:00Z`;
+const BLOCK_Q1 = { key: "Q1", verdict: "BLOCKED", reason: "TEST ONLY: linha 2 do código trocada" };
+type ReadingOptions = { text?: string; figure?: Buffer; reviewedAt?: string; verdicts?: unknown[] };
 
 /** Leitura do extrator e conferência de outro agente, prontas para publicar. */
-function readingInput(exam: Exam, text = "TEST ONLY: enunciado com <b>sinais</b> que são texto.", verdicts?: unknown[]) {
-  figures["Q1-f1.webp"] = FIGURE;
+function readingInput(exam: Exam, { text = TEXT, figure = FIGURE, reviewedAt = reviewedOn(20), verdicts }: ReadingOptions = {}) {
+  const files: Record<string, Buffer> = { "Q1-f1.webp": figure };
   const reading = {
     document: exam.exam.id, examSha256: exam.exam.sha256, extractor: "claude", harness: "claude-code",
     items: [{
@@ -130,24 +134,63 @@ function readingInput(exam: Exam, text = "TEST ONLY: enunciado com <b>sinais</b>
         { kind: "figure", image: 0, alt: "TEST ONLY: grafo com os vértices A e B." },
       ],
       options: options(),
-      figures: [crop("Q1-f1.webp", FIGURE, 300)],
+      figures: [crop("Q1-f1.webp", figure, 300)],
     }],
   };
   const readingSha256 = sha(JSON.stringify(reading));
   const review = {
     document: exam.exam.id, examSha256: exam.exam.sha256, readingSha256, reviewer: "antigravity", harness: "antigravity",
-    reviewedAt: "2026-12-20T12:00:00Z", items: verdicts ?? [{ key: "Q1", verdict: "APPROVED", notes: "TEST ONLY: blocos conferidos" }],
+    reviewedAt, items: verdicts ?? [{ key: "Q1", verdict: "APPROVED", notes: "TEST ONLY: blocos conferidos" }],
   };
   return {
-    reading, review, readingSha256, manifest: exam.manifest, catalog: [exam.exam, exam.key],
-    readFigure: async (file: string) => figures[file],
+    reading, review, readingSha256, files, manifest: exam.manifest, catalog: [exam.exam, exam.key],
+    readFigure: async (file: string) => files[file],
   };
+}
+
+/** Depois de mudar a leitura, a conferência passa a apontar para o arquivo novo. */
+function rehash(input: ReturnType<typeof readingInput>) {
+  input.review.readingSha256 = input.readingSha256 = sha(JSON.stringify(input.reading));
+  return input;
 }
 
 const get = (route: string, cookie = student) => fetch(`${base}${route}`, { headers: { Cookie: cookie } });
 const events = async (questionId: string) => (await db.query<{ type: string; agent: string }>(
   "SELECT event_type AS type,agent FROM editorial_event WHERE question_id=$1 AND event_type LIKE 'READING_%' ORDER BY id", [questionId],
 )).rows.map((event) => `${event.type}:${event.agent}`);
+const hasReading = async (questionId: string) =>
+  (await db.query("SELECT 1 FROM question_reading WHERE question_id=$1", [questionId])).rowCount === 1;
+const figureUrl = (bytes: Buffer) => `/api/question-images/${sha(bytes)}.webp`;
+
+async function inTransaction(work: (client: PoolClient) => Promise<void>) {
+  const client = await db.connect();
+  try {
+    await client.query("BEGIN");
+    await work(client);
+    await client.query("COMMIT");
+  } catch (error) {
+    await client.query("ROLLBACK");
+    throw error;
+  } finally {
+    client.release();
+  }
+}
+
+/**
+ * Conexão que, logo depois da primeira consulta, deixa outra conexão mudar a
+ * leitura. Uma leitura montada em duas consultas misturaria as duas publicações.
+ */
+function changingAfterFirstQuery(change: () => Promise<unknown>): PoolClient {
+  let pending: (() => Promise<unknown>) | null = change;
+  const query = async (text: string, values?: unknown[]) => {
+    const result = await db.query(text, values);
+    const run = pending;
+    pending = null;
+    await run?.();
+    return result;
+  };
+  return { query } as unknown as PoolClient;
+}
 
 test("a leitura conferida entra na questão lógica sem mudar versão, alternativas ou recortes", async () => {
   const exam = await publishedExam();
@@ -166,10 +209,10 @@ test("a leitura conferida entra na questão lógica sem mudar versão, alternati
   // O estudante recebe a leitura junto com o recorte de página, que continua igual.
   const detail = await (await get(`/api/questions/${exam.question.versionId}`)).json();
   assert.equal(detail.reading.status, "CONFERRED");
-  assert.equal(detail.reading.blocks[0].text, "TEST ONLY: enunciado com <b>sinais</b> que são texto.");
+  assert.equal(detail.reading.blocks[0].text, TEXT);
   assert.deepEqual(detail.reading.options.map((option: { letter: string }) => option.letter), ["A", "B", "C", "D", "E"]);
-  assert.deepEqual(detail.reading.figures, [{ url: `/api/question-images/${sha(FIGURE)}.webp`, width: 5, height: 4, page: 1 }]);
-  assert.deepEqual(detail.images.map((image: { url: string }) => image.url), [`/api/question-images/${sha(PAGE)}.webp`]);
+  assert.deepEqual(detail.reading.figures, [{ url: figureUrl(FIGURE), width: 5, height: 4, page: 1 }]);
+  assert.deepEqual(detail.images.map((image: { url: string }) => image.url), [figureUrl(PAGE)]);
   assert.match(detail.prompt, /C A 2 8/);
 
   // A figura da leitura sai com sessão; sem sessão, não.
@@ -178,14 +221,11 @@ test("a leitura conferida entra na questão lógica sem mudar versão, alternati
 
   // Na prova, o item traz a mesma leitura.
   const attempt = randomUUID();
-  const client = await db.connect();
-  try {
-    await client.query("BEGIN");
+  await inTransaction(async (client) => {
     await client.query("INSERT INTO practice_attempt(id,owner_id,request_id,size,kind) VALUES($1,$2,$3,1,'PARTIAL')", [attempt, owners[0], randomUUID()]);
     await client.query("INSERT INTO practice_item(attempt_id,position,question_id,version_id) VALUES($1,1,$2,$3)",
       [attempt, exam.question.id, exam.question.versionId]);
-    await client.query("COMMIT");
-  } catch (error) { await client.query("ROLLBACK"); throw error; } finally { client.release(); }
+  });
   const view = await (await get(`/api/practice/${attempt}`)).json();
   assert.deepEqual(view.items[0].question.reading, detail.reading);
 });
@@ -197,11 +237,8 @@ test("republicar a mesma leitura não muda nada; conteúdo novo substitui e fica
   assert.deepEqual([again.published, again.unchanged], [[], ["Q1"]]);
   assert.deepEqual(await events(exam.question.id), ["READING_PUBLISHED:antigravity"]);
 
-  const fixed = readingInput(exam, "TEST ONLY: enunciado corrigido.");
-  fixed.reading.items[0].figures = [crop("Q1-f1.webp", FIGURE_2, 300)];
-  figures["Q1-f1.webp"] = FIGURE_2;
-  fixed.review.readingSha256 = fixed.readingSha256 = sha(JSON.stringify(fixed.reading));
-  const replaced = await publishReadings({ ...fixed, readFigure: async () => FIGURE_2 });
+  const fixed = readingInput(exam, { text: "TEST ONLY: enunciado corrigido.", figure: FIGURE_2, reviewedAt: reviewedOn(21) });
+  const replaced = await publishReadings(fixed);
   assert.deepEqual(replaced.published, ["Q1"]);
   const stored = (await db.query("SELECT blocks->0->>'text' AS text FROM question_reading WHERE question_id=$1", [exam.question.id])).rows[0];
   assert.equal(stored.text, "TEST ONLY: enunciado corrigido.");
@@ -210,35 +247,112 @@ test("republicar a mesma leitura não muda nada; conteúdo novo substitui e fica
   assert.deepEqual(await events(exam.question.id), ["READING_PUBLISHED:antigravity", "READING_PUBLISHED:antigravity"]);
 });
 
-test("a leitura não vale para versão da questão com outras letras", async () => {
+test("republicar a mesma leitura repõe a figura que falta no disco, sem novo evento", async () => {
   const exam = await publishedExam();
   await publishReadings(readingInput(exam));
-  // Rascunho copiado da versão publicada, só com A–D. O banco confere a
-  // alternativa correta no commit; por isso a transação.
-  const draft = `${exam.question.versionId}-abcd`;
-  const client = await db.connect();
-  try {
-    await client.query("BEGIN");
+  await rm(assetPath(sha(FIGURE)));
+  assert.equal((await get(figureUrl(FIGURE))).status, 404);
+
+  const again = await publishReadings(readingInput(exam));
+  assert.deepEqual([again.published, again.unchanged], [[], ["Q1"]]);
+  assert.equal((await get(figureUrl(FIGURE))).status, 200);
+  assert.deepEqual(await events(exam.question.id), ["READING_PUBLISHED:antigravity"]);
+});
+
+test("blocos e figuras saem do mesmo instante, mesmo com troca ou retirada concorrente", async () => {
+  const exam = await publishedExam();
+  const { versionId } = exam.question;
+  const shown = async (client?: PoolClient) => {
+    const reading = (await readingsForVersions([versionId], client)).get(versionId);
+    return reading && { text: reading.blocks[0].text, figures: reading.figures.map((figure) => figure.url) };
+  };
+  const original = { text: TEXT, figures: [figureUrl(FIGURE)] };
+  const fixed = { text: "TEST ONLY: enunciado corrigido.", figures: [figureUrl(FIGURE_2)] };
+  await publishReadings(readingInput(exam));
+
+  // A troca termina entre a leitura dos blocos e a das figuras: a resposta é
+  // toda da leitura anterior, e a seguinte, toda da nova.
+  const replacement = readingInput(exam, { text: fixed.text, figure: FIGURE_2, reviewedAt: reviewedOn(21) });
+  assert.deepEqual(await shown(changingAfterFirstQuery(() => publishReadings(replacement))), original);
+  assert.deepEqual(await shown(), fixed);
+
+  // A retirada também: a resposta ainda traz a figura que os blocos citam.
+  const withdrawal = readingInput(exam, { reviewedAt: reviewedOn(22), verdicts: [BLOCK_Q1] });
+  assert.deepEqual(await shown(changingAfterFirstQuery(() => publishReadings(withdrawal))), fixed);
+  assert.equal(await shown(), undefined);
+});
+
+test("vale a conferência mais nova; a anterior e a conflitante são recusadas, e reaplicar não muda nada", async () => {
+  const exam = await publishedExam();
+  const approved = readingInput(exam);
+  const blocked = readingInput(exam, { reviewedAt: reviewedOn(21), verdicts: [BLOCK_Q1] });
+  await publishReadings(approved);
+  await publishReadings(blocked);
+
+  // A aprovação de 20/12 não desfaz o bloqueio de 21/12, nem outra do mesmo horário.
+  const older = await publishReadings(approved);
+  assert.deepEqual([older.published, older.unchanged, older.rejected],
+    [[], [], [{ key: "Q1", reason: "a questão já tem uma conferência mais nova, de 2026-12-21T12:00:00.000Z" }]]);
+  const conflicting = await publishReadings(readingInput(exam, { reviewedAt: reviewedOn(21) }));
+  assert.deepEqual(conflicting.rejected, [{ key: "Q1", reason: "conflita com a conferência de 2026-12-21T12:00:00.000Z já aplicada" }]);
+  const rerun = await publishReadings(blocked);
+  assert.deepEqual([rerun.withdrawn, rerun.blocked.map((item) => item.key), rerun.rejected], [[], ["Q1"], []]);
+  assert.equal(await hasReading(exam.question.id), false);
+  assert.deepEqual(await events(exam.question.id), ["READING_PUBLISHED:antigravity", "READING_WITHDRAWN:antigravity"]);
+
+  // Uma conferência mais nova publica de novo, e o bloqueio anterior a ela não a retira.
+  assert.deepEqual((await publishReadings(readingInput(exam, { reviewedAt: reviewedOn(22) }))).published, ["Q1"]);
+  const late = await publishReadings(blocked);
+  assert.deepEqual([late.withdrawn, late.blocked, late.rejected.map((item) => item.key)], [[], [], ["Q1"]]);
+  assert.equal(await hasReading(exam.question.id), true);
+
+  // O banco só aceita a leitura da última aprovação.
+  await assert.rejects(
+    db.query("UPDATE question_reading SET reading_digest=$2 WHERE question_id=$1", [exam.question.id, "0".repeat(64)]),
+    /question_reading_is_last_approval/,
+  );
+});
+
+test("a leitura só vale para versão com as mesmas letras, na mesma ordem", async () => {
+  const exam = await publishedExam();
+  await publishReadings(readingInput(exam));
+  const published = exam.question.versionId;
+  const draft = `${published}-draft`;
+  const insertOptions = async (client: PoolClient, ids: string[]) => {
+    for (const [position, id] of ids.entries())
+      await client.query("INSERT INTO question_option(question_id,id,text,position) VALUES($1,$2,'TEST ONLY',$3)", [draft, id, position]);
+  };
+  // O banco confere a alternativa correta no commit; por isso as transações.
+  const replaceOptions = (ids: string[]) => inTransaction(async (client) => {
+    await client.query("DELETE FROM question_option WHERE question_id=$1", [draft]);
+    await insertOptions(client, ids);
+  });
+  const withReading = async () => [...(await readingsForVersions([published, draft])).keys()].sort();
+
+  // Rascunho copiado da versão publicada, só com A–D.
+  await inTransaction(async (client) => {
     await client.query(
       `INSERT INTO question_version SELECT (jsonb_populate_record(NULL::question_version, to_jsonb(v)
          || jsonb_build_object('id',$2::text,'version_number',2,'editorial_status','DRAFT'))).*
        FROM question_version v WHERE v.id=$1`,
-      [exam.question.versionId, draft],
+      [published, draft],
     );
-    for (const [position, letter] of [..."ABCD"].entries())
-      await client.query("INSERT INTO question_option(question_id,id,text,position) VALUES($1,$2,'TEST ONLY',$3)", [draft, letter, position]);
-    await client.query("COMMIT");
-  } catch (error) { await client.query("ROLLBACK"); throw error; } finally { client.release(); }
-  const readings = await readingsForVersions([exam.question.versionId, draft]);
-  assert.deepEqual([...readings.keys()], [exam.question.versionId]);
+    await insertOptions(client, ["A", "B", "C", "D"]);
+  });
+  assert.deepEqual(await withReading(), [published]);
+  // Juntas, "AB", "C", "D" e "E" formam o mesmo texto que A–E; posição a posição, não.
+  await replaceOptions(["AB", "C", "D", "E"]);
+  assert.deepEqual(await withReading(), [published]);
+  await replaceOptions(["A", "B", "C", "D", "E"]);
+  assert.deepEqual(await withReading(), [published, draft]);
 });
 
 test("questão bloqueada perde a leitura publicada e volta ao recorte", async () => {
   const exam = await publishedExam();
   await publishReadings(readingInput(exam));
-  const blocked = await publishReadings(readingInput(exam, undefined, [{ key: "Q1", verdict: "BLOCKED", reason: "TEST ONLY: linha 2 do código trocada" }]));
+  const blocked = await publishReadings(readingInput(exam, { reviewedAt: reviewedOn(21), verdicts: [BLOCK_Q1] }));
   assert.deepEqual([blocked.withdrawn, blocked.blocked.map((item) => item.key)], [["Q1"], ["Q1"]]);
-  assert.equal((await db.query("SELECT 1 FROM question_reading WHERE question_id=$1", [exam.question.id])).rowCount, 0);
+  assert.equal(await hasReading(exam.question.id), false);
   assert.equal((await db.query("SELECT 1 FROM question_reading_figure WHERE question_id=$1", [exam.question.id])).rowCount, 0);
   assert.deepEqual(await events(exam.question.id), ["READING_PUBLISHED:antigravity", "READING_WITHDRAWN:antigravity"]);
   const detail = await (await get(`/api/questions/${exam.question.versionId}`)).json();
@@ -247,14 +361,13 @@ test("questão bloqueada perde a leitura publicada e volta ao recorte", async ()
 
 test("recusa leitura sem questão publicada, com outras letras ou sem conferência independente", async () => {
   const exam = await publishedExam();
-  const missing = readingInput(exam, undefined, [
+  const missing = readingInput(exam, { verdicts: [
     { key: "Q2", verdict: "APPROVED" },
     { key: "Q3", verdict: "APPROVED" },
-  ]);
+  ] });
   missing.reading.items.push({ ...missing.reading.items[0], key: "Q2", figures: [crop("Q2-f1.webp", FIGURE, 300)] });
-  figures["Q2-f1.webp"] = FIGURE;
-  missing.review.readingSha256 = missing.readingSha256 = sha(JSON.stringify(missing.reading));
-  const refused = await publishReadings(missing);
+  missing.files["Q2-f1.webp"] = FIGURE;
+  const refused = await publishReadings(rehash(missing));
   assert.deepEqual(refused.rejected, [
     { key: "Q2", reason: "questão sem versão publicada" },
     { key: "Q3", reason: "questão ausente do arquivo de leitura" },
@@ -262,9 +375,8 @@ test("recusa leitura sem questão publicada, com outras letras ou sem conferênc
 
   const letters = readingInput(exam);
   letters.reading.items[0].options = options(4);
-  letters.review.readingSha256 = letters.readingSha256 = sha(JSON.stringify(letters.reading));
-  assert.match((await publishReadings(letters)).rejected[0].reason, /alternativas da leitura diferem.*ABCDE/);
-  assert.equal((await db.query("SELECT 1 FROM question_reading WHERE question_id=$1", [exam.question.id])).rowCount, 0);
+  assert.match((await publishReadings(rehash(letters))).rejected[0].reason, /alternativas da leitura diferem.*\(A, B, C, D, E\)/);
+  assert.equal(await hasReading(exam.question.id), false);
 
   const self = readingInput(exam);
   await assert.rejects(publishReadings({ ...self, review: { ...self.review, reviewer: "claude", harness: "codex" } }), /extraiu/);
