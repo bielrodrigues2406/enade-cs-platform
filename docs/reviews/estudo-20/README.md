@@ -21,8 +21,16 @@ Angular otimizado, Chromium e API local. O vídeo principal junta quatro percurs
 | [Salvas e Discursivas](https://github.com/bielrodrigues2406/enade-cs-platform/tree/codex/saidas-do-estudo) | Sem itens, voltar à busca da tela atual ou à prova aberta. |
 | [#146 · Acessibilidade](https://github.com/bielrodrigues2406/enade-cs-platform/pull/146) | [Flashcards e teclado](../lapidacao/README.md). O diálogo de leitura bloqueia as teclas de avaliação. |
 
+## Medições
+
+Na composição local das oito branches sobre `d9ca228`, passaram 436 testes de unidade e integração, 156 E2E em desenvolvimento e 98 E2E com o build de produção. O pacote inicial ficou em 475,51 kB. O Angular ainda avisa sobre carregamento tardio do mascote e recriação de listas no modo de desenvolvimento.
+
+Na entrada do [#147](https://github.com/bielrodrigues2406/enade-cs-platform/pull/147) em `2b286b4`, o conteúdo principal apareceu em até 2,46 s nas [seis primeiras visitas](entrada.tsv). Mediana de 2,44 s no Lighthouse 13 e 2,43 s no 12. A meta de 2,5 s passou com pouca folga. Chromium 156 local com gzip, perfil móvel de 412 × 823, 4G simulado, CPU 4× mais lenta e três visitas sem cache por versão.
+
+A [varredura de 48 cenários](larguras.tsv) com axe 4.14.1 em movimento reduzido não encontrou transbordamento horizontal nem violações automáticas dos critérios A e AA avaliados. Orca e Chromium anunciaram uma vez cada busca consecutiva, primeiro 76 e depois 25 questões. Em [24 verificações com texto a 125%](texto-maior.tsv), contraste alto e movimento reduzido, a página coube em 320 e 390 px.
+
 ## Limites
 
-O vídeo principal usa a composição local de `d3f09e8`, `2b286b4`, `d66bce5`, `6486dd8`, `dec9979`, `922d320`, `bdef78b` e `95e4049`. Depois da gravação, `ae84343` ajustou o aviso falado, `59efdb2` retirou a contagem do treino em lote e `7f19ae2` alinhou os nomes dos controles e a folha compacta.
+O vídeo principal reúne trechos de `d3f09e8`, `2b286b4`, `d66bce5`, `6486dd8`, `dec9979`, `922d320`, `bdef78b` e `95e4049`. Depois da gravação, `ae84343` ajustou o aviso falado, `59efdb2` retirou a contagem do treino em lote e `7f19ae2` alinhou os nomes dos controles e a folha compacta.
 
-A composição atualizada ficou em 475,51 kB iniciais. A [varredura de 48 cenários](larguras.tsv) com axe 4.14.1 em movimento reduzido não encontrou transbordamento horizontal nem violações automáticas dos critérios A e AA avaliados. Orca e Chromium anunciaram uma vez cada busca consecutiva, primeiro 76 e depois 25 questões. Falta testar VoiceOver e TalkBack em aparelhos. A leitura estruturada no celular depende da revisão do [#145](https://github.com/bielrodrigues2406/enade-cs-platform/pull/145), da conferência do piloto e de D31.
+Falta testar VoiceOver e TalkBack em aparelhos. A leitura estruturada no celular depende da revisão do [#145](https://github.com/bielrodrigues2406/enade-cs-platform/pull/145), da conferência do piloto e de D31.
