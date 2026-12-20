@@ -44,7 +44,7 @@
               Ampliar figura@if (figures().length > 1) { {{ block.image + 1 }} }
             </button>
           </figcaption>
-          <app-original-zoom #zoom [images]="[figure]" label="Figura ampliada" />
+          <app-original-zoom #zoom [images]="[figure]" label="Figura ampliada" [action]="action()" [actionLabel]="actionLabel()" />
         </figure>
       } @else {
         <img [src]="figure.url" [width]="figure.width" [height]="figure.height" [alt]="block.alt"

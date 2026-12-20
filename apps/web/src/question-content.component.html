@@ -49,7 +49,7 @@
         } @else {
           <ng-container [ngTemplateOutlet]="examSource" />
         }
-        <button type="button" class="text-button" aria-haspopup="dialog" (click)="zoom.open($event)">
+        <button #originalTrigger type="button" class="text-button" aria-haspopup="dialog" (click)="zoom.open($event)">
           <svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
             <path d="M3 7V3h4m6 0h4v4m0 6v4h-4m-6 0H3v-4M7 10h6m-3-3v6" />
           </svg>
@@ -102,7 +102,7 @@
         }
         <span class="question-tools">
           <button type="button" class="text-button" [attr.aria-expanded]="reading()" [attr.aria-controls]="'reading-' + q.id" (click)="toggleReading()">Ler em texto</button>
-          @if (!failed().length) { <button type="button" aria-haspopup="dialog" class="text-button" (click)="zoom.open($event)">Ampliar original</button> }
+          @if (!failed().length) { <button #originalTrigger type="button" aria-haspopup="dialog" class="text-button" (click)="zoom.open($event)">Ampliar original</button> }
         </span>
       </figcaption>
     </figure>
@@ -120,7 +120,8 @@
   <ng-template #checked let-inline>
     @if (checkedText; as text) {
       <p class="question-reading-note">Transcrição automatizada do PDF oficial, conferida por agentes, sem revisão humana. Em caso de divergência, vale o original.</p>
-      <app-reading-blocks [blocks]="text.blocks" [figures]="text.figures" [zoomFigures]="!!inline" />
+      <app-reading-blocks [blocks]="text.blocks" [figures]="text.figures" [zoomFigures]="!!inline"
+        [action]="zoomAction()" [actionLabel]="zoomLabel()" />
       @if (!inline || !assistReading) {
         @for (option of text.options; track option.letter) {
           <div class="reading-option">
@@ -135,7 +136,7 @@
     <p class="question-reading-note">Transcrição automática, conferida por agentes, sem revisão humana. Confira códigos, fórmulas e figuras no original.</p>
     <p class="question-reading-prompt">{{ q.prompt || "Sem transcrição." }}</p>
   </ng-template>
-  <app-original-zoom #zoom [images]="q.images!" [transcript]="checkedText ? checked : q.prompt ? transcript : null"
+  <app-original-zoom #zoom (lostTrigger)="restoreFocus()" [images]="q.images!" [transcript]="checkedText ? checked : q.prompt ? transcript : null"
     [action]="zoomAction()" [actionLabel]="zoomLabel()" />
 } @else {
   @for (block of promptBlocks(); track $index) {

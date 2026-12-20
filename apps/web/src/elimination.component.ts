@@ -11,6 +11,7 @@ import { optionLetter } from "./question-options";
   styleUrl: "./elimination.component.css",
 })
 export class EliminationComponent {
+  readonly group = input("practice-answer");
   readonly reading = input<QuestionReading | null>(null);
   readonly marks = input.required<AnswerMarks>();
   readonly options = input.required<readonly { id: string; text: string }[]>();

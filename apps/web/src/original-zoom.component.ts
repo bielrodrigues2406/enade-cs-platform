@@ -1,5 +1,5 @@
 import { NgTemplateOutlet } from "@angular/common";
-import { ChangeDetectorRef, Component, ElementRef, TemplateRef, inject, input, signal, viewChild } from "@angular/core";
+import { ChangeDetectorRef, Component, ElementRef, TemplateRef, inject, input, linkedSignal, output, signal, viewChild } from "@angular/core";
 
 type Fragment = { url: string; width: number; height: number };
 type Panel = "text" | "action";
@@ -14,6 +14,15 @@ type Point = { x: number; y: number };
 export class OriginalZoomComponent {
   readonly label = input("Questão ampliada");
   readonly images = input.required<readonly Fragment[]>();
+  readonly failed = linkedSignal({ source: this.images, computation: () => new Set<string>() });
+  readonly lostTrigger = output<void>();
+  private opener?: HTMLElement;
+
+  close() {
+    this.panel.set(null);
+    if (this.opener && !this.opener.isConnected) this.lostTrigger.emit();
+    this.opener = undefined;
+  }
   readonly transcript = input<TemplateRef<unknown> | null>(null);
   readonly action = input<TemplateRef<unknown> | null>(null);
   readonly actionLabel = input("Alternativas");
@@ -28,6 +37,10 @@ export class OriginalZoomComponent {
   private readonly view = inject(ChangeDetectorRef);
   private gesture: { distance: number; scale: number; point: Point } | null = null;
 
+  unavailable(url: string) {
+    this.failed.update(failed => new Set(failed).add(url));
+  }
+
   open(tap?: MouseEvent, index = 0) {
     const dialog = this.zoom().nativeElement;
     const viewport = this.viewport().nativeElement;
@@ -36,13 +49,14 @@ export class OriginalZoomComponent {
     this.offsets = { text: 0, action: 0 };
     this.panel.set(null);
     // O diálogo nativo devolve o foco a quem o abriu.
-    if (tap?.currentTarget instanceof HTMLElement) tap.currentTarget.focus({ preventScroll: true });
+    this.opener = tap?.currentTarget instanceof HTMLElement ? tap.currentTarget : undefined;
+    this.opener?.focus({ preventScroll: true });
     dialog.showModal();
     // Um toque já aponta a região. Ao abrir pelo botão, priorizar a primeira linha.
     const pointed = tap?.currentTarget instanceof HTMLImageElement;
     this.scale.set(viewport.clientWidth < 700 ? (pointed ? 150 : 200) : 100);
     this.view.detectChanges();
-    const image = this.paper().nativeElement.querySelectorAll("img")[index];
+    const image = this.paper().nativeElement.children[index];
     if (!image || !(tap?.currentTarget instanceof HTMLImageElement)) {
       viewport.scrollTo(0, 0);
       return;

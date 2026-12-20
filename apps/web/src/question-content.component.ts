@@ -2,7 +2,7 @@ import { ReadingBlocksComponent } from "./reading-blocks.component";
 import { ReadingLayout, conferredReading, type QuestionReading } from "./question-reading";
 import { OriginalZoomComponent } from "./original-zoom.component";
 import { optionLetter } from "./question-options";
-import { Component, inject, input, Input, OnChanges, signal, type TemplateRef, type SimpleChanges } from "@angular/core";
+import { Component, ElementRef, inject, input, viewChild, Input, OnChanges, signal, type TemplateRef, type SimpleChanges } from "@angular/core";
 import { NgTemplateOutlet } from "@angular/common";
 import { modalityLabel } from "./exam-tracks";
 import { originLabel } from "./origin-label";
@@ -92,6 +92,13 @@ export class QuestionContentComponent implements OnChanges {
   @Input() assistReading = false;
   readonly zoomAction = input<TemplateRef<unknown> | null>(null);
   readonly zoomLabel = input("Alternativas");
+  private readonly trigger = viewChild<ElementRef<HTMLButtonElement>>("originalTrigger");
+
+  restoreFocus() {
+    // Ao girar a tela, o botão que abriu o diálogo pode ter saído do DOM.
+    this.trigger()?.nativeElement.focus();
+  }
+
   readonly compact = inject(ReadingLayout).compact;
   checkedText: QuestionReading | null = null;
   readonly reading = signal(false);

@@ -44,58 +44,65 @@
         }
       </div>
     </ng-template>
-    @if (canCompare() && comparing() >= 0) {
-      <div class="comparison" aria-live="polite">
-        @if (values(); as columns) {
-          @let row = comparing() === key() ? choice() : comparing();
-          <div class="matrix" role="region" aria-label="Comparação dos valores" tabindex="0">
-            <table>
-              <caption>{{ difference() }}</caption>
-              <thead><tr><td></td>@for (c of columns; track c.name) { <th scope="col">{{ c.name }}</th> }</tr></thead>
-              <tbody>
-                @if (row !== key()) {
-                  <tr [class.inspecting]="comparing() === row">
-                    <th scope="row"><span class="visually-hidden">Alternativa </span>{{ letter(row) }}</th>
-                    @for (c of columns; track c.name) { <td [class.changed]="c.different">{{ c.value }}</td> }
-                  </tr>
-                }
-                <tr class="right" [class.inspecting]="comparing() === key()">
-                  <th scope="row"><span class="visually-hidden">Alternativa </span>{{ letter(key()) }}</th>
-                  @for (c of columns; track c.name) { <td [class.changed]="c.different">{{ c.key }}</td> }
-                </tr>
-              </tbody>
-            </table>
-          </div>
-        } @else {
-          <div class="compare">
-            @let diff = wording();
-            @if (diff) { <small>O que muda no texto</small> }
-            @for (i of comparing() === key() ? [key()] : [comparing(), key()]; track i) {
-              @let reading = inline();
-              @let wrong = i === choice() && !a.correct;
-              @if (reading && !diff) {
-                <div class="comparison-line" [class.wrong]="wrong" [class.right]="i === key()">
-                  <b>{{ letter(i) }}</b>
-                  <app-reading-blocks [blocks]="reading.options[i].blocks" [figures]="reading.figures" />
-                </div>
-              } @else {
-                <p class="comparison-line" [class.wrong]="wrong" [class.right]="i === key()">
-                  <b>{{ letter(i) }}</b>
-                  @if (diff) {
-                    @let part = i === key() ? diff.right : diff.left;
-                    <span>{{ part.before }}<mark>{{ part.change }}</mark>{{ part.after }}</span>
-                  } @else {
-                    <span>{{ q.options[i].text }}</span>
+    <ng-template #zoomResponse>
+      <ng-container [ngTemplateOutlet]="letters" />
+      <ng-container [ngTemplateOutlet]="comparison" />
+    </ng-template>
+    <ng-container [ngTemplateOutlet]="comparison" />
+    <ng-template #comparison>
+      @if (canCompare() && comparing() >= 0) {
+        <div class="comparison" aria-live="polite">
+          @if (values(); as columns) {
+            @let row = comparing() === key() ? choice() : comparing();
+            <div class="matrix" role="region" aria-label="Comparação dos valores" tabindex="0">
+              <table>
+                <caption>{{ difference() }}</caption>
+                <thead><tr><td></td>@for (c of columns; track c.name) { <th scope="col">{{ c.name }}</th> }</tr></thead>
+                <tbody>
+                  @if (row !== key()) {
+                    <tr [class.inspecting]="comparing() === row">
+                      <th scope="row"><span class="visually-hidden">Alternativa </span>{{ letter(row) }}</th>
+                      @for (c of columns; track c.name) { <td [class.changed]="c.different">{{ c.value }}</td> }
+                    </tr>
                   }
-                </p>
+                  <tr class="right" [class.inspecting]="comparing() === key()">
+                    <th scope="row"><span class="visually-hidden">Alternativa </span>{{ letter(key()) }}</th>
+                    @for (c of columns; track c.name) { <td [class.changed]="c.different">{{ c.key }}</td> }
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          } @else {
+            <div class="compare">
+              @let diff = wording();
+              @if (diff) { <small>O que muda no texto</small> }
+              @for (i of comparing() === key() ? [key()] : [comparing(), key()]; track i) {
+                @let reading = inline();
+                @let wrong = i === choice() && !a.correct;
+                @if (reading && !diff) {
+                  <div class="comparison-line" [class.wrong]="wrong" [class.right]="i === key()">
+                    <b>{{ letter(i) }}</b>
+                    <app-reading-blocks [blocks]="reading.options[i].blocks" [figures]="reading.figures" />
+                  </div>
+                } @else {
+                  <p class="comparison-line" [class.wrong]="wrong" [class.right]="i === key()">
+                    <b>{{ letter(i) }}</b>
+                    @if (diff) {
+                      @let part = i === key() ? diff.right : diff.left;
+                      <span>{{ part.before }}<mark>{{ part.change }}</mark>{{ part.after }}</span>
+                    } @else {
+                      <span>{{ q.options[i].text }}</span>
+                    }
+                  </p>
+                }
               }
-            }
-          </div>
-        }
-      </div>
-    }
+            </div>
+          }
+        </div>
+      }
+    </ng-template>
     <div class="evidence">
-      <app-question-content class="study" [question]="q" [assistReading]="true" [zoomAction]="letters" zoomLabel="Resposta" />
+      <app-question-content class="study" [question]="q" [assistReading]="true" [zoomAction]="zoomResponse" zoomLabel="Resposta" />
     </div>
     <div class="explanation">
       <div class="reason" #reason tabindex="-1" role="group" [attr.aria-label]="paragraphs().length ? 'Explicação' : 'Fonte da resposta'">

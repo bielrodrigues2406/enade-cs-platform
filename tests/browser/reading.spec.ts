@@ -51,9 +51,9 @@ const header = Array.from({ length: 10 }, (_, i) => "Coluna " + i);
 const paragraph = (text: string) => ({ kind: "paragraph", text });
 
 // O detalhe vem da API. Somente o campo reading simula o contrato da ADR-021.
-async function open(page: Page, state: "CONFERRED" | "NONE" | "sem figura" | "ordem trocada") {
+async function open(page: Page, state: "CONFERRED" | "NONE" | "sem figura" | "ordem trocada", broken = false) {
   await page.setViewportSize({ width: 390, height: 844 });
-  await page.route("**/api/question-images/" + hash + ".webp", route => route.fulfill({ body: image, contentType: "image/webp" }));
+  if (!broken) await page.route("**/api/question-images/" + hash + ".webp", route => route.fulfill({ body: image, contentType: "image/webp" }));
   await page.route("**/api/questions/" + version, async route => {
     const response = await route.fetch();
     const question = await response.json();
@@ -82,8 +82,12 @@ test("leitura conferida preserva a rolagem, a escolha e o acesso ao original", a
   const figure = page.getByRole("button", { name: "Ampliar figura" });
   await figure.click();
   await expect(page.getByRole("dialog", { name: "Figura ampliada" })).toBeVisible();
+  const viewer = page.getByRole("dialog", { name: "Figura ampliada" });
+  await viewer.getByRole("button", { name: "Alternativas" }).click();
+  await viewer.getByRole("radio", { name: /Alternativa B.*TEST ONLY leitura B/ }).check();
   await page.keyboard.press("Escape");
   await expect(figure).toBeFocused();
+  await expect(page.getByRole("radio").nth(1)).toBeChecked();
   const original = page.getByRole("button", { name: "Ver original" });
   await original.click();
   await expect(page.getByRole("dialog", { name: "Questão ampliada" })).toBeVisible();
@@ -105,12 +109,26 @@ test("leitura conferida preserva a rolagem, a escolha e o acesso ao original", a
   await page.getByRole("button", { name: "Concluir riscos" }).click();
   await expect(page.getByRole("radio").first()).toHaveAccessibleDescription("Riscada");
   await page.getByRole("radio", { name: /Alternativa B.*TEST ONLY leitura B/ }).check();
+  await original.click();
   await page.setViewportSize({ width: 768, height: 1024 });
+  await expect(page.locator("app-question-content .question-sheet")).toBeAttached();
   await expect(prompt).toBeHidden();
+  await page.keyboard.press("Escape");
+  await expect(page.getByRole("button", { name: "Ampliar original" })).toBeFocused();
   await expect(page.getByRole("radio", { name: "Alternativa B", exact: true })).toBeChecked();
   await page.getByRole("button", { name: "Ler em texto" }).click();
   await expect(prompt).toBeVisible();
   await expect(page.getByText(ocr, { exact: true })).toBeHidden();
+});
+
+test("o visor avisa se a imagem original falha e conserva o acesso ao texto", async ({ page }) => {
+  await page.route("**/api/question-images/**", route => route.abort());
+  await open(page, "CONFERRED", true);
+  await page.getByRole("button", { name: "Ver original" }).click();
+  const viewer = page.getByRole("dialog", { name: "Questão ampliada" });
+  await expect(viewer.getByRole("alert")).toContainText("Não foi possível carregar");
+  await viewer.getByRole("button", { name: "Texto" }).click();
+  await expect(viewer.getByText(title)).toBeVisible();
 });
 
 test("a correção compara a leitura, sem mostrar a transcrição bruta", async ({ page }) => {
@@ -122,6 +140,12 @@ test("a correção compara a leitura, sem mostrar a transcrição bruta", async 
   await expect(comparison).toContainText("TEST ONLY leitura B");
   await expect(comparison).toContainText("TEST ONLY leitura A");
   await expect(page.locator("app-correction")).not.toContainText(ocr);
+  await page.getByRole("button", { name: "Ampliar figura" }).click();
+  const viewer = page.getByRole("dialog", { name: "Figura ampliada" });
+  await viewer.getByRole("button", { name: "Resposta", exact: true }).click();
+  await expect(viewer.locator(".comparison")).toContainText("TEST ONLY leitura B");
+  await viewer.getByRole("button", { name: /A Gabarito/ }).press("Enter");
+  await expect(viewer.locator(".comparison")).not.toContainText("TEST ONLY leitura B");
 });
 
 for (const state of ["NONE", "sem figura", "ordem trocada"] as const) {

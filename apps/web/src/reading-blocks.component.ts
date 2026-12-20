@@ -1,5 +1,5 @@
 import { OriginalZoomComponent } from "./original-zoom.component";
-import { Component, input, linkedSignal } from "@angular/core";
+import { Component, input, linkedSignal, type TemplateRef } from "@angular/core";
 import type { QuestionReading, ReadingBlock } from "./question-reading";
 
 @Component({
@@ -10,6 +10,8 @@ import type { QuestionReading, ReadingBlock } from "./question-reading";
 })
 export class ReadingBlocksComponent {
   readonly blocks = input.required<ReadingBlock[]>();
+  readonly action = input<TemplateRef<unknown> | null>(null);
+  readonly actionLabel = input("Alternativas");
   readonly zoomFigures = input(false);
   readonly figures = input.required<QuestionReading["figures"]>();
   readonly missing = linkedSignal({ source: this.figures, computation: () => new Set<number>() });

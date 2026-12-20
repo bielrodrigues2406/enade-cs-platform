@@ -14,7 +14,7 @@
   <div role="group" aria-label="Alternativas a riscar" [class.letters]="!text() && !reading()">
     @for (option of options(); track option.id; let i = $index) {
       @if (reading(); as blocks) {
-        <app-reading-choice group="strike" [reading]="blocks" [index]="i" [value]="option.id" [strike]="true"
+        <app-reading-choice [group]="group() + '-strike'" [reading]="blocks" [index]="i" [value]="option.id" [strike]="true"
           [checked]="selected() === option.id" [crossed]="sheet.has(option.id)" [disabled]="busy() || selected() === option.id"
           (pick)="sheet.toggle(option.id)" />
       } @else {

@@ -1,4 +1,4 @@
-<dialog #zoom class="zoom" [attr.aria-label]="label()" [class.guided]="guide()" [class.split]="!!panel()" (close)="panel.set(null)">
+<dialog #zoom class="zoom" [attr.aria-label]="label()" [class.guided]="guide()" [class.split]="!!panel()" (close)="close()">
   <div class="zoom-head">
     <div class="zoom-bar">
       <button type="button" class="outline" aria-label="Reduzir original" [attr.aria-disabled]="scale() === 100" (click)="adjust(scale() - 25)">−</button>
@@ -23,7 +23,11 @@
     (touchcancel)="startPinch($event)">
     <div #paper class="paper" [style.width.%]="scale()">
       @for (image of images(); track image.url) {
-        <img [src]="image.url" [width]="image.width" [height]="image.height" alt="" />
+        @if (failed().has(image.url)) {
+          <p role="alert">Não foi possível carregar a imagem. Feche o visor para consultar a prova oficial.</p>
+        } @else {
+          <img [src]="image.url" [width]="image.width" [height]="image.height" alt="" (error)="unavailable(image.url)" />
+        }
       }
     </div>
   </div>

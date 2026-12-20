@@ -68,13 +68,14 @@
     } @else {
       <p class="subject">{{ q.subject || q.topic }}</p>
       <ng-template #choices let-page>
-        @let blocks = page ? inline() : null;
-        <app-elimination [reading]="blocks" [marks]="marks()" [selected]="selected()" [text]="text()" [options]="q.options" [busy]="saving() || loading()" />
+        @let blocks = inline();
+        @let group = page ? "answer" : "zoom-answer";
+        <app-elimination [group]="group" [reading]="blocks" [marks]="marks()" [selected]="selected()" [text]="text()" [options]="q.options" [busy]="saving() || loading()" />
         <fieldset [class.marking]="marks().active()" [disabled]="saving() || loading()" [class.figures]="!text() && !blocks">
           <legend class="visually-hidden">{{ text() || blocks ? "Selecione uma alternativa" : "Marque a alternativa da imagem" }}</legend>
           @for (option of q.options; track option.id; let i = $index) {
             @if (blocks) {
-              <app-reading-choice group="answer" [reading]="blocks" [index]="i" [value]="option.id"
+              <app-reading-choice [group]="group" [reading]="blocks" [index]="i" [value]="option.id"
                 [checked]="selected() === option.id" [crossed]="marks().has(option.id)" (pick)="choose(option.id)" />
             } @else {
               <label [class.crossed]="marks().has(option.id)" [class.chosen]="selected() === option.id">
