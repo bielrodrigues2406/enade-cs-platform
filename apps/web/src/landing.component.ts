@@ -108,6 +108,7 @@ export class LandingComponent implements OnInit, OnChanges, OnDestroy {
   readonly area = output<string>();
   /** Página de curso desenhada, com o título dela: a aplicação troca a prévia do servidor. */
   readonly settled = output<string>();
+  readonly ready = output<void>();
 
   readonly mascot = inject(MascotService);
   readonly questionNumber = questionNumber;
@@ -235,6 +236,10 @@ export class LandingComponent implements OnInit, OnChanges, OnDestroy {
       if (error instanceof Error && error.name === "AbortError") return;
       if (!this.collection()) this.state.set("error");
     }
+    if (!this.course()) {
+      this.ready.emit();
+      this.revealWhenShown();
+    }
     this.settleCourse();
   }
 
@@ -261,6 +266,10 @@ export class LandingComponent implements OnInit, OnChanges, OnDestroy {
   followQuestion(event: MouseEvent, path: string) {
     if (!isPlainClick(event)) return;
     event.preventDefault();
+    this.openResult(path);
+  }
+
+  private openResult(path: string) {
     const url = new URL(location.href);
     url.searchParams.set("q", this.query().trim());
     if (this.resolved()) url.searchParams.set("resolved", "1");
@@ -362,10 +371,28 @@ export class LandingComponent implements OnInit, OnChanges, OnDestroy {
     openEdition(cover, () => this.navigate.emit(path));
   }
 
+  /** Ao tocar na busca no fim da tela, deixe espaço para a resposta acima do teclado. */
+  showSearchField() {
+    const field = this.searchInput();
+    if (field && field.getBoundingClientRect().bottom > innerHeight / 2) {
+      field.scrollIntoView({ block: "start", behavior: scrollBehavior() });
+    }
+  }
+
+  openSingleResult(event: Event) {
+    if (!(event instanceof KeyboardEvent) || event.isComposing || this.pending() || this.shown() !== this.query().trim()) return;
+    const result = this.result();
+    if (result?.total !== 1 || this.destinations().length) return;
+    const row = this.visibleRows()[0];
+    if (!row) return;
+    event.preventDefault();
+    this.openResult(row.question.path);
+  }
+
   /** "Buscar um assunto": desce até a busca e põe o cursor nela. */
   goToSearch() {
-    this.ask()?.nativeElement.scrollIntoView({ behavior: scrollBehavior() });
     this.searchInput()?.focus({ preventScroll: true });
+    this.ask()?.nativeElement.scrollIntoView({ behavior: scrollBehavior() });
   }
 
   /** O dossiê do curso (GET /api/tracks/:id) chegou com o título da página. */
@@ -398,8 +425,7 @@ export class LandingComponent implements OnInit, OnChanges, OnDestroy {
     this.revealPending = true;
     this.afterRender(() => {
       if (this.collection()) this.startFlight();
-      // A página de curso só aparece quando sai da prévia (settleCourse).
-      if (!this.course()) this.revealWhenShown();
+      if (!this.course() && this.collection()) this.revealWhenShown();
     });
   }
 

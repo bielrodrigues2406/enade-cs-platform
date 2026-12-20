@@ -154,10 +154,13 @@ export class AnswerKey2026Component {
     else this.goToQuestion(leaf.number);
   }
 
-  setLeaf(leaf: NotebookLeaf) {
+  setLeaf(leaf: NotebookLeaf, behavior: ScrollBehavior = "instant") {
     this.activeLeaf.set(leaf);
     const booklet = this.booklet();
     if (booklet) writeAddress(booklet.code, leaf);
+    // Virar pelo rodapé começa no novo título. Só animamos a rolagem nos saltos de outra seção.
+    const id = leaf.kind === "discursive" ? "discursiva-title" : `q-${questionLabel(leaf.number)}-title`;
+    afterNextRender(() => this.scrollToAndFocus(id, behavior), { injector: this.injector });
   }
 
   setMark(change: MarkChange) {
@@ -185,8 +188,7 @@ export class AnswerKey2026Component {
       this.filter.set("todas");
       this.query.set("");
     }
-    this.setLeaf({ kind: "objective", number });
-    setTimeout(() => this.scrollToAndFocus(`q-${questionLabel(number)}-title`), 0);
+    this.setLeaf({ kind: "objective", number }, "smooth");
   }
 
   goToDiscursive() {
@@ -194,8 +196,7 @@ export class AnswerKey2026Component {
       this.filter.set("todas");
       this.query.set("");
     }
-    this.setLeaf({ kind: "discursive" });
-    setTimeout(() => this.scrollToAndFocus("discursiva-title"), 0);
+    this.setLeaf({ kind: "discursive" }, "smooth");
   }
 
   goToSection(id: string) {
@@ -207,11 +208,11 @@ export class AnswerKey2026Component {
     setTimeout(() => window.print(), 0);
   }
 
-  private scrollToAndFocus(id: string) {
+  private scrollToAndFocus(id: string, behavior: ScrollBehavior = "smooth") {
     const target = document.getElementById(id);
     if (!target) return;
     const reduced = lessMotion();
-    target.scrollIntoView({ behavior: reduced ? "instant" : "smooth", block: "start" });
+    target.scrollIntoView({ behavior: reduced ? "instant" : behavior, block: "start" });
     target.setAttribute("tabindex", "-1");
     // Sem preventScroll o navegador pularia de novo e cortaria a rolagem suave.
     target.focus({ preventScroll: true });

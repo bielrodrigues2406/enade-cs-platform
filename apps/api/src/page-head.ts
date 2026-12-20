@@ -28,7 +28,7 @@ export type PageHead = {
 };
 
 /** O que o servidor entrega num caminho da web: cabeçalho, status e, se houver, a prévia do corpo. */
-export type ServerPage = { head: PageHead; status?: number; preview?: string };
+export type ServerPage = { head: PageHead; status?: number; preview?: string; prioritizePreview?: boolean };
 
 /** Página própria de um caminho, ou null para o index.html padrão. */
 export type PageResolver = (path: string) => Promise<ServerPage | null>;

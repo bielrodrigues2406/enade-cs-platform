@@ -9,10 +9,14 @@ import type { Track } from "./track-catalog.js";
 // com cabeçalho e prévia; 404 para o que fica abaixo de uma trilha e não é
 // página; o index.html padrão para o resto.
 
-export function sitePages(tracks: () => Promise<Track[]>, catalog: () => Promise<PublicCatalog>, origin: string): PageResolver {
+export function sitePages(
+  tracks: () => Promise<Track[]>, catalog: () => Promise<PublicCatalog>, origin: string,
+  landing: (tracks: Track[], catalog: PublicCatalog) => Promise<ServerPage | null>,
+): PageResolver {
   return async (path) => {
     const normalized = normalizePath(path);
     const [available, current] = await Promise.all([tracks(), catalog()]);
+    if (path === "/") return landing(available, current);
     const track = available.find((candidate) => candidate.path === normalized);
     if (track) return trackPage(track, current.tracks.find((candidate) => candidate.id === track.id), origin);
     const match = matchPublicPath(current, normalized);

@@ -8,10 +8,12 @@ Status: `pronta` · `em andamento` · `bloqueada` · `backlog`. O PR da tarefa t
 
 | ID | Tarefa | Dono | Status | Depende de | PR / branch |
 | --- | --- | --- | --- | --- | --- |
-| LEIT-1a | ADR-021 (blocos de leitura em texto puro, situação conferida, papel PAGE/FIGURE da imagem) e migration 043; piloto ENADE 2021 Bacharelado (33 questões) em `held/`; limpar ruído de figura nos enunciados ([plano §6](DESIGN-CLOSE-PLAN.md#6-leit-1--ler-a-questão-no-celular)) | Claude | pronta | — | — |
+| LEIT-1a | ADR-021 (blocos de leitura em texto puro, situação conferida, papel PAGE/FIGURE da imagem) e migration 046; piloto ENADE 2021 Bacharelado (33 questões) em `held/`; limpar ruído de figura nos enunciados ([plano §6](DESIGN-CLOSE-PLAN.md#6-leit-1--ler-a-questão-no-celular)) | Claude | em andamento | — | `claude/leit-1a-blocos-leitura` |
 | LEIT-1b | Conferir o piloto de leitura bloco a bloco contra o PDF (quem extrai não confere, ADR-010) | Antigravity | backlog | LEIT-1a | — |
 | LEIT-1c | Exibir os blocos conferidos como corpo de leitura abaixo de 768 px (≥ 16 px calculados), com "Ver original" a um toque e rótulo da ADR-010; desktop sem mudança | Codex · revisão: Claude | backlog | LEIT-1a; merge após LEIT-1b; D31 | — |
-| FECH-1 | Conferir os critérios de congelamento T1–T6 ([plano §7](DESIGN-CLOSE-PLAN.md#7-congelamento)) e congelar cada tela que passar. T2 passou com o R1 (#127). Falta conferir T1 (LCP ≤ 2,5 s em 4G lento), T4 (item 6 do MOV-1, entrada da correção), T5 (retomada em 1 toque) e T6 ("árvore AVL" em até 3 interações); T3 espera o LEIT-1c | Codex · revisão: Claude | pronta | D32 (prazo) | — |
+| FECH-1 | T1 espera o ENT-CLS1. T2 passou no #127. T3 depende do piloto de leitura. T4, T5 e T6 passaram no [#140](https://github.com/bielrodrigues2406/enade-cs-platform/pull/140), integrado em 19/12. [Critérios e medidas](DESIGN-CLOSE-PLAN.md#7-congelamento) | Codex · revisão: Claude | bloqueada | ENT-CLS1, LEIT-1c e D32 (prazo) | — |
+| ENT-CLS1 | Visitante que volta com uma questão para retomar: a entrada pinta o herói da primeira visita, com o leque, e depois troca para "Continuar" (CLS de 0,187 a 0,202 em 5 de 18 cargas na revisão do #140). Segurar o `ready` até `lastEdition` resolver quando o marcador tem caminho, ou desenhar o bloco de retomada na primeira pintura com espaço reservado. E2E de produção com `/api/collection/edition` respondendo depois do índice ([plano §7](DESIGN-CLOSE-PLAN.md#7-congelamento)) | Codex · revisão: Claude | pronta | — | — |
+| GAB-26-UI2 | Ajustes da revisão do #143 no `/gabarito-2026`: "Sua resposta" cola no fim de alternativas curtas (`.mark-tag` em linha); clique triplo no texto troca a marcação (ignorar no `<label>` cliques com `detail > 2` vindos do texto); opcional, dizer na divergência que, pelo Inep, a marca conta como erro | Codex · revisão: Claude | pronta | #143 | — |
 | CNT-OPT1 | Auditar a transcrição das alternativas das oficiais (frações, fórmulas, matrizes): ENADE 2011 Q10 tem B–E deslocadas e E sem numerador; POSCOMP 2023 Q33 tem matrizes achatadas. Corrigir ou marcar como sem transcrição confiável; as páginas públicas por questão também exibem esse texto | Claude | pronta | — | — |
 | CNT-IMG1 | 12 recortes oficiais em WebP sem perda entre 406 KB e 1,2 MB (ENADE 2005 Q7, Q62, Q67; 2008 Q1, Q6, Q8; 2011 Q5; 2014 Lic. Q31; 2017 Q4, Q5, Q8, Q26); no 3G, o maior leva cerca de 14 s. Recodificar com perda só depois de conferência visual de fórmulas e figuras, por um caminho editorial que preserve a versão publicada | Claude | backlog | — | — |
 | CONF-POS | Conferência às cegas das explicações do POSCOMP 2009 (67), 2011 (69) e 2015 (68), em `data/agent-reviews/explanations/` | Antigravity | pronta | — | — |
@@ -21,7 +23,7 @@ Status: `pronta` · `em andamento` · `bloqueada` · `backlog`. O PR da tarefa t
 | PUB-CURSOS | Publicar ENADE 2021 SI, ADS, Redes e GTI e 2023 EngComp: capa, modelagem de curso (adendo à ADR-018), formato de 2023 e `officialQuestionTitle()` por curso | Claude | bloqueada | CONF-ENADE21; OK de Gabriel | — |
 | BIN-1 | Verificação no CI: recusar arquivo acima de 300 KB e vídeo ou PDF em `docs/` | Claude | backlog | D30 | — |
 | ENG-2 | Meta que vale a partir da troca: subir a meta não encurta a sequência já feita (histórico de metas, migration a reservar). Na interface, a quem não escolheu e tem sequência calculada, oferecer manter 5 por dia | Claude | backlog: proposta, aguarda Gabriel | D33 | — |
-| SEO-HOME1 | Prévia do servidor para `/` e `/gabarito-2026`: hoje só trilhas, edições e questões têm HTML do servidor ([ADR-019](ADR-019-public-question-pages.md)) | Claude | backlog | — | — |
+| SEO-HOME1 | Prévia do servidor para `/gabarito-2026`. A primeira visita a `/` já recebe a prova e os links da estante desde o #140 | Claude | backlog | — | — |
 | CQ-2 | **Obrigatória antes da passagem à fábrica de software:** revisar toda a base para manutenção humana (ENGINEERING-AND-DELIVERY §1.3). Primeiros alvos: `apps/web/src/main.ts` (1.652 linhas; ARCH-VIEW1, estado de tela único) e uma só espera do recorte para o Banco e para as páginas públicas | Claude · Codex | backlog | fechamento do design | — |
 | DEPLOY | Publicar a `main` atual: a imagem sai no GHCR a cada merge; na EC2, `./atualizar.sh --pull` aplica as migrations novas. O POSCOMP só aparece com `POSCOMP` em `EXAM_FAMILIES` | Gabriel | aguarda Gabriel | — | — |
 | A11Y-AVISO | Ouvir o aviso "Carregando original…" no VoiceOver (iOS) e no NVDA (Windows); o Orca já foi testado | Gabriel | pronta | — | — |
@@ -71,10 +73,11 @@ Antes de pegar uma linha, confira os PRs abertos: o PR em rascunho é a reserva 
 | 040 | POS-HIST2 — formato do POSCOMP 2010–2014 (70 objetivas, A–E, bloco 2 "Fundamentos de Computação"), conferido nos cadernos de 2010 a 2014 | Claude |
 | 041 | POS-HIST3 — formato do POSCOMP 2009 (70 objetivas, A–E, blocos 1–20, 21–50 e 51–70, bloco 2 "Fundamentos da Computação"), conferido no caderno de 2009; 2004–2008 têm outra divisão de blocos | Claude |
 | 042 | INT-1 — `official_only_practice` (escolha estrita só de oficiais no treino parcial), renumerada da 039 da pilha do Codex, que colidia com a POS-HIST1; aplicada só em bancos locais | Codex |
-| 043 | LEIT-1a — blocos de leitura estruturada, situação da leitura e papel da imagem (ADR-021) | Claude |
+| 043 | reserva do LEIT-1a cancelada: a `main` ganhou a 044 e a 045 antes do primeiro commit; não reutilizar | Claude |
 | 044 | Retomada de treino por erros ou questões em branco | Codex |
 | 045 | Treino com seleção do Banco, sem guardar a busca | Codex |
-| 046 | próxima livre — conferir branches e reservar antes do primeiro commit | |
+| 046 | LEIT-1a — blocos de leitura estruturada, situação da leitura e papel da imagem (ADR-021), no lugar da 043 | Claude |
+| 047 | próxima livre — conferir branches e reservar antes do primeiro commit | |
 
 ## Decisões de Gabriel
 
