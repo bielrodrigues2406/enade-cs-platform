@@ -410,6 +410,7 @@
   max-width: var(--measure-reading);
   margin-block: var(--space-6) var(--space-8);
 }
+.practice-setup > .practice-source,
 .practice-setup > div,
 .practice-setup fieldset {
   margin-bottom: var(--space-4);

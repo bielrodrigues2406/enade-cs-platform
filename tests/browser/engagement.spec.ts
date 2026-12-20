@@ -21,6 +21,7 @@ test("answering fills today's goal, unlocks a medal and shows it in Conquistas",
   await expect(page.getByRole("heading", { name: "Conquistas", level: 1 })).toBeVisible();
   await expect(page.getByText("1 dia de estudo nos últimos 7 dias")).toBeVisible();
   await expect(page.getByRole("radio", { checked: true })).toHaveCount(0);
+  await expect(page.getByRole("radiogroup", { name: "Meta de questões por dia" })).toHaveAccessibleDescription(/A meta é opcional.*sequência/);
   await expect(page.getByText(/Faltam .*questões hoje/)).toHaveCount(0);
   const medals = page.getByRole("region", { name: /Medalhas/ });
   await expect(medals).toContainText("1 de 14");
@@ -34,6 +35,9 @@ test("answering fills today's goal, unlocks a medal and shows it in Conquistas",
   await page.getByRole("radiogroup", { name: "Meta de questões por dia" }).getByText("3", { exact: true }).click();
   await page.getByRole("radiogroup", { name: "Meta de questões por dia" }).getByText("3", { exact: true }).click();
   await expect(page.getByText(/Faltam 2 questões/)).toBeVisible();
+  await page.getByText("O que muda se eu trocar a meta?").press("Enter");
+  await expect(page.getByText(/A nova meta vale para os últimos 400 dias/)).toBeVisible();
+  await expect(page.getByRole("radio", { checked: true })).toHaveCount(1);
   await expect(page.getByRole("region", { name: "Ranking de constância" })).toHaveCount(0);
   await expect(page.getByRole("heading", { name: "Últimas quatro semanas" })).toBeVisible();
 });

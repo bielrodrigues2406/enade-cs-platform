@@ -147,6 +147,20 @@ test.afterAll(async () => {
   finally { client.release(); await pool.end(); }
 });
 
+test("treino com uma origem informa a disponibilidade sem pedir uma escolha", async ({ page }) => {
+  await page.route(/\/api\/practice(?:\?|$)/, async route => {
+    const response = await route.fetch();
+    const data = await response.json();
+    await route.fulfill({ response, json: { ...data, ...data.officialOnly, generated: null } });
+  });
+  await page.goto("/treino");
+  await expect(page.locator("p.practice-source")).toHaveText(/\d+ quest(ão oficial|ões oficiais)/);
+  await expect(page.getByRole("group", { name: "Origem das questões" })).toHaveCount(0);
+  await page.getByLabel("Área do treino").selectOption("Segurança");
+  await expect(page.locator("#practice-availability")).toHaveText("Nenhuma questão disponível nesta área. Escolha outra área.");
+  await expect(page.getByRole("button", { name: "Começar treino", exact: true })).toBeDisabled();
+});
+
 test("partial practice shows real availability and blocks sizes without enough published content", async ({ page }) => {
   await page.goto("/treino");
   await expect(page.getByRole("radio", { name: "20 questões", exact: true })).toBeChecked();

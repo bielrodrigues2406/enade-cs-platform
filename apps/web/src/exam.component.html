@@ -490,27 +490,45 @@
           </section>
         } @else {
           <form class="practice-setup" (ngSubmit)="start()">
-            <fieldset class="practice-source" [disabled]="saving()"><legend>Origem das questões</legend>
-              <div class="practice-source-options">
-                @for (option of sourceOptions(); track option.value) {
-                  <label [class.is-chosen]="source === option.value">
-                    <input type="radio" name="source" [value]="option.value" [(ngModel)]="source" (ngModelChange)="source = $event; sourceChanged()" />
-                    <span><strong>{{ option.label }}</strong> <small>{{ countFor(null, 'count', option.value) }} {{ countFor(null, 'count', option.value) === 1 ? 'questão' : 'questões' }}</small></span>
-                  </label>
+            @let singleSource = sourceOptions().length === 1;
+            @if (singleSource) {
+              @let count = countFor(null, 'count');
+              <p class="practice-source muted">
+                @if (source === 'OFFICIAL_ONLY') {
+                  {{ count }} {{ count === 1 ? 'questão oficial' : 'questões oficiais' }}
+                } @else {
+                  {{ sourceOptions()[0].label }} · {{ count }} {{ count === 1 ? 'questão' : 'questões' }}
                 }
-              </div>
-              @if (source === 'GENERATED' || source === 'MIXED') {
-                <p class="practice-source-notice" role="note">
-                  Questões geradas por IA são identificadas e não têm revisão humana.
-                  @if (source === 'MIXED') { O resultado separa os acertos por origem. }
-                </p>
-              }
-            </fieldset>
+              </p>
+            } @else {
+              <fieldset class="practice-source" [disabled]="saving()"><legend>Origem das questões</legend>
+                <div class="practice-source-options">
+                  @for (option of sourceOptions(); track option.value) {
+                    <label [class.is-chosen]="source === option.value">
+                      <input type="radio" name="source" [value]="option.value" [(ngModel)]="source" (ngModelChange)="source = $event; sourceChanged()" />
+                      <span><strong>{{ option.label }}</strong> <small>{{ countFor(null, 'count', option.value) }} {{ countFor(null, 'count', option.value) === 1 ? 'questão' : 'questões' }}</small></span>
+                    </label>
+                  }
+                </div>
+              </fieldset>
+            }
+            @if (source === 'GENERATED' || source === 'MIXED') {
+              <p class="practice-source-notice" role="note">
+                Questões geradas por IA são identificadas e não têm revisão humana.
+                @if (source === 'MIXED') { O resultado separa os acertos por origem. }
+              </p>
+            }
             <div><label for="practice-area">Área do treino</label><select id="practice-area" name="area" [(ngModel)]="area" (ngModelChange)="area = $event; areaChanged()" [disabled]="saving()"><option value="">Assuntos mistos</option>@for (row of data.areas; track row.name) { <option [value]="row.name">{{ row.name }} ({{ countFor(row.name, 'count') }})</option> }</select></div>
             <fieldset [disabled]="saving()" aria-describedby="practice-availability"><legend>Quantidade de questões</legend><div class="practice-sizes">@for (option of sizeOptions(); track option.value) { <label><input type="radio" name="size" [value]="option.value" [(ngModel)]="size" [disabled]="eligibleCount() < option.value" /> {{ option.label }}</label> }</div></fieldset>
             <p class="muted" id="practice-availability" aria-live="polite">
               @if (!eligibleCount()) {
-                Nenhuma questão disponível. Escolha outra área ou origem.
+                @if (!singleSource) {
+                  Nenhuma questão disponível. Escolha outra área ou origem.
+                } @else if (area) {
+                  Nenhuma questão disponível nesta área. Escolha outra área.
+                } @else {
+                  Ainda não há questões para treinar nesta prova.
+                }
               } @else {
                 @if (area || eligibleCount() < size) {
                   {{ eligibleCount() }} {{ eligibleCount() === 1 ? 'questão disponível' : 'questões disponíveis' }}
@@ -520,7 +538,11 @@
                   {{ unseenCount() }} {{ unseenCount() === 1 ? 'inédita primeiro' : 'inéditas primeiro' }}
                 }
                 @if (eligibleCount() < size) {
-                  {{ eligibleCount() < 3 && !area ? 'Escolha uma área ou outra origem.' : 'Escolha uma quantidade menor.' }}
+                  @if (eligibleCount() < 3 && !area) {
+                    {{ singleSource ? 'Escolha uma área para treinar.' : 'Escolha uma área ou outra origem.' }}
+                  } @else {
+                    Escolha uma quantidade menor.
+                  }
                 }
               }
             </p>
@@ -544,7 +566,7 @@
           }
           <section class="practice-areas" aria-labelledby="practice-areas-title">
             <h2 id="practice-areas-title">Simulado por área</h2>
-            <p class="muted">Até 30 questões da origem escolhida acima. Ao começar, você escolhe com ou sem cronômetro ({{ data.minutesPerQuestion }} min por questão).</p>
+            <p class="muted">Até 30 questões por área. Cronômetro opcional ({{ data.minutesPerQuestion }} min por questão).</p>
             <ol>
               @for (row of data.areas; track row.name) {
                 @if (countFor(row.name, 'count')) {
