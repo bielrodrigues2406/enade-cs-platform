@@ -264,7 +264,8 @@ test("blocos e figuras saem do mesmo instante, mesmo com troca ou retirada conco
   const { versionId } = exam.question;
   const shown = async (client?: PoolClient) => {
     const reading = (await readingsForVersions([versionId], client)).get(versionId);
-    return reading && { text: reading.blocks[0].text, figures: reading.figures.map((figure) => figure.url) };
+    const [first] = reading?.blocks ?? [];
+    return reading && { text: "text" in first ? first.text : undefined, figures: reading.figures.map((figure) => figure.url) };
   };
   const original = { text: TEXT, figures: [figureUrl(FIGURE)] };
   const fixed = { text: "TEST ONLY: enunciado corrigido.", figures: [figureUrl(FIGURE_2)] };

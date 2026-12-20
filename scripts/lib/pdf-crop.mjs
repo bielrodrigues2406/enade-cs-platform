@@ -11,6 +11,9 @@ import { promisify } from "node:util";
 const run = promisify(execFile);
 const round = (value) => Math.round(value * 100) / 100;
 
+/** Caixa em pontos com duas casas, a precisão gravada nos registros de recorte. */
+export const roundBox = (box) => ({ x0: round(box.x0), y0: round(box.y0), x1: round(box.x1), y1: round(box.y1) });
+
 /** Registro de um recorte já gravado: caixa em pontos (duas casas), pixels, bytes e SHA-256. */
 export async function cropRecord(file, box) {
   const bytes = await readFile(file);
@@ -19,7 +22,7 @@ export async function cropRecord(file, box) {
   return {
     file: path.basename(file),
     page: box.page,
-    box: { x0: round(box.x0), y0: round(box.y0), x1: round(box.x1), y1: round(box.y1) },
+    box: roundBox(box),
     width,
     height,
     byteSize: bytes.length,
