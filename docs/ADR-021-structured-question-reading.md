@@ -66,7 +66,8 @@ type ReadingOption = { letter: string; blocks: ReadingBlock[] };
 - **Conferente:** outro agente, em outro harness (ADR-010 e regra de harness de 03/12). Confere cada questão bloco a bloco contra o PDF: ordem, indentação de código, células de tabela, texto alternativo de figura, numeração das afirmativas e alternativas. Grava `data/question-reading-reviews/<prova>.json` com o SHA-256 do arquivo de leitura e o veredito de cada questão.
 - **Publicação:** `npm run publish:readings -- --review <arquivo>` valida tudo e grava numa transação.
   - A leitura só entra em questão com versão atual publicada e com as mesmas letras da versão, comparadas posição a posição.
-  - Vale a conferência mais nova de cada questão. A publicação recusa conferência anterior à última aplicada e outra do mesmo horário com decisão diferente. Reaplicar a mesma conferência não muda nada.
+  - Vale a conferência mais nova de cada questão. `reviewedAt` é um instante com fuso explícito, para que a ordem não dependa do fuso da conexão. A publicação recusa conferência anterior à última aplicada e outra do mesmo horário com decisão diferente. Reaplicar a mesma conferência não muda nada.
+  - O bloqueio também exige a questão publicada: sem ela não há onde registrá-lo, e a publicação recusa o item.
   - Republicar o mesmo conteúdo não muda nada (resumo SHA-256) e não gera evento, mas repõe a figura que falte no disco.
   - Conteúdo aprovado e diferente substitui a leitura.
   - Questão bloqueada perde a leitura publicada e volta a ficar sem leitura.

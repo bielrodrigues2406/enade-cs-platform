@@ -43,7 +43,7 @@ npm run crop:readings -- --document enade-2021-bacharelado-exam [--sources .loca
 - Acha o PDF pelo `examSha256` em `.local/sources/<sha256>.pdf`, a pasta que `npm run import:sources` preenche, e confere o hash.
 - Recorta `Q<n>-f<k>.webp`, a 300 DPI e em WebP sem perda, numa pasta ao lado de `data/question-reading-figures/<prova>/`.
 - Arredonda cada caixa a duas casas antes do recorte, a precisão gravada no registro. Rodar de novo com o mesmo PDF gera os mesmos bytes.
-- Valida o arquivo com o validador da publicação e só então troca a pasta de figuras e grava no arquivo o registro de cada figura. Um erro deixa os dois como estavam.
+- Valida o arquivo com o validador da publicação e só então troca a pasta de figuras e o arquivo, que ganha o registro de cada figura. A pasta anterior fica guardada até o arquivo ser trocado: um erro em qualquer etapa deixa os dois como estavam.
 - Precisa de `pdftoppm` (poppler-utils) e de `convert` e `identify` (ImageMagick).
 
 O teste `tests/question-reading-data.test.ts` repete a validação no CI e confere os bytes de cada figura. Depois de editar o arquivo à mão, rode o script de novo.
