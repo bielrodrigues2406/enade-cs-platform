@@ -42,7 +42,7 @@
         <div class="day-title">
           <h2>{{ group.label }}</h2>
           @if (group.ready && !topic && data.summary.ready > 1) {
-            <button type="button" (click)="practiceErrors.emit()" [disabled]="opening">Revisar {{ data.summary.ready }} questões</button>
+            <button type="button" (click)="practiceErrors.emit()" [disabled]="opening">Treinar meus erros</button>
           }
         </div>
         <ol class="review-list" [attr.start]="group.start">

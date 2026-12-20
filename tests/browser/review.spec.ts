@@ -194,7 +194,8 @@ test("a shrinking last page returns to an existing page after a confirmed correc
     client = await pool.connect();
   try {
     await client.query("BEGIN");
-    for (let i = 0; i < 21; i++) {
+    // A lista passa também do limite de 30 itens de um treino de erros.
+    for (let i = 0; i < 41; i++) {
       const id = `notebook-browser-${randomUUID()}`;
       questions.add(id);
       await client.query(
@@ -233,11 +234,14 @@ test("a shrinking last page returns to an existing page after a confirmed correc
   await expect(page.locator("#review-topic")).toHaveCount(0);
   await expect(
     page.getByRole("navigation", { name: "Paginação do caderno de erros" }),
-  ).toContainText("Página 1 de 2");
+  ).toContainText("Página 1 de 3");
+  await expect(page.getByRole("button", { name: "Treinar meus erros", exact: true })).toBeVisible();
+  await page.getByRole("button", { name: "Próxima", exact: true }).click();
+  await expect(page.getByRole("navigation", { name: "Paginação do caderno de erros" })).toContainText("Página 2 de 3");
   await page.getByRole("button", { name: "Próxima", exact: true }).click();
   await page
     .getByRole("button", {
-      name: /^Revisar agora: Fixture\ caderno\ 21$/,
+      name: /^Revisar agora: Fixture\ caderno\ 41$/,
       exact: true,
     })
     .click();
@@ -253,11 +257,11 @@ test("a shrinking last page returns to an existing page after a confirmed correc
     .click();
   await expect(
     page.getByRole("navigation", { name: "Paginação do caderno de erros" }),
-  ).toHaveCount(0);
+  ).toContainText("Página 2 de 2");
   await expect(page.locator(".review-list li")).toHaveCount(20);
   await expect(
     page.getByRole("button", {
-      name: /^Revisar agora: Fixture\ caderno\ 21$/,
+      name: /^Revisar agora: Fixture\ caderno\ 41$/,
       exact: true,
     }),
   ).toHaveCount(0);
