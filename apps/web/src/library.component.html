@@ -3,7 +3,7 @@
 }
 @if (coreSlug(); as slug) {
   <app-core-area [enade]="enade()" [slug]="slug" [lesson]="lessonId()" (lessonChange)="lessonChange($event)" (back)="closeCore()" (question)="question.emit($event)" (practice)="practice.emit($event)"
-    (generated)="generated.emit($event)" (flashcards)="flashcards.emit($event)" (sheet)="sheetFromCore($event)" />
+    (generated)="generated.emit($event)" (flashcards)="flashcards.emit($event)" (sheet)="openSheet($event)" />
 } @else if (open(); as sheet) {
   <article class="sheet" aria-labelledby="sheet-title">
     <div class="sheet-bar">
@@ -43,7 +43,7 @@
 } @else {
   <section class="page-intro">
     <h1 id="library-title" tabindex="-1">Biblioteca</h1>
-    <p><a href="#fichas">Ir às fichas de uma página</a></p>
+    <a class="sheet-jump" href="/biblioteca#fichas">Ir às fichas de uma página <span aria-hidden="true">↓</span></a>
   </section>
   <app-core-map [enade]="enade()" (open)="openCore($event)" />
   <h2 class="library-sheets-title" id="fichas" tabindex="-1">Fichas de uma página</h2>
@@ -53,7 +53,7 @@
     <ul class="sheet-grid" aria-label="Fichas por assunto">
       @for (sheet of sheets(); track sheet.slug) {
         <li>
-          <button type="button" class="sheet-card" (click)="openSheet(sheet.slug)" [disabled]="busy() || sheetBusy()">
+          <button type="button" class="sheet-card" [id]="'sheet-' + sheet.slug" (click)="openSheet(sheet.slug)" [disabled]="busy() || sheetBusy()">
             <span class="sheet-card-kicker">{{ sheet.area }}</span>
             <strong>{{ sheet.title }}</strong>
             <span>{{ sheet.summary }}</span>

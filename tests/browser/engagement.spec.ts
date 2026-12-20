@@ -72,13 +72,36 @@ test("the library links directly to the sheets and opens one", async ({ page, co
   await signUp(context);
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("/");
+  // As áreas chegam depois e deslocam a lista de fichas para baixo.
+  let release!: () => void;
+  const areas = new Promise<void>(resolve => { release = resolve; });
+  await page.route("**/api/core", async route => { await areas; await route.continue(); }, { times: 1 });
   await navigateTo(page, "Biblioteca");
   await expect(page.getByRole("heading", { name: "Biblioteca", level: 1 })).toBeVisible();
-  await expect(page.getByRole("link", { name: "Ir às fichas de uma página" })).toHaveAttribute("href", "#fichas");
+  const shortcut = page.getByRole("link", { name: "Ir às fichas de uma página" });
+  const index = page.getByRole("heading", { name: "Fichas de uma página" });
+  const graphs = page.getByRole("button", { name: /Grafos e seus algoritmos/ });
+  try {
+    await shortcut.focus();
+    await shortcut.press("Enter");
+    await expect(page).toHaveURL(/\/biblioteca#fichas$/);
+  } finally {
+    release();
+  }
+  await expect(page.locator(".core-row").first()).toBeVisible();
+  await expect(index).toBeFocused();
+  await expect(index).toBeInViewport();
   await expect(page.getByRole("list", { name: "Fichas por assunto", exact: true }).getByRole("listitem")).toHaveCount(12);
-  await page.getByRole("button", { name: /Grafos e seus algoritmos/ }).click();
+  await graphs.click();
   await expect(page.getByRole("heading", { name: "Grafos e seus algoritmos", level: 1 })).toBeVisible();
   await expect(page.getByRole("region", { name: "Pegadinhas comuns" })).toBeVisible();
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
-  await navigateTo(page, "Biblioteca");
+  await page.getByRole("button", { name: "Biblioteca", exact: true }).click();
+  await expect(graphs).toBeFocused();
+  await expect(graphs).toBeInViewport();
+  await graphs.press("Enter");
+  await expect(page.locator("#sheet-title")).toBeFocused();
+  await page.goBack();
+  await expect(graphs).toBeFocused();
+  await expect(graphs).toBeInViewport();
 });

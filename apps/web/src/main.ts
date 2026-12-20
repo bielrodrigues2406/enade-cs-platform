@@ -1036,6 +1036,9 @@ class App {
       if (this.publicPage() === address) this.loading.set(false);
       return;
     }
+    // O índice da Biblioteca devolve o foco à ficha ou ao título do fragmento.
+    const returningToSheets = this.studyView() === "biblioteca" && location.pathname === SECTION_PATHS.biblioteca
+      && (location.hash === "#fichas" || this.libraryAddress().startsWith("/biblioteca/fichas/"));
     this.studySession.reset();
     this.catalog.fromDiscipline.set(false);
     this.beginSectionChange();
@@ -1051,7 +1054,7 @@ class App {
       this.catalog.readAddress();
       await this.loadCatalog(this.catalog.currentPage());
     }
-    this.focusMain();
+    if (!returningToSheets) this.focusMain();
   }
 
   clearFilters() {
