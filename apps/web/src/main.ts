@@ -1,3 +1,4 @@
+import type { QuestionReading } from "./question-reading";
 import { CatalogService, type Catalog, type CatalogRequest, type Summary } from "./catalog.service";
 import { DisciplinePageComponent } from "./discipline-page.component";
 import { DisciplineIndexComponent } from "./discipline-index.component";
@@ -105,6 +106,7 @@ export type Question = Summary & {
   // IMAGE: o recorte da prova é a questão; o texto é transcrição de apoio.
   presentation?: "TEXT" | "IMAGE";
   images?: QuestionImage[];
+  reading?: QuestionReading;
   reviewOrigin?: "HUMAN" | "ASSISTED";
   provenance: {
     exam: PublicDocument;

@@ -12,6 +12,7 @@ type Point = { x: number; y: number };
   styleUrl: "./original-zoom.component.css",
 })
 export class OriginalZoomComponent {
+  readonly label = input("Questão ampliada");
   readonly images = input.required<readonly Fragment[]>();
   readonly transcript = input<TemplateRef<unknown> | null>(null);
   readonly action = input<TemplateRef<unknown> | null>(null);

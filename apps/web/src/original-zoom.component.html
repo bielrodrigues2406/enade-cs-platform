@@ -1,4 +1,4 @@
-<dialog #zoom class="zoom" aria-label="Questão ampliada" [class.guided]="guide()" [class.split]="!!panel()" (close)="panel.set(null)">
+<dialog #zoom class="zoom" [attr.aria-label]="label()" [class.guided]="guide()" [class.split]="!!panel()" (close)="panel.set(null)">
   <div class="zoom-head">
     <div class="zoom-bar">
       <button type="button" class="outline" aria-label="Reduzir original" [attr.aria-disabled]="scale() === 100" (click)="adjust(scale() - 25)">−</button>

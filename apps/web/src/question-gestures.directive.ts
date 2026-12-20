@@ -33,7 +33,7 @@ export class QuestionGesturesDirective {
   key(e: KeyboardEvent) {
     if (this.blocked() || e.defaultPrevented || e.repeat || e.isComposing || e.ctrlKey || e.metaKey || e.altKey ||
         document.querySelector("dialog[open]") || !(e.target instanceof HTMLElement) ||
-        e.target.isContentEditable || e.target.closest("input, textarea, select, [role=textbox], [role=tablist]")) return;
+        e.target.isContentEditable || e.target.closest("input, textarea, select, [role=region][tabindex], [role=textbox], [role=tablist]")) return;
     if (!this.preferences.prefs().shortcuts) return;
     if (e.target !== document.body && !this.host.closest("app-exam, app-study-reader")?.contains(e.target)) return;
     if (/^[a-e]$/i.test(e.key)) {
@@ -54,7 +54,7 @@ export class QuestionGesturesDirective {
   down(e: PointerEvent) {
     this.cancel();
     if (this.blocked() || !e.isPrimary || e.pointerType !== "touch" || !(e.target instanceof Element) ||
-        e.target.closest("button, a, label, input, summary, textarea, select, [contenteditable], .question-images, dialog, pre, code, table, img") ||
+        e.target.closest("button, a, label, input, summary, textarea, select, [contenteditable], .question-images, dialog, pre, code, table, img, [role=region][tabindex]") ||
         document.querySelector("dialog[open]")) return;
     this.start = { id: e.pointerId, x: e.clientX, y: e.clientY, at: e.timeStamp };
   }

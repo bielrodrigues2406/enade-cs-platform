@@ -1,6 +1,8 @@
+import { ReadingBlocksComponent } from "./reading-blocks.component";
+import { ReadingLayout, conferredReading, type QuestionReading } from "./question-reading";
 import { OriginalZoomComponent } from "./original-zoom.component";
 import { optionLetter } from "./question-options";
-import { Component, input, Input, OnChanges, signal, type TemplateRef, type SimpleChanges } from "@angular/core";
+import { Component, inject, input, Input, OnChanges, signal, type TemplateRef, type SimpleChanges } from "@angular/core";
 import { NgTemplateOutlet } from "@angular/common";
 import { modalityLabel } from "./exam-tracks";
 import { originLabel } from "./origin-label";
@@ -16,6 +18,7 @@ export type QuestionContent = {
   versionNumber: number;
   prompt: string;
   options: { id: string; text: string }[];
+  reading?: QuestionReading;
   presentation?: "TEXT" | "IMAGE";
   images?: { url: string; width: number; height: number; page: number }[];
   /** Figura de questão gerada: SVG feito dos dados do enunciado ou ilustração do catálogo. */
@@ -77,7 +80,7 @@ export function examSourceLine(provenance: NonNullable<QuestionContent["provenan
 // Shared public content only: no selected answer, key or explanation belongs here.
 @Component({
   selector: "app-question-content",
-  imports: [NgTemplateOutlet, OriginalZoomComponent],
+  imports: [NgTemplateOutlet, OriginalZoomComponent, ReadingBlocksComponent],
   templateUrl: "./question-content.component.html",
   styleUrl: "./question-content.component.css",
 })
@@ -89,6 +92,8 @@ export class QuestionContentComponent implements OnChanges {
   @Input() assistReading = false;
   readonly zoomAction = input<TemplateRef<unknown> | null>(null);
   readonly zoomLabel = input("Alternativas");
+  readonly compact = inject(ReadingLayout).compact;
+  checkedText: QuestionReading | null = null;
   readonly reading = signal(false);
   readonly failed = signal<string[]>([]);
   readonly loadedOriginal = signal("");
@@ -103,6 +108,7 @@ export class QuestionContentComponent implements OnChanges {
 
   ngOnChanges(changes: SimpleChanges) {
     if (changes["question"]) {
+      this.checkedText = conferredReading(this.question);
       this.failed.set([]);
       this.reading.set(false);
     }
