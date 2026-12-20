@@ -111,7 +111,7 @@
   border-color: var(--color-accent);
   color: var(--color-accent);
 }
-/* Botão 44×44 px na letra permite marcar/desmarcar e mantém o texto selecionável. */
+/* A letra marca de imediato. No texto, cliques múltiplos selecionam para copiar. */
 .option-pick {
   position: relative;
   display: grid;
@@ -187,11 +187,11 @@
 }
 .options-code .option-text { max-width: none; }
 .mark-tag, .source-tag {
-  display: inline-block;
-  margin: var(--space-1) var(--space-2) 0 0;
+  display: block;
+  margin-top: var(--space-1);
   font: var(--weight-semibold) var(--text-sm)/var(--leading-ui) var(--font-ui);
 }
-.source-tag { display: block; color: var(--color-accent); }
+.source-tag { color: var(--color-accent); }
 .mark-tag { color: var(--color-text); }
 .is-answer:not(.is-disputed) .mark-tag::before { content: "✓ "; }
 .is-wrong .mark-tag { color: var(--color-danger-text); }
