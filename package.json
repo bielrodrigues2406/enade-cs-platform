@@ -24,6 +24,7 @@
     "render:covers": "node scripts/render-exam-covers.mjs",
     "import:questions": "tsx scripts/import-questions.ts",
     "publish:assisted": "tsx scripts/publish-assisted.ts",
+    "crop:readings": "tsx scripts/crop-reading-figures.ts",
     "publish:readings": "tsx scripts/publish-readings.ts",
     "bootstrap:content": "tsx scripts/bootstrap-content.ts",
     "admin:role": "tsx scripts/admin-role.ts",
