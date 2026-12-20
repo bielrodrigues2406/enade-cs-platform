@@ -7,6 +7,8 @@ import { requireIdentity } from "./session.js";
 import { trackAreas } from "./question-areas.js";
 import { trackParam } from "./tracks.js";
 import { imageView, type QuestionImage } from "./question-images.js";
+import { noReading, readingsForVersions } from "./question-reading-view.js";
+import type { QuestionReadingView } from "./question-reading.js";
 import { publicExam, sourceFields, type Source } from "./source-store.js";
 import { errorCounts } from "./progress.js";
 import { eligible, SEEN, PRACTICE_SOURCES, type PracticeSource } from "./practice-eligibility.js";
@@ -240,6 +242,7 @@ export async function expire(client: PoolClient, attempt: Attempt, owner: string
 type AttemptResources = {
   options: { questionId: string; id: string; text: string }[];
   images: (QuestionImage & { versionId: string })[];
+  readings: Map<string, QuestionReadingView>;
   bySource: Map<string, Source & { finality: string | null }>;
   edition: Source | null;
 };
@@ -262,7 +265,8 @@ async function loadAttemptResources(client: PoolClient, attempt: Attempt, rows: 
   const edition = attempt.examSourceId
     ? (await client.query<Source>(`SELECT ${sourceFields} FROM source_document WHERE id=$1`, [attempt.examSourceId])).rows[0]
     : null;
-  return { options, images, bySource: new Map(sources.map((source) => [source.id, source])), edition };
+  const readings = await readingsForVersions(ids, client);
+  return { options, images, readings, bySource: new Map(sources.map((source) => [source.id, source])), edition };
 }
 
 function formatAttemptItem(row: Item, complete: boolean, resources: AttemptResources, enabled: string[]) {
@@ -283,6 +287,7 @@ function formatAttemptItem(row: Item, complete: boolean, resources: AttemptResou
         .map(({ id, text }) => ({ id, text: withdrawn ? "" : text })),
       presentation: withdrawn ? "TEXT" : row.presentation,
       images: withdrawn ? [] : resources.images.filter((image) => image.versionId === row.id).map(imageView),
+      reading: withdrawn ? noReading() : resources.readings.get(row.id) ?? noReading(),
       ...(withdrawn ? { withdrawn: true } : {}),
       reviewOrigin: row.reviewOrigin,
       provenance: exam ? { exam: publicExam(exam), page: row.sourcePage, questionNumber: row.sourceQuestionNumber } : null,

@@ -3,8 +3,10 @@
 // data/agent-reviews, confere o SHA-256 dos catálogos (Inep, auxiliar e SBC,
 // pelo mesmo leitor da API), importa as fontes e
 // publica as conferências; depois, as discursivas de data/discursive-reviews
-// (com o padrão de resposta) e as questões geradas por IA de
-// data/generated-questions. Pode rodar de novo: o que já existe é mantido.
+// (com o padrão de resposta), as questões geradas por IA de
+// data/generated-questions e as leituras conferidas de
+// data/question-reading-reviews (ADR-021). Pode rodar de novo: o que já
+// existe é mantido.
 //   node dist/admin/bootstrap-content.mjs        (na imagem)
 //   npm run bootstrap:content                    (local)
 import { execFile } from "node:child_process";
@@ -23,6 +25,7 @@ import { publishedReviewFiles } from "./lib/published-reviews.mjs";
 import { describe, publishReview, reviewDocument } from "./lib/publish-review.js";
 import { describeDiscursive, discursiveReviewFiles, publishDiscursiveFile, readDiscursiveReview } from "./lib/publish-discursive.js";
 import { describeGenerated, generatedFiles, publishGeneratedFile } from "../apps/api/src/generated-publication.js";
+import { describeReadings, publishReadingReview, readingReviewFiles } from "./lib/publish-reading.js";
 
 const run = promisify(execFile);
 
@@ -142,7 +145,24 @@ async function main() {
     console.log(describeDiscursive(await publishDiscursiveFile(file)));
   }
   for (const file of await generatedFiles()) console.log(describeGenerated(await publishGeneratedFile(file)));
+  problems += await publishReadingReviews();
   if (problems) process.exitCode = 1;
+}
+
+/** Leituras conferidas (ADR-021); a de uma prova sem questões publicadas falha sozinha. */
+async function publishReadingReviews() {
+  let problems = 0;
+  for (const file of await readingReviewFiles()) {
+    try {
+      const summary = await publishReadingReview(file);
+      problems += summary.rejected.length;
+      console.log(describeReadings(summary));
+    } catch (error) {
+      problems++;
+      console.error(`${file}: leitura não publicada (${errorMessage(error)}).`);
+    }
+  }
+  return problems;
 }
 
 try {

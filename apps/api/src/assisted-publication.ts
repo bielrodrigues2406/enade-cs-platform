@@ -91,7 +91,7 @@ type PublicationContext = {
   keyDoc: CatalogDocument | null;
 };
 
-type StoredImage = CropFragment & { sha256: string };
+export type StoredImage = CropFragment & { sha256: string };
 
 async function publicationSource(client: PoolClient, doc: CatalogDocument) {
   assertOriginalDocument(doc);
@@ -200,7 +200,8 @@ async function findOutOfScopeFlags(
   return combined.filter((flag): flag is string => typeof flag === "string" && isOutOfScopeFlag(flag));
 }
 
-async function storeVerifiedCrops(
+/** Grava os recortes conferidos depois de confirmar bytes, hash e dimensões; também serve às figuras da leitura (ADR-021). */
+export async function storeVerifiedCrops(
   client: PoolClient,
   key: string,
   fragments: readonly CropFragment[],
