@@ -56,10 +56,18 @@ test("the answer sheet peeks questions without losing scroll and can jump into t
   expect(q35Top).toBeGreaterThanOrEqual(64);
 
   // Linha da discursiva também abre o roteiro no painel rápido.
-  await sheet.getByRole("button", { name: "Questão discursiva 1, abrir o roteiro" }).click();
+  await sheet.getByRole("button", { name: "Questão discursiva 1 · abrir o roteiro" }).click();
   await expect(peek.getByRole("heading", { name: "Questão discursiva", level: 3 })).toBeVisible();
   await page.keyboard.press("Escape");
   await expect(peek).toBeHidden();
+
+  const originalViewport = page.viewportSize()!;
+  await page.setViewportSize({ width: 320, height: 740 });
+  const compact = sheet.getByRole("button", { name: "Questão 01, abrir o comentário" });
+  await expect(compact).toHaveText("01", { useInnerText: true });
+  await expect(sheet.getByRole("button", { name: "Disc. 1 · abrir o roteiro da questão discursiva" })).toBeVisible();
+  await expect(sheet.getByRole("columnheader", { name: "Gab." })).toHaveCount(3);
+  await page.setViewportSize(originalViewport);
 
   // A contagem por área vem dos dados e abre direto a questão clicada no caderno.
   const areas = page.locator(".ak-areas");

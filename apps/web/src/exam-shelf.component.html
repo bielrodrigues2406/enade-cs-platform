@@ -7,7 +7,7 @@
     [attr.aria-label]="'Prova aberta: ' + opened.family.name + ' ' + opened.course.name + '. Trocar de prova'"
     (click)="open()"
   >
-    <span class="shelf-trigger-family">{{ opened.family.name }}</span>
+    <span class="shelf-trigger-family">{{ opened.family.name + ' ' }}</span>
     <span class="shelf-trigger-course">{{ opened.course.name }}</span>
     <svg class="shelf-trigger-chevron" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M4 6l4 4 4-4" /></svg>
   </button>
