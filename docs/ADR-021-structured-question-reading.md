@@ -62,7 +62,7 @@ type ReadingOption = { letter: string; blocks: ReadingBlock[] };
 
 ### 4. Conferência e publicação
 
-- **Extrator:** commita a leitura em `data/question-readings/<prova>.json` e as figuras em `data/question-reading-figures/<prova>/`. O `npm run crop:readings` recorta as figuras das caixas informadas, registra pixels e SHA-256 no arquivo e o valida como a publicação ([formato e convenções](../data/question-readings/README.md)).
+- **Extrator:** commita a leitura em `data/question-readings/<prova>.json` e as figuras em `data/question-reading-figures/<prova>/`. O `npm run crop:readings` recorta as figuras das caixas informadas, registra pixels e SHA-256 no arquivo e o valida como a publicação, e só troca figuras e arquivo depois de validar ([formato e convenções](../data/question-readings/README.md)).
 - **Conferente:** outro agente, em outro harness (ADR-010 e regra de harness de 03/12). Confere cada questão bloco a bloco contra o PDF: ordem, indentação de código, células de tabela, texto alternativo de figura, numeração das afirmativas e alternativas. Grava `data/question-reading-reviews/<prova>.json` com o SHA-256 do arquivo de leitura e o veredito de cada questão.
 - **Publicação:** `npm run publish:readings -- --review <arquivo>` valida tudo e grava numa transação.
   - A leitura só entra em questão com versão atual publicada e com as mesmas letras da versão, comparadas posição a posição.
