@@ -292,7 +292,7 @@
                   } @else {
                     <h1>Banco <i>de questões</i></h1>
                   }
-                  @defer (on immediate) { <app-saved-list (navigate)="openPublicPath($event)" /> }
+                  @defer (on immediate) { <app-saved-list (navigate)="openPublicPath($event)" (browse)="catalogSearch.focus()" /> }
                 </div>
                 <div class="catalog-tools">
                   @defer (on immediate) {

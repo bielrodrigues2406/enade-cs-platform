@@ -9,7 +9,12 @@
   </div>
   @if (saved.error()) { <p role="alert">{{ saved.error() }}</p> }
   @if (!saved.ids().size && !removed()) {
-    @if (!saved.error()) { <p>Use o marcador na questão para guardá-la neste navegador.</p> }
+    @if (!saved.error()) {
+      <p>Use o marcador na questão para guardá-la neste navegador.</p>
+      @if (canBrowse()) {
+        <button type="button" class="text-button browse" (click)="list.close(); browse.emit()">Buscar questões <span aria-hidden="true">→</span></button>
+      }
+    }
   } @else if (collection.error()) {
     <p role="alert">Não foi possível consultar o acervo.</p>
     <button (click)="collection.reload()">Tentar novamente</button>

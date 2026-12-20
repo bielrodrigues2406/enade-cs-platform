@@ -2,6 +2,7 @@ import { OriginalZoomComponent } from "./original-zoom.component";
 import { requestJson } from "./api-request";
 import { Component, EventEmitter, HostListener, Input, OnChanges, Output, SimpleChanges, computed, inject, signal } from "@angular/core";
 import { FormsModule } from "@angular/forms";
+import { TrackService } from "./track.service";
 import { ChoiceService } from "./choice-dialog";
 import { modalityLabel, withTrackParam } from "./exam-tracks";
 
@@ -46,6 +47,7 @@ export function points(value: number) {
   styleUrl: "./discursive.component.css",
 })
 export class DiscursiveComponent implements OnChanges {
+  readonly activeTrack = inject(TrackService).activeTrack;
   readonly modalityLabel = modalityLabel;
   @Input() questionId: string | null = null;
   @Input() trackId: string | null = null;

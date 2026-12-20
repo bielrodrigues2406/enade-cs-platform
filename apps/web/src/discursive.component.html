@@ -141,8 +141,12 @@
             </li>
           }
         </ol>
-      } @else {
+      } @else if (!busy() && !error() && !embedded && !questionId) {
         <p class="muted">Ainda não há discursivas disponíveis para esta prova.</p>
+        @let track = activeTrack();
+        @if (track?.available && track.id === trackId && track.counts.official > 0) {
+          <a class="browse" [href]="track.path">Abrir {{ track.name }} <span aria-hidden="true">→</span></a>
+        }
       }
     }
   }

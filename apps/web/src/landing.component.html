@@ -50,7 +50,7 @@
       <div class="in-ask-head">
         <div>
           <h2 id="in-ask-title">Isso já caiu?</h2>
-          <app-saved-list (navigate)="navigate.emit($event)" />
+          <app-saved-list [canBrowse]="shelves().length > 0" (navigate)="navigate.emit($event)" (browse)="goToSearch()" />
         </div>
         <div class="in-ask-fields" [hidden]="state() === 'ready' && !shelves().length">
           <div class="in-search">

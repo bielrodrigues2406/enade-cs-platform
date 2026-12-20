@@ -573,6 +573,27 @@ test("a continuação preserva as linhas já lidas e põe o foco no primeiro lin
   await expect(more).toHaveCount(0);
 });
 
+test("sem questões salvas, buscar mantém a página e leva o foco ao campo", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  for (const path of ["/", "/enade/computacao", "/questoes"]) {
+    await page.goto(ORIGIN + path);
+    await page.getByRole("button", { name: /Questões salvas/ }).press("Enter");
+    const list = page.getByRole("dialog", { name: "Questões salvas" });
+    await list.getByRole("button", { name: "Buscar questões" }).press("Enter");
+    await expect(list).toBeHidden();
+    await expect(page.getByRole("searchbox")).toBeFocused();
+    expect(new URL(page.url()).pathname).toBe(path);
+  }
+});
+
+test("sem discursivas, a alternativa abre as provas da trilha ativa", async ({ page }) => {
+  await page.goto(ORIGIN + "/discursivas");
+  const browse = page.getByRole("link", { name: /Abrir ENADE Computação/ });
+  await expect(browse).toHaveAttribute("href", "/enade/computacao");
+  await browse.press("Enter");
+  await expect(search(page)).toBeVisible();
+});
+
 test("Salvas mantém a ordem, identifica cada edição uma vez e permite desfazer sem perder o foco", async ({ page }) => {
   const path = "/enade/computacao/2095-bacharelado";
   const map = await (await page.request.get(ORIGIN + "/api/collection/edition?path=" + path)).json();
