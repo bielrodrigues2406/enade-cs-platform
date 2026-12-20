@@ -48,19 +48,19 @@
       <div class="comparison" aria-live="polite">
         @if (values(); as columns) {
           @let row = comparing() === key() ? choice() : comparing();
-          <div class="matrix">
+          <div class="matrix" role="region" aria-label="Comparação dos valores" tabindex="0">
             <table>
               <caption>{{ difference() }}</caption>
               <thead><tr><td></td>@for (c of columns; track c.name) { <th scope="col">{{ c.name }}</th> }</tr></thead>
               <tbody>
                 @if (row !== key()) {
                   <tr [class.inspecting]="comparing() === row">
-                    <th scope="row">{{ letter(row) }}</th>
+                    <th scope="row"><span class="visually-hidden">Alternativa </span>{{ letter(row) }}</th>
                     @for (c of columns; track c.name) { <td [class.changed]="c.different">{{ c.value }}</td> }
                   </tr>
                 }
                 <tr class="right" [class.inspecting]="comparing() === key()">
-                  <th scope="row">{{ letter(key()) }}</th>
+                  <th scope="row"><span class="visually-hidden">Alternativa </span>{{ letter(key()) }}</th>
                   @for (c of columns; track c.name) { <td [class.changed]="c.different">{{ c.key }}</td> }
                 </tr>
               </tbody>
@@ -70,10 +70,26 @@
           <div class="compare">
             @let diff = wording();
             @if (diff) { <small>O que muda no texto</small> }
-            @if (comparing() !== key()) {
-              <p [class.wrong]="comparing() === choice()"><b>{{ letter(comparing()) }}</b> <span>@if (diff) { {{ diff.left.before }}<mark>{{ diff.left.change }}</mark>{{ diff.left.after }} } @else { {{ q.options[comparing()].text }} }</span></p>
+            @for (i of comparing() === key() ? [key()] : [comparing(), key()]; track i) {
+              @let reading = inline();
+              @let wrong = i === choice() && !a.correct;
+              @if (reading && !diff) {
+                <div class="comparison-line" [class.wrong]="wrong" [class.right]="i === key()">
+                  <b>{{ letter(i) }}</b>
+                  <app-reading-blocks [blocks]="reading.options[i].blocks" [figures]="reading.figures" />
+                </div>
+              } @else {
+                <p class="comparison-line" [class.wrong]="wrong" [class.right]="i === key()">
+                  <b>{{ letter(i) }}</b>
+                  @if (diff) {
+                    @let part = i === key() ? diff.right : diff.left;
+                    <span>{{ part.before }}<mark>{{ part.change }}</mark>{{ part.after }}</span>
+                  } @else {
+                    <span>{{ q.options[i].text }}</span>
+                  }
+                </p>
+              }
             }
-            <p class="right"><b>{{ letter(key()) }}</b> <span>@if (diff) { {{ diff.right.before }}<mark>{{ diff.right.change }}</mark>{{ diff.right.after }} } @else { {{ q.options[key()].text }} }</span></p>
           </div>
         }
       </div>

@@ -1,3 +1,5 @@
+import { ReadingChoiceComponent } from "./reading-choice.component";
+import { ReadingLayout } from "./question-reading";
 import { EliminationComponent } from "./elimination.component";
 import { QuestionGesturesDirective, type LetterKey } from "./question-gestures.directive";
 import { Scratchpad } from "./answer-marks";
@@ -43,7 +45,7 @@ export function clock(ms: number) {
 
 @Component({
   selector: "app-exam",
-  imports: [EliminationComponent, QuestionGesturesDirective, CatalogReviewComponent, MascotComponent, FormsModule, NgTemplateOutlet, QuestionContentComponent, DiscursiveComponent, QuestionConceptsComponent],
+  imports: [ReadingChoiceComponent, EliminationComponent, QuestionGesturesDirective, CatalogReviewComponent, MascotComponent, FormsModule, NgTemplateOutlet, QuestionContentComponent, DiscursiveComponent, QuestionConceptsComponent],
   templateUrl: "./exam.component.html",
   styleUrl: "./exam.component.css",
 })
@@ -64,6 +66,11 @@ export class ExamComponent {
       this.selectOption(option.id);
     }
   }
+  private readonly layout = inject(ReadingLayout);
+  readonly inline = computed(() => {
+    const item = this.current();
+    return item && !this.isWithdrawn(item) ? this.layout.inline(item.question) : null;
+  });
   readonly hasOptionText = hasOptionText;
   /** Treino parcial ou provas completas: muda só a tela de escolha. */
   @Input() section: "treino" | "provas" = "treino";

@@ -67,18 +67,24 @@
       }
     } @else {
       <p class="subject">{{ q.subject || q.topic }}</p>
-      <ng-template #choices>
-        <app-elimination [marks]="marks()" [selected]="selected()" [text]="text()" [options]="q.options" [busy]="saving() || loading()" />
-        <fieldset [class.marking]="marks().active()" [disabled]="saving() || loading()" [class.figures]="!text()">
-          <legend class="visually-hidden">{{ text() ? "Selecione uma alternativa" : "Marque a alternativa da imagem" }}</legend>
+      <ng-template #choices let-page>
+        @let blocks = page ? inline() : null;
+        <app-elimination [reading]="blocks" [marks]="marks()" [selected]="selected()" [text]="text()" [options]="q.options" [busy]="saving() || loading()" />
+        <fieldset [class.marking]="marks().active()" [disabled]="saving() || loading()" [class.figures]="!text() && !blocks">
+          <legend class="visually-hidden">{{ text() || blocks ? "Selecione uma alternativa" : "Marque a alternativa da imagem" }}</legend>
           @for (option of q.options; track option.id; let i = $index) {
-            <label [class.crossed]="marks().has(option.id)" [class.chosen]="selected() === option.id">
-              <input type="radio" name="answer" [value]="option.id" [checked]="selected() === option.id"
-                (change)="choose(option.id)" [attr.aria-description]="marks().has(option.id) ? 'Riscada' : null"
-                [attr.aria-label]="'Alternativa ' + letter(i) + (text() ? ': ' + option.text : '')" />
-              <span aria-hidden="true">{{ letter(i) }}</span>
-              @if (text()) { <span>{{ option.text }}</span> }
-            </label>
+            @if (blocks) {
+              <app-reading-choice group="answer" [reading]="blocks" [index]="i" [value]="option.id"
+                [checked]="selected() === option.id" [crossed]="marks().has(option.id)" (pick)="choose(option.id)" />
+            } @else {
+              <label [class.crossed]="marks().has(option.id)" [class.chosen]="selected() === option.id">
+                <input type="radio" name="answer" [value]="option.id" [checked]="selected() === option.id"
+                  (change)="choose(option.id)" [attr.aria-description]="marks().has(option.id) ? 'Riscada' : null"
+                  [attr.aria-label]="'Alternativa ' + letter(i) + (text() ? ': ' + option.text : '')" />
+                <span aria-hidden="true">{{ letter(i) }}</span>
+                @if (text()) { <span>{{ option.text }}</span> }
+              </label>
+            }
           }
         </fieldset>
       </ng-template>
@@ -93,7 +99,7 @@
       </ng-template>
       <app-question-content class="study" [question]="q" [assistReading]="true" [zoomAction]="answerBesideOriginal" />
       <form id="respond" (submit)="submit($event)">
-        <ng-container [ngTemplateOutlet]="choices" />
+        <ng-container [ngTemplateOutlet]="choices" [ngTemplateOutletContext]="{ $implicit: true }" />
       </form>
     }
   </article>

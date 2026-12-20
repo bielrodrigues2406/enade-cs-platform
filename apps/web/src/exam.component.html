@@ -259,18 +259,24 @@
                 }
                 @let allowMarks = inProgress && !isWithdrawn(item);
                 @if (allowMarks) {
-                  <app-elimination [class.sheet-tools]="!hasOptionText(item.question)" [selected]="draftOption()" [marks]="marks()"
+                  <app-elimination [reading]="inline()" [class.sheet-tools]="!inline() && !hasOptionText(item.question)" [selected]="draftOption()" [marks]="marks()"
                     [options]="item.question.options" [text]="hasOptionText(item.question)" [busy]="protectedState()" />
                 }
-                <fieldset class="practice-options" [class.marking]="allowMarks && marks().active()" [class.answer-sheet]="!hasOptionText(item.question)" [attr.aria-busy]="saving()" [disabled]="saveUncertain() || !inProgress || isWithdrawn(item)">
+                <fieldset class="practice-options" [class.marking]="allowMarks && marks().active()" [class.answer-sheet]="!inline() && !hasOptionText(item.question)" [attr.aria-busy]="saving()" [disabled]="saveUncertain() || !inProgress || isWithdrawn(item)">
                   <legend [class.visually-hidden]="allowMarks">{{ isWithdrawn(item) ? 'Alternativas indisponíveis para este item' : !inProgress && isImage(item) ? 'Alternativas' : isImage(item) ? 'Sua resposta' : 'Selecione uma alternativa' }}</legend>
                   @for (option of item.question.options; track option.id; let i = $index) {
                     <div class="option-row" [class.is-correct]="outcome(item, option.id) === 'correct'" [class.is-wrong]="outcome(item, option.id) === 'wrong'">
-                      <label class="option" [class.crossed]="allowMarks && marks().has(option.id)" [class.selected]="draftOption() === option.id">
-                        <input type="radio" name="practice-answer" [attr.aria-description]="allowMarks && marks().has(option.id) ? 'Riscada' : null" [disabled]="saving() && draftOption() !== option.id" [value]="option.id" [checked]="draftOption() === option.id" (change)="selectOption(option.id)" [attr.aria-label]="'Alternativa ' + optionLetter(i) + (isWithdrawn(item) || !hasOptionText(item.question) ? '' : ': ' + option.text)" />
-                        <span class="letter" aria-hidden="true">{{ optionLetter(i) }}</span>
-                        @if (hasOptionText(item.question) && !isWithdrawn(item)) { <span>{{ option.text }}</span> }
-                      </label>
+                      @if (inline(); as blocks) {
+                        <app-reading-choice group="practice-answer" [reading]="blocks" [index]="i" [value]="option.id"
+                          [checked]="draftOption() === option.id" [crossed]="allowMarks && marks().has(option.id)"
+                          [disabled]="saving() && draftOption() !== option.id" (pick)="selectOption(option.id)" />
+                      } @else {
+                        <label class="option" [class.crossed]="allowMarks && marks().has(option.id)" [class.selected]="draftOption() === option.id">
+                          <input type="radio" name="practice-answer" [attr.aria-description]="allowMarks && marks().has(option.id) ? 'Riscada' : null" [disabled]="saving() && draftOption() !== option.id" [value]="option.id" [checked]="draftOption() === option.id" (change)="selectOption(option.id)" [attr.aria-label]="'Alternativa ' + optionLetter(i) + (isWithdrawn(item) || !hasOptionText(item.question) ? '' : ': ' + option.text)" />
+                          <span class="letter" aria-hidden="true">{{ optionLetter(i) }}</span>
+                          @if (hasOptionText(item.question) && !isWithdrawn(item)) { <span>{{ option.text }}</span> }
+                        </label>
+                      }
                       @if (outcome(item, option.id); as state) {
                         <span class="option-tag">
                           @if (isImage(item)) { {{ state === 'correct' ? 'Gabarito' : 'Marquei' }} }
