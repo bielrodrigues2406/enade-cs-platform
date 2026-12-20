@@ -205,6 +205,8 @@ test("a espera pela API não desloca a primeira ação no celular", async ({ pag
   try {
     await filter(page);
     await expect(page.locator("#catalog-results")).toHaveText("Carregando…");
+    await expect(page.locator("#catalog-results")).toHaveAttribute("aria-busy", "true");
+    await expect(page.locator(".list-heading").getByRole("status")).toBeEmpty();
     expect(Math.abs(await top() - before)).toBeLessThan(2);
   } finally {
     release();

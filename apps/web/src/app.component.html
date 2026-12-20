@@ -403,7 +403,8 @@
             </form>
             @let suggested = ready ? catalog.matchingDiscipline() : null;
             <div class="list-heading" [class.found-discipline]="suggested && !catalog.total()" [style.min-height.px]="loading() ? pendingHeadingHeight() : null">
-              <h2 id="catalog-results" class="catalog-progress" tabindex="-1" aria-live="polite" aria-atomic="true">
+              <span class="visually-hidden" role="status" aria-atomic="true">{{ catalog.resultAnnouncement() }}</span>
+              <h2 id="catalog-results" class="catalog-progress" tabindex="-1" [attr.aria-busy]="loading()">
                 @if (loading()) {
                   Carregando…
                 } @else if (!catalog.total() && !suggested && !error()) {

@@ -283,6 +283,8 @@ test("O atalho Todas as provas preserva a busca e encontra a questão de outra p
   await search.fill(TERM);
   await all.press("Enter");
   await expect(page.locator(".catalog-sources")).toContainText("ENADE 1 · POSCOMP 1");
+  const announcement = page.locator(".list-heading").getByRole("status");
+  await expect(announcement).toHaveText("2 questões. ENADE, 1. POSCOMP, 1.");
   await expect(all).toBeFocused();
   await expect(all).toHaveAttribute("aria-current", "true");
   await expect(search).toHaveValue(TERM);
@@ -297,6 +299,7 @@ test("O atalho Todas as provas preserva a busca e encontra a questão de outra p
   await search.fill("determinante");
   await page.getByRole("button", { name: "Buscar", exact: true }).click();
   await expect(page.getByRole("heading", { name: "Nenhuma questão nesta seleção" })).toBeVisible();
+  await expect(announcement).toHaveText("Nenhuma questão nesta seleção.");
   await page.getByRole("button", { name: "Buscar em todas as provas", exact: true }).press("Enter");
   await expect(page.locator("#catalog-results")).toBeFocused();
   await expect(search).toHaveValue("determinante");
