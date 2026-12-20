@@ -1,181 +1,143 @@
-    <div class="notebook-heading">
-      <h1>Caderno <i>de erros</i></h1>
-    </div>
-    @if (notebook(); as data) {
-      @if (data.topics.length > 1 && (data.summary.incorrect || topic)) {
-        <div class="review-filters">
-          <div>
-            <label class="visually-hidden" for="review-topic">Assunto para retomar</label>
-            <select id="review-topic" [ngModel]="topic" (ngModelChange)="focusTopic($event)" [disabled]="opening">
-              <option value="">Todos os assuntos</option>
-              @for (row of data.topics; track row.topic) {
-                <option [value]="row.topic">{{ row.topic }} · {{ row.incorrect }} a retomar</option>
-              }
-            </select>
-          </div>
-        </div>
+<h1>Caderno <i>de erros</i></h1>
+@if (notebook(); as data) {
+  @if (data.topics.length > 1 && (data.summary.incorrect || topic)) {
+    <label class="visually-hidden" for="review-topic">Assunto para retomar</label>
+    <select id="review-topic" [ngModel]="topic" (ngModelChange)="focusTopic($event)" [disabled]="opening">
+      <option value="">Todos os assuntos</option>
+      @for (row of data.topics; track row.topic) {
+        <option [value]="row.topic">{{ row.topic }} · {{ row.incorrect }} a retomar</option>
       }
-    }
-    @if (loading()) {
-      <p role="status">Carregando seu caderno de erros…</p>
-    } @else if (error()) {
-      <section class="notice" role="alert">
-        <h2>Não foi possível atualizar o caderno</h2>
-        <p>{{ error() }}</p>
-        <button (click)="load()">Tentar novamente</button>
-      </section>
-    } @else if (notebook(); as data) {
-      @if (!data.summary.answered) {
-        <section class="empty">
-          <app-mascot pose="lupa" [size]="80" motion="none" />
-          <h2>Ainda não há respostas salvas</h2>
-          <p>
-            Resolva uma questão no banco. Se precisar retomar o conceito, ela
-            aparecerá aqui.
-          </p>
-          <button (click)="browse.emit()">Ir ao banco de questões</button>
-        </section>
-      } @else if (!data.total) {
-        <section class="empty">
-          <app-mascot pose="contente" [size]="80" motion="none" />
-          <h2>
-            {{
-              topic && data.summary.incorrect
-                ? "Nenhuma questão a retomar neste assunto"
-                : "Nenhum erro na última resposta salva"
-            }}
-          </h2>
-          <p>
-            {{
-              topic && data.summary.incorrect
-                ? "Há questões a retomar em outros assuntos."
-                : "Novas respostas incorretas aparecerão neste caderno."
-            }}
-          </p>
-          @if (topic && data.summary.incorrect) {
-            <button (click)="clearTopic()">Ver todos os assuntos</button>
-          } @else {
-            <button (click)="browse.emit()">
-              Continuar no banco de questões
-            </button>
-          }
-        </section>
+    </select>
+  }
+}
+@if (loading()) {
+  <p role="status">Carregando seu caderno de erros…</p>
+} @else if (error()) {
+  <section class="notice" role="alert">
+    <h2>Não foi possível atualizar o caderno</h2>
+    <p>{{ error() }}</p>
+    <button (click)="load()">Tentar novamente</button>
+  </section>
+} @else if (notebook(); as data) {
+  @if (!data.total) {
+    <section class="empty-page">
+      @if (topic && data.summary.incorrect) {
+        <h2>Nenhuma questão a retomar neste assunto</h2>
+        <button (click)="clearTopic()">Ver todos os assuntos</button>
       } @else {
-        @if (!topic && data.summary.ready > 1) {
-          <button class="review-all" type="button" (click)="practiceErrors.emit()">
-            Revisar {{ data.summary.ready }} questões
-          </button>
+        <app-mascot [pose]="data.summary.answered ? 'contente' : 'lupa'" [size]="60" motion="none" />
+        @if (data.summary.answered) {
+          <h2>Revisão em dia</h2>
+          <p>Você acertou todas as questões na última tentativa.</p>
+        } @else {
+          <h2>Comece com uma questão</h2>
+          <p>Se errar, você pode ver a correção na hora e refazer a questão no dia seguinte.</p>
         }
-        <ol class="question-list review-list" [attr.start]="data.offset + 1">
-          @for (row of data.items; track row.id) {
+        <button (click)="browse.emit()">Ir ao banco de questões <span aria-hidden="true">→</span></button>
+      }
+    </section>
+  } @else {
+    @for (group of agenda(); track group.label) {
+      <section class="day">
+        <div class="day-title">
+          <h2>{{ group.label }}</h2>
+          @if (group.ready && !topic && data.summary.ready > 1) {
+            <button type="button" (click)="practiceErrors.emit()" [disabled]="opening">Revisar {{ data.summary.ready }} questões</button>
+          }
+        </div>
+        <ol class="review-list" [attr.start]="group.start">
+          @for (row of group.items; track row.id) {
             <li>
-              <div class="question-summary">
-                <p class="metadata">
+              <div class="entry">
+                @if (!row.ready) {
+                  <p class="schedule">Refazer às <time [attr.datetime]="row.reviewAt">{{ time(row.reviewAt) }}</time></p>
+                }
+                <p class="source">
                   {{ row.subject ? row.title : row.topic }} · {{ origin(row) }}
                   @if (row.versionNumber > 1) { · Versão {{ row.versionNumber }} }
                 </p>
-                <h2>{{ row.subject || row.title }}</h2>
+                <h3 [id]="'review-' + row.id">{{ row.subject || row.title }}</h3>
                 @if (row.ready) {
-                  <p class="due">Última resposta em {{ date(row.answeredAt) }}</p>
+                  <p class="answered">Última resposta em {{ date(row.answeredAt) }}</p>
                 }
                 @if (row.reflection) {
-                  <p class="review-reflection"><strong>Seu raciocínio:</strong> {{ row.reflection }}</p>
-                }
-                @if (!row.ready) {
-                  <p class="review-wait">Revisão em {{ date(row.reviewAt) }}</p>
+                  <p class="review-reflection"><strong>Seu raciocínio</strong> {{ row.reflection }}</p>
                 }
                 @if (row.currentVersionId && row.currentVersionId !== row.id) {
-                  <p class="review-version">
-                    Há uma versão publicada mais recente. Aqui você retoma a
-                    versão {{ row.versionNumber }}, com o gabarito daquela
-                    versão.
-                  </p>
+                  <p class="review-version">Há uma versão mais recente. Aqui você retoma a versão {{ row.versionNumber }} com o gabarito dela.</p>
                 }
               </div>
-              <button
-                [class.outline]="!row.ready"
-                (click)="resolve.emit(row)"
-                [disabled]="opening"
+              <button type="button" [class.text-button]="!row.ready || (!topic && data.summary.ready > 1)"
+                (click)="resolve.emit(row)" [disabled]="opening"
                 [attr.aria-label]="(row.ready ? 'Revisar agora: ' : 'Ver correção: ') + row.title"
-              >
+                [attr.aria-describedby]="row.subject ? 'review-' + row.id : null">
                 {{ row.ready ? "Revisar agora" : "Ver correção" }} <span aria-hidden="true">→</span>
               </button>
             </li>
           }
         </ol>
-        @if (data.summary.ready < data.summary.incorrect) {
-          <button class="text-button" type="button" (click)="load()" [disabled]="opening">Atualizar caderno</button>
-        }
-        @if (pages(data) > 1) {
-        <nav
-          class="review-pagination"
-          aria-label="Paginação do caderno de erros"
-        >
-          <button
-            class="outline"
-            (click)="load(data.offset - data.pageSize)"
-            [disabled]="data.offset === 0 || opening"
-          >
-            Anterior
-          </button>
-          <p>Página {{ page(data) }} de {{ pages(data) }}</p>
-          <button
-            class="outline"
-            (click)="load(data.offset + data.pageSize)"
-            [disabled]="
-              data.offset + data.items.length >= data.total || opening
-            "
-          >
-            Próxima
-          </button>
-        </nav>
-        }
-      }
+      </section>
     }
-    @if (opening) {
-      <p role="status">Abrindo a questão…</p>
+    @if (pages(data) > 1) {
+      <nav class="review-pagination" aria-label="Paginação do caderno de erros">
+        <button class="outline" (click)="load(data.offset - data.pageSize)" [disabled]="data.offset === 0 || opening">Anterior</button>
+        <p>Página {{ page(data) }} de {{ pages(data) }}</p>
+        <button class="outline" (click)="load(data.offset + data.pageSize)"
+          [disabled]="data.offset + data.items.length >= data.total || opening">Próxima</button>
+      </nav>
     }
-    @if (notebook(); as data) {
-      @if (data.topics.length > 1) {
-        <details class="review-topics" #topics>
-          <summary>Desempenho por assunto</summary>
-          <table>
-            <caption class="visually-hidden">
-              Questões a retomar e respondidas por assunto, pela última resposta
-              salva
-            </caption>
-            <thead>
-              <tr>
-                <th scope="col">Assunto</th>
-                <th scope="col">A retomar</th>
-                <th scope="col">Respondidas</th>
-                <th scope="col"><span class="visually-hidden">Ação</span></th>
-              </tr>
-            </thead>
-            <tbody>
-              @for (row of data.topics; track row.topic) {
-                <tr [class.is-current]="row.topic === topic">
-                  <th scope="row">{{ row.topic }}</th>
-                  <td>{{ row.incorrect }}</td>
-                  <td>{{ row.answered }}</td>
-                  <td>
-                    @if (row.incorrect) {
-                      <button
-                        class="text-button"
-                        (click)="topics.open = false; focusTopic(row.topic)"
-                        [disabled]="loading() || opening"
-                        [attr.aria-label]="'Filtrar assunto: ' + row.topic"
-                      >
-                        Filtrar
-                      </button>
-                    } @else {
-                      <span class="muted">Sem erros</span>
-                    }
-                  </td>
-                </tr>
-              }
-            </tbody>
-          </table>
-        </details>
-      }
+    @if (data.items.length && !data.items[data.items.length - 1].ready) {
+      <button class="text-button refresh" type="button" (click)="load()" [disabled]="opening">
+        <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M16 8a6.5 6.5 0 1 0 0 5M12 8h4V4" /></svg>
+        Atualizar caderno
+      </button>
     }
+  }
+}
+@if (opening) {
+  <p role="status">Abrindo a questão…</p>
+}
+@if (notebook(); as data) {
+  @if (data.topics.length > 1) {
+    <details class="review-topics" #topics>
+      <summary>Desempenho por assunto</summary>
+      <table>
+        <caption class="visually-hidden">
+          Questões a retomar e respondidas por assunto, pela última resposta
+          salva
+        </caption>
+        <thead>
+          <tr>
+            <th scope="col">Assunto</th>
+            <th scope="col">A retomar</th>
+            <th scope="col">Respondidas</th>
+            <th scope="col"><span class="visually-hidden">Ação</span></th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (row of data.topics; track row.topic) {
+            <tr [class.is-current]="row.topic === topic">
+              <th scope="row">{{ row.topic }}</th>
+              <td>{{ row.incorrect }}</td>
+              <td>{{ row.answered }}</td>
+              <td>
+                @if (row.incorrect) {
+                  <button
+                    class="text-button"
+                    (click)="topics.open = false; focusTopic(row.topic)"
+                    [disabled]="loading() || opening"
+                    [attr.aria-label]="'Filtrar assunto: ' + row.topic"
+                  >
+                    Filtrar
+                  </button>
+                } @else {
+                  <span class="muted">Sem erros</span>
+                }
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </details>
+  }
+}

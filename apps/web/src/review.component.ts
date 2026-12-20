@@ -1,6 +1,6 @@
 import { requestJson } from "./api-request";
 import { MascotComponent } from "./mascot.component";
-import { Component, EventEmitter, Input, OnChanges, Output, SimpleChanges, signal } from "@angular/core";
+import { Component, EventEmitter, Input, OnChanges, Output, SimpleChanges, computed, signal } from "@angular/core";
 import { FormsModule } from "@angular/forms";
 import { withTrackParam } from "./exam-tracks";
 import { originLabel } from "./origin-label";
@@ -84,12 +84,31 @@ export class ReviewComponent implements OnChanges {
     return Math.ceil(data.total / data.pageSize);
   }
   readonly origin = originLabel;
+  private readonly day = new Intl.DateTimeFormat("pt-BR", { weekday: "long", day: "numeric", month: "long" });
+  private readonly hour = new Intl.DateTimeFormat("pt-BR", { timeStyle: "short" });
+  private readonly lastAnswer = new Intl.DateTimeFormat("pt-BR", { dateStyle: "short", timeStyle: "short" });
+
+  // A API já ordena a página pelo horário de revisão. Só ela decide o que está pronto.
+  readonly agenda = computed(() => {
+    const data = this.notebook();
+    const groups: { label: string; ready: boolean; items: ReviewItem[]; start: number }[] = [];
+    data?.items.forEach((row, index) => {
+      const label = row.ready ? "Agora" : this.day.format(Date.parse(row.reviewAt));
+      const last = groups.at(-1);
+      if (last?.label === label) last.items.push(row);
+      else groups.push({ label, ready: row.ready, items: [row], start: data.offset + index + 1 });
+    });
+    return groups;
+  });
+
   date(value: string) {
-    return new Intl.DateTimeFormat("pt-BR", {
-      dateStyle: "short",
-      timeStyle: "short",
-    }).format(new Date(value));
+    return this.lastAnswer.format(Date.parse(value));
   }
+
+  time(value: string) {
+    return this.hour.format(Date.parse(value));
+  }
+
   focusTopic(topic: string) {
     this.topic = topic;
     void this.load(0);
