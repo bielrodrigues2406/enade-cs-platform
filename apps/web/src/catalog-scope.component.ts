@@ -24,7 +24,7 @@ export class CatalogScopeComponent {
     return Array.from(courses.values());
   });
   readonly selected = computed(() => {
-    if (this.value() === "all") return this.options().map(t => t.id);
+    if (this.value() === "all") return [];
     const id = this.value() || this.tracks.activeTrackId();
     return id ? id.split(",") : [];
   });

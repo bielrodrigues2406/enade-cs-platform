@@ -1,13 +1,26 @@
-:host { display: inline-block; max-width: 100%; }
+:host { display: block; min-width: 0; }
+.range { display: flex; border-bottom: 1px solid var(--color-border); }
+.range button {
+  min-width: 0; min-height: 46px; margin-bottom: -1px; padding: var(--space-2) var(--space-3);
+  justify-content: center; text-align: center; color: var(--color-text-muted); font-size: var(--text-md);
+  background: transparent; border: 0; border-bottom: 2px solid transparent; border-radius: 0;
+  white-space: normal; overflow-wrap: anywhere;
+}
+.range button.current { color: var(--color-study); border-bottom-color: currentColor; }
+.range button:hover:not(:disabled) { color: var(--color-study); background: var(--color-study-soft); }
+@media (max-width: 700px) {
+  .range button { flex: 1 1 0; font-size: var(--text-sm); padding-inline: var(--space-1); }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .range button { transition: color 130ms, border-color 130ms, background-color 130ms; }
+}
 .scope, .head, .all, label { display: flex; align-items: center; gap: var(--space-2); }
-.scope, .close, .all {
+.close, .all {
   min-height: 44px; margin: 0; padding: 0; background: transparent;
   color: var(--color-study); border: 0; border-radius: 0; text-align: left;
 }
-.scope { font-size: var(--text-sm); white-space: normal; overflow-wrap: anywhere; }
-.scope span { color: var(--color-text-muted); font-weight: 450; flex: none; }
 .scope svg { flex: none; width: 16px; fill: none; stroke: currentColor; stroke-width: 1.8; }
-.scope:hover:not(:disabled), .close:hover:not(:disabled), .all:hover:not(:disabled) { background: var(--color-study-soft); }
+.close:hover:not(:disabled), .all:hover:not(:disabled) { background: var(--color-study-soft); }
 dialog { margin: auto; padding: 0; width: min(30rem, 100%); max-width: 100%; max-height: 88dvh; overflow-y: auto; overscroll-behavior: contain; background: var(--color-paper); color: var(--color-text); border: none; border-radius: var(--radius-md); }
 dialog::backdrop { background: rgb(10 30 65 / .38); }
 section { padding: var(--space-5) var(--space-5) max(var(--space-5), env(safe-area-inset-bottom)); }
@@ -24,6 +37,3 @@ small { margin-left: auto; color: var(--color-text-muted); font: 450 var(--text-
 @media (max-width: 600px) { dialog { margin-bottom: 0; border-radius: 20px 20px 0 0; } }
 @media (prefers-reduced-motion: no-preference) { dialog[open] { animation: enter 230ms var(--ease-out); } }
 @keyframes enter { from { opacity: 0; transform: translateY(16px); } }
-@media (max-width: 430px) {
-  .scope span { position: absolute; overflow: hidden; clip-path: inset(50%); width: 1px; height: 1px; }
-}

@@ -210,7 +210,6 @@ class App {
     else if (action === "logout") void this.logout();
     else this.openStudy("conquistas");
   }
-  filtersToggled(event: Event) { this.catalog.extraFilters.set((event.target as HTMLDetailsElement).open); }
 
   readonly reflectionState = signal({ dirty: false, saving: false });
   readonly discursiveState = signal({ dirty: false, saving: false });
@@ -694,9 +693,13 @@ class App {
     await this.loadCatalog();
     afterNextRender(() => document.getElementById("catalog-results")?.focus(), { injector: this.injector });
   }
-  changeCatalogScope(value: string) {
+
+  async changeCatalogScope(value: string, focusResults = false) {
     this.catalog.scope = value;
-    void this.loadCatalog();
+    const result = await this.loadCatalog();
+    if (result && focusResults) {
+      afterNextRender(() => document.getElementById("catalog-results")?.focus(), { injector: this.injector });
+    }
   }
 
   async loadCatalog(page = this.catalog.searchRequest(), duringTransition = false): Promise<Catalog | null> {

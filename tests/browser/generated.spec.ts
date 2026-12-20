@@ -54,7 +54,7 @@ test("the core links to generated practice, which opens labelled questions with 
 test("the default question bank does not mix generated questions with the official ones", async ({ page }) => {
   await page.goto("/questoes");
   await expect(page.getByLabel("Origem", { exact: true })).toBeHidden();
-  await page.locator(".catalog-more-filters > summary").click();
+  await page.getByRole("button", { name: /^Filtros/ }).click();
   await expect(page.getByRole("combobox", { name: "Origem" })).toHaveValue("");
   await expect(page.getByRole("button", { name: /Contador compartilhado sem sincronização/ })).toHaveCount(0);
 });

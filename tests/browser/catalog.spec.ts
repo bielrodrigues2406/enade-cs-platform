@@ -146,7 +146,7 @@ test("catalog reaches beyond 50 and restores its selection through URL and brows
   await expect(pager(page)).toContainText("Página 3 de 4");
   await page.goForward();
   await expect(pager(page)).toContainText("Página 4 de 4");
-  if (!await page.getByLabel("Assunto", { exact: true }).isVisible()) await page.locator(".catalog-more-filters > summary").click();
+  if (!await page.getByLabel("Assunto", { exact: true }).isVisible()) await page.getByRole("button", { name: /^Filtros/ }).click();
   await page.getByLabel("Assunto", { exact: true }).selectOption(customTopic);
   await filter(page);
   await expectList(page, 1);
@@ -160,13 +160,13 @@ test("catalog reaches beyond 50 and restores its selection through URL and brows
 test("area and year filters preserve explicit classification and recover from an empty selection", async ({ page }) => {
   await page.goto(catalogUrl());
   await expectList(page, 20);
-  await page.locator(".catalog-more-filters > summary").click();
+  await page.getByRole("button", { name: /^Filtros/ }).click();
   await page.getByLabel("Área", { exact: true }).selectOption("unclassified");
   await filter(page);
   await expectList(page, 1);
   await expect(page.getByRole("heading", { name: title(60), exact: true })).toBeVisible();
   await page.getByLabel("Área", { exact: true }).selectOption("Redes");
-  if (!await page.getByLabel("Assunto", { exact: true }).isVisible()) await page.locator(".catalog-more-filters > summary").click();
+  if (!await page.getByLabel("Assunto", { exact: true }).isVisible()) await page.getByRole("button", { name: /^Filtros/ }).click();
   await page.getByLabel("Ano da prova").selectOption("2021");
   await filter(page);
   await expectList(page, 1);
@@ -175,7 +175,7 @@ test("area and year filters preserve explicit classification and recover from an
   await page.reload();
   await expect(page.getByLabel("Área", { exact: true })).toHaveValue("Redes");
   await expect(page.getByLabel("Ano da prova")).toHaveValue("2021");
-  if (!await page.getByLabel("Assunto", { exact: true }).isVisible()) await page.locator(".catalog-more-filters > summary").click();
+  if (!await page.getByLabel("Assunto", { exact: true }).isVisible()) await page.getByRole("button", { name: /^Filtros/ }).click();
   await page.getByLabel("Ano da prova").selectOption("2017");
   await filter(page);
   await expect(page.getByRole("heading", { name: "Nenhuma questão nesta seleção" })).toBeVisible();
@@ -290,7 +290,7 @@ test("catalog filters and pagination reflow and remain keyboard operable", async
     await pager(page).getByRole("button", { name: "Anterior", exact: true }).focus();
     await page.keyboard.press("Enter");
     await expect(pager(page)).toContainText("Página 3 de 4");
-    await page.locator(".catalog-more-filters > summary").click();
+    await page.getByRole("button", { name: /^Filtros/ }).click();
     await page.getByLabel("Área", { exact: true }).focus();
     await expect(page.getByLabel("Área", { exact: true })).toBeFocused();
     // Native focus scrolls the viewport; reset it before a full-page capture

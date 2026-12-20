@@ -294,10 +294,9 @@
                   }
                   @defer (on immediate) { <app-saved-list (navigate)="openPublicPath($event)" /> }
                 </div>
-                <div class="catalog-tools">
+                <div class="catalog-reach">
                   @defer (on immediate) {
                     <app-catalog-scope [value]="catalog.scope" (selectScope)="changeCatalogScope($event)" />
-                    <app-discipline-index [current]="catalog.discipline ? catalog.disciplineName() : ''" (navigate)="openPublicPath($event)" />
                   } @placeholder { <span class="tools-space"></span> }
                 </div>
                 @if (catalog.origin === "generated") {
@@ -306,19 +305,40 @@
               </div>
             </section>
             <form class="filters catalog-filters" (ngSubmit)="loadCatalog()">
-              <div>
-                <label class="visually-hidden" for="search">Buscar questão</label
-                ><input
+              <div class="catalog-field">
+                <label class="visually-hidden" for="search">Buscar questão</label>
+                <input
                   #catalogSearch id="search"
                   type="search"
                   name="search"
                   [(ngModel)]="catalog.search"
                   maxlength="120"
                   placeholder="Área, assunto ou enunciado"
+                  enterkeyhint="search"
                 />
+                <button class="submit-search" type="submit" aria-label="Buscar">
+                  <svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.8"/><path d="m16 16 5 5"/></svg>
+                </button>
               </div>
-              <details class="catalog-more-filters" [open]="catalog.extraFilters()" (toggle)="filtersToggled($event)">
-                <summary>Filtros @if (catalog.area && catalog.area !== 'unclassified' && catalog.advancedFiltersActive() === 1) { · {{ catalog.area }} } @else if (catalog.advancedFiltersActive()) { <span>({{ catalog.advancedFiltersActive() }} {{ catalog.advancedFiltersActive() === 1 ? 'ativo' : 'ativos' }})</span> }</summary>
+              <div class="catalog-filter-actions">
+                @defer (on immediate) {
+                  <app-discipline-index [current]="catalog.discipline ? catalog.disciplineName() : ''" (navigate)="openPublicPath($event)" />
+                } @placeholder { <span class="tools-space"></span> }
+                @if ((catalog.total() || catalog.matchingDiscipline()) && (catalog.search || catalog.discipline || catalog.advancedFiltersActive())) {
+                  <button type="button" class="text-button" (click)="clearFilters()">Limpar</button>
+                }
+              </div>
+              <button type="button" class="catalog-more-filters text-button" aria-controls="catalog-filters"
+                [attr.aria-expanded]="catalog.extraFilters()" (click)="catalog.extraFilters.set(!catalog.extraFilters())">
+                <span aria-hidden="true">{{ catalog.extraFilters() ? '−' : '+' }}</span>
+                Filtros
+                @if (catalog.area && catalog.area !== 'unclassified' && catalog.advancedFiltersActive() === 1) {
+                  · {{ catalog.area }}
+                } @else if (catalog.advancedFiltersActive()) {
+                  ({{ catalog.advancedFiltersActive() }} {{ catalog.advancedFiltersActive() === 1 ? 'ativo' : 'ativos' }})
+                }
+              </button>
+              <div id="catalog-filters" [hidden]="!catalog.extraFilters()">
                 <div class="catalog-extra-fields">
                   <div>
                     <label for="origin">Origem</label>
@@ -378,12 +398,7 @@
                     </select>
                   </div>
                 </div>
-              </details>
-              <div class="catalog-filter-actions">
-                <button type="submit" [disabled]="loading()">Buscar</button>
-                @if (catalog.search || catalog.discipline || catalog.advancedFiltersActive()) {
-                  <button type="button" class="text-button" (click)="clearFilters()">Limpar</button>
-                }
+                <button type="submit">Aplicar filtros</button>
               </div>
             </form>
             @let suggested = ready ? catalog.matchingDiscipline() : null;
@@ -391,6 +406,8 @@
               <h2 id="catalog-results" class="catalog-progress" tabindex="-1" aria-live="polite" aria-atomic="true">
                 @if (loading()) {
                   Carregando…
+                } @else if (!catalog.total() && !suggested && !error()) {
+                  Nenhuma questão nesta seleção
                 } @else if (suggested && !catalog.total()) {
                   Disciplina encontrada
                   <span class="visually-hidden">{{ suggested.name }}, {{ suggested.count }} questões oficiais</span>
@@ -443,10 +460,14 @@
               </div>
             } @else if (!loading() && catalog.rows().length === 0) {
               @if (!suggested) {
-                <div class="empty">
-                  <h3>Nenhuma questão nesta seleção</h3>
-                  <p>Experimente outra palavra ou remova os filtros.</p>
-                  <button (click)="clearFilters()">Limpar filtros</button>
+                <div class="catalog-empty">
+                  @if (catalog.scope !== "all" && tracks.availableTracks().length > 1) {
+                    <p>A busca mantém os termos e filtros que você escolheu.</p>
+                    <button type="button" (click)="changeCatalogScope('all', true)">Buscar em todas as provas</button>
+                  } @else {
+                    <p>Experimente outra palavra ou remova os filtros.</p>
+                  }
+                  <button type="button" class="text-button" (click)="clearFilters()">Limpar filtros</button>
                 </div>
               }
             } @else {
