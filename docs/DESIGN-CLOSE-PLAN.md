@@ -220,7 +220,7 @@ Decidido na [ADR-021](ADR-021-structured-question-reading.md), que traz o contra
 - **Imagem:** o recorte de página (`PAGE`) continua na versão. A figura (`FIGURE`) é um recorte justo a 300 DPI em `question_reading_figure`. `figure.image` é o índice em `reading.figures`, e não em `images[]`, como dizia o esboço deste plano.
 - **API:** `reading: { status, blocks, options, figures }` em `GET /api/questions/:id` e nos itens de `GET /api/practice/:id`. Sem leitura, `status` é `NONE` e a questão fica como hoje.
 - **Publicação:** o extrator grava a leitura em `data/question-readings/`, outro agente em outro harness confere, e `npm run publish:readings` publica numa transação. A conferência fica em `data/question-reading-reviews/held/` até Gabriel liberar.
-- **Piloto:** ENADE 2021, Bacharelado, 33 questões. Dessas, 24 têm enunciado com mais de 1.000 caracteres, e a média é de 1.561. Entra sem conferência, com recortes de figura.
+- **Piloto:** ENADE 2021, Bacharelado, 33 questões válidas. Dessas, 24 têm enunciado com mais de 1.000 caracteres, e a média é de 1.561. A leitura cobre 32, com 15 figuras, e entra sem conferência. A Q22 fica com o recorte, porque o sublinhado das chaves primárias é o próprio conteúdo da questão (ADR-021, Consequências).
 - **Ruído de figura:** é limpo na leitura, com a figura recortada e texto alternativo (ex.: Q34). O `prompt` continua sendo a extração bruta usada na busca.
 - **Padrão para as próximas provas:** a extração de prova nova gera a leitura junto com os recortes. Vale para o ENEM e os demais exames.
 
@@ -243,7 +243,7 @@ Confere o piloto bloco a bloco contra o PDF: ordem, indentação de código, cé
 Aceite:
 
 - A 320 e 390 px, o corpo tem tamanho calculado de pelo menos 16 px, sem rolagem horizontal da página.
-- As 33 questões do piloto podem ser lidas sem pinça (tarefa 2 do TEST-1).
+- As 32 questões do piloto com leitura podem ser lidas sem pinça (tarefa 2 do TEST-1).
 - O leitor de tela lê os blocos em ordem, e a auditoria de acessibilidade do Lighthouse não acusa problemas.
 
 ## 7. Congelamento

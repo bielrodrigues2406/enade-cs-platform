@@ -7,7 +7,7 @@ Status: **proposta** (LEIT-1a, 20/12/2026). Passa a aceita no merge, depois da r
 - **O recorte não se lê no celular.** A 390 px, o recorte de página mostra o corpo do texto com cerca de 7 px. Ampliar e arrastar para ler um enunciado de 1.500 caracteres não é leitura.
 - **O texto extraído não serve como leitura.** `question_version.prompt` e `question_option.text` são a transcrição automática, sem conferência própria: apoio para busca e leitores de tela, e a imagem prevalece (ADR-010). No ENADE 2021 Bacharelado:
   - na Q34, os rótulos do grafo viram linhas soltas ("C A 2 8", "5 B 5 9 1");
-  - na Q20, o código vira um parágrafo só, com os números de linha misturados e trocas como "funcaol" e "m+l".
+  - na Q20, o código vira um parágrafo só, com os números de linha misturados ao texto.
 - **As alternativas estão sem texto.** Na questão oficial em imagem, os botões mostram só as letras (R4 do DESIGN-CLOSE-PLAN). O texto volta quando houver leitura conferida.
 - **Versão publicada não muda, e a resposta é gravada por versão.**
   - Triggers impedem alterar versão, alternativas e recortes publicados (ADR-003, migrations 003 e 008).
@@ -44,7 +44,7 @@ type ReadingOption = { letter: string; blocks: ReadingBlock[] };
 - **Asserção-razão** usa três blocos, como na prova: `assertions` com I, `paragraph` com "PORQUE" e `assertions` com II.
 - **Código** é indentado com espaços. Os números de linha ficam como impressos quando o enunciado se refere a eles, como na Q20 ("linha 24").
 - **Forma canônica**, conferida pelo validador (`apps/api/src/question-reading.ts`):
-  - texto em NFC, sem tabulação, `\r` ou outros caracteres de controle;
+  - texto em NFC, sem tabulação, `\r`, outros caracteres de controle ou de uso privado (glifo de fonte de símbolos, que aparece como caixa vazia);
   - quebra de linha só onde a prova quebra (poema, código, endereço);
   - sem espaço sobrando nas pontas;
   - limites de tamanho por bloco e no total.
@@ -61,7 +61,7 @@ type ReadingOption = { letter: string; blocks: ReadingBlock[] };
 
 ### 4. Conferência e publicação
 
-- **Extrator:** commita a leitura em `data/question-readings/<prova>.json` e as figuras em `data/question-reading-figures/<prova>/`.
+- **Extrator:** commita a leitura em `data/question-readings/<prova>.json` e as figuras em `data/question-reading-figures/<prova>/`. O `npm run crop:readings` recorta as figuras das caixas informadas, registra pixels e SHA-256 no arquivo e o valida como a publicação ([formato e convenções](../data/question-readings/README.md)).
 - **Conferente:** outro agente, em outro harness (ADR-010 e regra de harness de 03/12). Confere cada questão bloco a bloco contra o PDF: ordem, indentação de código, células de tabela, texto alternativo de figura, numeração das afirmativas e alternativas. Grava `data/question-reading-reviews/<prova>.json` com o SHA-256 do arquivo de leitura e o veredito de cada questão.
 - **Publicação:** `npm run publish:readings -- --review <arquivo>` valida tudo e grava numa transação.
   - A leitura só entra em questão com versão atual publicada e com as mesmas letras da versão.
@@ -108,18 +108,19 @@ A extração de prova nova passa a gerar a leitura junto com os recortes, e a co
 - **A leitura é uma segunda transcrição a manter.** Erro nela é mitigado pela conferência, pelo "Ver original" a um toque e pelo canal de divergência.
 - **O trabalho de extração cresce:** blocos, figuras e texto alternativo. A conferência bloco a bloco é o LEIT-1b.
 - **Busca e prévia pública ainda usam a extração bruta.**
+- **Não há marca dentro do texto.** Na Q22 do piloto, o sublinhado das chaves primárias é o próprio conteúdo da questão, e texto puro não o representa. A questão fica sem leitura e continua com o recorte da página. Uma marca de trecho no contrato será avaliada se o caso se repetir.
 - **Reverter:** apagar as linhas de `question_reading` (as figuras saem em cascata) faz a API devolver `NONE`. Nenhum dado de estudante depende da leitura.
 
 ## Alternativas consideradas
 
 - **Coluna `reading jsonb` em `question_version`:** exigiria versão nova ou exceção no trigger, e prenderia a leitura a uma versão.
 - **Tabelas normalizadas por bloco:** mais junções e código para um conteúdo lido sempre inteiro.
-- **Markdown ou HTML:** pediria parser e sanitização e abriria risco de injeção. Os seis tipos de bloco cobrem o piloto.
+- **Markdown ou HTML:** pediria parser e sanitização e abriria risco de injeção. Os seis tipos de bloco cobrem 32 das 33 questões válidas do piloto; a exceção está em Consequências.
 - **Estrutura deduzida no navegador a partir do `prompt`:** é o "Ler em texto" de hoje. Não resolve o ruído de figura nem o código achatado, e não tem conferência.
 
 ## Divisão
 
-- **LEIT-1a (Claude):** esta ADR, a migration 046, o validador, a publicação, a API, os testes e a leitura do piloto (ENADE 2021 Bacharelado, 33 questões), ainda sem conferência.
+- **LEIT-1a (Claude):** esta ADR, a migration 046, o validador, a publicação, a API, os testes e a leitura do piloto (ENADE 2021 Bacharelado: 32 das 33 objetivas válidas, sem a Q22), ainda sem conferência.
 - **LEIT-1b (Antigravity):** conferência do piloto, com o arquivo em `held/`.
 - **LEIT-1c (Codex):** exibição abaixo de 768 px (DESIGN-CLOSE-PLAN §6).
 - **Gabriel:** libera a publicação do piloto, movendo a conferência para fora de `held/`.
