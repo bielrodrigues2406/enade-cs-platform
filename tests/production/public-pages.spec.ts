@@ -247,7 +247,7 @@ test("question opened directly: the preview carries the prompt and the key, neve
   const readerContext = await browser.newContext({ javaScriptEnabled: false });
   const reader = await readerContext.newPage();
   await reader.goto(`${ORIGIN}${EDITION}/q3`);
-  await expect(reader.getByRole("heading", { level: 1, name: `${LABEL} · Questão 3` })).toBeVisible();
+  await expect(reader.getByRole("heading", { level: 1, name: "Questão 3", exact: true })).toBeVisible();
   await expect(reader.getByText("TEST ONLY B")).toBeVisible();
   await reader.getByText("Ver o gabarito oficial").click();
   await expect(reader.locator(".pp-key")).toContainText("Alternativa A");

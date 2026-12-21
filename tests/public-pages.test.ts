@@ -199,7 +199,7 @@ test("an image question shows the official crop, and only published official cro
   const url = `/api/question-images/${images.published}.webp`;
   const preview = previewOf(await page(`${BACH}/q3`));
   assert.match(preview, new RegExp(`<img src="${url}" width="\\d+" height="\\d+" alt="Questão 3 da prova ENADE Computação ${YEAR} · Bacharelado, recortada da página 1 do PDF oficial\\. O texto está transcrito abaixo\\." />`));
-  assert.ok(preview.includes('<details class="pp-transcription" open><summary>Transcrição do enunciado</summary><p class="pp-prompt">TEST ONLY PUBLIC recorte</p>'));
+  assert.ok(preview.includes('<details class="pp-transcription"><summary>Ler em texto</summary><p class="pp-prompt">TEST ONLY PUBLIC recorte</p>'));
   const image = await fetch(base + url);
   assert.equal(image.status, 200);
   assert.equal(image.headers.get("content-type"), "image/webp");

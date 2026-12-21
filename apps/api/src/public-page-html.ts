@@ -144,7 +144,7 @@ function statementHtml(question: PublicQuestion): string {
     + `alt="Questão ${question.ref.number} da prova ${e(question.edition.label)}${parts > 1 ? `, parte ${index + 1} de ${parts}` : ""}, `
     + `recortada da página ${image.page} do PDF oficial. O texto está transcrito abaixo."${index ? ' loading="lazy"' : ""} />`).join("");
   return `<figure class="pp-figure">${images}<figcaption>Recorte da prova original.</figcaption></figure>`
-    + `<details class="pp-transcription" open><summary>Transcrição do enunciado</summary>`
+    + `<details class="pp-transcription"><summary>Ler em texto</summary>`
     + `${promptHtml(question.prompt)}${optionsHtml(question)}</details>`;
 }
 
@@ -186,7 +186,7 @@ export function questionPage(question: PublicQuestion, origin: string): ServerPa
     url: origin + ref.canonicalPath,
     structuredData: breadcrumbList(crumbs, origin),
   };
-  const body = `<header class="pp-head">${kicker(edition.familyId)}<h1>${e(edition.label)} · Questão ${ref.number}</h1>`
+  const body = `<header class="pp-head"><h1>Questão ${ref.number}</h1>`
     + `<p class="pp-meta">${e(ref.topic)}</p></header>`
     + statementHtml(question) + answerHtml(question)
     + `<p class="pp-credit">Questão ${ref.number} da prova <a href="${e(edition.exam.url)}">${e(edition.exam.title)}</a>, `
