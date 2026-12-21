@@ -21,7 +21,11 @@ A referência é a [main em 95daa07](https://github.com/bielrodrigues2406/enade-
 
 ## Critério para parar de redesenhar
 
-Priorizar a questão e os dois PRs abertos. Depois, integrar os ajustes já feitos e testar com cinco estudantes adultos. A meta é quatro de cinco por tarefa sem ajuda, sem pinça na leitura do piloto. Ainda faltam VoiceOver e NVDA para o aviso de carregamento, TalkBack em aparelho e a data de corte D32.
+**Passaram** edição e mapa (T2), correção (T4), retomada com conta (T5) e busca da entrada (T6). Preservar o que funciona e corrigir defeitos reproduzidos.
+
+**Faltam** a volta do visitante sem salto (T1, #147) e a leitura móvel (T3). A base da leitura entrou no [#145](https://github.com/bielrodrigues2406/enade-cs-platform/pull/145). A exibição depende da conferência do piloto e da decisão D31. D32 trata apenas do prazo. Gabriel retirou o teste com cinco estudantes em 18/12.
+
+**Verificação pendente** do aviso de carregamento com VoiceOver e NVDA e do fluxo com TalkBack em aparelho. As verificações com Orca e axe não cobrem esses ambientes.
 
 ## Como ler os dados
 
