@@ -1,7 +1,8 @@
 import "dotenv/config";
 import { randomUUID } from "node:crypto";
 import { Pool } from "pg";
-import { expect, test } from "@playwright/test";
+import { expect, test, type Page } from "@playwright/test";
+import { catalogRowLabel } from "../../apps/web/src/catalog-row";
 import { insertExam, insertOfficial, removeTestExams } from "../fixtures/official-questions";
 import { startApiServer, type ApiServer } from "./api-server";
 
@@ -29,6 +30,15 @@ async function clean() {
   } finally {
     client.release();
   }
+}
+
+/** Cria a conta pela API, a partir da visita aberta, como faz o formulário. */
+async function register(page: Page) {
+  const response = await page.request.post(api.origin + "/api/auth/register", {
+    headers: { Origin: api.origin },
+    data: { email: `curso-${randomUUID()}@example.invalid`, name: "Pessoa Teste", password: randomUUID() + "!Az" },
+  });
+  expect(response.status()).toBe(201);
 }
 
 test.beforeAll(async () => {
@@ -175,4 +185,59 @@ test("o treino exclui o outro curso inclusive quando a pessoa repete uma solicit
   for (const item of data.items) expect(item.question.prompt).toContain("LICENCIATURA");
   expect((await (await practice("licenciatura")).json()).id).toBe(data.id);
   expect((await practice("bacharelado")).status()).toBe(409);
+});
+
+test("sem curso, o início pergunta qual é antes de sugerir uma questão", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  const home = page.locator("app-home");
+  await page.goto(api.origin + path + "?curso=todos");
+  await register(page);
+  await page.goto(api.origin + "/");
+  await expect(home.getByRole("heading", { level: 1 })).toHaveText("Qual é o seu curso?");
+  await expect(home.getByRole("button", { name: /Começar a resolver|^Resolver/ })).toHaveCount(0);
+  await home.getByRole("button", { name: "Escolher o curso" }).click();
+  await page.getByRole("button", { name: /Licenciatura.*provas/ }).click();
+  await expect(page.locator(".books a")).toHaveCount(2);
+  const catalog = page.waitForResponse(r => r.url().includes("/api/catalog?") && r.url().includes("program=licenciatura"));
+  await page.goto(api.origin + "/");
+  const { suggestions } = await (await catalog).json();
+  await expect(home.getByRole("heading", { level: 1 })).toHaveText(catalogRowLabel(suggestions[0]).heading);
+});
+
+test("a conta nova leva o curso do visitante e cada conta guarda o seu", async ({ page }) => {
+  const chosen = page.locator("app-catalog-scope button").first();
+  await page.goto(api.origin + path + "?curso=licenciatura");
+  await expect(page.locator(".books a")).toHaveCount(2);
+  await register(page);
+  await page.goto(api.origin + "/questoes");
+  await expect(chosen).toContainText("Licenciatura");
+  await page.goto(api.origin + path + "?curso=bacharelado");
+  await expect(page.locator(".books a")).toHaveCount(2);
+
+  // Outra conta no mesmo navegador parte do que o visitante escolheu, não do curso da conta anterior.
+  await page.context().clearCookies();
+  await page.goto(api.origin + "/");
+  await register(page);
+  await page.goto(api.origin + "/questoes");
+  await expect(chosen).toContainText("Licenciatura");
+
+  // Quem prefere todos os cursos não recebe de volta a escolha do visitante.
+  await page.goto(api.origin + path + "?curso=todos");
+  await expect(page.locator("app-program-shelf")).toBeVisible();
+  await page.goto(api.origin + "/questoes");
+  await expect(chosen).not.toContainText("Licenciatura");
+});
+
+test("o treino aberto em outro curso continua na frente", async ({ page }) => {
+  await page.goto(api.origin + path + "?curso=licenciatura");
+  await register(page);
+  const started = await page.request.post(api.origin + "/api/practice", {
+    headers: { Origin: api.origin }, data: { track, program: "licenciatura", area: null, size: 3, requestId: randomUUID() },
+  });
+  expect(started.ok()).toBe(true);
+  await page.goto(api.origin + path + "?curso=bacharelado");
+  await expect(page.locator(".books a")).toHaveCount(2);
+  await page.goto(api.origin + "/");
+  await page.locator("app-home").getByRole("button", { name: /^Retomar:/ }).click();
+  await expect(page.locator("app-exam")).toContainText("LICENCIATURA");
 });

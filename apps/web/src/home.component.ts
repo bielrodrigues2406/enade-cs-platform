@@ -56,7 +56,7 @@ const monday = (date: Date) => {
   styleUrl: "./home.component.css",
 })
 export class HomeComponent implements OnChanges {
-  private readonly selection = inject(TrackService);
+  readonly selection = inject(TrackService);
   private choice = inject(ChoiceService);
   readonly mascot = inject(MascotService);
   readonly introPose = signal<MascotPose | null>(null);
@@ -189,10 +189,18 @@ export class HomeComponent implements OnChanges {
   active() {
     return this.progress()?.active ?? null;
   }
+  /** Sem curso, a sugestão misturaria provas de sete cursos. O que já foi começado continua na frente. */
+  needsCourse() {
+    return (this.track?.programs?.length ?? 0) > 1 && !this.selection.program() && !this.active() && !this.localPlace();
+  }
+  chooseCourse() {
+    this.navigate.emit(this.track!.path + "?curso=todos");
+  }
   nextQuestion() {
     return this.catalog()?.suggestions[0] ?? null;
   }
   pending() {
+    if (this.needsCourse()) return [];
     const items = this.catalog()?.suggestions ?? [];
     const local = this.localPlace();
     if (this.active() || local?.kind === "lesson") return items;
