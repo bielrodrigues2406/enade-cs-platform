@@ -29,6 +29,7 @@ Status: `pronta` · `em andamento` · `bloqueada` · `backlog`. O PR da tarefa t
 | A11Y-AVISO | Ouvir o aviso "Carregando original…" no VoiceOver (iOS) e no NVDA (Windows); o Orca já foi testado | Gabriel | pronta | — | — |
 | REV-HUM | Revisão de professor dos 135 flashcards e das 12 fichas escritos por IA; depois, trocar o selo para "Revisado por …" | Gabriel (indica o professor) | backlog | — | — |
 | LGL-1 | Texto de privacidade revisado pela instituição, contato oficial e prazo de retenção | Gabriel | backlog | D2 | — |
+| PAN-ENADE2 | Análise de relevância das provas do ENADE 2027 (recorte de janeiro, atos oficiais, auditoria normativa de Enfermagem, agregados de microdados 2018–2025 e concorrência): [relatório](reviews/2026-12-21-enade-2027-relevancia.md) e [`enade_microdados_2027.py`](../scripts/analysis/enade_microdados_2027.py) | Antigravity | aguarda Gabriel | — | `docs/enade-2027-relevancia` |
 
 Antes de pegar uma linha, confira os PRs abertos: o PR em rascunho é a reserva da tarefa. Frentes de expansão já planejadas (ENEM-INV1, ENEM-MOD1, ENEM-DATA1, PND-LIC1, PAN-*, CC-*) e o backlog herdado de R1 (SIM-2, PRG-1, DIAG-1, ACC-1, PLN-1, REV-1, IMG-I1, IMG-U1, DS-3) estão descritos no [arquivo](archive/WORKBOARD-ate-2026-12-19.md#panorama-de-expansão). Confira o código antes de retomar uma delas; parte já pode existir por outras entregas. Ao priorizar, a linha volta para esta tabela.
 
