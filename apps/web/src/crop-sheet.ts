@@ -1,7 +1,7 @@
 import type { Box, CropLayout, Figure, Paragraph } from "./crop-layout";
 
 /** Medidas prontas para o template, em `em`: a folha acompanha o tamanho de texto escolhido pelo aluno. */
-export type SheetWord = { width: number; height: number; x: number; y: number; drop: number; space: number };
+export type SheetWord = { width: number; height: number; x: number; y: number; base: number; space: number };
 export type SheetParagraph = { kind: "paragraph"; before: number; hanging: number; inset: number; words: SheetWord[] };
 export type SheetFigure = {
   kind: "figure"; before: number; width: number; ratio: number;
@@ -41,7 +41,7 @@ function sheetParagraph({ indent, hanging, words }: Paragraph, em: number, befor
       height: (bottom - top + 2 * BLEED) * em,
       x: (left - BLEED) * -em,
       y: (top - BLEED) * -em,
-      drop: (descent + BLEED) * -em,
+      base: (bottom - descent) * em,
       // O marcador ocupa o recuo inteiro para alinhar a primeira linha às seguintes.
       space: recess && !index ? Math.max(0.2, recess - (right - left + 2 * BLEED) * em) : Math.max(0, gap - 2 * BLEED) * em,
     })),

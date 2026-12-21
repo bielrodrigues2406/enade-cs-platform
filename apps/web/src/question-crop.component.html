@@ -9,9 +9,8 @@
         <span class="paragraph" [style.margin-top.em]="block.before" [style.padding-left.em]="block.inset" [style.text-indent.em]="-block.hanging">
           @for (word of block.words; track $index) {
             <span class="word"
-              [style.width.em]="word.width" [style.height.em]="word.height" [style.vertical-align.em]="word.drop"
-              [style.margin-right.em]="word.space"
-              [style.background-position]="word.x + 'em ' + word.y + 'em'"></span>
+              [style.--width]="word.width + 'em'" [style.--height]="word.height + 'em'" [style.--base]="word.base + 'em'"
+              [style.--space]="word.space + 'em'" [style.--x]="word.x + 'em'" [style.--y]="word.y + 'em'"></span>
           }
         </span>
       }

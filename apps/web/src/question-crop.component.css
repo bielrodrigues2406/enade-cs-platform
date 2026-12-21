@@ -24,8 +24,32 @@ img:not([tabindex]) { cursor: auto; }
   background-repeat: no-repeat;
 }
 .word {
+  --word-width: var(--width);
+  --word-height: var(--height);
+  --word-left: var(--x);
+  --word-top: var(--y);
+  --word-base: var(--base);
   display: inline-block;
+  width: var(--word-width);
+  height: var(--word-height);
+  margin-right: var(--space);
+  /* A linha de base impressa coincide com a da linha recomposta. */
+  vertical-align: calc(var(--word-top) + var(--word-base) - var(--word-height));
   background-size: var(--crop-width) auto;
+  background-position: var(--word-left) var(--word-top);
+}
+/* O navegador desenha o fundo em pixels inteiros. Na mesma grade, os espaços não variam;
+   a fração que sobra da linha de base volta pelo deslocamento, para nenhuma palavra subir. */
+@supports (width: round(up, 1.5px, 1px)) {
+  .word {
+    --word-width: round(up, var(--width), 1px);
+    --word-height: round(up, var(--height), 1px);
+    --word-left: round(var(--x), 1px);
+    --word-top: round(var(--y), 1px);
+    --word-base: round(var(--base), 1px);
+    margin-right: round(var(--space), 1px);
+    translate: 0 calc(var(--word-base) - var(--base));
+  }
 }
 .figure {
   display: block;

@@ -41,6 +41,7 @@ Status: **proposta** (LEIT-2, 21/12/2026). Passa a aceita no merge, depois de re
 ## Consequências
 
 - Funciona em todo recorte já publicado e nos próximos, sem migration, API ou etapa editorial.
+- O navegador posiciona fundos em pixels inteiros, em qualquer densidade de tela. Largura, posição e espaço de cada palavra usam a mesma grade (`round()` no CSS) e a linha de base impressa é preservada. Em navegador sem `round()`, a folha funciona, com espaços menos regulares.
 - O tamanho segue o ajuste de texto do estudante e o do navegador, o que a imagem não fazia.
 - A imagem é medida no aparelho, antes de a questão aparecer, junto com a espera pelo recorte que o carregador já fazia. A folha entra na primeira pintura, sem deslocar as alternativas (CLS 0). Com CPU 4× mais lenta, em três questões e três cargas cada, o texto apareceu entre 0,02 e 0,45 s depois do recorte de hoje. Falta medir em aparelho real.
 - Nas telas que não passam pelo carregador, ou se o recorte demorar mais de 800 ms, a folha reserva a área estimada de texto até a medida.

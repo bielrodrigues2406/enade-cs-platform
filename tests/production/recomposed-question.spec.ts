@@ -102,6 +102,17 @@ test("no celular as palavras impressas são recompostas na largura da tela", asy
   expect(errors).toEqual([]);
 });
 
+test("as palavras seguem a grade de pixels: o navegador não aperta espaços nem sobe letras", async ({ page }) => {
+  await open(page, 390);
+  const words = sheet(page).locator(".word");
+  await expect(words.first()).toBeVisible();
+  const loose = await words.evaluateAll(all => all.filter(word => {
+    const { width, height, marginRight, verticalAlign, backgroundPosition } = getComputedStyle(word);
+    return [width, height, marginRight, verticalAlign, ...backgroundPosition.split(" ")].some(size => !Number.isInteger(parseFloat(size)));
+  }).length);
+  expect(loose).toBe(0);
+});
+
 test("a questão já aparece recomposta, sem deslocar as alternativas", async ({ page }) => {
   await page.addInitScript(() => {
     const w = window as unknown as { __shift: number };
