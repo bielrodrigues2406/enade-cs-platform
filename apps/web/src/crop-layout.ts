@@ -121,20 +121,25 @@ function figureLabels(lines: PrintedLine[], kinds: LineKind[], margins: Margins,
 /**
  * Quatro ou mais linhas com o mesmo marcador na mesma posição formam uma lista: cada uma abre parágrafo.
  * Em texto corrido, palavras curtas também se repetem na margem, mas quase sempre depois de uma linha cheia.
+ * Por isso, a linha que não abre parágrafo só é item depois de um que abriu ou emendada nele: a banca às
+ * vezes cola o primeiro item no enunciado.
  */
 function listItems(lines: PrintedLine[], margins: Margins, metrics: PageMetrics): Set<PrintedLine> {
   const { xHeight, leading } = metrics;
   const near = (a: number, b: number) => Math.abs(a - b) <= xHeight * 0.4;
   const marker = ({ words: [first] }: PrintedLine) => first.right - first.left;
-  const opens = (line: PrintedLine) => {
-    const previous = lines[lines.indexOf(line) - 1];
-    return !previous || line.base - previous.base > leading * 1.15 || !isFull(previous, line, margins, metrics);
-  };
+  const above = (line: PrintedLine): PrintedLine | undefined => lines[lines.indexOf(line) - 1];
+  const spaced = (line: PrintedLine) => line.base - (above(line)?.base ?? -Infinity) > leading * 1.15;
+  const opens = (line: PrintedLine) => spaced(line) || !isFull(above(line)!, line, margins, metrics);
+  const leadsTo = (line: PrintedLine, first: PrintedLine) =>
+    !spaced(first) && !lines.slice(lines.indexOf(line) + 1, lines.indexOf(first)).some(opens);
   const candidates = lines.filter(line => line.words.length > 1 && marker(line) > xHeight && marker(line) < xHeight * 3.2);
   return new Set(candidates.filter(line => {
     const alike = candidates.filter(other =>
       near(other.left, line.left) && near(marker(other), marker(line)) && near(other.gaps[0], line.gaps[0]));
-    return alike.length >= 4 && alike.filter(opens).length > alike.length / 2;
+    const opened = alike.filter(opens);
+    return alike.length >= 4 && opened.length > alike.length / 2
+      && (opened[0].top <= line.top || leadsTo(line, opened[0]));
   }));
 }
 

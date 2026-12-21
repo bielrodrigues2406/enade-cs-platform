@@ -67,6 +67,30 @@ test("palavra curta repetida na margem não vira lista", () => {
   assert.equal(paragraphs(paper.layout()).length, 1);
 });
 
+test("palavra do enunciado com a largura do marcador não abre parágrafo", () => {
+  const paper = page(480);
+  paper.words(20, 50, line(14));
+  // Mesma largura e mesmo vão das letras das alternativas lá embaixo.
+  paper.words(70, 50 + LEADING, line(13));
+  paper.words(20, 50 + LEADING, [26]);
+  paper.words(20, 50 + 2 * LEADING, line(5));
+  for (let option = 0; option < 5; option++) {
+    paper.words(20, 240 + option * LEADING, [26]);
+    paper.words(70, 240 + option * LEADING, line(3));
+  }
+  assert.deepEqual(paragraphs(paper.layout()).map(block => block.words.length), [33, 4, 4, 4, 4, 4]);
+});
+
+test("o primeiro item colado no enunciado cheio abre a lista", () => {
+  const paper = page(320);
+  paper.words(20, 50, line(14));
+  for (let option = 0; option < 5; option++) {
+    paper.words(20, 90 + option * LEADING, [26]);
+    paper.words(70, 90 + option * LEADING, line(3));
+  }
+  assert.deepEqual(paragraphs(paper.layout()).map(block => block.words.length), [14, 4, 4, 4, 4, 4]);
+});
+
 test("figura e rótulos continuam inteiros entre os parágrafos", () => {
   const paper = page(520);
   paper.words(20, 50, line(14));

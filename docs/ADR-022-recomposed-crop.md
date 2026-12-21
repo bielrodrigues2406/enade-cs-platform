@@ -51,5 +51,5 @@ Status: **proposta** (LEIT-2, 21/12/2026). Passa a aceita no merge, depois de re
 
 - Código dentro de moldura e linhas de código com entrelinha muito apertada continuam no tamanho da figura, e uma mesma questão pode misturar os dois tamanhos (ENADE 2021 ADS, Q10).
 - O hífen de fim de linha continua impresso quando a palavra volta a ficar inteira ("senti-do"), porque não dá para distingui-lo do hífen da palavra sem ler o texto.
-- Itens "(  )" em sequência podem ficar no mesmo parágrafo (POSCOMP 2017, Q33).
+- Itens "(  )" em sequência podem ficar no mesmo parágrafo (POSCOMP 2017, Q33), assim como um item depois de outro que enche a linha, quando os dois marcadores têm larguras diferentes ("I." e "II.", POSCOMP 2009, Q48).
 - Palavras com espaço largo no PDF podem quebrar no meio (ENADE 2017 Bacharelado, Q19).
