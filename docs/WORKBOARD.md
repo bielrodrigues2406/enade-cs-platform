@@ -1,6 +1,6 @@
 # Quadro de trabalho
 
-Atualizado em 19/12/2026. Regras em [COLLABORATION.md](COLLABORATION.md) (fluxo rápido, D34). Aqui ficam só as tarefas ativas, as reservas de migration e as decisões de Gabriel. Cada entrega fica registrada na descrição do seu PR; não há diário. O quadro e o diário até 19/12/2026 estão em [archive/WORKBOARD-ate-2026-12-19.md](archive/WORKBOARD-ate-2026-12-19.md).
+Atualizado em 21/12/2026. Regras em [COLLABORATION.md](COLLABORATION.md) (fluxo rápido, D34). Aqui ficam só as tarefas ativas, as reservas de migration e as decisões de Gabriel. Cada entrega fica registrada na descrição do seu PR; não há diário. O quadro e o diário até 19/12/2026 estão em [archive/WORKBOARD-ate-2026-12-19.md](archive/WORKBOARD-ate-2026-12-19.md).
 
 Status: `pronta` · `em andamento` · `bloqueada` · `backlog`. O PR da tarefa tira a linha do quadro; o que está em revisão aparece na lista de PRs abertos.
 
@@ -8,9 +8,8 @@ Status: `pronta` · `em andamento` · `bloqueada` · `backlog`. O PR da tarefa t
 
 | ID | Tarefa | Dono | Status | Depende de | PR / branch |
 | --- | --- | --- | --- | --- | --- |
-| LEIT-1a | ADR-021 (leitura em blocos de texto puro na questão lógica, figuras recortadas a 300 DPI), migration 046, publicação e API; piloto ENADE 2021 Bacharelado com 32 das 33 objetivas (a Q22 fica com o recorte), sem conferência; a conferência vai para `held/` ([plano §6](DESIGN-CLOSE-PLAN.md#6-leit-1--ler-a-questão-no-celular)) | Claude | em revisão | — | [#145](https://github.com/bielrodrigues2406/enade-cs-platform/pull/145) |
-| LEIT-1b | Conferir o piloto de leitura bloco a bloco contra o PDF (quem extrai não confere, ADR-010) | Antigravity | backlog | LEIT-1a | — |
-| LEIT-1c | Exibir os blocos conferidos como corpo de leitura abaixo de 768 px (≥ 16 px calculados), com "Ver original" a um toque e rótulo da ADR-010; desktop sem mudança | Codex · revisão: Claude | backlog | LEIT-1a; merge após LEIT-1b; D31 | — |
+| LEIT-1b | Conferir as 32 questões do piloto ENADE 2021 Bacharelado do #145 bloco a bloco contra o PDF conforme a ADR-010. A Q22 conserva o recorte. Quem extrai não confere | Antigravity | backlog | — | — |
+| LEIT-1c | Exibir os blocos conferidos como corpo de leitura abaixo de 768 px (≥ 16 px calculados), com "Ver original" a um toque e rótulo da ADR-010; desktop sem mudança | Codex · revisão: Claude | backlog | merge após LEIT-1b; D31 | — |
 | FECH-1 | T1 espera o ENT-CLS1. T2 passou no #127. T3 depende do piloto de leitura. T4, T5 e T6 passaram no [#140](https://github.com/bielrodrigues2406/enade-cs-platform/pull/140), integrado em 19/12. [Critérios e medidas](DESIGN-CLOSE-PLAN.md#7-congelamento) | Codex · revisão: Claude | bloqueada | ENT-CLS1, LEIT-1c e D32 (prazo) | — |
 | ENT-CLS1 | Visitante que volta com uma questão para retomar: a entrada pinta o herói da primeira visita, com o leque, e depois troca para "Continuar" (CLS de 0,187 a 0,202 em 5 de 18 cargas na revisão do #140). Segurar o `ready` até `lastEdition` resolver quando o marcador tem caminho, ou desenhar o bloco de retomada na primeira pintura com espaço reservado. E2E de produção com `/api/collection/edition` respondendo depois do índice ([plano §7](DESIGN-CLOSE-PLAN.md#7-congelamento)) | Codex · revisão: Claude | pronta | — | — |
 | GAB-26-UI2 | Ajustes da revisão do #143 no `/gabarito-2026`: "Sua resposta" cola no fim de alternativas curtas (`.mark-tag` em linha); clique triplo no texto troca a marcação (ignorar no `<label>` cliques com `detail > 2` vindos do texto); opcional, dizer na divergência que, pelo Inep, a marca conta como erro | Codex · revisão: Claude | pronta | #143 | — |

@@ -2,25 +2,24 @@
 
 17/12/2026 · Autor: Claude (revisão e qualidade técnica) · Execução visual: Codex · Decisão: Gabriel
 
-Estado em 19/12/2026. O plano foi escrito em 17/12 como proposta; a tabela abaixo diz o que já aconteceu. As linhas vivas estão no [quadro](WORKBOARD.md).
+Estado em 21/12/2026. O plano foi escrito em 17/12 como proposta; a tabela abaixo diz o que já aconteceu. As linhas vivas estão no [quadro](WORKBOARD.md).
 
 | Item | Situação |
 | --- | --- |
 | Decisões (§2) | D29 tomada: o #127 seguiu a opção A. D30, D31 e o prazo de D32 continuam pendentes |
 | INT-1 (§4) | Entregue no #127 (`5c4c8ad`, 18/12), com R1–R4 |
 | MOV-1 (§5) | Entregue nos #134 e #135, que entraram na `main` pelo #137 (`8a3b2dd`, 19/12) |
-| LEIT-1 (§6) | LEIT-1a em revisão: [ADR-021](ADR-021-structured-question-reading.md), migration 046 e piloto sem conferência. LEIT-1b confere o piloto; LEIT-1c depende de D31 |
+| LEIT-1 (§6) | LEIT-1a integrado no #145 (`89639d5`): [ADR-021](ADR-021-structured-question-reading.md), migration 046 e piloto sem conferência. LEIT-1b confere o piloto; LEIT-1c depende de D31 |
 | Congelamento (§7) | T2 passou no #127. T4, T5 e T6 passaram no #140, integrado em 19/12 (`ac583c5`). T1 espera o ENT-CLS1, porque a volta do visitante com retomada ainda salta. T3 espera o LEIT-1c |
 | TEST-1 (§8 e Apêndice A) | Retirado por Gabriel em 18/12. O texto fica como registro |
 | Regras de processo (§9) | Os itens 1 e 2 passaram ao fluxo rápido (D34, [COLLABORATION §6](COLLABORATION.md#6-revisão-e-integração-fluxo-rápido-d34)). Gabriel retirou as rodadas de avaliação por IA (item 3) em 18/12 |
 | CONT-INT e BIN-1 (§10) | CONT-INT em andamento; BIN-1 depende de D30 |
 
-Este plano fecha o design em quatro entregas e um teste com estudantes. Depois disso, todos os agentes passam ao conteúdo. As entregas são:
+O fechamento depende dos critérios de T1–T6 (§7) e do prazo de D32. O trabalho se divide em três frentes.
 
 - **INT-1**: integra a pilha do Codex de forma limpa e desfaz três regressões.
 - **MOV-1**: porta o movimento do laboratório.
 - **LEIT-1**: torna o enunciado legível no celular.
-- **TEST-1**: teste com cinco estudantes.
 
 Também ficam proibidas as rodadas de microajuste sem evidência.
 
@@ -57,14 +56,14 @@ O processo também tem três problemas:
 | D29 | Como integrar a pilha #120, #122–#126 | **A:** criar uma branch nova a partir da `main` com código, testes e textos, em poucos commits por responsabilidade (INT-1), e fechar os seis PRs com link. As branches `codex/*` continuam no remoto como registro. **B:** fazer merge da pilha como está, e os 112 MB ficam para sempre no histórico da `main`, pesando no clone da fábrica de software. **C:** reescrever as branches do Codex com force push, o que exige autorização e não traz vantagem sobre A. A opção A troca 72 commits de microajuste por poucos commits coesos, como AGENTS.md pede para incrementos grandes |
 | D30 | Onde ficam vídeos, PDFs e capturas pesadas | Uma Release no próprio repositório (ex.: tag `revisoes-design`), versionada e fora do clone, ou o Drive. Depois da mudança, autorizar ou não a exclusão das branches `codex/*` da pilha. `git clone` baixa todas as branches, então os binários continuam pesando enquanto elas existirem |
 | D31 | Leitura no celular (altera a forma de exibição da ADR-010, não a regra de fonte) | Abaixo de 768 px, quando a questão tiver texto de leitura conferido, o texto estruturado vira o corpo de leitura, com o original a um toque. Sem texto conferido, a questão fica como hoje. O desktop não muda |
-| D32 | Prazo, condução do teste e PRs paralelos | Data-limite para o fechamento. Quem conduz o TEST-1 (sugestão: Gabriel, com o roteiro do Apêndice A). Fechar o #121, porque este plano substitui o guia de lá. Fechar o #118 depois que o Codex confirmar no INT-1 que todas as correções dele estão no #122. O #117 (autoria) é decisão separada, sem relação com o design |
+| D32 | Prazo do fechamento | Falta a data-limite. Gabriel retirou o teste em 18/12. Os PRs #117, #118 e #121 foram fechados em 19/12 |
 
 ## 3. Ordem e dependências
 
 ```text
 D29–D32 (Gabriel)
   └─ INT-1 (Codex) ──► MOV-1 (Codex) ───────────────────────────┐
-LEIT-1a (Claude, já) ──► LEIT-1b (Antigravity) ──► LEIT-1c (Codex)┴─► TEST-1 ─► congelamento ─► conteúdo
+LEIT-1a (Claude, já) ──► LEIT-1b (Antigravity) ──► LEIT-1c (Codex)┴─► congelamento ─► conteúdo
 CONT-INT e BIN-1 (Claude) em paralelo
 ```
 
@@ -102,7 +101,7 @@ Branch sugerida: `codex/fechamento-integracao`, a partir da `main`.
 7. **Na descrição do PR:**
    - os links dos seis PRs;
    - o que ficou de fora (binários) e onde está;
-   - a confirmação sobre o #118 (D32).
+   - a confirmação sobre o #118 (já encerrado).
 
 ### R1 — mapa da prova
 
@@ -119,7 +118,7 @@ Aceite:
 
 - Em captura a 390 px em tons de cinza, os três estados se distinguem.
 - A auditoria de acessibilidade do Lighthouse (axe) não aponta falha de contraste.
-- Na tarefa 1 do TEST-1, a questão é tocada sem hesitação.
+- A questão pode ser aberta diretamente pelo número no mapa.
 
 ### R2 — veredito visível, sem repetir as letras
 
@@ -243,7 +242,7 @@ Confere o piloto bloco a bloco contra o PDF: ordem, indentação de código, cé
 Aceite:
 
 - A 320 e 390 px, o corpo tem tamanho calculado de pelo menos 16 px, sem rolagem horizontal da página.
-- As 32 questões do piloto com leitura podem ser lidas sem pinça (tarefa 2 do TEST-1).
+- As 32 questões do piloto com leitura podem ser lidas sem pinça.
 - O leitor de tela lê os blocos em ordem, e a auditoria de acessibilidade do Lighthouse não acusa problemas.
 
 ## 7. Congelamento
@@ -285,12 +284,13 @@ Depois do congelamento, uma tela só muda por um destes motivos:
 
 - defeito reproduzido com passos;
 - falha verificada de WCAG 2.2 AA;
-- evidência do TEST-1: dois ou mais estudantes travando no mesmo ponto;
 - pedido explícito de Gabriel.
 
 "Ficou mais bonito" não basta.
 
 ## 8. TEST-1 — cinco estudantes
+
+> Registro histórico. Gabriel cancelou esta etapa em 18/12. O roteiro e as metas abaixo não se aplicam ao fechamento.
 
 - **Participantes:** 5 estudantes adultos, de 18 anos ou mais, de Computação, no próprio celular, em sessões de 20 minutos.
 - **Ambiente:** conta de teste criada pelo condutor e nunca a conta pessoal do aluno.
@@ -309,7 +309,7 @@ Se uma tarefa falhar, há uma correção e um reteste só dessa tarefa, com 3 es
 
 1. **Um item, um PR saído da `main`.** A pilha tem profundidade máxima de 1. Se o PR passar de cerca de 800 linhas de código, sem contar os testes, divida.
 2. **Sem binários pesados no git.** Por PR, até 6 `.webp` de até 200 KB cada. Vídeos e PDFs vão para o destino de D30, por link. O BIN-1 (Claude) faz o CI recusar arquivos acima de 300 KB e vídeos em `docs/`.
-3. **Sem rodadas de crítica visual por IA** (Gemini ou outra). Revisão de design é feita pelo Claude no navegador real e pelos estudantes do TEST-1. A opinião de Gabriel vale sempre.
+3. **Sem rodadas de crítica visual por IA** (Gemini ou outra). Claude revisa o design no navegador real. A opinião de Gabriel vale sempre.
 4. **Só métricas que o estudante sente:**
    - toques até a questão;
    - tamanho calculado do corpo de texto;
@@ -321,7 +321,7 @@ Se uma tarefa falhar, há uma correção e um reteste só dessa tarefa, com 3 es
 5. **README de PR em uma tela:** o que mudou, como foi validado e as limitações. Sem matrizes de 40 linhas nem prompts cinematográficos.
 6. **Uma informação, um lugar por tela.** Antes de pedir revisão, liste o que a tela mostra e confira que nenhum fato (resultado, letra marcada, gabarito, lista de provas, busca, lista de questões) aparece duas vezes na mesma área visível. Repetição só com motivo escrito no PR.
 7. **Demonstração com questões representativas:** três do piloto ao acaso, uma com código e uma com tabela. A Q34 entra só como caso extremo.
-8. **Prazo de D32.** O design fecha quando T1–T6 e o TEST-1 passam ou quando vence a data, o que vier primeiro. O que sobrar vai para o backlog.
+8. **Prazo de D32.** O design fecha quando T1–T6 passam ou quando vence o prazo que Gabriel definir, o que vier primeiro. O que sobrar vai para o backlog.
 
 ## 10. Depois do fechamento
 
@@ -333,6 +333,8 @@ Se uma tarefa falhar, há uma correção e um reteste só dessa tarefa, com 3 es
   - toda prova nova sai com leitura estruturada (LEIT-1a) desde a extração.
 
 ## Apêndice A — roteiro do TEST-1
+
+> Arquivado em 18/12. Sem execução prevista.
 
 Antes de começar, o condutor lê: "Estamos testando o site, não você. Pense em voz alta. Não vou ajudar durante as tarefas; se travar, diga 'desisto' e seguimos."
 
