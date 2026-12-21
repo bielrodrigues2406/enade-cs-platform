@@ -35,6 +35,11 @@ Complementa a [ADR-018](ADR-018-tracks-courses-areas.md), que criou as trilhas e
    - Caderno comum, pós-graduação, docente e tecnologia têm uma prova por ano na trilha, então ficam só com o ano: `/enade/computacao/2008`, `/poscomp/2024`.
 
    A regra é fixa por modalidade, e não depende de quais provas estão publicadas. Assim, a URL não muda quando outra edição entra no acervo.
+
+   **Adendo de 21/12/2026 (PUB-CURSOS):** os cadernos das áreas irmãs do curso, como Sistemas de Informação, ADS, Redes, GTI e Engenharia de Computação, levam a área no segmento em vez da modalidade: `/enade/computacao/2021-sistemas-de-informacao` e `/enade/computacao/2023-engenharia-de-computacao`.
+   - Sem isso, SI 2021 cairia em `2021-bacharelado`, junto com Ciência da Computação, e os três cursos de tecnologia de 2021 cairiam em `2021`. Pelo item 2, essas edições sairiam do ar, inclusive a de Ciência da Computação.
+   - A lista de áreas irmãs e o slug de cada uma ficam fixos em `apps/api/src/exam-courses.ts`. O título da questão também diz a área: "ENADE 2021 · Redes de Computadores · Questão 12".
+   - Os endereços já publicados não mudam.
 2. **Variantes esperam regra própria.**
    - Variantes são duas ou mais edições com questões publicadas que caem no mesmo segmento da mesma trilha, como os tipos da PND e as Provas das Licenciaturas 2024.
    - Nesse caso, **nenhuma delas ganha página pública** até a etapa da PND definir qual variante é a canônica. A regra é aplicada pelo código e coberta por teste, não por lista manual.
