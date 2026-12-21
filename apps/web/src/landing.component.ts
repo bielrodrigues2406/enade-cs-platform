@@ -49,6 +49,11 @@ import { isPlainClick, parsePublicAddress } from "./public-pages";
 const SEARCH_DEBOUNCE_MS = 140;
 /** O mapa enriquece a retomada. Em rede lenta, o índice já identifica a questão. */
 const RESUME_MAP_WAIT_MS = 800;
+/** O que a entrada oferece a quem volta. Sem `path`, a questão é do banco e abre pela versão. */
+type Bookmark = {
+  path: string | null; title: string; reference: string;
+  review?: boolean; previous?: CollectionEdition["questions"][number];
+};
 /** Id do campo de busca: o atalho "/" e o botão "Buscar um assunto" levam a ele. */
 export const LANDING_SEARCH_ID = "isso-ja-caiu-assunto";
 
@@ -95,14 +100,14 @@ export class LandingComponent implements OnInit, OnChanges, OnDestroy {
       signal: AbortSignal.any([abortSignal, AbortSignal.timeout(RESUME_MAP_WAIT_MS)]),
     }),
   });
-  readonly bookmark = computed(() => {
+  readonly bookmark = computed((): Bookmark | null => {
     const last = this.history.last();
     if (this.course() || last?.kind !== "question") return null;
-    if (!last.path) return { id: last.id, title: last.title, completed: last.completed, reference: "Banco de questões" };
+    if (!last.path) return { path: null, title: last.title, review: last.completed, reference: "Banco de questões" };
     const address = this.lastAddress();
     if (!address) return null;
-    const reference = (year: number, final: boolean) =>
-      `${address.track.family.name} ${year} · Questão ${address.number}${final ? " · Última" : ""}`;
+    const reference = (year: number, number: number, final: boolean) =>
+      `${address.track.family.name} ${year} · Questão ${number}${final ? " · Última" : ""}`;
     if (!this.lastEdition.hasValue()) {
       // Uma falha do mapa não esconde um número publicado. O índice não
       // confirma a versão, então não prometemos uma resposta anterior.
@@ -110,19 +115,28 @@ export class LandingComponent implements OnInit, OnChanges, OnDestroy {
       const book = shelf?.books.find(b => `${b.path}/q${address.number}` === address.path);
       if (!book?.numbers.includes(address.number)) return null;
       return {
-        id: last.id, title: address.track.course.name, completed: false,
-        reference: reference(book.year, book.numbers.at(-1) === address.number),
+        path: address.path, title: address.track.course.name, review: false,
+        reference: reference(book.year, address.number, book.numbers.at(-1) === address.number),
       };
     }
     const edition = this.lastEdition.value();
     const at = edition.questions.findIndex(q => q.versionId === last.id && q.path === last.path);
     if (at < 0) return null;
-    const q = edition.questions[at];
+    // Depois da resposta, a volta segue para a próxima. No fim da prova resta a correção.
+    const answered = edition.questions[at];
+    const following = last.completed ? edition.questions[at + 1] : undefined;
+    const target = following ?? answered;
     return {
-      id: last.id, title: q.subject || q.topic, completed: last.completed,
-      reference: reference(edition.year, at === edition.questions.length - 1),
+      path: target.path, title: target.subject || target.topic, review: last.completed && !following,
+      reference: reference(edition.year, target.number, target === edition.questions.at(-1)),
+      previous: following && answered,
     };
   });
+  continueStudy({ path }: Bookmark) {
+    const last = this.history.last();
+    if (path) this.navigate.emit(path);
+    else if (last?.kind === "question") this.resume.emit(last.id);
+  }
   readonly register = output<void>();
   /** Área escolhida em "Como é a prova." (só na página de curso). */
   readonly area = output<string>();
