@@ -41,7 +41,7 @@
 .core-confidence dl { display: grid; gap: var(--space-1); margin: 0; font-size: var(--text-sm); }
 .core-confidence dl div { display: flex; justify-content: space-between; gap: var(--space-3); }
 .core-confidence dt { color: var(--color-text-muted); }
-.core-confidence dd { margin: 0; font-weight: 600; text-align: right; }
+.core-confidence dd { margin: 0; font-weight: 600; text-align: right; overflow-wrap: normal; }
 .core-confidence small { font-weight: 400; color: var(--color-text-muted); }
 
 .core-history { margin-top: var(--space-6); }
@@ -140,7 +140,7 @@
 .core-lesson-index li { border-bottom: 1px solid var(--color-border); }
 .core-lesson-link { display: flex; gap: var(--space-3); align-items: baseline; width: 100%; min-height: 48px; padding: var(--space-3) var(--space-1); border: 0; border-radius: 0; background: transparent; color: var(--color-text); font-weight: 600; text-align: left; }
 .core-lesson-link:hover { background: var(--color-accent-soft); color: var(--color-accent); }
-.core-lesson-n { font-family: var(--font-mono); font-size: var(--text-xs); font-weight: 400; color: var(--color-accent); }
+.core-lesson-n { flex: none; white-space: nowrap; font-family: var(--font-mono); font-size: var(--text-xs); font-weight: 400; color: var(--color-accent); }
 @keyframes core-rise { from { opacity: 0; transform: translateY(8px); } }
 @keyframes core-grow { from { transform: scaleY(0); } }
 @media (max-width: 720px) {

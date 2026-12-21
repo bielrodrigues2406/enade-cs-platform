@@ -44,7 +44,25 @@ export class AnswerKeyQuestionComponent {
     return mark === this.question().answer ? "right" : "wrong";
   });
 
+  private pendingClick?: ReturnType<typeof setTimeout>;
+
+  // O label encaminharia até o primeiro clique de uma seleção ao botão e
+  // revelaria o gabarito oculto. Só o mouse no texto precisa aguardar.
+  onTextClick(event: MouseEvent, button: HTMLButtonElement) {
+    if (!event.detail || (event instanceof PointerEvent && event.pointerType !== "mouse")) return;
+    event.preventDefault();
+    clearTimeout(this.pendingClick);
+    if (event.detail > 1 || document.getSelection()?.type === "Range") return;
+    button.focus({ preventScroll: true });
+    this.pendingClick = setTimeout(() => button.click(), 300);
+  }
+
+  ngOnDestroy() {
+    clearTimeout(this.pendingClick);
+  }
+
   toggleMark(letter: Letter) {
+    clearTimeout(this.pendingClick);
     const next = this.mark() === letter ? null : letter;
     this.markChange.emit({ number: this.question().number, letter: next });
   }

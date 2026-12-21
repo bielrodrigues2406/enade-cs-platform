@@ -1,6 +1,7 @@
 import { db } from "./database.js";
 import { BLUEPRINT_KEY } from "./exam-blueprint.js";
 import type { ExamFamilyId } from "./exam-families.js";
+import { siblingAreaSlug } from "./exam-courses.js";
 import { eligible } from "./practice-eligibility.js";
 import { ttlCache } from "./ttl-cache.js";
 
@@ -77,17 +78,23 @@ export type PublicCatalog = {
   questionsByPath: ReadonlyMap<string, { edition: PublicEdition; index: number }>;
 };
 
-export function editionSegment(year: number, modality: string): string {
+/** Ano, modalidade e área do caderno: o que identifica a edição na trilha. */
+export type EditionKey = { year: number; modality: string; area: string };
+
+/** Caderno de área irmã (SI, ADS…) leva a área no segmento; os demais seguem a regra da modalidade. */
+export function editionSegment({ year, modality, area }: EditionKey): string {
+  const sibling = siblingAreaSlug(area);
+  if (sibling) return `${year}-${sibling}`;
   return YEAR_ONLY_MODALITIES.has(modality) ? String(year) : `${year}-${modality.toLowerCase()}`;
 }
 
-export function editionShortLabel(year: number, modality: string): string {
-  const modalityLabel = MODALITY_LABELS[modality];
-  return `${year}${modalityLabel ? ` · ${modalityLabel}` : ""}`;
+export function editionShortLabel({ year, modality, area }: EditionKey): string {
+  const qualifier = siblingAreaSlug(area) ? area : MODALITY_LABELS[modality];
+  return `${year}${qualifier ? ` · ${qualifier}` : ""}`;
 }
 
-export function editionLabel(trackName: string, year: number, modality: string): string {
-  return `${trackName} ${editionShortLabel(year, modality)}`;
+export function editionLabel(trackName: string, edition: EditionKey): string {
+  return `${trackName} ${editionShortLabel(edition)}`;
 }
 
 type Occurrence = { row: CatalogRow; edition: PublicEdition; question: PublicQuestionRef };
@@ -123,12 +130,12 @@ export function buildCatalog(rows: readonly CatalogRow[]): PublicCatalog {
 }
 
 function addEdition(row: CatalogRow, tracks: Map<string, PublicTrack>, editions: Map<string, PublicEdition>) {
-  const segment = editionSegment(row.year, row.modality);
+  const segment = editionSegment(row);
   const edition: PublicEdition = {
     trackId: row.trackId, sourceId: row.sourceId, familyId: row.familyId,
     segment, path: `${row.trackPath}/${segment}`,
-    label: editionLabel(row.trackName, row.year, row.modality),
-    shortLabel: editionShortLabel(row.year, row.modality),
+    label: editionLabel(row.trackName, row),
+    shortLabel: editionShortLabel(row),
     year: row.year, modality: row.modality, area: row.area, questionCount: row.questionCount,
     exam: { title: row.examTitle, url: row.examUrl },
     examSha256: row.examSha256,

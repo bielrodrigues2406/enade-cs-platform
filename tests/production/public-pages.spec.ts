@@ -174,7 +174,42 @@ test("edition: the server preview reads without JavaScript, then the app takes i
   expect(errors).toEqual([]);
 });
 
-test("question: the official key waits behind a summary, the answer replaces it, and links move through the edition without reloading", async ({ page }) => {
+test("trocar a escolha e falhar ao enviar mantém a tentativa sem pistas até a confirmação", async ({ page }) => {
+  const endpoint = "**/api/questions/*/answer";
+  let release!: () => void;
+  const stalled = new Promise<void>(resolve => { release = resolve; });
+  await page.route(endpoint, async route => {
+    await stalled;
+    await route.fulfill({ status: 503, json: {} });
+  }, { times: 1 });
+
+  await page.goto(ORIGIN + EDITION + "/q1");
+  await page.getByRole("radio", { name: "TEST ONLY A" }).check();
+  const choice = page.getByRole("radio", { name: "TEST ONLY B" });
+  await choice.check();
+  const confirm = page.getByRole("button", { name: "Confirmar resposta" });
+  const key = page.locator("app-public-question, app-study-reader").getByText(/gabarito/i);
+  const result = page.getByRole("region", { name: "Resultado da resposta" });
+  const sending = page.waitForRequest(endpoint);
+  try {
+    await confirm.click();
+    await sending;
+    await expect(key).toHaveCount(0);
+    await expect(result).toHaveCount(0);
+  } finally {
+    release();
+  }
+
+  await expect(page.getByRole("alert")).toContainText("temporariamente indisponível");
+  await expect(choice).toBeChecked();
+  await expect(key).toHaveCount(0);
+  await expect(result).toHaveCount(0);
+  await confirm.click();
+  await expect(result).toBeVisible();
+  await expect(result).toContainText("Você marcou B. O gabarito é A.");
+});
+
+test("question: only confirmation reveals the official key and the next question hides it again", async ({ page }) => {
   test.setTimeout(60_000);
   const errors = watchErrors(page);
   await page.goto(ORIGIN + EDITION, { waitUntil: "networkidle" });
@@ -187,20 +222,15 @@ test("question: the official key waits behind a summary, the answer replaces it,
   await expect(page).toHaveTitle(TITLES.question(1));
   await expect(page.getByText(`1 de ${TOPICS.length} nesta prova`)).toBeVisible();
 
-  // O gabarito oficial fica fechado; abre pelo teclado.
-  const key = page.locator("details.pq-key");
-  await expect(key.getByText(/^Alternativa A\./)).toBeHidden();
-  await key.locator("summary").focus();
-  await page.keyboard.press("Enter");
-  await expect(key.getByText(/Alternativa A\. Gabarito publicado:/)).toBeVisible();
-  await expect(key.getByText("Este gabarito não foi indicado como definitivo; é o único publicado para a edição.")).toBeVisible();
-
-  // Resposta errada de propósito: a correção mostra a certa e o gabarito sai da moldura.
+  const key = page.locator("app-public-question, app-study-reader").getByText(/gabarito/i);
+  await expect(key).toHaveCount(0);
   await page.getByRole("radio", { name: "TEST ONLY B" }).check();
+  await expect(key).toHaveCount(0);
   await page.getByRole("button", { name: "Confirmar resposta" }).click();
   const feedback = page.getByRole("region", { name: "Resultado da resposta" });
   await expect(feedback).toBeVisible();
-  await expect(key).toHaveCount(0);
+  await expect(feedback.getByText("Você marcou B. O gabarito é A.", { exact: true })).toBeAttached();
+  await expect(feedback.locator(".letters small")).toContainText(["Gabarito", "Marquei"]);
   await expect(page.getByRole("link", { name: /^Gabarito publicado:/ })).toBeVisible();
 
   await expect(page.locator(".pq-pager a[rel=next]")).toHaveCount(0);
@@ -209,7 +239,7 @@ test("question: the official key waits behind a summary, the answer replaces it,
   await expect(page).toHaveURL(`${ORIGIN}${EDITION}/q2`);
   await expect(page.getByRole("heading", { level: 1, name: "Questão 2" })).toBeVisible();
   await expect(page).toHaveTitle(TITLES.question(2));
-  await expect(page.locator("details.pq-key")).toHaveCount(1);
+  await expect(key).toHaveCount(0);
 
   // Paginação, voltar do navegador e volta para a edição, sem recarregar.
   const pager = page.getByRole("navigation", { name: "Questões desta prova" });
@@ -237,20 +267,19 @@ test("question: the official key waits behind a summary, the answer replaces it,
   expect(errors).toEqual([]);
 });
 
-test("question opened directly: the preview carries the prompt and the key, never the explanation", async ({ browser, page }) => {
+test("question opened directly: the preview carries the prompt without the key or explanation", async ({ browser, page }) => {
   const html = await (await fetch(`${ORIGIN}${EDITION}/q3`)).text();
   expect(html).toContain(`<title>${TITLES.question(3)}</title>`);
-  expect(html).toContain("Ver o gabarito oficial");
+  expect(html).not.toContain("Ver o gabarito oficial");
   expect(html).not.toContain("TEST ONLY explicação");
   expect(html).not.toContain("TEST ONLY comentário");
 
   const readerContext = await browser.newContext({ javaScriptEnabled: false });
   const reader = await readerContext.newPage();
   await reader.goto(`${ORIGIN}${EDITION}/q3`);
-  await expect(reader.getByRole("heading", { level: 1, name: `${LABEL} · Questão 3` })).toBeVisible();
+  await expect(reader.getByRole("heading", { level: 1, name: "Questão 3", exact: true })).toBeVisible();
   await expect(reader.getByText("TEST ONLY B")).toBeVisible();
-  await reader.getByText("Ver o gabarito oficial").click();
-  await expect(reader.locator(".pp-key")).toContainText("Alternativa A");
+  await expect(reader.getByText(/gabarito/i)).toHaveCount(0);
   await readerContext.close();
 
   const errors = watchErrors(page);
@@ -595,7 +624,7 @@ test("a última alternativa fica acima da ação fixa, inclusive com movimento r
     await page.keyboard.press("Tab");
     await expect(page.getByRole("button", { name: "Confirmar resposta" })).toBeFocused();
     await page.keyboard.press("Tab");
-    await expect(page.locator(".pq-key summary")).toBeFocused();
+    await expect(page.locator(".pq-pager .pq-all")).toBeFocused();
     await page.keyboard.press("Shift+Tab");
     await page.keyboard.press("Shift+Tab");
     await expect(last).toBeFocused();
@@ -712,17 +741,33 @@ test("visitante que volta à entrada abre a última questão e recupera o result
   await next.close();
 });
 
-test("a resposta errada também dá acesso à correção na volta", async ({ page }) => {
+test("depois da resposta, a volta segue para a próxima e a correção fica a um toque", async ({ page }) => {
   await page.goto(ORIGIN + EDITION + "/q2");
   await page.getByRole("radio").nth(1).check();
   await page.keyboard.press("Enter");
   await expect(page.locator(".verdict")).toBeFocused();
+  // Entrada, página da edição, menu e estante levam ao mesmo lugar, com o mesmo verbo.
+  await page.goto(ORIGIN + EDITION);
+  await expect(page.getByRole("link", { name: "Continuar na questão 03" })).toHaveAttribute("href", EDITION + "/q3");
+  await page.goto(ORIGIN + "/questoes");
+  await expect(page.getByRole("button", { name: `Em aberto ENADE ${YEAR} Questão 3 Continuar`, exact: true })).toContainText("Questão 3");
+  await page.getByRole("button", { name: /^Trocar de prova, ENADE/ }).click();
+  await expect(page.getByRole("dialog", { name: "Escolha a prova" })
+    .getByRole("button", { name: `Continuar · ${YEAR} · Questão 3` })).toBeVisible();
   await page.goto(ORIGIN);
-  await page.getByRole("button", { name: "Rever resposta", exact: true }).click();
+  await expect(page.locator(".continue-title")).toHaveText(TOPICS[2]);
+  await expect(page.locator(".continue-reference")).toContainText("Questão 3");
+  await page.getByRole("button", { name: "Rever a questão 2" }).click();
   await expect(page).toHaveURL(ORIGIN + EDITION + "/q2");
   await expect(page.locator(".verdict")).toBeVisible();
   await page.goto(ORIGIN);
-  await expect(page.locator(".continue-study")).toContainText("Rever resposta");
+  await page.getByRole("button", { name: "Continuar", exact: true }).click();
+  await expect(page).toHaveURL(ORIGIN + EDITION + "/q3");
+  // A próxima questão continua a mesma passagem: o resultado soma as duas respostas.
+  await page.getByRole("radio").first().check();
+  await page.keyboard.press("Enter");
+  await page.getByRole("button", { name: "Ver resultado" }).click();
+  await expect(page.locator(".totals strong")).toHaveText(["1 de 2"]);
 });
 
 test("o marcador da prova sobrevive à troca da última atividade e recupera a seleção", async ({ page }) => {
@@ -735,12 +780,13 @@ test("o marcador da prova sobrevive à troca da última atividade e recupera a s
   await page.evaluate(() => localStorage.removeItem("enade:resume:guest"));
   await page.goto(ORIGIN + "/questoes");
   await page.getByRole("button", { name: "Menu", exact: true }).click();
-  const marker = page.getByRole("button", { name: `Continuar · ${YEAR} · Q3`, exact: true });
+  // Última questão da prova, já respondida: resta a correção.
+  const marker = page.getByRole("button", { name: `Respondida ENADE ${YEAR} Questão 3 Rever resposta`, exact: true });
   await expect(marker).toContainText("Questão 3");
   await expect(marker.locator("img")).toHaveCount(0);
-  await page.getByRole("button", { name: "Trocar de prova", exact: true }).click();
+  await page.getByRole("button", { name: "Trocar de prova, ENADE · Computação", exact: true }).click();
   const shelf = page.getByRole("dialog", { name: "Escolha a prova" });
-  await shelf.getByRole("button", { name: `Continuar · ${YEAR} · Questão 3` }).click();
+  await shelf.getByRole("button", { name: `Rever resposta · ${YEAR} · Questão 3` }).click();
   await expect(page).toHaveURL(ORIGIN + EDITION + "/q3");
   await page.getByRole("button", { name: "Ver resultado" }).click();
   await expect(page.locator(".totals strong")).toHaveText(["1 de 1"]);

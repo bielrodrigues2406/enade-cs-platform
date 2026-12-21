@@ -135,7 +135,7 @@
 .practice-options {
   margin-top: var(--space-4);
 }
-.practice-options.answer-sheet legend {
+.practice-options.answer-sheet legend:not(.visually-hidden) {
   width: 100%;
   text-align: center;
   color: var(--color-text-muted);
@@ -410,6 +410,7 @@
   max-width: var(--measure-reading);
   margin-block: var(--space-6) var(--space-8);
 }
+.practice-setup > .practice-source,
 .practice-setup > div,
 .practice-setup fieldset {
   margin-bottom: var(--space-4);

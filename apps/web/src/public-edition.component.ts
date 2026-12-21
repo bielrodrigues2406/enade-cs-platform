@@ -39,9 +39,16 @@ export class PublicEditionComponent implements OnChanges, OnDestroy {
   readonly edition = signal<PublicEdition | null>(null);
   readonly index = signal<CollectionEdition | null>(null);
   private readonly resume = inject(ResumeService);
-  readonly lastQuestion = computed(() => {
-    const marker = this.resume.edition(this.address().track);
-    return marker && this.edition()?.questions.find(question => question.path === marker.path);
+  /** Questão desta edição onde o estudo continua. */
+  readonly pending = computed(() => {
+    const destination = this.resume.edition(this.address().track)?.goTo;
+    const question = destination && this.edition()?.questions.find(item => item.path === destination.path);
+    return question && { ...question, review: destination.review };
+  });
+  readonly startLabel = computed(() => {
+    const question = this.pending();
+    if (!question) return "Começar na";
+    return question.review ? "Rever a" : "Continuar na";
   });
   readonly byTopic = signal(false);
   readonly subjects = computed(() => new Map(this.index()?.questions.map(q => [q.path, q.subject])));

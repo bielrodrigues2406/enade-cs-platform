@@ -1,3 +1,4 @@
+import { programSources } from "./study-program.js";
 import { fail } from "./api-error.js";
 import { areaKeySql, disciplines } from "./disciplines.js";
 import { familyEnabledSql } from "./exam-families.js";
@@ -6,7 +7,7 @@ import { trackAreas } from "./question-areas.js";
 import { requireIdentity } from "./session.js";
 import { catalogTracks, questionInTrackSql } from "./tracks.js";
 
-const FILTERS = new Set(["q", "topic", "area", "year", "origin", "limit", "offset", "track", "tracks", "discipline"]);
+const FILTERS = new Set(["q", "topic", "area", "year", "origin", "limit", "offset", "track", "tracks", "discipline", "program"]);
 function text(value: unknown, max: number): string {
   if (value === undefined) return "";
   if (typeof value !== "string" || value.length > max)
@@ -22,6 +23,7 @@ export async function catalogSelection(req: ApiRequest, query: QueryParams) {
   const search = text(query.q, 120), topic = text(query.topic, 80),
     area = text(query.area, 80), yearText = text(query.year, 4);
   const track = await catalogTracks(query.track, query.tracks);
+  const sources = await programSources(track?.length === 1 ? track[0] : null, query.program);
   const areas = await trackAreas(track);
   if (area && area !== "unclassified" && !areas.some((known) => known.name === area)) {
     // Ao restringir uma busca global, preserve o filtro e devolva zero, sem ampliar a busca.
@@ -36,7 +38,7 @@ export async function catalogSelection(req: ApiRequest, query: QueryParams) {
   if (origin && origin !== "generated") fail("Origem inválida.", 400);
   const discipline = disciplines.find(entry => entry.id === query.discipline);
   if (query.discipline !== undefined && (!discipline || origin)) fail("Disciplina inválida.", 400);
-  return { owner: user.id, search, topic, area, year, areas, origin, track, discipline };
+  return { owner: user.id, sources, search, topic, area, year, areas, origin, track, discipline };
 }
 
 export type CatalogSelection = Awaited<ReturnType<typeof catalogSelection>>;
@@ -55,18 +57,20 @@ export function filteredQuestions(filters: CatalogSelection) {
   const topic = bind(filters.topic);
   const area = bind(filters.area);
   const year = bind(filters.year);
+  const sources = bind(filters.sources);
 
   const sql = `WITH published AS (
       SELECT q.id,q.title,q.topic,COALESCE(q.subject,q.topic) AS subject,q.prompt,q.origin,q.author_credit AS "authorCredit",q.demonstration,
         q.version_number AS "versionNumber",q.source_question_number AS "questionNumber",
         CASE WHEN q.topic=ANY(${areaNames}::text[]) THEN q.topic ELSE NULL END AS area,
-        s.year,s.modality,s.id AS "editionId",s.exam_family_id AS "familyId",
+        s.year,s.modality,s.area AS course,s.id AS "editionId",s.exam_family_id AS "familyId",
         EXISTS(SELECT 1 FROM answer a WHERE a.question_id=q.id AND a.owner_id=${owner}) AS answered
       FROM editorial_question c
       JOIN question_version q ON q.id=c.current_version_id
       LEFT JOIN source_document s ON s.id=q.exam_source_id AND s.kind='EXAM'
       WHERE q.editorial_status='PUBLISHED' AND ${familyEnabledSql("q")}
         AND (${keys}::text[] IS NULL OR (q.origin='OFFICIAL' AND ${areaKeySql}=ANY(${keys}::text[])))
+        AND (${sources}::uuid[] IS NULL OR q.exam_source_id=ANY(${sources}))
         AND (q.origin='AI_GENERATED')=(${origin}='generated') AND (${tracks}::text[] IS NULL OR EXISTS (
           SELECT 1 FROM unnest(${tracks}::text[]) AS scope(id) WHERE ${questionInTrackSql("scope.id", "q")}
         ))

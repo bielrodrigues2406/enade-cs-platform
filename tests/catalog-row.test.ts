@@ -46,3 +46,14 @@ test("only adjacent questions from the same original and source share an edition
   assert.ok(editionHeading(row, { ...row, origin: "AI_GENERATED" }));
   assert.equal(editionHeading({ ...row, origin: "AUTHOR" }), null);
 });
+
+test("cadernos do mesmo ano se distinguem pelo curso; Ciência da Computação, pela habilitação", () => {
+  const redes = {
+    ...official, authorCredit: "Inep", familyId: "ENADE", year: 2021, questionNumber: 9, editionId: "redes", modality: "CST",
+    course: "Redes de Computadores", title: "ENADE 2021 · Redes de Computadores · Questão 9",
+  };
+  assert.equal(editionHeading(redes), "ENADE 2021 · Redes de Computadores · Oficial · Inep");
+  assert.equal(editionHeading({ ...redes, modality: "BACHARELADO", course: "Ciência da Computação" }), "ENADE 2021 · Bacharelado · Oficial · Inep");
+  assert.equal(editionHeading({ ...redes, modality: "COMUM", course: "Computação" }), "ENADE 2021 · Caderno compartilhado · Oficial · Inep");
+  assert.deepEqual(catalogRowMeta(redes), ["Matemática", "ENADE 2021 · Redes de Computadores · Questão 9", "Oficial · Inep"]);
+});

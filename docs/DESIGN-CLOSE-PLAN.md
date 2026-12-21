@@ -9,7 +9,7 @@ Estado em 19/12/2026. O plano foi escrito em 17/12 como proposta; a tabela abaix
 | Decisões (§2) | D29 tomada: o #127 seguiu a opção A. D30, D31 e o prazo de D32 continuam pendentes |
 | INT-1 (§4) | Entregue no #127 (`5c4c8ad`, 18/12), com R1–R4 |
 | MOV-1 (§5) | Entregue nos #134 e #135, que entraram na `main` pelo #137 (`8a3b2dd`, 19/12) |
-| LEIT-1 (§6) | LEIT-1a em revisão: [ADR-021](ADR-021-structured-question-reading.md), migration 046 e piloto sem conferência. LEIT-1b confere o piloto; LEIT-1c depende de D31 |
+| LEIT-1 (§6) | LEIT-1a em revisão: [ADR-021](ADR-021-structured-question-reading.md), migration 046 e piloto sem conferência. LEIT-1b confere o piloto; LEIT-1c depende de D31. O LEIT-2 ([ADR-022](ADR-022-recomposed-crop.md)) recompõe o próprio recorte e atende as questões sem texto conferido |
 | Congelamento (§7) | T2 passou no #127. T4, T5 e T6 passaram no #140, integrado em 19/12 (`ac583c5`). T1 espera o ENT-CLS1, porque a volta do visitante com retomada ainda salta. T3 espera o LEIT-1c |
 | TEST-1 (§8 e Apêndice A) | Retirado por Gabriel em 18/12. O texto fica como registro |
 | Regras de processo (§9) | Os itens 1 e 2 passaram ao fluxo rápido (D34, [COLLABORATION §6](COLLABORATION.md#6-revisão-e-integração-fluxo-rápido-d34)). Gabriel retirou as rodadas de avaliação por IA (item 3) em 18/12 |
@@ -255,13 +255,15 @@ São seis telas. Cada uma tem sua definição de pronto e, ao atingi-la, congela
 - T1 abre a edição pela capa em um toque ou por “Ver provas” e a edição em dois. A primeira revisão encontrou um salto de 258 px no leque e CLS de 0,394 a 0,533 na volta do visitante a 1440 px.
 - Após a correção, o centro da capa variou menos de 2 px na troca. Na segunda revisão, variou menos de 1 px, sem quadro vazio.
 - Na volta com cookie em `Path=/`, a medição do autor deu CLS abaixo de 0,001 para visitante e de 0,007 para conta, com e sem retomada. Na segunda revisão, a conta com retomada ficou entre 0 e 0,025.
-- O visitante que volta com uma questão para retomar ainda salta. Na segunda revisão, em 18 cargas, o CLS ficou entre 0 e 0,042 em 13 e entre 0,187 e 0,202 em 5 (3 de 9 a 1440 px e 2 de 9 a 390 px). O `bookmark` depende do recurso `lastEdition` (`/api/collection/edition`), mas o `ready` sai depois de `/api/collection/index`. Quando o índice chega primeiro, a entrada pinta o herói da primeira visita, com o leque, e só depois troca para "Continuar". O defeito já existia na `main` antes do #140 e está na linha ENT-CLS1 do quadro.
+- No #140, 5 de 18 retornos do visitante ultrapassaram o limite de CLS de 0,1. O índice chegava antes do mapa e o leque aparecia no lugar de “Continuar”.
+- ENT-CLS1 · 20/12. A prévia mantém os links até a retomada ficar pronta. Se o mapa falhar ou levar mais de 800 ms, a entrada oferece “Continuar” apenas para números presentes no índice. “Rever resposta” exige a mesma versão confirmada pelo mapa.
+- Chromium local, visitante na Q35 do ENADE 2021, cookie em `Path=/`, larguras de 320, 390, 768 e 1440 px. Com 550 ms de atraso no mapa, o CLS passou de 0,155–0,341 para menos de 0,002 em 12 retornos. Incluindo resposta normal, atraso de 1,5 s e falha do mapa, o máximo em 24 retornos foi de 0,023.
 - Na primeira visita, o LCP mediano foi de 2,44 s no Lighthouse 13.0.1 e de 2,45 s no 12.6.0 pela medição do autor. Na segunda revisão, foi de 2,41 s e 2,26 s, com o candidato a LCP na prévia em 9 de 9 cargas. Em ambas: três cargas frias por versão, Angular de produção, API local com gzip, 4G lento e CPU 4×. A margem é pequena e a medição não cobre a rede de produção.
 - T4 mostra o veredito com foco em 150 ms. As letras terminam em 350 ms. Sem movimento com redução ativa.
 - T5 retoma a Q35 de 2021 com um toque depois de fechar a janela e restaurar a conta no mesmo dispositivo.
 - T6 encontra a Q9 de 2017 em três ações. Focar a busca, digitar “árvore AVL” e abrir a questão com toque ou Enter.
 
-A segunda revisão aprovou o #140 em `32aead7`, mas o T1 não congela até o ENT-CLS1, porque a volta do visitante com retomada passa do limite de CLS de 0,1. T2 passou no #127. T3 depende da conferência dos blocos de leitura. T4, T5 e T6 passaram na primeira revisão do #140, integrado em 19/12 (`ac583c5`). [Evidências iniciais](https://github.com/bielrodrigues2406/enade-cs-platform/tree/codex/midia-edicao/docs/reviews/fech-1) e [nova medição](https://github.com/bielrodrigues2406/enade-cs-platform/tree/codex/midia-edicao/docs/reviews/lapidacao).
+A segunda revisão aprovou o #140 em `32aead7`. T1 aguarda a revisão de ENT-CLS1 antes do congelamento. T2 passou no #127. T3 depende da conferência dos blocos de leitura. T4, T5 e T6 passaram na primeira revisão do #140, integrado em 19/12 (`ac583c5`). [Evidências iniciais](https://github.com/bielrodrigues2406/enade-cs-platform/tree/codex/midia-edicao/docs/reviews/fech-1) e [nova medição](https://github.com/bielrodrigues2406/enade-cs-platform/tree/codex/midia-edicao/docs/reviews/lapidacao).
 
 | Tela | Onde | Pronta quando |
 | --- | --- | --- |

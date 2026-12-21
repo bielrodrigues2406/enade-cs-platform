@@ -1,3 +1,4 @@
+import { TrackService } from "./track.service";
 import { catalogRowLabel } from "./catalog-row";
 import { EditionRecapComponent, type EditionPlace } from "./edition-recap.component";
 import type { CoreAreaSummary } from "./core.types";
@@ -55,6 +56,7 @@ const monday = (date: Date) => {
   styleUrl: "./home.component.css",
 })
 export class HomeComponent implements OnChanges {
+  readonly selection = inject(TrackService);
   private choice = inject(ChoiceService);
   readonly mascot = inject(MascotService);
   readonly introPose = signal<MascotPose | null>(null);
@@ -107,7 +109,7 @@ export class HomeComponent implements OnChanges {
   private abort = new AbortController();
 
   ngOnInit() {
-    const snapshot = recallHomeSnapshot(this.trackId);
+    const snapshot = recallHomeSnapshot(this.snapshotKey());
     if (snapshot) {
       this.catalog.set(snapshot.catalog);
       this.notebook.set(snapshot.notebook);
@@ -128,12 +130,16 @@ export class HomeComponent implements OnChanges {
       if (this.isEnadeComputing()) void this.loadStudyArea();
     }
   }
+  private snapshotKey() {
+    const program = this.selection.program();
+    return program ? this.trackId + ":" + program.id : this.trackId;
+  }
   private get trackId() {
     return this.track?.id ?? null;
   }
   /** Contagem regressiva, gabarito 2026 e prioridade da Biblioteca são do ENADE Computação. */
   isEnadeComputing() {
-    return supportsEnade2026Format(this.trackId);
+    return (!this.selection.program() || this.selection.program()?.id === "bacharelado") && supportsEnade2026Format(this.trackId);
   }
   /** "POSCOMP" ou "ENADE": a prova que a pessoa está estudando. */
   examName() {
@@ -183,10 +189,18 @@ export class HomeComponent implements OnChanges {
   active() {
     return this.progress()?.active ?? null;
   }
+  /** Sem curso, a sugestão misturaria provas de sete cursos. O que já foi começado continua na frente. */
+  needsCourse() {
+    return (this.track?.programs?.length ?? 0) > 1 && !this.selection.program() && !this.active() && !this.localPlace();
+  }
+  chooseCourse() {
+    this.navigate.emit(this.track!.path + "?curso=todos");
+  }
   nextQuestion() {
     return this.catalog()?.suggestions[0] ?? null;
   }
   pending() {
+    if (this.needsCourse()) return [];
     const items = this.catalog()?.suggestions ?? [];
     const local = this.localPlace();
     if (this.active() || local?.kind === "lesson") return items;
@@ -329,11 +343,12 @@ export class HomeComponent implements OnChanges {
       }
     };
     const trackId = this.trackId;
+    const program = this.selection.program()?.id;
     const [catalog, notebook, progress, dossier] = await Promise.all([
-      get<HomeCatalog>(withTrackParam("catalog?limit=1", trackId)),
-      get<Notebook>(withTrackParam("review?topic=&offset=0", trackId)),
-      get<Progress>(withTrackParam("me/progress", trackId)),
-      trackId ? get<TrackDossier>(`tracks/${encodeURIComponent(trackId)}`) : Promise.resolve(null),
+      get<HomeCatalog>(withTrackParam("catalog?limit=1", trackId, program)),
+      get<Notebook>(withTrackParam("review?topic=&offset=0", trackId, program)),
+      get<Progress>(withTrackParam("me/progress", trackId, program)),
+      trackId ? get<TrackDossier>(`tracks/${encodeURIComponent(trackId)}` + (program ? "?program=" + encodeURIComponent(program) : "")) : Promise.resolve(null),
     ]);
     if (this.abort.signal.aborted || trackId !== this.trackId) return;
     this.format.set(dossier ? latestFormat(dossier.formats) : null);
@@ -343,7 +358,7 @@ export class HomeComponent implements OnChanges {
     if (catalog) this.catalog.set(catalog);
     // Escolhe a pose com os dados resolvidos, antes do primeiro gesto.
     this.introPose.set(this.active() ? "relogio" : this.readyErrors() ? "lupa" : this.justAfterExam() ? "prova-entregue" : "contente");
-    if (catalog && notebook && progress) rememberHomeSnapshot({ trackId, catalog, notebook, progress });
+    if (catalog && notebook && progress) rememberHomeSnapshot({ trackId: this.snapshotKey(), catalog, notebook, progress });
   }
 
   /**

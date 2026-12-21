@@ -56,7 +56,7 @@ test("the error notebook supports retry, confirmed correction, filters, reload a
   const owner = await track(context);
   await review(page);
   await expect(
-    page.getByRole("heading", { name: "Ainda não há respostas salvas" }),
+    page.getByRole("heading", { name: "Comece com uma questão" }),
   ).toBeVisible();
   await page
     .getByRole("button", { name: "Ir ao banco de questões", exact: true })
@@ -126,7 +126,7 @@ test("the error notebook supports retry, confirmed correction, filters, reload a
     .click();
   await expect(page.getByRole("alert")).toContainText("O Caderno está temporariamente indisponível.");
   await expect(
-    page.getByRole("heading", { name: "Ainda não há respostas salvas" }),
+    page.getByRole("heading", { name: "Comece com uma questão" }),
   ).toHaveCount(0);
   await page.unroute("**/api/review?**");
   await page
@@ -173,12 +173,12 @@ test("the error notebook supports retry, confirmed correction, filters, reload a
     .getByRole("button", { name: "Voltar ao caderno de erros" })
     .click();
   await expect(
-    page.getByRole("heading", { name: "Nenhum erro na última resposta salva" }),
+    page.getByRole("heading", { name: "Revisão em dia" }),
   ).toBeVisible();
   await page.reload();
   await review(page);
   await expect(
-    page.getByRole("heading", { name: "Nenhum erro na última resposta salva" }),
+    page.getByRole("heading", { name: "Revisão em dia" }),
   ).toBeVisible();
 });
 
@@ -194,7 +194,8 @@ test("a shrinking last page returns to an existing page after a confirmed correc
     client = await pool.connect();
   try {
     await client.query("BEGIN");
-    for (let i = 0; i < 21; i++) {
+    // A lista passa também do limite de 30 itens de um treino de erros.
+    for (let i = 0; i < 41; i++) {
       const id = `notebook-browser-${randomUUID()}`;
       questions.add(id);
       await client.query(
@@ -233,11 +234,14 @@ test("a shrinking last page returns to an existing page after a confirmed correc
   await expect(page.locator("#review-topic")).toHaveCount(0);
   await expect(
     page.getByRole("navigation", { name: "Paginação do caderno de erros" }),
-  ).toContainText("Página 1 de 2");
+  ).toContainText("Página 1 de 3");
+  await expect(page.getByRole("button", { name: "Treinar meus erros", exact: true })).toBeVisible();
+  await page.getByRole("button", { name: "Próxima", exact: true }).click();
+  await expect(page.getByRole("navigation", { name: "Paginação do caderno de erros" })).toContainText("Página 2 de 3");
   await page.getByRole("button", { name: "Próxima", exact: true }).click();
   await page
     .getByRole("button", {
-      name: /^Revisar agora: Fixture\ caderno\ 21$/,
+      name: /^Revisar agora: Fixture\ caderno\ 41$/,
       exact: true,
     })
     .click();
@@ -253,11 +257,11 @@ test("a shrinking last page returns to an existing page after a confirmed correc
     .click();
   await expect(
     page.getByRole("navigation", { name: "Paginação do caderno de erros" }),
-  ).toHaveCount(0);
+  ).toContainText("Página 2 de 2");
   await expect(page.locator(".review-list li")).toHaveCount(20);
   await expect(
     page.getByRole("button", {
-      name: /^Revisar agora: Fixture\ caderno\ 21$/,
+      name: /^Revisar agora: Fixture\ caderno\ 41$/,
       exact: true,
     }),
   ).toHaveCount(0);
@@ -321,7 +325,7 @@ test("a late review response cannot reveal account history after logout in anoth
     ).toHaveCount(0);
     await review(tab);
     await expect(
-      tab.getByRole("heading", { name: "Ainda não há respostas salvas" }),
+      tab.getByRole("heading", { name: "Comece com uma questão" }),
     ).toBeVisible();
     await expect(
       tab.getByRole("button", {
@@ -343,7 +347,7 @@ test("the topic table filters the notebook to one topic with honest counts", asy
   await expect(
     page.getByRole("heading", { name: "Banco de questões", exact: true }),
   ).toBeVisible();
-  await track(context);
+  const owner = await track(context);
   for (const [question, option] of [
     ["demo-network-v1", "demo-network-v1-1"],
     ["demo-search-v1", "demo-search-v1-1"],
@@ -355,10 +359,24 @@ test("the topic table filters the notebook to one topic with honest counts", asy
         })
       ).status(),
     ).toBe(200);
+  await pool.query(
+    "UPDATE answer SET updated_at=now() - interval '25 hours' WHERE owner_id=$1 AND question_id='demo-search-v1'",
+    [owner],
+  );
   await review(page);
+  const days = page.locator("app-review .day-title h2");
+  await expect(days).toHaveCount(2);
+  await expect(days.first()).toHaveText("Agora");
+  await expect(page.locator("app-review time")).toHaveText(/^\d{2}:\d{2}$/);
+  await expect(page.locator("app-review time")).toHaveAttribute("datetime", /T/);
   const table = page.getByRole("table", { name: /por assunto/ });
   await expect(table).toHaveCount(0);
-  await page.getByText("Desempenho por assunto", { exact: true }).click();
+  await page.setViewportSize({ width: 320, height: 844 });
+  const topics = page.getByText("Desempenho por assunto", { exact: true });
+  await topics.focus();
+  await topics.press("Enter");
+  await expect(table).toBeVisible();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
   await expect(table.getByRole("row", { name: /Redes/ })).toContainText("1");
   await table
     .getByRole("button", { name: "Filtrar assunto: Redes", exact: true })

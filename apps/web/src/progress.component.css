@@ -13,6 +13,9 @@
   margin-bottom: var(--space-6);
 }
 .daily-goal p { margin: var(--space-4) 0; }
+.daily-goal summary { display: list-item; padding-block: var(--space-3); color: var(--color-study); cursor: pointer; }
+.daily-goal details { margin-bottom: var(--space-3); }
+.daily-goal details p { margin-top: 0; }
 .goal-picker {
   display: flex;
   flex-wrap: wrap;

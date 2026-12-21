@@ -502,6 +502,7 @@
 .continue-reference { color: var(--color-text-muted); margin-block: var(--space-4); }
 .continue-study { min-height: 50px; width: min(100%, 21rem); font-size: var(--text-base); }
 .continue-study span { margin-left: var(--space-3); }
+.continue-previous { display: block; margin-top: var(--space-2); }
 
 #todas-as-provas { scroll-margin-top: calc(var(--header-height) + var(--space-5)); }
 .in-shelf-title {
@@ -555,3 +556,8 @@ app-cover-shelf[hidden] { display: none; }
 .course-header .in-lead { max-width: none; margin-top: var(--space-2); font-size: var(--text-base); }
 .course-shelf { margin-block: 0 var(--space-6); }
 .search-tools { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; column-gap: var(--space-2); }
+
+.has-programs .in-ask { max-width: 1140px; }
+.has-programs .in-ask-head h2 { font-size: clamp(1.55rem, 3vw, 2.25rem); }
+.has-programs .search-tools { flex-wrap: wrap; }
+.has-programs .in-ask-head { align-items: start; }

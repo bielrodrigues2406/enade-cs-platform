@@ -1,3 +1,4 @@
+import type { QuestionReading } from "./question-reading";
 import { CatalogService, type Catalog, type CatalogRequest, type Summary } from "./catalog.service";
 import { DisciplinePageComponent } from "./discipline-page.component";
 import { DisciplineIndexComponent } from "./discipline-index.component";
@@ -105,6 +106,7 @@ export type Question = Summary & {
   // IMAGE: o recorte da prova é a questão; o texto é transcrição de apoio.
   presentation?: "TEXT" | "IMAGE";
   images?: QuestionImage[];
+  reading?: QuestionReading;
   reviewOrigin?: "HUMAN" | "ASSISTED";
   provenance: {
     exam: PublicDocument;
@@ -210,7 +212,6 @@ class App {
     else if (action === "logout") void this.logout();
     else this.openStudy("conquistas");
   }
-  filtersToggled(event: Event) { this.catalog.extraFilters.set((event.target as HTMLDetailsElement).open); }
 
   readonly reflectionState = signal({ dirty: false, saving: false });
   readonly discursiveState = signal({ dirty: false, saving: false });
@@ -271,7 +272,7 @@ class App {
   readonly openingTrack = computed(() => this.tracks.tracks().find(track => track.id === this.trackView()));
   /** Página pública abaixo de uma trilha: edição, questão ou endereço inexistente (ADR-019). */
   publicPage = signal<PublicAddress | null>(null);
-  /** Contexto da questão aberta por uma página pública: prova, posição, vizinhas e gabarito oficial. */
+  /** Contexto da questão aberta por uma página pública: prova, posição e questões vizinhas. */
   publicQuestion = signal<PublicQuestion | null>(null);
   /** Falha de rede ao abrir a questão pública; a prévia do servidor, se houver, continua à vista. */
   publicError = signal("");
@@ -315,6 +316,7 @@ class App {
   private readonly resumeOwner = effect(() => {
     const session = this.session();
     const owner = session.mode === "account" ? `account:${session.email}` : "guest";
+    this.tracks.scope(owner);
     this.resume.scope(owner);
     this.saved.scope(owner);
   });
@@ -633,7 +635,7 @@ class App {
     let attemptId: string | null = null;
     try {
       const track = this.tracks.activeTrackId();
-      attemptId = (await requestPractice({ ...request, ...(track && !request.track ? { track } : {}) })).id;
+      attemptId = (await requestPractice({ ...request, program: this.tracks.program()?.id, ...(track && !request.track ? { track } : {}) })).id;
     } catch (err) {
       this.error.set(this.message(err));
     } finally {
@@ -694,9 +696,13 @@ class App {
     await this.loadCatalog();
     afterNextRender(() => document.getElementById("catalog-results")?.focus(), { injector: this.injector });
   }
-  changeCatalogScope(value: string) {
+
+  async changeCatalogScope(value: string, focusResults = false) {
     this.catalog.scope = value;
-    void this.loadCatalog();
+    const result = await this.loadCatalog();
+    if (result && focusResults) {
+      afterNextRender(() => document.getElementById("catalog-results")?.focus(), { injector: this.injector });
+    }
   }
 
   async loadCatalog(page = this.catalog.searchRequest(), duringTransition = false): Promise<Catalog | null> {
@@ -966,6 +972,8 @@ class App {
     if (matchedTrack) {
       this.enterPublicArea(matchedTrack, matchedTrack.path);
       this.trackView.set(matchedTrack.id);
+      const course = new URLSearchParams(location.search).get("curso");
+      if (matchedTrack.programs && course !== null) this.tracks.selectProgram(course === "todos" ? null : course);
       return;
     }
     const address = parsePublicAddress(this.tracks.tracks(), location.pathname);
@@ -1036,6 +1044,9 @@ class App {
       if (this.publicPage() === address) this.loading.set(false);
       return;
     }
+    // O índice da Biblioteca devolve o foco à ficha ou ao título do fragmento.
+    const returningToSheets = this.studyView() === "biblioteca" && location.pathname === SECTION_PATHS.biblioteca
+      && (location.hash === "#fichas" || this.libraryAddress().startsWith("/biblioteca/fichas/"));
     this.studySession.reset();
     this.catalog.fromDiscipline.set(false);
     this.beginSectionChange();
@@ -1051,7 +1062,7 @@ class App {
       this.catalog.readAddress();
       await this.loadCatalog(this.catalog.currentPage());
     }
-    this.focusMain();
+    if (!returningToSheets) this.focusMain();
   }
 
   clearFilters() {
@@ -1212,7 +1223,7 @@ class App {
 
   private rememberEdition(question: Question, page: PublicQuestion) {
     // O destino já é a correção, mesmo quando a resposta não bateu com o gabarito.
-    this.resume.record({ kind: "question", id: question.id, title: question.title, path: page.path, completed: !!question.answer,
+    this.resume.record({ kind: "question", id: question.id, title: question.title, path: page.path, completed: !!question.answer, next: page.next?.path ?? null,
       trackId: page.track.id, coverUrl: page.coverUrl, eventIds: this.studySession.events() });
   }
 
@@ -1235,9 +1246,9 @@ class App {
       if (this.publicPage() !== address) return;
       this.stepDirection.set(context.position < (this.publicQuestion()?.position ?? 0) ? -1 : 1);
       const last = this.resume.edition(address.track);
-      if (last?.id === question.id && last.path === context.path) {
-        this.studySession.restore(last.eventIds);
-      }
+      const sameQuestion = last?.id === question.id && last.path === context.path;
+      // Seguir para a próxima continua a mesma passagem pela prova.
+      if (sameQuestion || last?.goTo.path === context.path) this.studySession.restore(last?.eventIds);
       this.question.set(question);
       this.selected = question.answer?.optionId || this.studySession.drafts.get(question.id) || "";
       this.editing.set(false);
@@ -1310,6 +1321,10 @@ class App {
   /** Troca a trilha ativa pelo seletor do topo e recarrega a visão atual no novo contexto. */
   onSelectTrack(track: ExamTrack) {
     if (this.saving() || this.authBusy() || this.curationBusy() || this.practiceBusy() || !this.leaveExam(() => this.onSelectTrack(track))) return;
+    if (track.programs?.length) {
+      this.openPublicPath(track.path + "?curso=todos");
+      return;
+    }
     const changed = this.tracks.select(track.id);
     if (!changed) return;
     forgetHomeSnapshot();

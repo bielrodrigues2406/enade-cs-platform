@@ -1,3 +1,5 @@
+import { ReadingChoiceComponent } from "./reading-choice.component";
+import { ReadingLayout } from "./question-reading";
 import { EliminationComponent } from "./elimination.component";
 import { QuestionGesturesDirective, type LetterKey } from "./question-gestures.directive";
 import { AnswerMarks } from "./answer-marks";
@@ -16,7 +18,7 @@ import { optionLetter, hasOptionText } from "./question-options";
 
 @Component({
   selector: "app-study-reader",
-  imports: [EliminationComponent, QuestionGesturesDirective, NgTemplateOutlet, QuestionContentComponent, AnswerReflectionComponent, QuestionConceptsComponent, PublicQuestionComponent, CorrectionComponent],
+  imports: [ReadingChoiceComponent, EliminationComponent, QuestionGesturesDirective, NgTemplateOutlet, QuestionContentComponent, AnswerReflectionComponent, QuestionConceptsComponent, PublicQuestionComponent, CorrectionComponent],
   templateUrl: "./study-reader.component.html",
   styleUrl: "./study-reader.component.css",
 })
@@ -77,6 +79,8 @@ export class StudyReaderComponent {
   readonly library = output<string>();
   readonly reflection = output<{ dirty: boolean; saving: boolean }>();
   readonly letter = optionLetter;
+  private readonly layout = inject(ReadingLayout);
+  readonly inline = computed(() => this.layout.inline(this.question()));
   readonly text = computed(() => hasOptionText(this.question()));
   readonly answer = computed(() => this.editing() ? null : this.question().answer);
   readonly segments = computed(() => {

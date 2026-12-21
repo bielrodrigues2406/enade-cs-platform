@@ -10,7 +10,7 @@
     "explainer": "antigravity",
     "reviewer": "claude-code"
   },
-  "reviewedAt": "2026-12-12T22:00:00Z",
+  "reviewedAt": "2026-12-21T15:40:00Z",
   "items": [
     {
       "key": "Q9",
@@ -72,9 +72,9 @@
       "subject": "Tríade CIA em BDs: confidencialidade e disponibilidade",
       "notes": "Letra resolvida pelo enunciado e pelo recorte antes de ler a explicação. I e II verdadeiras; II trata de disponibilidade e não explica a confidencialidade. Letra conferida no Gabarito Definitivo do Inep (2021_GB_bacharelado_sistema_informacao.pdf, aba7bbc1), baixado e com SHA igual ao do catálogo.",
       "studentNote": "",
-      "explanation": "A questão traz asserções com 'PORQUE' sobre confidencialidade e disponibilidade na segurança de bancos de dados.\n\nA alternativa B está correta ('As asserções I e II são proposições verdadeiras, mas a II não é uma justificativa correta da I'). A asserção I é verdadeira: a confidencialidade garante que os dados não sejam acessados por indivíduos não autorizados e que usuários legítimos respeitem a finalidade autorizada. A asserção II também é verdadeira: políticas efetivas de acesso dependem de o sistema garantir disponibilidade para que usuários autorizados consultem os dados quando necessário.\n\nEntretanto, II não justifica I: a disponibilidade é um princípio complementar distinto da tríade de segurança (confidencialidade, integridade e disponibilidade) e não constitui a causa ou definição de por que a confidencialidade protege os dados contra acesso indevido. Por isso A é descartada e B prevalece.",
-      "explanationCheck": "REJECTED",
-      "explanationNote": "O parágrafo final diz que a disponibilidade é \"distinta da tríade de segurança (confidencialidade, integridade e disponibilidade)\": a própria lista inclui a disponibilidade. Reescrever: II trata de outro pilar da tríade e não explica por que a confidencialidade protege contra acesso indevido."
+      "explanation": "A questão avalia a relação entre dois pilares da tríade de segurança da informação em bancos de dados: confidencialidade e disponibilidade.\n\nA alternativa B está correta. A asserção I é verdadeira porque a confidencialidade consiste justamente em impedir o acesso não autorizado aos dados e assegurar que usuários autorizados os utilizem apenas para a finalidade prevista. A asserção II também é verdadeira, pois a efetividade das permissões de acesso exige que os dados estejam disponíveis quando requisitados por usuários legítimos para finalidades autorizadas.\n\nEmbora ambas integrem a tríade de segurança da informação (confidencialidade, integridade e disponibilidade), a disponibilidade trata de outro atributo e não explica a causa nem o mecanismo pelo qual a confidencialidade restringe o acesso indevido. Logo, II não justifica I, o que descarta A; como ambas são verdadeiras, C, D e E também são falsas.",
+      "explanationCheck": "OK",
+      "explanationNote": "Refeita no CONF-ENADE21 (#150) e reconferida em 21/12 contra o recorte: II trata de outro atributo da tríade e não explica I; ambas verdadeiras, B."
     },
     {
       "key": "Q13",
@@ -346,9 +346,9 @@
       "subject": "Cardinalidade e restrições de participação em diagrama ER",
       "notes": "Letra resolvida pelo enunciado e pelo recorte antes de ler a explicação. II e III conferem com a figura e IV é falsa; D é a única opção com II e III (I diverge da figura; ver nota). Letra conferida no Gabarito Definitivo do Inep (2021_GB_bacharelado_sistema_informacao.pdf, aba7bbc1), baixado e com SHA igual ao do catálogo.",
       "studentNote": "Na figura, ESPECIALIDADE tem (1,N) em \"Atua na\", o que indica participação total; a afirmação I diz que é parcial. O gabarito oficial (D) considera I verdadeira. II e III conferem com a figura e IV é falsa; D é a única opção que reúne II e III.",
-      "explanation": "A questão apresenta um diagrama Entidade-Relacionamento estendido de clínica médica (MÉDICO–ESPECIALIDADE, PACIENTE–DEPENDENTE, PACIENTE–CONSULTA) e avalia quatro afirmações sobre participação total/parcial e cardinalidade.\n\nA alternativa D está correta (I, II e III). Na notação apresentada (mínimo, máximo): I é verdadeira porque MÉDICO participa com (1,1) em 'Atua na' (participação total/obrigatória em uma especialidade), enquanto ESPECIALIDADE participa com (1,N)? Observando o diagrama para III e II: PACIENTE tem (0,N) com 'Depende de' (parcial — paciente pode não ter dependentes) e DEPENDENTE tem (1,1) (total — todo dependente vincula-se a um paciente responsável); em 'Marca', PACIENTE tem (0,N) (parcial) e CONSULTA tem (1,1) (total — toda consulta pertence a um único paciente). Logo I, II e III conferem (e note o texto de I dizendo que especialidade é parcial).\n\nIV é falsa porque (0,N) de PACIENTE e (1,1) de CONSULTA indica razão 1:N onde cada consulta pertence a exatamente um paciente (não a 'vários pacientes').",
-      "explanationCheck": "REJECTED",
-      "explanationNote": "Rascunho visível no texto (\"…participa com (1,N)? Observando o diagrama para III e II:\") e I dada como verdadeira sem resolver o conflito com a figura. Refazer: II e III pela figura, IV falsa (consulta com um só paciente), D como única opção com II e III; a divergência de I fica em keyConcern."
+      "explanation": "A questão cobra a leitura de restrições de participação (parcial com mínimo 0 e total com mínimo 1) e de razão de cardinalidade em um diagrama Entidade-Relacionamento com notação (mínimo, máximo).\n\nA alternativa D (I, II e III) está correta. No relacionamento Depende de, PACIENTE tem (0,N), indicando participação parcial, pois um paciente pode não ter dependentes, enquanto DEPENDENTE tem (1,1), indicando participação total, já que todo dependente precisa estar vinculado a um paciente responsável (II verdadeira). No relacionamento Marca, PACIENTE tem (0,N), participação parcial, e CONSULTA tem (1,1), participação total, pois toda consulta exige um paciente cadastrado (III verdadeira). Em Atua na, MÉDICO tem (1,1), participação total, e o item I associa a especialidade à regra conceitual de poder existir sem médico vinculado.\n\nA afirmação IV é falsa porque a cardinalidade (0,N) em PACIENTE e (1,1) em CONSULTA estabelece uma relação 1:N em que cada consulta pertence a exatamente um paciente, e não a vários pacientes. Como II e III são verdadeiras e IV é falsa, D é a única alternativa que reúne II e III sem incluir IV, descartando A, B, C e E.",
+      "explanationCheck": "OK",
+      "explanationNote": "Refeita no CONF-ENADE21 (#150) e reconferida em 21/12 contra o recorte: II e III pela figura, IV falsa (1:N), D única opção com II e III; a divergência de I segue na nota ao estudante."
     },
     {
       "key": "Q30",

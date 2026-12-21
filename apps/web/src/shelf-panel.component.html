@@ -33,17 +33,18 @@
           @if (track.available) {
             <div class="volume" [class.current]="currentTrack">
               <button type="button" class="cover" [class.secondary]="!first" [attr.aria-current]="currentTrack ? 'true' : null"
-                [attr.aria-label]="'Estudar ' + track.name + ', ' + officialLabel(track) + ', ' + editionsLabel(track)"
                 (click)="choose(track)">
+                <span class="visually-hidden">Estudar</span>
                 @if (first) { <app-family-landscape [family]="group.family.slug" /> }
                 <span class="imprint">@if (group.family.category) { {{ group.family.category }} · } {{ group.family.authorCredit }}</span>
-                @if (first) { <strong>{{ group.family.name }}</strong> }
+                <strong [class.visually-hidden]="!first">{{ group.family.name }}</strong>
                 <span class="course">{{ track.course.name }} @if (years(track); as years) { · <time>{{ years }}</time> }</span>
                 @if (currentTrack) {
                   <span class="ribbon">Em uso</span>
                 } @else {
                   <span class="arrow" aria-hidden="true">→</span>
                 }
+                <span class="visually-hidden">{{ officialLabel(track) }}, {{ editionsLabel(track) }}</span>
               </button>
               <div class="details">
                 <div>
@@ -62,11 +63,11 @@
                     </button>
                   }
                 </div>
-                <a [href]="track.path" (click)="visitPage($event, track)" [attr.aria-label]="'Página da prova ' + track.name">Ver prova</a>
+                <a [href]="track.programs?.length ? track.path + '?curso=todos' : track.path" (click)="visitPage($event, track)" [attr.aria-label]="(track.programs?.length ? 'Escolher curso · ' : 'Ver prova ') + track.name">{{ track.programs?.length ? "Escolher curso" : "Ver prova" }}</a>
               </div>
               @if (track.marker; as mark) {
-                <button type="button" class="continue" [disabled]="disabled()" (click)="close(); resume.emit(mark.path)">
-                  Continuar · {{ mark.year }} · Questão {{ mark.number }} <span aria-hidden="true">→</span>
+                <button type="button" class="continue" [disabled]="disabled()" (click)="close(); resume.emit(mark.goTo.path)">
+                  {{ mark.goTo.review ? "Rever resposta" : "Continuar" }} · {{ mark.year }} · Questão {{ mark.goTo.number }} <span aria-hidden="true">→</span>
                 </button>
               }
             </div>

@@ -1,3 +1,4 @@
+import { TrackService } from "./track.service";
 import { ResumeService } from "./resume.service";
 import { inject, Component, ElementRef, HostListener, ViewChild, computed, input, output, signal } from "@angular/core";
 import { NgTemplateOutlet } from "@angular/common";
@@ -10,12 +11,13 @@ import { trackCapabilities, type ExamTrack } from "./exam-tracks";
  */
 @Component({
   selector: "app-study-navigation",
-  host: { "[class.folded]": "collapsed() && !drawerMode()" },
+  host: { "[class.folded]": "folded()" },
   imports: [NgTemplateOutlet],
   templateUrl: "./study-navigation.component.html",
   styleUrl: "./study-navigation.component.css",
 })
 export class StudyNavigationComponent {
+  readonly selection = inject(TrackService);
   readonly active = input<Destination | null>("inicio");
   readonly track = input<ExamTrack | null>(null);
   readonly disabled = input(false);
@@ -37,6 +39,7 @@ export class StudyNavigationComponent {
   readonly collapsed = signal(false);
   readonly mobile = signal(innerWidth <= 860);
   readonly drawerMode = computed(() => this.mobile() || this.compact());
+  readonly folded = computed(() => this.collapsed() && !this.drawerMode());
   readonly groups = computed(() => {
     const capabilities = trackCapabilities(this.track());
     // O link direto do ENADE não troca a prova em estudo.

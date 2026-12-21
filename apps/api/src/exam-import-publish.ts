@@ -57,6 +57,9 @@ async function pageCount(pdf: string) {
 }
 
 /** Registra (ou reaproveita) a fonte conferida pela importação. */
+/** A importação conferida por administrador recebe só cadernos de Ciência da Computação. */
+const IMPORT_AREA = "Ciência da Computação";
+
 async function source(client: PoolClient, batch: ImportBatchRow, kind: SourceKind, admin: string) {
   const label = SOURCE_LABEL[kind];
   const { sha256, url } =
@@ -75,11 +78,11 @@ async function source(client: PoolClient, batch: ImportBatchRow, kind: SourceKin
   await client.query(
     `INSERT INTO source_document(id,title,official_url,kind,year,area,modality,sha256,byte_size,page_count,
        status,verification_origin,imported_by,last_editor_id,reviewed_by,reviewed_at,is_final,key_finality)
-     VALUES($1,$2,$3,$4,$5,'Ciência da Computação',$6,$7,$8,$9,'VERIFIED','IMPORT',$10,$10,$10,now(),$11,$12)`,
+     VALUES($1,$2,$3,$4,$5,$13,$6,$7,$8,$9,'VERIFIED','IMPORT',$10,$10,$10,now(),$11,$12)`,
     [id, `ENADE ${batch.year} · ${batch.modality.toLowerCase()} · ${label}`,
       url, kind, batch.year, batch.modality, sha256,
       (await readFile(file)).length, await pageCount(file), admin, kind === "ANSWER_KEY",
-      kind === "ANSWER_KEY" ? "DECLARED" : null],
+      kind === "ANSWER_KEY" ? "DECLARED" : null, IMPORT_AREA],
   );
   return id;
 }
@@ -125,7 +128,7 @@ async function publishItem(client: PoolClient, batch: ImportBatchRow, item: Item
   const images = await cropAll(sourcePath(batch.exam_sha256), item.boxes, work, client);
   const versionId = `${questionId}-v1`;
   // A importação conferida por administrador só recebe provas do ENADE.
-  const title = officialQuestionTitle(EXAM_FAMILIES.ENADE, batch.year, batch.modality, item.number);
+  const title = officialQuestionTitle(EXAM_FAMILIES.ENADE, { year: batch.year, modality: batch.modality, area: IMPORT_AREA }, item.number);
   await client.query(
     `INSERT INTO question_version(id,question_id,version_number,title,topic,subject,prompt,origin,editorial_status,explanation,
        correct_option_id,author_credit,explanation_credit,exam_source_id,key_source_id,source_page,source_question_number,key_page,

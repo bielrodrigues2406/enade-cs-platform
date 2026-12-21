@@ -1,13 +1,8 @@
 import { Component, computed, input, output } from "@angular/core";
-import { isPlainClick, keyLabel, type PublicQuestion } from "./public-pages";
+import { isPlainClick, type PublicQuestion } from "./public-pages";
 import { PublicTrailComponent, type Crumb } from "./public-trail.component";
 
-/**
- * Moldura da questão aberta por uma página pública (ADR-019): o caminho, a
- * volta para a prova, o gabarito oficial atrás de "ver" enquanto não há
- * resposta e a navegação entre as questões da edição. A resolução em si
- * (alternativas, resposta, correção) é a mesma do banco e entra pelo conteúdo.
- */
+/** Navegação da edição. Só a correção mostra o gabarito, após a confirmação. */
 @Component({
   selector: "app-public-question",
   imports: [PublicTrailComponent],
@@ -16,7 +11,6 @@ import { PublicTrailComponent, type Crumb } from "./public-trail.component";
 })
 export class PublicQuestionComponent {
   readonly question = input.required<PublicQuestion>();
-  /** Com a resposta confirmada, a correção já mostra a alternativa certa: o gabarito sai daqui. */
   readonly answered = input(false);
   readonly navigate = output<string>();
 
@@ -29,8 +23,6 @@ export class PublicQuestionComponent {
       { name: `Questão ${number}`, path },
     ];
   });
-
-  readonly keyLabel = computed(() => keyLabel(this.question().officialAnswer.key.finality));
 
   follow(event: MouseEvent, path: string) {
     if (!isPlainClick(event)) return;

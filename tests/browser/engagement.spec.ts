@@ -21,6 +21,7 @@ test("answering fills today's goal, unlocks a medal and shows it in Conquistas",
   await expect(page.getByRole("heading", { name: "Conquistas", level: 1 })).toBeVisible();
   await expect(page.getByText("1 dia de estudo nos últimos 7 dias")).toBeVisible();
   await expect(page.getByRole("radio", { checked: true })).toHaveCount(0);
+  await expect(page.getByRole("radiogroup", { name: "Meta de questões por dia" })).toHaveAccessibleDescription(/A meta é opcional.*sequência/);
   await expect(page.getByText(/Faltam .*questões hoje/)).toHaveCount(0);
   const medals = page.getByRole("region", { name: /Medalhas/ });
   await expect(medals).toContainText("1 de 14");
@@ -34,6 +35,9 @@ test("answering fills today's goal, unlocks a medal and shows it in Conquistas",
   await page.getByRole("radiogroup", { name: "Meta de questões por dia" }).getByText("3", { exact: true }).click();
   await page.getByRole("radiogroup", { name: "Meta de questões por dia" }).getByText("3", { exact: true }).click();
   await expect(page.getByText(/Faltam 2 questões/)).toBeVisible();
+  await page.getByText("O que muda se eu trocar a meta?").press("Enter");
+  await expect(page.getByText(/A nova meta vale para os últimos 400 dias/)).toBeVisible();
+  await expect(page.getByRole("radio", { checked: true })).toHaveCount(1);
   await expect(page.getByRole("region", { name: "Ranking de constância" })).toHaveCount(0);
   await expect(page.getByRole("heading", { name: "Últimas quatro semanas" })).toBeVisible();
 });
@@ -68,17 +72,74 @@ test("a flashcard session flips cards, schedules them and ends with a summary", 
   await expect(page.getByRole("button", { name: /Compiladores/ })).toContainText("Em dia");
 });
 
+test("flashcard grading respects reading preferences and leaves keyboard focus on the card", async ({ page }) => {
+  const grades: number[] = [];
+  page.on("request", request => {
+    if (/\/api\/flashcards\/.+\/review$/.test(request.url())) grades.push(request.postDataJSON().grade);
+  });
+  await page.goto("/flashcards");
+  await page.getByRole("button", { name: /Compiladores/ }).click();
+  const card = page.locator(".flash-card");
+  await expect(card).toBeFocused();
+  await page.getByRole("button", { name: "Mostrar resposta" }).press("Enter");
+  await expect(card).toHaveAccessibleName(/^Resposta:/);
+  await expect(card).toBeFocused();
+  await card.press("Alt+3");
+  await card.dispatchEvent("keydown", { key: "3", repeat: true });
+  await page.keyboard.press("Tab");
+  await expect(page.getByRole("button", { name: /^Errei/ })).toBeFocused();
+  await page.keyboard.press("Alt+0");
+  const panel = page.getByRole("dialog", { name: "Leitura" });
+  await expect(panel).toBeVisible();
+  await page.keyboard.press("3");
+  await panel.getByRole("checkbox", { name: "Atalhos de uma tecla" }).uncheck();
+  await page.keyboard.press("Escape");
+  await expect(panel).toBeHidden();
+  await expect(page.locator(".flash-keys")).toHaveCount(0);
+  await card.press("3");
+  // Um clique explícito ainda vale. A única gravação deve ser a nota 4.
+  const saved = page.waitForResponse(r => /\/api\/flashcards\/.+\/review$/.test(r.url()));
+  await page.getByRole("button", { name: /^Fácil/ }).click();
+  expect((await saved).ok()).toBe(true);
+  await expect(card).toHaveAccessibleName(/^Pergunta:/);
+  await expect(card).toBeFocused();
+  expect(grades).toEqual([4]);
+});
+
 test("the library links directly to the sheets and opens one", async ({ page, context }) => {
   await signUp(context);
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("/");
+  // As áreas chegam depois e deslocam a lista de fichas para baixo.
+  let release!: () => void;
+  const areas = new Promise<void>(resolve => { release = resolve; });
+  await page.route("**/api/core", async route => { await areas; await route.continue(); }, { times: 1 });
   await navigateTo(page, "Biblioteca");
   await expect(page.getByRole("heading", { name: "Biblioteca", level: 1 })).toBeVisible();
-  await expect(page.getByRole("link", { name: "Ir às fichas de uma página" })).toHaveAttribute("href", "#fichas");
+  const shortcut = page.getByRole("link", { name: "Ir às fichas de uma página" });
+  const index = page.getByRole("heading", { name: "Fichas de uma página" });
+  const graphs = page.getByRole("button", { name: /Grafos e seus algoritmos/ });
+  try {
+    await shortcut.focus();
+    await shortcut.press("Enter");
+    await expect(page).toHaveURL(/\/biblioteca#fichas$/);
+  } finally {
+    release();
+  }
+  await expect(page.locator(".core-row").first()).toBeVisible();
+  await expect(index).toBeFocused();
+  await expect(index).toBeInViewport();
   await expect(page.getByRole("list", { name: "Fichas por assunto", exact: true }).getByRole("listitem")).toHaveCount(12);
-  await page.getByRole("button", { name: /Grafos e seus algoritmos/ }).click();
+  await graphs.click();
   await expect(page.getByRole("heading", { name: "Grafos e seus algoritmos", level: 1 })).toBeVisible();
   await expect(page.getByRole("region", { name: "Pegadinhas comuns" })).toBeVisible();
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
-  await navigateTo(page, "Biblioteca");
+  await page.getByRole("button", { name: "Biblioteca", exact: true }).click();
+  await expect(graphs).toBeFocused();
+  await expect(graphs).toBeInViewport();
+  await graphs.press("Enter");
+  await expect(page.locator("#sheet-title")).toBeFocused();
+  await page.goBack();
+  await expect(graphs).toBeFocused();
+  await expect(graphs).toBeInViewport();
 });

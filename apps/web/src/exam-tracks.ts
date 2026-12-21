@@ -23,7 +23,17 @@ export type TrackCounts = {
   fullExams: number;
 };
 
+export type Program = { id: string; name: string; degree: string | null; paths: string[] };
+
+/** "Ciência da Computação · Bacharelado", "Redes de Computadores". */
+export const programLabel = (program: Program) => [program.name, program.degree].filter(Boolean).join(" · ");
+
+/** As palavras de um texto sem acento nem maiúscula, para comparar com o que a pessoa digitou. */
+export const plainWords = (text: string) =>
+  text.normalize("NFD").replace(/\p{Diacritic}/gu, "").toLowerCase().split(/\s+/).filter(Boolean);
+
 export type ExamTrack = {
+  programs?: Program[];
   id: string;
   path: string;
   name: string;
@@ -128,10 +138,10 @@ export function findTrackByPath(tracks: readonly ExamTrack[], path: string): Exa
 }
 
 /** Acrescenta ?track=... (ou &track=...) apenas quando há uma trilha ativa selecionada. */
-export function withTrackParam(endpoint: string, trackId: string | null | undefined): string {
+export function withTrackParam(endpoint: string, trackId: string | null | undefined, program?: string | null): string {
   if (!trackId) return endpoint;
   const separator = endpoint.includes("?") ? "&" : "?";
-  return `${endpoint}${separator}track=${encodeURIComponent(trackId)}`;
+  return `${endpoint}${separator}track=${encodeURIComponent(trackId)}` + (program ? "&program=" + encodeURIComponent(program) : "");
 }
 
 const MODALITIES: Record<string, string> = {
@@ -146,6 +156,15 @@ const MODALITIES: Record<string, string> = {
 /** Rótulo legível de todas as modalidades oficiais (nunca achatadas, D22). */
 export function modalityLabel(modality: string): string {
   return MODALITIES[modality] ?? modality;
+}
+
+/**
+ * O que distingue um caderno dos outros do mesmo ano: o nome do curso. Em Ciência
+ * da Computação quem distingue é a habilitação, e fora da graduação, a modalidade.
+ */
+export function courseLabel(modality: string, area?: string | null): string {
+  const named = area && area !== "Ciência da Computação" && ["BACHARELADO", "LICENCIATURA", "CST"].includes(modality);
+  return named ? area : modalityLabel(modality);
 }
 
 /** Duração legível a partir dos minutos do exam_blueprint (ex.: 240 -> "4 h"), ou null quando ausente. */
@@ -208,10 +227,9 @@ export function shelfFamilies(tracks: readonly ExamTrack[]): ShelfFamily[] {
 
 /** Busca na estante por família, nome completo, curso ou banca, sem acento e sem caixa. */
 export function matchesShelfQuery(track: ExamTrack, query: string): boolean {
-  const normalize = (text: string) => text.normalize("NFD").replace(/\p{Diacritic}/gu, "").toLowerCase();
-  const terms = normalize(query).split(/\s+/).filter(Boolean);
+  const terms = plainWords(query);
   if (!terms.length) return true;
-  const haystack = normalize([track.name, track.family.name, track.family.fullName, track.family.category, track.family.authorCredit, track.course.name].join(" "));
+  const haystack = plainWords([track.name, track.family.name, track.family.fullName, track.family.category, track.family.authorCredit, track.course.name].join(" ")).join(" ");
   return terms.every((term) => haystack.includes(term));
 }
 

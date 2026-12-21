@@ -1,4 +1,4 @@
-import { Component, Injector, afterNextRender, computed, inject, linkedSignal, output, resource, signal } from "@angular/core";
+import { Component, Injector, afterNextRender, computed, inject, input, linkedSignal, output, resource, signal } from "@angular/core";
 import { requestJson } from "./api-request";
 import { SavedQuestions } from "./saved-questions";
 import { questionNumber, type Collection } from "./landing-collection";
@@ -19,6 +19,8 @@ export class SavedListComponent {
   readonly saved = inject(SavedQuestions);
   private readonly tracks = inject(TrackService);
   private readonly injector = inject(Injector);
+  readonly canBrowse = input(true);
+  readonly browse = output<void>();
   readonly navigate = output<string>();
   private readonly opened = signal(false);
   // Outra aba pode ter restaurado esta mesma versão.

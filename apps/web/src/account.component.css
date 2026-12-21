@@ -19,7 +19,6 @@
 .password-toggle:active:not(:disabled) { transform: none; }
 
 @media (prefers-reduced-motion: no-preference) {
-  .account-form-side > * { animation: none; }
   .account-form-side { animation: account-enter 180ms cubic-bezier(0.4, 0, 0.2, 1) both; }
 }
 @keyframes account-enter { from { opacity: 0; } to { opacity: 1; } }
@@ -36,4 +35,51 @@
 @media (max-width: 480px) {
   .account-form-side { padding: var(--space-2) var(--space-4) var(--space-6); }
   .account-heading h1 { font-size: 2rem; }
+}
+
+/* A capa é só ambientação. Em uma coluna resta o formulário. */
+.account-cover { display: none; }
+@media (min-width: 861px) {
+  .account-cover {
+    position: sticky; top: var(--header-height); align-self: start; display: grid;
+    place-items: center; height: calc(100dvh - var(--header-height)); overflow: hidden;
+    background: linear-gradient(135deg, var(--cobalt-100), var(--color-study-soft));
+  }
+  .notebook {
+    width: min(66%, 48dvh, 27rem); aspect-ratio: .73; position: relative; container-type: inline-size;
+    transform: rotate(6deg); border-radius: 4px 16px 16px 4px;
+    background: var(--color-paper);
+    box-shadow: 1px 2px var(--color-border), 1px 5px var(--color-paper), 1px 6px var(--color-border),
+      2px 9px var(--color-paper), 2px 13px var(--cobalt-700),
+      5px 18px 12px color-mix(in srgb, var(--color-cover) 15%, transparent),
+      14px 36px 48px color-mix(in srgb, var(--color-cover) 22%, transparent);
+  }
+  .front {
+    position: absolute; inset: 0; overflow: hidden; border-radius: inherit; background: var(--color-paper);
+    transform-origin: left center;
+  }
+  .imprint {
+    display: flex; align-items: center; gap: 2cqw; margin: 18cqw 10cqw 0;
+    font: 740 12cqw/1 var(--font-ui); letter-spacing: -.055em;
+  }
+  .imprint img { width: 11cqw; height: auto; }
+  .front app-family-landscape {
+    inset: 39% 0 0;
+    --landscape-veil: 0;
+    mask-image: linear-gradient(transparent, black 32%);
+  }
+  .front::before {
+    content: ""; position: absolute; inset: 0; z-index: 1;
+    background: linear-gradient(90deg, color-mix(in srgb, var(--color-cover) 22%, transparent), transparent 3%, color-mix(in srgb, var(--color-cover) 9%, transparent) 4%, transparent 6%);
+  }
+  .front::after {
+    content: ""; position: absolute; right: 10%; top: 0; width: 6%; height: 11%;
+    background: var(--cobalt-600); clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 78%, 0 100%);
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .front { animation: close-cover 420ms var(--ease-out); }
+}
+@keyframes close-cover {
+  from { transform: perspective(900px) rotateY(-20deg); }
 }

@@ -1,5 +1,5 @@
 import { HOME_FAN } from "../../api/src/home-fan";
-import type { ExamTrack } from "./exam-tracks";
+import { programLabel, type ExamTrack } from "./exam-tracks";
 
 // Acervo da página inicial (PORT-1d): as estantes por trilha vêm de
 // GET /api/collection/index e os nomes, de GET /api/tracks; a busca "Isso já caiu?"
@@ -45,7 +45,7 @@ export type SearchPage = SearchResult & {
 /** O caminho pode vir de um marcador local. Só enviar o caminho público da edição. */
 export function editionMapUrl(path: string) {
   const edition = path.replace(/\/q[1-9]\d{0,2}$/, "");
-  if (!/^\/(?:[a-z0-9-]+\/)+\d{4}(?:-[a-z]{3,20})?$/.test(edition)) throw new Error("Endereço de prova inválido.");
+  if (!/^\/(?:[a-z0-9-]+\/)+\d{4}(?:-[a-z]{3,20}(?:-[a-z]{1,20}){0,5})?$/.test(edition)) throw new Error("Endereço de prova inválido.");
   return "/api/collection/edition?path=" + encodeURIComponent(edition);
 }
 
@@ -93,6 +93,11 @@ export function degreeOf(shortLabel: string): string | null {
   return degree?.trim() || null;
 }
 
+export function editionCourse(track: ExamTrack, path: string, label: string) {
+  const program = track.programs?.find(p => p.paths.includes(path));
+  return program ? programLabel(program) : degreeOf(label);
+}
+
 function bookCover(edition: ShelfEdition): BookCover | null {
   const images = [...(edition.cover?.images ?? [])].sort((a, b) => a.width - b.width);
   if (!edition.cover || !images.length) return null;
@@ -111,7 +116,7 @@ export function buildShelves(tracks: readonly ExamTrack[], collection: ShelfInde
     const books = editions.map((edition) => ({
       path: edition.path,
       year: edition.year,
-      degree: degreeOf(edition.shortLabel),
+      degree: editionCourse(track, edition.path, edition.shortLabel),
       numbers: edition.numbers,
       firstPath: edition.firstPath!,
       cover: bookCover(edition),

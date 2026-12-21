@@ -15,7 +15,7 @@
         <thead>
           <tr>
             <th scope="col">Item</th>
-            <th scope="col"><span class="item-long">Gabarito</span><span class="item-short" aria-hidden="true">Gab.</span></th>
+            <th scope="col"><span class="item-long">Gabarito</span><abbr class="item-short" title="Gabarito">Gab.</abbr></th>
           </tr>
         </thead>
         <tbody>
@@ -30,7 +30,7 @@
               >
                 <th scope="row">
                   <button type="button" (click)="open.emit(row.number)" [attr.aria-label]="row.label + ', abrir o comentário'">
-                    <span class="item-long">Questão </span><span class="item-short" aria-hidden="true">Q</span>{{ row.shortNum }}
+                    <span class="item-long">Questão </span>{{ row.shortNum }}
                   </button>
                 </th>
                 <td>
@@ -43,8 +43,9 @@
             } @else {
               <tr class="is-discursive" [class.is-active]="activeDiscursive()">
                 <th scope="row">
-                  <button type="button" (click)="openDiscursive.emit()" aria-label="Questão discursiva 1, abrir o roteiro">
-                    <span class="item-long">Questão discursiva 1</span><span class="item-short" aria-hidden="true">Disc. 1</span>
+                  <button type="button" (click)="openDiscursive.emit()">
+                    <span class="item-long">Questão discursiva 1</span><span class="item-short">Disc. 1</span>
+                    <span class="visually-hidden">· abrir o roteiro<span class="item-short"> da questão discursiva</span></span>
                   </button>
                 </th>
                 <td><span aria-hidden="true">***</span><span class="visually-hidden">discursiva, sem letra</span></td>

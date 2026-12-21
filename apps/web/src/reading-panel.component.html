@@ -9,6 +9,10 @@
     </div>
   </fieldset>
   <label>
+    <input #fit type="checkbox" [checked]="reading.prefs().fit" (change)="reading.set({fit: fit.checked})"/>
+    Ajustar questões à tela
+  </label>
+  <label>
     <input #contrast type="checkbox" [checked]="reading.prefs().contrast" (change)="reading.set({contrast: contrast.checked})"/>
     Mais contraste
   </label>
@@ -21,7 +25,7 @@
     Atalhos de uma tecla
   </label>
   <small>A a E escolhem. Shift + letra risca ou desfaz. As setas trocam de questão. No estudo livre, Enter confirma ou avança.</small>
-  <small>Vale neste navegador. O tamanho do texto não altera as imagens das provas.</small>
+  <small>Vale neste navegador. Questões ajustadas à tela seguem o tamanho do texto; o original está em “Ampliar original”.</small>
   <div class="actions">
     <button type="button" class="text-button" (click)="reading.reset()">Restaurar padrão</button>
     <button type="button" (click)="dialog.close()">Concluir</button>

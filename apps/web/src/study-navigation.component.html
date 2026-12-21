@@ -6,29 +6,30 @@
         <span>Início</span>
       </a>
       @if (active() !== "gabarito" && marker() && track(); as open) {
-        <button type="button" title="Trocar de prova" aria-haspopup="dialog" aria-label="Trocar de prova" aria-describedby="open-notebook-name"
+        <button type="button" [attr.title]="folded() ? 'Trocar de prova' : null" aria-haspopup="dialog" [attr.aria-label]="'Trocar de prova, ' + open.family.name + ' · ' + (selection.programName() || open.course.name)"
             [disabled]="disabled()" (click)="requestTrackChange()">
-          <span id="open-notebook-name">{{ open.family.name }} · {{ open.course.name }}</span>
+          <span>{{ open.family.name }} · {{ (selection.programName() || open.course.name) }}</span>
           <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M2 6h15l-4-4M18 14H3l4 4"/></svg>
         </button>
       }
     </div>
     @if (track(); as open) {
       @if (marker(); as mark) {
-        <button class="folder marker" type="button" [disabled]="disabled()" (click)="close(); resume.emit(mark.path)"
-            [attr.aria-label]="'Continuar · ' + mark.year + ' · Q' + mark.number" [title]="'Continuar · ' + mark.year + ' · Questão ' + mark.number">
-          <span class="tab">Em aberto</span>
+        @let action = mark.goTo.review ? "Rever resposta" : "Continuar";
+        <button class="folder marker" type="button" [disabled]="disabled()" (click)="close(); resume.emit(mark.goTo.path)"
+            [attr.title]="folded() ? action + ' · ' + mark.year + ' · Questão ' + mark.goTo.number : null">
+          <span class="tab">{{ mark.goTo.review ? "Respondida" : "Em aberto" }}</span>
           <span class="year">{{ open.family.name }} {{ mark.year }}</span>
-          <strong>Questão {{ mark.number }}</strong>
-          <span class="action">Continuar <span aria-hidden="true">→</span></span>
+          <strong>Questão {{ mark.goTo.number }}</strong>
+          <span class="action">{{ action }} <span aria-hidden="true">→</span></span>
           @if (mark.coverUrl) {
             <img #cover [src]="mark.coverUrl" alt="" (error)="cover.hidden = true" />
           }
           <svg class="ribbon" viewBox="0 0 18 24" aria-hidden="true"><path d="M1 0h16v23l-8-6-8 6z"/></svg>
         </button>
       } @else if (active() !== "gabarito") {
-        <button type="button" class="family" aria-label="Trocar de prova" title="Trocar de prova" aria-describedby="family-name" aria-haspopup="dialog" [disabled]="disabled()" (click)="requestTrackChange()">
-          <span id="family-name"><strong>{{ open.family.name }}</strong>{{ open.course.name }}</span>
+        <button type="button" class="family" [attr.title]="folded() ? 'Trocar de prova' : null" aria-haspopup="dialog" [disabled]="disabled()" (click)="requestTrackChange()">
+          <span><strong>{{ open.family.name }}</strong> {{ (selection.programName() || open.course.name) }}</span>
           <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M2 6h15l-4-4M18 14H3l4 4"/></svg>
           <span>Trocar de prova <span aria-hidden="true">→</span></span>
         </button>
@@ -63,7 +64,7 @@
     }
   </nav>
   <button type="button" class="text-button type-settings" aria-label="Leitura e acessibilidade" title="Leitura e acessibilidade (Alt+0)" aria-keyshortcuts="Alt+0" aria-haspopup="dialog" (click)="close(); reading.emit()">
-    <b aria-hidden="true">Aa</b> <span>Leitura e acessibilidade</span>
+    <b aria-hidden="true"></b> <span>Leitura e acessibilidade</span>
   </button>
 </ng-template>
 @if (drawerMode()) {

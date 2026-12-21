@@ -11,6 +11,8 @@ export type CatalogDocument = {
   family?: string; course?: string; variant?: string | null;
   auxiliary?: boolean; originalBytesAvailable?: boolean;
   derivation?: Record<string, unknown>;
+  /** Cópia da organizadora com a alternativa correta assinalada (POSCOMP 2011–2014: `RED_FILL`). */
+  answerMarks?: string;
 };
 
 /** Catálogos versionados em data/: Inep, trechos auxiliares e SBC (POSCOMP).

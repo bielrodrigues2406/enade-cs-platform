@@ -1,3 +1,4 @@
+import { programSources } from "./study-program.js";
 import { Controller, Get, Query, Req } from "@nestjs/common";
 import { db } from "./database.js";
 import { fail } from "./api-error.js";
@@ -14,9 +15,11 @@ export class ReviewController {
     @Query("topic") topic = "",
     @Query("offset") offset = "0",
     @Query("track") rawTrack?: unknown,
+    @Query("program") program?: unknown,
   ) {
     const user = await requireIdentity(req);
     const track = await trackParam(rawTrack);
+    const sources = await programSources(track, program);
     if (
       typeof topic !== "string" ||
       topic.length > 80 ||
@@ -40,7 +43,7 @@ export class ReviewController {
         JOIN question_version v ON v.id=a.question_id
         JOIN editorial_question c ON c.id=v.question_id
         WHERE a.owner_id=$1 AND v.editorial_status='PUBLISHED' AND ${familyEnabledSql("v")}
-          AND ${questionInTrackSql("$4", "v")}
+          AND ${questionInTrackSql("$4", "v")} AND ($5::uuid[] IS NULL OR v.exam_source_id=ANY($5))
         ORDER BY v.question_id,a.updated_at DESC,v.version_number DESC,v.id
       ), pending AS (
         SELECT * FROM latest WHERE NOT correct AND ($2='' OR topic=$2)
@@ -69,7 +72,7 @@ export class ReviewController {
           FROM pending ORDER BY updated_at,id LIMIT 20 OFFSET $3
         ) i),'[]'::json)
       ) AS notebook`,
-      [user.id, topic, Number(offset), track],
+      [user.id, topic, Number(offset), track, sources],
     );
     return { ...result.rows[0].notebook, offset: Number(offset), pageSize: 20 };
   }

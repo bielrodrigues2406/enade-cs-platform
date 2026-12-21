@@ -105,7 +105,28 @@ export class CatalogService {
     this.offset.set(0);
   }
 
+  readonly resultAnnouncement = signal("");
+  private announceTimer?: ReturnType<typeof setTimeout>;
+
+  private clearAnnouncement() {
+    clearTimeout(this.announceTimer);
+    this.resultAnnouncement.set("");
+  }
+
+  // O leitor de tela pode perder o aviso se ele chegar junto com as novas linhas.
+  // Só a última resposta é anunciada, sem atrasar os resultados nem mover o foco.
+  private announceResults() {
+    const total = this.total();
+    const match = this.matchingDiscipline();
+    const count = total === 1 ? "1 questão" : total + " questões";
+    const sources = this.sources().map(s => s.name + ", " + s.count);
+    const summary = total ? [count, ...(sources.length > 1 ? sources : [])].join(". ")
+      : match ? "Disciplina encontrada. " + match.name : "Nenhuma questão nesta seleção";
+    this.announceTimer = setTimeout(() => this.resultAnnouncement.set(summary + "."), 150);
+  }
+
   clearResults() {
+    this.clearAnnouncement();
     this.result.set(null);
     this.overview.set(null);
     this.fromDiscipline.set(false);
@@ -132,6 +153,7 @@ export class CatalogService {
   retry() { return this.lastRequest ?? this.currentPage(); }
 
   begin(request: CatalogRequest) {
+    this.clearAnnouncement();
     this.previewId.set(null);
     this.lastRequest = request;
     if (request.filters.discipline !== this.applied.discipline) this.overview.set(null);
@@ -147,6 +169,7 @@ export class CatalogService {
     this.sources.set(filters.tracks && !filters.origin ? data.sources ?? [] : []);
     this.offset.set(data.offset);
     this.applied = filters;
+    this.announceResults();
   }
 
   practiceSearch() {
@@ -164,7 +187,11 @@ export class CatalogService {
       params.set("offset", String(offset));
     }
     const current = this.tracks.activeTrackId();
-    if (!tracks && current) params.set("track", current);
+    if (!tracks && current) {
+      params.set("track", current);
+      const program = this.tracks.program();
+      if (program) params.set("program", program.id);
+    }
     if (tracks && tracks !== "all") params.set("tracks", tracks);
     return (offset === null ? "catalog/practice?" : "catalog?") + params;
   }

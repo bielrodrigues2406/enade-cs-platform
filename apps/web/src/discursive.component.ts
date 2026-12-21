@@ -1,4 +1,6 @@
+import { TrackService } from "./track.service";
 import { OriginalZoomComponent } from "./original-zoom.component";
+import { QuestionCropComponent } from "./question-crop.component";
 import { requestJson } from "./api-request";
 import { Component, EventEmitter, HostListener, Input, OnChanges, Output, SimpleChanges, computed, inject, signal } from "@angular/core";
 import { FormsModule } from "@angular/forms";
@@ -41,11 +43,13 @@ export function points(value: number) {
 
 @Component({
   selector: "app-discursive",
-  imports: [FormsModule, OriginalZoomComponent],
+  imports: [FormsModule, OriginalZoomComponent, QuestionCropComponent],
   templateUrl: "./discursive.component.html",
   styleUrl: "./discursive.component.css",
 })
 export class DiscursiveComponent implements OnChanges {
+  private readonly selection = inject(TrackService);
+  readonly activeTrack = this.selection.activeTrack;
   readonly modalityLabel = modalityLabel;
   @Input() questionId: string | null = null;
   @Input() trackId: string | null = null;
@@ -112,7 +116,7 @@ export class DiscursiveComponent implements OnChanges {
     await this.flush();
     if (!this.submitted() && this.body() !== (this.detail()?.response?.body ?? "")) return;
     this.detail.set(null);
-    await this.attempt(async () => this.list.set(await this.request<Summary[]>(withTrackParam("discursive", this.trackId))));
+    await this.attempt(async () => this.list.set(await this.request<Summary[]>(withTrackParam("discursive", this.trackId, this.selection.program()?.id))));
   }
   async open(id: string) {
     await this.attempt(async () => {

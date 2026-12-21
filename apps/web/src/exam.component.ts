@@ -1,3 +1,6 @@
+import { TrackService } from "./track.service";
+import { ReadingChoiceComponent } from "./reading-choice.component";
+import { ReadingLayout } from "./question-reading";
 import { EliminationComponent } from "./elimination.component";
 import { QuestionGesturesDirective, type LetterKey } from "./question-gestures.directive";
 import { Scratchpad } from "./answer-marks";
@@ -21,7 +24,7 @@ import { DiscursiveComponent } from "./discursive.component";
 import type {
   Edition, EditionList, FormatAvailability, PracticeAvailability, PracticeView, PracticeItem, PracticeAnswer, PracticeSource,
 } from "./exam.types";
-import { formatMinutesLabel, modalityLabel, supportsEnade2026Format, withTrackParam } from "./exam-tracks";
+import { formatMinutesLabel, courseLabel, supportsEnade2026Format, withTrackParam } from "./exam-tracks";
 import { AREA_SIMULATION_LIMIT, attemptLabel, chooseAreaSimulation, type PracticeRequest } from "./practice-request";
 import { keyLabel } from "./public-pages";
 
@@ -43,11 +46,12 @@ export function clock(ms: number) {
 
 @Component({
   selector: "app-exam",
-  imports: [EliminationComponent, QuestionGesturesDirective, CatalogReviewComponent, MascotComponent, FormsModule, NgTemplateOutlet, QuestionContentComponent, DiscursiveComponent, QuestionConceptsComponent],
+  imports: [ReadingChoiceComponent, EliminationComponent, QuestionGesturesDirective, CatalogReviewComponent, MascotComponent, FormsModule, NgTemplateOutlet, QuestionContentComponent, DiscursiveComponent, QuestionConceptsComponent],
   templateUrl: "./exam.component.html",
   styleUrl: "./exam.component.css",
 })
 export class ExamComponent {
+  readonly selection = inject(TrackService);
   private readonly bookmarks = inject(ResumeService);
   readonly optionLetter = optionLetter;
   private readonly scratchpad = new Scratchpad();
@@ -64,6 +68,11 @@ export class ExamComponent {
       this.selectOption(option.id);
     }
   }
+  private readonly layout = inject(ReadingLayout);
+  readonly inline = computed(() => {
+    const item = this.current();
+    return item && !this.isWithdrawn(item) ? this.layout.inline(item.question) : null;
+  });
   readonly hasOptionText = hasOptionText;
   /** Treino parcial ou provas completas: muda só a tela de escolha. */
   @Input() section: "treino" | "provas" = "treino";
@@ -143,10 +152,11 @@ export class ExamComponent {
   blockedEdition = signal<Edition | null>(null);
   /** Filtro por curso na seção Provas completas ("" = todas). */
   editionFilter = signal("");
-  editionModalities = computed(() => [...new Set((this.editions()?.editions ?? []).map((e) => e.modality))]);
+  readonly editionCourse = (edition: Pick<Edition, "modality"> & { area?: string }) => courseLabel(edition.modality, edition.area);
+  editionCourses = computed(() => [...new Set((this.editions()?.editions ?? []).map(this.editionCourse))]);
   visibleEditions = computed(() => {
     const filter = this.editionFilter();
-    return (this.editions()?.editions ?? []).filter((e) => !filter || e.modality === filter);
+    return (this.editions()?.editions ?? []).filter((e) => !filter || this.editionCourse(e) === filter);
   });
   discursiveOpen = signal<string | null>(null);
   now = signal(Date.now());
@@ -306,7 +316,7 @@ export class ExamComponent {
     return requestJson<T>(base + path, { ...init, signal: this.abort.signal, headers: { "Content-Type": "application/json" } });
   }
   private message(error: unknown) { return error instanceof Error ? error.message : "Verifique a conexão e tente novamente."; }
-  showEnade2026Format() { return supportsEnade2026Format(this.trackId); }
+  showEnade2026Format() { return !this.selection.program() && supportsEnade2026Format(this.trackId); }
   durationLabel(minutes: number | null | undefined) { return formatMinutesLabel(minutes); }
 
   async loadFormat(generation = this.generation) {
@@ -353,8 +363,8 @@ export class ExamComponent {
     this.attempt.set(null); this.reviewing.set(false); this.lastLoadId = null;
     try {
       const [data, editions] = await Promise.all([
-        this.api<PracticeAvailability>(withTrackParam("", this.trackId)),
-        this.api<EditionList>(withTrackParam("", this.trackId), {}, "/api/editions"),
+        this.api<PracticeAvailability>(withTrackParam("", this.trackId, this.selection.program()?.id)),
+        this.api<EditionList>(withTrackParam("", this.trackId, this.selection.program()?.id), {}, "/api/editions"),
       ]);
       if (this.alive(generation)) {
         this.availability.set(data);
@@ -443,7 +453,7 @@ export class ExamComponent {
    */
   private async begin(request?: PracticeRequest) {
     if (this.saving()) return;
-    const scoped = request ? { ...request, ...(this.trackId && request.track === undefined ? { track: this.trackId } : {}) } : undefined;
+    const scoped = request ? { ...request, program: this.selection.program()?.id, ...(this.trackId && request.track === undefined ? { track: this.trackId } : {}) } : undefined;
     const key = scoped && JSON.stringify(scoped);
     if (scoped && this.pendingStart?.key !== key) this.pendingStart = { key: key!, body: { ...scoped, requestId: crypto.randomUUID() } };
     if (!this.pendingStart) return;
@@ -456,7 +466,7 @@ export class ExamComponent {
       if (this.alive(generation)) {
         this.error.set(this.message(error));
         // A lost response may already have created the active attempt.
-        try { const data = await this.api<PracticeAvailability>(withTrackParam("", this.trackId)); if (this.alive(generation)) this.availability.set(data); } catch {}
+        try { const data = await this.api<PracticeAvailability>(withTrackParam("", this.trackId, this.selection.program()?.id)); if (this.alive(generation)) this.availability.set(data); } catch {}
       }
     } finally { if (this.alive(generation)) { this.saving.set(false); this.emitBusy(); } }
   }
@@ -495,9 +505,6 @@ export class ExamComponent {
 
   readonly keyLabel = keyLabel;
 
-  modalityLabel(modality: string) {
-    return modalityLabel(modality);
-  }
   reviewDiscursive(id: string) {
     this.reviewing.set(true); this.openDiscursiveItem(id);
   }
@@ -662,7 +669,7 @@ export class ExamComponent {
       const block = this.discursiveOpen() ? "Discursiva" : this.position() <= 15 ? "Formação Geral" : "Componente específico";
       return { name: attemptLabel(data), detail: block };
     }
-    if (data.edition) return { name: `${data.edition.examFamily} ${data.edition.year}`, detail: modalityLabel(data.edition.modality) };
+    if (data.edition) return { name: `${data.edition.examFamily} ${data.edition.year}`, detail: this.editionCourse(data.edition) };
     const source = this.current()?.question.provenance;
     if (data.fromCatalog && source) return { name: source.exam.examFamily + " " + source.exam.year, detail: attemptLabel(data) };
     return { name: attemptLabel(data), detail: data.deadlineAt ? "com cronômetro" : "sem cronômetro" };

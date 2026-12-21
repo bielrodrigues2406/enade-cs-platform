@@ -1,0 +1,55 @@
+@for (block of blocks(); track $index) {
+  @switch (block.kind) {
+    @case ("paragraph") { <p>{{ block.text }}</p> }
+    @case ("assertions") {
+      <ol class="assertions" role="list">
+        @for (item of block.items; track $index) {
+          <li><b>{{ item.label }}.</b> <span>{{ item.text }}</span></li>
+        }
+      </ol>
+    }
+    @case ("list") {
+      @if (block.ordered) {
+        <ol>@for (item of block.items; track $index) { <li>{{ item }}</li> }</ol>
+      } @else {
+        <ul>@for (item of block.items; track $index) { <li>{{ item }}</li> }</ul>
+      }
+    }
+    @case ("code") {
+      <pre class="scroll" tabindex="0" role="region" aria-label="Código"><code>{{ block.text }}</code></pre>
+    }
+    @case ("table") {
+      <div class="scroll" tabindex="0" role="region" aria-label="Tabela">
+        <table>
+          <thead><tr>@for (heading of block.header; track $index) { <th scope="col">{{ heading }}</th> }</tr></thead>
+          <tbody>
+            @for (row of block.rows; track $index) {
+              <tr>@for (cell of row; track $index) { <td>{{ cell }}</td> }</tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    }
+    @case ("figure") {
+      @let figure = figures()[block.image];
+      @if (missing().has(block.image)) {
+        <p role="alert">A figura não carregou. Consulte a página {{ figure.page }} no original.</p>
+        <p>{{ block.alt }}</p>
+      } @else if (zoomFigures()) {
+        <figure>
+          <img [src]="figure.url" [width]="figure.width" [height]="figure.height" [alt]="block.alt"
+            (error)="unavailable(block.image)" decoding="async" tabindex="-1" (click)="zoom.open($event)" />
+          <figcaption>
+            <button class="text-button" type="button" aria-haspopup="dialog" (click)="zoom.open($event)">
+              Ampliar figura@if (figures().length > 1) { {{ block.image + 1 }} }
+            </button>
+          </figcaption>
+          <app-original-zoom #zoom (lostTrigger)="lostTrigger.emit()" [images]="[figure]" label="Figura ampliada" [action]="action()" [actionLabel]="actionLabel()" />
+        </figure>
+      } @else {
+        <img [src]="figure.url" [width]="figure.width" [height]="figure.height" [alt]="block.alt"
+          (error)="unavailable(block.image)" decoding="async" />
+      }
+    }
+  }
+}

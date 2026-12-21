@@ -35,7 +35,7 @@ async function register(page: Page, address: string, extra: { name?: string } = 
   await page.getByLabel("E-mail").fill(address);
   await page.getByLabel("Senha", { exact: true }).fill(password);
   await page.locator("form").getByRole("button", { name: "Criar conta" }).click();
-  await expect(page.getByRole("button", { name: `Abrir conta, ${extra.name ?? "Pessoa Teste"}` })).toBeVisible();
+  await expect(page.getByRole("button", { name: `Conta de ${extra.name ?? "Pessoa Teste"}` })).toBeVisible();
 }
 
 test("sign-up takes a name without enrollment, and an admin authorizes a professor", async ({ page, browser }) => {

@@ -264,6 +264,53 @@ test("the course title stays on screen while its code loads from the exam map", 
   await expect(title).toHaveText("ENADE Computação");
 });
 
+test("O atalho Todas as provas preserva a busca e encontra a questão de outra prova", async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 844 });
+  await page.goto(ORIGIN + "/questoes");
+  const range = page.getByRole("group", { name: "Alcance da busca" });
+  const all = range.getByRole("button", { name: "Todas as provas" });
+  const search = page.getByLabel("Buscar questão");
+  const current = () => page.evaluate(() => localStorage.getItem("cadernocc.track.v1"));
+  await expect(range).toContainText("ENADE");
+  const track = await current();
+  const filters = page.getByRole("button", { name: "Filtros", exact: true });
+  const before = await filters.boundingBox();
+  await filters.press("Enter");
+  await expect(page.getByLabel("Ano da prova")).toBeVisible();
+  expect(await filters.boundingBox()).toEqual(before);
+  await filters.press("Space");
+  await expect(page.getByLabel("Ano da prova")).toBeHidden();
+  await search.fill(TERM);
+  await all.press("Enter");
+  await expect(page.locator(".catalog-sources")).toContainText("ENADE 1 · POSCOMP 1");
+  const announcement = page.locator(".list-heading").getByRole("status");
+  await expect(announcement).toHaveText("2 questões. ENADE, 1. POSCOMP, 1.");
+  await expect(all).toBeFocused();
+  await expect(all).toHaveAttribute("aria-current", "true");
+  await expect(search).toHaveValue(TERM);
+  expect(new URL(page.url()).searchParams.get("tracks")).toBe("all");
+  const choose = range.getByRole("button", { name: "Escolher provas" });
+  await choose.click();
+  const dialog = page.getByRole("dialog", { name: "Onde buscar?" });
+  await expect(dialog.getByRole("checkbox", { checked: true })).toHaveCount(0);
+  await dialog.getByRole("checkbox", { name: /ENADE/ }).check();
+  await dialog.getByRole("button", { name: "Buscar na seleção" }).click();
+  await expect(page.locator(".question-list .solve")).toHaveCount(1);
+  await search.fill("determinante");
+  await page.getByRole("button", { name: "Buscar", exact: true }).click();
+  await expect(page.getByRole("heading", { name: "Nenhuma questão nesta seleção" })).toBeVisible();
+  await expect(announcement).toHaveText("Nenhuma questão nesta seleção.");
+  await page.getByRole("button", { name: "Buscar em todas as provas", exact: true }).press("Enter");
+  await expect(page.locator("#catalog-results")).toBeFocused();
+  await expect(search).toHaveValue("determinante");
+  await expect(page.locator(".question-list .edition-line")).toContainText("POSCOMP");
+  await page.goBack();
+  await expect(page.getByRole("heading", { name: "Nenhuma questão nesta seleção" })).toBeVisible();
+  await expect(search).toHaveValue("determinante");
+  expect(await current()).toBe(track);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBe(0);
+});
+
 test("Banco combina provas, mantém a busca ao voltar e não troca a prova em estudo", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto(ORIGIN + "/questoes");
@@ -302,12 +349,12 @@ test("Banco combina provas, mantém a busca ao voltar e não troca a prova em es
   await page.getByRole("button", { name: "Só da área Algoritmos" }).click();
   await expect(page.locator("#catalog-results")).toBeFocused();
   await expect(page).toHaveURL(/area=Algoritmos/);
-  await expect(page.locator(".catalog-more-filters summary")).toContainText("Algoritmos");
+  await expect(page.getByRole("button", { name: /^Filtros/ })).toContainText("Algoritmos");
   const first = page.locator(".question-list .solve").first();
   await first.press("Enter");
   await page.getByRole("button", { name: "Voltar ao banco" }).click();
   await expect(first).toBeFocused();
-  await expect(page.locator(".catalog-more-filters")).not.toHaveAttribute("open", "");
+  await expect(page.getByRole("button", { name: /^Filtros/ })).toHaveAttribute("aria-expanded", "false");
 });
 
 test("folhear entre provas no Banco preserva a escolha e os riscos da questão anterior", async ({ page }) => {
@@ -340,8 +387,8 @@ test("treino da busca mantém as duas provas na correção, na volta e ao refaze
   await page.goto(ORIGIN + "/questoes?tracks=all&q=" + encodeURIComponent(TERM));
   const trigger = button("Montar treino");
   await expect(trigger).toBeVisible();
-  const more = page.locator(".catalog-more-filters");
-  await more.locator("summary").press("Enter");
+  const more = page.getByRole("button", { name: /^Filtros/ });
+  await more.press("Enter");
   const url = page.url();
   await trigger.press("Enter");
   const dialog = page.getByRole("dialog");
@@ -377,7 +424,7 @@ test("treino da busca mantém as duas provas na correção, na volta e ao refaze
   await button("Sair do treino").click();
   await button("Sair").click();
   await expect(page).toHaveURL(url);
-  await expect(more).toHaveAttribute("open", "");
+  await expect(more).toHaveAttribute("aria-expanded", "true");
   await page.reload();
   await trigger.click();
   await button("Retomar treino").click();
@@ -434,7 +481,7 @@ test("disciplinas abrem o Banco global pelo início, refinam por área e sobrevi
   await dialog.getByText(/Ver .* áreas de Computação/).press("Enter");
   await dialog.getByRole("button", { name: /Algoritmos/ }).press("Enter");
   await expect(page).toHaveURL(/tracks=all&discipline=computacao&area=Algoritmos/);
-  await expect(page.locator(".catalog-more-filters summary")).toContainText("Algoritmos");
+  await expect(page.getByRole("button", { name: /^Filtros/ })).toContainText("Algoritmos");
   const count = page.locator("#catalog-results");
   await expect(count).toContainText(/questões/);
   await page.getByRole("button", { name: "Computação", exact: true }).click();
@@ -446,7 +493,7 @@ test("disciplinas abrem o Banco global pelo início, refinam por área e sobrevi
   await expect(dialog).toContainText("POSCOMP");
   await page.keyboard.press("Escape");
   await page.goBack();
-  await expect(page.locator(".catalog-more-filters summary")).toContainText("Algoritmos");
+  await expect(page.getByRole("button", { name: /^Filtros/ })).toContainText("Algoritmos");
   await expect(page.getByRole("button", { name: "Computação", exact: true })).toBeVisible();
   expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBe(0);
 });

@@ -56,10 +56,18 @@ test("the answer sheet peeks questions without losing scroll and can jump into t
   expect(q35Top).toBeGreaterThanOrEqual(64);
 
   // Linha da discursiva também abre o roteiro no painel rápido.
-  await sheet.getByRole("button", { name: "Questão discursiva 1, abrir o roteiro" }).click();
+  await sheet.getByRole("button", { name: "Questão discursiva 1 · abrir o roteiro" }).click();
   await expect(peek.getByRole("heading", { name: "Questão discursiva", level: 3 })).toBeVisible();
   await page.keyboard.press("Escape");
   await expect(peek).toBeHidden();
+
+  const originalViewport = page.viewportSize()!;
+  await page.setViewportSize({ width: 320, height: 740 });
+  const compact = sheet.getByRole("button", { name: "Questão 01, abrir o comentário" });
+  await expect(compact).toHaveText("01", { useInnerText: true });
+  await expect(sheet.getByRole("button", { name: "Disc. 1 · abrir o roteiro da questão discursiva" })).toBeVisible();
+  await expect(sheet.getByRole("columnheader", { name: "Gab." })).toHaveCount(3);
+  await page.setViewportSize(originalViewport);
 
   // A contagem por área vem dos dados e abre direto a questão clicada no caderno.
   const areas = page.locator(".ak-areas");
@@ -307,11 +315,40 @@ test("clicking the text marks the answer, hiding the key hides both sources and 
   const marked = article.getByRole("button", { name: "Limpar marcação da alternativa D" });
   await expect(marked).toHaveAttribute("aria-pressed", "true");
   await expect(sources).toHaveText(["Inep · preliminar", "Resolução do Caderno"]);
-  await expect(article.locator(".score-rule")).toContainText("Você marcou D.");
+  await expect(article.locator(".score-rule")).toHaveText("Você marcou D. Pelo Inep, conta como erro.");
   await expect(page.getByRole("button", { name: /Marcar minha prova/ })).toContainText("0/1");
   await marked.press("Space");
   await expect(sources).toHaveCount(0);
   await expect(article.getByRole("button", { name: "Marcar alternativa D" })).toHaveAttribute("aria-pressed", "false");
+  await article.getByRole("button", { name: "Marcar alternativa B" }).press("Enter");
+  await expect(article.locator(".score-rule")).toHaveText("Você marcou B. Pelo Inep, conta como acerto.");
+});
+
+test("selecionar uma palavra ou a alternativa inteira preserva a marcação e o gabarito oculto", async ({ page }) => {
+  await page.clock.install();
+  await page.goto("/gabarito-2026?caderno=3103&q=37");
+  await page.getByLabel("Ocultar gabarito").check();
+  const article = page.getByRole("article", { name: "Questão 37" });
+  const text = article.locator(".option-text app-inline").last();
+  for (const clickCount of [2, 3]) {
+    await text.click({ clickCount, position: { x: 30, y: 8 } });
+    await page.clock.fastForward(500);
+    expect(await page.evaluate(() => window.getSelection()?.toString().trim().length)).toBeGreaterThan(0);
+    await expect(article.locator(".is-marked, .comparison")).toHaveCount(0);
+  }
+  await article.getByRole("button", { name: "Marcar alternativa B" }).click();
+  await text.click({ clickCount: 3, position: { x: 30, y: 8 } });
+  await page.clock.fastForward(500);
+  await expect(article.locator(".is-marked .option-letter")).toHaveText("B");
+});
+
+test("em alternativas curtas a marca de resposta ocupa a própria linha", async ({ page }) => {
+  await page.goto("/gabarito-2026?caderno=3103&q=20");
+  const article = page.getByRole("article", { name: "Questão 20" });
+  await article.getByRole("button", { name: "Marcar alternativa A" }).click();
+  const mark = article.getByText("Sua resposta", { exact: true });
+  await expect(mark).toBeVisible();
+  await expect(mark).toHaveCSS("display", "block");
 });
 
 test("scrolling or copying code leaves the page and the answer unchanged", async ({ page }) => {

@@ -3,6 +3,7 @@
   font-size: var(--text-lg);
   margin: 0;
 }
+.browse { display: inline-block; padding-block: var(--space-3); font-weight: 600; color: var(--color-study); }
 .disc-criteria {
   display: flex;
   flex-wrap: wrap;

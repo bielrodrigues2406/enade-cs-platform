@@ -1,0 +1,58 @@
+/* A folha usa a largura toda para medir o espaço; o recorte segue o alinhamento de quem o contém. */
+:host {
+  display: grid;
+  justify-items: inherit;
+  width: 100%;
+  min-width: 0;
+}
+img[hidden] { display: none; }
+img.measuring { visibility: hidden; }
+img:not([tabindex]) { cursor: auto; }
+
+/* Palavras impressas recompostas: tudo em em, para seguir o tamanho de texto do aluno. */
+.sheet {
+  justify-self: stretch;
+  min-width: 0;
+  font-size: 1.0625rem;
+  line-height: 1.5;
+  overflow: hidden;
+}
+.paragraph { display: block; }
+.word,
+.figure {
+  background-image: var(--crop);
+  background-repeat: no-repeat;
+}
+.word {
+  --word-width: var(--width);
+  --word-height: var(--height);
+  --word-left: var(--x);
+  --word-top: var(--y);
+  --word-base: var(--base);
+  display: inline-block;
+  width: var(--word-width);
+  height: var(--word-height);
+  margin-right: var(--space);
+  /* A linha de base impressa coincide com a da linha recomposta. */
+  vertical-align: calc(var(--word-top) + var(--word-base) - var(--word-height));
+  background-size: var(--crop-width) auto;
+  background-position: var(--word-left) var(--word-top);
+}
+/* O navegador desenha o fundo em pixels inteiros. Na mesma grade, os espaços não variam;
+   a fração que sobra da linha de base volta pelo deslocamento, para nenhuma palavra subir. */
+@supports (width: round(up, 1.5px, 1px)) {
+  .word {
+    --word-width: round(up, var(--width), 1px);
+    --word-height: round(up, var(--height), 1px);
+    --word-left: round(var(--x), 1px);
+    --word-top: round(var(--y), 1px);
+    --word-base: round(var(--base), 1px);
+    margin-right: round(var(--space), 1px);
+    translate: 0 calc(var(--word-base) - var(--base));
+  }
+}
+.figure {
+  display: block;
+  max-width: 100%;
+}
+.figure[tabindex] { cursor: zoom-in; }

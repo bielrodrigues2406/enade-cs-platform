@@ -35,6 +35,11 @@ Complementa a [ADR-018](ADR-018-tracks-courses-areas.md), que criou as trilhas e
    - Caderno comum, pós-graduação, docente e tecnologia têm uma prova por ano na trilha, então ficam só com o ano: `/enade/computacao/2008`, `/poscomp/2024`.
 
    A regra é fixa por modalidade, e não depende de quais provas estão publicadas. Assim, a URL não muda quando outra edição entra no acervo.
+
+   **Adendo de 21/12/2026 (PUB-CURSOS):** os cadernos das áreas irmãs do curso, como Sistemas de Informação, ADS, Redes, GTI e Engenharia de Computação, levam a área no segmento em vez da modalidade: `/enade/computacao/2021-sistemas-de-informacao` e `/enade/computacao/2023-engenharia-de-computacao`.
+   - Sem isso, SI 2021 cairia em `2021-bacharelado`, junto com Ciência da Computação, e os três cursos de tecnologia de 2021 cairiam em `2021`. Pelo item 2, essas edições sairiam do ar, inclusive a de Ciência da Computação.
+   - A lista de áreas irmãs e o slug de cada uma ficam fixos em `apps/api/src/exam-courses.ts`. O título da questão também diz a área: "ENADE 2021 · Redes de Computadores · Questão 12".
+   - Os endereços já publicados não mudam.
 2. **Variantes esperam regra própria.**
    - Variantes são duas ou mais edições com questões publicadas que caem no mesmo segmento da mesma trilha, como os tipos da PND e as Provas das Licenciaturas 2024.
    - Nesse caso, **nenhuma delas ganha página pública** até a etapa da PND definir qual variante é a canônica. A regra é aplicada pelo código e coberta por teste, não por lista manual.
@@ -52,8 +57,7 @@ Complementa a [ADR-018](ADR-018-tracks-courses-areas.md), que criou as trilhas e
      - o enunciado em texto;
      - o recorte em `<img>` com `width`, `height` e `alt`, quando a questão é imagem;
      - as alternativas;
-     - o gabarito em `<details>`;
-     - o crédito com os PDFs oficiais e as páginas, com a mesma ressalva da web quando a transcrição foi conferida por agentes, sem revisão humana;
+     - a banca, o link do PDF da prova e a página em uma linha. A ressalva acompanha a transcrição, dentro de “Ler em texto” quando há imagem;
      - os links para a questão anterior, a próxima e a edição;
      - o aviso de projeto independente e o canal de retirada.
 
@@ -75,10 +79,10 @@ Complementa a [ADR-018](ADR-018-tracks-courses-areas.md), que criou as trilhas e
      - discursivas, que têm modelo próprio e padrão de resposta do Inep e ficam para a segunda etapa.
    - **POSCOMP:** só entra quando a família for ligada. A página dele traz as salvaguardas do ADR-017: crédito à SBC e à Fundatec com link, aviso de projeto independente e canal de retirada.
    - **Imagens:** o recorte da versão atual de uma questão oficial publicada em imagem, de família servida, passa a ser servido sem sessão, com cache público curto (1 dia), para que uma retirada chegue aos caches em um dia. O `robots.txt` libera `/api/question-images/`. As demais imagens continuam exigindo sessão.
-6. **Resposta: decisão (a).**
-   - O gabarito oficial fica na página dentro de `<details>` ("Ver o gabarito oficial"), com a fonte e a página do gabarito.
-   - Ele está no HTML do servidor e no DOM da web. Nunca é carregado só no clique e nunca fica só nos dados estruturados.
-   - Para quem ainda não respondeu, a D15 continua valendo: a página não marca a alternativa certa. A pessoa abre o gabarito se quiser.
+6. **Gabarito depois da confirmação** (Gabriel, 21/12/2026, substitui a decisão a).
+   - O HTML público e a API individual da questão omitem a resposta certa e o link do gabarito. A mesma regra vale para a próxima questão antecipada.
+   - Marcar uma alternativa ainda permite mudar de ideia. Só a correção de uma tentativa confirmada mostra a letra, a fonte e a página do gabarito.
+   - Para consultar sem responder, use a edição da prova. A folha de conferência e o gabarito anual continuam separados do estudo.
 7. **Explicação: decisão (b), que Gabriel deixou ao Claude.**
    - A explicação assistida por IA aparece **só depois de responder**, na versão interativa da mesma página, como no banco.
    - Ela **não entra no HTML do servidor** nem no `<details>`. Três motivos:
@@ -117,7 +121,7 @@ O valor da página vem do texto indexável.
 - `GET /api/tracks/:trackId/editions/:segment` devolve a edição com a lista de questões.
 - `GET /api/tracks/:trackId/editions/:segment/questions/:number` devolve a questão pública:
   - enunciado, alternativas e recortes;
-  - gabarito oficial com a fonte;
+  - fonte e página da prova, sem gabarito;
   - número, anterior, próxima e canonical.
 
 São públicas como `GET /api/tracks`: não exigem sessão e não trazem a explicação. O contrato está em [API.md](API.md).
@@ -134,8 +138,8 @@ Código em `apps/web/src/public-pages.ts` (contrato e leitura do endereço), `pa
   - Se o foco estava na prévia, ele passa ao conteúdo da aplicação.
 - **Título:** depois do boot, a web aplica o `pageTitle` da API, o mesmo do servidor. Enquanto a página carrega, fica o título anterior; a página não encontrada usa "Página não encontrada · Caderno"; as outras telas, o título do `index.html`.
 - **Navegação:** os links das páginas públicas (caminho, lista da edição, paginação, "Próxima questão") mudam o endereço sem recarregar; Ctrl, Cmd, Shift e o botão do meio abrem outra aba, como o navegador faria. O voltar do navegador refaz a página do endereço.
-- **Página de questão:** é a resolução do banco (mesmo `ng-template`), dentro de uma moldura com o caminho, a posição na prova, o gabarito oficial em `<details>` até a resposta ser confirmada e a paginação da edição. A questão vem da sessão (`GET /api/questions/:versionId`), para guardar a resposta como no banco; o endereço não muda.
-- **Rótulo do gabarito:** "Gabarito publicado" para `ONLY_PUBLISHED`, com o aviso de que é o único publicado, e "Gabarito definitivo" nos demais casos. A regra é a mesma na prévia, no banco e na prova e não nomeia a instituição, para valer no POSCOMP.
+- **Página de questão:** é a resolução do banco (mesmo `ng-template`), dentro de uma moldura com o caminho, a posição na prova e a paginação da edição. A questão vem da sessão (`GET /api/questions/:versionId`), para guardar a resposta como no banco; o endereço não muda.
+- **Rótulo do gabarito:** "Gabarito publicado" para `ONLY_PUBLISHED`, com o aviso de que é o único publicado, e "Gabarito definitivo" nos demais casos. A regra é a mesma na edição, no banco e na prova e não nomeia a instituição, para valer no POSCOMP.
 - **Caminho visível:** começa em "Início", como na aplicação. O `BreadcrumbList` leva o nome do site.
 - **Aviso de novidades:** não abre sozinho nas páginas de edição e de questão. Quem chega da busca está lendo a prova.
 - **Orçamento do pacote inicial:** a moldura da questão e a página não encontrada ficam fora do pacote inicial (`@defer`), que segue abaixo de 500 kB.
@@ -169,6 +173,6 @@ Gabriel liberou a implementação completa em 03/12.
 
 ## Decisões de Gabriel (03/12/2026)
 
-- **(a)** Gabarito oficial na página, atrás de "ver resposta": **aprovado** ("pode fazer sua proposta").
+- **(a)** A consulta antecipada do [#90](https://github.com/bielrodrigues2406/enade-cs-platform/pull/90) foi substituída em 21/12/2026 pelo item 6.
 - **(b)** Explicação na página pública: **"oq achar melhor"**. O Claude escolheu a explicação só depois de responder, fora do HTML do servidor (item 7).
 - **(c)** Ordem: ENADE Computação primeiro, depois a PND, e o POSCOMP quando for ligado: **aprovado**. A PND entra quando a regra de variantes do item 2 estiver definida.

@@ -1,4 +1,4 @@
-import { modalityLabel } from "./exam-tracks";
+import { courseLabel } from "./exam-tracks";
 import { originLabel } from "./origin-label";
 
 /** Campos de uma linha do banco usados no título e no metadado. */
@@ -10,6 +10,7 @@ export type CatalogRowFields = {
   demonstration?: boolean;
   authorCredit?: string | null;
   modality?: string | null;
+  course?: string | null;
   year?: number | null;
   editionId?: string | null;
   familyId?: string | null;
@@ -29,21 +30,22 @@ export function catalogRowLabel(row: CatalogRowFields): { heading: string; refer
 }
 
 /**
- * Metadado da linha: área, referência da prova, ano, curso e origem. O ano só
- * aparece quando o título e a referência ainda não o mostram.
+ * Metadado da linha: área, referência da prova, ano, curso e origem. O ano e
+ * o curso só aparecem quando o título e a referência ainda não os mostram.
  */
 export function catalogRowMeta(row: CatalogRowFields): string[] {
   const { heading, reference } = catalogRowLabel(row);
   const year = row.year && !`${heading} ${reference ?? ""}`.includes(String(row.year)) ? String(row.year) : null;
-  const course = row.origin === "OFFICIAL" && row.modality ? modalityLabel(row.modality) : null;
-  return [row.topic, reference, year, course, originLabel(row)].filter((part): part is string => !!part);
+  const course = row.origin === "OFFICIAL" && row.modality ? courseLabel(row.modality, row.course) : null;
+  const named = course && !`${heading} ${reference ?? ""}`.includes(course) ? course : null;
+  return [row.topic, reference, year, named, originLabel(row)].filter((part): part is string => !!part);
 }
 
 /** A mesma edição pode reaparecer em outra parte da busca. Só junte vizinhas. */
 export function editionHeading(row: CatalogRowFields, previous?: CatalogRowFields): string | null {
   if (!hasEdition(row)) return null;
   if (previous && hasEdition(previous) && row.editionId === previous.editionId && originLabel(row) === originLabel(previous)) return null;
-  return [row.familyId + " " + row.year, row.modality && modalityLabel(row.modality), originLabel(row)].filter(Boolean).join(" · ");
+  return [row.familyId + " " + row.year, row.modality && courseLabel(row.modality, row.course), originLabel(row)].filter(Boolean).join(" · ");
 }
 
 export function hasEdition(row: CatalogRowFields): boolean {

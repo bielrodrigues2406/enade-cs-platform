@@ -1,3 +1,4 @@
+import { withTrackParam } from "./exam-tracks";
 import { requestJson } from "./api-request";
 import type { ChoiceService } from "./choice-dialog";
 import type { PracticeSource, RetryPart } from "./exam.types";
@@ -55,9 +56,9 @@ export async function chooseAreaSimulation(
  * Questões publicadas de uma área que o treino aceita, como o servidor conta
  * (GET /api/practice). O tamanho "todas da área" precisa bater com este número.
  */
-export async function availableInArea(area: string, source: PracticeSource = "OFFICIAL"): Promise<number> {
+export async function availableInArea(area: string, source: PracticeSource = "OFFICIAL", track?: string | null, program?: string): Promise<number> {
   type Row = { name: string; count: number };
-  const data = await requestJson<{ areas: Row[] | null; officialOnly?: { areas: Row[] }; generated?: { areas: Row[] | null } }>("/api/practice");
+  const data = await requestJson<{ areas: Row[] | null; officialOnly?: { areas: Row[] }; generated?: { areas: Row[] | null } }>(withTrackParam("/api/practice", track, program));
   const official = data.areas?.find((a) => a.name === area)?.count ?? 0;
   if (source === "OFFICIAL_ONLY") return data.officialOnly?.areas.find(row => row.name === area)?.count ?? 0;
   const generated = data.generated?.areas?.find((a) => a.name === area)?.count ?? 0;
@@ -79,7 +80,7 @@ export function attemptLabel(attempt: { fromCatalog?: boolean; area: string | nu
 }
 
 /** Cria o treino e devolve o id; erros chegam com a mensagem do servidor. */
-export async function requestPractice(request: PracticeRequest): Promise<{ id: string }> {
+export async function requestPractice(request: PracticeRequest & { program?: string }): Promise<{ id: string }> {
   return requestJson<{ id: string }>("/api/practice", {
     method: "POST",
     headers: { "Content-Type": "application/json" },

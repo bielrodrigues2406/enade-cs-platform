@@ -32,7 +32,7 @@ Este contrato documenta a fatia entregue. OpenAPI gerado, upload/processamento d
 
 ### Catálogo paginado
 
-`GET /catalog` devolve `{items,total,answeredTotal,hasOfficial,sources,limit,offset,facets,summary,suggestions}`. Cada item contém `{id,title,topic,origin,demonstration,versionNumber,answered,area,year,modality,questionNumber}`. Ano/modalidade/número vêm da prova associada; sem prova, são nulos. Área só é preenchida quando `topic` corresponde exatamente à lista canônica de 18 áreas de `question-areas.ts`; assuntos livres continuam preservados e entram em `area=unclassified`, sem classificação automática.
+`GET /catalog` devolve `{items,total,answeredTotal,hasOfficial,sources,limit,offset,facets,summary,suggestions}`. Cada item contém `{id,title,topic,origin,demonstration,versionNumber,answered,area,year,modality,course,questionNumber}`. Ano, modalidade, curso (`course`, a área do caderno) e número vêm da prova associada; sem prova, são nulos. Área só é preenchida quando `topic` corresponde exatamente à lista canônica de 18 áreas de `question-areas.ts`; assuntos livres continuam preservados e entram em `area=unclassified`, sem classificação automática.
 
 `facets` contém `{areas:[{name,count}],unclassified,topics:[string],years:[number]}`. Considera todo o acervo publicado atual, independentemente dos filtros ou da página. Áreas têm ordem fixa e incluem contagem zero; anos vêm em ordem decrescente. `summary:{total,answered,official,author,demonstration}` também é global; `author` exclui demonstrações. `suggestions` traz até três itens globais ainda não respondidos, na mesma ordem do catálogo, para a página inicial.
 
@@ -250,7 +250,7 @@ O cadastro aceita `name` (2–120) e `enrollment` (prontuário IFSP, ex.: `PE301
 
 | Método e caminho (prefixo /api) | Entrada | Retorno |
 | --- | --- | --- |
-| GET /editions | — | `{minutes, editions}`; cada edição tem `cover` (miniatura pública da folha de rosto com url, width e height ou null), `examFamily`, `minutes`, `questionCount` (null quando variou na faixa), `objectives`, `general`, `discursive` e `missing` (números sem objetiva publicada). O `minutes` do topo (240) fica por compatibilidade; use o da edição. Edição sem formato cadastrado não aparece |
+| GET /editions | — | `{minutes, editions}`; cada edição tem `cover` (miniatura pública da folha de rosto com url, width e height ou null), `area` (o curso do caderno), `examFamily`, `minutes`, `questionCount` (null quando variou na faixa), `objectives`, `general`, `discursive` e `missing` (números sem objetiva publicada). O `minutes` do topo (240) fica por compatibilidade; use o da edição. Edição sem formato cadastrado não aparece |
 | POST /editions/:source/attempts | `{requestId}` (UUID) | 201 com a tentativa (`kind: "EDITION"`, `deadlineAt` pelo `minutes` do formato, `edition`, `discursive`); repetir o `requestId` devolve a mesma; 409 se já houver treino em andamento, se a edição não tiver formato ou se tiver mais objetivas publicadas que o `questionCount` do formato (teto 200) |
 
 | POST /practice/:id/pause | `{}` | 200 com a tentativa pausada (`pausedAt`); gravação de resposta responde 409 enquanto pausada |
@@ -375,7 +375,7 @@ Leitura pública, sem sessão, como `GET /tracks`. Nenhuma das rotas cria sessã
   - `firstImage` é `{url,byteSize}` do primeiro recorte da primeira questão publicada ou `null` se ela não usar imagem.
   - `editionId` é a prova em `/provas`; `fullExam` e `minutes` dizem se a prova completa está disponível e quanto dura, como no dossiê.
   - `excerpt` é o início do enunciado em uma linha de texto (até 110 caracteres, sem marcadores de código ou de figura), o mesmo da prévia.
-- **`PublicQuestion`:** `{path, canonicalPath, pageTitle, number, versionId, title, topic, track, edition, family, prompt, presentation, reviewOrigin, options:[{id,letter,text}], images:[{url,width,height,page,byteSize}], officialAnswer:{optionId,letter,key:{title,url,finality,page}}, source:{page}, position, total, previous, next}`. `edition` é o resumo da edição, sem a lista; `previous` e `next` são `{number,path,title}` ou `null`.
+- **`PublicQuestion`:** `{path, canonicalPath, pageTitle, number, versionId, title, topic, track, edition, family, prompt, presentation, reviewOrigin, options:[{id,letter,text}], images:[{url,width,height,page,byteSize}], source:{page}, position, total, previous, next}`. A partir de 21/12/2026 a questão omite `officialAnswer` e `edition.answerKey`. A correção informa a resposta após confirmar. Para consulta independente, use a folha da edição. A propriedade `edition` é o resumo sem a lista de questões. Os campos `previous` e `next` são `{number,path,title}` ou `null`.
 - **`finality` do gabarito** (D10): `ONLY_PUBLISHED` aparece como "Gabarito publicado", com o aviso de que é o único publicado; `DECLARED` ou nulo, como "Gabarito definitivo". O rótulo não nomeia a instituição, para valer em todas as famílias.
 - **O que entra:** a versão atual publicada de questão oficial, com a mesma seleção do treino (`eligible`), de família servida e de trilha disponível.
 - **O que fica fora:** questões autorais, geradas, não publicadas e discursivas, e as variantes, que são edições que dividiriam o mesmo segmento na trilha.

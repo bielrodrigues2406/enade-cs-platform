@@ -24,8 +24,8 @@
     <figure class="question-sheet">
       <div class="question-images">
         @for (image of q.promptImages; track image.url; let i = $index) {
-          <img tabindex="-1" (click)="promptZoom.open($event, i)" [src]="image.url" [width]="image.width" [height]="image.height" [style.--image-width]="image.width"
-            decoding="async" [alt]="q.title + (q.promptImages.length > 1 ? ', parte ' + (i + 1) : '') + ': enunciado recortado da prova'" />
+          <app-question-crop [image]="image" [zoomable]="true" (tapped)="promptZoom.open($event.event, i, $event.point)"
+            [alt]="q.title + (q.promptImages.length > 1 ? ', parte ' + (i + 1) : '') + ': enunciado recortado da prova'" />
         }
       </div>
       <figcaption>
@@ -71,8 +71,7 @@
         <figure class="question-sheet">
           <div class="question-images">
             @for (image of q.standardImages; track image.url; let i = $index) {
-              <img [src]="image.url" [width]="image.width" [height]="image.height" [style.--image-width]="image.width"
-                decoding="async" [alt]="'Padrão de resposta do Inep para ' + q.title + (q.standardImages.length > 1 ? ', parte ' + (i + 1) : '')" />
+              <app-question-crop [image]="image" [alt]="'Padrão de resposta do Inep para ' + q.title + (q.standardImages.length > 1 ? ', parte ' + (i + 1) : '')" />
             }
           </div>
           <figcaption>
@@ -141,8 +140,12 @@
             </li>
           }
         </ol>
-      } @else {
+      } @else if (!busy() && !error() && !embedded && !questionId) {
         <p class="muted">Ainda não há discursivas disponíveis para esta prova.</p>
+        @let track = activeTrack();
+        @if (track?.available && track.id === trackId && track.counts.official > 0) {
+          <a class="browse" [href]="track.path">Abrir {{ track.name }} <span aria-hidden="true">→</span></a>
+        }
       }
     }
   }
