@@ -260,7 +260,7 @@ test("exam shelf switches exam context, opens the /poscomp course page, and pres
   const dialog = page.getByRole("dialog", { name: "Escolha a prova" });
   await expect(dialog).toBeVisible();
   await expect(dialog.getByRole("heading", { name: /ENADE/, level: 3 })).toBeVisible();
-  await expect(dialog.getByRole("button", { name: /^Estudar ENADE Computação, 246 questões oficiais/ })).toHaveAttribute("aria-current", "true");
+  await expect(dialog.getByRole("button", { name: /^Estudar .*ENADE Computação.*246 questões oficiais/ })).toHaveAttribute("aria-current", "true");
   await page.keyboard.press("Escape");
   await expect(dialog).toBeHidden();
   await expect(trigger).toBeFocused();
@@ -275,7 +275,7 @@ test("exam shelf switches exam context, opens the /poscomp course page, and pres
   await expect(changeExam).toHaveAccessibleDescription("");
   await changeExam.click();
   await expect(dialog).toBeVisible();
-  await dialog.getByRole("button", { name: /^Estudar POSCOMP Computação, 68 questões oficiais, 1 edição/ }).click();
+  await dialog.getByRole("button", { name: /^Estudar .*POSCOMP Computação.*68 questões oficiais, 1 edição/ }).click();
   await expect(page.locator("app-root")).toHaveAttribute("data-exam", "poscomp");
   await expect.poll(() => seenCatalogTracks.includes("poscomp")).toBe(true);
   await expect(page.locator("header").getByRole("button", { name: /^Prova aberta: POSCOMP Computação\./ })).toBeVisible();
@@ -495,10 +495,10 @@ test("estante pesquisa o catálogo inteiro e expande uma família por vez", asyn
   await page.setViewportSize({ width: 320, height: 568 });
   await page.getByRole("button", { name: /^Prova aberta:/ }).click();
   const shelf = page.getByRole("dialog", { name: "Escolha a prova" });
-  const choices = shelf.getByRole("button", { name: /^Estudar ENADE/ });
+  const choices = shelf.getByRole("button", { name: /^Estudar .*ENADE / });
   const search = shelf.getByRole("searchbox", { name: "Buscar prova" });
   await expect(choices).toHaveCount(6);
-  await expect(shelf.getByRole("button", { name: /^Estudar POSCOMP/ })).toBeVisible();
+  await expect(shelf.getByRole("button", { name: /^Estudar .*POSCOMP / })).toBeVisible();
   await shelf.getByRole("button", { name: "Mais cursos de ENADE 6 de 201" }).press("Enter");
   await expect(choices).toHaveCount(12);
   await expect(choices.nth(6)).toBeFocused();

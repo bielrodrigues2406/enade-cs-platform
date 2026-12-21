@@ -33,17 +33,18 @@
           @if (track.available) {
             <div class="volume" [class.current]="currentTrack">
               <button type="button" class="cover" [class.secondary]="!first" [attr.aria-current]="currentTrack ? 'true' : null"
-                [attr.aria-label]="'Estudar ' + group.family.name + ' ' + track.course.name + ', ' + officialLabel(track) + ', ' + editionsLabel(track)"
                 (click)="choose(track)">
+                <span class="visually-hidden">Estudar</span>
                 @if (first) { <app-family-landscape [family]="group.family.slug" /> }
                 <span class="imprint">@if (group.family.category) { {{ group.family.category }} · } {{ group.family.authorCredit }}</span>
-                @if (first) { <strong>{{ group.family.name }}</strong> }
+                <strong [class.visually-hidden]="!first">{{ group.family.name }}</strong>
                 <span class="course">{{ track.course.name }} @if (years(track); as years) { · <time>{{ years }}</time> }</span>
                 @if (currentTrack) {
                   <span class="ribbon">Em uso</span>
                 } @else {
                   <span class="arrow" aria-hidden="true">→</span>
                 }
+                <span class="visually-hidden">{{ officialLabel(track) }}, {{ editionsLabel(track) }}</span>
               </button>
               <div class="details">
                 <div>

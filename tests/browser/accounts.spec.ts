@@ -226,7 +226,7 @@ test("signup preserves guest answers; logout isolates; another browser resumes a
       accountEmail,
     );
     await expect(
-      other.getByRole("button", { name: /^Abrir conta,/ }),
+      other.getByRole("button", { name: / Conta de / }),
     ).toHaveCount(0);
     await other.getByRole("button", { name: "← Voltar" }).click();
     await expect(

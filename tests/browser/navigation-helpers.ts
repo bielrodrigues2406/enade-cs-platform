@@ -17,7 +17,7 @@ export async function navigateTo(page: Page, label: string) {
   await link.click();
 }
 export async function openAccountMenu(page: Page) {
-  if (!await page.locator("#account-menu:popover-open").count()) await page.getByRole("button", { name: /^Abrir conta,/ }).click();
+  if (!await page.locator("#account-menu:popover-open").count()) await page.getByRole("button", { name: / Conta de / }).click();
 }
 export async function openProfile(page: Page) {
   await openAccountMenu(page);
