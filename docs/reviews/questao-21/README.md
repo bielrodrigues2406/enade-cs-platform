@@ -1,5 +1,7 @@
 # Abrir uma questão em rede lenta
 
+> Registro anterior à decisão de 21/12. [Veja a versão atual, sem consulta antes da confirmação](../questao-sem-pista/README.md).
+
 [Celular · 390 × 844 · 13 s](questao-390.mp4) · [Computador · 1440 × 960 · 14 s](questao-1440.mp4) · [Outras telas](../estudo-20/README.md)
 
 Na Q34 do ENADE 2021, o original começa 204 px mais alto no celular. O cabeçalho deixou de repetir a prova e o ano. O texto extraído do PDF abre a pedido. Quem já abriu o texto ou o gabarito mantém a escolha e o foco quando o Angular assume. A Q35 abre com o gabarito fechado.
