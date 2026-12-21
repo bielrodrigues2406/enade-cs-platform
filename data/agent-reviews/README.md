@@ -89,4 +89,6 @@ A partir de 30/10 os recortes ficam commitados em `data/question-crops/` e o man
 
 Retido hoje: POSCOMP 2017 Tipo 1 (autorizado em 12/12; falta a capa, que depende do PDF da SBC, `1be85035…`). POSCOMP 2018 e 2019 saíram de `held/` em 12/12. Também retidos: ENADE 2021 SI, ADS, Redes e GTI e 2023 Engenharia de Computação (aguardam autorização, capa, modelagem de curso e formato de 2023). Relatórios em [docs/reviews/](../../docs/reviews/).
 
+As provas do POSCOMP 2011–2014 trazem a alternativa correta pintada de vermelho (`answerMarks` no catálogo). A publicação assistida só aceita os recortes delas com o recibo `renderCopy` do manifesto, conferido contra o PDF catalogado e o gerador `scripts/hide-answer-marks.py` fixado em `apps/api/src/render-copy-receipt.ts`; nas outras provas, o campo é recusado. O teste `tests/render-copy-receipt.test.ts` reproduz a cópia quando o PDF original está no arquivo de fontes (POS-PUB2).
+
 O POSCOMP 2022–2026 saiu de `held/` no `POS-PUB1` (04/12/2026), com as salvaguardas do ADR-017 cumpridas. Relatórios em [docs/reviews/](../../docs/reviews/). Publicar no banco não basta para aparecer no site: a família só é servida quando `EXAM_FAMILIES` inclui `POSCOMP`.
