@@ -712,17 +712,33 @@ test("visitante que volta à entrada abre a última questão e recupera o result
   await next.close();
 });
 
-test("a resposta errada também dá acesso à correção na volta", async ({ page }) => {
+test("depois da resposta, a volta segue para a próxima e a correção fica a um toque", async ({ page }) => {
   await page.goto(ORIGIN + EDITION + "/q2");
   await page.getByRole("radio").nth(1).check();
   await page.keyboard.press("Enter");
   await expect(page.locator(".verdict")).toBeFocused();
+  // Entrada, página da edição, menu e estante levam ao mesmo lugar, com o mesmo verbo.
+  await page.goto(ORIGIN + EDITION);
+  await expect(page.getByRole("link", { name: "Continuar na questão 03" })).toHaveAttribute("href", EDITION + "/q3");
+  await page.goto(ORIGIN + "/questoes");
+  await expect(page.getByRole("button", { name: `Continuar · ${YEAR} · Q3`, exact: true })).toContainText("Questão 3");
+  await page.getByRole("button", { name: "Trocar de prova", exact: true }).click();
+  await expect(page.getByRole("dialog", { name: "Escolha a prova" })
+    .getByRole("button", { name: `Continuar · ${YEAR} · Questão 3` })).toBeVisible();
   await page.goto(ORIGIN);
-  await page.getByRole("button", { name: "Rever resposta", exact: true }).click();
+  await expect(page.locator(".continue-title")).toHaveText(TOPICS[2]);
+  await expect(page.locator(".continue-reference")).toContainText("Questão 3");
+  await page.getByRole("button", { name: "Rever a questão 2" }).click();
   await expect(page).toHaveURL(ORIGIN + EDITION + "/q2");
   await expect(page.locator(".verdict")).toBeVisible();
   await page.goto(ORIGIN);
-  await expect(page.locator(".continue-study")).toContainText("Rever resposta");
+  await page.getByRole("button", { name: "Continuar", exact: true }).click();
+  await expect(page).toHaveURL(ORIGIN + EDITION + "/q3");
+  // A próxima questão continua a mesma passagem: o resultado soma as duas respostas.
+  await page.getByRole("radio").first().check();
+  await page.keyboard.press("Enter");
+  await page.getByRole("button", { name: "Ver resultado" }).click();
+  await expect(page.locator(".totals strong")).toHaveText(["1 de 2"]);
 });
 
 test("o marcador da prova sobrevive à troca da última atividade e recupera a seleção", async ({ page }) => {
@@ -735,12 +751,13 @@ test("o marcador da prova sobrevive à troca da última atividade e recupera a s
   await page.evaluate(() => localStorage.removeItem("enade:resume:guest"));
   await page.goto(ORIGIN + "/questoes");
   await page.getByRole("button", { name: "Menu", exact: true }).click();
-  const marker = page.getByRole("button", { name: `Continuar · ${YEAR} · Q3`, exact: true });
+  // Última questão da prova, já respondida: resta a correção.
+  const marker = page.getByRole("button", { name: `Rever resposta · ${YEAR} · Q3`, exact: true });
   await expect(marker).toContainText("Questão 3");
   await expect(marker.locator("img")).toHaveCount(0);
   await page.getByRole("button", { name: "Trocar de prova", exact: true }).click();
   const shelf = page.getByRole("dialog", { name: "Escolha a prova" });
-  await shelf.getByRole("button", { name: `Continuar · ${YEAR} · Questão 3` }).click();
+  await shelf.getByRole("button", { name: `Rever resposta · ${YEAR} · Questão 3` }).click();
   await expect(page).toHaveURL(ORIGIN + EDITION + "/q3");
   await page.getByRole("button", { name: "Ver resultado" }).click();
   await expect(page.locator(".totals strong")).toHaveText(["1 de 1"]);

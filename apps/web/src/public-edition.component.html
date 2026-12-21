@@ -31,9 +31,9 @@
               </div>
             </div>
             <div class="pe-actions" [hidden]="paper()">
-              @if (lastQuestion() || data.questions[0]; as first) {
+              @if (pending() || data.questions[0]; as first) {
                 <a class="pe-start" [href]="first.path" (click)="follow($event, first.path)">
-                  <span>{{ lastQuestion() ? 'Continuar na' : 'Começar na' }} <span class="visually-hidden">questão </span>{{ questionNumber(first.number) }}</span>
+                  <span>{{ startLabel() }} <span class="visually-hidden">questão </span>{{ questionNumber(first.number) }}</span>
                   <span aria-hidden="true">→</span>
                 </a>
               }

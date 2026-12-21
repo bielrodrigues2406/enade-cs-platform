@@ -19,11 +19,14 @@ export class EditionRecapComponent {
   readonly opening = signal(true);
   readonly edition = signal<CollectionEdition | null>(null);
   readonly question = computed(() => this.edition()?.questions.find(q => q.versionId === this.place().id));
+  /** Depois da resposta, o estudo segue para a próxima questão da prova. */
   readonly next = computed(() => {
+    if (!this.place().completed) return undefined;
     const questions = this.edition()?.questions ?? [];
     const current = questions.findIndex(q => q.versionId === this.place().id);
     return current >= 0 ? questions[current + 1] : undefined;
   });
+  readonly target = computed(() => this.next() ?? this.question());
   readonly cover = computed(() => {
     const cover = this.edition()?.cover;
     return cover?.titlePage ? cover.images[0] : null;

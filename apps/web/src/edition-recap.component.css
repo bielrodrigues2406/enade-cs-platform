@@ -1,7 +1,6 @@
 :host { display: block; color: var(--color-study-ink); --color-accent: var(--color-study); }
 .spread { display: grid; grid-template-columns: minmax(0,1fr) auto; align-items: center; padding-block: var(--space-5); gap: var(--space-5) var(--space-4); }
 p, h1, ol { margin: 0; }
-.kicker { font: var(--text-xs) var(--font-mono); text-transform: uppercase; letter-spacing: .07em; color: var(--color-study); }
 h1 { font: 500 clamp(1.55rem,4vw,2.6rem)/1.12 var(--font-reading); margin-block: var(--space-2); letter-spacing: -.035em; text-wrap: balance; overflow-wrap: anywhere; }
 .reference { color: var(--color-text-muted); font-size: var(--text-md); }
 .book { position: relative; margin: 0 var(--space-3) 0 var(--space-1); width: clamp(58px,18vw,120px); transform: rotate(6deg); box-shadow: var(--shadow-cover); }

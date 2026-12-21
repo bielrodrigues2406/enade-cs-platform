@@ -65,8 +65,8 @@
                 <a [href]="track.path" (click)="visitPage($event, track)" [attr.aria-label]="'Página da prova ' + track.name">Ver prova</a>
               </div>
               @if (track.marker; as mark) {
-                <button type="button" class="continue" [disabled]="disabled()" (click)="close(); resume.emit(mark.path)">
-                  Continuar · {{ mark.year }} · Questão {{ mark.number }} <span aria-hidden="true">→</span>
+                <button type="button" class="continue" [disabled]="disabled()" (click)="close(); resume.emit(mark.goTo.path)">
+                  {{ mark.goTo.review ? "Rever resposta" : "Continuar" }} · {{ mark.year }} · Questão {{ mark.goTo.number }} <span aria-hidden="true">→</span>
                 </button>
               }
             </div>
