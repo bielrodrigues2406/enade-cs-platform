@@ -8,6 +8,7 @@ Status: `pronta` · `em andamento` · `bloqueada` · `backlog`. O PR da tarefa t
 
 | ID | Tarefa | Dono | Status | Depende de | PR / branch |
 | --- | --- | --- | --- | --- | --- |
+| DIR-1 | Direção de produto e design: visita, três formas de ler a questão, inventário de telas, fechamento de Computação e tese ([resumo](reviews/direcao/README.md)). Ordem de integração sugerida no resumo; a primeira é o PR de `codex/previa-da-questao` | Claude · revisão: Codex | em revisão | — | — |
 | LEIT-1a | ADR-021 (leitura em blocos de texto puro na questão lógica, figuras recortadas a 300 DPI), migration 046, publicação e API; piloto ENADE 2021 Bacharelado com 32 das 33 objetivas (a Q22 fica com o recorte), sem conferência; a conferência vai para `held/` ([plano §6](DESIGN-CLOSE-PLAN.md#6-leit-1--ler-a-questão-no-celular)) | Claude | em revisão | — | [#145](https://github.com/bielrodrigues2406/enade-cs-platform/pull/145) |
 | LEIT-1b | Conferir o piloto de leitura bloco a bloco contra o PDF (quem extrai não confere, ADR-010) | Antigravity | backlog | LEIT-1a | — |
 | LEIT-1c | Exibir os blocos conferidos como corpo de leitura abaixo de 768 px (≥ 16 px calculados), com "Ver original" a um toque e rótulo da ADR-010; desktop sem mudança | Codex · revisão: Claude | backlog | LEIT-1a; merge após LEIT-1b; D31 | — |
