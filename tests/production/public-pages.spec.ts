@@ -194,6 +194,7 @@ test("question: only confirmation reveals the official key and the next question
   await page.getByRole("button", { name: "Confirmar resposta" }).click();
   const feedback = page.getByRole("region", { name: "Resultado da resposta" });
   await expect(feedback).toBeVisible();
+  await expect(feedback.getByText("Você marcou B. O gabarito é A.", { exact: true })).toBeAttached();
   await expect(feedback.locator(".letters small")).toContainText(["Gabarito", "Marquei"]);
   await expect(page.getByRole("link", { name: /^Gabarito publicado:/ })).toBeVisible();
 

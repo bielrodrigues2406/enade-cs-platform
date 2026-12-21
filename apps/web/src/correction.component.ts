@@ -21,6 +21,10 @@ export class CorrectionComponent {
   readonly canCompare = computed(() => this.question().origin === "AI_GENERATED" && hasOptionText(this.question()));
   readonly choice = computed(() => this.index(this.answer().optionId));
   readonly key = computed(() => this.index(this.answer().correctOptionId));
+  // O leitor de tela recebe uma frase em vez de concatenar os cinco rótulos.
+  readonly answerSummary = computed(() => this.answer().correct
+    ? `Você marcou a alternativa correta, ${this.letter(this.key())}.`
+    : `Você marcou ${this.letter(this.choice())}. O gabarito é ${this.letter(this.key())}.`);
   readonly comparing = linkedSignal({ source: this.answer, computation: () => -1 });
 
   readonly navigate = output<{ target: HTMLElement; start: boolean }>();

@@ -15,16 +15,19 @@
         <span aria-hidden="true">{{ a.correct ? "✓" : "✕" }}</span>
         {{ a.correct ? "Você acertou." : "Você errou." }}
       </h2>
+      <ng-container [ngTemplateOutlet]="letters" />
       @if (paragraphs().length) {
         <button type="button" class="text-button jump" (click)="navigate.emit({ target: reason, start: false })">Por quê? <span aria-hidden="true">↓</span></button>
       }
-      <ng-container [ngTemplateOutlet]="letters" />
       @if (!paragraphs().length) {
         <p class="credit">Ainda não há explicação para esta questão.</p>
       }
     </div>
     <ng-template #letters>
       <div class="letters" role="group" [attr.aria-label]="canCompare() ? 'Comparar alternativas com o gabarito' : 'Alternativas'">
+        @if (!canCompare()) {
+          <div class="visually-hidden">{{ answerSummary() }}</div>
+        }
         @for (option of q.options; track option.id; let i = $index) {
           <ng-template #label>
             <b>{{ letter(i) }}</b>
@@ -37,7 +40,7 @@
               <ng-container [ngTemplateOutlet]="label" />
             </button>
           } @else {
-            <span [class.right]="i === key()" [class.wrong]="i === choice() && !a.correct">
+            <span aria-hidden="true" [class.right]="i === key()" [class.wrong]="i === choice() && !a.correct">
               <ng-container [ngTemplateOutlet]="label" />
             </span>
           }
