@@ -10,7 +10,7 @@
     "explainer": "antigravity",
     "reviewer": "claude-code"
   },
-  "reviewedAt": "2026-12-12T23:30:00Z",
+  "reviewedAt": "2026-12-21T15:40:00Z",
   "items": [
     {
       "key": "Q9",
@@ -344,9 +344,9 @@
       "subject": "Grupos de processos no Guia PMBOK",
       "notes": "Letra resolvida pelo enunciado e pelo recorte antes de ler a explicação. Monitoramento e controle tem processos nas dez áreas: A. Letra conferida no Gabarito Definitivo do Inep (2021_GB_tecnologia_gestao_tecnologia_informacao.pdf, 9e2c73a5), baixado e com SHA igual ao do catálogo.",
       "studentNote": "",
-      "explanation": "O Guia PMBOK (6ª edição) organiza 49 processos em cinco grupos (Iniciação, Planejamento, Execução, Monitoramento e Controle, Encerramento) distribuídos por dez áreas de conhecimento.\n\nA alternativa A está correta: o grupo de processos de **Monitoramento e Controle** acompanha, analisa e regula o progresso e o desempenho do projeto para identificar variações e áreas onde mudanças no plano sejam necessárias.\n\nAs outras opções trocam os grupos correspondentes segundo o guia: B está errada porque Iniciação abrange apenas *Desenvolver o Termo de Abertura* (Integração) e *Identificar as Partes Interessadas* (EAP e cronograma ficam no Planejamento); C troca para Planejamento os dois processos da Iniciação; D atribui ao único processo de Integração na Execução avaliações/aceites ligados ao Encerramento/Controle; e E descreve gerenciamento de trabalho/qualidade/conhecimento/equipe típicos da Execução como se fossem do Encerramento.",
-      "explanationCheck": "REJECTED",
-      "explanationNote": "Ao descartar D, a explicação fala no \"único processo de Integração na Execução\". No PMBOK 6, a Execução tem dois processos de Integração: Orientar e gerenciar o trabalho do projeto e Gerenciar o conhecimento do projeto. Esse é justamente um dos erros de D. Reescrever o descarte de D."
+      "explanation": "A questão cobra os cinco grupos de processos da 6ª edição do Guia PMBOK (Iniciação, Planejamento, Execução, Monitoramento e Controle, e Encerramento) e como eles se relacionam às dez áreas de conhecimento.\n\nA alternativa A está correta. O grupo de processos de Monitoramento e Controle tem justamente a função de acompanhar, analisar e regular o progresso e o desempenho do projeto, atuando nas diversas áreas de conhecimento para identificar variações e áreas que demandam mudanças no plano.\n\nAs demais alternativas invertem papéis e processos entre grupos. B erra ao atribuir todas as áreas à Iniciação e ao colocar definição de escopo, EAP e cronograma nesse grupo, quando são atividades do Planejamento. C desloca para o Planejamento os dois processos próprios da Iniciação: desenvolver o Termo de Abertura do Projeto (TAP) e identificar as partes interessadas. D comete dois erros: na 6ª edição do PMBOK, o grupo de Execução possui dois processos na área de Integração (Orientar e gerenciar o trabalho do projeto e Gerenciar o conhecimento do projeto), e não apenas um, além de atribuir-lhe atividades ligadas ao Encerramento e ao Controle. E descreve processos da Execução (trabalho, qualidade, conhecimento e equipe) como se fossem do Encerramento.",
+      "explanationCheck": "OK",
+      "explanationNote": "Refeita no CONF-ENADE21 (#150) e reconferida em 21/12: D descartada pelos dois processos de Integração na Execução do PMBOK 6."
     },
     {
       "key": "Q30",
