@@ -52,6 +52,8 @@ Quando uma tarefa de uma trilha depende de dados ou rotas da outra (por exemplo,
 
 ## 5. Definição de pronto (por PR)
 
+Aplique o [julgamento de produto](../AGENTS.md#julgamento-de-produto-em-toda-entrega). Na revisão, derive da tarefa o resultado esperado e uma forma de falhar antes de seguir a demonstração do autor. Verifique esse risco na primeira rodada. Registre a evidência na validação ou no comentário de revisão já previsto em D34.
+
 - Fluxo completo: banco, API e interface coerentes, com estados de carregamento, vazio, erro e sucesso.
 - Validação executada e informada no PR. O CI roda `npm run build`, `npm test`, `npm run test:e2e` e `npm run test:e2e:production`; localmente, rode o que a mudança afeta, em sequência, não simultâneos. Se o ambiente impediu algum, escrever qual e por quê; não declarar que passou.
 - Mudança de UI verificada no navegador em 320/390/768/1440 px e por teclado.

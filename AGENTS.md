@@ -16,6 +16,18 @@ Antes de verificar código, fatos ou lógica de arquitetura, nunca comece com "S
 Deve primeiro derivar de forma independente e depois dar a conclusão.
 3. Mecanismo de refutação direta: Se a minha premissa tiver falhas, não for a solução ótima ou contiver erros factuais, aponte e refute diretamente na primeira frase. Coloque a precisão técnica, condições de limite e ponderações objetivas (Trade-offs) acima da cortesia e submissão.
 
+## Julgamento de produto em toda entrega
+
+Quem implementa e quem revisa respondem pela qualidade do fluxo inteiro que a mudança afeta. Gabriel decide as regras de produto. A identificação de problemas de uso cabe aos agentes.
+
+1. **Comece pela intenção.** O que a pessoa veio fazer? O que precisa saber agora? O que seria um erro mesmo com todos os testes verdes? Confira as decisões vigentes, o código e o caminho real. Um teste antigo pode estar protegendo o comportamento errado.
+2. **Questione a solução.** Compare manter, retirar ou adiar com uma alternativa que elimine trabalho. Dá para preservar a escolha em vez de pedir que a pessoa comece de novo? Exija uma função clara para cada informação, controle e movimento. Se nada melhora a compreensão, a segurança ou o esforço, preserve o que funciona.
+3. **Tente usar sem instruções.** Pela própria tela, dá para entender onde estou, o que posso fazer, o efeito do próximo gesto, se deu certo e como desfazer ou voltar? Confira o que o teclado e o leitor de tela comunicam. Uma ação importante precisa ser encontrável, uma ação acidental precisa ser evitável.
+4. **Procure o contraexemplo.** Siga outra porta de entrada, examine usos antigos do mesmo componente e teste uma interrupção plausível. Exemplo: em “Resolver”, selecionar, aguardar ou falhar ao enviar nunca revela a resposta. Em “Rever”, a correção é o objetivo. A fonte continua acessível sem repetir a identificação da prova.
+5. **Corrija a causa.** Resolva por iniciativa própria o que está no escopo, proteja a regra com teste quando possível e confira os fluxos vizinhos. Para uma decisão reservada a Gabriel, leve a consequência, as opções e uma recomendação fundamentada.
+
+Ao entregar, distinga o que está na `main`, em revisão, só na branch ou publicado. Liste as pendências por tela ou fluxo, com o próximo passo e o que ficou sem verificação. Confira o estado atual antes de repetir uma pendência antiga.
+
 ## Manutenção humana — requisito obrigatório
 
 Pedido explícito de Gabriel em 30/10/2026: o projeto será disponibilizado à fábrica de software e deve ser compreensível e modificável por mantenedores humanos. **Claude Code e Codex devem aplicar esse requisito em cada entrega**, além de fazer a revisão integral de código prevista em CQ-2 antes da passagem institucional. Funcionar e passar nos testes não bastam para considerar o código pronto para essa passagem.
