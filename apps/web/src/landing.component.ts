@@ -33,6 +33,7 @@ import type { ExamTrack, Program } from "./exam-tracks";
 import {
   buildShelves,
   countLine,
+  editionCourse,
   fanPaths,
   hitsByEdition,
   questionNumber,
@@ -145,8 +146,10 @@ export class LandingComponent implements OnInit, OnChanges, OnDestroy {
     if (!last.path) return { path: null, title: last.title, review: last.completed, reference: "Banco de questões" };
     const address = this.lastAddress();
     if (!address) return null;
+    // Sete cursos dividem o mesmo nome e ano de prova: o curso diz qual delas estava aberta.
+    const course = editionCourse(address.track, address.path.replace(/\/q\d+$/, ""), "");
     const reference = (year: number, number: number, final: boolean) =>
-      `${address.track.family.name} ${year} · Questão ${number}${final ? " · Última" : ""}`;
+      [`${address.track.family.name} ${year}`, course, `Questão ${number}`, final && "Última"].filter(Boolean).join(" · ");
     if (!this.lastEdition.hasValue()) {
       // Uma falha do mapa não esconde um número publicado. O índice não
       // confirma a versão, então não prometemos uma resposta anterior.

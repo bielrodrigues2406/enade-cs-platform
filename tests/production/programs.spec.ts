@@ -133,6 +133,9 @@ test("a retomada guarda uma posição por habilitação", async ({ page }) => {
     await page.goto(api.origin + path + "?curso=" + id);
     await expect(page.locator("app-program-shelf .resume")).toHaveAttribute("href", path + "/2088-" + id + "/q1");
   }
+  // Na entrada, só o curso distingue duas provas do mesmo ano.
+  await page.goto(api.origin + "/");
+  await expect(page.locator(".continue-reference")).toHaveText(/^ENADE 2088 · .*Licenciatura · Questão 1$/);
 });
 
 test("o curso limita dados, sugestões e treinos e não aceita alargamento por erro", async ({ page }) => {
