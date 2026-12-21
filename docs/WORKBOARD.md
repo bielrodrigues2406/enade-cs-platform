@@ -8,7 +8,7 @@ Status: `pronta` · `em andamento` · `bloqueada` · `backlog`. O PR da tarefa t
 
 | ID | Tarefa | Dono | Status | Depende de | PR / branch |
 | --- | --- | --- | --- | --- | --- |
-| LEIT-1a | ADR-021 (blocos de leitura em texto puro, situação conferida, papel PAGE/FIGURE da imagem) e migration 046; piloto ENADE 2021 Bacharelado (33 questões) em `held/`; limpar ruído de figura nos enunciados ([plano §6](DESIGN-CLOSE-PLAN.md#6-leit-1--ler-a-questão-no-celular)) | Claude | em andamento | — | `claude/leit-1a-blocos-leitura` |
+| LEIT-1a | ADR-021 (leitura em blocos de texto puro na questão lógica, figuras recortadas a 300 DPI), migration 046, publicação e API; piloto ENADE 2021 Bacharelado com 32 das 33 objetivas (a Q22 fica com o recorte), sem conferência; a conferência vai para `held/` ([plano §6](DESIGN-CLOSE-PLAN.md#6-leit-1--ler-a-questão-no-celular)) | Claude | em revisão | — | [#145](https://github.com/bielrodrigues2406/enade-cs-platform/pull/145) |
 | LEIT-1b | Conferir o piloto de leitura bloco a bloco contra o PDF (quem extrai não confere, ADR-010) | Antigravity | backlog | LEIT-1a | — |
 | LEIT-1c | Exibir os blocos conferidos como corpo de leitura abaixo de 768 px (≥ 16 px calculados), com "Ver original" a um toque e rótulo da ADR-010; desktop sem mudança | Codex · revisão: Claude | backlog | LEIT-1a; merge após LEIT-1b; D31 | — |
 | FECH-1 | T1 espera o ENT-CLS1. T2 passou no #127. T3 depende do piloto de leitura. T4, T5 e T6 passaram no [#140](https://github.com/bielrodrigues2406/enade-cs-platform/pull/140), integrado em 19/12. [Critérios e medidas](DESIGN-CLOSE-PLAN.md#7-congelamento) | Codex · revisão: Claude | bloqueada | ENT-CLS1, LEIT-1c e D32 (prazo) | — |
@@ -29,6 +29,7 @@ Status: `pronta` · `em andamento` · `bloqueada` · `backlog`. O PR da tarefa t
 | A11Y-AVISO | Ouvir o aviso "Carregando original…" no VoiceOver (iOS) e no NVDA (Windows); o Orca já foi testado | Gabriel | pronta | — | — |
 | REV-HUM | Revisão de professor dos 135 flashcards e das 12 fichas escritos por IA; depois, trocar o selo para "Revisado por …" | Gabriel (indica o professor) | backlog | — | — |
 | LGL-1 | Texto de privacidade revisado pela instituição, contato oficial e prazo de retenção | Gabriel | backlog | D2 | — |
+| PAN-ENADE2 | Análise de relevância das provas do ENADE 2027 (recorte de janeiro, atos oficiais, auditoria normativa de Enfermagem, agregados de microdados 2018–2025 e concorrência): [relatório](reviews/2026-12-21-enade-2027-relevancia.md) e [`enade_microdados_2027.py`](../scripts/analysis/enade_microdados_2027.py) | Antigravity | aguarda Gabriel | — | `docs/enade-2027-relevancia` |
 
 Antes de pegar uma linha, confira os PRs abertos: o PR em rascunho é a reserva da tarefa. Frentes de expansão já planejadas (ENEM-INV1, ENEM-MOD1, ENEM-DATA1, PND-LIC1, PAN-*, CC-*) e o backlog herdado de R1 (SIM-2, PRG-1, DIAG-1, ACC-1, PLN-1, REV-1, IMG-I1, IMG-U1, DS-3) estão descritos no [arquivo](archive/WORKBOARD-ate-2026-12-19.md#panorama-de-expansão). Confira o código antes de retomar uma delas; parte já pode existir por outras entregas. Ao priorizar, a linha volta para esta tabela.
 
@@ -76,7 +77,7 @@ Antes de pegar uma linha, confira os PRs abertos: o PR em rascunho é a reserva 
 | 043 | reserva do LEIT-1a cancelada: a `main` ganhou a 044 e a 045 antes do primeiro commit; não reutilizar | Claude |
 | 044 | Retomada de treino por erros ou questões em branco | Codex |
 | 045 | Treino com seleção do Banco, sem guardar a busca | Codex |
-| 046 | LEIT-1a — blocos de leitura estruturada, situação da leitura e papel da imagem (ADR-021), no lugar da 043 | Claude |
+| 046 | LEIT-1a — leitura estruturada da questão oficial e figuras da leitura (ADR-021), no lugar da 043 | Claude |
 | 047 | próxima livre — conferir branches e reservar antes do primeiro commit | |
 
 ## Decisões de Gabriel

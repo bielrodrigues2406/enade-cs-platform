@@ -9,7 +9,7 @@ Estado em 19/12/2026. O plano foi escrito em 17/12 como proposta; a tabela abaix
 | Decisões (§2) | D29 tomada: o #127 seguiu a opção A. D30, D31 e o prazo de D32 continuam pendentes |
 | INT-1 (§4) | Entregue no #127 (`5c4c8ad`, 18/12), com R1–R4 |
 | MOV-1 (§5) | Entregue nos #134 e #135, que entraram na `main` pelo #137 (`8a3b2dd`, 19/12) |
-| LEIT-1 (§6) | Não iniciado. LEIT-1a pode começar; LEIT-1c depende de D31 |
+| LEIT-1 (§6) | LEIT-1a em revisão: [ADR-021](ADR-021-structured-question-reading.md), migration 046 e piloto sem conferência. LEIT-1b confere o piloto; LEIT-1c depende de D31 |
 | Congelamento (§7) | T2 passou no #127. T4, T5 e T6 passaram no #140, integrado em 19/12 (`ac583c5`). T1 espera o ENT-CLS1, porque a volta do visitante com retomada ainda salta. T3 espera o LEIT-1c |
 | TEST-1 (§8 e Apêndice A) | Retirado por Gabriel em 18/12. O texto fica como registro |
 | Regras de processo (§9) | Os itens 1 e 2 passaram ao fluxo rápido (D34, [COLLABORATION §6](COLLABORATION.md#6-revisão-e-integração-fluxo-rápido-d34)). Gabriel retirou as rodadas de avaliação por IA (item 3) em 18/12 |
@@ -213,27 +213,16 @@ O problema: o recorte de página reduz o corpo do texto a cerca de 7 px a 390 px
 
 ### LEIT-1a — Claude: ADR-021, migration 046 e piloto
 
-- **Contrato de blocos de leitura.** É texto puro, nunca HTML.
+Decidido na [ADR-021](ADR-021-structured-question-reading.md), que traz o contrato completo:
 
-  ```ts
-  type ReadingBlock =
-    | { kind: "paragraph"; text: string }
-    | { kind: "list"; ordered: boolean; items: string[] }
-    | { kind: "code"; text: string }                       // indentação preservada
-    | { kind: "table"; header: string[]; rows: string[][] }
-    | { kind: "assertions"; items: { label: string; text: string }[] } // I, II, III; asserção-razão
-    | { kind: "figure"; image: number; alt: string };       // índice em images[]
-  type QuestionReading = { status: "NONE" | "CONFERRED"; blocks: ReadingBlock[] };
-  ```
-
-- **A ADR decide:**
-  - onde guardar os blocos: coluna validada ou tabela própria;
-  - se a mudança vira `editorial_revision` ou versão nova (letras e gabarito nunca mudam);
-  - o papel da imagem: `PAGE` ou `FIGURE`, para exibir figuras recortadas em tamanho legível;
-  - o formato na API.
-- **Piloto:** ENADE 2021, Bacharelado, 33 questões. Dessas, 24 têm enunciado com mais de 1.000 caracteres, e a média é de 1.561. Fica em `held/`, com recortes de figura.
-- **Limpeza do ruído de figura** nos enunciados que alimentam "Ler em texto" (ex.: Q34, árvore AVL), como revisão de conteúdo.
-- **Padrão para as próximas provas:** este passa a ser o caminho para ENEM e demais exames.
+- **Onde fica:** tabela `question_reading`, por questão lógica e só para questão oficial. Não é `editorial_revision` nem versão nova: versão, letras, gabarito e recortes de página não mudam, e as respostas continuam na versão.
+- **Contrato:** seis tipos de bloco em texto puro, nunca HTML (`paragraph`, `list`, `code`, `table`, `assertions`, `figure`). As alternativas também são blocos, e asserção-razão usa `assertions`, "PORQUE" e `assertions`.
+- **Imagem:** o recorte de página (`PAGE`) continua na versão. A figura (`FIGURE`) é um recorte justo a 300 DPI em `question_reading_figure`. `figure.image` é o índice em `reading.figures`, e não em `images[]`, como dizia o esboço deste plano.
+- **API:** `reading: { status, blocks, options, figures }` em `GET /api/questions/:id` e nos itens de `GET /api/practice/:id`. Sem leitura, `status` é `NONE` e a questão fica como hoje.
+- **Publicação:** o extrator grava a leitura em `data/question-readings/`, outro agente em outro harness confere, e `npm run publish:readings` publica numa transação. A conferência fica em `data/question-reading-reviews/held/` até Gabriel liberar.
+- **Piloto:** ENADE 2021, Bacharelado, 33 questões válidas. Dessas, 24 têm enunciado com mais de 1.000 caracteres, e a média é de 1.561. A leitura cobre 32, com 15 figuras, e entra sem conferência. A Q22 fica com o recorte, porque o sublinhado das chaves primárias é o próprio conteúdo da questão (ADR-021, Consequências).
+- **Ruído de figura:** é limpo na leitura, com a figura recortada e texto alternativo (ex.: Q34). O `prompt` continua sendo a extração bruta usada na busca.
+- **Padrão para as próximas provas:** a extração de prova nova gera a leitura junto com os recortes. Vale para o ENEM e os demais exames.
 
 ### LEIT-1b — Antigravity: conferência do piloto
 
@@ -254,7 +243,7 @@ Confere o piloto bloco a bloco contra o PDF: ordem, indentação de código, cé
 Aceite:
 
 - A 320 e 390 px, o corpo tem tamanho calculado de pelo menos 16 px, sem rolagem horizontal da página.
-- As 33 questões do piloto podem ser lidas sem pinça (tarefa 2 do TEST-1).
+- As 32 questões do piloto com leitura podem ser lidas sem pinça (tarefa 2 do TEST-1).
 - O leitor de tela lê os blocos em ordem, e a auditoria de acessibilidade do Lighthouse não acusa problemas.
 
 ## 7. Congelamento
