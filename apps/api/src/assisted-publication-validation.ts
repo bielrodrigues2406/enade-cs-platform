@@ -306,32 +306,53 @@ export function parsePageGeometry(renderer: unknown, count: number): PageGeometr
   });
 }
 
+/** Lista de recortes: os fragmentos da questão e as figuras da leitura (ADR-021). */
+export type CropListRule = {
+  dpi: number;
+  min: number;
+  fileName: (index: number) => string;
+};
+
 export function parseCropFragments(
   crop: JsonRecord,
   key: string,
   pages: readonly { width: number; height: number }[],
 ): CropFragment[] {
-  if (!Array.isArray(crop.fragments) || !crop.fragments.length || crop.fragments.length > 20)
-    fail(`${key}: fragmentos inválidos.`, 400);
+  return parseCropList(crop.fragments, key, pages, {
+    dpi: CROP_DPI,
+    min: 1,
+    fileName: (index) => `${key}-${index + 1}.webp`,
+  });
+}
+
+/** Confere nome, hash, página e tamanho de cada recorte; a caixa precisa dar os pixels no DPI da regra. */
+export function parseCropList(
+  list: unknown,
+  key: string,
+  pages: readonly { width: number; height: number }[],
+  rule: CropListRule,
+): CropFragment[] {
+  if (!Array.isArray(list) || list.length < rule.min || list.length > 20)
+    fail(`${key}: lista de recortes inválida.`, 400);
   const seen = new Set<string>();
-  return (crop.fragments as unknown[]).map((value, index) => {
-    const f = closedRecord(value, ["file", "page", "box", "sha256", "width", "height", "byteSize"], "Fragmento");
+  return (list as unknown[]).map((value, index) => {
+    const f = closedRecord(value, ["file", "page", "box", "sha256", "width", "height", "byteSize"], "Recorte");
     const file = f.file;
     const sha256 = f.sha256;
     if (
-      file !== `${key}-${index + 1}.webp` || typeof sha256 !== "string" || !SHA.test(sha256) ||
+      file !== rule.fileName(index) || typeof sha256 !== "string" || !SHA.test(sha256) ||
       !Number.isInteger(f.page) || (f.page as number) < 1 || (f.page as number) > pages.length ||
       !Number.isInteger(f.byteSize) || (f.byteSize as number) < 1 || (f.byteSize as number) > MAX_IMAGE_BYTES ||
       !Number.isInteger(f.width) || (f.width as number) < 1 || (f.width as number) > 8000 ||
       !Number.isInteger(f.height) || (f.height as number) < 1 || (f.height as number) > 16000
     )
-      return fail(`${key}: arquivo, página ou dimensões de fragmento inválidos.`, 400);
-    const box = closedRecord(f.box, ["x0", "y0", "x1", "y1"], "Caixa do fragmento");
+      return fail(`${key}: arquivo, página ou dimensões de recorte inválidos.`, 400);
+    const box = closedRecord(f.box, ["x0", "y0", "x1", "y1"], "Caixa do recorte");
     if (Object.values(box).length !== 4 || Object.values(box).some((n) => typeof n !== "number" || !Number.isFinite(n)))
-      fail(`${key}: caixa do fragmento inválida.`, 400);
+      fail(`${key}: caixa do recorte inválida.`, 400);
     const b = box as CropBox;
     const page = pages[(f.page as number) - 1];
-    const scale = CROP_DPI / 72;
+    const scale = rule.dpi / 72;
     if (
       b.x0 < 0 || b.y0 < 0 || b.x1 <= b.x0 || b.y1 <= b.y0 ||
       b.x1 > page.width + 0.01 || b.y1 > page.height + 0.01 ||
@@ -340,7 +361,7 @@ export function parseCropFragments(
     )
       fail(`${key}: caixa fora da página ou incompatível com os pixels.`, 400);
     const region = JSON.stringify([f.page, b]);
-    if (seen.has(region)) fail(`${key}: fragmento repetido.`, 400);
+    if (seen.has(region)) fail(`${key}: recorte repetido.`, 400);
     seen.add(region);
     return {
       file,

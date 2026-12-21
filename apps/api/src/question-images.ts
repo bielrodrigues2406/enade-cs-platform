@@ -153,8 +153,8 @@ async function publicImage(sha256: string): Promise<StoredImage | null> {
 }
 
 /**
- * Demais recortes, com sessão: de versão publicada, de discursiva publicada
- * ou de rascunho (somente curadoria).
+ * Demais recortes, com sessão: de versão publicada, de figura da leitura
+ * conferida, de discursiva publicada ou de rascunho (somente curadoria).
  */
 async function sessionImage(sha256: string, identityId: string): Promise<StoredImage | null> {
   return (
@@ -162,6 +162,10 @@ async function sessionImage(sha256: string, identityId: string): Promise<StoredI
       `SELECT a.byte_size AS "byteSize" FROM question_asset a WHERE a.sha256=$1 AND (
          EXISTS(SELECT 1 FROM question_version_image i JOIN question_version v ON v.id=i.version_id
                 WHERE i.asset_sha256=a.sha256 AND v.editorial_status='PUBLISHED' AND ${familyEnabledSql("v")})
+         -- Figura da leitura conferida (ADR-021) de questão com versão atual publicada.
+         OR EXISTS(SELECT 1 FROM question_reading_figure f JOIN editorial_question c ON c.id=f.question_id
+                   JOIN question_version v ON v.id=c.current_version_id
+                   WHERE f.asset_sha256=a.sha256 AND v.editorial_status='PUBLISHED' AND ${familyEnabledSql("v")})
          -- Discursiva: enunciado para todos; padrão de resposta só para quem já enviou a resposta.
          OR EXISTS(SELECT 1 FROM discursive_image d WHERE d.asset_sha256=a.sha256 AND d.part='PROMPT')
          OR EXISTS(SELECT 1 FROM discursive_image d JOIN discursive_response r ON r.question_id=d.question_id

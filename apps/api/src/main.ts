@@ -59,6 +59,7 @@ import {
   versionImages,
 } from "./question-images.js";
 import { generatedFigure } from "./generated-publication.js";
+import { readingForVersion } from "./question-reading-view.js";
 import { sourceById, publicExam } from "./source-store.js";
 import { existsSync } from "node:fs";
 import { join, resolve } from "node:path";
@@ -177,6 +178,7 @@ class StudyController {
       options: q.options.map(({ id, text }) => ({ id, text })),
       presentation: q.presentation,
       images: (await versionImages(q.id)).map(imageView),
+      reading: await readingForVersion(q.id),
       figure: q.origin === "AI_GENERATED" ? await generatedFigure(q.id) : null,
       reviewOrigin: q.reviewOrigin,
       provenance: q.examSourceId
