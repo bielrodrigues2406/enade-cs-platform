@@ -58,7 +58,7 @@
 
 | Frente | Tipo | Situação e próxima evidência |
 | --- | --- | --- |
-| Gabarito antecipado | A | Abrir o PR de `codex/previa-da-questao` e repetir a leitura da API em três questões |
+| Gabarito antecipado | A | **Também no ar:** o site entrega a letra da 2021 Q34 sem resposta. Abrir o PR de `codex/previa-da-questao` e repetir a leitura da API em três questões |
 | FECH-1, ENT-CLS1 | M | #147 aprovado, com CI verde. T3 fecha com o #156, se D31 aceitar o recorte recomposto |
 | D32 | E | Sugestão: congelar em 15/01/2027. Depois disso, só defeito |
 | LEIT-1b, LEIT-1c | M | 32 leituras sem conferência. Não bloqueiam com o #156 |
@@ -66,12 +66,12 @@
 | CNT-IMG1 | M | 12 recortes, de 416 kB a 1,2 MB. Medir a maior em 3G antes de recomprimir |
 | PERF-1 | M | Integrado. Não remedido em rede lenta nesta rodada |
 | A11Y-AVISO, #146 | A | #146 aprovado, com CI verde. Falta ouvir em VoiceOver e NVDA |
-| POSCOMP publicado | P | 2018, 2023 a 2026 carregam. 2019 e 2022 falham só no download da SBC: refazer em outra rede |
+| POSCOMP publicado | P (só a edição) | No ar: 2022 a 2026 (343 questões). 2018 carrega na `main` e ainda não está no ar. No preparo local, 2019 e 2022 falharam no download da SBC: conferir as duas no próximo deploy |
 | POSCOMP retido | P (só a edição) | 2009, 2011 e 2015 sem conferência (CONF-POS); 2013 e 2017 fora do ar; 2016 sem retorno desde 12/12 |
 | CONF-ENADE21, PUB-CURSOS | P (só os 5 cursos) | #152 a #155 e #159 com CI verde, esperando integração |
 | GAB-26-UI2 | M | Preliminar do Inep. Conferir o definitivo quando sair |
 | SEO-HOME1 | M | Corrigir o 200 em endereço inexistente |
-| DEPLOY | E | Não consultei o site: a rede daqui não o alcança. Falta conferir a versão no ar e testar a restauração do backup |
+| DEPLOY | E | Li as páginas públicas de `cadernocc.com.br` em 21/12: site e banco respondem, com 246 objetivas do ENADE em 9 edições e 5 edições do POSCOMP. A versão é anterior à `main` atual. Falta testar a restauração do backup |
 | CQ-2 | M | Antes da passagem à fábrica. `main.ts` ainda concentra rotas e estado |
 | BIN-1, D30 | E | Mídia segue em branches próprias |
 | D2, LGL-1 | E | Contato de privacidade e retenção bloqueiam o cadastro, não o estudo |

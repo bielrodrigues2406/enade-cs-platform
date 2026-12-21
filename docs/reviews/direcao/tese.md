@@ -10,7 +10,7 @@
 
 ### 1. Fechar Computação primeiro perde alguma janela de 2027?
 
-Nenhuma irreversível, se Computação for ao ar até fevereiro.
+Nenhuma irreversível, se a versão integrada for ao ar até fevereiro.
 
 | Janela | O que se sabe | Efeito |
 |---|---|---|
@@ -45,7 +45,7 @@ São a mesma coisa com origens diferentes: uma seleção de IDs de questões. **
 
 | Impede qualquer lançamento | Bloqueia só uma edição | Pode vir na semana seguinte |
 |---|---|---|
-| Servidor, domínio e HTTPS | POSCOMP 2019 e 2022: download da SBC falhou no preparo | Tela de leitura conferida (LEIT-1c, D31) |
+| Servidor, domínio e HTTPS (já no ar em `cadernocc.com.br`) | POSCOMP 2019 e 2022: download da SBC falhou no preparo local; 2022 já está no ar | Tela de leitura conferida (LEIT-1c, D31) |
 | Restauração de um backup testada de verdade | POSCOMP 2009, 2011 e 2015: falta conferência independente | Doze recortes pesados (CNT-IMG1) |
 | Aviso de privacidade com contato (LGL-1) | Cinco cursos de TI: só junto do #158 e do #159 | Endereço inexistente responder 404 |
 | Recuperação de senha **ou** a limitação avisada no cadastro (D2) | Gabarito 2026: trocar por definitivo quando o Inep publicar | Fecho do design (D32) |
@@ -107,7 +107,7 @@ O POSCOMP é aplicado online desde pelo menos 2025 ¹. Treinar na tela, com quat
 
 | | |
 |---|---|
-| Quando | Primeira semana de aula depois do lançamento. Em janeiro não há turma |
+| Quando | Primeira semana de aula depois da atualização do site. Em janeiro não há turma |
 | Quem | Um ou dois professores que você conheça, turma de Estruturas de Dados ou Grafos, de 20 a 40 alunos |
 | O que | O professor manda o endereço de uma busca e pede cinco questões até a aula seguinte |
 | Custo de revisão | Zero conteúdo novo. Uma hora para conferir as questões da busca escolhida |
@@ -167,8 +167,8 @@ Redação, idiomas com áudio, certificação e execução de código pedem outr
 | Prazo | Resultado verificável | Parar se |
 |---|---|---|
 | Hoje | PRs #151 a #159 com CI verde e prontos para revisão | — |
-| 7 dias | PRs integrados; POSCOMP 2019 e 2022 baixados ou assumidos como retidos; backup restaurado numa máquina limpa | A restauração falhar: nada vai ao ar |
-| 30 dias | Site no ar com HTTPS, aviso de queda e cadastro desligável; design congelado (D32) | Faltar contato institucional de privacidade: sobe sem cadastro |
+| 7 dias | PRs integrados; POSCOMP 2019 baixado ou assumido como retido; backup restaurado numa máquina limpa | A restauração falhar: nada vai ao ar |
+| 30 dias | Site atualizado com a versão integrada, aviso de queda e cadastro desligável; design congelado (D32) | Faltar contato institucional de privacidade: sobe sem cadastro |
 | 90 dias | A semana com a turma feita e o resultado escrito; piloto de um exame novo decidido com base nele | O professor não pedir a segunda lista: muda o foco para o candidato ao POSCOMP |
 
 ¹ Trecho de resultado de busca (Fundatec, SBC, PROFMAT), página não aberta, 21/12/2026. Confirmar no edital antes de divulgar.

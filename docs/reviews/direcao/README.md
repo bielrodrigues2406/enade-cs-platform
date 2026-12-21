@@ -52,7 +52,7 @@ Revisão do código, sem aprovação formal. Todas foram reunidas numa versão l
 
 | Branch | Parecer |
 | --- | --- |
-| `previa-da-questao` | **Abrir PR primeiro.** Na `main`, a API entrega a letra certa da questão aberta e da seguinte antes da resposta (visto em 2021 Q34, 2011 Q10 e POSCOMP 2023 Q33). Com a branch, não entrega em nenhuma das três |
+| `previa-da-questao` | **Abrir PR primeiro.** Na `main`, a API entrega a letra certa da questão aberta e da seguinte antes da resposta (visto em 2021 Q34, 2011 Q10 e POSCOMP 2023 Q33). A Q34 também aparece assim no site no ar. Com a branch, não entrega em nenhuma das três |
 | `banco-por-assunto` | Boa. Conferir junto do filtro por curso (#158) |
 | `erros-retomar` | Boa. A agenda por dia responde "o que revejo hoje?" |
 | `biblioteca-voltar`, `saidas-do-estudo` | Sem objeção |
