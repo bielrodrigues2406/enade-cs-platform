@@ -1,3 +1,4 @@
+import { programSources } from "./study-program.js";
 import { Body, Controller, Get, HttpCode, Param, Post, Put, Req } from "@nestjs/common";
 import { db } from "./database.js";
 import { fail } from "./api-error.js";
@@ -88,6 +89,7 @@ export class DiscursiveController {
   @Get() async list(@Req() req: ApiRequest) {
     const user = await requireIdentity(req);
     const track = await trackParam(req.query?.track);
+    const sources = await programSources(track, req.query?.program);
     const rows = (await db.query(
       `SELECT q.id,q.year,q.modality,q.number,q.area,q.subject,
          CASE WHEN r.assessment IS NOT NULL THEN 'ASSESSED' WHEN r.submitted_at IS NOT NULL THEN 'SUBMITTED'
@@ -95,8 +97,8 @@ export class DiscursiveController {
          (r.assessment->>'score')::numeric::float AS score
        FROM discursive_question q
        LEFT JOIN discursive_response r ON r.question_id=q.id AND r.owner_id=$1
-       WHERE ${familyEnabledSql("q")} AND ${discursiveInTrackSql("$2", "q")}
-       ORDER BY q.year DESC,q.modality,q.number`, [user.id, track],
+       WHERE ${familyEnabledSql("q")} AND ${discursiveInTrackSql("$2", "q")} AND ($3::uuid[] IS NULL OR q.exam_source_id=ANY($3))
+       ORDER BY q.year DESC,q.modality,q.number`, [user.id, track, sources],
     )).rows;
     return rows.map((row) => ({ ...row, title: title(row) }));
   }

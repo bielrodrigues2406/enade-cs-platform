@@ -1,3 +1,4 @@
+import { programSources } from "./study-program.js";
 import { randomUUID } from "node:crypto";
 import { Body, Controller, Get, HttpCode, Param, Post, Put, Req } from "@nestjs/common";
 import type { PoolClient } from "pg";
@@ -201,21 +202,21 @@ async function reviewErrorsInStudy(client: PoolClient, attemptId: string, owner:
 
 /** Questões de um treino montado do histórico: erros prontos ou erradas de uma tentativa, dentro da trilha. */
 async function focusSelection(
-  client: PoolClient, owner: string, focus: "ERRORS" | "RETRY", retryOf: string | null, track: string | null, retryPart: RetryPart,
+  client: PoolClient, owner: string, focus: "ERRORS" | "RETRY", retryOf: string | null, track: string | null, retryPart: RetryPart, sources: string[] | null,
 ) {
   if (focus === "ERRORS")
     return (await client.query<{ id: string; question_id: string }>(
-      `WITH eligible AS (${eligible("OFFICIAL", "$2")}), latest AS (
+      `WITH eligible AS (${eligible("OFFICIAL", "$2", "$3")}), latest AS (
          SELECT DISTINCT ON (v.question_id) v.question_id,a.option_id=v.correct_option_id AS correct,a.updated_at
          FROM answer a JOIN question_version v ON v.id=a.question_id
          WHERE a.owner_id=$1 AND v.editorial_status='PUBLISHED'
          ORDER BY v.question_id,a.updated_at DESC,v.version_number DESC,v.id)
        SELECT e.id,e.question_id FROM eligible e JOIN latest l ON l.question_id=e.question_id
-       WHERE NOT l.correct AND l.updated_at <= now() - interval '1 day' ORDER BY l.updated_at,e.id LIMIT 30`, [owner, track],
+       WHERE NOT l.correct AND l.updated_at <= now() - interval '1 day' ORDER BY l.updated_at,e.id LIMIT 30`, [owner, track, sources],
     )).rows;
   // Refazer as erradas inclui as geradas de um treino misturado ou só de IA.
   return (await client.query<{ id: string; question_id: string }>(
-    `WITH eligible AS (${eligible("MIXED", "$3")})
+    `WITH eligible AS (${eligible("MIXED", "$3", "$5")})
      SELECT e.id,e.question_id FROM practice_item i
      JOIN practice_attempt p ON p.id=i.attempt_id
      JOIN question_version v ON v.id=i.version_id
@@ -226,7 +227,7 @@ async function focusSelection(
          WHEN 'UNANSWERED' THEN i.option_id IS NULL
          ELSE i.option_id IS NULL OR i.option_id<>v.correct_option_id
        END
-     ORDER BY i.position LIMIT 30`, [owner, retryOf, track, retryPart],
+     ORDER BY i.position LIMIT 30`, [owner, retryOf, track, retryPart, sources],
   )).rows;
 }
 
@@ -395,27 +396,36 @@ function parseStartPracticeBody(data: Record<string, unknown>, areaNames: string
   };
 }
 
+/** Um reenvio da mesma chave não pode recuperar um treino de outro curso. */
+async function sameProgram(client: PoolClient, attemptId: string, sources: string[]) {
+  const { rows } = await client.query(
+    `SELECT 1 FROM practice_item i JOIN question_version v ON v.id=i.version_id
+     WHERE i.attempt_id=$1 AND (v.exam_source_id IS NULL OR NOT (v.exam_source_id=ANY($2::uuid[]))) LIMIT 1`,
+    [attemptId, sources]);
+  return rows.length === 0;
+}
+
 async function sameSelection(client: PoolClient, attemptId: string, ids: string[]) {
   const items = await client.query<{ version_id: string }>(
     "SELECT version_id FROM practice_item WHERE attempt_id=$1 ORDER BY position", [attemptId]);
   return items.rows.length === ids.length && items.rows.every((row, i) => row.version_id === ids[i]);
 }
 
-async function practiceSelection(client: PoolClient, owner: string, input: StartPracticeInput, track: string | null) {
-  if (input.focus) return focusSelection(client, owner, input.focus, input.retryOf, track, input.retryPart);
+async function practiceSelection(client: PoolClient, owner: string, input: StartPracticeInput, track: string | null, sources: string[] | null) {
+  if (input.focus) return focusSelection(client, owner, input.focus, input.retryOf, track, input.retryPart, sources);
   type Selected = { id: string; question_id: string };
   // Revalidar as versões na criação. Nunca substituir uma questão retirada por outra.
   if (input.catalogIds) {
     return (await client.query<Selected>(
-      `WITH eligible AS (${eligible("OFFICIAL_ONLY", "$3")})
+      `WITH eligible AS (${eligible("OFFICIAL_ONLY", "$3", "$4")})
        SELECT e.id,e.question_id FROM unnest($1::text[]) WITH ORDINALITY picked(id,n)
        JOIN eligible e ON e.id=picked.id WHERE ($2::text IS NULL OR e.topic=$2) ORDER BY picked.n`,
-      [input.catalogIds, input.area, track])).rows;
+      [input.catalogIds, input.area, track, sources])).rows;
   }
   return (await client.query<Selected>(
-    `WITH eligible AS (${eligible(input.source, "$4")}) SELECT e.id,e.question_id FROM eligible e
+    `WITH eligible AS (${eligible(input.source, "$4", "$5")}) SELECT e.id,e.question_id FROM eligible e
       WHERE ($1::text IS NULL OR e.topic=$1) ORDER BY ${SEEN.replaceAll("$OWNER", "$3")},random() LIMIT $2`,
-    [input.area, input.size, owner, track],
+    [input.area, input.size, owner, track, sources],
   )).rows;
 }
 
@@ -435,13 +445,14 @@ function sourceCounts(table: "official_only" | "generated") {
 export class PracticeController {
   @Get()
   async availability(@Req() req: ApiRequest) {
-    const user = await requireIdentity(req); noQuery(req, ["track"]);
+    const user = await requireIdentity(req); noQuery(req, ["track", "program"]);
     const track = await trackParam(req.query?.track);
+    const sources = await programSources(track, req.query?.program);
     const areas = await trackAreas(track);
     const data = (await db.query(
-      `WITH eligible AS (${eligible("OFFICIAL", "$3")}),
+      `WITH eligible AS (${eligible("OFFICIAL", "$3", "$5")}),
       official_only AS (SELECT * FROM eligible WHERE origin='OFFICIAL'),
-      generated AS (${eligible("GENERATED", "$3")}), owned AS (
+      generated AS (${eligible("GENERATED", "$3", "$5")}), owned AS (
         SELECT ${ATTEMPT_FIELDS} FROM practice_attempt p WHERE p.owner_id=$1
       )
       SELECT json_build_object(
@@ -461,17 +472,18 @@ export class PracticeController {
           SELECT id,state,size,area,kind,"formatYear","fromCatalog",focus,"retryPart",source,track,"createdAt","finishedAt",answered FROM owned
           WHERE state='COMPLETED' ORDER BY "finishedAt" DESC,id DESC LIMIT 5
         ) a),'[]'::json)
-      ) AS availability`, [user.id, areas.map((a) => a.name), track, areas.map((a) => a.slug)],
+      ) AS availability`, [user.id, areas.map((a) => a.name), track, areas.map((a) => a.slug), sources],
     )).rows[0].availability;
     // Erros do estudo livre: os prontos viram um treino próprio ("Treinar meus erros").
-    return { ...data, errors: await errorCounts(user.id, track) };
+    return { ...data, errors: await errorCounts(user.id, track, sources) };
   }
 
   @Post()
   async start(@Req() req: ApiRequest, @Body() body: unknown) {
     await requireIdentity(req); noQuery(req);
-    const data = closed(body, ["requestId", "size", "area", "timed", "focus", "retryOf", "retryPart", "source", "track", "catalogIds"]);
+    const data = closed(body, ["requestId", "size", "area", "timed", "focus", "retryOf", "retryPart", "source", "track", "catalogIds", "program"]);
     const track = await trackParam(data.track);
+    const sources = await programSources(track, data.program);
     const areaNames = (await trackAreas(track)).map((area) => area.name);
     const input = parseStartPracticeBody(data, areaNames);
     const client = await db.connect();
@@ -487,6 +499,7 @@ export class PracticeController {
           || previous.retryOf !== input.retryOf || previous.retryPart !== input.retryPart
           || previous.focus !== input.focus || previous.source !== input.source || Boolean(previous.deadlineAt) !== input.timed
           || previous.track !== track || previous.fromCatalog !== !!input.catalogIds
+          || (sources && !await sameProgram(client, previous.id, sources))
           || (input.catalogIds && !await sameSelection(client, previous.id, input.catalogIds)))
           fail("Esta solicitação já iniciou um treino com outra configuração.", 409);
         const dto = await view(client, previous);
@@ -499,11 +512,11 @@ export class PracticeController {
       if (!input.catalogIds && !input.focus && input.area !== null && !AREA_SIZES.includes(targetSize)) {
         // Fora de 3/5/10/20/30, só vale "todas da área": o tamanho é o total publicado dela.
         const available = (await client.query(
-          `WITH eligible AS (${eligible(input.source, "$2")}) SELECT count(*)::integer AS n FROM eligible WHERE topic=$1`,
-          [input.area, track])).rows[0].n;
+          `WITH eligible AS (${eligible(input.source, "$2", "$3")}) SELECT count(*)::integer AS n FROM eligible WHERE topic=$1`,
+          [input.area, track, sources])).rows[0].n;
         if (targetSize !== available) fail("Escolha 3, 5, 10, 20, 30 ou todas as questões da área.", 400);
       }
-      const selected = await practiceSelection(client, user.id, input, track);
+      const selected = await practiceSelection(client, user.id, input, track, sources);
       if (input.catalogIds && selected.length !== targetSize)
         fail("O acervo mudou. Atualize a seleção antes de começar.", 409);
       if (input.focus && !selected.length)

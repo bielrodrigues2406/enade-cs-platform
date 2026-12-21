@@ -1,3 +1,4 @@
+import { programEditions } from "./study-program.js";
 import { Controller, Get, Query } from "@nestjs/common";
 import { fail } from "./api-error.js";
 import { db } from "./database.js";
@@ -173,7 +174,7 @@ function readTrack(index: SearchIndex, value: unknown): string | null {
 export class SearchController {
   @Get() async search(
     @Query("q") q: unknown, @Query("track") track: unknown, @Query("resolved") resolved: unknown,
-    @Query("page") page: unknown, @Query("after") after: unknown,
+    @Query("page") page: unknown, @Query("after") after: unknown, @Query("program") program?: unknown,
   ): Promise<SearchResult> {
     const query = readQuery(q);
     if (resolved !== undefined && resolved !== "1") fail("Filtro de resolução inválido.", 400);
@@ -183,6 +184,11 @@ export class SearchController {
     }
     const index = await searchIndex();
     const cursor = page === "1" ? after ?? null : undefined;
-    return searchView(index, query, readTrack(index, track), resolved === "1", cursor);
+    const id = readTrack(index, track);
+    const editions = await programEditions(id, program);
+    if (!editions) return searchView(index, query, id, resolved === "1", cursor);
+    const paths = new Set(editions.map(e => e.path));
+    const questions = index.questions.filter(q => paths.has(q.editionPath));
+    return searchView({ ...index, questions, suggestions: new Map() }, query, id, resolved === "1", cursor);
   }
 }

@@ -149,14 +149,14 @@ export async function listTracks(id: string | null = null): Promise<Track[]> {
   return rows.map(toTrack);
 }
 
-async function areaCounts(track: string): Promise<TrackArea[]> {
+async function areaCounts(track: string, sources: string[] | null): Promise<TrackArea[]> {
   const counts = (await db.query<{ topic: string; official: number; authored: number; generated: number }>(
     `SELECT e.topic,
        count(*) FILTER (WHERE e.origin='OFFICIAL')::int AS official,
        count(*) FILTER (WHERE e.origin='AUTHOR_CREATED' AND NOT v.demonstration)::int AS authored,
        count(*) FILTER (WHERE e.origin='AI_GENERATED')::int AS generated
-     FROM (${eligible("MIXED", "$1")}) e JOIN question_version v ON v.id=e.id
-     GROUP BY e.topic`, [track],
+     FROM (${eligible("MIXED", "$1", "$2")}) e JOIN question_version v ON v.id=e.id
+     GROUP BY e.topic`, [track, sources],
   )).rows;
   const byTopic = new Map(counts.map((row) => [row.topic, row]));
   return (await trackAreas(track)).map((area) => {
@@ -196,16 +196,19 @@ async function editionPaths(track: string): Promise<Map<string, string>> {
 }
 
 /** Dossiê da página da trilha; 404 se não existir ou se a família estiver desligada. */
-export async function trackDossier(id: string): Promise<TrackDossier> {
+export async function trackDossier(id: string, sources: string[] | null = null): Promise<TrackDossier> {
   const [track] = await listTracks(id);
   if (!track) return fail("Trilha não encontrada.", 404);
-  const [areas, trackFormats, trackEditions, paths] = await Promise.all([areaCounts(id), formats(id), editions(id), editionPaths(id)]);
+  const [areas, trackFormats, trackEditions, paths] = await Promise.all([areaCounts(id, sources), formats(id), editions(id), editionPaths(id)]);
+  const selected = trackEditions.filter(e => !sources || sources.includes(e.id));
+  const years = selected.map(e => e.year);
   return {
     track,
     pageTitle: pageTitles.track(track.name),
     areas,
-    formats: trackFormats,
-    editions: trackEditions.map((edition) => ({ ...edition, path: paths.get(edition.id) ?? null })),
-    years: track.years,
+    formats: sources ? trackFormats.filter(f => selected.some(e =>
+      e.year >= f.yearFrom && e.year <= f.yearTo && (!f.modality || f.modality === e.modality))) : trackFormats,
+    editions: selected.map((edition) => ({ ...edition, path: paths.get(edition.id) ?? null })),
+    years: sources && years.length ? { first: Math.min(...years), last: Math.max(...years) } : track.years,
   };
 }
