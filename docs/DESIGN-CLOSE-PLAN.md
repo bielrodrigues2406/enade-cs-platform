@@ -9,7 +9,7 @@ Estado em 19/12/2026. O plano foi escrito em 17/12 como proposta; a tabela abaix
 | Decisões (§2) | D29 tomada: o #127 seguiu a opção A. D30, D31 e o prazo de D32 continuam pendentes |
 | INT-1 (§4) | Entregue no #127 (`5c4c8ad`, 18/12), com R1–R4 |
 | MOV-1 (§5) | Entregue nos #134 e #135, que entraram na `main` pelo #137 (`8a3b2dd`, 19/12) |
-| LEIT-1 (§6) | LEIT-1a em revisão: [ADR-021](ADR-021-structured-question-reading.md), migration 046 e piloto sem conferência. LEIT-1b confere o piloto; LEIT-1c depende de D31 |
+| LEIT-1 (§6) | LEIT-1a em revisão: [ADR-021](ADR-021-structured-question-reading.md), migration 046 e piloto sem conferência. LEIT-1b confere o piloto; LEIT-1c depende de D31. O LEIT-2 ([ADR-022](ADR-022-recomposed-crop.md)) recompõe o próprio recorte e atende as questões sem texto conferido |
 | Congelamento (§7) | T2 passou no #127. T4, T5 e T6 passaram no #140, integrado em 19/12 (`ac583c5`). T1 espera o ENT-CLS1, porque a volta do visitante com retomada ainda salta. T3 espera o LEIT-1c |
 | TEST-1 (§8 e Apêndice A) | Retirado por Gabriel em 18/12. O texto fica como registro |
 | Regras de processo (§9) | Os itens 1 e 2 passaram ao fluxo rápido (D34, [COLLABORATION §6](COLLABORATION.md#6-revisão-e-integração-fluxo-rápido-d34)). Gabriel retirou as rodadas de avaliação por IA (item 3) em 18/12 |
