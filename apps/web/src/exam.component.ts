@@ -21,7 +21,7 @@ import { DiscursiveComponent } from "./discursive.component";
 import type {
   Edition, EditionList, FormatAvailability, PracticeAvailability, PracticeView, PracticeItem, PracticeAnswer, PracticeSource,
 } from "./exam.types";
-import { formatMinutesLabel, modalityLabel, supportsEnade2026Format, withTrackParam } from "./exam-tracks";
+import { formatMinutesLabel, courseLabel, supportsEnade2026Format, withTrackParam } from "./exam-tracks";
 import { AREA_SIMULATION_LIMIT, attemptLabel, chooseAreaSimulation, type PracticeRequest } from "./practice-request";
 import { keyLabel } from "./public-pages";
 
@@ -143,10 +143,11 @@ export class ExamComponent {
   blockedEdition = signal<Edition | null>(null);
   /** Filtro por curso na seção Provas completas ("" = todas). */
   editionFilter = signal("");
-  editionModalities = computed(() => [...new Set((this.editions()?.editions ?? []).map((e) => e.modality))]);
+  readonly editionCourse = (edition: Pick<Edition, "modality"> & { area?: string }) => courseLabel(edition.modality, edition.area);
+  editionCourses = computed(() => [...new Set((this.editions()?.editions ?? []).map(this.editionCourse))]);
   visibleEditions = computed(() => {
     const filter = this.editionFilter();
-    return (this.editions()?.editions ?? []).filter((e) => !filter || e.modality === filter);
+    return (this.editions()?.editions ?? []).filter((e) => !filter || this.editionCourse(e) === filter);
   });
   discursiveOpen = signal<string | null>(null);
   now = signal(Date.now());
@@ -495,9 +496,6 @@ export class ExamComponent {
 
   readonly keyLabel = keyLabel;
 
-  modalityLabel(modality: string) {
-    return modalityLabel(modality);
-  }
   reviewDiscursive(id: string) {
     this.reviewing.set(true); this.openDiscursiveItem(id);
   }
@@ -662,7 +660,7 @@ export class ExamComponent {
       const block = this.discursiveOpen() ? "Discursiva" : this.position() <= 15 ? "Formação Geral" : "Componente específico";
       return { name: attemptLabel(data), detail: block };
     }
-    if (data.edition) return { name: `${data.edition.examFamily} ${data.edition.year}`, detail: modalityLabel(data.edition.modality) };
+    if (data.edition) return { name: `${data.edition.examFamily} ${data.edition.year}`, detail: this.editionCourse(data.edition) };
     const source = this.current()?.question.provenance;
     if (data.fromCatalog && source) return { name: source.exam.examFamily + " " + source.exam.year, detail: attemptLabel(data) };
     return { name: attemptLabel(data), detail: data.deadlineAt ? "com cronômetro" : "sem cronômetro" };
