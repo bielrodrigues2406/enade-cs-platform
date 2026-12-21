@@ -2,7 +2,7 @@ import { ReadingBlocksComponent } from "./reading-blocks.component";
 import { ReadingLayout, conferredReading, type QuestionReading } from "./question-reading";
 import { OriginalZoomComponent } from "./original-zoom.component";
 import { optionLetter } from "./question-options";
-import { Component, ElementRef, inject, input, viewChild, Input, OnChanges, signal, type TemplateRef, type SimpleChanges } from "@angular/core";
+import { afterNextRender, Component, ElementRef, inject, Injector, input, Input, OnChanges, signal, type SimpleChanges, type TemplateRef, viewChild } from "@angular/core";
 import { NgTemplateOutlet } from "@angular/common";
 import { modalityLabel } from "./exam-tracks";
 import { originLabel } from "./origin-label";
@@ -94,9 +94,15 @@ export class QuestionContentComponent implements OnChanges {
   readonly zoomLabel = input("Alternativas");
   private readonly trigger = viewChild<ElementRef<HTMLButtonElement>>("originalTrigger");
 
+  private readonly textTrigger = viewChild<ElementRef<HTMLButtonElement>>("textTrigger");
+  private readonly injector = inject(Injector);
+
   restoreFocus() {
-    // Ao girar a tela, o botão que abriu o diálogo pode ter saído do DOM.
-    this.trigger()?.nativeElement.focus();
+    afterNextRender(() => {
+      if (document.activeElement === document.body) {
+        (this.trigger() ?? this.textTrigger())?.nativeElement.focus();
+      }
+    }, { injector: this.injector });
   }
 
   readonly compact = inject(ReadingLayout).compact;
@@ -106,6 +112,7 @@ export class QuestionContentComponent implements OnChanges {
   readonly loadedOriginal = signal("");
 
   unavailable(url: string) {
+    if (this.trigger()?.nativeElement === document.activeElement) this.restoreFocus();
     this.failed.update(urls => [...urls, url]);
   }
   readonly optionLetter = optionLetter;

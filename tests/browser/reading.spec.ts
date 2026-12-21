@@ -110,15 +110,39 @@ test("leitura conferida preserva a rolagem, a escolha e o acesso ao original", a
   await expect(page.getByRole("radio").first()).toHaveAccessibleDescription("Riscada");
   await page.getByRole("radio", { name: /Alternativa B.*TEST ONLY leitura B/ }).check();
   await original.click();
-  await page.setViewportSize({ width: 768, height: 1024 });
+  const zoom = page.getByRole("dialog", { name: "Questão ampliada" });
+  await zoom.getByRole("button", { name: "Alternativas" }).click();
+  const selected = zoom.getByRole("radio", { name: /Alternativa B/ });
+  await selected.focus();
+  await page.setViewportSize({ width: 844, height: 390 });
+  await expect(zoom).toHaveCSS("width", "844px");
+  await expect(selected).toBeFocused();
+  await expect(selected).toBeChecked();
+  await page.keyboard.press("Escape");
   await expect(page.locator("app-question-content .question-sheet")).toBeAttached();
   await expect(prompt).toBeHidden();
-  await page.keyboard.press("Escape");
   await expect(page.getByRole("button", { name: "Ampliar original" })).toBeFocused();
   await expect(page.getByRole("radio", { name: "Alternativa B", exact: true })).toBeChecked();
   await page.getByRole("button", { name: "Ler em texto" }).click();
   await expect(prompt).toBeVisible();
   await expect(page.getByText(ocr, { exact: true })).toBeHidden();
+});
+
+test("girar com a figura aberta mantém o foco e a resposta até fechar o visor", async ({ page }) => {
+  await open(page, "CONFERRED");
+  await page.getByRole("button", { name: "Ampliar figura" }).click();
+  const viewer = page.getByRole("dialog", { name: "Figura ampliada" });
+  await viewer.getByRole("button", { name: "Alternativas" }).click();
+  const choice = viewer.getByRole("radio", { name: /Alternativa B/ });
+  await choice.check();
+  await choice.focus();
+  await page.setViewportSize({ width: 768, height: 1024 });
+  await expect(viewer).toHaveCSS("width", "768px");
+  await expect(choice).toBeFocused();
+  await expect(choice).toBeChecked();
+  await page.keyboard.press("Escape");
+  await expect(page.getByRole("button", { name: "Ampliar original" })).toBeFocused();
+  await expect(page.getByRole("radio", { name: "Alternativa B", exact: true })).toBeChecked();
 });
 
 test("o visor avisa se a imagem original falha e conserva o acesso ao texto", async ({ page }) => {
@@ -129,6 +153,9 @@ test("o visor avisa se a imagem original falha e conserva o acesso ao texto", as
   await expect(viewer.getByRole("alert")).toContainText("Não foi possível carregar");
   await viewer.getByRole("button", { name: "Texto" }).click();
   await expect(viewer.getByText(title)).toBeVisible();
+  await page.setViewportSize({ width: 844, height: 390 });
+  await page.keyboard.press("Escape");
+  await expect(page.getByRole("button", { name: "Ler em texto" })).toBeFocused();
 });
 
 test("a correção compara a leitura, sem mostrar a transcrição bruta", async ({ page }) => {
@@ -144,7 +171,12 @@ test("a correção compara a leitura, sem mostrar a transcrição bruta", async 
   const viewer = page.getByRole("dialog", { name: "Figura ampliada" });
   await viewer.getByRole("button", { name: "Resposta", exact: true }).click();
   await expect(viewer.locator(".comparison")).toContainText("TEST ONLY leitura B");
-  await viewer.getByRole("button", { name: /A Gabarito/ }).press("Enter");
+  const key = viewer.getByRole("button", { name: /A Gabarito/ });
+  await key.focus();
+  await page.setViewportSize({ width: 844, height: 390 });
+  await expect(viewer).toHaveCSS("width", "844px");
+  await expect(key).toBeFocused();
+  await key.press("Enter");
   await expect(viewer.locator(".comparison")).not.toContainText("TEST ONLY leitura B");
 });
 

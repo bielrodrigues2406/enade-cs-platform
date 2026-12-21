@@ -39,8 +39,26 @@ export class ReadingLayout {
   private readonly media = matchMedia("(width < 768px)");
   readonly compact = signal(this.media.matches);
 
+  // O visor se adapta ao espaço por CSS. Só troque o enunciado e a folha
+  // depois de fechar, para não destruir o diálogo ou o rádio com foco.
+  private viewer?: HTMLDialogElement;
+
+  opened(viewer: HTMLDialogElement) {
+    this.viewer = viewer;
+  }
+
+  closed(viewer: HTMLDialogElement) {
+    if (viewer !== this.viewer) return false;
+    this.viewer = undefined;
+    const changed = this.compact() !== this.media.matches;
+    this.compact.set(this.media.matches);
+    return changed;
+  }
+
   constructor() {
-    const update = () => this.compact.set(this.media.matches);
+    const update = () => {
+      if (!this.viewer) this.compact.set(this.media.matches);
+    };
     this.media.addEventListener("change", update);
     inject(DestroyRef).onDestroy(() => this.media.removeEventListener("change", update));
   }

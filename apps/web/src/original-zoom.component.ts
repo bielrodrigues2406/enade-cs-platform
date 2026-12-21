@@ -1,3 +1,4 @@
+import { ReadingLayout } from "./question-reading";
 import { NgTemplateOutlet } from "@angular/common";
 import { ChangeDetectorRef, Component, ElementRef, TemplateRef, inject, input, linkedSignal, output, signal, viewChild } from "@angular/core";
 
@@ -16,13 +17,23 @@ export class OriginalZoomComponent {
   readonly images = input.required<readonly Fragment[]>();
   readonly failed = linkedSignal({ source: this.images, computation: () => new Set<string>() });
   readonly lostTrigger = output<void>();
+  private readonly layout = inject(ReadingLayout);
+  private active?: HTMLDialogElement;
   private opener?: HTMLElement;
 
   close() {
     this.panel.set(null);
-    if (this.opener && !this.opener.isConnected) this.lostTrigger.emit();
+    const rotated = this.active && this.layout.closed(this.active);
+    if (rotated || (this.opener && !this.opener.isConnected)) this.lostTrigger.emit();
+    this.active = undefined;
     this.opener = undefined;
   }
+
+  ngOnDestroy() {
+    // Confirmar no visor substitui a questão pela correção sem emitir close.
+    if (this.active) this.layout.closed(this.active);
+  }
+
   readonly transcript = input<TemplateRef<unknown> | null>(null);
   readonly action = input<TemplateRef<unknown> | null>(null);
   readonly actionLabel = input("Alternativas");
@@ -52,6 +63,8 @@ export class OriginalZoomComponent {
     this.opener = tap?.currentTarget instanceof HTMLElement ? tap.currentTarget : undefined;
     this.opener?.focus({ preventScroll: true });
     dialog.showModal();
+    this.active = dialog;
+    this.layout.opened(dialog);
     // Um toque já aponta a região. Ao abrir pelo botão, priorizar a primeira linha.
     const pointed = tap?.currentTarget instanceof HTMLImageElement;
     this.scale.set(viewport.clientWidth < 700 ? (pointed ? 150 : 200) : 100);

@@ -101,7 +101,7 @@
           <ng-container [ngTemplateOutlet]="examSource" />
         }
         <span class="question-tools">
-          <button type="button" class="text-button" [attr.aria-expanded]="reading()" [attr.aria-controls]="'reading-' + q.id" (click)="toggleReading()">Ler em texto</button>
+          <button #textTrigger type="button" class="text-button" [attr.aria-expanded]="reading()" [attr.aria-controls]="'reading-' + q.id" (click)="toggleReading()">Ler em texto</button>
           @if (!failed().length) { <button #originalTrigger type="button" aria-haspopup="dialog" class="text-button" (click)="zoom.open($event)">Ampliar original</button> }
         </span>
       </figcaption>
@@ -120,7 +120,7 @@
   <ng-template #checked let-inline>
     @if (checkedText; as text) {
       <p class="question-reading-note">Transcrição automatizada do PDF oficial, conferida por agentes, sem revisão humana. Em caso de divergência, vale o original.</p>
-      <app-reading-blocks [blocks]="text.blocks" [figures]="text.figures" [zoomFigures]="!!inline"
+      <app-reading-blocks [blocks]="text.blocks" [figures]="text.figures" [zoomFigures]="!!inline" (lostTrigger)="restoreFocus()"
         [action]="zoomAction()" [actionLabel]="zoomLabel()" />
       @if (!inline || !assistReading) {
         @for (option of text.options; track option.letter) {
