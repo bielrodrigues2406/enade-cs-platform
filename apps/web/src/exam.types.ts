@@ -32,7 +32,7 @@ export type AttemptSummary = {
 };
 export type Edition = {
   cover?: CoverImage | null;
-  id: string; year: number; modality: string; title: string; officialUrl: string;
+  id: string; year: number; modality: string; area: string; title: string; officialUrl: string;
   examFamily: string;
   track?: string | null;
   minutes?: number | null;
@@ -96,7 +96,7 @@ export type PracticeView = AttemptSummary & {
     /** Blocos definidos pelo exam_blueprint da edição (migration 035). */
     byBlueprintBlock?: BlueprintBlockResult[];
   }) | null;
-  edition?: { year: number; modality: string; title: string; officialUrl: string; examFamily: string } | null;
+  edition?: { year: number; modality: string; area?: string; title: string; officialUrl: string; examFamily: string } | null;
   discursive?: { id: string; number: number }[];
 };
 

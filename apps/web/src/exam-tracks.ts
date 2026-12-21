@@ -148,6 +148,15 @@ export function modalityLabel(modality: string): string {
   return MODALITIES[modality] ?? modality;
 }
 
+/**
+ * O que distingue um caderno dos outros do mesmo ano: o nome do curso. Em Ciência
+ * da Computação quem distingue é a habilitação, e fora da graduação, a modalidade.
+ */
+export function courseLabel(modality: string, area?: string | null): string {
+  const named = area && area !== "Ciência da Computação" && ["BACHARELADO", "LICENCIATURA", "CST"].includes(modality);
+  return named ? area : modalityLabel(modality);
+}
+
 /** Duração legível a partir dos minutos do exam_blueprint (ex.: 240 -> "4 h"), ou null quando ausente. */
 export function formatMinutesLabel(minutes: number | null | undefined): string | null {
   if (!minutes || minutes <= 0) return null;

@@ -26,7 +26,7 @@ export const EDITION_MINUTES = 240;
 export const MIN_OBJECTIVES = 10;
 
 type Edition = {
-  id: string; year: number; modality: string; title: string; officialUrl: string;
+  id: string; year: number; modality: string; area: string; title: string; officialUrl: string;
   examFamily: string;
   /** Trilha da família e do curso da prova (ADR-018). */
   track: string | null;
@@ -43,7 +43,7 @@ export function missingNumbers(numbers: number[]) {
 async function editions(track: string | null): Promise<Edition[]> {
   return (await db.query<Edition>(
     `WITH eligible AS (${ELIGIBLE})
-     SELECT s.id,s.year,s.modality,s.title,s.official_url AS "officialUrl",s.exam_family_id AS "examFamily",
+     SELECT s.id,s.year,s.modality,s.area,s.title,s.official_url AS "officialUrl",s.exam_family_id AS "examFamily",
        t.id AS track,b.minutes,b.question_count AS "questionCount",
        count(*)::int AS objectives,count(*) FILTER (WHERE e.topic='Formação Geral')::int AS general,
        (SELECT count(*)::int FROM discursive_question d WHERE d.exam_source_id=s.id) AS discursive,
@@ -53,7 +53,7 @@ async function editions(track: string | null): Promise<Edition[]> {
      CROSS JOIN LATERAL exam_blueprint_for(${BLUEPRINT_KEY}) b
      WHERE e.origin='OFFICIAL' AND ($2::text IS NULL OR t.id=$2)
      GROUP BY s.id,t.id,b.minutes,b.question_count HAVING count(*) >= $1
-     ORDER BY s.year DESC,s.modality`, [MIN_OBJECTIVES, track],
+     ORDER BY s.year DESC,s.modality,s.area`, [MIN_OBJECTIVES, track],
   )).rows;
 }
 

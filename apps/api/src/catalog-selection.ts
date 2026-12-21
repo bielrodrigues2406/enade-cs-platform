@@ -60,7 +60,7 @@ export function filteredQuestions(filters: CatalogSelection) {
       SELECT q.id,q.title,q.topic,COALESCE(q.subject,q.topic) AS subject,q.prompt,q.origin,q.author_credit AS "authorCredit",q.demonstration,
         q.version_number AS "versionNumber",q.source_question_number AS "questionNumber",
         CASE WHEN q.topic=ANY(${areaNames}::text[]) THEN q.topic ELSE NULL END AS area,
-        s.year,s.modality,s.id AS "editionId",s.exam_family_id AS "familyId",
+        s.year,s.modality,s.area AS course,s.id AS "editionId",s.exam_family_id AS "familyId",
         EXISTS(SELECT 1 FROM answer a WHERE a.question_id=q.id AND a.owner_id=${owner}) AS answered
       FROM editorial_question c
       JOIN question_version q ON q.id=c.current_version_id
