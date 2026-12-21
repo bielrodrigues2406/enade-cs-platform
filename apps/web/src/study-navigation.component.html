@@ -15,12 +15,13 @@
     </div>
     @if (track(); as open) {
       @if (marker(); as mark) {
-        <button class="folder marker" type="button" [disabled]="disabled()" (click)="close(); resume.emit(mark.path)"
-            [attr.aria-label]="'Continuar · ' + mark.year + ' · Q' + mark.number" [title]="'Continuar · ' + mark.year + ' · Questão ' + mark.number">
-          <span class="tab">Em aberto</span>
+        @let action = mark.goTo.review ? "Rever resposta" : "Continuar";
+        <button class="folder marker" type="button" [disabled]="disabled()" (click)="close(); resume.emit(mark.goTo.path)"
+            [attr.aria-label]="action + ' · ' + mark.year + ' · Q' + mark.goTo.number" [title]="action + ' · ' + mark.year + ' · Questão ' + mark.goTo.number">
+          <span class="tab">{{ mark.goTo.review ? "Respondida" : "Em aberto" }}</span>
           <span class="year">{{ open.family.name }} {{ mark.year }}</span>
-          <strong>Questão {{ mark.number }}</strong>
-          <span class="action">Continuar <span aria-hidden="true">→</span></span>
+          <strong>Questão {{ mark.goTo.number }}</strong>
+          <span class="action">{{ action }} <span aria-hidden="true">→</span></span>
           @if (mark.coverUrl) {
             <img #cover [src]="mark.coverUrl" alt="" (error)="cover.hidden = true" />
           }

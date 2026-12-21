@@ -8,7 +8,10 @@
       @if (bookmark(); as last) {
         <h1 class="continue-title" id="in-title">{{ last.title }}</h1>
         <p class="continue-reference">{{ last.reference }}</p>
-        <button class="continue-study" (click)="resume.emit(last.id)">{{ last.completed ? 'Rever resposta' : 'Continuar' }} <span aria-hidden="true">→</span></button>
+        <button class="continue-study" (click)="continueStudy(last)">{{ last.review ? 'Rever resposta' : 'Continuar' }} <span aria-hidden="true">→</span></button>
+        @if (last.previous; as answered) {
+          <button type="button" class="text-button continue-previous" (click)="navigate.emit(answered.path)">Rever a questão {{ answered.number }}</button>
+        }
       } @else {
         @if (courseTrack(); as track) {
           <h1 id="in-title" class="course-name">{{ track.name }}</h1>

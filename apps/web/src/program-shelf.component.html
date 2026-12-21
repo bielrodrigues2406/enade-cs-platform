@@ -5,8 +5,8 @@
       <h1 id="in-title">{{ course.name }}</h1>
       @if (course.degree) { <p>{{ course.degree }}</p> }
       @if (marker(); as mark) {
-        <a class="resume" [href]="mark.path" (click)="open($event, mark.path)">
-          {{ mark.completed ? "Rever resposta" : "Continuar" }} · {{ mark.year }} · Questão {{ mark.number }} →
+        <a class="resume" [href]="mark.goTo.path" (click)="open($event, mark.goTo.path)">
+          {{ mark.goTo.review ? "Rever resposta" : "Continuar" }} · {{ mark.year }} · Questão {{ mark.goTo.number }} →
         </a>
       }
     </div>

@@ -25,7 +25,7 @@ export class ProgramShelfComponent {
   readonly books = computed(() => this.groups().find(g => g.program.id === this.selected()?.id)?.books ?? []);
   readonly marker = computed(() => {
     const mark = this.history.edition(this.track());
-    return mark && this.books().some(b => mark.path === b.path + "/q" + mark.number && b.numbers.includes(mark.number)) ? mark : null;
+    return mark && this.books().some(b => mark.goTo.path === b.path + "/q" + mark.goTo.number && b.numbers.includes(mark.goTo.number)) ? mark : null;
   });
 
   open(event: MouseEvent, path: string) {

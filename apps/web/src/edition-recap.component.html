@@ -1,10 +1,9 @@
 <section aria-labelledby="resume-title">
   <div class="spread">
     <div>
-      @if (place().completed) { <p class="kicker">Última resposta</p> }
-      <h1 id="resume-title">{{ question()?.subject || question()?.topic || place().title }}</h1>
+      <h1 id="resume-title">{{ target()?.subject || target()?.topic || place().title }}</h1>
       @if (edition(); as book) {
-        <p class="reference">{{ book.shortLabel }} · Questão {{ question()?.number }}</p>
+        <p class="reference">{{ book.shortLabel }} · Questão {{ target()?.number }}</p>
       } @else if (opening()) {
         <p class="reference" aria-hidden="true"></p>
       }
@@ -17,13 +16,11 @@
       <div class="book reserved" aria-hidden="true"></div>
     }
     <div class="actions">
-      @if (place().completed) {
-        @if (next(); as item) {
-          <button class="primary" (click)="revisit(item.versionId)">Questão {{ item.number }} <span aria-hidden="true">→</span></button>
-        }
-        <button type="button" [class]="next() ? 'text-button' : 'primary'" (click)="resume.emit()">Rever resposta</button>
+      @if (next(); as item) {
+        <button class="primary" (click)="revisit(item.versionId)">Continuar <span aria-hidden="true">→</span></button>
+        <button type="button" class="text-button" (click)="resume.emit()">Rever a questão {{ question()?.number }}</button>
       } @else {
-        <button class="primary" (click)="resume.emit()">Continuar <span aria-hidden="true">→</span></button>
+        <button class="primary" (click)="resume.emit()">{{ place().completed ? "Rever resposta" : "Continuar" }} <span aria-hidden="true">→</span></button>
       }
       @if (edition(); as book) {
         <button class="text-button" (click)="navigate.emit(book.path)">Mapa da prova</button>

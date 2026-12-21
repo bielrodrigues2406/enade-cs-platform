@@ -1215,7 +1215,7 @@ class App {
 
   private rememberEdition(question: Question, page: PublicQuestion) {
     // O destino já é a correção, mesmo quando a resposta não bateu com o gabarito.
-    this.resume.record({ kind: "question", id: question.id, title: question.title, path: page.path, completed: !!question.answer,
+    this.resume.record({ kind: "question", id: question.id, title: question.title, path: page.path, completed: !!question.answer, next: page.next?.path ?? null,
       trackId: page.track.id, coverUrl: page.coverUrl, eventIds: this.studySession.events() });
   }
 
@@ -1238,9 +1238,9 @@ class App {
       if (this.publicPage() !== address) return;
       this.stepDirection.set(context.position < (this.publicQuestion()?.position ?? 0) ? -1 : 1);
       const last = this.resume.edition(address.track);
-      if (last?.id === question.id && last.path === context.path) {
-        this.studySession.restore(last.eventIds);
-      }
+      const sameQuestion = last?.id === question.id && last.path === context.path;
+      // Seguir para a próxima continua a mesma passagem pela prova.
+      if (sameQuestion || last?.goTo.path === context.path) this.studySession.restore(last?.eventIds);
       this.question.set(question);
       this.selected = question.answer?.optionId || this.studySession.drafts.get(question.id) || "";
       this.editing.set(false);

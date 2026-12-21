@@ -1,7 +1,7 @@
 import { TrackService } from "./track.service";
 import { Injectable, computed, inject, signal } from "@angular/core";
 
-import { parsePublicAddress } from "./public-pages";
+import { parsePublicAddress, type PublicAddress } from "./public-pages";
 import type { ExamTrack } from "./exam-tracks";
 
 // Continuar de onde parou (PR G): a última questão aberta fora de treino e a
@@ -9,11 +9,15 @@ import type { ExamTrack } from "./exam-tracks";
 // treinos e provas em andamento já vêm do servidor ("Em andamento" no início).
 
 export type ResumePlace =
-  | { kind: "question"; id: string; title: string; at: number; completed?: boolean; path?: string; trackId?: string | null; eventIds?: string[]; coverUrl?: string | null }
+  | { kind: "question"; id: string; title: string; at: number; completed?: boolean; path?: string; next?: string | null; trackId?: string | null; eventIds?: string[]; coverUrl?: string | null }
   | { kind: "lesson"; slug: string; concept: string; title: string; area: string; at: number };
 type NewPlace = Omit<Extract<ResumePlace, { kind: "lesson" }>, "at">
   | (Omit<Extract<ResumePlace, { kind: "question" }>, "at"> &
       ({ path: string; trackId: string } | { path?: never }));
+
+/** Onde o estudo continua. `review` só no fim da prova, quando resta a correção da última resposta. */
+export type Destination = { path: string; number: number; review: boolean };
+type QuestionAddress = Extract<PublicAddress, { kind: "question" }>;
 
 const PREFIX = "enade:resume:";
 
@@ -80,7 +84,10 @@ export class ResumeService {
 
   private editionKey(trackId: string) { return `${this.key}:edition:${trackId}`; }
 
-  /** Um marcador por trilha. Só ofereça endereços públicos da prova ainda disponível. */
+  /**
+   * Um marcador por trilha. Só ofereça endereços públicos da prova ainda disponível.
+   * `path` é a última questão aberta; `goTo` é para onde a volta leva.
+   */
   edition(track: ExamTrack) {
     const stored = this.key ? this.read(this.editionKey(track.id)) : null;
     const place = track.id === this.selection.activeTrackId() && this.selection.program()
@@ -91,7 +98,10 @@ export class ResumeService {
     // Nunca carregar um endereço arbitrário vindo do armazenamento do navegador.
     const coverUrl = typeof place.coverUrl === "string" && /^\/api\/exam-covers\/[a-f0-9]{64}\.webp$/.test(place.coverUrl)
       ? place.coverUrl : null;
-    return { id: place.id, completed: place.completed, coverUrl, eventIds: place.eventIds, path: address.path, number: address.number, year: address.segment.slice(0, 4) };
+    return {
+      id: place.id, coverUrl, eventIds: place.eventIds, path: address.path, year: address.segment.slice(0, 4),
+      goTo: destination(track, address, place),
+    };
   }
 
   private read(key: string | null): ResumePlace | null {
@@ -103,4 +113,12 @@ export class ResumeService {
       return null;
     }
   }
+}
+
+/** Questão em aberto: volta a ela. Questão respondida: segue para a próxima da mesma prova. */
+function destination(track: ExamTrack, address: QuestionAddress, { completed, next }: { completed?: boolean; next?: string | null }): Destination {
+  const following = completed && typeof next === "string" ? parsePublicAddress([track], next) : null;
+  if (following?.kind === "question" && following.segment === address.segment)
+    return { path: following.path, number: following.number, review: false };
+  return { path: address.path, number: address.number, review: !!completed };
 }

@@ -13,6 +13,7 @@ import {
   SimpleChanges,
   afterNextRender,
   computed,
+  effect,
   inject,
   input,
   output,
@@ -48,6 +49,13 @@ import { isPlainClick, parsePublicAddress } from "./public-pages";
 
 /** Espera entre a última tecla e a busca no servidor. */
 const SEARCH_DEBOUNCE_MS = 140;
+/** O mapa enriquece a retomada. Em rede lenta, o índice já identifica a questão. */
+const RESUME_MAP_WAIT_MS = 800;
+/** O que a entrada oferece a quem volta. Sem `path`, a questão é do banco e abre pela versão. */
+type Bookmark = {
+  path: string | null; title: string; reference: string;
+  review?: boolean; previous?: CollectionEdition["questions"][number];
+};
 /** Id do campo de busca: o atalho "/" e o botão "Buscar um assunto" levam a ele. */
 export const LANDING_SEARCH_ID = "isso-ja-caiu-assunto";
 
@@ -119,29 +127,55 @@ export class LandingComponent implements OnInit, OnChanges, OnDestroy {
   readonly start = output<void>();
   readonly resume = output<string>();
   private readonly history = inject(ResumeService);
-  private readonly lastEdition = resource({
-    params: () => {
-      const last = this.history.last();
-      if (this.course() || last?.kind !== "question" || typeof last.path !== "string") return undefined;
-      const address = parsePublicAddress(this.tracks(), last.path);
-      return address?.kind === "question" ? address.path : undefined;
-    },
-    loader: ({ params, abortSignal }) => requestJson<CollectionEdition>(editionMapUrl(params), { signal: abortSignal }),
+  private readonly lastAddress = computed(() => {
+    const last = this.history.last();
+    if (this.course() || last?.kind !== "question" || typeof last.path !== "string") return null;
+    const address = parsePublicAddress(this.tracks(), last.path);
+    return address?.kind === "question" ? address : null;
   });
-  readonly bookmark = computed(() => {
+  private readonly lastEdition = resource({
+    params: () => this.lastAddress()?.path,
+    loader: ({ params, abortSignal }) => requestJson<CollectionEdition>(editionMapUrl(params), {
+      signal: AbortSignal.any([abortSignal, AbortSignal.timeout(RESUME_MAP_WAIT_MS)]),
+    }),
+  });
+  readonly bookmark = computed((): Bookmark | null => {
     const last = this.history.last();
     if (this.course() || last?.kind !== "question") return null;
-    if (!last.path) return { id: last.id, title: last.title, completed: last.completed, reference: "Banco de questões" };
-    if (!this.lastEdition.hasValue()) return null;
+    if (!last.path) return { path: null, title: last.title, review: last.completed, reference: "Banco de questões" };
+    const address = this.lastAddress();
+    if (!address) return null;
+    const reference = (year: number, number: number, final: boolean) =>
+      `${address.track.family.name} ${year} · Questão ${number}${final ? " · Última" : ""}`;
+    if (!this.lastEdition.hasValue()) {
+      // Uma falha do mapa não esconde um número publicado. O índice não
+      // confirma a versão, então não prometemos uma resposta anterior.
+      const shelf = this.shelves().find(s => s.track.id === address.track.id);
+      const book = shelf?.books.find(b => `${b.path}/q${address.number}` === address.path);
+      if (!book?.numbers.includes(address.number)) return null;
+      return {
+        path: address.path, title: address.track.course.name, review: false,
+        reference: reference(book.year, address.number, book.numbers.at(-1) === address.number),
+      };
+    }
     const edition = this.lastEdition.value();
     const at = edition.questions.findIndex(q => q.versionId === last.id && q.path === last.path);
     if (at < 0) return null;
-    const q = edition.questions[at];
-    const address = parsePublicAddress(this.tracks(), q.path);
-    if (address?.kind !== "question") return null;
-    const reference = `${address.track.family.name} ${edition.year} · Questão ${q.number}${at === edition.questions.length - 1 ? " · Última" : ""}`;
-    return { id: last.id, completed: last.completed, title: q.subject || q.topic, reference };
+    // Depois da resposta, a volta segue para a próxima. No fim da prova resta a correção.
+    const answered = edition.questions[at];
+    const following = last.completed ? edition.questions[at + 1] : undefined;
+    const target = following ?? answered;
+    return {
+      path: target.path, title: target.subject || target.topic, review: last.completed && !following,
+      reference: reference(edition.year, target.number, target === edition.questions.at(-1)),
+      previous: following && answered,
+    };
   });
+  continueStudy({ path }: Bookmark) {
+    const last = this.history.last();
+    if (path) this.navigate.emit(path);
+    else if (last?.kind === "question") this.resume.emit(last.id);
+  }
   readonly register = output<void>();
   /** Área escolhida em "Como é a prova." (só na página de curso). */
   readonly area = output<string>();
@@ -171,7 +205,7 @@ export class LandingComponent implements OnInit, OnChanges, OnDestroy {
     // A volta de quem já está estudando leva direto à atividade.
     if (this.course() || this.bookmark() || this.signedIn()) return [];
     return fanPaths(this.shelves());
-  });
+  }, { equal: (before, after) => before.join() === after.join() });
   readonly selectedCover = signal<string | null>(null);
   readonly front = computed(() => {
     const selected = this.selectedCover();
@@ -251,6 +285,17 @@ export class LandingComponent implements OnInit, OnChanges, OnDestroy {
   /** O assunto ou a âncora do endereço ainda não foram mostrados nesta entrada de página. */
   private revealPending = false;
 
+  constructor() {
+    // A prévia continua navegável até sabermos qual é a primeira ação.
+    // Revelar o leque antes do mapa deslocava a busca na volta do visitante.
+    effect(() => {
+      if (this.course() || this.state() === "loading" || this.lastEdition.isLoading()) return;
+      if (this.fan().length) this.afterRender(() => this.startFlight());
+      this.ready.emit();
+      this.revealWhenShown();
+    });
+  }
+
   ngOnInit() {
     document.addEventListener("keydown", this.onKey);
     void this.load();
@@ -275,18 +320,12 @@ export class LandingComponent implements OnInit, OnChanges, OnDestroy {
     this.state.set(this.collection() ? "ready" : "loading");
     try {
       const collection = await requestJson<ShelfIndex>("/api/collection/index", { signal: this.loadAbort.signal });
-      const previous = this.fan();
       cachedCollection = collection;
       this.collection.set(collection);
       this.state.set("ready");
-      if (this.fan().join() !== previous.join()) this.afterRender(() => this.startFlight());
     } catch (error) {
       if (error instanceof Error && error.name === "AbortError") return;
       if (!this.collection()) this.state.set("error");
-    }
-    if (!this.course()) {
-      this.ready.emit();
-      this.revealWhenShown();
     }
     this.settleCourse();
   }
@@ -480,10 +519,6 @@ export class LandingComponent implements OnInit, OnChanges, OnDestroy {
     this.shown.set("");
     if (this.browsable()) void this.search(false);
     this.revealPending = true;
-    this.afterRender(() => {
-      if (this.collection()) this.startFlight();
-      if (!this.course() && this.collection()) this.revealWhenShown();
-    });
   }
 
   /**
