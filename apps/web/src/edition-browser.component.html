@@ -5,7 +5,7 @@
       <div class="date">
         <span>{{ track().family.authorCredit }} · {{ track().family.name }}</span>
         <strong>{{ book.year }}</strong>
-        @if (degree(book.shortLabel); as course) { <em>{{ course }}</em> }
+        @if (degree(book); as course) { <em>{{ course }}</em> }
         @if (book.questionCount && book.questionCount > book.questions.length) {
           <span>{{ book.questions.length }} de {{ book.questionCount }} questões disponíveis</span>
         } @else {
@@ -32,7 +32,7 @@
             <label>
               <input type="radio" name="edition" [checked]="item.path === book.path" (change)="pick(item)" />
               {{ item.year }}
-              @if (degree(item.shortLabel); as course) { <small>{{ course }}</small> }
+              @if (degree(item); as course) { <small>{{ course }}</small> }
               @if (item === marked()) { <span class="visually-hidden">Onde parou</span><i aria-hidden="true"></i> }
             </label>
           }

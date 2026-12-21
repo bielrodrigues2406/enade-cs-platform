@@ -352,6 +352,7 @@
     } @else if (section === 'provas') {
       <!-- Provas completas: ensaio do dia da prova, uma edição por cartão. -->
       <section class="page-intro editions-intro">
+        @if (selection.program()) { <p class="metadata">{{ selection.programName() }}</p> }
         <h1 id="practice-setup-title" tabindex="-1">Provas <i>completas</i></h1>
         <p>Questões na ordem original, com o tempo oficial da prova. Ao sair, você pausa sem perder as respostas.</p>
       </section>
@@ -476,6 +477,7 @@
       }
     } @else {
       <section class="page-intro">
+        @if (selection.program()) { <p class="metadata">{{ selection.programName() }}</p> }
         <h1 id="practice-setup-title" tabindex="-1">Treino <i>parcial</i></h1>
       </section>
       @if (availability(); as data) {

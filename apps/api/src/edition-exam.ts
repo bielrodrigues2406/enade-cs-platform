@@ -1,3 +1,4 @@
+import { programSources } from "./study-program.js";
 import { titlePages } from "./exam-covers.js";
 import { randomUUID } from "node:crypto";
 import { Body, Controller, Get, Param, Post, Req } from "@nestjs/common";
@@ -40,7 +41,7 @@ export function missingNumbers(numbers: number[]) {
   return Array.from({ length: Math.max(0, ...numbers) }, (_, i) => i + 1).filter((n) => !present.has(n));
 }
 
-async function editions(track: string | null): Promise<Edition[]> {
+async function editions(track: string | null, sources: string[] | null): Promise<Edition[]> {
   return (await db.query<Edition>(
     `WITH eligible AS (${ELIGIBLE})
      SELECT s.id,s.year,s.modality,s.title,s.official_url AS "officialUrl",s.exam_family_id AS "examFamily",
@@ -51,9 +52,9 @@ async function editions(track: string | null): Promise<Edition[]> {
      FROM eligible e JOIN source_document s ON s.id=e.exam_source_id
      LEFT JOIN exam_track t ON t.exam_family_id=s.exam_family_id AND t.course_slug=s.course_slug
      CROSS JOIN LATERAL exam_blueprint_for(${BLUEPRINT_KEY}) b
-     WHERE e.origin='OFFICIAL' AND ($2::text IS NULL OR t.id=$2)
+     WHERE e.origin='OFFICIAL' AND ($2::text IS NULL OR t.id=$2) AND ($3::uuid[] IS NULL OR s.id=ANY($3))
      GROUP BY s.id,t.id,b.minutes,b.question_count HAVING count(*) >= $1
-     ORDER BY s.year DESC,s.modality`, [MIN_OBJECTIVES, track],
+     ORDER BY s.year DESC,s.modality`, [MIN_OBJECTIVES, track, sources],
   )).rows;
 }
 
@@ -76,7 +77,7 @@ export class EditionExamController {
     const user = await requireIdentity(req);
     const track = await trackParam(req.query?.track);
     const [last, available, pages] = await Promise.all([
-      lastResults(user.id), editions(track), titlePages(track).catch(() => null),
+      lastResults(user.id), editions(track, await programSources(track, req.query?.program)), titlePages(track).catch(() => null),
     ]);
     return {
       minutes: EDITION_MINUTES,

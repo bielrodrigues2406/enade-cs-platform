@@ -62,7 +62,7 @@
                     </button>
                   }
                 </div>
-                <a [href]="track.path" (click)="visitPage($event, track)" [attr.aria-label]="'Página da prova ' + track.name">Ver prova</a>
+                <a [href]="track.programs?.length ? track.path + '?curso=todos' : track.path" (click)="visitPage($event, track)" [attr.aria-label]="(track.programs?.length ? 'Escolher curso · ' : 'Página da prova ') + track.name">{{ track.programs?.length ? "Escolher curso" : "Ver prova" }}</a>
               </div>
               @if (track.marker; as mark) {
                 <button type="button" class="continue" [disabled]="disabled()" (click)="close(); resume.emit(mark.goTo.path)">

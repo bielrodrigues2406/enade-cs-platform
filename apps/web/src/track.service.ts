@@ -1,7 +1,8 @@
 import { Injectable, computed, signal } from "@angular/core";
-import { findTrackByPath, trackSpineSlug, type ExamTrack } from "./exam-tracks";
+import { findTrackByPath, programLabel, trackSpineSlug, type ExamTrack } from "./exam-tracks";
 
 const STORAGE_KEY = "cadernocc.track.v1";
+const PROGRAM_KEY = "caderno:program:";
 
 function readStoredTrack(): string | null {
   try {
@@ -38,6 +39,34 @@ export class TrackService {
     return this.tracks().find((track) => track.id === id) ?? null;
   });
   readonly examSlug = computed(() => trackSpineSlug(this.activeTrack()));
+
+  private readonly programId = signal<string | null>(null);
+  private programKey = "";
+  readonly program = computed(() => this.activeTrack()?.programs?.find(p => p.id === this.programId()) ?? null);
+  readonly programName = computed(() => {
+    const p = this.program();
+    return p ? programLabel(p) : "";
+  });
+
+  /** Cada identidade guarda o seu curso. A conta ainda sem curso recebe o que a pessoa escolheu como visitante. */
+  scope(owner: string) {
+    const visitorChoice = this.programKey === PROGRAM_KEY + "guest" ? this.programId() : null;
+    this.programKey = PROGRAM_KEY + owner;
+    try {
+      const stored = localStorage.getItem(this.programKey);
+      if (stored === null && visitorChoice) localStorage.setItem(this.programKey, visitorChoice);
+      this.programId.set(stored ?? visitorChoice);
+    } catch { this.programId.set(visitorChoice); }
+  }
+
+  selectProgram(id: string | null) {
+    if (id && !this.activeTrack()?.programs?.some(p => p.id === id)) return;
+    this.programId.set(id);
+    try {
+      // "Todos os cursos" também é uma escolha: vazio impede que a do visitante volte.
+      localStorage.setItem(this.programKey, id ?? "");
+    } catch { /* A escolha continua valendo nesta aba. */ }
+  }
 
   private loadPromise: Promise<ExamTrack[]> | null = null;
 

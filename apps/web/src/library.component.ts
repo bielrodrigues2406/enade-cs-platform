@@ -123,7 +123,7 @@ export class LibraryComponent {
   async trainArea(area: string) {
     this.error.set("");
     let count: number;
-    try { count = await availableInArea(area); } catch (error) {
+    try { count = await availableInArea(area, "OFFICIAL", this.tracks.activeTrackId(), this.tracks.program()?.id); } catch (error) {
       this.error.set(error instanceof Error ? error.message : "Não foi possível preparar o treino. Tente novamente.");
       return;
     }

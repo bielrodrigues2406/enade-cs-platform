@@ -1,4 +1,5 @@
-import { Injectable, signal } from "@angular/core";
+import { TrackService } from "./track.service";
+import { Injectable, computed, inject, signal } from "@angular/core";
 
 import { parsePublicAddress, type PublicAddress } from "./public-pages";
 import type { ExamTrack } from "./exam-tracks";
@@ -22,7 +23,17 @@ const PREFIX = "enade:resume:";
 
 @Injectable({ providedIn: "root" })
 export class ResumeService {
-  readonly last = signal<ResumePlace | null>(null);
+  private readonly selection = inject(TrackService);
+  private readonly recent = signal<ResumePlace | null>(null);
+  readonly last = computed(() => {
+    const place = this.recent();
+    const program = this.selection.program();
+    if (!program || place?.kind === "lesson") return place;
+    const key = this.key + ":program:" + program.id;
+    const saved = this.markers().get(key) ?? (this.key ? this.read(key) : null);
+    return saved?.kind === "question" && (!saved.path || program.paths.some(p => saved.path?.startsWith(p + "/q"))) ? saved : null;
+  });
+  private readonly markers = signal(new Map<string, ResumePlace>());
   private key: string | null = null;
   private readonly editions = signal(new Map<string, ResumePlace>());
 
@@ -30,7 +41,8 @@ export class ResumeService {
   scope(owner: string | null) {
     this.key = owner ? PREFIX + owner : null;
     this.editions.set(new Map());
-    this.last.set(this.read(this.key));
+    this.markers.set(new Map());
+    this.recent.set(this.read(this.key));
   }
 
   /** Uma tentativa ativa por pessoa. A posição muda na URL, o marcador usa a versão. */
@@ -51,7 +63,14 @@ export class ResumeService {
 
   record(place: NewPlace) {
     const value = { ...place, at: Date.now() } as ResumePlace;
-    this.last.set(value);
+    this.recent.set(value);
+    const program = this.selection.program();
+    if (value.kind === "question" && program && value.trackId === this.selection.activeTrackId()
+        && (!value.path || program.paths.some(p => value.path?.startsWith(p + "/q")))) {
+      const key = this.key + ":program:" + program.id;
+      this.markers.update(old => new Map(old).set(key, value));
+      try { if (this.key) localStorage.setItem(key, JSON.stringify(value)); } catch { /* Só nesta aba. */ }
+    }
     if (value.kind === "question" && value.path && value.trackId) {
       const trackId = value.trackId;
       this.editions.update(previous => new Map(previous).set(trackId, value));
@@ -71,7 +90,8 @@ export class ResumeService {
    */
   edition(track: ExamTrack) {
     const stored = this.key ? this.read(this.editionKey(track.id)) : null;
-    const place = this.editions().get(track.id) ?? stored ?? this.last();
+    const place = track.id === this.selection.activeTrackId() && this.selection.program()
+      ? this.last() : this.editions().get(track.id) ?? stored ?? this.recent();
     if (!place || place.kind !== "question" || typeof place.path !== "string") return null;
     const address = parsePublicAddress([track], place.path);
     if (address?.kind !== "question") return null;

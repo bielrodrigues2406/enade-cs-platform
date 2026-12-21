@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { entryChoices, destinations, missingFamily, sharedCourse } from "../apps/web/src/discovery.js";
+import { destinationCount, entryChoices, destinations, missingFamily, programDestinations, sharedCourse } from "../apps/web/src/discovery.js";
 import type { ExamTrack } from "../apps/web/src/exam-tracks.js";
 import {
   buildShelves,
@@ -150,13 +150,45 @@ test("a busca separa cursos e edições, respeita o escopo e não promete provas
   const shelves = buildShelves([enade, poscomp, pnd], collection);
   assert.deepEqual(destinations(shelves, "Computacao", null).map(d => d.path), [enade.path, poscomp.path]);
   assert.deepEqual(destinations(shelves, "ENADE 2021", null), [
-    { label: "ENADE Computação · 2021 · Bacharelado", path: "/enade/computacao/2021-bacharelado", cover: "/enade/computacao/2021-bacharelado/capa-300.webp" },
+    { kind: "edition", label: "ENADE Computação · 2021 · Bacharelado", path: "/enade/computacao/2021-bacharelado", cover: "/enade/computacao/2021-bacharelado/capa-300.webp" },
   ]);
   assert.deepEqual(destinations(shelves, "2021", poscomp.id), []);
   assert.deepEqual(destinations(shelves, "dijkstra", null), []);
   assert.equal(missingFamily(shelves, "enem 2022"), "ENEM");
   assert.equal(missingFamily(shelves, "OAB"), "OAB");
   assert.equal(missingFamily(shelves, "enemigo"), null);
+});
+
+test("a busca entende o curso pela sigla ou pelo começo do nome", () => {
+  const program = (id: string, name: string, degree: string | null, ...years: number[]) =>
+    ({ id, name, degree, paths: years.map(year => `/enade/computacao/${year}-${id}`) });
+  const programs = [
+    program("bacharelado", "Ciência da Computação", "Bacharelado", 2021, 2017, 2014),
+    program("licenciatura", "Ciência da Computação", "Licenciatura"),
+    program("analise-e-desenvolvimento-de-sistemas", "Análise e Desenvolvimento de Sistemas", null),
+    program("redes-de-computadores", "Redes de Computadores", null),
+    program("sistemas-de-informacao", "Sistemas de Informação", null),
+  ];
+  const shelves = buildShelves([{ ...enade, programs }, poscomp], collection);
+  const paths = (query: string) => destinations(shelves, query, null).map(item => item.path);
+  const course = (id: string) => `${enade.path}?curso=${id}`;
+
+  assert.deepEqual(paths("ADS"), [course("analise-e-desenvolvimento-de-sistemas")]);
+  assert.deepEqual(paths("si"), [course("sistemas-de-informacao")]);
+  assert.deepEqual(paths("enade redes"), [course("redes-de-computadores")]);
+  assert.deepEqual(paths("CC licenciatura"), [course("licenciatura")]);
+  assert.deepEqual(paths("ciência da computação"), [course("bacharelado"), course("licenciatura")]);
+  // Com o ano, o caderno. Um ano sem prova do curso não vira outro ano.
+  assert.deepEqual(paths("bacharelado 2017"), ["/enade/computacao/2017-bacharelado"]);
+  assert.deepEqual(paths("bacharelado 1999"), []);
+  // O nome da prova continua levando à prova; um assunto não vira curso.
+  assert.deepEqual(paths("Computacao"), [enade.path, poscomp.path]);
+  for (const topic of ["redes neurais", "engenharia de software", "se", "de", "2021 2017 tcp"]) assert.deepEqual(paths(topic), [], topic);
+  assert.deepEqual(programDestinations(shelves, "ADS", poscomp.id), []);
+
+  assert.equal(destinationCount(destinations(shelves, "ADS", null)), "Um curso encontrado");
+  assert.equal(destinationCount(destinations(shelves, "ciência", null)), "2 cursos encontrados");
+  assert.equal(destinationCount(destinations(shelves, "bacharelado 2017", null)), "Uma prova encontrada");
 });
 
 test("texts name the exams with the right article and keep numbers in pt-BR", () => {
