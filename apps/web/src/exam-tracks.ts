@@ -25,6 +25,13 @@ export type TrackCounts = {
 
 export type Program = { id: string; name: string; degree: string | null; paths: string[] };
 
+/** "Ciência da Computação · Bacharelado", "Redes de Computadores". */
+export const programLabel = (program: Program) => [program.name, program.degree].filter(Boolean).join(" · ");
+
+/** As palavras de um texto sem acento nem maiúscula, para comparar com o que a pessoa digitou. */
+export const plainWords = (text: string) =>
+  text.normalize("NFD").replace(/\p{Diacritic}/gu, "").toLowerCase().split(/\s+/).filter(Boolean);
+
 export type ExamTrack = {
   programs?: Program[];
   id: string;
@@ -211,10 +218,9 @@ export function shelfFamilies(tracks: readonly ExamTrack[]): ShelfFamily[] {
 
 /** Busca na estante por família, nome completo, curso ou banca, sem acento e sem caixa. */
 export function matchesShelfQuery(track: ExamTrack, query: string): boolean {
-  const normalize = (text: string) => text.normalize("NFD").replace(/\p{Diacritic}/gu, "").toLowerCase();
-  const terms = normalize(query).split(/\s+/).filter(Boolean);
+  const terms = plainWords(query);
   if (!terms.length) return true;
-  const haystack = normalize([track.name, track.family.name, track.family.fullName, track.family.category, track.family.authorCredit, track.course.name].join(" "));
+  const haystack = plainWords([track.name, track.family.name, track.family.fullName, track.family.category, track.family.authorCredit, track.course.name].join(" ")).join(" ");
   return terms.every((term) => haystack.includes(term));
 }
 

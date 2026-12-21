@@ -110,7 +110,7 @@
               @if (missing(); as family) {
                 {{ family }} ainda não está no acervo.
               } @else if (destinations().length && count().kind !== 'found') {
-                {{ destinations().length === 1 ? 'Uma prova encontrada' : destinations().length + ' provas encontradas' }}
+                {{ destinationCount() }}
               } @else if (count(); as line) {
                 @if (line.kind === "idle" && resolved()) {
                   <b>{{ number(result()?.total ?? 0) }}</b> {{ result()?.total === 1 ? "questão" : "questões" }} com resolução.
@@ -131,6 +131,8 @@
                     @if (line.more) {
                       e <button type="button" class="in-link" (click)="pickScope(null)">mais {{ line.more }} {{ line.more === 1 ? "curso" : "cursos" }}</button>
                     }.
+                  } @else if (searchedProgram() && !resolved()) {
+                    <button type="button" class="in-link" (click)="widenSearch()">Buscar em toda a Computação</button>
                   } @else {
                     {{ resolved() ? "Tente outra palavra ou remova o filtro." : "Tente outra palavra." }}
                   }

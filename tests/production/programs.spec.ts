@@ -89,6 +89,39 @@ test("a busca só amplia o curso a pedido e o Banco mantém a escolha", async ({
   await expect(page.locator("app-catalog-scope button").first()).toContainText("Licenciatura");
 });
 
+test("a busca leva ao curso pelo nome e o vazio oferece os outros cursos", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto(api.origin + "/");
+  const input = page.getByRole("searchbox");
+  const found = page.getByRole("navigation", { name: "Provas encontradas" }).getByRole("link");
+  const count = page.locator("#in-count");
+  // A palavra também está nas questões: o curso aparece acima delas e o Enter não escolhe pela pessoa.
+  await input.fill("licenciatura");
+  await expect(count).toContainText("6 questões");
+  await expect(found).toHaveCount(1);
+  await input.press("Enter");
+  await expect(page).toHaveURL(api.origin + "/");
+  const searched = page.waitForResponse(r => r.url().includes("/api/search?q=enade"));
+  await input.fill("enade licenciatura");
+  await searched;
+  await expect(count).toHaveAttribute("aria-busy", "false");
+  await expect(count).toContainText("Um curso encontrado");
+  await input.press("Enter");
+  await expect(page).toHaveURL(api.origin + path + "?curso=licenciatura");
+  await expect(page.locator(".books a")).toHaveCount(2);
+  await page.goBack();
+  await expect(input).toHaveValue("enade licenciatura");
+
+  await page.goto(api.origin + path + "?curso=licenciatura");
+  await input.fill("BACHARELADO percursos");
+  await expect(page.locator("#in-count")).toContainText("neste curso");
+  await page.getByRole("button", { name: "Buscar em toda a Computação" }).click();
+  await expect(page.locator("#in-count")).toContainText("6 questões");
+  // O próprio curso não aparece como destino dentro dele.
+  await input.fill("licenciatura");
+  await expect(found).toHaveCount(0);
+});
+
 test("a retomada guarda uma posição por habilitação", async ({ page }) => {
   for (const id of ids.keys()) {
     await page.goto(api.origin + path + "?curso=" + id);

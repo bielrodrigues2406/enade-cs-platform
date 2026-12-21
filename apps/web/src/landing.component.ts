@@ -25,7 +25,7 @@ import { CourseExamComponent } from "./course-exam.component";
 import { courseKicker, courseLead, latestByDegree, scopePath } from "./course-page";
 import { CoverFlight, type FlightBook } from "./cover-flight";
 import { CoverShelfComponent } from "./cover-shelf.component";
-import { entryChoices, destinations, missingFamily, sharedCourse } from "./discovery";
+import { destinationCount, destinations, entryChoices, missingFamily, programDestinations, sharedCourse } from "./discovery";
 import { TrackService } from "./track.service";
 import { ProgramShelfComponent } from "./program-shelf.component";
 import type { ExamTrack, Program } from "./exam-tracks";
@@ -193,8 +193,14 @@ export class LandingComponent implements OnInit, OnChanges, OnDestroy {
   readonly choices = computed(() => entryChoices(this.tracks()));
   readonly commonCourse = computed(() => sharedCourse(this.choices()));
   readonly destinationLimit = signal(6);
-  readonly destinations = computed(() => this.resolved() || this.course() ? []
-    : destinations(this.shelves(), this.query(), this.scope()));
+  /** Na página da prova, só os outros cursos: ela própria já está aberta. */
+  readonly destinations = computed(() => {
+    if (this.resolved()) return [];
+    if (!this.course()) return destinations(this.shelves(), this.query(), this.scope());
+    const open = `?curso=${this.program()?.id}`;
+    return programDestinations(this.shelves(), this.query(), this.course()).filter(item => !item.path.endsWith(open));
+  });
+  readonly destinationCount = computed(() => destinationCount(this.destinations()));
   readonly missing = computed(() => !this.course() && !this.scope() ? missingFamily(this.shelves(), this.query()) : null);
 
   readonly lead = computed(() => {
@@ -423,14 +429,19 @@ export class LandingComponent implements OnInit, OnChanges, OnDestroy {
     }
   }
 
+  /** Enter abre o que é único. "Redes" é curso e assunto: nesse caso, a pessoa escolhe. */
   openSingleResult(event: Event) {
     if (!(event instanceof KeyboardEvent) || event.isComposing || this.pending() || this.shown() !== this.query().trim()) return;
-    const result = this.result();
-    if (result?.total !== 1 || this.destinations().length) return;
-    const row = this.visibleRows()[0];
-    if (!row) return;
+    const path = this.singlePath();
+    if (!path) return;
     event.preventDefault();
-    this.openResult(row.question.path);
+    this.openResult(path);
+  }
+
+  private singlePath(): string | null {
+    const found = this.destinations();
+    if (found.length) return found.length === 1 && this.indexOnly() ? found[0].path : null;
+    return this.result()?.total === 1 ? this.visibleRows()[0]?.question.path ?? null : null;
   }
 
   /** "Buscar um assunto": desce até a busca e põe o cursor nela. */

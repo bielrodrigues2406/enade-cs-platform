@@ -1,4 +1,4 @@
-import { matchesShelfQuery, shelfFamilies, type ExamTrack } from "./exam-tracks";
+import { matchesShelfQuery, plainWords, programLabel, shelfFamilies, type ExamTrack, type Program } from "./exam-tracks";
 import type { Shelf } from "./landing-collection";
 
 /** Uma linha por família publicada. Só há atalho para a estante se o curso for inequívoco. */
@@ -19,21 +19,60 @@ export function sharedCourse(choices: ReturnType<typeof entryChoices>) {
   return course && choices.every(choice => choice.only?.course.slug === course.slug) ? course.name : null;
 }
 
-export type Destination = { label: string; path: string; cover?: string };
+export type Destination = { label: string; path: string; cover?: string; kind: "edition" | "track" | "program" };
+
+const CONNECTIVES = new Set(["de", "da", "do", "das", "dos", "e", "em"]);
+
+/** Reconhece a sigla ("ADS", "SI") ou o começo das palavras do curso: "redes", "eng comp", "licenciatura". */
+function namesProgram(program: Program, terms: readonly string[]): boolean {
+  const name = plainWords(program.name).filter(word => !CONNECTIVES.has(word));
+  const initials = name.map(word => word[0]).join("");
+  const words = [...name, ...plainWords(program.degree ?? "")];
+  return terms.length > 0 && terms.every(term =>
+    term === initials || (term.length >= 3 && words.some(word => word.startsWith(term))));
+}
+
+/** Os cursos citados na busca. Com o ano, leva ao caderno; sem ele, à página do curso. */
+export function programDestinations(shelves: readonly Shelf[], query: string, scope: string | null): Destination[] {
+  const terms = plainWords(query).filter(word => !CONNECTIVES.has(word));
+  const years = terms.filter(term => /^\d{4}$/.test(term));
+  return shelves.flatMap(({ track, books }) => {
+    if (scope && track.id !== scope) return [];
+    const family = track.family.name.toLowerCase();
+    const named = terms.filter(term => !years.includes(term) && term !== family);
+    return (track.programs ?? []).filter(program => namesProgram(program, named)).flatMap<Destination>(program => {
+      const label = `${track.family.name} · ${programLabel(program)}`;
+      const editions = books.filter(book => program.paths.includes(book.path));
+      if (!years.length) {
+        return [{ kind: "program", label, path: `${track.path}?curso=${program.id}`, cover: editions[0]?.cover?.small }];
+      }
+      return editions.filter(book => years.includes(String(book.year))).map(book =>
+        ({ kind: "edition", label: `${label} · ${book.year}`, path: book.path, cover: book.cover?.small }));
+    });
+  });
+}
 
 /** Os termos do índice e os de uma questão têm usos distintos. “ENADE 2021” pode levar a duas modalidades. */
 export function destinations(shelves: readonly Shelf[], query: string, scope: string | null): Destination[] {
-  const terms = query.toLowerCase().trim().split(/\s+/);
-  if (!terms.some(term => term.length >= 3)) return [];
+  const terms = plainWords(query);
   const years = terms.filter(term => /^\d{4}$/.test(term));
   const name = terms.filter(term => !years.includes(term)).join(" ");
-  return shelves.flatMap(({ track, books }) => {
+  const named = !terms.some(term => term.length >= 3) ? [] : shelves.flatMap<Destination>(({ track, books }) => {
     if ((scope && track.id !== scope) || !matchesShelfQuery(track, name)) return [];
-    if (!years.length) return [{ label: track.name, path: track.path }];
+    if (!years.length) return [{ kind: "track", label: track.name, path: track.path }];
     return books.filter(book => years.includes(String(book.year))).map(book => ({
-      label: [track.name, book.year, book.degree].filter(Boolean).join(" · "), path: book.path, cover: book.cover?.small,
+      kind: "edition", label: [track.name, book.year, book.degree].filter(Boolean).join(" · "), path: book.path, cover: book.cover?.small,
     }));
   });
+  // "Computação" é o nome da prova: a lista de cursos aparece na página dela.
+  return named.length ? named : programDestinations(shelves, query, scope);
+}
+
+/** "Uma prova encontrada", "2 cursos encontrados". */
+export function destinationCount(found: readonly Destination[]): string {
+  const programs = found.every(item => item.kind === "program");
+  if (found.length === 1) return programs ? "Um curso encontrado" : "Uma prova encontrada";
+  return `${found.length} ${programs ? "cursos encontrados" : "provas encontradas"}`;
 }
 
 export function missingFamily(shelves: readonly Shelf[], query: string): string | null {

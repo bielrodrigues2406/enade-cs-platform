@@ -1,5 +1,5 @@
 import { HOME_FAN } from "../../api/src/home-fan";
-import type { ExamTrack } from "./exam-tracks";
+import { programLabel, type ExamTrack } from "./exam-tracks";
 
 // Acervo da página inicial (PORT-1d): as estantes por trilha vêm de
 // GET /api/collection/index e os nomes, de GET /api/tracks; a busca "Isso já caiu?"
@@ -95,7 +95,7 @@ export function degreeOf(shortLabel: string): string | null {
 
 export function editionCourse(track: ExamTrack, path: string, label: string) {
   const program = track.programs?.find(p => p.paths.includes(path));
-  return program ? [program.name, program.degree].filter(Boolean).join(" · ") : degreeOf(label);
+  return program ? programLabel(program) : degreeOf(label);
 }
 
 function bookCover(edition: ShelfEdition): BookCover | null {

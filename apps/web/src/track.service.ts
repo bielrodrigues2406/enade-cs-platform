@@ -1,5 +1,5 @@
 import { Injectable, computed, signal } from "@angular/core";
-import { findTrackByPath, trackSpineSlug, type ExamTrack } from "./exam-tracks";
+import { findTrackByPath, programLabel, trackSpineSlug, type ExamTrack } from "./exam-tracks";
 
 const STORAGE_KEY = "cadernocc.track.v1";
 
@@ -44,7 +44,7 @@ export class TrackService {
   readonly program = computed(() => this.activeTrack()?.programs?.find(p => p.id === this.programId()) ?? null);
   readonly programName = computed(() => {
     const p = this.program();
-    return p ? [p.name, p.degree].filter(Boolean).join(" · ") : "";
+    return p ? programLabel(p) : "";
   });
 
   scope(owner: string) {
