@@ -195,4 +195,6 @@
 @media (max-width: 620px) {
   :host(.study) .question-images { margin-inline: calc(6px - var(--gutter, 6px)); }
   .question-images { padding: var(--space-1); }
+  /* A letra recomposta tem tamanho de leitura e respeita a margem da página. */
+  :host(.study) .question-images:has(.sheet) { margin-inline: 0; padding-inline: 0; }
 }

@@ -1,0 +1,27 @@
+@if (sheet(); as page) {
+  <div class="sheet" role="img" [attr.aria-label]="alt()" [style.--crop]="source()" [style.--crop-width]="page.width + 'em'">
+    @for (block of page.blocks; track $index) {
+      @if (block.kind === "figure") {
+        <span class="figure" [attr.tabindex]="zoomable() ? -1 : null" (click)="tapFigure($event, block)"
+          [style.margin-top.em]="block.before" [style.width.em]="block.width" [style.aspect-ratio]="block.ratio"
+          [style.background-size.%]="block.size" [style.background-position]="block.x + '% ' + block.y + '%'"></span>
+      } @else {
+        <span class="paragraph" [style.margin-top.em]="block.before" [style.padding-left.em]="block.inset" [style.text-indent.em]="-block.hanging">
+          @for (word of block.words; track $index) {
+            <span class="word"
+              [style.width.em]="word.width" [style.height.em]="word.height" [style.vertical-align.em]="word.drop"
+              [style.margin-right.em]="word.space"
+              [style.background-position]="word.x + 'em ' + word.y + 'em'"></span>
+          }
+        </span>
+      }
+    }
+  </div>
+}
+<img
+  [hidden]="!!sheet()" [class.measuring]="measuring()" [style.min-height.px]="reserved()"
+  (load)="measure($event)" (error)="failed.emit()"
+  [src]="image().url" [width]="image().width" [height]="image().height" [style.--image-width]="image().width"
+  [attr.loading]="lazy() ? 'lazy' : null" decoding="async" [alt]="alt()"
+  [attr.tabindex]="zoomable() ? -1 : null" (click)="tapOriginal($event)"
+/>

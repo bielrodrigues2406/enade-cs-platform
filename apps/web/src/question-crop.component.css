@@ -1,0 +1,34 @@
+/* A folha usa a largura toda para medir o espaço; o recorte segue o alinhamento de quem o contém. */
+:host {
+  display: grid;
+  justify-items: inherit;
+  width: 100%;
+  min-width: 0;
+}
+img[hidden] { display: none; }
+img.measuring { visibility: hidden; }
+img:not([tabindex]) { cursor: auto; }
+
+/* Palavras impressas recompostas: tudo em em, para seguir o tamanho de texto do aluno. */
+.sheet {
+  justify-self: stretch;
+  min-width: 0;
+  font-size: 1.0625rem;
+  line-height: 1.5;
+  overflow: hidden;
+}
+.paragraph { display: block; }
+.word,
+.figure {
+  background-image: var(--crop);
+  background-repeat: no-repeat;
+}
+.word {
+  display: inline-block;
+  background-size: var(--crop-width) auto;
+}
+.figure {
+  display: block;
+  max-width: 100%;
+}
+.figure[tabindex] { cursor: zoom-in; }

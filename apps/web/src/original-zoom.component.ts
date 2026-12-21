@@ -27,7 +27,8 @@ export class OriginalZoomComponent {
   private readonly view = inject(ChangeDetectorRef);
   private gesture: { distance: number; scale: number; point: Point } | null = null;
 
-  open(tap?: MouseEvent, index = 0) {
+  /** `point` é o ponto tocado, em fração do recorte. Sem ele, a leitura começa pela primeira linha. */
+  open(tap?: MouseEvent, index = 0, point?: Point) {
     const dialog = this.zoom().nativeElement;
     const viewport = this.viewport().nativeElement;
     this.gesture = null;
@@ -37,20 +38,15 @@ export class OriginalZoomComponent {
     // O diálogo nativo devolve o foco a quem o abriu.
     if (tap?.currentTarget instanceof HTMLElement) tap.currentTarget.focus({ preventScroll: true });
     dialog.showModal();
-    // Um toque já aponta a região. Ao abrir pelo botão, priorizar a primeira linha.
-    const pointed = tap?.currentTarget instanceof HTMLImageElement;
-    this.scale.set(viewport.clientWidth < 700 ? (pointed ? 150 : 200) : 100);
+    this.scale.set(viewport.clientWidth < 700 ? (point ? 150 : 200) : 100);
     this.view.detectChanges();
     const image = this.paper().nativeElement.querySelectorAll("img")[index];
-    if (!image || !(tap?.currentTarget instanceof HTMLImageElement)) {
+    if (!image || !point) {
       viewport.scrollTo(0, 0);
       return;
     }
-    const original = tap.currentTarget.getBoundingClientRect();
-    const x = (tap.clientX - original.left) / original.width;
-    const y = (tap.clientY - original.top) / original.height;
     const part = image.getBoundingClientRect();
-    this.align(this.locate(part.left + x * part.width, part.top + y * part.height));
+    this.align(this.locate(part.left + point.x * part.width, part.top + point.y * part.height));
   }
 
   toggleGuide() {

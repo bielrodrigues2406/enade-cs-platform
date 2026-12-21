@@ -1,4 +1,4 @@
-import { Injectable, signal } from "@angular/core";
+import { Injectable, Injector, inject, signal } from "@angular/core";
 import { requestJson } from "./api-request";
 import type { Question } from "./main";
 import { questionEndpoint, type PublicAddress, type PublicEdition, type PublicQuestion } from "./public-pages";
@@ -22,6 +22,7 @@ const SESSION_WINDOW_MS = 20_000;
 /** Uma única questão à frente, em memória. Apenas o clique abre a questão e registra a retomada. */
 @Injectable({ providedIn: "root" })
 export class PublicQuestionLoader {
+  private readonly injector = inject(Injector);
   private next?: Preview;
   private active?: AbortController;
   private expiry?: ReturnType<typeof setTimeout>;
@@ -150,8 +151,14 @@ export class PublicQuestionLoader {
     const cancel = () => image.removeAttribute("src");
     signal.addEventListener("abort", cancel, { once: true });
     // Em erro, o componente exibe o aviso, o PDF e a transcrição de apoio.
-    const decoded = image.decode().catch(() => undefined)
+    const decoded = image.decode().then(() => this.measure(image)).catch(() => undefined)
       .finally(() => signal.removeEventListener("abort", cancel));
     return { image, decoded };
+  }
+
+  /** A questão recomposta entra na primeira pintura. O medidor chega com o leitor, fora do pacote inicial. */
+  private async measure(image: HTMLImageElement): Promise<void> {
+    const { CropLayoutService } = await import("./crop-layout.service");
+    this.injector.get(CropLayoutService).prepare(image);
   }
 }

@@ -44,18 +44,9 @@
         @if (failed().includes(image.url)) {
           <p class="missing" role="alert">O recorte da página {{ image.page }} não carregou. Abra a prova oficial ou use “Ler em texto” para consultar a transcrição automática.</p>
         } @else {
-          <img
-            (load)="i === 0 && loadedOriginal.set(image.url)"
-            (error)="unavailable(image.url)"
-            [src]="image.url"
-            [width]="image.width"
-            [height]="image.height"
-            [style.--image-width]="image.width"
-            [attr.loading]="i ? 'lazy' : null"
-            decoding="async"
-            [alt]="imageAlt(i)"
-            tabindex="-1" (click)="zoom.open($event, i)"
-          />
+          <app-question-crop [image]="image" [alt]="imageAlt(i)" [lazy]="i > 0" [zoomable]="true"
+            (loaded)="i === 0 && loadedOriginal.set(image.url)" (failed)="unavailable(image.url)"
+            (tapped)="zoom.open($event.event, i, $event.point)" />
         }
       }
       @if (assistReading && variant === "page") {

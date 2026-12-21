@@ -1,4 +1,5 @@
 import { OriginalZoomComponent } from "./original-zoom.component";
+import { QuestionCropComponent } from "./question-crop.component";
 import { optionLetter } from "./question-options";
 import { Component, input, Input, OnChanges, signal, type TemplateRef, type SimpleChanges } from "@angular/core";
 import { NgTemplateOutlet } from "@angular/common";
@@ -77,7 +78,7 @@ export function examSourceLine(provenance: NonNullable<QuestionContent["provenan
 // Shared public content only: no selected answer, key or explanation belongs here.
 @Component({
   selector: "app-question-content",
-  imports: [NgTemplateOutlet, OriginalZoomComponent],
+  imports: [NgTemplateOutlet, OriginalZoomComponent, QuestionCropComponent],
   templateUrl: "./question-content.component.html",
   styleUrl: "./question-content.component.css",
 })
