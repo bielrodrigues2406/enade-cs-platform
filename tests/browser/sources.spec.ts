@@ -540,7 +540,7 @@ test("source verification enables official provenance while the definitive key r
     );
     await expect(
       student.getByRole("link", {
-        name: `Prova oficial: ${editedExamTitle}`,
+        name: `Prova oficial: ${editedExamTitle} · PDF, p. 2`,
         exact: true,
       }),
     ).toHaveAttribute("href", exam.officialUrl);
@@ -565,6 +565,7 @@ test("source verification enables official provenance while the definitive key r
       .getByRole("button", { name: "Confirmar resposta", exact: true })
       .click();
     await expect(student.locator(".verdict")).toHaveAccessibleName("Você acertou.");
+    await expect(student.locator(".letters .visually-hidden")).toHaveText(/^Você marcou a alternativa correta, [A-E]\.$/);
     await expect(student.locator("app-correction")).toContainText(
       "Comentário editorial sintético de teste",
     );

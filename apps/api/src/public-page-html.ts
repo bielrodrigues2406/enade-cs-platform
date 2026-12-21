@@ -179,8 +179,8 @@ export function questionPage(question: PublicQuestion, origin: string): ServerPa
   };
   const body = `<header class="pp-head"><h1>Questão ${ref.number}</h1>`
     + `<p class="pp-meta">${e(ref.topic)}</p></header>`
-    + `<p class="pp-credit">${e(PAGE_CREDIT[edition.familyId])} · `
-    + `<a href="${e(edition.exam.url)}" aria-label="Prova oficial, página ${question.sourcePage}, ${e(edition.exam.title)}">Prova oficial, p. ${question.sourcePage}</a></p>`
+    + `<p class="pp-credit">Oficial · ${e(PAGE_CREDIT[edition.familyId])} · `
+    + `<a href="${e(edition.exam.url)}" aria-label="Prova oficial: ${e(edition.exam.title)} · PDF, p. ${question.sourcePage}">PDF, p. ${question.sourcePage}</a></p>`
     + statementHtml(question)
     + pagerHtml(question) + colophon;
   return { head, preview: preview(edition.familyId, crumbs, body) };

@@ -18,8 +18,8 @@
     <span>{{ creditLine(q) }}</span>
     @if (source) {
       @if (!isImage()) { <span>{{ editionLine(source) }}</span> }
-      <span>Página {{ source.page }} da
-        <a [href]="source.exam.officialUrl" target="_blank" rel="noopener noreferrer" [attr.aria-label]="'Prova oficial: ' + source.exam.title">prova oficial</a></span>
+      <span><a [href]="source.exam.officialUrl" target="_blank" rel="noopener noreferrer"
+        [attr.aria-label]="'Prova oficial: ' + source.exam.title + ' · PDF, p. ' + source.page">PDF, p. {{ source.page }}</a></span>
     }
     @if (q.versionNumber > 1) { <span>versão {{ q.versionNumber }}</span> }
   </p>

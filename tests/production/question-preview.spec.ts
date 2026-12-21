@@ -60,7 +60,7 @@ test.describe("somente HTML", () => {
     expect((await figure.boundingBox())!.y).toBeGreaterThanOrEqual(topic!.y + topic!.height);
     const text = page.locator(".pp-transcription .pp-prompt");
     await expect(text).toBeHidden();
-    await expect(page.locator(".pp-credit")).toHaveText("Inep · Prova oficial, p. 1");
+    await expect(page.locator(".pp-credit")).toHaveText("Oficial · Inep · PDF, p. 1");
     await expect(page.locator(".pp-disclosure")).toBeHidden();
     await page.locator(".pp-transcription summary").press("Enter");
     await expect(text).toBeVisible();

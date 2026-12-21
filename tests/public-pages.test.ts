@@ -174,7 +174,7 @@ test("a question page shows the statement and source without the answer or expla
   assert.ok(preview.includes('<pre class="pp-code"><code>int x = 1;</code></pre>'));
   assert.ok(preview.includes('<ol class="pp-options"><li><span class="pp-letter">A</span> TEST ONLY A</li><li><span class="pp-letter">B</span> TEST ONLY B</li></ol>'));
   assert.doesNotMatch(preview, /pp-key|gabarito|Alternativa <strong>/i);
-  assert.match(preview, /Inep · <a [^>]+>Prova oficial, p. 1<\/a>/);
+  assert.match(preview, /Oficial · Inep · <a [^>]+>PDF, p\. 1<\/a>/);
   assert.ok(preview.includes("conferida por agentes, sem revisão humana"), "mesma ressalva da web");
   assert.ok(preview.includes(`<a rel="next" href="${BACH}/q2">Questão 2 →</a>`));
   assert.ok(!preview.includes('rel="prev"'));
