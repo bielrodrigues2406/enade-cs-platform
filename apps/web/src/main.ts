@@ -271,7 +271,7 @@ class App {
   readonly openingTrack = computed(() => this.tracks.tracks().find(track => track.id === this.trackView()));
   /** Página pública abaixo de uma trilha: edição, questão ou endereço inexistente (ADR-019). */
   publicPage = signal<PublicAddress | null>(null);
-  /** Contexto da questão aberta por uma página pública: prova, posição, vizinhas e gabarito oficial. */
+  /** Contexto da questão aberta por uma página pública: prova, posição e questões vizinhas. */
   publicQuestion = signal<PublicQuestion | null>(null);
   /** Falha de rede ao abrir a questão pública; a prévia do servidor, se houver, continua à vista. */
   publicError = signal("");

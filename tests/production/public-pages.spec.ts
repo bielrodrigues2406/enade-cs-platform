@@ -174,6 +174,41 @@ test("edition: the server preview reads without JavaScript, then the app takes i
   expect(errors).toEqual([]);
 });
 
+test("trocar a escolha e falhar ao enviar mantém a tentativa sem pistas até a confirmação", async ({ page }) => {
+  const endpoint = "**/api/questions/*/answer";
+  let release!: () => void;
+  const stalled = new Promise<void>(resolve => { release = resolve; });
+  await page.route(endpoint, async route => {
+    await stalled;
+    await route.fulfill({ status: 503, json: {} });
+  }, { times: 1 });
+
+  await page.goto(ORIGIN + EDITION + "/q1");
+  await page.getByRole("radio", { name: "TEST ONLY A" }).check();
+  const choice = page.getByRole("radio", { name: "TEST ONLY B" });
+  await choice.check();
+  const confirm = page.getByRole("button", { name: "Confirmar resposta" });
+  const key = page.locator("app-public-question, app-study-reader").getByText(/gabarito/i);
+  const result = page.getByRole("region", { name: "Resultado da resposta" });
+  const sending = page.waitForRequest(endpoint);
+  try {
+    await confirm.click();
+    await sending;
+    await expect(key).toHaveCount(0);
+    await expect(result).toHaveCount(0);
+  } finally {
+    release();
+  }
+
+  await expect(page.getByRole("alert")).toContainText("temporariamente indisponível");
+  await expect(choice).toBeChecked();
+  await expect(key).toHaveCount(0);
+  await expect(result).toHaveCount(0);
+  await confirm.click();
+  await expect(result).toBeVisible();
+  await expect(result).toContainText("Você marcou B. O gabarito é A.");
+});
+
 test("question: only confirmation reveals the official key and the next question hides it again", async ({ page }) => {
   test.setTimeout(60_000);
   const errors = watchErrors(page);
