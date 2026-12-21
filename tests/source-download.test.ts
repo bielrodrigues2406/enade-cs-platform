@@ -12,7 +12,12 @@ import {
 } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { downloadPdf } from "../scripts/lib/source-download.mjs";
+import { X509Certificate } from "node:crypto";
+import {
+  downloadPdf,
+  INEP_INTERMEDIATE,
+  systemCaBundle,
+} from "../scripts/lib/source-download.mjs";
 import {
   downloadCatalog,
   validateDownloadUrl,
@@ -56,6 +61,41 @@ test("PDF downloading enforces HTTPS and validates each redirect before requesti
     ),
     "https://download.inep.gov.br/download/Enade2008_RNP/COMPUTACAO.pdf",
   );
+});
+
+test("the pinned Inep intermediate is the public RNP certificate issued by GlobalSign R46", async () => {
+  const certificate = new X509Certificate(await readFile(INEP_INTERMEDIATE));
+  assert.match(certificate.subject, /CN=RNP ICPEdu GR46 OV TLS CA 2025/);
+  assert.match(certificate.issuer, /CN=GlobalSign Root R46/);
+  assert.equal(certificate.ca, true);
+  assert.equal(
+    certificate.fingerprint256,
+    "E1:07:47:D4:DA:7B:AB:09:CB:A9:95:2F:01:9D:35:34:CB:9F:BA:07:0B:F1:3D:87:91:B1:69:9C:D2:FF:59:DD",
+  );
+});
+
+test("only Inep downloads add the intermediate, and verification stays on", async () => {
+  const seen: string[][] = [];
+  const run = async (_command: string, args: string[]) => {
+    seen.push(args);
+    return { stdout: "200\n" };
+  };
+  const inepBundleFile = async () => "/tmp/test-only-inep-bundle.pem";
+  await downloadPdf(url, "unused", validateDownloadUrl, { run, inepBundleFile });
+  await downloadPdf(mirror, "unused", validateDownloadUrl, { run, inepBundleFile });
+  assert.equal(seen[0][seen[0].indexOf("--cacert") + 1], "/tmp/test-only-inep-bundle.pem");
+  assert.equal(seen[1].includes("--cacert"), false);
+  for (const args of seen) assert.equal(args.includes("--insecure") || args.includes("-k"), false);
+});
+
+test("the Inep bundle starts from the authorities curl would use by default", () => {
+  assert.equal(systemCaBundle({ CURL_CA_BUNDLE: "/a.pem", SSL_CERT_FILE: "/b.pem" }), "/a.pem");
+  assert.equal(systemCaBundle({ SSL_CERT_FILE: "/b.pem" }), "/b.pem");
+  assert.equal(
+    systemCaBundle({}, (file: string) => file === "/etc/ssl/cert.pem"),
+    "/etc/ssl/cert.pem",
+  );
+  assert.throws(() => systemCaBundle({}, () => false), /não encontrado/);
 });
 
 test("redirect bounds and HTTP failures cannot produce successful download receipts", async () => {
