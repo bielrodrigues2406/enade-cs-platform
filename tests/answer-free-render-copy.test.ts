@@ -8,6 +8,7 @@ import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { promisify } from "node:util";
 import { createAnswerFreeRenderCopy, hasAnswerMarks, validateRenderCopyReceipt } from "../scripts/lib/answer-free-render-copy.mjs";
+import { minimalPdf } from "./minimal-pdf.js";
 
 // Cópia de renderização sem a marcação de gabarito (POSCOMP 2011–2014). PDF
 // sintético TEST ONLY: uma página com uma alternativa em vermelho puro, como
@@ -18,27 +19,7 @@ const script = fileURLToPath(new URL("../scripts/hide-answer-marks.py", import.m
 const limits = { timeout: 20000, maxBuffer: 512 * 1024 };
 const sha256 = (bytes: Buffer) => createHash("sha256").update(bytes).digest("hex");
 
-/** PDF mínimo com xref correto; `content` é o content stream da única página. */
-function pdf(content: string): Buffer {
-  const objects = [
-    "<< /Type /Catalog /Pages 2 0 R >>",
-    "<< /Type /Pages /Kids [3 0 R] /Count 1 >>",
-    "<< /Type /Page /Parent 2 0 R /MediaBox [0 0 200 100] /Contents 4 0 R /Resources << /Font << /F1 5 0 R >> >> >>",
-    `<< /Length ${Buffer.byteLength(content)} >>\nstream\n${content}\nendstream`,
-    "<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>",
-  ];
-  let body = "%PDF-1.4\n";
-  const offsets = objects.map((object, i) => {
-    const offset = Buffer.byteLength(body);
-    body += `${i + 1} 0 obj\n${object}\nendobj\n`;
-    return offset;
-  });
-  const xref = Buffer.byteLength(body);
-  body += `xref\n0 ${objects.length + 1}\n0000000000 65535 f \n` +
-    offsets.map((o) => `${String(o).padStart(10, "0")} 00000 n \n`).join("") +
-    `trailer\n<< /Size ${objects.length + 1} /Root 1 0 R >>\nstartxref\n${xref}\n%%EOF\n`;
-  return Buffer.from(body, "latin1");
-}
+const pdf = (content: string) => minimalPdf(content, { width: 200, height: 100 });
 
 const marked = "BT /F1 10 Tf 0 g 10 70 Td (a certo) Tj ET\nBT /F1 10 Tf 1 0 0 rg 1 0 0 RG 10 50 Td (b marcado) Tj ET\n" +
   "1 0.5 0 rg 10 10 5 5 re f";

@@ -26,6 +26,7 @@ import {
 } from "./lib/question-extraction.mjs";
 import { assertCalibriTextDocument, assertTextCopyGeometry,
   createDerivedQuestionText } from "./lib/derived-question-text.mjs";
+import { renderBox } from "./lib/pdf-crop.mjs";
 import { poscompFormat } from "./lib/poscomp-extraction.mjs";
 import { createAnswerFreeRenderCopy, hasAnswerMarks } from "./lib/answer-free-render-copy.mjs";
 import { answerKeyFrom, loadKeyTranscription } from "./lib/answer-key-transcription.mjs";
@@ -400,7 +401,6 @@ async function renderCrops(doc, examPath, questions, items, pages, pageGraphics,
   const directory = join(root, doc.id);
   await rm(directory, { recursive: true, force: true });
   await mkdir(directory, { recursive: true });
-  const scale = CROP_DPI / 72;
   const tool = async (cmd, args) => {
     const { stdout, stderr } = await run(cmd, args);
     return (stdout || stderr).split("\n")[0].trim();
@@ -425,27 +425,8 @@ async function renderCrops(doc, examPath, questions, items, pages, pageGraphics,
       if (!pages[box.page - 1] || box.x0 < 0 || box.y0 < 0 || box.x1 <= box.x0 || box.y1 <= box.y0 ||
         box.x1 > pages[box.page - 1].width + 1 || box.y1 > pages[box.page - 1].height + 1)
         throw new Error(`${doc.id} ${question.key}: caixa de recorte manual fora da página.`);
-      const name = `${question.key}-${fragments.length + 1}`;
-      const png = join(work, name);
-      const px = (v) => Math.round(v * scale);
-      await run("pdftoppm", ["-r", String(CROP_DPI), "-f", String(box.page), "-l", String(box.page),
-        "-x", String(px(box.x0)), "-y", String(px(box.y0)),
-        "-W", String(px(box.x1) - px(box.x0)), "-H", String(px(box.y1) - px(box.y0)),
-        "-png", "-singlefile", examPath, png]);
-      const file = `${name}.webp`;
-      await run("convert", [png + ".png", "-strip", "-define", "webp:lossless=true",
-        "-define", "webp:method=6", join(directory, file)]);
-      await rm(png + ".png");
-      const bytes = await readFile(join(directory, file));
-      const [width, height] = (await tool("identify", ["-format", "%w %h", join(directory, file)]))
-        .split(" ").map(Number);
-      fragments.push({
-        file, page: box.page,
-        box: Object.fromEntries(Object.entries(box).filter(([k]) => k !== "page")
-          .map(([k, v]) => [k, Math.round(v * 100) / 100])),
-        width, height, byteSize: bytes.length,
-        sha256: createHash("sha256").update(bytes).digest("hex"),
-      });
+      const file = join(directory, `${question.key}-${fragments.length + 1}.webp`);
+      fragments.push(await renderBox(examPath, box, file, { dpi: CROP_DPI, work }));
     }
     const item = byKey.get(question.key);
     // Linha atribuída à questão que não cabe em nenhum recorte: o agente
