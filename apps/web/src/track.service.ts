@@ -39,6 +39,29 @@ export class TrackService {
   });
   readonly examSlug = computed(() => trackSpineSlug(this.activeTrack()));
 
+  private readonly programId = signal<string | null>(null);
+  private programKey = "";
+  readonly program = computed(() => this.activeTrack()?.programs?.find(p => p.id === this.programId()) ?? null);
+  readonly programName = computed(() => {
+    const p = this.program();
+    return p ? [p.name, p.degree].filter(Boolean).join(" · ") : "";
+  });
+
+  scope(owner: string) {
+    this.programKey = "caderno:program:" + owner;
+    try { this.programId.set(localStorage.getItem(this.programKey)); }
+    catch { this.programId.set(null); }
+  }
+
+  selectProgram(id: string | null) {
+    if (id && !this.activeTrack()?.programs?.some(p => p.id === id)) return;
+    this.programId.set(id);
+    try {
+      if (id) localStorage.setItem(this.programKey, id);
+      else localStorage.removeItem(this.programKey);
+    } catch { /* A escolha continua valendo nesta aba. */ }
+  }
+
   private loadPromise: Promise<ExamTrack[]> | null = null;
 
   /** Carrega trilhas da API uma vez (ou recarrega se force=true). */

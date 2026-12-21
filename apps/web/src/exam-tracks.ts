@@ -23,7 +23,10 @@ export type TrackCounts = {
   fullExams: number;
 };
 
+export type Program = { id: string; name: string; degree: string | null; paths: string[] };
+
 export type ExamTrack = {
+  programs?: Program[];
   id: string;
   path: string;
   name: string;
@@ -128,10 +131,10 @@ export function findTrackByPath(tracks: readonly ExamTrack[], path: string): Exa
 }
 
 /** Acrescenta ?track=... (ou &track=...) apenas quando há uma trilha ativa selecionada. */
-export function withTrackParam(endpoint: string, trackId: string | null | undefined): string {
+export function withTrackParam(endpoint: string, trackId: string | null | undefined, program?: string | null): string {
   if (!trackId) return endpoint;
   const separator = endpoint.includes("?") ? "&" : "?";
-  return `${endpoint}${separator}track=${encodeURIComponent(trackId)}`;
+  return `${endpoint}${separator}track=${encodeURIComponent(trackId)}` + (program ? "&program=" + encodeURIComponent(program) : "");
 }
 
 const MODALITIES: Record<string, string> = {

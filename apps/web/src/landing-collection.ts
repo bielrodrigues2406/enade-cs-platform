@@ -93,6 +93,11 @@ export function degreeOf(shortLabel: string): string | null {
   return degree?.trim() || null;
 }
 
+export function editionCourse(track: ExamTrack, path: string, label: string) {
+  const program = track.programs?.find(p => p.paths.includes(path));
+  return program ? [program.name, program.degree].filter(Boolean).join(" · ") : degreeOf(label);
+}
+
 function bookCover(edition: ShelfEdition): BookCover | null {
   const images = [...(edition.cover?.images ?? [])].sort((a, b) => a.width - b.width);
   if (!edition.cover || !images.length) return null;
@@ -111,7 +116,7 @@ export function buildShelves(tracks: readonly ExamTrack[], collection: ShelfInde
     const books = editions.map((edition) => ({
       path: edition.path,
       year: edition.year,
-      degree: degreeOf(edition.shortLabel),
+      degree: editionCourse(track, edition.path, edition.shortLabel),
       numbers: edition.numbers,
       firstPath: edition.firstPath!,
       cover: bookCover(edition),

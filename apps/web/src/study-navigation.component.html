@@ -8,7 +8,7 @@
       @if (active() !== "gabarito" && marker() && track(); as open) {
         <button type="button" title="Trocar de prova" aria-haspopup="dialog" aria-label="Trocar de prova" aria-describedby="open-notebook-name"
             [disabled]="disabled()" (click)="requestTrackChange()">
-          <span id="open-notebook-name">{{ open.family.name }} · {{ open.course.name }}</span>
+          <span id="open-notebook-name">{{ open.family.name }} · {{ selection.programName() || open.course.name }}</span>
           <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M2 6h15l-4-4M18 14H3l4 4"/></svg>
         </button>
       }
@@ -28,7 +28,7 @@
         </button>
       } @else if (active() !== "gabarito") {
         <button type="button" class="family" aria-label="Trocar de prova" title="Trocar de prova" aria-describedby="family-name" aria-haspopup="dialog" [disabled]="disabled()" (click)="requestTrackChange()">
-          <span id="family-name"><strong>{{ open.family.name }}</strong>{{ open.course.name }}</span>
+          <span id="family-name"><strong>{{ open.family.name }}</strong>{{ selection.programName() || open.course.name }}</span>
           <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M2 6h15l-4-4M18 14H3l4 4"/></svg>
           <span>Trocar de prova <span aria-hidden="true">→</span></span>
         </button>

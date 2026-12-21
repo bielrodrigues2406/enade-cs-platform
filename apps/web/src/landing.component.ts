@@ -26,7 +26,9 @@ import { courseKicker, courseLead, latestByDegree, scopePath } from "./course-pa
 import { CoverFlight, type FlightBook } from "./cover-flight";
 import { CoverShelfComponent } from "./cover-shelf.component";
 import { entryChoices, destinations, missingFamily, sharedCourse } from "./discovery";
-import type { ExamTrack } from "./exam-tracks";
+import { TrackService } from "./track.service";
+import { ProgramShelfComponent } from "./program-shelf.component";
+import type { ExamTrack, Program } from "./exam-tracks";
 import {
   buildShelves,
   countLine,
@@ -64,7 +66,7 @@ let cachedCollection: ShelfIndex | null = null;
  */
 @Component({
   selector: "app-landing",
-  imports: [DisciplineIndexComponent, SavedListComponent, CourseExamComponent, CoverShelfComponent],
+  imports: [ProgramShelfComponent, DisciplineIndexComponent, SavedListComponent, CourseExamComponent, CoverShelfComponent],
   templateUrl: "./landing.component.html",
   styleUrl: "./landing.component.css",
 })
@@ -72,6 +74,43 @@ export class LandingComponent implements OnInit, OnChanges, OnDestroy {
   readonly tracks = input.required<readonly ExamTrack[]>();
   /** Trilha da página de curso; null na página inicial. */
   readonly course = input<string | null>(null);
+  readonly program = input<Program | null>(null);
+  readonly wider = signal(false);
+  private readonly selection = inject(TrackService);
+  readonly searchedProgram = computed(() => this.wider() ? null : this.program());
+  readonly directory = computed(() => !!this.courseTrack()?.programs?.length && !this.program());
+  readonly selectedShelf = computed(() => {
+    const shelf = this.shelves()[0];
+    const program = this.program();
+    if (!program || !shelf) return null;
+    return { ...shelf, books: shelf.books.filter(b => program.paths.includes(b.path)) };
+  });
+
+  chooseProgram(p: Program | null) {
+    const track = this.courseTrack();
+    if (!track) return;
+    // Voltar deve reconstruir a lista anterior mesmo depois de salvar a escolha.
+    const here = new URL(location.href);
+    here.searchParams.set("curso", this.program()?.id ?? "todos");
+    history.replaceState(history.state, "", here);
+    if (p?.paths.length === 1) {
+      this.selection.selectProgram(p.id);
+      this.navigate.emit(p.paths[0]);
+      return;
+    }
+    const params = new URLSearchParams({ curso: p?.id ?? "todos" });
+    if (this.query().trim()) params.set("q", this.query().trim());
+    if (this.resolved()) params.set("resolved", "1");
+    this.navigate.emit(track.path + "?" + params);
+  }
+
+  widenSearch() {
+    clearTimeout(this.searchTimer);
+    this.wider.update(v => !v);
+    this.result.set(null);
+    this.suggestions.set([]);
+    void this.search(false);
+  }
   /** Quem já tem conta não vê o convite para criar uma (página de curso). */
   readonly signedIn = input(false);
   /** Clique comum numa capa, numa prateleira ou num curso: a aplicação navega sem recarregar. */
@@ -180,7 +219,10 @@ export class LandingComponent implements OnInit, OnChanges, OnDestroy {
   readonly pending = signal(false);
   readonly suggestions = signal<SearchResult["suggestions"]>([]);
   readonly searchError = signal("");
-  readonly count = computed(() => countLine(this.allShelves(), this.scope(), this.shown(), this.result()));
+  readonly count = computed(() => {
+    const shelf = this.searchedProgram() && this.selectedShelf();
+    return countLine(shelf ? [shelf] : this.allShelves(), this.scope(), this.shown(), this.result());
+  });
   readonly hits = computed(() => (this.shown() && this.result() ? hitsByEdition(this.result()) : null));
 
   readonly indexOnly = computed(() => !!this.missing() || (this.destinations().length > 0 && this.count().kind !== "found"));
@@ -212,7 +254,7 @@ export class LandingComponent implements OnInit, OnChanges, OnDestroy {
   ngOnChanges(changes: SimpleChanges) {
     // De um curso para outro, o componente fica: a página recomeça com o novo acervo.
     const course = changes["course"];
-    if (course && !course.firstChange) this.enterPage();
+    if ((course && !course.firstChange) || (changes["program"] && !changes["program"].firstChange)) this.enterPage();
   }
 
   ngOnDestroy() {
@@ -272,6 +314,8 @@ export class LandingComponent implements OnInit, OnChanges, OnDestroy {
   private openResult(path: string) {
     const url = new URL(location.href);
     url.searchParams.set("q", this.query().trim());
+    if (this.wider()) url.searchParams.set("abrangencia", "computacao");
+    else url.searchParams.delete("abrangencia");
     if (this.resolved()) url.searchParams.set("resolved", "1");
     else url.searchParams.delete("resolved");
     if (this.scope()) url.searchParams.set("track", this.scope()!);
@@ -413,8 +457,10 @@ export class LandingComponent implements OnInit, OnChanges, OnDestroy {
   private enterPage() {
     clearTimeout(this.searchTimer);
     this.courseTitle = null;
-    this.scope.set(this.course());
     const params = new URLSearchParams(location.search);
+    this.wider.set(params.get("abrangencia") === "computacao");
+    this.suggestions.set([]);
+    this.scope.set(this.course());
     const track = params.get("track");
     if (!this.course() && this.tracks().some(t => t.id === track)) this.scope.set(track);
     this.query.set(params.get("q") ?? "");
@@ -457,7 +503,7 @@ export class LandingComponent implements OnInit, OnChanges, OnDestroy {
   /** A página de curso só sai da prévia com o acervo e o título; antes, o texto mudaria na frente de quem lê. */
   private settleCourse() {
     if (!this.course() || !this.courseTitle || this.state() === "loading") return;
-    this.settled.emit(this.courseTitle);
+    this.settled.emit(this.program() ? this.selection.programName() + " · ENADE · Caderno" : this.courseTitle);
     this.courseTitle = null;
     this.revealWhenShown();
   }
@@ -471,7 +517,9 @@ export class LandingComponent implements OnInit, OnChanges, OnDestroy {
     this.pending.set(true);
     this.moreError.set("");
     try {
-      const url = searchUrl(typed, this.scope(), this.resolved(), previous?.page.next ?? undefined);
+      const program = this.searchedProgram();
+      const url = searchUrl(typed, this.scope(), this.resolved(), previous?.page.next ?? undefined)
+        + (program ? "&program=" + encodeURIComponent(program.id) : "");
       const result = await requestJson<SearchPage>(url, { signal: this.searchAbort.signal });
       if (request !== this.searchRequest) return;
       this.searchError.set("");

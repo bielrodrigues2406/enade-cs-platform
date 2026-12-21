@@ -134,7 +134,8 @@ export class ShelfPanelComponent {
     if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey || event.button !== 0) return;
     event.preventDefault();
     this.close();
-    this.openCourse.emit(track);
+    if (track.programs?.length) this.selectTrack.emit(track);
+    else this.openCourse.emit(track);
   }
 
   readonly officialLabel = officialCountLabel;

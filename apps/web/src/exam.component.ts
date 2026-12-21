@@ -1,3 +1,4 @@
+import { TrackService } from "./track.service";
 import { EliminationComponent } from "./elimination.component";
 import { QuestionGesturesDirective, type LetterKey } from "./question-gestures.directive";
 import { Scratchpad } from "./answer-marks";
@@ -48,6 +49,7 @@ export function clock(ms: number) {
   styleUrl: "./exam.component.css",
 })
 export class ExamComponent {
+  readonly selection = inject(TrackService);
   private readonly bookmarks = inject(ResumeService);
   readonly optionLetter = optionLetter;
   private readonly scratchpad = new Scratchpad();
@@ -306,7 +308,7 @@ export class ExamComponent {
     return requestJson<T>(base + path, { ...init, signal: this.abort.signal, headers: { "Content-Type": "application/json" } });
   }
   private message(error: unknown) { return error instanceof Error ? error.message : "Verifique a conexão e tente novamente."; }
-  showEnade2026Format() { return supportsEnade2026Format(this.trackId); }
+  showEnade2026Format() { return !this.selection.program() && supportsEnade2026Format(this.trackId); }
   durationLabel(minutes: number | null | undefined) { return formatMinutesLabel(minutes); }
 
   async loadFormat(generation = this.generation) {
@@ -353,8 +355,8 @@ export class ExamComponent {
     this.attempt.set(null); this.reviewing.set(false); this.lastLoadId = null;
     try {
       const [data, editions] = await Promise.all([
-        this.api<PracticeAvailability>(withTrackParam("", this.trackId)),
-        this.api<EditionList>(withTrackParam("", this.trackId), {}, "/api/editions"),
+        this.api<PracticeAvailability>(withTrackParam("", this.trackId, this.selection.program()?.id)),
+        this.api<EditionList>(withTrackParam("", this.trackId, this.selection.program()?.id), {}, "/api/editions"),
       ]);
       if (this.alive(generation)) {
         this.availability.set(data);
@@ -443,7 +445,7 @@ export class ExamComponent {
    */
   private async begin(request?: PracticeRequest) {
     if (this.saving()) return;
-    const scoped = request ? { ...request, ...(this.trackId && request.track === undefined ? { track: this.trackId } : {}) } : undefined;
+    const scoped = request ? { ...request, program: this.selection.program()?.id, ...(this.trackId && request.track === undefined ? { track: this.trackId } : {}) } : undefined;
     const key = scoped && JSON.stringify(scoped);
     if (scoped && this.pendingStart?.key !== key) this.pendingStart = { key: key!, body: { ...scoped, requestId: crypto.randomUUID() } };
     if (!this.pendingStart) return;
@@ -456,7 +458,7 @@ export class ExamComponent {
       if (this.alive(generation)) {
         this.error.set(this.message(error));
         // A lost response may already have created the active attempt.
-        try { const data = await this.api<PracticeAvailability>(withTrackParam("", this.trackId)); if (this.alive(generation)) this.availability.set(data); } catch {}
+        try { const data = await this.api<PracticeAvailability>(withTrackParam("", this.trackId, this.selection.program()?.id)); if (this.alive(generation)) this.availability.set(data); } catch {}
       }
     } finally { if (this.alive(generation)) { this.saving.set(false); this.emitBusy(); } }
   }

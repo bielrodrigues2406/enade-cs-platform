@@ -1,6 +1,7 @@
+import { TrackService } from "./track.service";
 import { requestJson } from "./api-request";
 import { MascotComponent } from "./mascot.component";
-import { Component, EventEmitter, Input, OnChanges, Output, SimpleChanges, signal } from "@angular/core";
+import { inject, Component, EventEmitter, Input, OnChanges, Output, SimpleChanges, signal } from "@angular/core";
 import { FormsModule } from "@angular/forms";
 import { withTrackParam } from "./exam-tracks";
 import { originLabel } from "./origin-label";
@@ -46,6 +47,7 @@ export type ReviewPosition = { topic: string; offset: number };
   styleUrl: "./review.component.css",
 })
 export class ReviewComponent implements OnChanges {
+  private readonly selection = inject(TrackService);
   @Input() position: ReviewPosition = { topic: "", offset: 0 };
   @Input() trackId: string | null = null;
   @Input() opening = false;
@@ -112,7 +114,7 @@ export class ReviewComponent implements OnChanges {
               topic: this.topic,
               offset: String(this.offset),
             }),
-          this.trackId,
+          this.trackId, this.selection.program()?.id,
         ),
         { signal: this.abort.signal },
       );

@@ -164,7 +164,11 @@ export class CatalogService {
       params.set("offset", String(offset));
     }
     const current = this.tracks.activeTrackId();
-    if (!tracks && current) params.set("track", current);
+    if (!tracks && current) {
+      params.set("track", current);
+      const program = this.tracks.program();
+      if (program) params.set("program", program.id);
+    }
     if (tracks && tracks !== "all") params.set("tracks", tracks);
     return (offset === null ? "catalog/practice?" : "catalog?") + params;
   }

@@ -108,6 +108,7 @@
               <app-landing
                 [tracks]="tracks.tracks()"
                 [course]="activeTrackViewId"
+                [program]="tracks.program()"
                 [signedIn]="session().mode === 'account'"
                 (navigate)="openPublicPath($event)"
                 (settled)="publicPageSettled($event)"

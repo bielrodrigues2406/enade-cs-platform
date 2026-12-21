@@ -8,6 +8,9 @@
       <h2 id="scope-title">Onde buscar?</h2>
       <button type="button" class="close" aria-label="Fechar" autofocus (click)="picker.close()">×</button>
     </div>
+    @if (tracks.program()) {
+      <button type="button" class="all" (click)="choose(picker, '')">{{ tracks.programName() }} →</button>
+    }
     <button type="button" class="all" (click)="choose(picker, 'all')">Todas as provas <span aria-hidden="true">→</span></button>
     @for (group of courses(); track group[0].course.slug) {
       <fieldset>

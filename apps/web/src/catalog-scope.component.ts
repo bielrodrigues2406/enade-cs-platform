@@ -29,6 +29,7 @@ export class CatalogScopeComponent {
     return id ? id.split(",") : [];
   });
   readonly title = computed(() => {
+    if (!this.value() && this.tracks.program()) return this.tracks.programName();
     if (this.value() === "all" || !this.selected().length) return "Todas as provas";
     const rows = this.options().filter(t => this.selected().includes(t.id));
     if (rows.length !== this.selected().length) return "Rever seleção";

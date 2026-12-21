@@ -315,6 +315,7 @@ class App {
   private readonly resumeOwner = effect(() => {
     const session = this.session();
     const owner = session.mode === "account" ? `account:${session.email}` : "guest";
+    this.tracks.scope(owner);
     this.resume.scope(owner);
     this.saved.scope(owner);
   });
@@ -633,7 +634,7 @@ class App {
     let attemptId: string | null = null;
     try {
       const track = this.tracks.activeTrackId();
-      attemptId = (await requestPractice({ ...request, ...(track && !request.track ? { track } : {}) })).id;
+      attemptId = (await requestPractice({ ...request, program: this.tracks.program()?.id, ...(track && !request.track ? { track } : {}) })).id;
     } catch (err) {
       this.error.set(this.message(err));
     } finally {
@@ -966,6 +967,8 @@ class App {
     if (matchedTrack) {
       this.enterPublicArea(matchedTrack, matchedTrack.path);
       this.trackView.set(matchedTrack.id);
+      const course = new URLSearchParams(location.search).get("curso");
+      if (matchedTrack.programs && course !== null) this.tracks.selectProgram(course === "todos" ? null : course);
       return;
     }
     const address = parsePublicAddress(this.tracks.tracks(), location.pathname);
@@ -1310,6 +1313,10 @@ class App {
   /** Troca a trilha ativa pelo seletor do topo e recarrega a visão atual no novo contexto. */
   onSelectTrack(track: ExamTrack) {
     if (this.saving() || this.authBusy() || this.curationBusy() || this.practiceBusy() || !this.leaveExam(() => this.onSelectTrack(track))) return;
+    if (track.programs?.length) {
+      this.openPublicPath(track.path + "?curso=todos");
+      return;
+    }
     const changed = this.tracks.select(track.id);
     if (!changed) return;
     forgetHomeSnapshot();

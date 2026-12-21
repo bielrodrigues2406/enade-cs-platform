@@ -159,3 +159,4 @@
   .cx-name { font-size: 0.90625rem; }
   .cx-count { font-size: 0.78125rem; }
 }
+:host([hidden]) { display: none; }
