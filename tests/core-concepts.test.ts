@@ -56,6 +56,9 @@ test("every official question has a verified link to a concept of its own area",
   const specific = items.filter((i) => i.area !== FORMACAO_GERAL);
   assert.ok(specific.length >= 150, "o inventário tem as objetivas específicas de 2005 a 2021");
   assert.ok(items.every((i) => /^official-[0-9a-f]{12}-q\d+$/.test(i.id)), "ids no formato da publicação assistida");
+  const siblingShas = ["13d81a46488d", "2f00d0e43c2e", "285a80b6a59c", "07821239b6a9", "e9939d226a45"];
+  assert.ok(items.every((i) => !siblingShas.some((sha) => i.id.startsWith(`official-${sha}-`))),
+    "SI, ADS, Redes, GTI e Engenharia de Computação ficam fora do núcleo de Ciência da Computação");
 });
 
 test("decks and sheets referenced by the core exist", async () => {
