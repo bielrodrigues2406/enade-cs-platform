@@ -129,7 +129,7 @@ app-root[hidden] {
 }
 .page-preview:has(.pp-pager) .pp-trail [aria-current] { display: none; }
 .pp-head:has(.pp-meta) {
-  margin-bottom: var(--space-4);
+  margin-bottom: var(--space-1);
   padding: 0;
   border: 0;
   box-shadow: none;
@@ -278,21 +278,14 @@ app-root[hidden] {
   background: var(--color-surface);
 }
 
-.pp-figure figcaption {
-  font-size: var(--text-sm);
-  color: var(--color-text-muted);
-}
-
-.pp-transcription,
-.pp-key {
+.pp-transcription {
   max-width: var(--measure-reading);
   margin: var(--space-5) 0;
   border-top: var(--border-thin) solid var(--color-border);
   border-bottom: var(--border-thin) solid var(--color-border);
 }
 
-.pp-transcription summary,
-.pp-key summary {
+.pp-transcription summary {
   display: flex;
   align-items: center;
   min-height: 44px;
@@ -309,17 +302,17 @@ app-root[hidden] {
 }
 .pp-sheet details[open] summary::before { content: "−"; }
 
-.pp-key p {
-  margin: 0 0 var(--space-3);
-  line-height: 1.6;
-}
-
-.pp-credit {
+.pp-credit,
+.pp-disclosure {
   max-width: var(--measure-reading);
-  margin: var(--space-6) 0 0;
+  margin: 0 0 var(--space-3);
   font-size: var(--text-sm);
-  line-height: 1.6;
+  line-height: 1.5;
   color: var(--color-text-muted);
+}
+.pp-credit a {
+  display: inline-block;
+  min-height: 24px;
 }
 
 /* Navegação entre as questões da prova. */

@@ -32,9 +32,7 @@ export type PublicQuestion = {
   reviewOrigin: "HUMAN" | "ASSISTED" | "IMPORT";
   options: { id: string; letter: string; text: string }[];
   images: { url: string; width: number; height: number; page: number; byteSize: number }[];
-  answer: { optionId: string; letter: string };
   sourcePage: number;
-  keyPage: number;
   previous: PublicQuestionRef | null;
   next: PublicQuestionRef | null;
 };
@@ -59,7 +57,7 @@ function trackOf(catalog: PublicCatalog, edition: PublicEdition): PublicTrack {
   return catalog.tracks.find((track) => track.id === edition.trackId)!;
 }
 
-type VersionRow = Pick<PublicQuestion, "prompt" | "presentation" | "reviewOrigin" | "sourcePage" | "keyPage"> & { correctOptionId: string };
+type VersionRow = Pick<PublicQuestion, "prompt" | "presentation" | "reviewOrigin" | "sourcePage"> & { correctOptionId: string };
 
 /**
  * Lê a questão da posição `index` na edição. Devolve null se a versão deixou
@@ -69,7 +67,7 @@ export async function loadPublicQuestion(track: PublicTrack, edition: PublicEdit
   const ref = edition.questions[index];
   const version = (await db.query<VersionRow>(
     `SELECT q.prompt,q.presentation,q.review_origin AS "reviewOrigin",q.correct_option_id AS "correctOptionId",
-       q.source_page AS "sourcePage",q.key_page AS "keyPage"
+       q.source_page AS "sourcePage"
      FROM question_version q JOIN editorial_question c ON c.current_version_id=q.id
      WHERE q.id=$1 AND q.editorial_status='PUBLISHED' AND q.origin='OFFICIAL' AND ${familyEnabledSql("q")}`,
     [ref.versionId],
@@ -78,8 +76,7 @@ export async function loadPublicQuestion(track: PublicTrack, edition: PublicEdit
   const options = (await db.query<{ id: string; text: string }>(
     "SELECT id,text FROM question_option WHERE question_id=$1 ORDER BY position", [ref.versionId],
   )).rows.map((option, position) => ({ ...option, letter: LETTERS[position] }));
-  const correct = options.find((option) => option.id === version.correctOptionId);
-  if (!correct) return null;
+  if (!options.some(option => option.id === version.correctOptionId)) return null;
   return {
     track, edition, ref,
     position: index + 1,
@@ -88,9 +85,7 @@ export async function loadPublicQuestion(track: PublicTrack, edition: PublicEdit
     reviewOrigin: version.reviewOrigin,
     options,
     images: (await versionImages(ref.versionId)).map(image => ({ ...imageView(image), byteSize: image.byteSize })),
-    answer: { optionId: correct.id, letter: correct.letter },
     sourcePage: version.sourcePage,
-    keyPage: version.keyPage,
     previous: edition.questions[index - 1] ?? null,
     next: edition.questions[index + 1] ?? null,
   };
@@ -106,8 +101,8 @@ const questionLink = (question: PublicQuestionRef | null) =>
   question ? { number: question.number, path: question.path, title: question.title } : null;
 
 function editionSummary(edition: PublicEdition) {
-  const { path, segment, label, shortLabel, year, modality, area, exam, answerKey } = edition;
-  return { path, segment, label, shortLabel, year, modality, area, exam, answerKey, questionCount: edition.questions.length };
+  const { path, segment, label, shortLabel, year, modality, area, exam } = edition;
+  return { path, segment, label, shortLabel, year, modality, area, exam, questionCount: edition.questions.length };
 }
 
 /**
@@ -118,6 +113,7 @@ function editionSummary(edition: PublicEdition) {
 export function editionView(track: PublicTrack, edition: PublicEdition, practice: TrackEdition | null) {
   return {
     ...editionSummary(edition),
+    answerKey: edition.answerKey,
     pageTitle: pageTitles.edition(edition.label),
     track: trackView(track),
     family: familyView(edition.familyId),
@@ -148,7 +144,6 @@ export function questionView(question: PublicQuestion) {
     reviewOrigin: question.reviewOrigin,
     options: question.options,
     images: question.images,
-    officialAnswer: { ...question.answer, key: { ...edition.answerKey, page: question.keyPage } },
     source: { page: question.sourcePage },
     position: question.position,
     total: edition.questions.length,

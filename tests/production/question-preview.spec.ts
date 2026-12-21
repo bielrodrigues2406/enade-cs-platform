@@ -60,33 +60,34 @@ test.describe("somente HTML", () => {
     expect((await figure.boundingBox())!.y).toBeGreaterThanOrEqual(topic!.y + topic!.height);
     const text = page.locator(".pp-transcription .pp-prompt");
     await expect(text).toBeHidden();
+    await expect(page.locator(".pp-credit")).toHaveText("Inep · Prova oficial, p. 1");
+    await expect(page.locator(".pp-disclosure")).toBeHidden();
     await page.locator(".pp-transcription summary").press("Enter");
     await expect(text).toBeVisible();
-    await expect(page.locator(".pp-key strong")).toBeHidden();
+    await expect(page.locator(".pp-disclosure")).toBeVisible();
+    await expect(page.getByText(/gabarito/i)).toHaveCount(0);
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320);
   });
 });
 
-for (const text of [true, false]) {
-  test("a troca para o leitor preserva o foco e a abertura de " + (text ? "texto" : "gabarito"), async ({ page }) => {
-    let release!: () => void;
-    const delay = new Promise<void>(resolve => release = resolve);
-    await page.route("**/api/session", async route => {
-      await delay;
-      await route.continue();
-    });
-    try {
-      await page.goto(server.origin + path, { waitUntil: "domcontentloaded" });
-      await page.locator(text ? ".pp-transcription summary" : ".pp-key summary").press("Enter");
-    } finally {
-      release();
-    }
-    const trigger = text ? page.getByRole("button", { name: "Ler em texto" }) : page.locator(".pq-key summary");
-    await expect(trigger).toBeFocused();
-    await expect(text ? page.locator(".question-reading") : page.locator(".pq-key strong")).toBeInViewport();
-    if (text) await expect(page.locator(".pq-key strong")).toBeHidden();
-    await page.locator(".pq-pager a[rel=next]").click();
-    await expect(page.getByRole("heading", { name: "Questão 2", exact: true })).toBeVisible();
-    await expect(page.locator(".pq-key strong")).toBeHidden();
+test("ao assumir a tela, o leitor mantém a transcrição e o foco sem revelar a resposta", async ({ page }) => {
+  let release!: () => void;
+  const delay = new Promise<void>(resolve => release = resolve);
+  await page.route("**/api/session", async route => {
+    await delay;
+    await route.continue();
   });
-}
+  try {
+    await page.goto(server.origin + path, { waitUntil: "domcontentloaded" });
+    await page.locator(".pp-transcription summary").press("Enter");
+    await expect(page.locator(".pp-sheet").getByText(/gabarito/i)).toHaveCount(0);
+  } finally {
+    release();
+  }
+  await expect(page.getByRole("button", { name: "Ler em texto" })).toBeFocused();
+  await expect(page.locator(".question-reading")).toBeInViewport();
+  await expect(page.locator("app-public-question").getByText(/gabarito/i)).toHaveCount(0);
+  await page.locator(".pq-pager a[rel=next]").click();
+  await expect(page.getByRole("heading", { name: "Questão 2", exact: true })).toBeVisible();
+  await expect(page.locator(".question-reading")).toHaveCount(0);
+});

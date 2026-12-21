@@ -23,7 +23,6 @@ export type PublicEditionSummary = {
   modality: string;
   area: string;
   exam: { title: string; url: string };
-  answerKey: PublicKey;
   questionCount: number;
 };
 
@@ -39,6 +38,7 @@ export type PublicEditionQuestion = {
 
 /** GET /api/tracks/:trackId/editions/:segment. */
 export type PublicEdition = PublicEditionSummary & {
+  answerKey: PublicKey;
   pageTitle: string;
   track: PublicTrackRef;
   family: PublicFamily;
@@ -70,7 +70,6 @@ export type PublicQuestion = {
   track: PublicTrackRef;
   edition: PublicEditionSummary;
   family: PublicFamily;
-  officialAnswer: { letter: string; key: PublicKey & { page: number } };
   /** Posição na edição, a partir de 1, entre `total` questões publicadas. */
   position: number;
   total: number;

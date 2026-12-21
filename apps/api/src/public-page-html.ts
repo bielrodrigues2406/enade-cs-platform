@@ -137,26 +137,17 @@ function optionsHtml(question: PublicQuestion): string {
 }
 
 function statementHtml(question: PublicQuestion): string {
-  if (question.presentation !== "IMAGE" || !question.images.length) return promptHtml(question.prompt) + optionsHtml(question);
+  const note = `<p class="pp-disclosure">${transcriptionNote(question)}</p>`;
+  const text = note + promptHtml(question.prompt) + optionsHtml(question);
+  if (question.presentation !== "IMAGE" || !question.images.length) return text;
   const parts = question.images.length;
   const images = question.images.map((image, index) =>
     `<img src="${e(image.url)}" width="${image.width}" height="${image.height}" `
     + `alt="Questão ${question.ref.number} da prova ${e(question.edition.label)}${parts > 1 ? `, parte ${index + 1} de ${parts}` : ""}, `
-    + `recortada da página ${image.page} do PDF oficial. O texto está transcrito abaixo."${index ? ' loading="lazy"' : ""} />`).join("");
-  return `<figure class="pp-figure">${images}<figcaption>Recorte da prova original.</figcaption></figure>`
+    + `recortada da página ${image.page} do PDF oficial. Transcrição em Ler em texto."${index ? ' loading="lazy"' : ""} />`).join("");
+  return `<figure class="pp-figure">${images}</figure>`
     + `<details class="pp-transcription"><summary>Ler em texto</summary>`
-    + `${promptHtml(question.prompt)}${optionsHtml(question)}</details>`;
-}
-
-/** Resposta oficial atrás de "ver" (ADR-019, decisão a). A explicação nunca entra aqui. */
-function answerHtml(question: PublicQuestion): string {
-  const { answerKey } = question.edition;
-  const note = answerKey.finality === "ONLY_PUBLISHED"
-    ? '<p class="pp-note">Este gabarito não foi indicado como definitivo; é o único publicado para a edição.</p>'
-    : "";
-  return `<details class="pp-key"><summary>Ver o gabarito oficial</summary>`
-    + `<p>Alternativa <strong>${question.answer.letter}</strong>. ${keyLabel(question.edition)}: `
-    + `<a href="${e(answerKey.url)}">${e(answerKey.title)}</a>, página ${question.keyPage}.</p>${note}</details>`;
+    + `${text}</details>`;
 }
 
 /** Mesma ressalva da web: a transcrição conferida por agentes não teve revisão humana. */
@@ -175,22 +166,22 @@ function pagerHtml(question: PublicQuestion): string {
     + "</nav>";
 }
 
-/** Página da questão: enunciado, alternativas, gabarito em <details>, crédito e navegação. */
+/** Página da questão: enunciado, alternativas, crédito e navegação. */
 export function questionPage(question: PublicQuestion, origin: string): ServerPage {
   const { edition, ref } = question;
   const crumbs = [siteCrumb, trackCrumb(question.track), editionCrumb(edition), { name: `Questão ${ref.number}`, path: ref.path }];
   const head: PageHead = {
     title: pageTitles.question(edition.label, ref.number),
     description: summary(question.prompt)
-      || `Questão ${ref.number} da prova ${edition.label}, com o gabarito oficial e o recorte do PDF.`,
+      || `Questão ${ref.number} da prova ${edition.label}, com enunciado e alternativas.`,
     url: origin + ref.canonicalPath,
     structuredData: breadcrumbList(crumbs, origin),
   };
   const body = `<header class="pp-head"><h1>Questão ${ref.number}</h1>`
     + `<p class="pp-meta">${e(ref.topic)}</p></header>`
-    + statementHtml(question) + answerHtml(question)
-    + `<p class="pp-credit">Questão ${ref.number} da prova <a href="${e(edition.exam.url)}">${e(edition.exam.title)}</a>, `
-    + `página ${question.sourcePage}. Crédito: ${e(PAGE_CREDIT[edition.familyId])}. ${transcriptionNote(question)}</p>`
+    + `<p class="pp-credit">${e(PAGE_CREDIT[edition.familyId])} · `
+    + `<a href="${e(edition.exam.url)}" aria-label="Prova oficial, página ${question.sourcePage}, ${e(edition.exam.title)}">Prova oficial, p. ${question.sourcePage}</a></p>`
+    + statementHtml(question)
     + pagerHtml(question) + colophon;
   return { head, preview: preview(edition.familyId, crumbs, body) };
 }

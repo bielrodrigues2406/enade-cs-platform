@@ -53,11 +53,13 @@ function swapPreview(root: HTMLElement, preview: HTMLElement | null): void {
   const href = hadFocus && focused instanceof HTMLAnchorElement ? focused.href : null;
   preview?.remove();
   root.removeAttribute("hidden");
-  if (preview?.querySelector(".pp-pager")) {
-    const target = restoreQuestion(root, preview, focused);
-    if (target) {
-      target.focus();
-      target.scrollIntoView({ block: "center" });
+  const transcript = preview?.querySelector(".pp-transcription");
+  if (transcript) {
+    const button = root.querySelector<HTMLButtonElement>(".question-tools button[aria-expanded]");
+    if (transcript.hasAttribute("open") && button?.ariaExpanded === "false") button.click();
+    if (focused?.matches(".pp-transcription summary") && button) {
+      button.focus();
+      button.scrollIntoView({ block: "center" });
       return;
     }
   }
@@ -76,15 +78,4 @@ function swapPreview(root: HTMLElement, preview: HTMLElement | null): void {
   else if (focused?.classList.contains("in-browse")) root.querySelector<HTMLElement>(".in-browse")?.focus();
   else if (sameEdition) sameEdition.focus();
   else document.getElementById("content")?.focus({ preventScroll: true });
-}
-
-/** O estudante pode ter aberto o texto ou o gabarito antes de a sessão chegar. */
-function restoreQuestion(root: HTMLElement, preview: HTMLElement, focused: Element | null) {
-  const text = root.querySelector<HTMLButtonElement>(".question-tools button[aria-expanded]");
-  const key = root.querySelector<HTMLDetailsElement>(".pq-key");
-  if (preview.querySelector(".pp-transcription[open]") && text?.ariaExpanded === "false") text.click();
-  if (key && preview.querySelector(".pp-key[open]")) key.open = true;
-  if (focused?.matches(".pp-transcription summary")) return text ?? root.querySelector<HTMLElement>("app-study-reader h1");
-  if (focused?.matches(".pp-key summary")) return key?.querySelector("summary");
-  return null;
 }

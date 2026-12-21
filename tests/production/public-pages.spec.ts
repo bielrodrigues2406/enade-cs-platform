@@ -174,7 +174,7 @@ test("edition: the server preview reads without JavaScript, then the app takes i
   expect(errors).toEqual([]);
 });
 
-test("question: the official key waits behind a summary, the answer replaces it, and links move through the edition without reloading", async ({ page }) => {
+test("question: only confirmation reveals the official key and the next question hides it again", async ({ page }) => {
   test.setTimeout(60_000);
   const errors = watchErrors(page);
   await page.goto(ORIGIN + EDITION, { waitUntil: "networkidle" });
@@ -187,20 +187,14 @@ test("question: the official key waits behind a summary, the answer replaces it,
   await expect(page).toHaveTitle(TITLES.question(1));
   await expect(page.getByText(`1 de ${TOPICS.length} nesta prova`)).toBeVisible();
 
-  // O gabarito oficial fica fechado; abre pelo teclado.
-  const key = page.locator("details.pq-key");
-  await expect(key.getByText(/^Alternativa A\./)).toBeHidden();
-  await key.locator("summary").focus();
-  await page.keyboard.press("Enter");
-  await expect(key.getByText(/Alternativa A\. Gabarito publicado:/)).toBeVisible();
-  await expect(key.getByText("Este gabarito não foi indicado como definitivo; é o único publicado para a edição.")).toBeVisible();
-
-  // Resposta errada de propósito: a correção mostra a certa e o gabarito sai da moldura.
+  const key = page.locator("app-public-question, app-study-reader").getByText(/gabarito/i);
+  await expect(key).toHaveCount(0);
   await page.getByRole("radio", { name: "TEST ONLY B" }).check();
+  await expect(key).toHaveCount(0);
   await page.getByRole("button", { name: "Confirmar resposta" }).click();
   const feedback = page.getByRole("region", { name: "Resultado da resposta" });
   await expect(feedback).toBeVisible();
-  await expect(key).toHaveCount(0);
+  await expect(feedback.locator(".letters small")).toContainText(["Gabarito", "Marquei"]);
   await expect(page.getByRole("link", { name: /^Gabarito publicado:/ })).toBeVisible();
 
   await expect(page.locator(".pq-pager a[rel=next]")).toHaveCount(0);
@@ -209,7 +203,7 @@ test("question: the official key waits behind a summary, the answer replaces it,
   await expect(page).toHaveURL(`${ORIGIN}${EDITION}/q2`);
   await expect(page.getByRole("heading", { level: 1, name: "Questão 2" })).toBeVisible();
   await expect(page).toHaveTitle(TITLES.question(2));
-  await expect(page.locator("details.pq-key")).toHaveCount(1);
+  await expect(key).toHaveCount(0);
 
   // Paginação, voltar do navegador e volta para a edição, sem recarregar.
   const pager = page.getByRole("navigation", { name: "Questões desta prova" });
@@ -237,10 +231,10 @@ test("question: the official key waits behind a summary, the answer replaces it,
   expect(errors).toEqual([]);
 });
 
-test("question opened directly: the preview carries the prompt and the key, never the explanation", async ({ browser, page }) => {
+test("question opened directly: the preview carries the prompt without the key or explanation", async ({ browser, page }) => {
   const html = await (await fetch(`${ORIGIN}${EDITION}/q3`)).text();
   expect(html).toContain(`<title>${TITLES.question(3)}</title>`);
-  expect(html).toContain("Ver o gabarito oficial");
+  expect(html).not.toContain("Ver o gabarito oficial");
   expect(html).not.toContain("TEST ONLY explicação");
   expect(html).not.toContain("TEST ONLY comentário");
 
@@ -249,8 +243,7 @@ test("question opened directly: the preview carries the prompt and the key, neve
   await reader.goto(`${ORIGIN}${EDITION}/q3`);
   await expect(reader.getByRole("heading", { level: 1, name: "Questão 3", exact: true })).toBeVisible();
   await expect(reader.getByText("TEST ONLY B")).toBeVisible();
-  await reader.getByText("Ver o gabarito oficial").click();
-  await expect(reader.locator(".pp-key")).toContainText("Alternativa A");
+  await expect(reader.getByText(/gabarito/i)).toHaveCount(0);
   await readerContext.close();
 
   const errors = watchErrors(page);
@@ -595,7 +588,7 @@ test("a última alternativa fica acima da ação fixa, inclusive com movimento r
     await page.keyboard.press("Tab");
     await expect(page.getByRole("button", { name: "Confirmar resposta" })).toBeFocused();
     await page.keyboard.press("Tab");
-    await expect(page.locator(".pq-key summary")).toBeFocused();
+    await expect(page.locator(".pq-pager .pq-all")).toBeFocused();
     await page.keyboard.press("Shift+Tab");
     await page.keyboard.press("Shift+Tab");
     await expect(last).toBeFocused();

@@ -1,20 +1,4 @@
 @let q = question();
-
-
-@if (!answered()) {
-  <details class="pq-key">
-    <summary>Ver o gabarito oficial</summary>
-    <p>
-      Alternativa <strong>{{ q.officialAnswer.letter }}</strong>. {{ keyLabel() }}:
-      <a [href]="q.officialAnswer.key.url" target="_blank" rel="noopener noreferrer">{{ q.officialAnswer.key.title }}</a>,
-      página {{ q.officialAnswer.key.page }}.
-    </p>
-    @if (q.officialAnswer.key.finality === "ONLY_PUBLISHED") {
-      <p class="pq-note">Este gabarito não foi indicado como definitivo; é o único publicado para a edição.</p>
-    }
-  </details>
-}
-
 @if (!answered() || q.previous) {
   <nav class="pq-pager" aria-label="Questões desta prova">
     @if (q.previous; as previous) {
