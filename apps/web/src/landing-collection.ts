@@ -45,7 +45,7 @@ export type SearchPage = SearchResult & {
 /** O caminho pode vir de um marcador local. Só enviar o caminho público da edição. */
 export function editionMapUrl(path: string) {
   const edition = path.replace(/\/q[1-9]\d{0,2}$/, "");
-  if (!/^\/(?:[a-z0-9-]+\/)+\d{4}(?:-[a-z]{3,20})?$/.test(edition)) throw new Error("Endereço de prova inválido.");
+  if (!/^\/(?:[a-z0-9-]+\/)+\d{4}(?:-[a-z]{3,20}(?:-[a-z]{1,20}){0,5})?$/.test(edition)) throw new Error("Endereço de prova inválido.");
   return "/api/collection/edition?path=" + encodeURIComponent(edition);
 }
 

@@ -158,7 +158,8 @@ export function questionView(question: PublicQuestion) {
 }
 
 const TRACK_ID = /^[a-z][a-z0-9-]{1,63}$/;
-const SEGMENT = /^\d{4}(?:-[a-z]{3,20})?$/;
+/** Ano, com modalidade (`2021-bacharelado`) ou área irmã (`2021-sistemas-de-informacao`); igual em apps/web/src/public-pages.ts. */
+const SEGMENT = /^\d{4}(?:-[a-z]{3,20}(?:-[a-z]{1,20}){0,5})?$/;
 const NUMBER = /^[1-9]\d{0,2}$/;
 const notFound = (): never => fail("Página não encontrada.", 404);
 

@@ -161,8 +161,13 @@ test("official provenance takes the family credit and refuses keys from another 
 });
 
 test("question titles name the family and keep the ENADE wording", () => {
-  assert.equal(officialQuestionTitle(EXAM_FAMILIES.ENADE, 2021, "BACHARELADO", 9), "ENADE 2021 · Questão 9");
-  assert.equal(officialQuestionTitle(EXAM_FAMILIES.ENADE, 2021, "LICENCIATURA", 9), "ENADE 2021 · Licenciatura · Questão 9");
-  assert.equal(officialQuestionTitle(EXAM_FAMILIES.POSCOMP, 2024, "POS_GRADUACAO", 51), "POSCOMP 2024 · Questão 51");
-  assert.equal(officialQuestionTitle(EXAM_FAMILIES.PND, 2025, "LICENCIATURA", 3), "PND 2025 · Questão 3");
+  const cc = (modality: string) => ({ year: 2021, modality, area: "Ciência da Computação" });
+  assert.equal(officialQuestionTitle(EXAM_FAMILIES.ENADE, cc("BACHARELADO"), 9), "ENADE 2021 · Questão 9");
+  assert.equal(officialQuestionTitle(EXAM_FAMILIES.ENADE, cc("LICENCIATURA"), 9), "ENADE 2021 · Licenciatura · Questão 9");
+  assert.equal(officialQuestionTitle(EXAM_FAMILIES.ENADE, { year: 2021, modality: "CST", area: "Redes de Computadores" }, 9),
+    "ENADE 2021 · Redes de Computadores · Questão 9");
+  assert.equal(officialQuestionTitle(EXAM_FAMILIES.POSCOMP, { year: 2024, modality: "POS_GRADUACAO", area: "Computação" }, 51),
+    "POSCOMP 2024 · Questão 51");
+  assert.equal(officialQuestionTitle(EXAM_FAMILIES.PND, { year: 2025, modality: "LICENCIATURA", area: "Computação" }, 3),
+    "PND 2025 · Questão 3");
 });

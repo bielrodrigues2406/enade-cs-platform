@@ -84,7 +84,8 @@ export type PublicAddress =
   | { kind: "question"; track: ExamTrack; segment: string; number: number; path: string }
   | { kind: "missing"; track: ExamTrack; path: string };
 
-const SEGMENT = /^\d{4}(?:-[a-z]{3,20})?$/;
+/** Ano, com modalidade ou área irmã (`2021-sistemas-de-informacao`); igual em apps/api/src/public-pages.ts. */
+const SEGMENT = /^\d{4}(?:-[a-z]{3,20}(?:-[a-z]{1,20}){0,5})?$/;
 const QUESTION = /^q([1-9]\d{0,2})$/;
 
 /**

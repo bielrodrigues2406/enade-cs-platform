@@ -25,12 +25,36 @@ function row(overrides: Partial<CatalogRow>): CatalogRow {
 }
 
 test("the edition segment is the year, plus the modality when the track has more than one per year", () => {
-  assert.equal(editionSegment(2021, "BACHARELADO"), "2021-bacharelado");
-  assert.equal(editionSegment(2021, "LICENCIATURA"), "2021-licenciatura");
-  for (const modality of ["COMUM", "POS_GRADUACAO", "DOCENTE", "CST"]) assert.equal(editionSegment(2024, modality), "2024", modality);
-  assert.equal(editionLabel("ENADE Computação", 2021, "LICENCIATURA"), "ENADE Computação 2021 · Licenciatura");
-  assert.equal(editionLabel("POSCOMP", 2024, "POS_GRADUACAO"), "POSCOMP 2024");
-  assert.deepEqual([editionShortLabel(2021, "BACHARELADO"), editionShortLabel(2024, "POS_GRADUACAO")], ["2021 · Bacharelado", "2024"]);
+  const own = (year: number, modality: string) => ({ year, modality, area: "Ciência da Computação" });
+  assert.equal(editionSegment(own(2021, "BACHARELADO")), "2021-bacharelado");
+  assert.equal(editionSegment(own(2021, "LICENCIATURA")), "2021-licenciatura");
+  for (const modality of ["COMUM", "POS_GRADUACAO", "DOCENTE", "CST"]) assert.equal(editionSegment(own(2024, modality)), "2024", modality);
+  assert.equal(editionLabel("ENADE Computação", own(2021, "LICENCIATURA")), "ENADE Computação 2021 · Licenciatura");
+  assert.equal(editionLabel("POSCOMP", { year: 2024, modality: "POS_GRADUACAO", area: "Computação" }), "POSCOMP 2024");
+  assert.deepEqual([editionShortLabel(own(2021, "BACHARELADO")), editionShortLabel(own(2024, "POS_GRADUACAO"))], ["2021 · Bacharelado", "2024"]);
+});
+
+test("sibling-area notebooks carry the area in segment and label, next to Ciência da Computação", () => {
+  const segment = (modality: string, area: string) => editionSegment({ year: 2021, modality, area });
+  assert.equal(segment("BACHARELADO", "Sistemas de Informação"), "2021-sistemas-de-informacao");
+  assert.equal(segment("CST", "Análise e Desenvolvimento de Sistemas"), "2021-analise-e-desenvolvimento-de-sistemas");
+  assert.equal(segment("CST", "Redes de Computadores"), "2021-redes-de-computadores");
+  assert.equal(segment("CST", "Gestão da Tecnologia da Informação"), "2021-gestao-da-tecnologia-da-informacao");
+  assert.equal(editionSegment({ year: 2023, modality: "BACHARELADO", area: "Engenharia de Computação" }), "2023-engenharia-de-computacao");
+  assert.equal(editionLabel("ENADE Computação", { year: 2021, modality: "CST", area: "Redes de Computadores" }),
+    "ENADE Computação 2021 · Redes de Computadores");
+  // Antes, SI caía em 2021-bacharelado e os três CST em 2021: todos sairiam do ar, inclusive Ciência da Computação.
+  const catalog = buildCatalog([
+    row({ sourceId: "cc", area: "Ciência da Computação" }),
+    row({ sourceId: "si", area: "Sistemas de Informação" }),
+    row({ sourceId: "ads", modality: "CST", area: "Análise e Desenvolvimento de Sistemas" }),
+    row({ sourceId: "redes", modality: "CST", area: "Redes de Computadores" }),
+    row({ sourceId: "gti", modality: "CST", area: "Gestão da Tecnologia da Informação" }),
+  ]);
+  assert.deepEqual(catalog.tracks[0].editions.map((edition) => edition.segment), [
+    "2021-bacharelado", "2021-sistemas-de-informacao", "2021-analise-e-desenvolvimento-de-sistemas",
+    "2021-redes-de-computadores", "2021-gestao-da-tecnologia-da-informacao",
+  ]);
 });
 
 test("rows become editions with one address per question, in the order they arrive", () => {

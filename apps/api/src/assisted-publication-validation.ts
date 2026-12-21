@@ -508,7 +508,7 @@ export function buildPublishedContent(params: {
   const explained = chooseExplanation(verdict, review, previousExplanation);
   const number = item.number as number;
   const content: PublishedContent = {
-    title: officialQuestionTitle(family, exam.year, exam.modality, number),
+    title: officialQuestionTitle(family, exam, number),
     topic: verdict.area,
     subject: verdict.subject,
     reviewNote: verdict.studentNote,
