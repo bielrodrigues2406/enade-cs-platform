@@ -1,6 +1,6 @@
 # Quadro de trabalho
 
-Atualizado em 19/12/2026. Regras em [COLLABORATION.md](COLLABORATION.md) (fluxo rápido, D34). Aqui ficam só as tarefas ativas, as reservas de migration e as decisões de Gabriel. Cada entrega fica registrada na descrição do seu PR; não há diário. O quadro e o diário até 19/12/2026 estão em [archive/WORKBOARD-ate-2026-12-19.md](archive/WORKBOARD-ate-2026-12-19.md).
+Atualizado em 21/12/2026. Regras em [COLLABORATION.md](COLLABORATION.md) (fluxo rápido, D34). Aqui ficam só as tarefas ativas, as reservas de migration e as decisões de Gabriel. Cada entrega fica registrada na descrição do seu PR; não há diário. O quadro e o diário até 19/12/2026 estão em [archive/WORKBOARD-ate-2026-12-19.md](archive/WORKBOARD-ate-2026-12-19.md).
 
 Status: `pronta` · `em andamento` · `bloqueada` · `backlog`. O PR da tarefa tira a linha do quadro; o que está em revisão aparece na lista de PRs abertos.
 
@@ -19,8 +19,7 @@ Status: `pronta` · `em andamento` · `bloqueada` · `backlog`. O PR da tarefa t
 | CONF-POS | Conferência às cegas das explicações do POSCOMP 2009 (67), 2011 (69) e 2015 (68), em `data/agent-reviews/explanations/` | Antigravity | pronta | — | — |
 | POS-PUB2 | Aceitar na publicação assistida o recibo `renderCopy` que `extract-questions.mjs` grava no manifesto das provas com gabarito marcado no caderno; hoje `loadAndValidateBundle` (`assisted-publication.ts`) recusa o campo. Validar o recibo contra o catálogo e a cópia reproduzida, com testes de recibo válido, ausente e adulterado, e manter a recusa nas provas sem marcação. Necessário antes de publicar o POSCOMP 2011 e 2013. Alerta do Codex no #139 | Claude | pronta | — | — |
 | POS-2016 | Extrair e explicar o POSCOMP 2016 (passado em 12/12) | Antigravity | sem retorno desde 12/12 | — | — |
-| CONF-ENADE21 | Refeitas as 5 explicações recusadas (ENADE 2021 SI Q12 e Q29, ADS Q15 e Q34, GTI Q29) em `data/agent-reviews/explanations/`; aguarda reconferência do Claude para destravar `PUB-CURSOS` | Antigravity · revisão: Claude | em revisão | — | `fix/conf-enade21-explicacoes` |
-| PUB-CURSOS | Publicar ENADE 2021 SI, ADS, Redes e GTI e 2023 EngComp: capa, modelagem de curso (adendo à ADR-018), formato de 2023 e `officialQuestionTitle()` por curso | Claude | bloqueada | CONF-ENADE21; OK de Gabriel | — |
+| PUB-CURSOS | Publicar ENADE 2021 SI, ADS, Redes e GTI e 2023 EngComp: capa, modelagem de curso (adendo à ADR-018), formato de 2023 e `officialQuestionTitle()` por curso. As conferências em `held/` estão completas desde o CONF-ENADE21 (21/12); a preparação foi pedida por Gabriel em 21/12 | Claude | pronta | OK de Gabriel para tirar de `held/` | — |
 | BIN-1 | Verificação no CI: recusar arquivo acima de 300 KB e vídeo ou PDF em `docs/` | Claude | backlog | D30 | — |
 | ENG-2 | Meta que vale a partir da troca: subir a meta não encurta a sequência já feita (histórico de metas, migration a reservar). Na interface, a quem não escolheu e tem sequência calculada, oferecer manter 5 por dia | Claude | backlog: proposta, aguarda Gabriel | D33 | — |
 | SEO-HOME1 | Prévia do servidor para `/gabarito-2026`. A primeira visita a `/` já recebe a prova e os links da estante desde o #140 | Claude | backlog | — | — |
@@ -128,3 +127,4 @@ Decisões que mudam regra de produto ou o processo. Nenhum agente as altera; pro
 | D33 | **Escolhida por Claude a pedido de Gabriel em 19/12 (#129):** a meta diária é opcional. Sem escolha, não há anel, sequência nem medalhas de meta ou sequência; as já gravadas ficam. Ao escolher, a sequência e as medalhas vêm do histórico de 400 dias | [FLASHCARDS §4–5](FLASHCARDS.md#4-meta-diária-e-sequência); próxima melhoria em ENG-2 |
 | D34 | **Decidida por Gabriel em 19/12:** fluxo rápido. PRs pequenos saídos da `main`, revisão por risco no próprio PR e merge com CI verde e aprovação, sem pedir a Gabriel. Deploy, publicação de conteúdo oficial, regras de produto e migrations que apagam dados continuam com ele. O quadro fica só com o que está ativo | [COLLABORATION §6](COLLABORATION.md#6-revisão-e-integração-fluxo-rápido-d34); resolve D4 |
 | D35 | **Decidida por Gabriel em 19/12:** os commits dos agentes saem em nome de Gabriel Rodrigues, com o e-mail noreply do GitHub. O Claude mantém a coautoria e o link da sessão na mensagem | [AGENTS.md](../AGENTS.md#validação-e-conclusão) |
+| D36 | **Decidida por Gabriel em 21/12:** cada agente pode tocar até 3 ou 4 frentes em paralelo, cada uma no seu PR pequeno saído da `main` | [COLLABORATION §6](COLLABORATION.md#6-revisão-e-integração-fluxo-rápido-d34) |
