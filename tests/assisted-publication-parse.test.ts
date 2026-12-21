@@ -162,7 +162,7 @@ test("parseCropFragments valida dimensões em pixels (200 DPI), limites de pági
   // Fragmento repetido na mesma caixa falha.
   assert.throws(
     () => parseCropFragments({ fragments: [validFrag, { ...validFrag, file: "Q1-2.webp" }] }, "Q1", pages),
-    /fragmento repetido/,
+    /recorte repetido/,
   );
 });
 

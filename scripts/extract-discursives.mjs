@@ -6,11 +6,11 @@
 //      node scripts/extract-discursives.mjs enade-2005-comum-exam 8,9,10,39,40
 // Saída: .local/discursive-work/<prova>/ (WebP) e <prova>.json (manifesto).
 import { execFile } from "node:child_process";
-import { createHash } from "node:crypto";
 import { copyFile, mkdir, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { promisify } from "node:util";
+import { cropRecord, renderBox } from "./lib/pdf-crop.mjs";
 import { parseBboxHtml, parsePgm } from "./lib/question-extraction.mjs";
 import { matchStandards, parseCriteria, standardBlocks } from "./lib/response-standard.mjs";
 
@@ -20,8 +20,6 @@ const DPI = 200;
 const GAP = 12;
 const PAD = 6;
 const OUT = ".local/discursive-work";
-
-const sha256 = (bytes) => createHash("sha256").update(bytes).digest("hex");
 
 async function pdfPages(file) {
   const { stdout } = await run("pdftotext", ["-bbox", file, "-"], { maxBuffer: 64 * 1024 * 1024, timeout: 60000 });
@@ -92,32 +90,6 @@ async function refineStandard(pdf, boxes, pages, work) {
   return refined;
 }
 
-/** Recorta uma caixa (em pontos) da página e grava WebP sem perda, sem metadados. */
-async function renderBox(pdf, box, file, work) {
-  const scale = DPI / 72;
-  const px = (v) => Math.round(v * scale);
-  const png = path.join(work, path.basename(file, ".webp"));
-  await run("pdftoppm", ["-r", String(DPI), "-f", String(box.page), "-l", String(box.page),
-    "-x", String(px(box.x0)), "-y", String(px(box.y0)),
-    "-W", String(px(box.x1) - px(box.x0)), "-H", String(px(box.y1) - px(box.y0)),
-    "-png", "-singlefile", pdf, png]);
-  await run("convert", [`${png}.png`, "-strip", "-define", "webp:lossless=true", "-define", "webp:method=6", file]);
-  await rm(`${png}.png`);
-  return fragment(file, box);
-}
-
-async function fragment(file, box) {
-  const bytes = await readFile(file);
-  const { stdout } = await run("identify", ["-format", "%w %h", file]);
-  const [width, height] = stdout.trim().split(" ").map(Number);
-  const round = (v) => Math.round(v * 100) / 100;
-  return {
-    file: path.basename(file), page: box.page,
-    box: { x0: round(box.x0), y0: round(box.y0), x1: round(box.x1), y1: round(box.y1) },
-    width, height, byteSize: bytes.length, sha256: sha256(bytes),
-  };
-}
-
 async function main() {
   const [examId, only] = process.argv.slice(2);
   if (!examId) throw new Error("Informe o id da prova, por exemplo enade-2014-bacharelado-exam.");
@@ -149,7 +121,7 @@ async function main() {
       for (const [index, piece] of (crop?.fragments ?? []).entries()) {
         const file = path.join(directory, `D${item.number}-prompt-${index + 1}.webp`);
         await copyFile(path.join(".local/canonical-crops", examId, piece.file), file);
-        const copied = await fragment(file, { page: piece.page, ...piece.box });
+        const copied = await cropRecord(file, { page: piece.page, ...piece.box });
         if (copied.sha256 !== piece.sha256) throw new Error(`${item.key}: recorte do enunciado difere do manifesto.`);
         prompt.push(copied);
       }
@@ -157,7 +129,7 @@ async function main() {
       const boxes = await refineStandard(source(standard), standardBoxes.get(item.number) ?? [], standardPages, work);
       for (const [index, box] of boxes.entries())
         standardFragments.push(await renderBox(source(standard),
-          box, path.join(directory, `D${item.number}-standard-${index + 1}.webp`), work));
+          box, path.join(directory, `D${item.number}-standard-${index + 1}.webp`), { dpi: DPI, work }));
       items.push({
         key: item.key, number: item.number, block: item.block,
         criteria: parseCriteria(item.prompt ?? ""),
