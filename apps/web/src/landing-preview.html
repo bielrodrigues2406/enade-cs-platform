@@ -10,14 +10,18 @@
     <div class="in-intro">
       <h1 class="home-name">Qual prova <i>você vai fazer?</i></h1>
       <p class="in-lead">{{lead}}</p>
-      <a class="in-browse" href="#provas-disponiveis">Ver provas <span aria-hidden="true">↓</span></a>
+      <a class="in-exam" href="#provas-disponiveis" aria-label="Escolher outra prova">{{choice}}</a>
+      <div class="in-go">
+        <a class="in-open" href="{{path}}">Abrir {{edition}} <span aria-hidden="true">→</span></a>
+        <a class="in-browse" href="#provas-disponiveis">Ver provas <span aria-hidden="true">↓</span></a>
+      </div>
     </div>
     <a class="in-stage" href="{{path}}" aria-label="Abrir {{label}}">
       <picture class="in-sheets">
         <source media="(min-width: 600px)" srcset="{{large}}">
         <img src="{{image}}" fetchpriority="high" alt="" width="300" height="424">
       </picture>
-      <span class="in-caption">{{label}}</span>
+      <span class="in-caption">{{edition}}</span>
     </a>
   </section></main>
   <nav id="provas-disponiveis" tabindex="-1" aria-label="Todas as provas">

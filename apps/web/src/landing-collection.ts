@@ -165,18 +165,33 @@ export function collectionFacts(shelves: readonly Shelf[]): CollectionFacts | nu
   };
 }
 
+/** Um curso que a entrada oferece e as provas dele que têm capa de verdade. */
+export type ExamChoice = { id: string; label: string; paths: readonly string[] };
+
+const coveredPaths = (books: readonly ShelfBook[]) => books.filter((book) => book.cover?.titlePage).map((book) => book.path);
+
+/** Os cursos de cada exame, na ordem da estante. O leque mostra as capas do escolhido. */
+export function examChoices(shelves: readonly Shelf[]): { exam: string; choices: ExamChoice[] }[] {
+  return shelves.map((shelf) => ({
+    exam: shelf.track.name,
+    choices: shelfLines(shelf).map((line) => ({
+      id: `${shelf.track.id}/${line.id}`,
+      label: line.path ? [line.name, line.detail].filter(Boolean).join(" · ") : line.name || shelf.track.name,
+      paths: coveredPaths(line.books),
+    })).filter((choice) => choice.paths.length),
+  })).filter((group) => group.choices.length);
+}
+
 /**
  * Cadernos do leque, da frente para trás: os escolhidos que estão no acervo e
  * têm capa de verdade (o POSCOMP 2026 começa na questão 1), completados pelos
  * mais recentes; em número ímpar, até cinco.
  */
 export function fanPaths(shelves: readonly Shelf[], preferred: readonly string[] = HOME_FAN): string[] {
-  const covered = shelves.flatMap((shelf) => shelf.books).filter((book) => book.cover?.titlePage).map((book) => book.path);
-  const picked = [...preferred.filter((path) => covered.includes(path)), ...covered.filter((path) => !preferred.includes(path))]
-    .slice(0, FAN_SIZE);
+  const covered = shelves.flatMap((shelf) => coveredPaths(shelf.books));
+  const picked = [...new Set([...preferred, ...covered])].filter((path) => covered.includes(path)).slice(0, FAN_SIZE);
   return picked.length % 2 ? picked : picked.slice(0, -1);
 }
-
 
 /** "9 provas, 2005–2021, gabarito do Inep". */
 export function shelfNote(shelf: Shelf): string {

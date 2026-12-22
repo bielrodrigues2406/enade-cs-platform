@@ -21,9 +21,26 @@
         @if (kicker(); as detail) { <p class="in-kicker">{{ detail }}</p> }
         <p class="in-lead">{{ lead() }}</p>
         @if (!course() && choices().length) {
-          <button type="button" class="in-browse" (click)="goToShelf()">
-            Ver provas <span aria-hidden="true">↓</span>
-          </button>
+          @if (front(); as cover) {
+            <label class="in-exam">
+              <span class="visually-hidden">Escolha a prova pelo curso</span>
+              <select #exam (change)="chooseExam(exam.value)">
+                @for (group of exams(); track group.exam) {
+                  <optgroup [label]="group.exam">
+                    @for (choice of group.choices; track choice.id) {
+                      <option [value]="choice.id" [selected]="choice.id === frontChoice()">{{ choice.label }}</option>
+                    }
+                  </optgroup>
+                }
+              </select>
+            </label>
+          }
+          <div class="in-go">
+            @if (front(); as cover) {
+              <a class="in-open" [href]="cover.path" (click)="openCover($event, cover.path)">Abrir {{ cover.edition }} <span aria-hidden="true">→</span></a>
+            }
+            <button type="button" class="in-browse" (click)="goToShelf()">Ver provas <span aria-hidden="true">↓</span></button>
+          </div>
         }
       }
     </div>
@@ -37,7 +54,7 @@
         <a #pile class="in-pile" [href]="cover.path" [attr.aria-label]="'Abrir ' + cover.label" (click)="openCover($event, cover.path)"
            (touchstart)="beginSwipe($event)" (touchend)="endSwipe($event)">
           <span class="in-sheets"></span>
-          <span class="in-caption">{{ cover.label }}</span>
+          <span class="in-caption">{{ cover.edition }}</span>
         </a>
         @if (fan().length > 1) {
           <button type="button" class="next" aria-label="Próxima capa" (click)="turnCover(1)">→</button>
