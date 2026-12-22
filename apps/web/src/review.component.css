@@ -2,7 +2,6 @@
   display: block;
   color: var(--color-study-ink);
   max-width: 860px;
-  margin-inline: auto;
   overflow-wrap: anywhere;
 }
 h1 {

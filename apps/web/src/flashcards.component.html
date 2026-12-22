@@ -86,11 +86,10 @@
       <button type="button" class="text-button" aria-controls="deck-list" [attr.aria-expanded]="details()" (click)="details.set(!details())">Assuntos e fontes <span aria-hidden="true">{{ details() ? "−" : "+" }}</span></button>
     </div>
     }
-    <ul class="deck-grid" id="deck-list">
+    <ul class="deck-list" id="deck-list">
       @for (deck of list; track deck.deck) {
         <li class="deck">
-          <button type="button" class="deck-card" (click)="start(deck)" [disabled]="!deck.due && !deck.fresh">
-            <span class="deck-stack" aria-hidden="true"><i></i><i></i><i></i></span>
+          <button type="button" class="deck-open" (click)="start(deck)" [disabled]="!deck.due && !deck.fresh">
             <strong>{{ deck.title }}</strong>
             @if (details()) { <span class="deck-desc">{{ deck.description }}</span> }
             @if (deck.mastered) { <span class="deck-bar" aria-hidden="true"><span [style.--value]="masteredRatio(deck)"></span></span> }
@@ -100,6 +99,7 @@
               @else if (!deck.due) { <span>Em dia</span> }
               @if (deck.mastered) { <span>{{ percent(deck.mastered, deck.total) }}% guardado</span> }
             </span>
+            <span class="deck-arrow" aria-hidden="true">→</span>
           </button>
         </li>
       } @empty {

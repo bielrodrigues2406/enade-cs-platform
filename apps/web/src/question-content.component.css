@@ -112,7 +112,7 @@
 .question-reading {
   margin: 0 0 var(--space-6);
   padding: var(--space-4) var(--space-5);
-  border-left: 3px solid var(--color-highlight);
+  border-block: 1px solid var(--color-border);
   background: var(--color-surface);
 }
 .question-reading-note {

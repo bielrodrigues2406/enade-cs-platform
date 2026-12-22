@@ -1,4 +1,4 @@
-/* Flashcards: baralhos empilhados, cartão que vira em 3D e notas coloridas. */
+/* Flashcards: lista de baralhos, cartão que vira em 3D e notas coloridas. */
 .flash-summary {
   display: flex;
   flex-wrap: wrap;
@@ -8,57 +8,42 @@
   margin: var(--space-6) 0;
 }
 .flash-summary p { margin: 0; }
-.deck-grid {
+/* Um baralho por linha, como as áreas do treino; a linha toda abre o baralho. */
+.deck-list {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, 16rem), 1fr));
-  gap: var(--space-4);
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr));
+  column-gap: var(--space-8);
   margin: 0 0 var(--space-8);
   padding: 0;
   list-style: none;
 }
-.deck-card {
-  position: relative;
+.deck { display: grid; border-bottom: 1px solid var(--color-border); }
+.deck-open {
   display: grid;
-  gap: var(--space-2);
-  align-content: start;
-  width: 100%;
-  height: 100%;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-content: center;
+  gap: var(--space-1) var(--space-4);
+  min-height: 72px;
   margin: 0;
-  padding: var(--space-5) var(--space-5) var(--space-4);
-  border: 1px solid var(--color-border);
-  border-radius: 16px;
-  background: var(--color-surface);
+  padding: var(--space-3) 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
   color: var(--color-text);
   text-align: left;
   font-weight: 400;
-  transition: transform 300ms cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 250ms ease-out, border-color 200ms;
 }
-.deck-card:hover:not(:disabled) { background: var(--color-surface); border-color: var(--color-accent); }
-/* Pilha de cartas no canto: abre um pouco ao passar o mouse. */
-.deck-stack { position: absolute; top: 14px; right: 16px; width: 28px; height: 34px; }
-.deck-stack i {
-  position: absolute;
-  inset: 0;
-  border: 1.5px solid var(--color-accent);
-  border-radius: 5px;
-  background: var(--color-surface);
-  transition: transform 350ms cubic-bezier(0.34, 1.56, 0.64, 1);
-}
-.deck-stack i:nth-child(1) { transform: rotate(-8deg) translateX(-3px); opacity: 0.45; }
-.deck-stack i:nth-child(2) { transform: rotate(-3deg); opacity: 0.7; }
-@media (hover: hover) and (prefers-reduced-motion: no-preference) {
-  .deck-card:hover { transform: translateY(-3px); box-shadow: 0 16px 30px -18px rgb(15 31 61 / 0.5); }
-  .deck-card:hover .deck-stack i:nth-child(1) { transform: rotate(-16deg) translateX(-8px); }
-  .deck-card:hover .deck-stack i:nth-child(2) { transform: rotate(-7deg) translateX(-3px); }
-  .deck-card:hover .deck-stack i:nth-child(3) { transform: rotate(4deg) translateX(3px); }
-}
+.deck-open > * { grid-column: 1; }
+.deck-open .deck-arrow { grid-area: 1 / 2; color: var(--color-study); }
+.deck-open:hover:not(:disabled) { background: transparent; }
+.deck-open:hover:not(:disabled) strong { color: var(--color-study); text-decoration: underline; text-underline-offset: 3px; }
 .deck-tools { display: flex; flex-wrap: wrap; gap: var(--space-2); justify-content: space-between; align-items: center; margin-bottom: var(--space-3); }
 .deck-tools button { min-height: 44px; }
 .flash-source { margin: 0; color: var(--color-text-muted); font-size: var(--text-sm); }
 .flash-session .flash-source { margin-top: var(--space-2); }
-.deck-card strong { padding-right: 36px; font-family: var(--font-reading); font-size: 1.25rem; font-weight: 400; line-height: 1.2; }
+.deck-open strong { font: 540 var(--text-lg)/1.3 var(--font-reading); text-wrap: pretty; }
 .deck-desc { font-size: var(--text-sm); color: var(--color-text-muted); }
-.deck-bar { display: block; height: 5px; margin-top: auto; border-radius: 3px; background: var(--color-border); overflow: hidden; }
+.deck-bar { display: block; height: 5px; border-radius: 3px; background: var(--color-border); overflow: hidden; }
 .deck-bar span {
   display: block;
   height: 100%;
@@ -199,7 +184,7 @@
   .flash-tally { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 @media (prefers-reduced-motion: reduce) {
-  .flash-inner, .deck-stack i { transition: none; }
+  .flash-inner { transition: none; }
   .flash-card.is-flipped .flash-inner, .flash-back { transform: none; }
   .flash-face { transition: opacity 130ms ease-out; }
   .flash-card:not(.is-flipped) .flash-back, .flash-card.is-flipped .flash-front { opacity: 0; pointer-events: none; }
