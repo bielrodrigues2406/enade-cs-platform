@@ -9,52 +9,41 @@ const noHorizontalScroll = (page: Page) =>
 const goHome = (page: Page) =>
   page.getByRole("link", { name: "Caderno, início" }).click();
 
+/** Erra uma questão de Redes no banco. */
+async function missNetworks(page: Page) {
+  await page.goto("/questoes");
+  await page.getByRole("button", { name: "Resolver: Entrega confiável de um fluxo" }).click();
+  await page.getByRole("radio", { name: /^Alternativa [A-E]: UDP$/ }).check();
+  await page.getByRole("button", { name: "Confirmar resposta" }).click();
+  await expect(page.locator("app-correction")).toBeVisible();
+}
+
 test.beforeEach(async ({ context }) => {
   await signUp(context);
 });
 
-test("home shows the study board and leads to study and back", async ({
+test("home shows what to do today and leads to study and back", async ({
   page,
 }) => {
-  // Data fixa: a contagem e as semanas até a prova dependem do dia.
-  await page.clock.setFixedTime(new Date(2026, 9, 28, 20, 0));
-  let releaseProgress: (() => void) | undefined;
   await page.route("**/api/me/progress", async route => {
     const response = await route.fetch();
     const data = await response.json();
-    await new Promise<void>(resolve => { releaseProgress = resolve; });
-    await route.fulfill({ response, json: { ...data, errors: { ...data.errors, ready: 1 } } });
+    await route.fulfill({ response, json: { ...data, errors: { total: 3, ready: 1 } } });
   });
   await page.goto("/");
-  await expect.poll(() => !!releaseProgress).toBe(true);
-  await expect(page.locator(".home-mascot-slot app-mascot")).toHaveCount(0);
-  releaseProgress!();
-  await expect(page.locator(".home-mascot-slot app-mascot")).toHaveClass(/mascot-none/);
-  await expect(page.locator('.home-mascot-slot img[src$="lupa.webp"]')).toBeVisible();
-  await expect(page.locator(".home-mascot-slot app-dudu-figure")).toHaveCount(0);
+  // O Dudu só aparece no início quando há erro pronto para refazer.
+  const today = page.getByRole("region", { name: "Para hoje" });
+  await expect(today).toContainText("1 erro no caderno");
+  await expect(today.getByRole("button", { name: "Refazer", exact: true })).toBeEnabled();
+  await expect(page.locator('app-home img[src$="lupa.webp"]')).toBeVisible();
+  await expect(page.locator("app-home app-mascot")).toHaveClass(/mascot-none/);
   await page.unroute("**/api/me/progress");
-  await expect(page.getByRole("heading", { level: 1 })).toHaveText(
-    "Faltam 32 dias para o ENADE.",
-  );
-  for (const name of [
-    "Para você estudar",
-    "Seu desempenho por área",
-  ])
-    await expect(page.getByRole("heading", { name })).toBeVisible();
-  await expect(page.locator(".areas-list")).toHaveCount(0);
-  await expect(page.getByText(/Seu desempenho aparece aqui depois/)).toBeVisible();
-  await expect(page.getByRole("button", { name: "Preparar treino", exact: true })).toBeDisabled();
-  const weeks = page.getByRole("list", { name: "Semanas até a prova" });
-  await expect(weeks.getByRole("listitem")).toHaveCount(5);
-  await expect(weeks).toContainText("HOJE · QUA 28");
-  await expect(weeks).toContainText("DOM 29 · PROVA");
-  await expect(page.getByText("Autoral demonstrativa").first()).toBeVisible();
-  await expect(
-    page.getByLabel("Treinar por área", { exact: true }),
-  ).toBeVisible();
-  await page
-    .getByRole("region", { name: "Seu desempenho por área" })
-    .screenshot({ path: "test-results/home-areas.png" });
+  await page.reload();
+  await expect(today.getByRole("button", { name: "Conferir", exact: true })).toBeVisible();
+  await expect(page.locator("app-home app-mascot")).toHaveCount(0);
+  // Sem resposta não há desempenho para mostrar.
+  await expect(page.getByRole("region", { name: "Seu desempenho por área" })).toHaveCount(0);
+  await expect(page.locator(".cover-summary")).toContainText("Autoral demonstrativa");
   await expect(
     page.getByRole("link", { name: "Início", exact: true }).first(),
   ).toHaveAttribute("aria-current", "page");
@@ -102,9 +91,9 @@ test("home is reachable by keyboard and shows saved progress", async ({
 
   await goHome(page);
   await expect(
-    page.getByRole("region", { name: "Seu andamento" }),
-  ).toContainText(/1 de \d+/);
-  // A contagem fica em "Seu andamento". O topo só leva de volta à questão.
+    page.getByRole("region", { name: "Seu desempenho por área" }),
+  ).toContainText(/1 de \d+ questões respondidas/);
+  // A contagem fica no desempenho. O topo só leva de volta à questão.
   await expect(page.locator(".cover-summary")).toHaveCount(0);
   await expect(
     page.locator(".home-cover").getByRole("button", { name: /^(Continuar|Rever resposta)$/ }),
@@ -114,18 +103,13 @@ test("home is reachable by keyboard and shows saved progress", async ({
 test("um erro recente fica no caderno sem convite a repetir a questão no início", async ({
   page,
 }) => {
-  await page.goto("/questoes");
-  await page
-    .getByRole("button", { name: "Resolver: Entrega confiável de um fluxo" })
-    .click();
-  await page.getByRole("radio", { name: /^Alternativa [A-E]: UDP$/ }).check();
-  await page.getByRole("button", { name: "Confirmar resposta" }).click();
-  await expect(page.locator("app-correction")).toBeVisible();
+  await missNetworks(page);
 
   await goHome(page);
-  await expect(page.getByRole("heading", { name: "Para retomar" })).toHaveCount(0);
-  await expect(page.getByRole("region", { name: "Seu andamento" })).toContainText("espera no caderno de erros");
-  await page.getByRole("button", { name: "Abrir o caderno de erros" }).click();
+  const today = page.getByRole("region", { name: "Para hoje" });
+  await expect(today).toContainText("1 erro no caderno");
+  await expect(today.getByRole("button", { name: "Refazer" })).toHaveCount(0);
+  await today.getByRole("button", { name: "Abrir o caderno" }).click();
   await page.getByRole("button", { name: "Ver correção: Entrega confiável de um fluxo" }).click();
   await expect(page.locator(".verdict")).toHaveAccessibleName("Você errou.");
   await expect(page.getByRole("radio")).toHaveCount(0);
@@ -134,9 +118,9 @@ test("um erro recente fica no caderno sem convite a repetir a questão no iníci
 test("an area simulation starts from the home page and opens on its first question", async ({
   page,
 }) => {
-  await page.goto("/");
-  await page.getByLabel("Treinar por área", { exact: true }).selectOption("Redes");
-  await page.getByRole("button", { name: "Preparar treino", exact: true }).click();
+  await missNetworks(page);
+  await goHome(page);
+  await page.getByRole("button", { name: /^Treinar Redes: / }).click();
   // O cronômetro é opcional: em aula a turma resolve junto, sem tempo.
   const choice = page.getByRole("dialog", { name: "Redes" });
   await expect(choice.getByRole("button", { name: "Sem cronômetro" })).toBeVisible();
@@ -151,7 +135,7 @@ test("an area simulation starts from the home page and opens on its first questi
   const leave = page.getByRole("dialog", { name: "Sair agora?" });
   await leave.getByRole("button", { name: "Pausar e sair" }).click();
   await expect(page.locator(".cover-summary")).toContainText("Respostas salvas");
-  await expect(page.locator(".home-todo").getByText("Retomar", { exact: true })).toHaveCount(0);
+  await expect(page.getByRole("button", { name: /^Treinar Redes: / })).toBeDisabled();
   await page.getByRole("button", { name: /^Retomar: Treino de Redes/ }).click();
   await expect(page.getByRole("heading", { name: /^Questão 1 de \d+$/, level: 1 })).toBeVisible();
 });
@@ -159,9 +143,9 @@ test("an area simulation starts from the home page and opens on its first questi
 test("an untimed area simulation leaves through its own exit dialog", async ({
   page,
 }) => {
-  await page.goto("/");
-  await page.getByLabel("Treinar por área", { exact: true }).selectOption("Redes");
-  await page.getByRole("button", { name: "Preparar treino", exact: true }).click();
+  await missNetworks(page);
+  await goHome(page);
+  await page.getByRole("button", { name: /^Treinar Redes: / }).click();
   await page
     .getByRole("dialog", { name: "Redes" })
     .getByRole("button", { name: "Sem cronômetro" })
@@ -201,7 +185,7 @@ test("home reflows without horizontal scrolling", async ({ page }) => {
 // A Biblioteca abre o menu e o início sugere a área prioritária (peso na prova x confiança).
 test("the library leads the menu and the home suggests where to study", async ({ page }) => {
   await page.goto("/");
-  const card = page.locator(".todo-group").filter({ has: page.getByRole("heading", { name: "Estudar na Biblioteca" }) });
+  const card = page.getByRole("region", { name: "Para hoje" });
   await expect(card).toContainText("15,1% das específicas do ENADE");
   await expect(card).toContainText("Algoritmos");
   await card.getByRole("button", { name: "Ler as 13 lições" }).click();

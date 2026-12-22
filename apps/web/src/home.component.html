@@ -1,412 +1,138 @@
-    @if (editionPlace(); as place) {
-      <section class="return-home">
-        <app-edition-recap [place]="place" [trackId]="track!.id" (resume)="continueFrom(place)" (navigate)="navigate.emit($event)" />
-      </section>
+@if (editionPlace(); as place) {
+  <app-edition-recap [place]="place" [trackId]="track!.id" (resume)="continueFrom(place)" (navigate)="navigate.emit($event)" />
+} @else {
+  <section class="home-cover" aria-labelledby="home-title">
+    @if (localPlace(); as place) {
+      <p class="cover-exam">{{ place.kind === "lesson" ? "Lição · " + place.area : "Banco de questões" }}</p>
     } @else {
-      <section class="home-cover" aria-labelledby="home-title">
-        <div class="cover-head">
-          <div class="cover-text">
-            @if (localPlace(); as place) {
-              <p class="cover-date">{{ place.kind === "lesson" ? "Lição · " + place.area : "Banco de questões" }}</p>
-            } @else {
-              <div class="cover-date">
-                {{ selection.programName() || track?.name || examName() }}
-                @if (canSwitch && catalog() && !answeredCount() && !active()) {
-                  <button type="button" class="text-button" aria-haspopup="dialog" (click)="switchExam.emit()">Escolher outra prova</button>
-                }
-              </div>
-            }
-            <h1 id="home-title">
-              @if (active()) {
-                {{ activeLabel() }}
-              } @else if (localPlace(); as place) {
-                {{ place.title }}
-              } @else if (needsCourse()) {
-                Qual é o seu curso?
-              } @else if (daysLeft(); as days) {
-                {{ days.before }}<span class="cover-mark">{{ days.count }}</span>{{ days.after }}
-              } @else if (nextQuestion(); as next) {
-                {{ label(next).heading }}
-              } @else {
-                {{ examName() }}
-              }
-            </h1>
-            @if (active()) {
-              <p class="cover-summary">Respostas salvas. O cronômetro só corre com a tela aberta.</p>
-            } @else if (needsCourse()) {
-              <p class="cover-summary">As questões e as provas passam a ser as do curso que você escolher.</p>
-            } @else if (answeredCount() && !localPlace()) {
-              <p class="cover-summary">{{ coverSummary() }}</p>
-            } @else if (nextQuestion() && !active() && !localPlace() && !daysLeft()) {
-              @let suggestion = nextQuestion()!;
-              <p class="cover-summary">{{ label(suggestion).reference || suggestion.topic }} · {{ originLabel(suggestion) }}</p>
-            }
-          </div>
-          @if (localPlace(); as place) {
-            <div class="cover-actions">
-              <button class="cover-primary" (click)="continueFrom(place)">
-                {{ place.kind === "question" && place.completed ? "Rever resposta" : "Continuar" }} <span aria-hidden="true">→</span>
-              </button>
-            </div>
-          } @else {
-            <div class="cover-actions">
-              @if (active(); as attempt) {
-                <button class="cover-primary" (click)="resume.emit(attempt.id)" [attr.aria-label]="'Retomar: ' + activeLabel()">
-                  {{ attempt.kind === "EDITION" ? "Retomar a prova" : attempt.kind === "FORMAT" ? "Retomar o simulado" : "Retomar o treino" }}
-                  <span aria-hidden="true">→</span>
-                </button>
-              } @else if (needsCourse()) {
-                <button class="cover-primary" (click)="chooseCourse()">Escolher o curso <span aria-hidden="true">→</span></button>
-              } @else if (nextQuestion(); as next) {
-                <button
-                  class="cover-primary"
-                  (click)="openQuestion.emit(next.id)"
-                  [attr.aria-label]="
-                    (answeredCount() ? 'Continuar com: ' : 'Começar por: ') +
-                    next.title
-                  "
-                >
-                  {{
-                    answeredCount() ? "Continuar estudando" : "Começar a resolver"
-                  }}
-                  <span aria-hidden="true">→</span>
-                </button>
-              } @else {
-                <button class="cover-primary" (click)="browse.emit()">
-                  Abrir o banco de questões <span aria-hidden="true">→</span>
-                </button>
-              }
-            </div>
-          }
-        </div>
-        @if (weeks().length) {
-          <ol class="cover-weeks" aria-label="Semanas até a prova">
-            @for (week of weeks(); track week.label; let i = $index) {
-              <li
-                [class.is-now]="week.now"
-                [class.is-exam]="week.exam"
-                [style.--i]="i"
-              >
-                <span class="week-label">{{ week.label }}</span>
-                @if (week.now) {
-                  <span class="week-chip">
-                    <span class="week-chip-type">{{ todayChip }}</span>
-                    <span>Você está aqui</span>
-                  </span>
-                }
-                @if (week.exam) {
-                  <span class="week-chip">
-                    <span class="week-chip-type">DOM 29 · PROVA</span>
-                    <span>ENADE 2026, 4 horas</span>
-                  </span>
-                }
-              </li>
-            }
-          </ol>
+      <p class="cover-exam">
+        {{ selection.programName() || track?.name || examName() }}
+        @if (canSwitch && !answeredCount() && !active()) {
+          <button type="button" class="text-button" aria-haspopup="dialog" (click)="switchExam.emit()">Escolher outra prova</button>
         }
-      </section>
-
-    }
-    @if (!catalog() && !catalogFailed()) {
-      <p class="todo-loading" role="status">Carregando suas questões…</p>
-    } @else {
-      <div class="home-board">
-        <section class="home-todo" aria-labelledby="home-todo-title">
-          <h2 id="home-todo-title" class="visually-hidden">Para você estudar</h2>
-          @if (catalogFailed()) {
-            <p role="alert">Não foi possível atualizar suas questões.</p>
-            <button class="outline" (click)="load()">Tentar novamente</button>
-          } @else {
-            @if (readyErrors()) {
-              <section class="todo-group" aria-labelledby="home-ready">
-                <h3 id="home-ready" class="group-title is-danger">Revisar hoje</h3>
-                <article class="todo-card">
-                  <div class="todo-text">
-                    <strong>{{ readyErrors() === 1 ? "1 questão" : readyErrors() + " questões" }} do caderno de erros</strong>
-                  </div>
-                  <button (click)="practiceErrors()" [disabled]="!!active()" [attr.title]="active() ? 'Termine o treino em andamento primeiro' : null">Treinar</button>
-                </article>
-              </section>
-            }
-            @if (isEnadeComputing() && studyArea(); as a) {
-              <section class="todo-group" aria-labelledby="home-library">
-                <h3 id="home-library" class="group-title">Estudar na Biblioteca</h3>
-                <article class="todo-card">
-                  <div class="todo-text">
-                    <span class="todo-meta">{{ a.share?.toLocaleString("pt-BR") }}% das específicas do ENADE</span>
-                    <strong>{{ a.title }}</strong>
-
-                  </div>
-                  <button (click)="openStudyArea(a)">{{ a.lessons ? "Ler as " + a.lessons + " lições" : "Abrir a área" }}</button>
-                </article>
-              </section>
-            }
-            @if (!needsCourse() && (pending().length || (nextQuestion() && unansweredCount() > pending().length + 1))) {
-              <section class="todo-group" aria-labelledby="home-pending">
-                <h3 id="home-pending" class="group-title">
-                  {{
-                    answeredCount() ? "Ainda não respondidas" : "Outras questões"
-                  }}
-                </h3>
-                @for (row of pending(); track row.id; let i = $index) {
-                  <article
-                    class="todo-card"
-                    [style.--i]="i"
-                  >
-                    <div class="todo-text">
-                      <span class="todo-meta"
-                        >{{ label(row).reference || row.topic }} ·
-                        {{ originLabel(row) }}</span
-                      >
-                      <strong>{{ label(row).heading }}</strong>
-                    </div>
-                    <button
-                      class="outline"
-                      (click)="openQuestion.emit(row.id)"
-                      [attr.aria-label]="'Resolver: ' + row.title"
-                    >
-                      Resolver
-                    </button>
-                  </article>
-                }
-                @if (unansweredCount() > pending().length) {
-                  <button class="text-button" (click)="browse.emit()">
-                    Abrir o banco de questões
-                  </button>
-                }
-              </section>
-            }
-            @if (!incorrectCount() && !nextQuestion() && answeredCount()) {
-              <p class="todo-done">
-                Você respondeu todas as questões publicadas e acertou a última
-                resposta de cada uma. Novas questões aparecem aqui assim que forem
-                publicadas.
-              </p>
-            }
-          }
-        </section>
-
-        <!-- div, não aside: o shell estiliza aside como a barra lateral. -->
-        <div class="home-aside">
-          @if (engagement.state()?.goalChosen && engagement.state(); as g) {
-            <section class="panel goal-panel" aria-label="Meta de hoje">
-              <span class="panel-eyebrow">META DE HOJE</span>
-              <p class="goal-line"><strong>{{ g.today }}</strong> de {{ g.goal }} questões
-                @if (g.today >= g.goal) { <span class="goal-done">✓ batida</span> }</p>
-              <span class="goal-bar" aria-hidden="true"><span [style.--value]="g.today / g.goal"></span></span>
-              @if (g.streak > 0) {
-              <p class="goal-week" [attr.aria-label]="'Sequência: ' + g.streak + (g.streak === 1 ? ' dia' : ' dias')">
-                @for (d of g.days.slice(-7); track d.day) { <i [class.is-met]="d.met" [class.is-partial]="!d.met && d.count > 0"></i> }
-                <span>{{ g.streak }} {{ g.streak === 1 ? "dia seguido" : "dias seguidos" }}</span>
-              </p>
-              }
-              <button type="button" class="text-button" (click)="progressHub.emit()">Ver conquistas <span aria-hidden="true">→</span></button>
-            </section>
-          }
-          @if (answeredCount() > 0) {
-          <section class="panel" aria-label="Seu andamento">
-            <span class="panel-eyebrow">SEU ANDAMENTO</span>
-            <h2>Banco de questões</h2>
-            @if (catalog(); as data) {
-              <div class="bars">
-                <div class="bar-row">
-                  <span>Respondidas</span>
-                  <span class="bar-track"
-                    ><span
-                      class="bar-fill"
-                      [style.--value]="ratio(answeredCount(), data.summary.total)"
-                    ></span
-                  ></span>
-                  <span class="bar-value"
-                    >{{ answeredCount() }} de {{ data.summary.total }}</span
-                  >
-                </div>
-                <div class="bar-row">
-                  <span>Acertos</span>
-                  <span class="bar-track"
-                    ><span
-                      class="bar-fill is-success"
-                      [style.--value]="
-                        ratio(
-                          notebook()?.summary?.correct ?? 0,
-                          notebook()?.summary?.answered ?? 0
-                        )
-                      "
-                    ></span
-                  ></span>
-                  <span class="bar-value"
-                    >{{ notebook()?.summary?.correct ?? 0 }} de
-                    {{ notebook()?.summary?.answered ?? 0 }}</span
-                  >
-                </div>
-              </div>
-              <p class="panel-note" [class.is-danger]="incorrectCount() > 0">
-                {{ progressNote() }}
-              </p>
-              @if (incorrectCount()) {
-                <button class="outline" (click)="review.emit()">
-                  Abrir o caderno de erros <span aria-hidden="true">→</span>
-                </button>
-              }
-            }
-          </section>
-
-          }
-          @if (format(); as current) {
-            <section class="panel" aria-labelledby="home-exam-title">
-              <span class="panel-meta">{{ examName() }} · desde {{ current.yearFrom }}</span>
-              <h2 id="home-exam-title">Formato da prova</h2>
-              <p class="format-facts">{{ formatFacts(current) }}</p>
-              <div class="map-parts" role="img" [attr.aria-label]="formatMapLabel(current)">
-                @for (part of formatParts(); track part.label) {
-                  <div class="map-part">
-                    <p class="map-label">
-                      <span>{{ part.label }}</span>
-                      <span>{{ part.count }}</span>
-                    </p>
-                    <div class="map-cells">
-                      @for (cell of part.cells; track cell) {
-                        <span class="map-cell" [style.--cell-index]="cell"></span>
-                      }
-                    </div>
-                  </div>
-                }
-              </div>
-              <p class="panel-note">Formato publicado pela banca para as provas desde {{ current.yearFrom }}; pode mudar.</p>
-              <button class="outline" (click)="editionsHub.emit()">
-                Fazer uma prova completa <span aria-hidden="true">→</span>
-              </button>
-            </section>
-          }
-
-          @if (isEnadeComputing() && !daysLeft()) {
-            <a href="/gabarito-2026" class="home-answer-key" (click)="$event.preventDefault(); answerKey.emit()">
-              Gabarito do ENADE 2026 disponível · preliminar do Inep <span aria-hidden="true">→</span>
-            </a>
-          }
-          @if (mascot.enabled()) {
-            <p class="mascot-intro">
-                <span class="home-mascot-slot" aria-hidden="true">
-                  @if (introPose(); as pose) {
-                    <app-mascot [pose]="pose" [size]="64" [motion]="pose === 'contente' ? 'greet' : 'none'" />
-                  }
-                </span>
-              <span>
-                @if (progress()?.active) { Seu treino está salvo. Retome quando estiver pronto. }
-                @else if (readyErrors()) { Há conceitos esperando uma nova tentativa no caderno. }
-                @else if (justAfterExam()) { Use o caderno de erros para rever suas respostas. }
-                @else if (engagement.state()?.goalChosen && engagement.state(); as goal) {
-                  @if (goal.today < goal.goal) { Faltam {{ goal.goal - goal.today }} questões para sua meta de hoje. }
-                  @else { Sua meta de hoje está feita. Volte quando quiser. }
-                } @else { Escolha uma área e tente lembrar antes de conferir. }
-              </span>
-            </p>
-          }
-          @if (loadNews().length) {
-            <section class="panel home-news" aria-labelledby="home-news-title">
-              <span class="panel-meta">O que mudou</span>
-              <h2 id="home-news-title">Novidades</h2>
-              <ul>
-                @for (item of loadNews(); track item.id) {
-                  <li>@if (!item.seen) { <span class="news-badge">Novo</span> } {{ item.title }}</li>
-                }
-              </ul>
-              <button class="outline" (click)="news.show()">Ver as novidades <span aria-hidden="true">→</span></button>
-            </section>
-          }
-
-        </div>
-      </div>
-
-      <section class="home-areas" aria-labelledby="home-areas-title">
-        <div class="areas-head">
-          <div>
-            <h2 id="home-areas-title">Seu desempenho por área</h2>
-            <p>
-              Conta só a primeira resposta de cada questão.
-              @if (weakest(); as low) {
-                Onde você mais erra:
-                <strong>{{ low.area }}</strong>.
-              }
-            </p>
-          </div>
-          <button class="text-button" (click)="practiceHub.emit()">
-            Montar outro treino <span aria-hidden="true">→</span>
-          </button>
-        </div>
-        @if (!progress()) {
-          <p role="status">Carregando seu desempenho…</p>
-        } @else {
-          <form class="area-practice" (ngSubmit)="simulateSelected()">
-            <div><label for="home-practice-area">Treinar por área</label>
-              <select id="home-practice-area" name="practiceArea" [(ngModel)]="selectedArea">
-                <option value="">Selecione uma área</option>
-                @for (row of availableAreas(); track row.area) { <option [value]="row.area">{{ row.area }} ({{ row.published }})</option> }
-              </select>
-            </div>
-            <button type="submit" class="outline" [disabled]="!selectedArea || !!active()">Preparar treino</button>
-          </form>
-          @if (!studiedAreas().length) {
-            <p class="areas-start">Seu desempenho aparece aqui depois das primeiras respostas. Você já pode treinar qualquer área disponível.</p>
-          } @else {
-          <!-- Barras em ordem de atenção: a mais fraca no alto. A barra grossa é o
-               acerto; a fina, quanto da área já foi visto. -->
-          <ol class="areas-list">
-            @for (row of studiedAreas(); track row.area) {
-              <li [class.is-low]="needsAttention(row)" [class.is-empty]="!row.firstAttempts">
-                <div class="areas-name">
-                  <strong>{{ row.area }}</strong>
-                  @if (needsAttention(row)) {
-                    <span class="areas-flag">Precisa de atenção</span>
-                  }
-                </div>
-                <div class="areas-bars" aria-hidden="true">
-                  <span class="areas-track"><span class="areas-fill" [style.--value]="ratio(row.firstCorrect, row.firstAttempts)"></span></span>
-                  <span class="areas-track is-thin"><span class="areas-fill is-coverage" [style.--value]="coverage(row)"></span></span>
-                </div>
-                <p class="areas-figure">
-                  @if (row.firstAttempts) {
-                    <strong>{{ accuracy(row) }}%</strong>
-                    <span>{{ row.firstCorrect }} de {{ row.firstAttempts }} certas</span>
-                  } @else {
-                    <strong>—</strong>
-                    <span>sem respostas</span>
-                  }
-                </p>
-                <p class="areas-meta">
-                  {{ row.firstAttempts }} de {{ row.published }} vistas · simulado de {{ simulationSize(row) }} {{ simulationSize(row) === 1 ? "questão" : "questões" }}
-                  @if (smallSample(row)) {
-                    <span class="areas-note">Poucas respostas: é só um indício.</span>
-                  }
-                </p>
-                <button
-                  class="outline"
-                  (click)="simulate(row)"
-                  [disabled]="!!active()"
-                  [attr.aria-label]="'Simular ' + row.area + ': ' + simulationSize(row) + (simulationSize(row) === 1 ? ' questão' : ' questões')"
-                >
-                  Simular
-                </button>
-              </li>
-            }
-          </ol>
-          <p class="areas-legend" aria-hidden="true">
-            <span><i class="areas-key"></i> acerto na primeira resposta</span>
-            <span><i class="areas-key is-coverage"></i> parte da área já vista</span>
-          </p>
-          }
-          @if (active()) {
-            <p class="areas-hint">Para começar um simulado, termine ou retome o treino em andamento.</p>
-          }
-        }
-      </section>
-
-    }
-
-    @if (sessionMode === "guest") {
-      <p class="home-guest-cta">
-        <button type="button" class="text-button" (click)="register.emit()">
-          Criar conta para guardar o histórico
-        </button>
       </p>
     }
+    @if (active(); as attempt) {
+      <h1 id="home-title">{{ activeLabel() }}</h1>
+      <p class="cover-summary">Respostas salvas. O cronômetro só corre com a tela aberta.</p>
+      <button class="cover-primary" (click)="resume.emit(attempt.id)" [attr.aria-label]="'Retomar: ' + activeLabel()">
+        {{ attempt.kind === "EDITION" ? "Retomar a prova" : attempt.kind === "FORMAT" ? "Retomar o simulado" : "Retomar o treino" }}
+        <span aria-hidden="true">→</span>
+      </button>
+    } @else if (localPlace(); as place) {
+      <h1 id="home-title">{{ place.title }}</h1>
+      <button class="cover-primary" (click)="continueFrom(place)">
+        {{ place.kind === "question" && place.completed ? "Rever resposta" : "Continuar" }} <span aria-hidden="true">→</span>
+      </button>
+    } @else if (needsCourse()) {
+      <h1 id="home-title">Qual é o seu <i>curso?</i></h1>
+      <ul class="courses" aria-labelledby="home-title">
+        @for (program of track!.programs; track program.id) {
+          <li><button type="button" (click)="chooseCourse(program.id)">
+            <span>{{ program.name }} @if (program.degree) { <small>{{ program.degree }}</small> }</span>
+            <span aria-hidden="true">→</span>
+          </button></li>
+        }
+      </ul>
+    } @else if (nextQuestion(); as next) {
+      <h1 id="home-title">{{ label(next).heading }}</h1>
+      <p class="cover-summary">{{ label(next).reference || next.topic }} · {{ originLabel(next) }}</p>
+      <button class="cover-primary" (click)="openQuestion.emit(next.id)"
+        [attr.aria-label]="(answeredCount() ? 'Continuar com: ' : 'Começar por: ') + next.title">
+        {{ answeredCount() ? "Continuar estudando" : "Começar a resolver" }} <span aria-hidden="true">→</span>
+      </button>
+    } @else {
+      <h1 id="home-title">{{ examName() }}</h1>
+      <button class="cover-primary" (click)="browse.emit()">Abrir o banco de questões <span aria-hidden="true">→</span></button>
+    }
+  </section>
+}
+
+@if (catalogFailed()) {
+  <p role="alert">Não foi possível atualizar suas questões.</p>
+  <button class="outline" (click)="load()">Tentar novamente</button>
+} @else if (!catalog()) {
+  <p class="home-loading" role="status">Carregando suas questões…</p>
+} @else {
+  <section aria-labelledby="home-today">
+    <h2 id="home-today">Para hoje</h2>
+    <ul class="today">
+      @if (errors(); as pending) {
+        <li [class.with-dudu]="mascot.enabled() && pending.ready">
+          @if (mascot.enabled() && pending.ready) { <app-mascot pose="lupa" [size]="56" motion="none" /> }
+          <p>
+            <strong>{{ pending.ready || pending.total }} {{ (pending.ready || pending.total) === 1 ? "erro" : "erros" }} no caderno</strong>
+            <span>{{ pending.ready ? "Tente de novo antes de reler a explicação." : "Refaça amanhã. Hoje, leia as explicações." }}</span>
+          </p>
+          @if (pending.ready) {
+            <button type="button" (click)="practiceErrors()" [disabled]="!!active()" [attr.title]="active() ? 'Termine o treino em andamento primeiro' : null">Refazer</button>
+          } @else {
+            <button type="button" (click)="review.emit()">Abrir o caderno</button>
+          }
+        </li>
+      }
+      @if (engagement.state()?.goalChosen && engagement.state(); as goal) {
+        <li>
+          <p>
+            <strong>{{ goal.today >= goal.goal ? "Meta de hoje feita" : (goal.goal - goal.today) + " para a meta de hoje" }}</strong>
+            <span>{{ goal.today }} de {{ goal.goal }} questões@if (goal.streak) { · {{ goal.streak }} {{ goal.streak === 1 ? "dia seguido" : "dias seguidos" }}}</span>
+          </p>
+          <button type="button" (click)="progressHub.emit()">Ver conquistas</button>
+        </li>
+      }
+      @if (isEnadeComputing() && studyArea(); as area) {
+        <li>
+          <p>
+            <strong>{{ area.title }}</strong>
+            <span>{{ area.share?.toLocaleString("pt-BR") }}% das específicas do ENADE</span>
+          </p>
+          <button type="button" (click)="openStudyArea(area)">{{ area.lessons ? "Ler as " + area.lessons + " lições" : "Abrir a área" }}</button>
+        </li>
+      }
+      @if (isEnadeComputing()) {
+        <li>
+          <p><strong>Gabarito do ENADE 2026</strong> <span>Preliminar do Inep</span></p>
+          <button type="button" (click)="answerKey.emit()">Conferir</button>
+        </li>
+      }
+    </ul>
+  </section>
+
+  @if (track; as open) {
+    <app-my-exams [track]="open" (navigate)="navigate.emit($event)" (all)="editionsHub.emit()" />
+  }
+
+  @if (studiedAreas().length) {
+    <section aria-labelledby="home-areas-title">
+      <div class="areas-head">
+        <h2 id="home-areas-title">Seu desempenho por área</h2>
+        <button type="button" class="text-button" (click)="practiceHub.emit()">Montar treino <span aria-hidden="true">→</span></button>
+      </div>
+      <p class="areas-note">
+        {{ answeredCount() }} de {{ catalog()?.summary?.total }} questões respondidas. O acerto conta a primeira resposta.
+        @if (weakest(); as low) { Você mais erra em <strong>{{ low.area }}</strong>. }
+      </p>
+      <ul class="areas">
+        @for (row of studiedAreas(); track row.area) {
+          <li>
+            <button type="button" (click)="simulate(row)" [disabled]="!!active()"
+              [attr.aria-label]="'Treinar ' + row.area + ': ' + row.firstCorrect + ' de ' + row.firstAttempts + ' certas, ' + row.published + ' questões na área'">
+              <strong>{{ row.area }}</strong>
+              <span class="areas-figure">{{ row.firstCorrect }} de {{ row.firstAttempts }} {{ row.firstAttempts === 1 ? "certa" : "certas" }}</span>
+              <span class="areas-bar" aria-hidden="true"
+                [style.--right]="ratio(row.firstCorrect, row.published)" [style.--seen]="ratio(row.firstAttempts, row.published)"></span>
+              <span class="areas-go" aria-hidden="true">Treinar →</span>
+            </button>
+          </li>
+        }
+      </ul>
+      <p class="areas-note">
+        A barra é a área inteira: azul, o que você acertou; vermelho, o que errou.
+        @if (active()) { Termine o treino em andamento para começar outro. }
+      </p>
+    </section>
+  }
+}
+@if (sessionMode === "guest") {
+  <p><button type="button" class="text-button" (click)="register.emit()">Criar conta para guardar o histórico</button></p>
+}
