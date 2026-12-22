@@ -142,7 +142,9 @@ test("edition: the server preview reads without JavaScript, then the app takes i
   await expect(preview.getByRole("heading", { level: 1, name: LABEL })).toBeVisible();
   await expect(preview.getByRole("link", { name: /^Questão 1\b/ })).toHaveAttribute("href", `${EDITION}/q1`);
   await expect(reader.locator("app-root")).toBeHidden();
-  expect(await preview.locator(".pp-head").evaluate((element) => getComputedStyle(element).borderTopWidth)).toBe("2px");
+  await expect(preview.getByRole("link", { name: "Começar na questão 01 →" })).toHaveAttribute("href", `${EDITION}/q1`);
+  await preview.getByText("Ver assuntos e enunciados").click();
+  await expect(preview.locator(".pp-topics .pp-note").first()).toBeVisible();
   expect(await reader.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
   await reader.screenshot({ path: "test-results/public-edition-preview-390.png", fullPage: true });
   await readerContext.close();

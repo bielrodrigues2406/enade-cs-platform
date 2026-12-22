@@ -1,6 +1,7 @@
 import { EXAM_FAMILIES, type ExamFamilyId } from "./exam-families.js";
 import { SITE_NAME, escapeMarkup as e, pageTitles, type PageHead, type ServerPage } from "./page-head.js";
 import type { PublicEdition, PublicTrack } from "./public-catalog.js";
+import { coverHtml, questionMap, trackExams, type CoversByExam } from "./public-exam-html.js";
 import type { PublicPageMatch, PublicQuestion } from "./public-pages.js";
 import type { Track } from "./track-catalog.js";
 
@@ -54,13 +55,14 @@ function trail(crumbs: Crumb[]): string {
   return `<nav class="pp-trail" aria-label="Você está em"><ol>${items.join("")}</ol></nav>`;
 }
 
-function preview(familyId: ExamFamilyId, crumbs: Crumb[], body: string): string {
-  return `<div id="page-preview" class="page-preview" data-exam="${e(EXAM_FAMILIES[familyId].slug)}">`
-    + `${trail(crumbs)}<article class="pp-sheet">${body}</article></div>`;
-}
+const BRAND = '<header class="pp-bar"><a href="/" aria-label="Caderno, início"><svg viewBox="0 0 32 32" aria-hidden="true" focusable="false">'
+  + '<path class="brand-cover" d="M2 6q8-1 13 3v21Q10 26 2 27ZM17 9q5-4 13-3v21q-8-1-13 3Z"/>'
+  + '<path class="brand-ribbon" d="M6 2q6 0 10 5 4-5 10-5v19q-6 0-10 5-4-5-10-5Z"/>'
+  + '<path class="brand-cover" d="M14 6h4v13l-2-2-2 2Z"/></svg> Caderno</a></header>';
 
-function kicker(familyId: ExamFamilyId): string {
-  return `<p class="pp-kicker">${e(EXAM_FAMILIES[familyId].fullName)} · ${e(PAGE_CREDIT[familyId])}</p>`;
+function preview(familyId: ExamFamilyId, crumbs: Crumb[], body: string): string {
+  return `<div id="page-preview" class="page-preview" data-exam="${e(EXAM_FAMILIES[familyId].slug)}">${BRAND}`
+    + `${trail(crumbs)}<article class="pp-sheet">${body}</article></div>`;
 }
 
 const colophon = `<p class="pp-colophon">${INDEPENDENCE} Ajuste de crédito ou retirada: `
@@ -72,22 +74,20 @@ const trackCrumb = (track: { name: string; path: string }): Crumb => ({ name: tr
 const editionCrumb = (edition: PublicEdition): Crumb => ({ name: edition.label, label: edition.shortLabel, path: edition.path });
 const questionCount = (count: number) => `${count} ${count === 1 ? "questão objetiva" : "questões objetivas"}`;
 
-/** Página da trilha: cabeçalho (ADR-018) e a lista das edições com página pública. */
-export function trackPage(track: Track, publicTrack: PublicTrack | undefined, origin: string): ServerPage {
+/** Página da trilha: cabeçalho (ADR-018) e as provas com página pública, por curso ou em estante. */
+export function trackPage(track: Track, publicTrack: PublicTrack | undefined, origin: string, covers: CoversByExam): ServerPage {
   const crumbs = [siteCrumb, trackCrumb(track)];
-  const editions = publicTrack?.editions ?? [];
-  const list = editions.length
-    ? `<h2>Provas com questões publicadas</h2><ol class="pp-ledger">${editions.map((edition) =>
-      `<li><a href="${e(edition.path)}">${e(edition.label)}</a> <span class="pp-note">${questionCount(edition.questions.length)}</span></li>`).join("")}</ol>`
-    : "";
+  const exams = trackExams(publicTrack?.editions ?? [], covers);
   const head: PageHead = {
     title: pageTitles.track(track.name),
     description: track.description,
     url: origin + track.path,
     structuredData: breadcrumbList(crumbs, origin),
   };
-  const body = `<header class="pp-head">${kicker(track.family.id)}<h1>${e(track.name)}</h1>`
-    + `<p class="pp-lede">${e(track.description)}</p></header>${list}${colophon}`;
+  const title = exams.byCourse
+    ? `<h1><span class="pp-family">${e(track.name)}</span> Qual é o seu curso?</h1>`
+    : `<h1>${e(track.name)}</h1>`;
+  const body = `<header class="pp-head">${title}<p class="pp-lede">${e(track.description)}</p></header>${exams.html}${colophon}`;
   return { head, preview: preview(track.family.id, crumbs, body) };
 }
 
@@ -99,26 +99,37 @@ function keyLabel(edition: PublicEdition): string {
   return edition.answerKey.finality === "ONLY_PUBLISHED" ? "Gabarito publicado" : "Gabarito definitivo";
 }
 
-/** Página da edição: a prova, os PDFs oficiais e a lista numerada das questões. */
-export function editionPage(match: Extract<PublicPageMatch, { kind: "edition" }>, origin: string): ServerPage {
-  const { track, edition } = match;
-  const crumbs = [siteCrumb, trackCrumb(track), editionCrumb(edition)];
-  const count = questionCount(edition.questions.length);
+function editionIntro(edition: PublicEdition, trackName: string, covers: CoversByExam): string {
+  const count = edition.questions.length;
+  const first = edition.questions[0];
+  return `<header class="pp-head pp-edition">${coverHtml(edition, covers)}<div>`
+    + `<h1>${e(trackName)} <span>${e(edition.shortLabel)}</span></h1>`
+    + `<p class="pp-lede">${count} ${count === 1 ? "objetiva publicada" : "objetivas publicadas"}</p></div></header>`
+    + (first ? `<p class="pp-actions"><a class="pp-start" href="${e(first.path)}">Começar na questão ${String(first.number).padStart(2, "0")} →</a></p>` : "")
+    + `<p class="pp-links"><a href="${e(edition.exam.url)}">Prova oficial (PDF)</a> `
+    + `<a href="${e(edition.answerKey.url)}">${keyLabel(edition)} (PDF)</a></p>`;
+}
+
+/** As questões com assunto e começo do enunciado. Fechada, como a aba Assuntos da web. */
+function questionList(edition: PublicEdition): string {
   const rows = edition.questions.map((question) =>
     `<li><a href="${e(question.path)}"><span class="pp-number">Questão ${question.number}</span> `
     + `<span class="pp-topic">${e(question.topic)}</span></a> `
     + `<span class="pp-note">${e(summary(question.excerpt, LIST_EXCERPT_LENGTH))}</span></li>`);
+  return `<details class="pp-topics"><summary>Ver assuntos e enunciados</summary><ol class="pp-ledger">${rows.join("")}</ol></details>`;
+}
+
+/** Página da edição: a capa, por onde começar, o mapa das questões e os PDFs oficiais. */
+export function editionPage(match: Extract<PublicPageMatch, { kind: "edition" }>, origin: string, covers: CoversByExam): ServerPage {
+  const { track, edition } = match;
+  const crumbs = [siteCrumb, trackCrumb(track), editionCrumb(edition)];
   const head: PageHead = {
     title: pageTitles.edition(edition.label),
-    description: `${count} da prova ${edition.label}, com o gabarito oficial (${PAGE_CREDIT[edition.familyId]}) e a página de origem no PDF.`,
+    description: `${questionCount(edition.questions.length)} da prova ${edition.label}, com o gabarito oficial (${PAGE_CREDIT[edition.familyId]}) e a página de origem no PDF.`,
     url: origin + edition.path,
     structuredData: breadcrumbList(crumbs, origin),
   };
-  const body = `<header class="pp-head">${kicker(edition.familyId)}<h1>${e(edition.label)}</h1>`
-    + `<p class="pp-lede">${count} da prova oficial, cada uma com o gabarito e a página de origem no PDF.</p>`
-    + `<p class="pp-links"><a href="${e(edition.exam.url)}">Prova oficial (PDF)</a> · `
-    + `<a href="${e(edition.answerKey.url)}">${keyLabel(edition)} (PDF)</a></p></header>`
-    + `<ol class="pp-ledger">${rows.join("")}</ol>${colophon}`;
+  const body = editionIntro(edition, track.name, covers) + questionMap(edition) + questionList(edition) + colophon;
   return { head, preview: preview(edition.familyId, crumbs, body) };
 }
 
