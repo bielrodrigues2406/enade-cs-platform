@@ -2,6 +2,7 @@ import { Injectable, computed, inject, signal } from "@angular/core";
 import { api } from "./api-request";
 import type { CatalogAnchor } from "./catalog-return";
 import type { DisciplinePage } from "./discipline-page.component";
+import type { PracticeOrigin } from "./practice-request";
 import { TrackService } from "./track.service";
 
 export type Summary = {
@@ -253,8 +254,12 @@ export class CatalogService {
   }
 
   rememberFilters() { history.replaceState({ filtersOpen: this.extraFilters() }, ""); }
-  markPracticeFromBank() { history.replaceState({ fromBank: true }, ""); }
-  fromBank() { return history.state?.fromBank === true; }
+  /** De onde saiu o treino aberto: a volta, pelo histórico, leva ao mesmo lugar. */
+  markPracticeOrigin(origin: PracticeOrigin) { history.replaceState({ practiceOrigin: origin }, ""); }
+  practiceOrigin(): PracticeOrigin | null {
+    const origin = history.state?.practiceOrigin;
+    return origin === "bank" || origin === "list" ? origin : null;
+  }
 
   writePracticeAddress(address: string, mode: "push" | "replace", hasAttempt: boolean) {
     if (location.pathname + location.search === address) return;

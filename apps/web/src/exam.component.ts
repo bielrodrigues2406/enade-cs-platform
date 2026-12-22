@@ -27,7 +27,7 @@ import type {
 import { editionCourse, missingLabel } from "./edition-groups";
 import { EditionListComponent } from "./edition-list.component";
 import { formatMinutesLabel, supportsEnade2026Format, withTrackParam } from "./exam-tracks";
-import { AREA_SIMULATION_LIMIT, attemptLabel, chooseAreaSimulation, type PracticeRequest } from "./practice-request";
+import { AREA_SIMULATION_LIMIT, attemptLabel, chooseAreaSimulation, type PracticeOrigin, type PracticeRequest } from "./practice-request";
 import { keyLabel } from "./public-pages";
 
 /** Folga para o servidor encerrar a prova depois do prazo (igual à da API). */
@@ -78,8 +78,8 @@ export class ExamComponent {
   readonly hasOptionText = hasOptionText;
   /** Treino parcial ou provas completas: muda só a tela de escolha. */
   @Input() section: "treino" | "provas" = "treino";
-  @Input() fromBank = false;
-  @Output() returnToBank = new EventEmitter<void>();
+  @Input() origin: PracticeOrigin | null = null;
+  @Output() returnToOrigin = new EventEmitter<void>();
   @Input() trackId: string | null = null;
   @Input() requestedEditionId: string | null = null;
   @Input() attemptId: string | null = null;
@@ -711,7 +711,7 @@ export class ExamComponent {
       if (choice !== "leave") return;
       if (this.running()) { await this.pause(); if (this.running()) return; }
     }
-    if (this.fromBank) { this.returnToBank.emit(); return; }
+    if (this.origin) { this.returnToOrigin.emit(); return; }
     void this.loadAvailability(); this.locationChange.emit({ attemptId: null, position: 1 });
   }
   /** Apaga o treino em andamento e suas respostas, depois de confirmar. */

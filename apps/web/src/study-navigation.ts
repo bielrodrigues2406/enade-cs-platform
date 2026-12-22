@@ -1,6 +1,6 @@
-export type Destination = "inicio" | "questoes" | "gabarito" | "caderno" | "treino" | "provas" | "discursivas" | "flashcards" | "biblioteca" | "conquistas" | "perfil" | "curadoria" | "administracao";
+export type Destination = "inicio" | "questoes" | "lista" | "gabarito" | "caderno" | "treino" | "provas" | "discursivas" | "flashcards" | "biblioteca" | "conquistas" | "perfil" | "curadoria" | "administracao";
 export const SECTION_PATHS: Record<Destination, string> = {
-  inicio: "/", questoes: "/questoes", gabarito: "/gabarito-2026", caderno: "/caderno", treino: "/treino", provas: "/provas",
+  inicio: "/", questoes: "/questoes", lista: "/lista", gabarito: "/gabarito-2026", caderno: "/caderno", treino: "/treino", provas: "/provas",
   discursivas: "/discursivas", flashcards: "/flashcards", biblioteca: "/biblioteca", conquistas: "/conquistas",
   perfil: "/perfil", curadoria: "/curadoria", administracao: "/administracao",
 };

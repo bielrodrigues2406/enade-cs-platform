@@ -1,0 +1,66 @@
+@if (!list()) {
+  <section class="page-intro">
+    <h1 tabindex="-1">Lista <i>por link</i></h1>
+    <p>Escolha questões oficiais e envie para a turma. Quem abre o link resolve na ordem que você montou, sem criar conta.</p>
+  </section>
+  <ol class="steps">
+    <li>Salve as questões com o marcador que aparece em cada uma.</li>
+    <li>Abra “Questões salvas” e escolha “Compartilhar como lista”.</li>
+    <li>Dê um nome, copie o link e envie.</li>
+  </ol>
+  <button type="button" (click)="browse.emit()">Escolher questões <span aria-hidden="true">→</span></button>
+} @else {
+  <section class="page-intro">
+    <h1 tabindex="-1">{{ list()!.title || "Lista de questões" }}</h1>
+    @if (rows().length) { <p>{{ summary() }}</p> }
+  </section>
+  @if (collection.error()) {
+    <p role="alert">Não foi possível abrir a lista.</p>
+    <button type="button" class="outline" (click)="collection.reload()">Tentar novamente</button>
+  } @else if (!collection.hasValue()) {
+    <p role="status">Abrindo a lista…</p>
+  } @else if (!rows().length) {
+    <p>Nenhuma questão deste link está publicada no Caderno.</p>
+    <button type="button" (click)="browse.emit()">Abrir o banco de questões <span aria-hidden="true">→</span></button>
+  } @else {
+    <div class="start">
+      <button type="button" (click)="start()" [disabled]="saving()">
+        {{ saving() ? "Abrindo…" : "Resolver a lista" }} <span aria-hidden="true">→</span>
+      </button>
+      <p>O gabarito aparece quando você terminar.</p>
+    </div>
+    @if (error()) {
+      <div class="problem" role="alert">
+        <p>{{ error() }}</p>
+        @if (conflict()) { <button type="button" class="text-button" (click)="practices.emit()">Ver treino em andamento</button> }
+      </div>
+    }
+    @if (missing()) {
+      <p class="missing">{{ missing() === 1 ? "Uma questão deste link não está mais publicada." : missing() + " questões deste link não estão mais publicadas." }}</p>
+    }
+    <ol class="questions" aria-label="Questões da lista">
+      @for (row of rows(); track row.path) {
+        <li>
+          <a [href]="row.path" (click)="open($event, row.path)">
+            <span class="title">{{ row.title }}</span>
+            <span class="origin">{{ row.edition }} · Questão {{ number(row.number) }}</span>
+          </a>
+        </li>
+      }
+    </ol>
+    <section class="share" aria-labelledby="share-title">
+      <h2 id="share-title">Enviar esta lista</h2>
+      <form (ngSubmit)="copyLink()">
+        <label for="list-name">Nome da lista</label>
+        <div>
+          <input id="list-name" name="name" type="text" autocomplete="off" placeholder="Ex.: Grafos, aula 3" [maxlength]="titleLimit"
+            [ngModel]="name()" (ngModelChange)="name.set($event); copied.set(false)" />
+          <button type="submit" class="outline">{{ copied() ? "Link copiado" : "Copiar link" }}</button>
+        </div>
+      </form>
+      <p class="visually-hidden" role="status">{{ copied() ? "Link copiado." : "" }}</p>
+      @if (manualLink(); as link) { <p class="manual">Copie o endereço: <code>{{ link }}</code></p> }
+      <p>O link leva só o nome e as questões. O Caderno não guarda a lista nem informa quem respondeu.</p>
+    </section>
+  }
+}

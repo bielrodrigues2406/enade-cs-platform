@@ -87,3 +87,6 @@ export async function requestPractice(request: PracticeRequest & { program?: str
     body: JSON.stringify({ ...request, requestId: crypto.randomUUID() }),
   });
 }
+
+/** Tela que abriu o treino com questões escolhidas: a busca do Banco ou uma lista recebida por link. */
+export type PracticeOrigin = "bank" | "list";

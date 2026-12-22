@@ -12,7 +12,7 @@
             <p class="metadata">Prova com tempo · {{ edition.examFamily }} {{ edition.year }} · {{ editionCourse(edition) }}</p>
             <h1 id="practice-result-title" tabindex="-1">Resultado da prova</h1>
           } @else {
-            <p class="metadata">{{ data.fromCatalog && !data.area ? "Treino da busca" : "Treino parcial · " + attemptLabel(data) }}</p>
+            <p class="metadata">{{ data.fromCatalog && !data.area ? (origin === "list" ? "Treino da lista" : "Treino da busca") : "Treino parcial · " + attemptLabel(data) }}</p>
             <h1 id="practice-result-title" tabindex="-1">Resultado do treino</h1>
           }
           @if (data.summary; as result) {
@@ -105,7 +105,7 @@
               </div>
             }
             <div class="practice-actions">
-              <button class="outline" (click)="showSelection()">{{ fromBank ? 'Voltar à busca' : section === 'provas' ? 'Voltar às provas' : 'Voltar aos treinos' }}</button>
+              <button class="outline" (click)="showSelection()">{{ origin === 'bank' ? 'Voltar à busca' : origin === 'list' ? 'Voltar à lista' : section === 'provas' ? 'Voltar às provas' : 'Voltar aos treinos' }}</button>
             </div>
           }
         </section>
