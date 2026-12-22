@@ -6,7 +6,8 @@ import { titlePages } from "./exam-covers.js";
 
 /** Sugestões do início: oficiais antes das autorais, demonstrações por último, provas recentes primeiro. */
 const SUGGESTION_ORDER = `(origin='OFFICIAL') DESC,demonstration,year DESC NULLS LAST,"questionNumber" NULLS LAST,id`;
-const CATALOG_ORDER = `year DESC NULLS FIRST,modality,"questionNumber" NULLS FIRST,id`;
+// Provas oficiais primeiro; autorais e geradas, sem ano, vêm depois.
+const CATALOG_ORDER = `year DESC NULLS LAST,modality,"questionNumber" NULLS FIRST,id`;
 
 type Page = { filters: CatalogSelection; limit: number; offset: number };
 
@@ -23,7 +24,7 @@ function pageQuery(page: Page) {
     SELECT LEAST(${offset}::integer,GREATEST(0,((total-1)/${limit}::integer)*${limit}::integer)) AS effective_offset FROM counts
   )`;
   const projection = `json_build_object(
-    'items',COALESCE((SELECT json_agg(i ORDER BY i.year DESC NULLS FIRST,i.modality,i."questionNumber" NULLS FIRST,i.id) FROM (
+    'items',COALESCE((SELECT json_agg(i ORDER BY i.year DESC NULLS LAST,i.modality,i."questionNumber" NULLS FIRST,i.id) FROM (
       SELECT id,title,topic,subject,origin,"authorCredit",demonstration,"versionNumber",answered,
         area,year,modality,course,"questionNumber","editionId","familyId"
       FROM filtered ORDER BY ${CATALOG_ORDER} LIMIT ${limit} OFFSET (SELECT effective_offset FROM page_bounds)
