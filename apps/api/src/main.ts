@@ -49,6 +49,7 @@ import { EditionExamController } from "./edition-exam.js";
 import { EnadeFormatController } from "./enade-format.js";
 import { PracticeDiscursiveController } from "./practice-discursive.js";
 import { ProgressController } from "./progress.js";
+import { MyExamsController } from "./my-exams.js";
 import { AccountProfileController } from "./account-profile.js";
 import { StudyPreferencesController } from "./study-preferences.js";
 import { AnswerReflectionsController } from "./answer-reflections.js";
@@ -288,6 +289,7 @@ class StudyController {
     EnadeFormatController,
     PracticeDiscursiveController,
     ProgressController,
+    MyExamsController,
     AccountProfileController,
     StudyPreferencesController,
     AnswerReflectionsController,

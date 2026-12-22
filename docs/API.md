@@ -208,6 +208,7 @@ A web usa `/treino?attempt=UUID&item=2`, sem resposta ou identidade na URL. Nave
 | Método | Entrada | Resposta |
 | --- | --- | --- |
 | GET /me/progress | cookie | `{areas:[{area,published,firstAttempts,firstCorrect}],errors:{total,ready},active}`. Conta a primeira resposta a cada questão (estudo livre ou treino/prova finalizados); `published` usa a mesma seleção do treino. Só áreas com questões |
+| GET /me/exams?track=&program= | cookie | `{exams:[{path,right,wrong}]}`: por prova publicada, os números das questões que a pessoa acertou ou errou na última resposta (estudo livre ou treino/prova finalizados). Só entram provas com resposta; o gabarito não é enviado |
 | GET /me/profile | conta | `{email,name,enrollment,createdAt}`; visitante 401 |
 | PUT /me/profile | `{name,enrollment?,email?,currentPassword?}` | `{email,name,enrollment}`; omitir `enrollment` preserva o já salvo; trocar e-mail ou alterar/remover prontuário já preenchido exige `currentPassword` (403 se errada, limite de tentativas do login); prontuário ou e-mail de outra conta 409 |
 | POST /me/password | `{currentPassword,newPassword}` | 200 `{status:"CHANGED"}`; encerra as outras sessões da conta, mantém a atual |
