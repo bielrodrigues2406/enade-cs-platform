@@ -7,6 +7,7 @@ import {
   collectionFacts,
   countLine,
   degreeOf,
+  examChoices,
   examMap,
   fanPaths,
   hitsByEdition,
@@ -129,6 +130,18 @@ test("the fan keeps the hand-picked covers first, only title pages and an odd co
   // Quatro capas viram três, para haver uma no centro.
   const four = buildShelves([enade], collection);
   assert.equal(fanPaths(four, []).length, 3);
+});
+
+test("a entrada separa os cursos de cada exame e só oferece quem tem capa", () => {
+  const programs = [{ id: "bacharelado", name: "Ciência da Computação", degree: "Bacharelado", paths: ["/enade/computacao/2021-bacharelado"] }];
+  const groups = examChoices(buildShelves([{ ...enade, programs }, poscomp], collection));
+  assert.deepEqual(groups.map((group) => [group.exam, group.choices.map((choice) => choice.label)]), [
+    ["ENADE Computação", ["Ciência da Computação · Bacharelado", "Cadernos comuns"]],
+    ["POSCOMP", ["POSCOMP"]],
+  ]);
+  // O POSCOMP 2026 não tem página de rosto: não abre o leque.
+  assert.deepEqual(groups[1].choices[0].paths, ["/poscomp/2025"]);
+  assert.deepEqual(fanPaths(buildShelves([enade, poscomp], collection), ["/poscomp/2025", "/poscomp/2025"])[0], "/poscomp/2025");
 });
 
 test("a entrada só oferece famílias disponíveis e não escolhe um curso por quem ainda vai decidir", () => {

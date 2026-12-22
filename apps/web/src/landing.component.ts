@@ -66,6 +66,8 @@ type LoadState = "loading" | "ready" | "error";
 
 /** Acervo da última visita, enquanto a aba estiver aberta: voltar à página não pisca vazia. */
 let cachedCollection: ShelfIndex | null = null;
+/** Provas do curso escolhido na entrada, também enquanto a aba estiver aberta. */
+let cachedChoice: readonly string[] = [];
 
 /**
  * Apresentação do Caderno (porte do laboratório): a dobra diz o que é, com os
@@ -208,7 +210,7 @@ export class LandingComponent implements OnInit, OnChanges, OnDestroy {
     return course ? this.allShelves().filter((shelf) => shelf.track.id === course).map(latestByDegree) : this.allShelves();
   });
   readonly exams = computed(() => examChoices(this.shelves()));
-  private readonly chosenPaths = signal<readonly string[]>([]);
+  private readonly chosenPaths = signal<readonly string[]>(cachedChoice);
   readonly fan = computed(() => {
     // A volta de quem já está estudando leva direto à atividade.
     if (this.course() || this.bookmark() || this.signedIn()) return [];
@@ -467,7 +469,8 @@ export class LandingComponent implements OnInit, OnChanges, OnDestroy {
     const choice = this.exams().flatMap(group => group.choices).find(item => item.id === id);
     if (!choice) return;
     const before = this.fan();
-    this.chosenPaths.set(choice.paths);
+    cachedChoice = choice.paths;
+    this.chosenPaths.set(cachedChoice);
     // Um leque diferente recomeça sozinho. O mesmo leque pode ter sido girado e volta à primeira capa.
     if (this.fan() === before) this.startFlight();
   }
