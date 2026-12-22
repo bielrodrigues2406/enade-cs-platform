@@ -1,5 +1,5 @@
-/* Estantes da página inicial: a mesma largura de capa em todas as prateleiras,
-   nove por linha no computador e rolagem lateral no celular. */
+/* Estantes da página inicial: o nome do curso à esquerda e as provas dele na
+   mesma linha. A capa tem a mesma largura em todas as linhas. */
 :host {
   display: block;
   scroll-margin-top: var(--header-height);
@@ -47,17 +47,56 @@
   color: var(--color-text);
   font-weight: 650;
 }
-.vt-shelf.is-empty .vt-row { display: none; }
+.vt-shelf.is-empty .vt-lines { display: none; }
 .vt-shelf.is-empty .vt-head { margin-bottom: 0; }
+
+/* Uma linha por curso. O nome fica fixo e as capas rolam de lado se não couberem. */
+.vt:not(.course) .vt-shelf {
+  display: grid;
+  grid-template-columns: minmax(0, 4fr) minmax(0, 7fr);
+  column-gap: var(--space-6);
+  padding-top: var(--space-5);
+  border-top: 1px solid var(--color-border);
+}
+.vt:not(.course) .vt-head {
+  display: block;
+  margin: 0;
+}
+.vt:not(.course) .vt-head h3 { font-size: var(--text-2xl); letter-spacing: -0.035em; }
+.vt:not(.course) .vt-head p { margin-top: var(--space-1); }
+.by-course .vt-head { grid-column: 1 / -1; padding-bottom: var(--space-4); }
+.by-course .vt-lines { grid-column: 1 / -1; }
+.vt-lines { min-width: 0; }
+.by-course .vt-line {
+  display: grid;
+  grid-template-columns: minmax(0, 4fr) minmax(0, 7fr);
+  column-gap: var(--space-6);
+  align-items: center;
+  padding-block: var(--space-3);
+  border-top: 1px solid var(--color-border);
+}
+.vt-line h4 { margin: 0; font: 670 var(--text-lg)/1.2 var(--font-ui); letter-spacing: -0.02em; }
+/* O recuo aumenta a área de toque sem mexer no texto. */
+.vt-line h4 a { display: block; margin-block: -10px; padding-block: 10px; color: inherit; text-decoration: none; }
+.vt-line h4 a:hover { color: var(--color-accent); text-decoration: underline; text-underline-offset: 3px; }
+.vt-line small {
+  display: block;
+  font: 500 var(--text-sm)/1.35 var(--font-ui);
+  letter-spacing: 0;
+  color: var(--color-text-muted);
+}
+.vt-line.is-missed { padding-block: var(--space-2); }
+.vt-line.is-missed .vt-row { display: none; }
+.vt-line.is-missed h4 { color: var(--color-text-subtle); font-size: var(--text-base); }
 
 .vt-row {
   --gap: 20px;
   display: grid;
   grid-auto-flow: column;
-  grid-auto-columns: calc((100% - 8 * var(--gap)) / 9);
+  grid-auto-columns: 92px;
   gap: var(--gap);
   margin: 0;
-  padding: 10px 0 4px;
+  padding: 6px 4px;
   list-style: none;
 }
 .vt-row li { min-width: 0; }
@@ -137,6 +176,7 @@
   font: 650 0.9375rem/1.25 var(--font-ui);
   font-variant-numeric: tabular-nums;
 }
+.vt:not(.course) .vt-title strong { font: 560 var(--text-xl)/1.15 var(--font-reading); }
 .vt-title span {
   font-size: 0.8125rem;
   font-weight: 450;
@@ -211,29 +251,44 @@
   .vt-cover, .vt-tick, .vt-badge { transition: none; }
 }
 
+/* No computador, o ano fica ao lado da capa: a linha do curso ocupa menos altura. */
+@media (min-width: 1101px) {
+  .vt:not(.course) .vt-row { grid-auto-columns: 148px; }
+  .vt:not(.course) .vt-book {
+    grid-template-columns: 56px minmax(0, 1fr);
+    grid-template-rows: 1fr auto auto auto 1fr;
+    column-gap: var(--space-3);
+  }
+  .vt:not(.course) .vt-cover { grid-row: 1 / -1; margin: 0; }
+  .vt:not(.course) :is(.vt-title, .vt-meta, .vt-print) { grid-column: 2; }
+  .vt:not(.course) .vt-title { grid-row: 2; }
+  .vt:not(.course) .vt-meta { grid-row: 3; }
+  .vt:not(.course) .vt-print { grid-row: 4; }
+}
 @media (max-width: 1100px) {
   .vt-row {
     --gap: 16px;
-    grid-auto-columns: 124px;
-    margin-inline: -24px;
-    padding-inline: 24px;
+    grid-auto-columns: 84px;
     overflow-x: auto;
-    scroll-snap-type: x mandatory;
-    scroll-padding-inline: 24px;
+    scroll-snap-type: x proximity;
     scrollbar-width: none;
   }
   .vt-row li { scroll-snap-align: start; }
 }
-@media (max-width: 900px) {
+@media (max-width: 600px) {
   .vt { gap: 22px; padding-top: 18px; }
-  /* Três capas e a ponta da quarta: a prateleira mostra que continua de lado. */
-  .vt-row {
-    --gap: 14px;
-    grid-auto-columns: max(6rem, clamp(96px, calc((100% - 3 * var(--gap)) / 3.15), 124px));
-    margin-inline: -16px;
-    padding-inline: 16px;
-    scroll-padding-inline: 16px;
+  .vt:not(.course) .vt-shelf, .by-course .vt-line {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.45fr);
+    column-gap: var(--space-3);
   }
+  .vt-line h4 { font-size: var(--text-base); overflow-wrap: break-word; }
+  /* A terceira capa aparece inteira a 390 px; a quarta mostra que a linha continua. */
+  .vt-row { --gap: 10px; grid-auto-columns: 56px; padding: 4px 2px; margin-right: -16px; }
+  .vt:not(.course) .vt-cover { margin-bottom: 4px; }
+  .vt:not(.course) .vt-title strong { font-size: var(--text-lg); }
+  /* A contagem repete o que a página da prova diz; na busca, ela volta. */
+  .vt:not(.is-searching, .course) .vt-meta { display: none; }
+  .vt-meta { font-size: 0.6875rem; }
 }
 .vt-shelf { scroll-margin-top: calc(var(--header-height) + var(--space-5)); }
 

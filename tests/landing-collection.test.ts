@@ -12,6 +12,7 @@ import {
   hitsByEdition,
   editionMapUrl,
   searchUrl,
+  shelfLines,
   shelfNote,
   splitText,
   type Collection,
@@ -86,14 +87,15 @@ const full: Collection = {
   ],
 };
 
-const collection: ShelfIndex = {
-  tracks: full.tracks.map(({ id, editions }) => ({
+const shelfIndex = (source: Collection): ShelfIndex => ({
+  tracks: source.tracks.map(({ id, editions }) => ({
     id,
     editions: editions.map(({ questions, ...book }) => ({
       ...book, numbers: questions.map(q => q.number), firstPath: questions[0]?.path ?? null,
     })),
   })),
-};
+});
+const collection = shelfIndex(full);
 
 test("shelves follow the track order and skip unavailable tracks and empty editions", () => {
   const shelves = buildShelves([enade, poscomp, pnd], collection);
@@ -269,4 +271,22 @@ test("o mapa recebe só o caminho da edição e recusa endereços externos ou da
   assert.equal(editionMapUrl("/poscomp/2024/q1"), "/api/collection/edition?path=%2Fposcomp%2F2024");
   for (const invalid of ["//exemplo.com/2024", "https://exemplo.com/2024", "/../2024", path + "?q=teste", path + "#q1"])
     assert.throws(() => editionMapUrl(invalid));
+});
+
+test("a estante tem uma linha por curso e junta no fim os cadernos comuns", () => {
+  const program = { id: "bacharelado", name: "Ciência da Computação", degree: "Bacharelado", paths: ["/enade/computacao/2021-bacharelado"], years: [2021], active: true };
+  const track = { ...enade, programs: [program] } as ExamTrack;
+  const collection = shelfIndex({
+    tracks: [{ id: track.id, editions: [
+      edition("/enade/computacao/2021-bacharelado", "2021 · Bacharelado", 2021, 3),
+      edition("/enade/computacao/2008", "2008", 2008, 2),
+    ] }],
+  });
+  const [shelf] = buildShelves([track], collection);
+  assert.deepEqual(shelfLines(shelf).map((line) => [line.name, line.path, line.books.map((book) => book.year)]), [
+    ["Ciência da Computação", "/enade-computacao?curso=bacharelado", [2021]],
+    ["Cadernos comuns", null, [2008]],
+  ]);
+  const [plain] = buildShelves([poscomp], shelfIndex({ tracks: [{ id: "poscomp", editions: [edition("/poscomp/2026", "2026", 2026, 2)] }] }));
+  assert.deepEqual(shelfLines(plain).map((line) => [line.name, line.books.length]), [["", 1]], "sem cursos, a trilha é uma linha só");
 });
