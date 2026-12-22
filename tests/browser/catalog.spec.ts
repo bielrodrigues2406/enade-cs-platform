@@ -293,6 +293,8 @@ test("catalog filters and pagination reflow and remain keyboard operable", async
     await page.keyboard.press("Enter");
     await expect(pager(page)).toContainText("Página 3 de 4");
     await page.getByRole("button", { name: /^Filtros/ }).click();
+    // Um campo ainda oculto não recebe foco; espere o painel abrir.
+    await expect(page.getByLabel("Área", { exact: true })).toBeVisible();
     await page.getByLabel("Área", { exact: true }).focus();
     await expect(page.getByLabel("Área", { exact: true })).toBeFocused();
     // Native focus scrolls the viewport; reset it before a full-page capture
