@@ -24,7 +24,9 @@ import { DiscursiveComponent } from "./discursive.component";
 import type {
   Edition, EditionList, FormatAvailability, PracticeAvailability, PracticeView, PracticeItem, PracticeAnswer, PracticeSource,
 } from "./exam.types";
-import { formatMinutesLabel, courseLabel, supportsEnade2026Format, withTrackParam } from "./exam-tracks";
+import { editionCourse, missingLabel } from "./edition-groups";
+import { EditionListComponent } from "./edition-list.component";
+import { formatMinutesLabel, supportsEnade2026Format, withTrackParam } from "./exam-tracks";
 import { AREA_SIMULATION_LIMIT, attemptLabel, chooseAreaSimulation, type PracticeRequest } from "./practice-request";
 import { keyLabel } from "./public-pages";
 
@@ -46,7 +48,7 @@ export function clock(ms: number) {
 
 @Component({
   selector: "app-exam",
-  imports: [ReadingChoiceComponent, EliminationComponent, QuestionGesturesDirective, CatalogReviewComponent, MascotComponent, FormsModule, NgTemplateOutlet, QuestionContentComponent, DiscursiveComponent, QuestionConceptsComponent],
+  imports: [EditionListComponent, ReadingChoiceComponent, EliminationComponent, QuestionGesturesDirective, CatalogReviewComponent, MascotComponent, FormsModule, NgTemplateOutlet, QuestionContentComponent, DiscursiveComponent, QuestionConceptsComponent],
   templateUrl: "./exam.component.html",
   styleUrl: "./exam.component.css",
 })
@@ -133,13 +135,13 @@ export class ExamComponent {
   readonly sourceOptions = computed(() => {
     const data = this.availability();
     const options: { value: PracticeSource; label: string }[] = [];
-    if (data?.officialOnly?.total || !data?.total) options.push({ value: "OFFICIAL_ONLY", label: "Só oficiais" });
+    if (data?.officialOnly?.total || !data?.total) options.push({ value: "OFFICIAL_ONLY", label: "só oficiais" });
     if (!data?.officialOnly || data.total > data.officialOnly.total) {
-      options.push({ value: "OFFICIAL", label: data?.officialOnly?.total === 0 ? "Autorais" : "Oficiais e autorais" });
+      options.push({ value: "OFFICIAL", label: data?.officialOnly?.total === 0 ? "autorais" : "oficiais e autorais" });
     }
     if (data?.generated?.total) {
-      if (data.total) options.push({ value: "MIXED", label: "Todas, incluindo IA" });
-      options.push({ value: "GENERATED", label: "Só geradas por IA" });
+      if (data.total) options.push({ value: "MIXED", label: "todas, incluindo IA" });
+      options.push({ value: "GENERATED", label: "só geradas por IA" });
     }
     return options;
   });
@@ -150,14 +152,7 @@ export class ExamComponent {
   chosenEdition = signal<Edition | null>(null);
   /** Edição pedida pela página dela quando já existe uma tentativa em andamento. */
   blockedEdition = signal<Edition | null>(null);
-  /** Filtro por curso na seção Provas completas ("" = todas). */
-  editionFilter = signal("");
-  readonly editionCourse = (edition: Pick<Edition, "modality"> & { area?: string }) => courseLabel(edition.modality, edition.area);
-  editionCourses = computed(() => [...new Set((this.editions()?.editions ?? []).map(this.editionCourse))]);
-  visibleEditions = computed(() => {
-    const filter = this.editionFilter();
-    return (this.editions()?.editions ?? []).filter((e) => !filter || this.editionCourse(e) === filter);
-  });
+  readonly editionCourse = editionCourse;
   discursiveOpen = signal<string | null>(null);
   now = signal(Date.now());
   /** Ritmo local: conta apenas o tempo ativo neste item e nunca sugere alternativa. */
@@ -232,7 +227,6 @@ export class ExamComponent {
       if (this.attemptId) void this.loadAttempt(this.attemptId); else void this.loadAvailability();
     } else if (changes["trackId"] && !changes["trackId"].firstChange && !this.attempt() && !this.protectedState()) {
       this.area = "";
-      this.editionFilter.set("");
       void this.loadAvailability();
     } else if (changes["itemPosition"] && !changes["itemPosition"].firstChange && !this.protectedState()) {
       this.position.set(this.validPosition(this.itemPosition)); this.syncPaceItem(); this.syncDraft();
@@ -396,7 +390,6 @@ export class ExamComponent {
       this.focusContent();
       return;
     }
-    this.editionFilter.set("");
     this.chosenEdition.set(target);
     afterNextRender(() => {
       const dialog = this.editionDialog?.nativeElement;
@@ -485,19 +478,7 @@ export class ExamComponent {
       if (this.alive(generation)) this.error.set(this.message(error));
     } finally { if (this.alive(generation)) { this.saving.set(false); this.emitBusy(); } }
   }
-  missingLabel(edition: Edition) {
-    const list = edition.missing;
-    if (!list.length) return "";
-    if (list.length === 1) return `Questão ${list[0]} indisponível nesta edição.`;
-    const names = list.length > 3
-      ? `${list.length} questões`
-      : `Questões ${list.slice(0, -1).join(", ")} e ${list.at(-1)}`;
-    return `${names} indisponíveis nesta edição.`;
-  }
-  /** "20 out", para o cartão da edição. */
-  shortDate(iso: string) {
-    return new Intl.DateTimeFormat("pt-BR", { day: "numeric", month: "short" }).format(new Date(iso)).replace(".", "");
-  }
+  readonly missingLabel = missingLabel;
   /** No treino, o histórico mostra só treinos; provas e formato têm seus cartões. */
   partialRecent(data: PracticeAvailability) {
     return data.recent.filter((row) => !row.kind || row.kind === "PARTIAL");
