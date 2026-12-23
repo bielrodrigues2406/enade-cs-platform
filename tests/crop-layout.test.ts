@@ -105,6 +105,107 @@ test("figura e rótulos continuam inteiros entre os parágrafos", () => {
   assert.ok(figure.left <= 200 && figure.right >= 800 && figure.bottom >= 400);
 });
 
+/** Gráfico de 20 a 988 px, com moldura e o eixo embaixo. */
+const chart = (paper: Paper, top: number, bottom: number) =>
+  paper.fill(20, top, 988, top + 4).fill(20, bottom - 4, 988, bottom).fill(20, top, 24, bottom).fill(984, top, 988, bottom);
+
+test("valores do eixo, mesmo girados em duas fileiras, ficam no gráfico", () => {
+  const paper = page(640);
+  paper.words(20, 50, line(14));
+  paper.words(20, 50 + LEADING, line(5));
+  chart(paper, 140, 400);
+  for (let left = 24; left < 960; left += 40) paper.words(left, 432, [15], { ascender: 4 });
+  for (let left = 24; left < 960; left += 40) paper.words(left, 466, [15], { ascender: 4 });
+  paper.words(20, 560, line(14));
+  paper.words(20, 560 + LEADING, line(3));
+  const { blocks } = paper.layout()!;
+  assert.deepEqual(blocks.map(block => block.kind), ["paragraph", "figure", "paragraph"]);
+  assert.ok((blocks[1] as Box).bottom >= 466, "o rótulo não pode ser distribuído como texto");
+});
+
+test("a numeração acima de uma fita acompanha a fita", () => {
+  const paper = page(420);
+  paper.words(20, 50, line(14));
+  paper.words(20, 50 + LEADING, line(5));
+  for (let left = 40; left < 960; left += 80) paper.words(left, 170, [16]);
+  chart(paper, 184, 230);
+  paper.words(20, 330, line(14));
+  paper.words(20, 330 + LEADING, line(3));
+  const { blocks } = paper.layout()!;
+  assert.deepEqual(blocks.map(block => block.kind), ["paragraph", "figure", "paragraph"]);
+  assert.ok((blocks[1] as Box).top < 160);
+});
+
+test("o fio de rodapé não leva a última alternativa", () => {
+  const paper = page(420);
+  paper.words(20, 50, line(14));
+  for (let option = 0; option < 5; option++) {
+    paper.words(20, 130 + option * LEADING, [26]);
+    paper.words(70, 130 + option * LEADING, [16, 16, 40]);
+  }
+  paper.fill(20, 310, 988, 316);
+  assert.equal(paragraphs(paper.layout()).length, 6);
+});
+
+test("muitas linhas soltas devolvem o recorte original", () => {
+  const paper = page(700);
+  for (let index = 0; index < 4; index++) paper.words(20, 50 + index * LEADING, line(14));
+  // Duas colunas de texto: cada linha tem um vão que não é espaço entre palavras.
+  const columns = (base: number) => { paper.words(20, base, line(3)); paper.words(600, base, line(3)); };
+  for (let index = 0; index < 4; index++) {
+    columns(260 + index * 2 * LEADING);
+    paper.words(20, 260 + (index * 2 + 1) * LEADING, line(14));
+  }
+  assert.equal(paper.layout(), null);
+});
+
+test("a referência em letra menor não emenda no enunciado", () => {
+  const paper = page(320);
+  paper.words(20, 50, line(14));
+  paper.words(20, 50 + LEADING, line(14));
+  const small = (base: number) => {
+    for (let left = 20; left < 980; left += 50) paper.fill(left, base - 17, left + 40, base - 14).fill(left, base - 11, left + 40, base);
+  };
+  small(120);
+  paper.words(20, 160, line(14));
+  paper.words(20, 200, line(14));
+  assert.deepEqual(paragraphs(paper.layout()).map(block => block.words[0].top < 100), [true, false, false]);
+});
+
+test("itens de marcador com larguras diferentes abrem parágrafo", () => {
+  const paper = page(320);
+  paper.words(20, 50, line(14));
+  paper.words(20, 50 + LEADING, line(2));
+  const item = (base: number, marker: number) => { paper.words(20, base, [marker]); paper.words(90, base, line(13)); };
+  item(160, 24);
+  item(200, 34);
+  assert.equal(paragraphs(paper.layout()).length, 3);
+});
+
+test("a continuação do item \"( )\" fica no mesmo parágrafo, com o marcador inteiro", () => {
+  const paper = page(400);
+  paper.words(20, 50, line(14));
+  paper.words(20, 50 + LEADING, line(4));
+  for (const base of [160, 260]) {
+    paper.fill(20, base - 26, 26, base).fill(44, base - 26, 50, base);
+    paper.words(80, base, [...line(12), 66]);
+    paper.words(80, base + LEADING, line(4));
+  }
+  const [, ...items] = paragraphs(paper.layout());
+  assert.deepEqual(items.map(item => item.words.length), [18, 18]);
+  assert.ok(items[0].words[0].left === 20 && items[0].words[0].right === 50, "os dois parênteses são uma peça só");
+});
+
+test("o recuo do código é preservado na folha", () => {
+  const paper = page(520);
+  paper.words(20, 50, line(14));
+  paper.words(20, 50 + LEADING, line(4));
+  [0, 1, 2, 2, 1, 0].forEach((level, index) => paper.words(20 + level * 60, 180 + index * LEADING, line(4)));
+  const layout = paper.layout()!;
+  const [, ...code] = cropSheet(layout).blocks;
+  assert.deepEqual(code.map(block => Math.round(block.inset * printedSize(layout))), [0, 60, 120, 120, 60, 0]);
+});
+
 test("o número da questão com fio sai, porque a página já o mostra", () => {
   const paper = page(260);
   paper.words(20, 45, [90, 30]);

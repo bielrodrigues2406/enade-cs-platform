@@ -3,7 +3,7 @@
     @for (block of page.blocks; track $index) {
       @if (block.kind === "figure") {
         <span class="figure" [attr.tabindex]="zoomable() ? -1 : null" (click)="tapFigure($event, block)"
-          [style.margin-top.em]="block.before" [style.width.em]="block.width" [style.aspect-ratio]="block.ratio"
+          [style.margin-top.em]="block.before" [style.--inset]="block.inset + 'em'" [style.width.em]="block.width" [style.aspect-ratio]="block.ratio"
           [style.background-size.%]="block.size" [style.background-position]="block.x + '% ' + block.y + '%'"></span>
       } @else {
         <span class="paragraph" [style.margin-top.em]="block.before" [style.padding-left.em]="block.inset" [style.text-indent.em]="-block.hanging">

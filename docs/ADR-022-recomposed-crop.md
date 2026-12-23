@@ -14,8 +14,9 @@ Status: **proposta** (LEIT-2, 21/12/2026). Passa a aceita no merge, depois de re
 
 - **Sem reconhecimento de texto.** Nenhuma letra é interpretada, transcrita ou corrigida. Por isso não há conferência editorial nova: não existe texto que possa divergir da prova.
 - **Quando se aplica:** a letra ficaria abaixo de 80% do texto padrão do estudante na largura disponível. Em tela larga e nos recortes de coluna estreita, nada muda.
-- **O que fica inteiro:** figuras, tabelas, fórmulas altas e linhas que o algoritmo não separa com segurança. Tocar nelas amplia o original naquele ponto.
-- **Quando desiste:** sem linhas mensuráveis, ou se alguma tinta ficar fora das peças, o original aparece como hoje. São 17 dos 1.221 recortes.
+- **O que fica inteiro:** figuras, tabelas, fórmulas altas e linhas que o algoritmo não separa com segurança. Os valores de um eixo, inclusive girados, e a numeração de uma fita entram na figura a que pertencem. Tocar nela amplia o original naquele ponto.
+- **O recuo de código e de esquemas é conservado.** Em Python e em pseudocódigo ele muda o sentido.
+- **Quando desiste:** o recorte original aparece como hoje se não houver linhas mensuráveis, se mais de três linhas soltas não se encaixarem em parágrafo ou se alguma tinta ficar fora das peças. São 22 dos 1.221 recortes.
 - **Original a um toque:** "Ampliar original" continua igual. "Ajustar questões à tela", nas preferências de leitura, desliga a recomposição.
 - **Leitor de tela:** a folha é uma única imagem, com o mesmo nome acessível do recorte.
 
@@ -47,9 +48,27 @@ Status: **proposta** (LEIT-2, 21/12/2026). Passa a aceita no merge, depois de re
 - Nas telas que não passam pelo carregador, ou se o recorte demorar mais de 800 ms, a folha reserva a área estimada de texto até a medida.
 - A quebra de linha impressa some. A questão que cita "linha 24" traz o número impresso e continua clara; um texto que dependa da quebra sem número precisa do original.
 
+## Conferência contra o PDF
+
+A tinta coberta não prova que a leitura está certa: na primeira versão, os rótulos girados do gráfico da Q27 do ENADE 2021 (Bacharelado) foram distribuídos como texto, sem perder nenhum pixel. Em 23/12/2026, a folha dos 1.221 recortes foi comparada com as palavras do PDF (posição, corpo da letra e rotação). Recortes com cada indício de problema, apontados por script e revistos em folhas de contato:
+
+| Problema | Antes | Depois |
+| --- | ---: | ---: |
+| Rótulo girado fora da figura | 1 | 0 |
+| Tabela desfeita | 0 | 0 |
+| Recuo de código perdido | 57 | 3 |
+| Item da lista colado no anterior | 25 | 9 |
+| Letras de tamanhos diferentes no mesmo parágrafo | 30 | 16 |
+| Frase quebrada antes do fim da linha | 124 | 98 |
+
+Os que restam são quebras de linha fora do lugar ou fórmulas com letra de outro tamanho. A ordem das palavras e todo o conteúdo se mantêm.
+
+A medida por pixels é provisória. O mapa da página extraído do PDF informa linhas, colunas, rotação e alternativas sem adivinhação, e deve substituir `crop-lines.ts` e `crop-layout.ts`.
+
 ## Limites conhecidos
 
 - Código dentro de moldura e linhas de código com entrelinha muito apertada continuam no tamanho da figura, e uma mesma questão pode misturar os dois tamanhos (ENADE 2021 ADS, Q10).
 - O hífen de fim de linha continua impresso quando a palavra volta a ficar inteira ("senti-do"), porque não dá para distingui-lo do hífen da palavra sem ler o texto.
-- Itens "(  )" em sequência podem ficar no mesmo parágrafo (POSCOMP 2017, Q33), assim como um item depois de outro que enche a linha, quando os dois marcadores têm larguras diferentes ("I." e "II.", POSCOMP 2009, Q48).
+- Um item pode continuar no parágrafo do anterior quando os marcadores têm larguras e colunas diferentes (POSCOMP 2024, Q55).
+- Uma linha impressa bem mais curta que a coluna encerra o parágrafo, mesmo no meio da frase, quando a palavra seguinte ainda caberia nela.
 - Palavras com espaço largo no PDF podem quebrar no meio (ENADE 2017 Bacharelado, Q19).
