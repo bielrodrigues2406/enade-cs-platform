@@ -28,7 +28,7 @@
             <label class="choice" [class.is-answer]="isAnswer" [class.is-marked]="isMarked"
               [class.is-wrong]="keyVisible() && isMarked && !isAnswer && !ownAnswer"
               [class.is-disputed]="!!ownAnswer">
-              <button
+              <button #pick
                 type="button"
                 class="option-pick"
                 [attr.aria-pressed]="isMarked"
@@ -43,7 +43,7 @@
                   </svg>
                 }
               </button>
-              <span class="option-text" [id]="textId">
+              <span class="option-text" [id]="textId" (click)="onTextClick($event, pick)">
                 <span class="visually-hidden">Alternativa {{ letter }}{{ isAnswer ? ", resposta do gabarito do Inep" : "" }}{{ isMarked ? ", sua marcação" : "" }}: </span>
                 @if (question().optionsAsCode) {
                   <code tabindex="0">{{ question().options[letter] }}</code>
@@ -69,8 +69,11 @@
               <div><dt>Resolução do Caderno</dt><dd>{{ ownAnswer }}</dd></div>
             </dl>
             <p class="score-rule" aria-live="polite">
-              @if (mark()) { Você marcou {{ mark() }}. }
-              A contagem de acertos segue o Inep.
+              @if (mark()) {
+                Você marcou {{ mark() }}. Pelo Inep, conta como {{ outcome() === "right" ? "acerto" : "erro" }}.
+              } @else {
+                A contagem de acertos segue o Inep.
+              }
             </p>
           } @else {
             <p class="verdict-answer">

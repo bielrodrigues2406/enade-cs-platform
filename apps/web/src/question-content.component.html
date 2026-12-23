@@ -12,14 +12,13 @@
   </p>
 }
 
-@if (variant === "page") {
-
+@if (variant === "page" && !(checkedText && compact())) {
   <p class="question-source">
     <span>{{ creditLine(q) }}</span>
     @if (source) {
       @if (!isImage()) { <span>{{ editionLine(source) }}</span> }
-      <span>Página {{ source.page }} da
-        <a [href]="source.exam.officialUrl" target="_blank" rel="noopener noreferrer" [attr.aria-label]="'Prova oficial: ' + source.exam.title">prova oficial</a></span>
+      <span><a [href]="source.exam.officialUrl" target="_blank" rel="noopener noreferrer"
+        [attr.aria-label]="'Prova oficial: ' + source.exam.title + ' · PDF, p. ' + source.page">PDF, p. {{ source.page }}</a></span>
     }
     @if (q.versionNumber > 1) { <span>versão {{ q.versionNumber }}</span> }
   </p>
@@ -38,68 +37,97 @@
 </ng-template>
 
 @if (isImage()) {
-  <figure class="question-sheet">
-    <div class="question-images">
-      @for (image of q.images!; track image.url; let i = $index) {
-        @if (failed().includes(image.url)) {
-          <p class="missing" role="alert">O recorte da página {{ image.page }} não carregou. Abra a prova oficial ou use “Ler em texto” para consultar a transcrição automática.</p>
+  @if (checkedText && compact()) {
+    <section class="reading-page" aria-label="Leitura da questão">
+      <div class="reading-tools">
+        @if (variant === "page" && source) {
+          <a [href]="source.exam.officialUrl" target="_blank" rel="noopener noreferrer">
+            {{ creditLine(q) }} · p. {{ source.page }}
+            <span class="visually-hidden"> · Abrir prova oficial em outra aba</span>
+            <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M4 12 12 4M4 4h8v8" /></svg>
+          </a>
         } @else {
-          <img
-            (load)="i === 0 && loadedOriginal.set(image.url)"
-            (error)="unavailable(image.url)"
-            [src]="image.url"
-            [width]="image.width"
-            [height]="image.height"
-            [style.--image-width]="image.width"
-            [attr.loading]="i ? 'lazy' : null"
-            decoding="async"
-            [alt]="imageAlt(i)"
-            tabindex="-1" (click)="zoom.open($event, i)"
-          />
+          <ng-container [ngTemplateOutlet]="examSource" />
+        }
+        <button #originalTrigger type="button" class="text-button" aria-haspopup="dialog" (click)="zoom.open($event)">
+          <svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
+            <path d="M3 7V3h4m6 0h4v4m0 6v4h-4m-6 0H3v-4M7 10h6m-3-3v6" />
+          </svg>
+          Ver original
+        </button>
+      </div>
+      <ng-container [ngTemplateOutlet]="checked" [ngTemplateOutletContext]="{ $implicit: true }" />
+    </section>
+  } @else {
+    <figure class="question-sheet">
+      <div class="question-images">
+        @for (image of q.images!; track image.url; let i = $index) {
+          @if (failed().includes(image.url)) {
+            <p class="missing" role="alert">O recorte da página {{ image.page }} não carregou. Abra a prova oficial ou use “Ler em texto”.</p>
+          } @else {
+            <app-question-crop [image]="image" [alt]="imageAlt(i)" [lazy]="i > 0" [zoomable]="true"
+              (loaded)="i === 0 && loadedOriginal.set(image.url)" (failed)="unavailable(image.url)"
+              (tapped)="zoom.open($event.event, i, $event.point)" />
+          }
+        }
+        @if (assistReading && variant === "page") {
+          @let original = q.images![0].url;
+          <span class="original-status" role="status" aria-atomic="true">
+            @if (loadedOriginal() !== original && !failed().includes(original)) {
+              @defer (on timer(200ms)) {
+                @let message = "Carregando original…";
+                <span class="original-loading">
+                  @if (source) { <span class="visually-hidden">Questão {{ source.questionNumber }}.&nbsp;</span> }
+                  {{ message }}
+                </span>
+              }
+            }
+          </span>
+        }
+      </div>
+      <figcaption>
+        @if (variant === "page") {
+          <span class="visually-hidden">{{ source?.exam?.area }}</span>
+        } @else {
+          <ng-container [ngTemplateOutlet]="examSource" />
+        }
+        <span class="question-tools">
+          <button #textTrigger type="button" class="text-button" [attr.aria-expanded]="reading()" [attr.aria-controls]="'reading-' + q.id" (click)="toggleReading()">Ler em texto</button>
+          @if (!failed().length) { <button #originalTrigger type="button" aria-haspopup="dialog" class="text-button" (click)="zoom.open($event)">Ampliar original</button> }
+        </span>
+      </figcaption>
+    </figure>
+    <section class="question-reading" [id]="'reading-' + q.id" [hidden]="!reading()" aria-label="Enunciado em texto">
+      @if (reading()) { <ng-container [ngTemplateOutlet]="checkedText ? checked : transcript" /> }
+      @if (reading() && !assistReading && !checkedText) {
+        @for (option of q.options; track option.id; let i = $index) {
+          @if (option.text) {
+            <p class="question-reading-option"><strong>{{ optionLetter(i) }}</strong> {{ option.text }}</p>
+          }
         }
       }
-      @if (assistReading && variant === "page") {
-        @let original = q.images![0].url;
-        <span class="original-status" role="status" aria-atomic="true">
-          @if (loadedOriginal() !== original && !failed().includes(original)) {
-            @defer (on timer(200ms)) {
-              @let message = "Carregando original…";
-              <span class="original-loading">
-                @if (source) { <span class="visually-hidden">Questão {{ source.questionNumber }}.&nbsp;</span> }
-                {{ message }}
-              </span>
-            }
-          }
-        </span>
-      }
-    </div>
-    <figcaption>
-      @if (variant === "page") {
-        <span class="visually-hidden">{{ source?.exam?.area }}</span>
-      } @else {
-        <ng-container [ngTemplateOutlet]="examSource" />
-      }
-      <span class="question-tools">
-        <button type="button" class="text-button" [attr.aria-expanded]="reading()" [attr.aria-controls]="'reading-' + q.id" (click)="toggleReading()">Ler em texto</button>
-        @if (!failed().length) { <button type="button" aria-haspopup="dialog" class="text-button" (click)="zoom.open($event)">Ampliar original</button> }
-      </span>
-    </figcaption>
-  </figure>
-  <section class="question-reading" [id]="'reading-' + q.id" [hidden]="!reading()" aria-label="Enunciado em texto">
-    <ng-container [ngTemplateOutlet]="transcript" />
-    @if (!assistReading) {
-      @for (option of q.options; track option.id; let i = $index) {
-        @if (option.text) {
-          <p class="question-reading-option"><strong>{{ optionLetter(i) }}</strong> {{ option.text }}</p>
+    </section>
+  }
+  <ng-template #checked let-inline>
+    @if (checkedText; as text) {
+      <p class="question-reading-note">Transcrição automatizada do PDF oficial, conferida por agentes, sem revisão humana. Em caso de divergência, vale o original.</p>
+      <app-reading-blocks [blocks]="text.blocks" [figures]="text.figures" [zoomFigures]="!!inline" (lostTrigger)="restoreFocus()"
+        [action]="zoomAction()" [actionLabel]="zoomLabel()" />
+      @if (!inline || !assistReading) {
+        @for (option of text.options; track option.letter) {
+          <div class="reading-option">
+            <strong>{{ option.letter }}</strong>
+            <app-reading-blocks [blocks]="option.blocks" [figures]="text.figures" />
+          </div>
         }
       }
     }
-  </section>
+  </ng-template>
   <ng-template #transcript>
     <p class="question-reading-note">Transcrição automática, conferida por agentes, sem revisão humana. Confira códigos, fórmulas e figuras no original.</p>
     <p class="question-reading-prompt">{{ q.prompt || "Sem transcrição." }}</p>
   </ng-template>
-  <app-original-zoom #zoom [images]="q.images!" [transcript]="q.prompt ? transcript : null"
+  <app-original-zoom #zoom (lostTrigger)="restoreFocus()" [images]="q.images!" [transcript]="checkedText ? checked : q.prompt ? transcript : null"
     [action]="zoomAction()" [actionLabel]="zoomLabel()" />
 } @else {
   @for (block of promptBlocks(); track $index) {

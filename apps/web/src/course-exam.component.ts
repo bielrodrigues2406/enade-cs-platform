@@ -18,6 +18,7 @@ import type { TrackDossier } from "./exam-tracks";
 export class CourseExamComponent implements OnChanges, OnDestroy {
   readonly trackId = input.required<string>();
   /** Nome da trilha, para o título de reserva. */
+  readonly program = input<string>();
   readonly trackName = input.required<string>();
   /** Trilha com questões publicadas: só então as áreas levam ao banco. */
   readonly available = input(true);
@@ -43,7 +44,9 @@ export class CourseExamComponent implements OnChanges, OnDestroy {
     const abort = (this.abort = new AbortController());
     this.dossier.set(null);
     try {
-      const dossier = await requestJson<TrackDossier>(`/api/tracks/${encodeURIComponent(this.trackId())}`, { signal: abort.signal });
+      const program = this.program();
+      const path = `/api/tracks/${encodeURIComponent(this.trackId())}` + (program ? "?program=" + encodeURIComponent(program) : "");
+      const dossier = await requestJson<TrackDossier>(path, { signal: abort.signal });
       this.dossier.set(dossier);
       this.settled.emit(dossier.pageTitle);
     } catch {

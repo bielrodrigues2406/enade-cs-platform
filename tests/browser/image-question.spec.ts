@@ -179,7 +179,11 @@ for (const width of [390, 1440]) {
     await expect(feedback.locator(".letters .wrong")).toHaveText(/C\s*Marquei/);
     await expect(feedback.locator(".letters .right")).toHaveText(/B\s*Gabarito/);
     await expect(feedback.locator(".comparison, .letters button")).toHaveCount(0);
-    const visible = await page.locator("body").innerText();
+    const spoken = feedback.locator(".letters .visually-hidden");
+    await expect(spoken).toHaveText("Você marcou C. O gabarito é B.");
+    await expect(spoken).toHaveCSS("clip-path", "inset(50%)");
+    // innerText também inclui o resumo recortado que o leitor de tela anuncia.
+    const visible = (await page.locator("body").innerText()).replace(await spoken.innerText(), "");
     expect(visible.match(/Você errou\./g)).toHaveLength(1);
     expect(visible).not.toMatch(/antes,|agora,|marcou|gabarito[ \t]+[A-E]\b|TEST ONLY [A-E]\b/i);
     expect(visible.match(/\bMarquei\b/gi)).toHaveLength(1);

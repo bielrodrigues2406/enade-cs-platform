@@ -26,18 +26,22 @@
     @if (flipped()) {
       <div class="flash-grades" role="group" aria-label="Como foi lembrar?">
         @for (g of grades; track g.grade) {
-          <button type="button" [class]="'flash-grade grade-' + g.grade" (click)="rate(g.grade)" [disabled]="saving()">
+          <button type="button" [class]="'flash-grade grade-' + g.grade" (click)="rate(g.grade)" [attr.aria-keyshortcuts]="shortcuts() ? g.key : null" [attr.aria-disabled]="saving()">
             <strong>{{ g.label }}</strong>
             <span>{{ intervalLabel(card.preview[g.grade - 1]) }}</span>
           </button>
         }
       </div>
-      <p class="flash-keys" aria-hidden="true">Atalhos: 1 Errei · 2 Difícil · 3 Bom · 4 Fácil</p>
+      @if (shortcuts()) {
+        <p class="flash-keys" aria-hidden="true">1 Errei · 2 Difícil · 3 Bom · 4 Fácil</p>
+      }
     } @else {
       <div class="flash-grades is-waiting">
         <button type="button" class="flash-reveal" (click)="flip()">Mostrar resposta</button>
       </div>
-      <p class="flash-keys" aria-hidden="true">Atalho: espaço vira o cartão</p>
+      @if (shortcuts()) {
+        <p class="flash-keys" aria-hidden="true">Espaço vira o cartão</p>
+      }
     }
     @if (error()) { <p class="field-error" role="alert">{{ error() }}</p> }
   </section>

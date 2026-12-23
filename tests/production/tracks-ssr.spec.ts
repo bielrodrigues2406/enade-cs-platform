@@ -146,7 +146,7 @@ test("server HTML, CSP, responsive layout and CLS stay healthy on /enade/computa
 
   // 3. "Prova com tempo" na página de cada edição 2099 abre o modal exato dela sobre a API real.
   for (const [editionPath, expectedKind] of [
-    ["/enade/computacao/2099-bacharelado", /Prova com tempo · ENADE · Bacharelado.*4 h/s],
+    ["/enade/computacao/2099-bacharelado", /Prova com tempo · ENADE · TEST ONLY Computação.*4 h/s],
     ["/poscomp/2099", /Prova com tempo · POSCOMP · Pós-graduação/],
   ] as const) {
     await page.setViewportSize({ width: 1440, height: 900 });

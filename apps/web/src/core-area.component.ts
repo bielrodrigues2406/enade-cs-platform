@@ -1,3 +1,4 @@
+import { TrackService } from "./track.service";
 import { Component, ElementRef, EventEmitter, Injector, Input, Output, afterNextRender, computed, inject, signal, type SimpleChanges } from "@angular/core";
 import { requestJson } from "./api-request";
 import { ChoiceService } from "./choice-dialog";
@@ -19,6 +20,7 @@ import { LEVELS, TRAP_LABELS, type Confidence, type CoreArea, type CoreConcept, 
   styleUrl: "./core-area.component.css",
 })
 export class CoreAreaComponent {
+  private readonly selection = inject(TrackService);
   @Input({ required: true }) enade!: boolean;
   @Input({ required: true }) slug!: string;
   /** Lição pedida pelo endereço (/biblioteca/<área>/<conceito>); null mostra a área. */
@@ -148,7 +150,7 @@ export class CoreAreaComponent {
     const area = this.area();
     if (!area) return;
     let count: number;
-    try { count = await availableInArea(area.area, source); } catch (error) {
+    try { count = await availableInArea(area.area, source, this.selection.activeTrackId(), this.selection.program()?.id); } catch (error) {
       this.error.set(error instanceof Error ? error.message : "Não foi possível preparar o treino. Tente novamente.");
       return;
     }

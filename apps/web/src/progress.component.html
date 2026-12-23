@@ -11,8 +11,10 @@
   }
   <section class="daily-goal" aria-labelledby="daily-title">
     <h2 id="daily-title">Questões por dia</h2>
-    @if (!s.goalChosen) { <p>A meta é opcional.</p> }
-    <div class="goal-picker" role="radiogroup" aria-label="Meta de questões por dia">
+    @if (!s.goalChosen) {
+      <p id="goal-note">A meta é opcional. Ela ativa a sequência de dias e as medalhas de meta e de sequência.</p>
+    }
+    <div class="goal-picker" role="radiogroup" aria-label="Meta de questões por dia" [attr.aria-describedby]="s.goalChosen ? null : 'goal-note'">
       @for (goal of goals; track goal) {
         <label [class.is-on]="selectedGoal() === goal">
           <input type="radio" name="goal" [value]="goal" [checked]="selectedGoal() === goal" (change)="chooseGoal(goal)" [disabled]="pendingGoal() !== null && pendingGoal() !== goal" />
@@ -28,6 +30,12 @@
       }
     </p>
     @if (error()) { <p class="field-error" role="alert">{{ error() }}</p> }
+    @if (s.goalChosen) {
+      <details>
+        <summary>O que muda se eu trocar a meta?</summary>
+        <p>A nova meta vale para os últimos 400 dias. Sua sequência pode mudar. Você mantém as medalhas que já ganhou.</p>
+      </details>
+    }
     <button type="button" (click)="study.emit()">Estudar agora</button>
   </section>
 

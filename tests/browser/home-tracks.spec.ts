@@ -60,7 +60,7 @@ test("the home follows the open exam and keeps ENADE extras out of POSCOMP", asy
   await expect(page.getByRole("dialog", { name: "Escolha a prova" })).toBeVisible();
   await page.keyboard.press("Escape");
   await page.locator("header").getByRole("button", { name: /^Prova aberta: ENADE Computação\./ }).click();
-  await page.getByRole("dialog", { name: "Escolha a prova" }).getByRole("button", { name: /^Estudar POSCOMP,/ }).click();
+  await page.getByRole("dialog", { name: "Escolha a prova" }).getByRole("button", { name: /^Estudar .*POSCOMP Computação/ }).click();
 
   await expect(page.locator(".cover-date")).toContainText("POSCOMP");
   await expect(title).not.toBeEmpty();

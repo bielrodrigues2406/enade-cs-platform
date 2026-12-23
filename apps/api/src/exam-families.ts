@@ -1,4 +1,5 @@
 import { fail } from "./api-error.js";
+import { siblingAreaSlug } from "./exam-courses.js";
 
 // Famílias de provas oficiais (ADR-017). Espelha as linhas de `exam_family`
 // gravadas pela migration 035; tests/exam-families.test.ts confere as duas
@@ -96,11 +97,13 @@ export function belongsToFamily(url: string, family: ExamFamily): boolean {
  */
 export function officialQuestionTitle(
   family: ExamFamily,
-  year: number,
-  modality: string,
+  edition: { year: number; modality: string; area: string },
   number: number,
 ): string {
-  const qualifier = family.id === "ENADE" && modality === "LICENCIATURA" ? " · Licenciatura" : "";
+  const { year, modality, area } = edition;
+  // Caderno de área irmã (adendo à ADR-018) diz a área; os do curso principal, só a licenciatura.
+  const qualifier = siblingAreaSlug(area) ? ` · ${area}`
+    : family.id === "ENADE" && modality === "LICENCIATURA" ? " · Licenciatura" : "";
   return `${family.name} ${year}${qualifier} · Questão ${number}`;
 }
 

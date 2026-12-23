@@ -29,6 +29,8 @@ Status: implementada. Banco, API, SEO no servidor e importação por curso no PR
 7. **Família desligada** (`EXAM_FAMILIES`, ADR-017): as trilhas dela não existem para a API pública nem para o SEO.
 8. **SEO no servidor.** O endereço de uma trilha com conteúdo recebe no HTML servido título, descrição, canonical e Open Graph próprios. `robots.txt` e `sitemap.xml` saem das trilhas. A página em si é do PR 2b.
 
+**Adendo de 21/12/2026 (PUB-CURSOS):** Sistemas de Informação, Engenharia de Computação, Análise e Desenvolvimento de Sistemas, Redes de Computadores e Gestão da Tecnologia da Informação continuam no curso `computacao`, com a mesma taxonomia de áreas. O caderno é identificado pela área da fonte, que passa a entrar no endereço público da edição e no título da questão ([ADR-019, item 1](ADR-019-public-question-pages.md)). Abrir uma área irmã nova é acrescentá-la, com slug fixo, em `apps/api/src/exam-courses.ts`.
+
 ## Contrato
 
 Banco (migration 036) e API: [API.md, "Trilhas, cursos e áreas"](API.md#trilhas-cursos-e-áreas-migration-036-adr-018).

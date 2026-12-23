@@ -11,6 +11,7 @@ import { areaNamesFor } from "./question-areas.js";
 import { blueprintForSource } from "./exam-blueprint.js";
 import { familyOfCatalog, type ExamFamily } from "./exam-families.js";
 import { courseOf } from "./exam-courses.js";
+import { parseRenderCopyReceipt } from "./render-copy-receipt.js";
 import {
   assertOriginalDocument,
   buildPublishedContent,
@@ -137,7 +138,8 @@ async function verifySource(client: PoolClient, doc: CatalogDocument, agent: str
 async function loadAndValidateBundle(input: PublishAssistedInput): Promise<ValidatedBundle> {
   const review = parseReview(input.review);
   const report = closedRecord(input.report, ["document", "completeness", "items", "extraction", "warnings"], "Relatório");
-  const manifest = closedRecord(input.manifest, ["document", "examSha256", "renderer", "items"], "Manifesto de recortes");
+  const manifest = closedRecord(
+    input.manifest, ["document", "examSha256", "renderer", "renderCopy", "items"], "Manifesto de recortes");
   const catalog = new Map((input.catalog ?? await sourceCatalog()).map((d) => [d.id, d]));
   const found = catalog.get(review.document);
   if (!found || found.kind !== "EXAM" || !found.sha256 || !SHA.test(found.sha256))
@@ -149,6 +151,8 @@ async function loadAndValidateBundle(input: PublishAssistedInput): Promise<Valid
     report.document !== exam.id || manifest.document !== exam.id || manifest.examSha256 !== exam.sha256
   )
     fail("Conferência, relatório e recortes precisam ser da mesma prova catalogada.", 400);
+  // Recortes de prova com a resposta assinalada só valem com o recibo da cópia sem marcação.
+  parseRenderCopyReceipt(manifest.renderCopy, exam);
   if (review.manifestSha256 !== input.manifestSha256)
     fail("A conferência foi feita sobre outro manifesto de recortes. Gere os recortes de novo ou refaça a conferência.", 409);
 

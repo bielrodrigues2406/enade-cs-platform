@@ -163,7 +163,7 @@ test("an edition page lists only its published official questions", async () => 
   noSecrets(html, BACH);
 });
 
-test("a question page shows the statement and the official answer behind details, never the explanation", async () => {
+test("a question page shows the statement and source without the answer or explanation", async () => {
   const html = await page(`${BACH}/q1`);
   assert.equal(canonicalOf(html), `${ORIGIN}${BACH}/q1`);
   assert.ok(html.includes(`<title>ENADE Computação ${YEAR} · Bacharelado · Questão 1 · Caderno</title>`));
@@ -173,7 +173,8 @@ test("a question page shows the statement and the official answer behind details
   assert.ok(preview.includes('<p class="pp-prompt">TEST ONLY PUBLIC enunciado com &lt;script&gt;alert(1)&lt;/script&gt; &amp; código:</p>'));
   assert.ok(preview.includes('<pre class="pp-code"><code>int x = 1;</code></pre>'));
   assert.ok(preview.includes('<ol class="pp-options"><li><span class="pp-letter">A</span> TEST ONLY A</li><li><span class="pp-letter">B</span> TEST ONLY B</li></ol>'));
-  assert.match(preview, /<details class="pp-key"><summary>Ver o gabarito oficial<\/summary><p>Alternativa <strong>A<\/strong>\. Gabarito publicado: /);
+  assert.doesNotMatch(preview, /pp-key|gabarito|Alternativa <strong>/i);
+  assert.match(preview, /Oficial · Inep · <a [^>]+>PDF, p\. 1<\/a>/);
   assert.ok(preview.includes("conferida por agentes, sem revisão humana"), "mesma ressalva da web");
   assert.ok(preview.includes(`<a rel="next" href="${BACH}/q2">Questão 2 →</a>`));
   assert.ok(!preview.includes('rel="prev"'));
@@ -198,8 +199,9 @@ test("a question repeated in another edition of the same year points its canonic
 test("an image question shows the official crop, and only published official crops leave without a session", async () => {
   const url = `/api/question-images/${images.published}.webp`;
   const preview = previewOf(await page(`${BACH}/q3`));
-  assert.match(preview, new RegExp(`<img src="${url}" width="\\d+" height="\\d+" alt="Questão 3 da prova ENADE Computação ${YEAR} · Bacharelado, recortada da página 1 do PDF oficial\\. O texto está transcrito abaixo\\." />`));
-  assert.ok(preview.includes('<details class="pp-transcription" open><summary>Transcrição do enunciado</summary><p class="pp-prompt">TEST ONLY PUBLIC recorte</p>'));
+  assert.match(preview, new RegExp(`<img src="${url}" width="\\d+" height="\\d+" alt="Questão 3 da prova ENADE Computação ${YEAR} · Bacharelado, recortada da página 1 do PDF oficial\\. Transcrição em Ler em texto\\." />`));
+  assert.match(preview, /<details class="pp-transcription"><summary>Ler em texto<\/summary><p class="pp-disclosure">[^<]+sem revisão humana[^<]*<\/p><p class="pp-prompt">TEST ONLY PUBLIC recorte<\/p>/);
+  assert.doesNotMatch(preview, /pp-key|gabarito|Alternativa <strong>/i);
   const image = await fetch(base + url);
   assert.equal(image.status, 200);
   assert.equal(image.headers.get("content-type"), "image/webp");
@@ -242,7 +244,8 @@ test("the public API reads editions and questions without a session and never re
   const question = await json(`/api/tracks/enade-computacao/editions/${YEAR}-licenciatura/questions/2`);
   assert.deepEqual([question.path, question.canonicalPath, question.position, question.total], [`${LIC}/q2`, `${BACH}/q2`, 1, 3]);
   assert.equal(question.pageTitle, `ENADE Computação ${YEAR} · Licenciatura · Questão 2 · Caderno`);
-  assert.deepEqual([question.officialAnswer.letter, question.officialAnswer.key.page, question.source.page], ["A", 1, 1]);
+  assert.equal(question.source.page, 1);
+  assert.doesNotMatch(JSON.stringify(question), /officialAnswer|correctOptionId|answerKey|keyPage/);
   assert.deepEqual(question.options.map((option: any) => option.letter), ["A", "B"]);
   assert.equal(question.reviewOrigin, "ASSISTED");
   assert.deepEqual([question.previous, question.next?.path], [null, `${LIC}/q7`]);
@@ -269,8 +272,9 @@ test("a folha pública respeita versão, ordem e lacunas da própria edição", 
   assert.deepEqual(sheet.items.map((item: any) => item.number), [2, 7, 8]);
   for (const item of sheet.items) {
     const q = await json(path.replace("answer-sheet", `questions/${item.number}`));
+    assert.ok(!("officialAnswer" in q));
     assert.deepEqual(item, { versionId: q.versionId, number: q.number, path: q.path,
-      letters: q.options.map((option: any) => option.letter).join(""), answer: q.officialAnswer.letter });
+      letters: q.options.map((option: any) => option.letter).join(""), answer: "A" });
   }
   noSecrets(JSON.stringify(sheet), "folha");
   assert.equal((await fetch(base + path.replace("licenciatura", "inexistente"))).status, 404);

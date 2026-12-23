@@ -172,7 +172,7 @@ tbody tr.is-wrong td { background: var(--color-danger-bg); color: var(--color-da
 }
 /*
  * Mantém as 3 colunas oficiais do Inep (01–15 | 16–30 | 31–45) sem deixar a terceira
- * tabela órfã: abaixo de 720 px, os rótulos compactam visualmente ("Q01", "Gab.", "Disc. 1")
+ * tabela órfã: abaixo de 720 px, os rótulos compactam visualmente ("01", "Gab.", "Disc. 1")
  * preservando o texto integral para leitores de tela e impressão.
  */
 @media (max-width: 720px) {

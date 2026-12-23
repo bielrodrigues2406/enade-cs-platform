@@ -69,6 +69,8 @@
   color: var(--color-border-control);
 }
 .question-source a {
+  display: inline-block;
+  min-height: 24px;
   color: var(--color-accent);
 }
 
@@ -195,4 +197,30 @@
 @media (max-width: 620px) {
   :host(.study) .question-images { margin-inline: calc(6px - var(--gutter, 6px)); }
   .question-images { padding: var(--space-1); }
+  /* A letra recomposta tem tamanho de leitura e respeita a margem da página. */
+  :host(.study) .question-images:has(.sheet) { margin-inline: 0; padding-inline: 0; }
 }
+
+.reading-page { margin-bottom: var(--space-4); }
+.reading-tools {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--space-2);
+  border-bottom: 1px solid var(--color-border);
+  margin-bottom: var(--space-3);
+}
+.reading-tools > a { display: inline-flex; align-items: center; min-height: 44px; color: var(--color-text-muted); font-size: var(--text-md); }
+.reading-tools button {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  min-height: 44px;
+  font-size: var(--text-md);
+  color: var(--color-study);
+  padding-inline: 0;
+}
+.reading-page .question-reading-note { font-size: var(--text-sm); margin-bottom: var(--space-5); }
+.reading-option { display: grid; grid-template-columns: 1.5em minmax(0, 1fr); gap: var(--space-2); margin-top: var(--space-4); }
+.reading-option strong { color: var(--color-study); line-height: 1.7; }

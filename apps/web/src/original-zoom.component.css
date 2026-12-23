@@ -29,6 +29,7 @@ dialog.zoom[open] {
   overflow-anchor: none;
 }
 .paper { flex: none; margin-block: auto; }
+.paper [role=alert] { max-width: min(100%, 90vw); padding: var(--space-4); color: var(--color-danger-text); }
 .paper img { display: block; width: 100%; max-width: none; height: auto; }
 .zoom-bar, .switches {
   display: flex;
@@ -88,7 +89,7 @@ dialog.zoom[open] {
 .companion {
   grid-row: 4;
   min-height: 0;
-  max-height: min(47dvh, 32rem);
+  max-height: min(55dvh, 32rem);
   overflow: auto;
   overscroll-behavior: contain;
   overflow-wrap: anywhere;

@@ -6,7 +6,7 @@ import { availableInArea, chooseAreaSimulation, type PracticeRequest } from "./p
 import { ChoiceService } from "./choice-dialog";
 import { requestJson } from "./api-request";
 import { libraryPath, parseLibraryPath, type LibraryAddress } from "./study-navigation";
-import { Component, ElementRef, EventEmitter, Output, afterNextRender, computed, effect, inject, Injector, input, signal, untracked } from "@angular/core";
+import { Component, ElementRef, EventEmitter, Output, afterNextRender, computed, effect, inject, Injector, input, signal, untracked, viewChild } from "@angular/core";
 
 // Biblioteca (LIB-1): o núcleo por área (NUC-1) no topo e as fichas de uma
 // página por assunto, lidas do repositório.
@@ -39,6 +39,8 @@ export class LibraryComponent {
   coreSlug = computed(() => this.place().area);
   lessonId = computed(() => this.place().lesson);
   private sheetReturn: string | null = null;
+  private readonly map = viewChild(CoreMapComponent);
+  private returningSheet: string | null = null;
   private host: ElementRef<HTMLElement> = inject(ElementRef);
   private injector = inject(Injector);
   sheets = signal<SheetSummary[] | null>(null);
@@ -53,9 +55,27 @@ export class LibraryComponent {
     effect(() => {
       const slug = this.place().sheet;
       untracked(() => {
-        if (!slug) { this.open.set(null); return; }
+        if (!slug) {
+          const previous = this.open();
+          this.open.set(null);
+          this.returningSheet = this.coreSlug() ? null : previous?.slug ?? null;
+          return;
+        }
         if (this.open()?.slug !== slug) void this.read(slug);
       });
+    });
+    // A lista de áreas chega à parte e empurra as fichas para baixo.
+    effect(() => {
+      const map = this.map();
+      if (!map || (!map.areas() && !map.error()) || this.busy() || this.sheetBusy()) return;
+      if (!this.returningSheet && location.hash !== "#fichas") return;
+      const id = this.returningSheet ? "sheet-" + this.returningSheet : "fichas";
+      this.returningSheet = null;
+      afterNextRender(() => {
+        const target = document.getElementById(id) ?? document.getElementById("fichas");
+        target?.focus({ preventScroll: true });
+        target?.scrollIntoView({ block: "start", behavior: "instant" });
+      }, { injector: this.injector });
     });
   }
   ngOnInit() { void this.load(); }
@@ -74,7 +94,10 @@ export class LibraryComponent {
   }
 
   /** Abre uma ficha pelo endereço; o efeito do construtor carrega o conteúdo. */
-  openSheet(slug: string) { this.go({ area: null, lesson: null, sheet: slug }); }
+  openSheet(slug: string) {
+    this.sheetReturn = this.coreSlug();
+    this.go({ area: null, lesson: null, sheet: slug });
+  }
 
   async read(slug: string) {
     this.sheetBusy.set(true);
@@ -96,7 +119,6 @@ export class LibraryComponent {
     const area = this.sheetReturn;
     this.sheetReturn = null;
     this.go({ area, lesson: null, sheet: null });
-    if (!area) this.focus("#library-title");
   }
 
   openCore(slug: string) {
@@ -110,10 +132,6 @@ export class LibraryComponent {
   lessonChange(change: { concept: string | null; replace?: boolean }) {
     this.go({ area: this.coreSlug(), lesson: change.concept, sheet: null }, change.replace);
   }
-  sheetFromCore(slug: string) {
-    this.sheetReturn = this.coreSlug();
-    this.openSheet(slug);
-  }
 
   private choice = inject(ChoiceService);
   /**
@@ -123,7 +141,7 @@ export class LibraryComponent {
   async trainArea(area: string) {
     this.error.set("");
     let count: number;
-    try { count = await availableInArea(area); } catch (error) {
+    try { count = await availableInArea(area, "OFFICIAL", this.tracks.activeTrackId(), this.tracks.program()?.id); } catch (error) {
       this.error.set(error instanceof Error ? error.message : "Não foi possível preparar o treino. Tente novamente.");
       return;
     }

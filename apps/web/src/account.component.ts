@@ -1,7 +1,9 @@
 import { MascotComponent } from "./mascot.component";
 import { PasswordMeterComponent } from "./password-meter.component";
 import { PASSWORD_MAX, PASSWORD_MIN } from "./password-rules";
-import { Component, EventEmitter, Input, Output } from "@angular/core";
+import { FamilyLandscapeComponent } from "./family-landscape.component";
+import { TrackService } from "./track.service";
+import { Component, EventEmitter, Input, Output, inject } from "@angular/core";
 import { FormsModule, NgForm } from "@angular/forms";
 
 export type AccountMode = "login" | "register";
@@ -17,11 +19,12 @@ export type Credentials = {
 
 @Component({
   selector: "app-account",
-  imports: [MascotComponent, FormsModule, PasswordMeterComponent],
+  imports: [FamilyLandscapeComponent, MascotComponent, FormsModule, PasswordMeterComponent],
   templateUrl: "./account.component.html",
   styleUrl: "./account.component.css",
 })
 export class AccountComponent {
+  readonly family = inject(TrackService).examSlug;
   @Input({ required: true }) mode: AccountMode = "login";
   @Input() busy = false;
   @Input() error = "";

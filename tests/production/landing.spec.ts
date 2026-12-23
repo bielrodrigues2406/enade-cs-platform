@@ -432,7 +432,7 @@ test("folha de papel só confere marcas explícitas e conserva os erros ao rever
   expect(writes).toEqual([]);
   await page.goto(ORIGIN + "/");
   await page.getByRole("button", { name: /Questões salvas.*2/ }).click();
-  await expect(page.getByRole("dialog").getByRole("link", { name: /Questão 1/ })).toHaveAttribute("href", path + "/q1");
+  await expect(page.getByRole("dialog").getByRole("link", { name: /^Questão 01 / })).toHaveAttribute("href", path + "/q1");
 });
 
 test("sem armazenamento local, uma falha ao salvar preserva a conferência", async ({ page }) => {
@@ -571,6 +571,27 @@ test("a continuação preserva as linhas já lidas e põe o foco no primeiro lin
   await expect(links.first()).toHaveAttribute("href", first!);
   await expect(links.nth(1)).not.toHaveAttribute("href", first!);
   await expect(more).toHaveCount(0);
+});
+
+test("sem questões salvas, buscar mantém a página e leva o foco ao campo", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  for (const path of ["/", "/enade/computacao", "/questoes"]) {
+    await page.goto(ORIGIN + path);
+    await page.getByRole("button", { name: /Questões salvas/ }).press("Enter");
+    const list = page.getByRole("dialog", { name: "Questões salvas" });
+    await list.getByRole("button", { name: "Buscar questões" }).press("Enter");
+    await expect(list).toBeHidden();
+    await expect(page.getByRole("searchbox")).toBeFocused();
+    expect(new URL(page.url()).pathname).toBe(path);
+  }
+});
+
+test("sem discursivas, a alternativa abre as provas da trilha ativa", async ({ page }) => {
+  await page.goto(ORIGIN + "/discursivas");
+  const browse = page.getByRole("link", { name: /Abrir ENADE Computação/ });
+  await expect(browse).toHaveAttribute("href", "/enade/computacao");
+  await browse.press("Enter");
+  await expect(search(page)).toBeVisible();
 });
 
 test("Salvas mantém a ordem, identifica cada edição uma vez e permite desfazer sem perder o foco", async ({ page }) => {
@@ -838,6 +859,103 @@ for (const account of [false, true]) {
     expect(Math.abs(endX - startX)).toBeLessThanOrEqual(1);
   });
 }
+
+// A prévia já responde ao teclado. A versão da última questão chega no mapa,
+// separadamente do índice que desenha a estante.
+for (const width of [390, 1440]) {
+  test(`a retomada não desloca a busca quando o índice chega antes do mapa a ${width} px`, async ({ page, context }) => {
+    await page.setViewportSize({ width, height: width === 390 ? 844 : 960 });
+    const path = "/enade/computacao/2095-bacharelado/q3";
+    await page.goto(ORIGIN + path);
+    await expect(page.getByRole("radio").first()).toBeVisible();
+    const cookie = (await context.cookies()).find(c => c.name === "enade_session")!;
+    await context.clearCookies();
+    await context.addCookies([{ ...cookie, path: "/" }]);
+    let release!: () => void;
+    const lock = new Promise<void>(resolve => { release = resolve; });
+    await page.route("**/api/collection/edition?*", async route => {
+      const response = await route.fetch();
+      await lock;
+      await route.fulfill({ response });
+    }, { times: 1 });
+    try {
+      await page.goto(ORIGIN, { waitUntil: "domcontentloaded" });
+      await page.waitForFunction(() => !!document.querySelector("app-landing .vt-book"));
+      // Duas pinturas com o índice pronto e o mapa pendente.
+      await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
+      const cover = page.locator("#page-preview .in-stage");
+      await expect(cover).toBeVisible();
+      await cover.focus();
+    } finally {
+      release();
+    }
+    await expect(page.locator(".continue-title")).toHaveText("Algoritmos");
+    await expect(page.locator(".continue-reference")).toContainText("Questão 3 · Última");
+    await expect(page.locator(".in-flight .in-card")).toHaveCount(0);
+    await expect(book(page, 2095)).toBeFocused();
+    const shift = await page.evaluate(async () => {
+      await document.fonts.ready;
+      type Shift = PerformanceEntry & { value: number; hadRecentInput: boolean };
+      let total = 0;
+      const observer = new PerformanceObserver(list => {
+        for (const entry of list.getEntries() as Shift[]) if (!entry.hadRecentInput) total += entry.value;
+      });
+      observer.observe({ type: "layout-shift", buffered: true });
+      await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+      observer.disconnect();
+      return total;
+    });
+    expect(shift).toBeLessThanOrEqual(0.1);
+    await page.getByRole("button", { name: "Continuar", exact: true }).press("Enter");
+    await expect(page).toHaveURL(ORIGIN + path);
+    await expect(page.locator("app-study-reader h1")).toBeFocused();
+  });
+}
+
+test("um mapa travado não impede retomar a questão publicada no índice", async ({ page }) => {
+  const path = "/enade/computacao/2095-bacharelado/q2";
+  await page.goto(ORIGIN + path);
+  await expect(page.getByRole("radio").first()).toBeVisible();
+  let release!: () => void;
+  const lock = new Promise<void>(resolve => { release = resolve; });
+  await page.route("**/api/collection/edition?*", async route => { await lock; await route.abort(); });
+  try {
+    await page.goto(ORIGIN, { waitUntil: "domcontentloaded" });
+    await expect(book(page, 2095)).toBeAttached();
+    const resume = page.getByRole("button", { name: "Continuar", exact: true });
+    await expect(resume).toBeVisible({ timeout: 2500 });
+    await expect(page.locator(".continue-reference")).toHaveText("ENADE 2095 · Questão 2");
+    await resume.click();
+    await expect(page).toHaveURL(ORIGIN + path);
+    await expect(page.getByRole("radio").first()).toBeVisible();
+  } finally {
+    release();
+  }
+});
+
+test("a retomada não oferece uma versão substituída nem uma questão ausente do índice", async ({ page }) => {
+  const path = "/enade/computacao/2095-bacharelado";
+  await page.goto(ORIGIN + path + "/q2");
+  await expect(page.getByRole("radio").first()).toBeVisible();
+  await page.evaluate(() => {
+    const key = "enade:resume:guest";
+    const place = JSON.parse(localStorage.getItem(key)!);
+    localStorage.setItem(key, JSON.stringify({ ...place, id: "versao-antiga", completed: true }));
+  });
+  await page.goto(ORIGIN);
+  await expect(page.locator(".in-card.is-front img")).toBeVisible();
+  await expect(page.locator(".continue-study")).toHaveCount(0);
+
+  await page.evaluate(path => {
+    const key = "enade:resume:guest";
+    const place = JSON.parse(localStorage.getItem(key)!);
+    localStorage.setItem(key, JSON.stringify({ ...place, path: path + "/q4" }));
+  }, path);
+  await page.route("**/api/collection/edition?*", route => route.fulfill({ status: 503 }));
+  await page.reload();
+  await expect(page.locator(".in-card.is-front img")).toBeVisible();
+  await expect(page.locator(".continue-study")).toHaveCount(0);
+});
 
 test("o modelo da prévia não é um documento público", async ({ request }) => {
   for (const folder of ["templates", ".templates"]) {

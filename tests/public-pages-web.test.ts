@@ -44,6 +44,11 @@ test("edition and question addresses are read under an available track", () => {
   assert.deepEqual(parsePublicAddress(TRACKS, "/enade/computacao/2021-bacharelado/q7"), {
     kind: "question", track: ENADE, segment: "2021-bacharelado", number: 7, path: "/enade/computacao/2021-bacharelado/q7",
   });
+  // Caderno de área irmã (adendo à ADR-018): a área no segmento.
+  assert.deepEqual(parsePublicAddress(TRACKS, "/enade/computacao/2021-analise-e-desenvolvimento-de-sistemas/q12"), {
+    kind: "question", track: ENADE, segment: "2021-analise-e-desenvolvimento-de-sistemas", number: 12,
+    path: "/enade/computacao/2021-analise-e-desenvolvimento-de-sistemas/q12",
+  });
   assert.deepEqual(parsePublicAddress(TRACKS, "/poscomp/2024/q70/"), {
     kind: "question", track: POSCOMP, segment: "2024", number: 70, path: "/poscomp/2024/q70",
   });
@@ -59,6 +64,8 @@ test("other paths under an available track are a missing page, with the trailing
     "/enade/computacao/2021-bacharelado/questao-1",
     "/enade/computacao/2021-bacharelado/q1/extra",
     "/poscomp/2024-x",
+    "/enade/computacao/2021-sistemas--informacao",
+    "/enade/computacao/2021-a-b-c-d-e-f-g",
   ]) {
     const address = parsePublicAddress(TRACKS, path);
     assert.equal(address?.kind, "missing", path);

@@ -24,11 +24,12 @@ export class CatalogScopeComponent {
     return Array.from(courses.values());
   });
   readonly selected = computed(() => {
-    if (this.value() === "all") return this.options().map(t => t.id);
+    if (this.value() === "all") return [];
     const id = this.value() || this.tracks.activeTrackId();
     return id ? id.split(",") : [];
   });
   readonly title = computed(() => {
+    if (!this.value() && this.tracks.program()) return this.tracks.programName();
     if (this.value() === "all" || !this.selected().length) return "Todas as provas";
     const rows = this.options().filter(t => this.selected().includes(t.id));
     if (rows.length !== this.selected().length) return "Rever seleção";

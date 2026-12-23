@@ -50,7 +50,7 @@ Contexto medido no acervo de 246 objetivas:
 ## 4. Ligação com as questões oficiais
 
 - **De onde vêm as questões:** as ocorrências objetivas do inventário (`data/study-analysis/inventory.json`).
-  - Entram as de Bacharelado e de cadernos comuns, válidas, de escopo CC e conferidas.
+  - Entram as do Bacharelado em Ciência da Computação e dos cadernos comuns, válidas, de escopo CC e conferidas. Licenciatura e os cadernos dos cursos irmãos (SI, ADS, Redes, GTI e Engenharia de Computação, [ADR-018](ADR-018-tracks-courses-areas.md)) ficam fora, para não mudar o peso histórico das áreas do CC; a área do caderno vem do catálogo do Inep.
   - O id é `official-<sha12 da prova>-<qN>`, o mesmo da publicação assistida.
   - A tela recebe o id da versão publicada, porque é por ele que o estudo abre a questão.
 - **Ligação conferida (revisão do Codex, R4):** `data/study-analysis/concept-links.json` diz, questão por questão, quais conceitos ela cobra. Foi conferida em 07/11/2026 pelo assunto e pelo início da explicação já conferida de cada uma das 206 questões: 24 ajustes sobre o casamento por palavra (290 ligações no total). Exemplos: heap deixou de contar como pilha e fila; a máquina de Turing de 2021 deixou "autômatos finitos"; a pintura de Ouro Preto foi de "cidades" para "patrimônio"; quatro questões de Formação Geral sobre inclusão digital e plataformas passaram a contar também em "Impactos sociais da Computação".

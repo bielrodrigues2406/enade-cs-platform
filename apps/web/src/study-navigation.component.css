@@ -111,6 +111,6 @@ dialog section a:first-of-type, dialog .marker strong { font-size:1.7rem; }
 @keyframes lift { from { opacity:0; transform:translateY(21px); } }
 @keyframes file { from { opacity:0; transform:translateY(26px) perspective(760px) rotateX(14deg); } }
 .type-settings { display: flex; align-items: center; gap: .6rem; min-height: 46px; color: var(--color-study-ink); margin-top: .75rem; padding: 0 .4rem; text-align: start; }
-.type-settings b { font: 580 1.15rem/1 var(--font-reading); }
+.type-settings b::before { content: "Aa"; font: 580 1.15rem/1 var(--font-reading); }
 :host(.folded) .type-settings { justify-content: center; width: 100%; }
 :host(.folded) .type-settings span { display: none; }

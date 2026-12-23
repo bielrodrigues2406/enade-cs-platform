@@ -55,8 +55,8 @@ small { overflow-wrap: anywhere; font-size: var(--text-xs); line-height: 1.2; }
 .letters .right, .right { color: var(--color-success-text); }
 .letters .wrong, .wrong { color: var(--color-danger-text); }
 .compare { border-block: 1px solid var(--color-border); padding-block: var(--space-2); }
-.compare p { display: flex; align-items: baseline; gap: var(--space-3); font-weight: 550; margin: var(--space-3) 0; }
-.compare p span { color: var(--color-text); overflow-wrap: anywhere; }
+.compare .comparison-line { display: flex; align-items: baseline; gap: var(--space-3); font-weight: 550; margin: var(--space-3) 0; }
+.compare .comparison-line span, .comparison-line app-reading-blocks { color: var(--color-text); overflow-wrap: anywhere; }
 .compare b { flex: none; height: max(26px, 1.625rem); width: max(26px, 1.625rem); font-size: var(--text-sm); border-color: currentColor; }
 .reason { max-width: 64ch; font: var(--text-reading)/1.55 var(--font-reading); }
 .reason p { white-space: pre-line; margin-block: 0 var(--space-4); }
@@ -73,7 +73,8 @@ mark { background: linear-gradient(transparent 50%, var(--color-highlight) 50%);
 @keyframes rise { from { opacity: 0; transform: translateY(10px); } }
 @keyframes ink { from { opacity: 0; transform: scale(.82) translateY(8px); } }
 
-.matrix { overflow: auto; }
+.letters + .comparison { margin-top: var(--space-4); }
+.matrix { overflow: auto; overscroll-behavior-x: contain; }
 table { width: 100%; table-layout: fixed; min-width: 21ch; border-spacing: 3px; font: var(--text-md)/1.4 var(--font-mono); }
 caption { text-align: left; font: var(--weight-semibold) var(--text-md) var(--font-ui); }
 td, th { white-space: nowrap; padding: var(--space-2) 0; text-align: center; border-radius: var(--radius-sm); }

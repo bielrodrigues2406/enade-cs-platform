@@ -162,3 +162,4 @@ fieldset:not(.figures) label.chosen { border-color:var(--color-study); box-shado
   min-height: 44px;
   padding-block: var(--space-3);
 }
+app-reading-choice + app-reading-choice { margin-top: var(--space-2); }

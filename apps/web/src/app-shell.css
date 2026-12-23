@@ -25,19 +25,28 @@
 :host(.exam-focus) .layout:has(app-study-navigation) { display: block; }
 /* Página pública carregando: ocupa a altura da tela para o rodapé não pular quando o conteúdo chega. */
 .public-placeholder { min-height: calc(100dvh - var(--header-height)); color: var(--color-text-muted); }
-.catalog-intro { align-items: baseline; margin-bottom: var(--space-5); }
+.catalog-intro { align-items: baseline; margin-bottom: var(--space-3); }
 .catalog-intro > div p { margin-bottom: 0; }
-.catalog-filters { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); align-items: start; gap: var(--space-3) var(--space-4); margin-bottom: var(--space-6); }
+.filters.catalog-filters { grid-template-columns:minmax(0,1fr) auto; align-items: start; gap: var(--space-1) var(--space-3); margin-block:var(--space-3); }
+.catalog-field { display: flex; align-items: center; position: relative; }
+.catalog-field .submit-search {
+  position: absolute; right: 3px; display: grid; place-items: center; width: 46px; height: 44px;
+  min-height: 44px; border-radius: 8px; padding: 0;
+}
+.submit-search svg { width: 22px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap:round; }
+.catalog-reach { margin-top:var(--space-2); }
 .catalog-filters > div { min-width: 0; }
 .catalog-filters input, .catalog-filters select { width: 100%; }
-.catalog-more-filters, .catalog-extra-fields > div { min-width: 0; }
-.catalog-more-filters summary { display: flex; align-items: center; gap: var(--space-2); min-height: 44px; color: var(--color-accent); cursor: pointer; font-size: var(--text-md); }
-.catalog-more-filters summary::before { content: "+"; }
-.catalog-more-filters[open] summary::before { content: "−"; }
-.catalog-more-filters summary::-webkit-details-marker { display: none; }
-.catalog-more-filters[open] { grid-column: 1 / -1; }
+.catalog-more-filters.text-button {
+  display: flex; align-items: center; gap: var(--space-2); min-height: 44px; max-width: min(42vw, 18rem);
+  font-size: var(--text-md); color: var(--color-study); font-weight: 620; white-space: normal;
+  overflow-wrap: anywhere; text-decoration: none; text-align: left;
+}
+#catalog-filters { grid-column: 1 / -1; }
+#catalog-filters > button { margin-top: var(--space-2); }
+.catalog-extra-fields > div { min-width: 0; }
 .catalog-extra-fields { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--space-4); margin-block: var(--space-2); }
-.catalog-filter-actions { justify-self: end; flex-wrap:wrap; justify-content:end; }
+.catalog-filter-actions { flex-wrap: wrap; row-gap: 0; }
 @media (max-width: 860px) {
   :host { --header-height: 64px; }
   .study-menu-trigger { display: block; }
@@ -54,7 +63,7 @@
   /* Sem conta, no celular, o topo leva só a "Entrar"; criar conta fica na própria tela de entrada.
      Na página inicial, que existe para quem ainda não tem conta, "Criar conta" fica (laboratório). */
   :host:not(.landing-mode) .header-actions .header-register { display: none; }
-  .catalog-filters, .catalog-extra-fields { grid-template-columns: minmax(0, 1fr); }
+  .catalog-extra-fields { grid-template-columns: minmax(0, 1fr); }
   .catalog-intro h1 { margin-bottom: var(--space-2); }
   .catalog-intro > div p { font-size: var(--text-md); }
 }
@@ -132,17 +141,14 @@
   .news-trigger .news-badge { position: absolute; right: 7px; top: 8px; }
 }
 .study-menu-trigger { color: var(--color-study); background: var(--color-study-soft); border: 0; }
-.catalog-filters #search { min-height: 50px; font-size: var(--text-base); border-radius: var(--radius-md); }
+.catalog-filters #search { min-width:0; min-height: 50px; padding-right: 54px; font-size: var(--text-base); border-radius: var(--radius-md); }
 .catalog-filters select { text-overflow: ellipsis; }
 .catalog-filters + .list-heading { margin-top: var(--space-4); align-items: center; }
 .list-heading:has(app-catalog-practice) h2 { flex: 1 1 0; min-width: 8rem; }
 .catalog-filters + .list-heading { min-height: max(44px, 2.8em); font-size: var(--text-md); }
 .list-heading:has(app-catalog-practice) .area-only { flex-basis: 100%; text-align: left; }
 @media (max-width: 700px) {
-  .filters.catalog-filters { grid-template-columns: repeat(2,minmax(0,1fr)); gap: var(--space-2); margin-block: var(--space-3); }
   .catalog-extra-fields { grid-template-columns: minmax(0,1fr); }
-  .catalog-filter-actions { grid-column: 2; }
-  .catalog-more-filters[open] + .catalog-filter-actions { grid-column: 1/-1; }
   .catalog-intro { margin-bottom: var(--space-2); }
 }
 
@@ -159,7 +165,9 @@
 .catalog-filters input, .catalog-filters select { border-color:var(--color-border-decorative); }
 .catalog-filters select { padding-inline:10px 16px; }
 .catalog-filters #search { background:var(--color-paper); }
-.catalog-filters .catalog-more-filters summary { color:var(--color-study); font-weight:620; }
+.catalog-empty { border-top:1px solid var(--color-border); padding-block:var(--space-4); }
+.catalog-empty p { color:var(--color-text-muted); margin:0 0 var(--space-3); }
+.catalog-empty button { white-space:normal; }
 .catalog-filters + .list-heading h2 { font:550 var(--text-md)/1.4 var(--font-ui); color:var(--color-text-muted); }
 .question-list { border: 0; border-radius: 0; background: none; }
 .question-list li {
@@ -249,10 +257,8 @@
   .catalog-filters .catalog-filter-actions .text-button { padding-inline:4px; }
 }
 @media(min-width:981px) {
-  .filters.catalog-filters { grid-template-columns: minmax(0,1fr) auto auto; align-items:center; }
-  .filters.catalog-filters > div:first-child { grid-column:1; }
-  .catalog-filters #search { min-height:44px; }
-  .catalog-more-filters[open] + .catalog-filter-actions { grid-column:1/-1; }
+  .filters.catalog-filters { grid-template-columns:minmax(0,1fr) auto auto; align-items:center; gap:var(--space-4); }
+  .filters.catalog-filters > .catalog-field:first-child { grid-column:1; }
   .catalog-extra-fields { grid-template-columns:repeat(4,minmax(0,1fr)); }
   .question-list .previewing { grid-template-columns: minmax(0,1fr) auto minmax(0,46%); align-items: start; }
   .question-list app-catalog-preview { grid-column: 3; grid-row: auto; }

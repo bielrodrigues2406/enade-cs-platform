@@ -1,0 +1,65 @@
+<section class="programs" aria-labelledby="in-title">
+  @if (selected(); as course) {
+    <div class="intro">
+      <button type="button" class="return" (click)="choose.emit(null)">← Todos os cursos de Computação</button>
+      <h1 id="in-title">{{ course.name }}</h1>
+      @if (course.degree) { <p>{{ course.degree }}</p> }
+      @if (marker(); as mark) {
+        <a class="resume" [href]="mark.goTo.path" (click)="open($event, mark.goTo.path)">
+          {{ mark.goTo.review ? "Rever resposta" : "Continuar" }} · {{ mark.year }} · Questão {{ mark.goTo.number }} →
+        </a>
+      }
+    </div>
+    <div>
+      <ol class="books" aria-label="Provas deste curso">
+        @for (book of books(); track book.path; let i = $index) {
+          <li [style.--i]="i">
+            <a [href]="book.path" (click)="open($event, book.path)">
+              @if (book.cover; as cover) {
+                <img [src]="cover.small" [attr.srcset]="cover.small + ' 300w, ' + cover.large + ' 600w'" sizes="(max-width: 560px) 28vw, 160px" alt="" width="300" height="424" />
+              }
+              <strong>{{ book.year }}</strong>
+              <span>{{ book.numbers.length }} {{ book.numbers.length === 1 ? "questão" : "questões" }}</span>
+            </a>
+          </li>
+        }
+      </ol>
+      <button type="button" class="bank" (click)="bank.emit()">Banco de questões deste curso <span aria-hidden="true">→</span></button>
+    </div>
+  } @else {
+    <div class="intro">
+      <p class="family">{{ track().family.name }} &nbsp; / &nbsp; {{ track().course.name }}</p>
+      <h1 id="in-title">Qual é o seu curso?</h1>
+    </div>
+    <ul aria-label="Cursos de Computação">
+      @for (row of groups(); track row.program.id) {
+        <li>
+          <button type="button" class="course" (click)="choose.emit(row.program)">
+            <span class="stack" aria-hidden="true">
+              @for (book of row.books.slice(0, 3); track book.path; let i = $index) {
+                @if (book.cover; as cover) {
+                  <img [style.--i]="i" [src]="cover.small" alt="" width="40" height="56" />
+                }
+              }
+            </span>
+            <span><strong>{{ row.program.name }}</strong>
+              @if (row.program.degree) { <span class="degree">{{ row.program.degree }}</span> }
+            </span>
+            <span class="link">{{ row.books.length === 1 ? row.books[0].year : row.program.paths.length + " provas" }} <span aria-hidden="true">→</span></span>
+          </button>
+        </li>
+      }
+    </ul>
+  }
+  @if (archive(); as common) {
+    @if (common.length) {
+      <details>
+        <summary>Cadernos comuns <span>{{ common.at(-1)?.year }}–{{ common[0].year }}</span></summary>
+        <p>Nessas edições, diferentes cursos de Computação dividiam o mesmo caderno.</p>
+        @for (book of common; track book.path) {
+          <a [href]="book.path" (click)="open($event, book.path)">{{ book.year }} →</a>
+        }
+      </details>
+    }
+  }
+</section>

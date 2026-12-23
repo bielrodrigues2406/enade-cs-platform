@@ -1,0 +1,11 @@
+@let option = reading().options[index()];
+@let label = group() + '-' + option.letter;
+<div class="option" [class.selected]="checked()" [class.crossed]="crossed()" [class.strike]="strike()">
+  <input [type]="strike() ? 'checkbox' : 'radio'" [name]="group()" [value]="value()"
+    [checked]="strike() ? crossed() : checked()" [disabled]="disabled()"
+    [attr.aria-labelledby]="label + ' ' + label + '-content'"
+    [attr.aria-description]="crossed() && !strike() ? 'Riscada' : null" (change)="pick.emit()" />
+  <span class="letter" [id]="label" aria-hidden="true"><span class="visually-hidden">{{ strike() ? 'Riscar alternativa' : 'Alternativa' }} </span>{{ option.letter }}</span>
+  <app-reading-blocks [id]="label + '-content'"
+    [attr.aria-hidden]="option.blocks.length === 1 && option.blocks[0].kind === 'paragraph' ? 'true' : null" [blocks]="option.blocks" [figures]="reading().figures" />
+</div>

@@ -16,7 +16,7 @@ Em vez de abrir agora um lote grande de novos cursos do ENADE 2027, ENEM ou Conc
 2. **ENEM e Concursos gerais já têm incumbentes gratuitos/freemium consolidados:** competir em volume de catálogo desde o dia 1 exige alto esforço editorial e manutenção contínua antes mesmo de validar aquisição orgânica.
 3. **O maior gargalo atual é distribuição e retorno real de usuários, não falta de catálogo:** grande parte do trabalho recente (redesign do laboratório, SEO por questão, 7 edições conferidas do POSCOMP `2018–2026` e 5 cursos irmãos de TI em `held/`) ainda não está publicada em produção (`DEPLOY` pendente).
 4. **Calibração realista do POSCOMP (verificada em `21/12/2026`):**
-   - Segundo notícia oficial da SBC (`28/08/2026`), o **POSCOMP 2026 bateu recorde recente com 2.529 inscritos e 1.857 homologados** (+13,7% sobre 2025: 2.180 inscritos / 1.476 homologados). Tem dor real (ingresso em mestrado/doutorado e bolsas CAPES/CNPq), mas teto pequeno — serve como primeiro nicho fiel e vitrine de qualidade, não como fonte única de escala.
+   - Segundo notícia oficial da SBC (`28/08/2026`), o **POSCOMP 2026 bateu recorde recente com 2.529 inscritos e 1.857 homologados** (sobre 2025, com 2.180 inscritos e 1.476 homologados: +16,0% de inscritos e +25,8% de homologados). Tem dor real (ingresso em mestrado/doutorado e bolsas CAPES/CNPq), mas teto pequeno — serve como primeiro nicho fiel e vitrine de qualidade, não como fonte única de escala.
    - Existe concorrente pago focado (`poscompexpert.com.br`, 1.610 questões `2002–2026` em texto/vídeo + teoria, captando forte via YouTube). O diferencial imediato do Caderno é acesso **100% gratuito, aberto sem cadastro, sem anúncios, fiel ao PDF oficial** e integrado ao estudo de graduação/ENADE TI.
 
 ---
@@ -24,7 +24,7 @@ Em vez de abrir agora um lote grande de novos cursos do ENADE 2027, ENEM ou Conc
 ## 3. Prioridades de curto prazo (Computação + distribuição)
 
 1. **Fechar e liberar o acervo de TI/Computação já iniciado:**
-   - **`CONF-ENADE21` (Antigravity):** refazer as 5 explicações recusadas (`SI Q12, Q29`; `ADS Q15, Q34`; `GTI Q29`) para destravar `PUB-CURSOS` (SI, ADS, Redes, GTI 2021 e Eng. de Computação 2023).
+   - **`CONF-ENADE21` (Antigravity):** concluído em 21/12. As 5 explicações recusadas (`SI Q12, Q29`; `ADS Q15, Q34`; `GTI Q29`) foram refeitas no #150 e reconferidas pelo Claude; `PUB-CURSOS` (SI, ADS, Redes, GTI 2021 e Eng. de Computação 2023) ficou destravado.
    - **`CONF-POS` (Antigravity):** concluir conferência às cegas do POSCOMP `2015` (68), `2011` (69) e `2009` (67), somando às 7 edições (`2018–2026`) já prontas e às 2 em `held/` (`2013`, `2017`).
    - **`POS-PUB2` e `PUB-CURSOS` (Claude):** destravar a validação de `renderCopy` (para `2011` e `2013`) e a publicação dos 5 cursos irmãos de TI.
    - **`DEPLOY` (Gabriel):** subir a `main` atual na EC2 e habilitar `POSCOMP` em `EXAM_FAMILIES` quando as salvaguardas do ADR-017 estiverem conferidas.

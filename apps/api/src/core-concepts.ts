@@ -1,5 +1,6 @@
 import { readFile, readdir } from "node:fs/promises";
 import path from "node:path";
+import { siblingAreaSlug } from "./exam-courses.js";
 import { asRecord } from "./http-request.js";
 
 // Núcleo por área (NUC-1, ver docs/CORE-CONCEPTS.md): o que é preciso saber
@@ -127,10 +128,20 @@ type Edition = { document: string; family?: string };
  * O núcleo foi escrito a partir do ENADE de Computação; provas de outras
  * famílias (POSCOMP) ficam fora até terem núcleo próprio.
  */
+/** Cadernos de cursos irmãos (SI, ADS, Redes, GTI, Engenharia de Computação) no catálogo do Inep. */
+async function siblingCadernos(): Promise<Set<string>> {
+  const catalog = JSON.parse(await readFile(path.join(ROOT, "official-sources.json"), "utf8"));
+  const documents = (catalog.documents ?? catalog) as { id: string; area?: string }[];
+  return new Set(documents.filter((d) => d.area && siblingAreaSlug(d.area)).map((d) => d.id));
+}
+
+/** Objetivas do núcleo: cadernos de Ciência da Computação (Bacharelado) e comuns, sem Licenciatura nem cursos irmãos. */
 export async function officialItems(): Promise<OfficialItem[]> {
   const inventory = JSON.parse(await readFile(path.join(ROOT, "study-analysis", "inventory.json"), "utf8"));
+  const siblings = await siblingCadernos();
   const enadeDocuments = new Set((inventory.editions as Edition[])
-    .filter((edition) => (edition.family ?? "ENADE") === "ENADE").map((edition) => edition.document));
+    .filter((edition) => (edition.family ?? "ENADE") === "ENADE" && !siblings.has(edition.document))
+    .map((edition) => edition.document));
   const shaOf = new Map<string, string>();
   const items: OfficialItem[] = [];
   for (const o of inventory.occurrences as Occurrence[]) {

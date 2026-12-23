@@ -30,9 +30,9 @@ export function showPreviewRetry(retry: () => Promise<void>): void {
 /** Tira a prévia e mostra a aplicação; quem estava com o foco na prévia vai para o conteúdo. */
 export function revealApp(root: HTMLElement): void {
   const preview = document.getElementById(PREVIEW_ID);
-  // Uma edição sob o dedo ainda pertence à prévia. Deixe o clique nativo
+  // O controle sob o dedo ainda pertence à prévia. Deixe o clique nativo
   // terminar antes de trocar o texto pelas capas em outra posição.
-  if (preview?.querySelector(".pp-ledger a:active, .pp-home a:active")) {
+  if (preview?.querySelector(".pp-ledger a:active, .pp-home a:active, .pp-sheet summary:active")) {
     const controller = new AbortController();
     const release = () => {
       controller.abort();
@@ -53,6 +53,16 @@ function swapPreview(root: HTMLElement, preview: HTMLElement | null): void {
   const href = hadFocus && focused instanceof HTMLAnchorElement ? focused.href : null;
   preview?.remove();
   root.removeAttribute("hidden");
+  const transcript = preview?.querySelector(".pp-transcription");
+  if (transcript) {
+    const button = root.querySelector<HTMLButtonElement>(".question-tools button[aria-expanded]");
+    if (transcript.hasAttribute("open") && button?.ariaExpanded === "false") button.click();
+    if (focused?.matches(".pp-transcription summary") && button) {
+      button.focus();
+      button.scrollIntoView({ block: "center" });
+      return;
+    }
+  }
   if (atShelf) {
     history.replaceState(history.state, "", "#todas-as-provas");
     const shelf = document.getElementById("todas-as-provas");
@@ -64,8 +74,16 @@ function swapPreview(root: HTMLElement, preview: HTMLElement | null): void {
   }
   if (!hadFocus) return;
   const sameEdition = href && [...root.querySelectorAll<HTMLAnchorElement>(".vt-book")].find(a => a.href === href);
-  if (focused?.classList.contains("in-stage")) root.querySelector<HTMLElement>(".in-pile")?.focus();
-  else if (focused?.classList.contains("in-browse")) root.querySelector<HTMLElement>(".in-browse")?.focus();
-  else if (sameEdition) sameEdition.focus();
+  // Na retomada não há leque. Preserve o destino de quem já tabulou
+  // até a capa ou "Ver provas", sem levar o Enter para outra questão.
+  if (focused?.classList.contains("in-stage")) {
+    const front = root.querySelector<HTMLElement>("a.in-pile");
+    if (front) return front.focus();
+  }
+  if (focused?.classList.contains("in-browse")) {
+    const browse = root.querySelector<HTMLElement>(".in-browse, #todas-as-provas");
+    if (browse) return browse.focus();
+  }
+  if (sameEdition) sameEdition.focus();
   else document.getElementById("content")?.focus({ preventScroll: true });
 }

@@ -25,7 +25,7 @@ function pageQuery(page: Page) {
   const projection = `json_build_object(
     'items',COALESCE((SELECT json_agg(i ORDER BY i.year DESC NULLS FIRST,i.modality,i."questionNumber" NULLS FIRST,i.id) FROM (
       SELECT id,title,topic,subject,origin,"authorCredit",demonstration,"versionNumber",answered,
-        area,year,modality,"questionNumber","editionId","familyId"
+        area,year,modality,course,"questionNumber","editionId","familyId"
       FROM filtered ORDER BY ${CATALOG_ORDER} LIMIT ${limit} OFFSET (SELECT effective_offset FROM page_bounds)
     ) i),'[]'::json),
     'total',(SELECT total FROM counts),
@@ -47,7 +47,7 @@ function pageQuery(page: Page) {
       SELECT *,row_number() OVER (ORDER BY ${SUGGESTION_ORDER}) AS rank FROM (
         -- Uma não respondida por área, para variar o que o início sugere.
         SELECT DISTINCT ON (COALESCE(area,topic)) id,title,topic,subject,origin,"authorCredit",demonstration,
-          "versionNumber",answered,area,year,modality,"questionNumber"
+          "versionNumber",answered,area,year,modality,course,"questionNumber"
         FROM published WHERE NOT answered
         ORDER BY COALESCE(area,topic),${SUGGESTION_ORDER}
       ) per_area ORDER BY ${SUGGESTION_ORDER} LIMIT 3

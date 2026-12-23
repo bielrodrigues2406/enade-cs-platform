@@ -1,5 +1,6 @@
+import { ReadingLayout } from "./question-reading";
 import { NgTemplateOutlet } from "@angular/common";
-import { ChangeDetectorRef, Component, ElementRef, TemplateRef, inject, input, signal, viewChild } from "@angular/core";
+import { ChangeDetectorRef, Component, ElementRef, TemplateRef, inject, input, linkedSignal, output, signal, viewChild } from "@angular/core";
 
 type Fragment = { url: string; width: number; height: number };
 type Panel = "text" | "action";
@@ -12,7 +13,27 @@ type Point = { x: number; y: number };
   styleUrl: "./original-zoom.component.css",
 })
 export class OriginalZoomComponent {
+  readonly label = input("Questão ampliada");
   readonly images = input.required<readonly Fragment[]>();
+  readonly failed = linkedSignal({ source: this.images, computation: () => new Set<string>() });
+  readonly lostTrigger = output<void>();
+  private readonly layout = inject(ReadingLayout);
+  private active?: HTMLDialogElement;
+  private opener?: HTMLElement;
+
+  close() {
+    this.panel.set(null);
+    const rotated = this.active && this.layout.closed(this.active);
+    if (rotated || (this.opener && !this.opener.isConnected)) this.lostTrigger.emit();
+    this.active = undefined;
+    this.opener = undefined;
+  }
+
+  ngOnDestroy() {
+    // Confirmar no visor substitui a questão pela correção sem emitir close.
+    if (this.active) this.layout.closed(this.active);
+  }
+
   readonly transcript = input<TemplateRef<unknown> | null>(null);
   readonly action = input<TemplateRef<unknown> | null>(null);
   readonly actionLabel = input("Alternativas");
@@ -27,7 +48,12 @@ export class OriginalZoomComponent {
   private readonly view = inject(ChangeDetectorRef);
   private gesture: { distance: number; scale: number; point: Point } | null = null;
 
-  open(tap?: MouseEvent, index = 0) {
+  unavailable(url: string) {
+    this.failed.update(failed => new Set(failed).add(url));
+  }
+
+  /** `point` é o ponto tocado, em fração do recorte. Sem ele, a leitura começa pela primeira linha. */
+  open(tap?: MouseEvent, index = 0, point?: Point) {
     const dialog = this.zoom().nativeElement;
     const viewport = this.viewport().nativeElement;
     this.gesture = null;
@@ -35,22 +61,21 @@ export class OriginalZoomComponent {
     this.offsets = { text: 0, action: 0 };
     this.panel.set(null);
     // O diálogo nativo devolve o foco a quem o abriu.
-    if (tap?.currentTarget instanceof HTMLElement) tap.currentTarget.focus({ preventScroll: true });
+    this.opener = tap?.currentTarget instanceof HTMLElement ? tap.currentTarget : undefined;
+    this.opener?.focus({ preventScroll: true });
     dialog.showModal();
+    this.active = dialog;
+    this.layout.opened(dialog);
     // Um toque já aponta a região. Ao abrir pelo botão, priorizar a primeira linha.
-    const pointed = tap?.currentTarget instanceof HTMLImageElement;
-    this.scale.set(viewport.clientWidth < 700 ? (pointed ? 150 : 200) : 100);
+    this.scale.set(viewport.clientWidth < 700 ? (point ? 150 : 200) : 100);
     this.view.detectChanges();
-    const image = this.paper().nativeElement.querySelectorAll("img")[index];
-    if (!image || !(tap?.currentTarget instanceof HTMLImageElement)) {
+    const image = this.paper().nativeElement.children[index];
+    if (!image || !point) {
       viewport.scrollTo(0, 0);
       return;
     }
-    const original = tap.currentTarget.getBoundingClientRect();
-    const x = (tap.clientX - original.left) / original.width;
-    const y = (tap.clientY - original.top) / original.height;
     const part = image.getBoundingClientRect();
-    this.align(this.locate(part.left + x * part.width, part.top + y * part.height));
+    this.align(this.locate(part.left + point.x * part.width, part.top + point.y * part.height));
   }
 
   toggleGuide() {

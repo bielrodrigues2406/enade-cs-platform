@@ -23,7 +23,6 @@ export type PublicEditionSummary = {
   modality: string;
   area: string;
   exam: { title: string; url: string };
-  answerKey: PublicKey;
   questionCount: number;
 };
 
@@ -39,6 +38,7 @@ export type PublicEditionQuestion = {
 
 /** GET /api/tracks/:trackId/editions/:segment. */
 export type PublicEdition = PublicEditionSummary & {
+  answerKey: PublicKey;
   pageTitle: string;
   track: PublicTrackRef;
   family: PublicFamily;
@@ -70,7 +70,6 @@ export type PublicQuestion = {
   track: PublicTrackRef;
   edition: PublicEditionSummary;
   family: PublicFamily;
-  officialAnswer: { letter: string; key: PublicKey & { page: number } };
   /** Posição na edição, a partir de 1, entre `total` questões publicadas. */
   position: number;
   total: number;
@@ -84,7 +83,8 @@ export type PublicAddress =
   | { kind: "question"; track: ExamTrack; segment: string; number: number; path: string }
   | { kind: "missing"; track: ExamTrack; path: string };
 
-const SEGMENT = /^\d{4}(?:-[a-z]{3,20})?$/;
+/** Ano, com modalidade ou área irmã (`2021-sistemas-de-informacao`); igual em apps/api/src/public-pages.ts. */
+const SEGMENT = /^\d{4}(?:-[a-z]{3,20}(?:-[a-z]{1,20}){0,5})?$/;
 const QUESTION = /^q([1-9]\d{0,2})$/;
 
 /**

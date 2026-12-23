@@ -1,13 +1,26 @@
-<button type="button" class="scope" aria-haspopup="dialog" (click)="open(picker)">
-  <span>Buscar em</span> {{ title() }}
-  <svg aria-hidden="true" viewBox="0 0 16 16"><path d="m3 6 5 5 5-5"/></svg>
-</button>
+<div class="range" role="group" aria-label="Alcance da busca">
+  <button type="button" class="scope" [class.current]="value() !== 'all'" aria-haspopup="dialog" (click)="open(picker)">
+    @if (value() === "all" && options().length > 1) {
+      Escolher provas
+    } @else {
+      <span class="visually-hidden">Buscar em </span>{{ title() }}
+    }
+    <svg aria-hidden="true" viewBox="0 0 16 16"><path d="m3 6 5 5 5-5"/></svg>
+  </button>
+  @if (options().length > 1) {
+    <button type="button" class="everywhere" [class.current]="value() === 'all'" [attr.aria-current]="value() === 'all' ? 'true' : null"
+      (click)="value() !== 'all' && selectScope.emit('all')">Todas as provas</button>
+  }
+</div>
 <dialog #picker aria-labelledby="scope-title" (click)="$event.target === picker ? picker.close() : null">
   <section>
     <div class="head">
       <h2 id="scope-title">Onde buscar?</h2>
       <button type="button" class="close" aria-label="Fechar" autofocus (click)="picker.close()">×</button>
     </div>
+    @if (tracks.program()) {
+      <button type="button" class="all" (click)="choose(picker, '')">{{ tracks.programName() }} →</button>
+    }
     <button type="button" class="all" (click)="choose(picker, 'all')">Todas as provas <span aria-hidden="true">→</span></button>
     @for (group of courses(); track group[0].course.slug) {
       <fieldset>

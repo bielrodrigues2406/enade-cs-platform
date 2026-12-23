@@ -6,6 +6,7 @@ import { tmpdir } from "node:os";
 import path from "node:path";
 import type { CatalogDocument } from "../apps/api/src/source-catalog.js";
 import { familyOfCatalog } from "../apps/api/src/exam-families.js";
+import { RENDER_COPY_ALGORITHM, RENDER_COPY_GENERATOR_SHA256 } from "../apps/api/src/render-copy-receipt.js";
 
 // Fixtures sintéticos (PDFs e imagens mínimos, marcados TEST ONLY): exercitam
 // o caminho ASSISTED no PostgreSQL real; nada aqui é conteúdo do Inep.
@@ -461,4 +462,33 @@ test("publication needs a blueprint for the edition and a source in the catalog 
   const course = await scenario(true, { course: "outro-curso" });
   await assert.rejects(publishAssisted(course.input), /importe a fonte do catálogo/);
   await noPublication(course.exam);
+});
+
+test("POS-PUB2: a marked exam publishes only with the answer-free render copy receipt", async () => {
+  const receiptFor = (exam: Fixture) => ({
+    schemaVersion: 1, algorithm: RENDER_COPY_ALGORITHM, generatorSha256: RENDER_COPY_GENERATOR_SHA256,
+    pypdfVersion: "6.10.0", derivedFrom: { file: `${exam.id}.pdf`, sha256: exam.sha256 },
+    output: { file: `${exam.id}.render.pdf`, sha256: "e".repeat(64) }, pages: [{ page: 1, fill: 1, stroke: 0 }],
+    tool: "scripts/hide-answer-marks.py com pypdf 6.10.0",
+    purpose: "Somente recortes; texto, páginas e procedência vêm do PDF original.",
+  });
+
+  const missing = await scenario(true, { answerMarks: "RED_FILL" });
+  await assert.rejects(publishAssisted(missing.input), /resposta assinalada/);
+  await noPublication(missing.exam);
+
+  const tampered = await scenario(true, { answerMarks: "RED_FILL" });
+  const forged = { ...receiptFor(tampered.exam), derivedFrom: { file: `${tampered.exam.id}.pdf`, sha256: "0".repeat(64) } };
+  await assert.rejects(publishAssisted(changedManifest(tampered.input, { ...tampered.input.manifest, renderCopy: forged })),
+    /não deriva do PDF catalogado/);
+  await noPublication(tampered.exam);
+
+  const plain = await scenario(true);
+  await assert.rejects(publishAssisted(changedManifest(plain.input, { ...plain.input.manifest, renderCopy: receiptFor(plain.exam) })),
+    /campo inesperado "renderCopy"/);
+  await noPublication(plain.exam);
+
+  const valid = await scenario(true, { answerMarks: "RED_FILL" });
+  const summary = await publishAssisted(changedManifest(valid.input, { ...valid.input.manifest, renderCopy: receiptFor(valid.exam) }));
+  assert.deepEqual(summary.published, ["Q1"]);
 });

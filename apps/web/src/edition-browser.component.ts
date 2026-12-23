@@ -1,7 +1,7 @@
 import { Component, computed, inject, input, output, signal } from "@angular/core";
 import type { ExamTrack } from "./exam-tracks";
 import { FamilyLandscapeComponent } from "./family-landscape.component";
-import { degreeOf, plural, type Collection, type CollectionEdition } from "./landing-collection";
+import { editionCourse, plural, type Collection, type CollectionEdition } from "./landing-collection";
 import { isPlainClick } from "./public-pages";
 import { ResumeService } from "./resume.service";
 
@@ -14,7 +14,7 @@ import { ResumeService } from "./resume.service";
 export class EditionBrowserComponent {
   readonly track = input.required<ExamTrack>();
   readonly navigate = output<string>();
-  readonly degree = degreeOf;
+  degree(item: CollectionEdition) { return editionCourse(this.track(), item.path, item.shortLabel); }
   readonly plural = plural;
   readonly collection = input.required<Collection>();
   readonly editions = computed(() => {
