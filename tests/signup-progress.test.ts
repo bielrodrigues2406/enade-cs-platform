@@ -50,6 +50,14 @@ async function guest(): Promise<Actor> {
   assert.equal(response.status, 201);
   return actorFrom(response);
 }
+/** Outras suítes publicam questões no mesmo banco: o tamanho do acervo muda sem relação com o cadastro. */
+const withoutCollectionSize = {
+  progress: ({ areas, ...rest }: any) => ({ ...rest, areas: areas.filter((area: any) => area.firstAttempts).map(({ published, ...area }: any) => area) }),
+  engagement: ({ achievements, ...rest }: any) => ({
+    ...rest,
+    achievements: achievements.map((row: any) => row.code === "acervo-completo" ? { ...row, progress: { value: row.progress.value } } : row),
+  }),
+};
 async function snapshot(user: Actor, attemptId: string) {
   const [answer, progress, engagement, cards, attempt, essay, freeEssay] = await Promise.all([
     json("questions/demo-sql-v1", user), json("me/progress", user),
@@ -59,8 +67,8 @@ async function snapshot(user: Actor, attemptId: string) {
   ]);
   return {
     answer: answer.answer,
-    progress,
-    engagement,
+    progress: withoutCollectionSize.progress(progress),
+    engagement: withoutCollectionSize.engagement(engagement),
     cards,
     attempt: { id: attempt.id, state: attempt.state, items: attempt.items, discursive: attempt.discursive },
     essay: essay.response,
