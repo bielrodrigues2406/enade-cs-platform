@@ -3,54 +3,28 @@ import { catalogRowLabel } from "./catalog-row";
 import { EditionRecapComponent, type EditionPlace } from "./edition-recap.component";
 import type { CoreAreaSummary } from "./core.types";
 import { libraryPath } from "./study-navigation";
-import { FormsModule } from "@angular/forms";
-import { MascotComponent, type MascotPose } from "./mascot.component";
+import { MyExamsComponent } from "./my-exams.component";
+import { MascotComponent } from "./mascot.component";
 import { MascotService } from "./mascot.service";
-import { Component, EventEmitter, Input, OnChanges, Output, SimpleChanges, computed, inject, signal } from "@angular/core";
-import { formatFactsLabel, formatMapLabel, latestFormat, supportsEnade2026Format, withTrackParam, type ExamTrack, type TrackDossier, type TrackFormat } from "./exam-tracks";
-import { AREA_SIMULATION_LIMIT, chooseAreaSimulation, type PracticeRequest } from "./practice-request";
+import { Component, EventEmitter, Input, OnChanges, Output, SimpleChanges, inject, signal } from "@angular/core";
+import { supportsEnade2026Format, withTrackParam, type ExamTrack } from "./exam-tracks";
+import { chooseAreaSimulation, type PracticeRequest } from "./practice-request";
 import { ChoiceService } from "./choice-dialog";
 import { EngagementService } from "./engagement.service";
-import { NewsService } from "./news.service";
 import { ResumeService, type ResumePlace } from "./resume.service";
 import { originLabel } from "./origin-label";
-import { recallHomeSnapshot, rememberHomeSnapshot, type AreaProgress, type HomeCatalog, type Notebook, type Progress } from "./home-snapshot";
+import { recallHomeSnapshot, rememberHomeSnapshot, type AreaProgress, type HomeCatalog, type Progress } from "./home-snapshot";
 
-type Week = { label: string; now: boolean; exam: boolean };
-
-// Data de aplicação do ENADE para bacharelados/CST segundo o Inep (MASTER-SPEC
-// §2). Vale só para a trilha ENADE Computação; revalidar a cada edição.
-const EXAM_DATE = new Date(2026, 10, 29);
-const AFTER_EXAM_DAYS = 14;
-const DAY = 86400000;
-const MONTHS = "jan fev mar abr mai jun jul ago set out nov dez".split(" ");
-/** Abaixo disso, o acerto da área é só um indício: a página avisa. */
+/** Abaixo disso, o acerto da área é só um indício e não vira recomendação. */
 const SMALL_SAMPLE = 5;
-/** Acerto abaixo disso, com amostra suficiente, marca a área para atenção. */
-const LOW_ACCURACY = 0.5;
-
-const range = (from: number, to: number) =>
-  Array.from({ length: to - from }, (_, i) => from + i);
-const startOfDay = (date: Date) => {
-  const copy = new Date(date);
-  copy.setHours(0, 0, 0, 0);
-  return copy;
-};
-const monday = (date: Date) => {
-  const copy = startOfDay(date);
-  copy.setDate(copy.getDate() - ((copy.getDay() + 6) % 7));
-  return copy;
-};
 
 /**
- * Painel de quem já entrou, sempre da prova aberta: atividade em destaque; o que
- * fazer agora (treino em andamento, erros prontos e questões
- * novas); desempenho por área com simulado de cada uma; andamento e formato
- * da prova ao lado. Contagem regressiva, gabarito 2026 e Biblioteca por peso
- * na prova existem só no ENADE Computação. Usa somente dados reais da pessoa.
+ * Início de quem tem conta, sempre da prova aberta: a atividade em destaque, o
+ * que fazer hoje, as provas do curso com as respostas dadas e o desempenho por
+ * área. Usa somente dados reais da pessoa.
  */
 @Component({
-  imports: [EditionRecapComponent, MascotComponent, FormsModule],
+  imports: [EditionRecapComponent, MascotComponent, MyExamsComponent],
   selector: "app-home",
   templateUrl: "./home.component.html",
   styleUrl: "./home.component.css",
@@ -59,7 +33,6 @@ export class HomeComponent implements OnChanges {
   readonly selection = inject(TrackService);
   private choice = inject(ChoiceService);
   readonly mascot = inject(MascotService);
-  readonly introPose = signal<MascotPose | null>(null);
   @Input() sessionMode: "guest" | "account" = "guest";
   /** Prova aberta; sem trilhas carregadas, o painel é o do ENADE Computação. */
   @Input() track: ExamTrack | null = null;
@@ -82,29 +55,13 @@ export class HomeComponent implements OnChanges {
   /** Abre Conquistas (meta, sequência, medalhas). */
   @Output() progressHub = new EventEmitter<void>();
   readonly engagement = inject(EngagementService);
-  readonly news = inject(NewsService);
   readonly resumePlace = inject(ResumeService);
   /** Abre uma lição da Biblioteca ("Continuar de onde parou"). */
   @Output() lesson = new EventEmitter<{ slug: string; concept: string }>();
   /** Abre a seção Provas completas. */
   @Output() editionsHub = new EventEmitter<void>();
 
-  private readonly now = new Date();
-  readonly todayChip =
-    "HOJE · " +
-    new Intl.DateTimeFormat("pt-BR", { weekday: "short", day: "numeric" })
-      .format(this.now)
-      .replace(".", "")
-      .replace(",", "")
-      .toUpperCase();
-  private readonly weeksToEnade = this.weeksUntilExam();
-  /** Formato vigente da prova aberta (GET /api/tracks/:id). */
-  readonly format = signal<TrackFormat | null>(null);
-  readonly formatFacts = formatFactsLabel;
-  readonly formatMapLabel = formatMapLabel;
-
   catalog = signal<HomeCatalog | null>(null);
-  notebook = signal<Notebook | null>(null);
   progress = signal<Progress | null>(null);
   private abort = new AbortController();
 
@@ -112,7 +69,6 @@ export class HomeComponent implements OnChanges {
     const snapshot = recallHomeSnapshot(this.snapshotKey());
     if (snapshot) {
       this.catalog.set(snapshot.catalog);
-      this.notebook.set(snapshot.notebook);
       this.progress.set(snapshot.progress);
     }
     void this.load();
@@ -120,15 +76,14 @@ export class HomeComponent implements OnChanges {
   }
   ngOnChanges(changes: SimpleChanges) {
     const change = changes["track"];
-    if (change && !change.firstChange && change.previousValue?.id !== change.currentValue?.id) {
-      this.catalog.set(null);
-      this.notebook.set(null);
-      this.progress.set(null);
-      this.format.set(null);
-      this.studyArea.set(null);
-      void this.load();
-      if (this.isEnadeComputing()) void this.loadStudyArea();
-    }
+    if (change && !change.firstChange && change.previousValue?.id !== change.currentValue?.id) this.restart();
+  }
+  private restart() {
+    this.catalog.set(null);
+    this.progress.set(null);
+    this.studyArea.set(null);
+    void this.load();
+    if (this.isEnadeComputing()) void this.loadStudyArea();
   }
   private snapshotKey() {
     const program = this.selection.program();
@@ -137,7 +92,7 @@ export class HomeComponent implements OnChanges {
   private get trackId() {
     return this.track?.id ?? null;
   }
-  /** Contagem regressiva, gabarito 2026 e prioridade da Biblioteca são do ENADE Computação. */
+  /** Gabarito 2026 e prioridade da Biblioteca são do ENADE Computação. */
   isEnadeComputing() {
     return (!this.selection.program() || this.selection.program()?.id === "bacharelado") && supportsEnade2026Format(this.trackId);
   }
@@ -145,17 +100,6 @@ export class HomeComponent implements OnChanges {
   examName() {
     return this.track?.family.name ?? "ENADE";
   }
-  weeks(): Week[] {
-    return this.isEnadeComputing() ? this.weeksToEnade : [];
-  }
-  /** Blocos do formato em células, uma por questão, na ordem da prova. */
-  readonly formatParts = computed(() =>
-    (this.format()?.blocks ?? []).map((block) => ({
-      label: block.label,
-      count: `${block.last - block.first + 1} questões`,
-      cells: range(block.first - 1, block.last),
-    })),
-  );
   ngOnDestroy() {
     this.abort.abort();
   }
@@ -177,14 +121,10 @@ export class HomeComponent implements OnChanges {
   answeredCount() {
     return this.catalog()?.summary.answered ?? 0;
   }
-  unansweredCount() {
-    return (this.catalog()?.summary.total ?? 0) - this.answeredCount();
-  }
-  incorrectCount() {
-    return this.notebook()?.summary.incorrect ?? 0;
-  }
-  readyErrors() {
-    return this.progress()?.errors.ready ?? 0;
+  /** Erros do caderno: os prontos para refazer e o total. */
+  errors() {
+    const errors = this.progress()?.errors;
+    return errors?.total ? errors : null;
   }
   active() {
     return this.progress()?.active ?? null;
@@ -193,31 +133,12 @@ export class HomeComponent implements OnChanges {
   needsCourse() {
     return (this.track?.programs?.length ?? 0) > 1 && !this.selection.program() && !this.active() && !this.localPlace();
   }
-  chooseCourse() {
-    this.navigate.emit(this.track!.path + "?curso=todos");
+  chooseCourse(id: string) {
+    this.selection.selectProgram(id);
+    this.restart();
   }
   nextQuestion() {
     return this.catalog()?.suggestions[0] ?? null;
-  }
-  pending() {
-    if (this.needsCourse()) return [];
-    const items = this.catalog()?.suggestions ?? [];
-    const local = this.localPlace();
-    if (this.active() || local?.kind === "lesson") return items;
-    const displayed = local?.id ?? this.editionPlace()?.id ?? this.nextQuestion()?.id;
-    return items.filter(item => item.id !== displayed);
-  }
-  coverSummary() {
-    return `Você respondeu ${this.answeredCount()} de ${this.catalog()?.summary.total} questões do banco.`;
-  }
-  progressNote() {
-    const summary = this.notebook()?.summary;
-    if (!summary?.answered) return "Nenhuma resposta salva ainda.";
-    if (summary.incorrect === 1)
-      return "1 questão com a última resposta errada espera no caderno de erros.";
-    if (summary.incorrect)
-      return `${summary.incorrect} questões com a última resposta errada esperam no caderno de erros.`;
-    return "A última resposta de cada questão está certa.";
   }
   activeLabel() {
     const active = this.active();
@@ -226,55 +147,19 @@ export class HomeComponent implements OnChanges {
     return `${kind} · ${active.answered} de ${active.size} respondidas${active.pausedAt ? " · pausado" : ""}`;
   }
 
-  selectedArea = "";
-  availableAreas() { return this.areas().filter((row) => row.published > 0); }
-  studiedAreas() { return this.ranked().filter((row) => row.firstAttempts > 0); }
-  simulateSelected() {
-    const area = this.availableAreas().find((row) => row.area === this.selectedArea);
-    if (area && !this.active()) void this.simulate(area);
-  }
-
   // Desempenho por área -------------------------------------------------------
-  areas() {
-    return this.progress()?.areas ?? [];
-  }
-  /**
-   * Áreas em ordem de atenção: primeiro as medidas (pelo menos SMALL_SAMPLE
-   * respostas), do menor para o maior acerto; depois as com poucas
-   * respostas; por fim as ainda não estudadas, por nome.
-   */
-  ranked() {
-    const rank = (row: AreaProgress) => (row.firstAttempts >= SMALL_SAMPLE ? 0 : row.firstAttempts ? 1 : 2);
-    return [...this.areas()].sort((a, b) =>
-      rank(a) - rank(b)
-      || (rank(a) < 2 ? this.ratio(a.firstCorrect, a.firstAttempts) - this.ratio(b.firstCorrect, b.firstAttempts) : 0)
-      || a.area.localeCompare(b.area, "pt-BR"),
-    );
-  }
-  /** Quanto da área a pessoa já viu, de 0 a 1. */
-  coverage(row: AreaProgress) {
-    return this.ratio(Math.min(row.firstAttempts, row.published), row.published);
-  }
-  accuracy(row: AreaProgress) {
-    return Math.round(100 * this.ratio(row.firstCorrect, row.firstAttempts));
-  }
-  smallSample(row: AreaProgress) {
-    return row.firstAttempts > 0 && row.firstAttempts < SMALL_SAMPLE;
-  }
-  /** Acerto abaixo de 50% com amostra suficiente: a área ganha destaque. */
-  needsAttention(row: AreaProgress) {
-    return row.firstAttempts >= SMALL_SAMPLE && this.ratio(row.firstCorrect, row.firstAttempts) < LOW_ACCURACY;
+  /** As áreas já estudadas: primeiro as com amostra suficiente, sempre do menor para o maior acerto. */
+  studiedAreas() {
+    const small = (row: AreaProgress) => Number(row.firstAttempts < SMALL_SAMPLE);
+    return (this.progress()?.areas ?? []).filter((row) => row.firstAttempts > 0).sort((a, b) =>
+      small(a) - small(b)
+      || this.ratio(a.firstCorrect, a.firstAttempts) - this.ratio(b.firstCorrect, b.firstAttempts)
+      || a.area.localeCompare(b.area, "pt-BR"));
   }
   /** Área com menor acerto entre as que já têm amostra suficiente. */
   weakest() {
-    const measured = this.areas().filter((row) => row.firstAttempts >= SMALL_SAMPLE);
-    if (measured.length < 2) return null;
-    return measured.reduce((low, row) =>
-      row.firstCorrect / row.firstAttempts < low.firstCorrect / low.firstAttempts ? row : low,
-    );
-  }
-  simulationSize(row: AreaProgress) {
-    return Math.min(row.published, AREA_SIMULATION_LIMIT);
+    const measured = this.studiedAreas().filter((row) => row.firstAttempts >= SMALL_SAMPLE);
+    return measured.length > 1 ? measured[0] : null;
   }
   async simulate(row: AreaProgress) {
     const request = await chooseAreaSimulation(this.choice, row.area, row.published);
@@ -288,50 +173,7 @@ export class HomeComponent implements OnChanges {
     return whole ? Math.min(1, part / whole) : 0;
   }
   readonly originLabel = originLabel;
-  /** Até duas semanas depois da prova o painel lembra do gabarito de 2026. */
-  justAfterExam() {
-    if (!this.isEnadeComputing()) return false;
-    const daysSince = Math.round((startOfDay(this.now).getTime() - EXAM_DATE.getTime()) / DAY);
-    return daysSince >= 1 && daysSince <= AFTER_EXAM_DAYS;
-  }
-  daysLeft() {
-    if (!this.isEnadeComputing()) return null;
-    const days = Math.round(
-      (EXAM_DATE.getTime() - startOfDay(this.now).getTime()) / DAY,
-    );
-    if (days < 0) return null;
-    if (days === 0)
-      return { before: "Hoje é o dia do ENADE", count: "", after: "." };
-    return {
-      before: days === 1 ? "Falta " : "Faltam ",
-      count: days === 1 ? "1 dia" : `${days} dias`,
-      after: " para o ENADE.",
-    };
-  }
-
-  // Semanas de segunda a domingo, da atual até a da prova; longe demais, nada.
-  private weeksUntilExam(): Week[] {
-    const first = monday(this.now);
-    const last = monday(EXAM_DATE);
-    const count =
-      Math.round((last.getTime() - first.getTime()) / (7 * DAY)) + 1;
-    if (count < 1 || count > 8) return [];
-    return range(0, count).map((i) => {
-      const from = new Date(first.getTime() + i * 7 * DAY);
-      const to = new Date(from.getTime() + 6 * DAY);
-      const label =
-        i === 0
-          ? "esta semana"
-          : from.getMonth() === to.getMonth()
-            ? `${from.getDate()} a ${to.getDate()} ${MONTHS[to.getMonth()]}`
-            : `${from.getDate()} ${MONTHS[from.getMonth()]} a ${to.getDate()} ${MONTHS[to.getMonth()]}`;
-      return { label, now: i === 0, exam: i === count - 1 };
-    });
-  }
   readonly catalogFailed = signal(false);
-  loadNews() {
-    return this.news.state()?.items.filter(item => item.action?.destination !== "gabarito").slice(0, 2) ?? [];
-  }
   async load() {
     this.catalogFailed.set(false);
     const get = async <T>(path: string): Promise<T | null> => {
@@ -342,23 +184,18 @@ export class HomeComponent implements OnChanges {
         return null;
       }
     };
+    const key = this.snapshotKey();
     const trackId = this.trackId;
     const program = this.selection.program()?.id;
-    const [catalog, notebook, progress, dossier] = await Promise.all([
+    const [catalog, progress] = await Promise.all([
       get<HomeCatalog>(withTrackParam("catalog?limit=1", trackId, program)),
-      get<Notebook>(withTrackParam("review?topic=&offset=0", trackId, program)),
       get<Progress>(withTrackParam("me/progress", trackId, program)),
-      trackId ? get<TrackDossier>(`tracks/${encodeURIComponent(trackId)}` + (program ? "?program=" + encodeURIComponent(program) : "")) : Promise.resolve(null),
     ]);
-    if (this.abort.signal.aborted || trackId !== this.trackId) return;
-    this.format.set(dossier ? latestFormat(dossier.formats) : null);
-    if (notebook) this.notebook.set(notebook);
+    if (this.abort.signal.aborted || key !== this.snapshotKey()) return;
     if (progress) this.progress.set(progress);
     this.catalogFailed.set(!catalog);
     if (catalog) this.catalog.set(catalog);
-    // Escolhe a pose com os dados resolvidos, antes do primeiro gesto.
-    this.introPose.set(this.active() ? "relogio" : this.readyErrors() ? "lupa" : this.justAfterExam() ? "prova-entregue" : "contente");
-    if (catalog && notebook && progress) rememberHomeSnapshot({ trackId: this.snapshotKey(), catalog, notebook, progress });
+    if (catalog && progress) rememberHomeSnapshot({ trackId: key, catalog, progress });
   }
 
   /**

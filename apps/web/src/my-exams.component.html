@@ -1,0 +1,30 @@
+@if (data.error()) {
+  <p role="alert">Não foi possível abrir suas provas.
+    <button type="button" class="text-button" (click)="data.reload()">Tentar novamente</button>
+  </p>
+} @else if (rows().length) {
+  <section aria-labelledby="my-exams-title">
+    <div class="head">
+      <h2 id="my-exams-title">Suas provas</h2>
+      <button type="button" class="text-button" (click)="all.emit()">Fazer com cronômetro <span aria-hidden="true">→</span></button>
+    </div>
+    <ul>
+      @for (row of rows(); track row.path) {
+        <li>
+          <a [href]="row.next.path" (click)="open($event, row.next.path)">
+            @if (row.cover; as cover) { <img [src]="cover.small" alt="" width="48" height="68" loading="lazy" /> }
+            <strong>{{ row.title }}</strong>
+            <span class="summary">{{ row.summary }}</span>
+            <span class="cells" aria-hidden="true">
+              @for (cell of row.cells; track cell.number) { <i [class]="cell.state"></i> }
+            </span>
+            <span class="next">{{ row.next.label }} <span aria-hidden="true">→</span></span>
+          </a>
+        </li>
+      }
+    </ul>
+    @if (started()) {
+      <p class="legend" aria-hidden="true"><i class="right"></i> certa <i class="wrong"></i> errada <i class="blank"></i> em branco</p>
+    }
+  </section>
+}

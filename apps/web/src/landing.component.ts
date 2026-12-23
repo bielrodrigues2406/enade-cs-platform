@@ -1,4 +1,5 @@
 import { openEdition } from "./open-edition";
+import { HOME_FAN } from "../../api/src/home-fan";
 import { DisciplineIndexComponent } from "./discipline-index.component";
 import { lessMotion } from "./reading-preferences";
 import { ResumeService } from "./resume.service";
@@ -34,6 +35,7 @@ import {
   buildShelves,
   countLine,
   editionCourse,
+  examChoices,
   fanPaths,
   hitsByEdition,
   questionNumber,
@@ -64,6 +66,8 @@ type LoadState = "loading" | "ready" | "error";
 
 /** Acervo da última visita, enquanto a aba estiver aberta: voltar à página não pisca vazia. */
 let cachedCollection: ShelfIndex | null = null;
+/** Provas do curso escolhido na entrada, também enquanto a aba estiver aberta. */
+let cachedChoice: readonly string[] = [];
 
 /**
  * Apresentação do Caderno (porte do laboratório): a dobra diz o que é, com os
@@ -205,10 +209,12 @@ export class LandingComponent implements OnInit, OnChanges, OnDestroy {
     const course = this.course();
     return course ? this.allShelves().filter((shelf) => shelf.track.id === course).map(latestByDegree) : this.allShelves();
   });
+  readonly exams = computed(() => examChoices(this.shelves()));
+  private readonly chosenPaths = signal<readonly string[]>(cachedChoice);
   readonly fan = computed(() => {
     // A volta de quem já está estudando leva direto à atividade.
     if (this.course() || this.bookmark() || this.signedIn()) return [];
-    return fanPaths(this.shelves());
+    return fanPaths(this.shelves(), [...this.chosenPaths(), ...HOME_FAN]);
   }, { equal: (before, after) => before.join() === after.join() });
   readonly selectedCover = signal<string | null>(null);
   readonly front = computed(() => {
@@ -220,9 +226,17 @@ export class LandingComponent implements OnInit, OnChanges, OnDestroy {
       const book = books.find(item => item.path === path);
       if (!book) continue;
       const name = this.commonCourse() ? track.family.name : track.name;
-      return { path, label: [name + " " + book.year, book.degree].filter(Boolean).join(" · ") };
+      return {
+        path, edition: `${track.family.name} ${book.year}`,
+        label: [name + " " + book.year, book.degree].filter(Boolean).join(" · "),
+      };
     }
     return null;
+  });
+  /** O curso da capa da frente, escolhido na lista ou alcançado ao girar o leque. */
+  readonly frontChoice = computed(() => {
+    const path = this.front()?.path;
+    return path ? this.exams().flatMap(group => group.choices).find(choice => choice.paths.includes(path))?.id : undefined;
   });
   readonly kicker = computed(() => {
     const track = this.courseTrack();
@@ -449,6 +463,16 @@ export class LandingComponent implements OnInit, OnChanges, OnDestroy {
     if (Math.abs(dx) < 40 || Math.abs(dx) < Math.abs(dy) * 1.5) return;
     if (event.cancelable) event.preventDefault();
     this.turnCover(dx < 0 ? 1 : -1);
+  }
+
+  chooseExam(id: string) {
+    const choice = this.exams().flatMap(group => group.choices).find(item => item.id === id);
+    if (!choice) return;
+    const before = this.fan();
+    cachedChoice = choice.paths;
+    this.chosenPaths.set(cachedChoice);
+    // Um leque diferente recomeça sozinho. O mesmo leque pode ter sido girado e volta à primeira capa.
+    if (this.fan() === before) this.startFlight();
   }
 
   turnCover(direction: number, event?: Event) {

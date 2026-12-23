@@ -343,11 +343,8 @@ test("home counts the full collection and suggests an unanswered item beyond the
   const selectionUrl = page.url();
   await navigateTo(page, "Início");
   await expect(page).toHaveURL(/\/$/);
-  await expect(page.locator(".cover-summary")).toContainText(`Você respondeu 20 de ${before.total} questões`);
-  await expect(page.getByRole("region", { name: "Seu andamento" }).locator(".bar-row").first()).toContainText(`20 de ${before.total}`);
+  await expect(page.getByRole("region", { name: "Seu desempenho por área" })).toContainText(`20 de ${before.total} questões respondidas`);
   await expect(page.getByRole("button", { name: `Continuar com: ${suggested[0].title}`, exact: true })).toBeVisible();
-  // A sugestão em destaque aparece uma vez, sem uma segunda ação idêntica na lista.
-  await expect(page.getByRole("button", { name: `Resolver: ${suggested[0].title}`, exact: true })).toHaveCount(0);
 
   await navigateTo(page, "Banco de questões");
   await expect(page).toHaveURL(selectionUrl);

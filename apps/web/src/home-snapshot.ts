@@ -1,5 +1,3 @@
-import type { ReviewItem } from "./review.component";
-
 /*
  * Dados do painel inicial e o último painel carregado nesta aba. Ficam fora de
  * home.component.ts para o app esquecer o painel (entrar, sair, trocar de
@@ -20,11 +18,6 @@ export type HomeCatalog = {
   summary: { total: number; answered: number; official: number; author: number; demonstration: number };
   suggestions: CatalogRow[];
 };
-export type Notebook = {
-  summary: { answered: number; correct: number; incorrect: number };
-  items: ReviewItem[];
-  total: number;
-};
 /** Primeira resposta de cada questão da área (GET /api/me/progress). */
 export type AreaProgress = { area: string; published: number; firstAttempts: number; firstCorrect: number };
 export type Progress = {
@@ -32,7 +25,7 @@ export type Progress = {
   errors: { total: number; ready: number };
   active: { id: string; kind: "PARTIAL" | "EDITION" | "FORMAT"; formatYear?: number | null; size: number; area: string | null; pausedAt: string | null; answered: number } | null;
 };
-export type HomeSnapshot = { trackId: string | null; catalog: HomeCatalog; notebook: Notebook; progress: Progress };
+export type HomeSnapshot = { trackId: string | null; catalog: HomeCatalog; progress: Progress };
 
 let lastHome: HomeSnapshot | null = null;
 

@@ -49,6 +49,7 @@ sobre fundo escuro.
 
 ## 3. Regras
 
+0. **O trabalho dele é a revisão** (22/12/2026): no início, só aparece quando há erro para refazer. Sem isso, não ocupa a tela com frase genérica.
 1. Aparece em **momentos**: comemorar, telas vazias, carregar, erro, resumo. Nunca no meio
    da resolução sem a pessoa pedir.
 2. **Nunca dá dica da resposta.** Nada que reaja à alternativa antes do gabarito.
@@ -68,7 +69,7 @@ sobre fundo escuro.
 | Flashcards, nada vencendo | "Nada vence hoje" | `dormindo` | **feito (MAS-2)** |
 | Página pública | seção "Explique para o pato" antes do convite final; texto sobre a cena a partir de 1100 px, acima dela abaixo disso | cena | **feito** |
 | Entrar / cadastro | aceno pequeno | `acenando` | **feito (MAS-2)** |
-| Início | uma frase pela situação: falta X para a meta, erros para revisar, treino pela metade | `contente` / `lupa` / `relogio` | **feito (MAS-2)** |
+| Início | só quando há erro pronto para refazer, ao lado do botão "Refazer" (revisto em 22/12/2026) | `lupa` | **feito (DIR-3)** |
 | Aviso de meta batida | trocar o anel do aviso pelo pato | `comemorando` | **feito (MAS-2)** |
 | Sequência (Conquistas) | ao lado da chama | `sequencia` | **feito (MAS-2)** |
 | Aviso de conquista | pato com a medalha | `medalha` | **feito (MAS-2)** |

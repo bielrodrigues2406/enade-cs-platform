@@ -57,6 +57,8 @@ A API define as provas disponíveis. [Vídeos e comparação com a rodada anteri
 
 ### 5.2 Início logado
 
+> Substituído em 22/12/2026 (DIR-3): uma coluna com a atividade em aberto, "Para hoje", "Suas provas" (uma célula por questão: certa, errada ou em branco) e o desempenho por área. Sem lateral, sem painéis e sem o formato da prova, que está na página do curso.
+
 Mesma composição atual (capa, para você estudar, lateral), mas **toda frase e todo painel vêm da trilha aberta**: saudação sem nome de prova, gabarito ENADE 2026 só no ENADE Computação, painel "Formato da prova" a partir do formato oficial da trilha (blocos, tempo, alternativas) em vez da prova de 29/11 fixa, recomendação da Biblioteca só onde há núcleo.
 
 ### 5.3 Questão e prova

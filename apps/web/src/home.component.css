@@ -1,313 +1,71 @@
-/* Desempenho por área: barras horizontais em ordem de atenção.
-   O resto da página inicial usa os estilos globais .home-*, .todo-* e .panel. */
-.home-areas {
-  container-type: inline-size;
-  margin-top: var(--space-12);
-  padding-top: var(--space-6);
-  border-top: 1px solid var(--color-border);
-}
-.areas-head {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: flex-end;
-  justify-content: space-between;
-  gap: var(--space-3) var(--space-6);
-  margin-bottom: var(--space-4);
-}
-.areas-head h2 {
-  margin: 0 0 var(--space-2);
-}
-.areas-head p {
-  max-width: 62ch;
-  margin: 0;
-  color: var(--color-text-muted);
-}
-.areas-head strong {
-  color: var(--color-text);
-}
-.areas-list {
-  margin: 0;
-  padding: 0;
-  list-style: none;
-  border-top: 1px solid var(--color-border);
-}
-.areas-list li {
+:host {
   display: grid;
-  grid-template-columns: minmax(9rem, 13rem) minmax(8rem, 1fr) 8.5rem auto;
-  grid-template-areas:
-    "name bars figure action"
-    "name meta meta action";
-  align-items: center;
-  gap: var(--space-1) var(--space-5);
-  padding: var(--space-4) 0;
-  border-bottom: 1px solid var(--color-border);
-}
-.areas-name {
-  grid-area: name;
-  display: grid;
-  gap: 4px;
-  min-width: 0;
-}
-.areas-flag {
-  justify-self: start;
-  padding: 1px 8px;
-  border-radius: 999px;
-  background: var(--color-danger-bg);
-  color: var(--color-danger-text);
-  font-family: var(--font-mono);
-  font-size: var(--text-xs);
-  letter-spacing: 0.04em;
-}
-.areas-bars {
-  grid-area: bars;
-  display: grid;
-  gap: 5px;
-}
-.areas-track {
-  display: block;
-  height: 12px;
-  border-radius: 6px;
-  background: var(--color-border);
-  overflow: hidden;
-}
-.areas-track.is-thin {
-  height: 4px;
-  border-radius: 2px;
-}
-.areas-fill {
-  display: block;
-  height: 100%;
-  border-radius: inherit;
-  background: var(--color-accent);
-  transform-origin: left;
-  transform: scaleX(var(--value, 0));
-  transition: transform 700ms var(--ease-out);
-}
-.areas-fill.is-coverage {
-  background: var(--color-text-muted);
-  opacity: 0.55;
-}
-@starting-style {
-  .areas-fill {
-    transform: scaleX(0);
-  }
-}
-.areas-list li.is-low .areas-fill:not(.is-coverage) {
-  background: var(--color-danger-text);
-}
-.areas-figure {
-  grid-area: figure;
-  display: grid;
-  margin: 0;
-  text-align: right;
-}
-.areas-figure strong {
-  font-family: var(--font-reading);
-  font-size: 1.6rem;
-  font-weight: 400;
-  line-height: 1;
-  font-variant-numeric: tabular-nums;
-}
-.areas-list li.is-low .areas-figure strong {
-  color: var(--color-danger-text);
-}
-.areas-list li.is-empty .areas-figure strong {
-  color: var(--color-text-muted);
-}
-.areas-figure span,
-.areas-meta,
-.areas-legend {
-  font-family: var(--font-mono);
-  font-size: var(--text-xs);
-  letter-spacing: 0.03em;
-  color: var(--color-text-muted);
-  font-variant-numeric: tabular-nums;
-}
-.areas-meta {
-  grid-area: meta;
-  margin: 0;
-}
-.areas-note {
-  display: block;
-  margin-top: 2px;
-  color: var(--color-warning-text);
-}
-.areas-list li button {
-  grid-area: action;
-}
-.areas-legend {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-2) var(--space-6);
-  margin: var(--space-3) 0 0;
-}
-.areas-key {
-  display: inline-block;
-  width: 18px;
-  height: 8px;
-  margin-right: 6px;
-  border-radius: 4px;
-  background: var(--color-accent);
-  vertical-align: middle;
-}
-.areas-key.is-coverage {
-  height: 4px;
-  background: var(--color-text-muted);
-  opacity: 0.55;
-}
-.areas-hint {
-  margin: var(--space-3) 0 0;
-  font-size: var(--text-sm);
-  color: var(--color-text-muted);
-}
-@media (prefers-reduced-motion: reduce) {
-  .areas-fill {
-    transition: none;
-  }
-}
-/* A coluna de conteúdo depende da barra lateral: decide pela largura da seção. */
-@container (max-width: 44rem) {
-  .areas-list li {
-    grid-template-columns: minmax(0, 1fr) auto;
-    grid-template-areas:
-      "name figure"
-      "bars bars"
-      "meta action";
-    gap: var(--space-2) var(--space-4);
-  }
-  .areas-list li button {
-    justify-self: end;
-  }
-}
-
-/* Meta de hoje: barra que enche e os últimos 7 dias. */
-.goal-line { margin: var(--space-1) 0 var(--space-2); }
-.goal-line strong { font-family: var(--font-reading); font-size: 1.8rem; font-weight: 400; }
-.goal-done { margin-left: var(--space-2); font-size: var(--text-sm); font-weight: 600; color: var(--color-success-text); }
-.goal-bar { display: block; height: 6px; border-radius: 3px; background: var(--color-border); overflow: hidden; }
-.goal-bar span {
-  display: block;
-  height: 100%;
-  background: var(--color-accent);
-  transform-origin: left;
-  transform: scaleX(min(1, var(--value, 0)));
-  transition: transform 800ms cubic-bezier(0.22, 1, 0.36, 1);
-}
-.goal-week { display: flex; align-items: center; gap: 5px; margin: var(--space-3) 0 var(--space-2); font-size: var(--text-sm); color: var(--color-text-muted); }
-.goal-week i { width: 12px; height: 12px; border-radius: 3px; background: var(--color-border); }
-.goal-week i.is-partial { background: color-mix(in srgb, var(--color-success-text) 30%, var(--color-surface)); }
-.goal-week i.is-met { background: var(--color-success-text); }
-.goal-week span { margin-left: var(--space-2); }
-
-/* MAS-2 */
-.mascot-intro { display: flex; align-items: center; gap: var(--space-4); max-width: 64ch; margin: var(--space-5) 0; }
-.home-mascot-slot { display: block; width: 64px; aspect-ratio: 3 / 4; flex: none; }
-
-/* O início vazio orienta sem desenhar barras de áreas ainda não estudadas. */
-.area-practice { display: flex; align-items: end; gap: var(--space-3); margin-bottom: var(--space-5); }
-.area-practice > div { flex: 1; min-width: 0; }
-.area-practice select { width: 100%; }
-.areas-start { max-width: 64ch; color: var(--color-text-muted); }
-@media (max-width: 600px) { .area-practice { align-items: stretch; flex-direction: column; } .area-practice button { align-self: flex-start; } }
-
-/* Novidades no início: até três títulos, o novo com a marca. */
-.home-news ul { display: grid; gap: var(--space-2); margin: var(--space-3) 0 var(--space-4); padding: 0; list-style: none; }
-.home-news li { display: flex; gap: var(--space-2); align-items: baseline; line-height: 1.45; }
-
-/* Gabarito do ENADE 2026, logo abaixo da capa depois da prova. */
-.home-answer-key { margin-top: var(--space-4); }
-
-/* Formato da prova aberta: uma célula por questão, agrupada por bloco. */
-.format-facts {
-  margin: var(--space-1) 0 var(--space-4);
-  font-family: var(--font-mono);
-  font-size: var(--text-sm);
-  color: var(--color-text-muted);
-}
-.map-parts {
-  display: grid;
-  gap: var(--space-3);
-}
-.map-label {
-  display: flex;
-  justify-content: space-between;
-  gap: var(--space-3);
-  margin: 0 0 6px;
-  font-family: var(--font-mono);
-  font-size: 11px;
-  color: var(--color-text-muted);
-}
-.map-label span:first-child {
-  color: var(--color-text);
-  font-weight: 600;
-}
-.map-cells {
-  display: grid;
-  grid-template-columns: repeat(15, minmax(0, 1fr));
-  gap: 3px;
-}
-.map-cell {
-  --cell-delay: calc(var(--cell-index, 0) * 12ms);
-  aspect-ratio: 1;
-  border: 1.5px solid var(--color-family, var(--color-accent));
-  border-radius: 2px;
-  background: var(--color-family, var(--color-accent));
-  transition:
-    opacity 260ms var(--ease-out) var(--cell-delay, 0ms),
-    transform var(--spring-snappy-duration) var(--spring-snappy) var(--cell-delay, 0ms);
-}
-@starting-style {
-  .map-cell {
-    opacity: 0;
-    transform: scale(0.3);
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-  .map-cell {
-    transition: none;
-  }
-}
-
-:host { display: block; min-height: calc(100svh - var(--header-height)); --color-accent: var(--color-study); --color-focus: var(--color-study); }
-.return-home { color: var(--color-study-ink); }
-/* Abertura com a mesma hierarquia da última questão. */
-.home-cover {
-  --color-on-cover-muted: var(--color-text-muted);
-  --color-on-cover: var(--color-text);
+  align-content: start;
+  gap: var(--space-10);
+  min-height: calc(100svh - var(--header-height));
+  --color-accent: var(--color-study);
   --color-focus: var(--color-study);
-  --color-highlight: var(--color-accent-tint);
-  color: var(--color-text);
-  background: transparent;
-  padding: 0 0 var(--space-5);
-  border-bottom: 1px solid var(--color-border);
-  border-radius: 0;
 }
-.home-cover h1 { font: 730 clamp(2rem,5vw,3rem)/1.08 var(--font-ui); letter-spacing: -.045em; }
-.home-cover h1 i { display: block; color: var(--color-study); font: italic 480 1em/1.08 var(--font-reading); }
-.cover-primary { border-color: var(--color-action); background: var(--color-action); color: var(--color-on-action); }
-.cover-primary:hover:not(:disabled) { border-color: var(--color-action-hover); background: var(--color-action-hover); color: var(--color-on-action); }
-.home-cover .cover-weeks li { border-color: var(--color-border-control); }
-.home-answer-key { display: block; padding-block: var(--space-3); color: var(--color-study); font-size: var(--text-md); }
-.todo-card button { padding: 0; color: var(--color-study); background: transparent; border-color: transparent; width: auto; align-self: flex-start; }
-.todo-card button:hover:not(:disabled) { background: transparent; border-color: transparent; text-decoration: underline; }
-.todo-card button::after { content: " →"; }
-.group-title { color: var(--color-study); }
-@media (max-width: 600px) {
-  .cover-actions, .cover-actions button { width: 100%; }
-  .todo-group .todo-card { gap: 0; padding-bottom: var(--space-1); }
-}
-.todo-card { animation: none; border: 0; border-top: 1px solid var(--color-border); padding: var(--space-4) 0; border-radius: 0; background: transparent; }
-.todo-text strong { color: var(--color-study-ink); font: 570 var(--text-lg)/1.35 var(--font-reading); }
-.home-board { margin-top: var(--space-5); }
-.home-answer-key { margin-top: 0; }
-.home-aside .mascot-intro { margin: 0; }
-.home-cover h1 { overflow-wrap: anywhere; text-wrap: balance; }
+h2 { margin: 0; font: var(--weight-semibold) var(--text-xl)/1.25 var(--font-ui); letter-spacing: -.02em; }
+ul { margin: 0; padding: 0; list-style: none; }
+p { margin: 0; }
 
-.cover-date { display: flex; align-items: center; gap: 0 var(--space-4); flex-wrap: wrap; }
-.cover-date .text-button { padding: 0; min-height: 44px; font: 530 var(--text-md) var(--font-ui); letter-spacing: 0; }
-.home-todo .todo-card { align-items: center; }
-.home-todo .todo-card button { min-height: 44px; align-self: center; }
-.home-todo .todo-text { flex-basis: 13rem; overflow-wrap: anywhere; }
+/* Abertura: o que a pessoa estava fazendo, com uma ação só. */
+.home-cover h1 { margin: var(--space-1) 0 var(--space-3); font: 730 clamp(2rem, 5vw, 3rem)/1.08 var(--font-ui); letter-spacing: -.045em; overflow-wrap: anywhere; text-wrap: balance; }
+.home-cover h1 i { color: var(--color-study); font: italic 480 1em/1.08 var(--font-reading); }
+.cover-exam { display: flex; flex-wrap: wrap; align-items: center; gap: 0 var(--space-4); color: var(--color-text-muted); font-size: var(--text-md); }
+.cover-exam .text-button { min-height: 44px; padding: 0; }
+.cover-summary { max-width: 40rem; color: var(--color-text-muted); }
+.cover-primary { min-height: 50px; margin-top: var(--space-5); padding-inline: var(--space-5); font-size: var(--text-base); }
+.cover-primary span { margin-left: var(--space-2); }
+.home-loading { min-height: 160px; color: var(--color-text-muted); }
+
+/* A linha inteira de um curso ou de uma área é o botão. */
+.courses, .areas { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr)); column-gap: var(--space-8); }
+.courses { margin-top: var(--space-5); }
+.courses button, .areas button {
+  display: grid;
+  width: 100%;
+  border: 0;
+  border-top: 1px solid var(--color-border);
+  border-radius: 0;
+  background: transparent;
+  color: var(--color-study-ink);
+  text-align: left;
+}
+.courses button { grid-template-columns: 1fr auto; align-items: center; min-height: 60px; padding: var(--space-3) 0; font: 540 var(--text-lg)/1.3 var(--font-reading); }
+.courses small { display: block; font: 400 var(--text-sm)/1.4 var(--font-ui); color: var(--color-text-muted); }
+.courses button:hover, .areas button:hover:not(:disabled) { background: transparent; color: var(--color-study); }
+
+.today { margin-top: var(--space-2); }
+.today li { display: flex; align-items: center; gap: var(--space-2) var(--space-4); padding-block: var(--space-3); border-top: 1px solid var(--color-border); }
+.today p { flex: 1; min-width: 0; }
+.today strong { display: block; font: 570 var(--text-lg)/1.35 var(--font-reading); color: var(--color-study-ink); }
+.today span { font-size: var(--text-sm); color: var(--color-text-muted); }
+.today button { min-height: 44px; padding: 0; border: 0; background: none; color: var(--color-study); text-align: right; }
+.today button::after { content: " →" / ""; }
+.today button:hover:not(:disabled) { background: none; text-decoration: underline; text-underline-offset: .22em; }
+
+.areas-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0 var(--space-5); }
+.areas-head button { min-height: 44px; padding: 0; }
+.areas-note { max-width: 62ch; color: var(--color-text-muted); font-size: var(--text-sm); }
+.areas { margin-block: var(--space-4) var(--space-3); }
+.areas button { grid-template-columns: minmax(0, 1fr) auto; gap: var(--space-1) var(--space-4); padding: var(--space-3) 0; }
+.areas strong { font-weight: var(--weight-semibold); }
+.areas-figure { font-size: var(--text-sm); font-weight: 400; color: var(--color-text-muted); font-variant-numeric: tabular-nums; }
+.areas-bar {
+  align-self: center;
+  height: 8px;
+  border-radius: 4px;
+  background: linear-gradient(to right,
+    var(--color-study) calc(var(--right) * 100%),
+    var(--color-danger-border) calc(var(--right) * 100%) calc(var(--seen) * 100%),
+    var(--color-border) calc(var(--seen) * 100%));
+}
+.areas-go { font-size: var(--text-sm); color: var(--color-study); }
 @media (max-width: 600px) {
-  .home-todo .todo-card button { width: auto; text-align: start; }
+  :host { gap: var(--space-8); }
+  .cover-primary { width: 100%; }
+  .today li:not(.with-dudu) { flex-wrap: wrap; }
+  .today button { max-width: 9.5rem; }
 }

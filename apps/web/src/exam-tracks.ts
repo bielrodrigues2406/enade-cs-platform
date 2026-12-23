@@ -187,14 +187,6 @@ export function latestFormat(formats: readonly TrackFormat[]): TrackFormat | nul
 const blockSize = (block: TrackFormatBlock) => block.last - block.first + 1;
 const questionsLabel = (count: number) => `${count} ${count === 1 ? "questão" : "questões"}`;
 
-/** "70 questões · 4 h · 4 alternativas", só com o que o formato informa. */
-export function formatFactsLabel(format: TrackFormat): string {
-  const questions = format.questionCount ?? format.blocks.reduce((total, block) => total + blockSize(block), 0);
-  return [questionsLabel(questions), formatMinutesLabel(format.minutes), `${format.optionCount} alternativas`]
-    .filter(Boolean)
-    .join(" · ");
-}
-
 /** Descrição do mapa de blocos para leitores de tela. */
 export function formatMapLabel(format: TrackFormat): string {
   const parts = format.blocks.map((block) => `${questionsLabel(blockSize(block))} de ${block.label}`);

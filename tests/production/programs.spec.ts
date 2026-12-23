@@ -166,7 +166,8 @@ test("o curso limita dados, sugestões e treinos e não aceita alargamento por e
     for (const route of ["review", "editions", "discursive"]) expect((await get(route + scope)).ok()).toBe(true);
   }
   for (const bad of ["search?program=bacharelado", "practice?track=poscomp&program=licenciatura",
-    "catalog?track=" + track + "&program=desconhecido", "search?track=" + track + "&program=a&program=b"]) {
+    "catalog?track=" + track + "&program=desconhecido", "search?track=" + track + "&program=a&program=b",
+    "me/exams?track=" + track + "&program=desconhecido"]) {
     expect((await get(bad)).status()).toBe(400);
   }
 });
@@ -195,11 +196,8 @@ test("sem curso, o início pergunta qual é antes de sugerir uma questão", asyn
   await page.goto(api.origin + "/");
   await expect(home.getByRole("heading", { level: 1 })).toHaveText("Qual é o seu curso?");
   await expect(home.getByRole("button", { name: /Começar a resolver|^Resolver/ })).toHaveCount(0);
-  await home.getByRole("button", { name: "Escolher o curso" }).click();
-  await page.getByRole("button", { name: /Licenciatura.*provas/ }).click();
-  await expect(page.locator(".books a")).toHaveCount(2);
   const catalog = page.waitForResponse(r => r.url().includes("/api/catalog?") && r.url().includes("program=licenciatura"));
-  await page.goto(api.origin + "/");
+  await home.getByRole("button", { name: /Licenciatura/ }).click();
   const { suggestions } = await (await catalog).json();
   await expect(home.getByRole("heading", { level: 1 })).toHaveText(catalogRowLabel(suggestions[0]).heading);
 });
@@ -240,4 +238,34 @@ test("o treino aberto em outro curso continua na frente", async ({ page }) => {
   await page.goto(api.origin + "/");
   await page.locator("app-home").getByRole("button", { name: /^Retomar:/ }).click();
   await expect(page.locator("app-exam")).toContainText("LICENCIATURA");
+});
+
+test("o início mostra as respostas da pessoa questão por questão e continua a prova", async ({ page }) => {
+  await page.goto(api.origin + path);
+  await register(page);
+  await page.goto(api.origin + "/");
+  // A conta nova escolhe o curso no próprio início.
+  await page.getByRole("button", { name: /Licenciatura/ }).click();
+  const exams = page.getByRole("region", { name: "Suas provas" });
+  await expect(exams.getByRole("listitem")).toHaveCount(2);
+  await exams.getByRole("link", { name: /ENADE 2088.*Começar/ }).click();
+  await expect(page).toHaveURL(api.origin + path + "/2088-licenciatura/q1");
+  await page.getByRole("radio").first().check();
+  await page.getByRole("button", { name: "Confirmar resposta" }).click();
+  await expect(page.locator("app-correction")).toBeVisible();
+
+  const response = await page.request.get(`${api.origin}/api/me/exams?track=${track}&program=licenciatura`);
+  const { exams: mine } = await response.json();
+  expect(mine).toHaveLength(1);
+  expect([...mine[0].right, ...mine[0].wrong]).toEqual([1]);
+  expect(Object.keys(mine[0]).sort()).toEqual(["path", "right", "wrong"]);
+  const other = await page.request.get(`${api.origin}/api/me/exams?track=${track}&program=bacharelado`);
+  expect(await other.json()).toEqual({ exams: [] });
+
+  await page.goto(api.origin + "/");
+  const started = exams.getByRole("link", { name: /ENADE 2088.*1 de 3 respondidas.*Continuar na 2/ });
+  await expect(started).toBeVisible();
+  await expect(started.locator(".cells i:not(.blank)")).toHaveCount(1);
+  await started.click();
+  await expect(page).toHaveURL(api.origin + path + "/2088-licenciatura/q2");
 });

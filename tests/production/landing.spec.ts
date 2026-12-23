@@ -194,6 +194,25 @@ test("the covers fan out on the fold, land on the shelf and open their exam", as
   expect(errors).toEqual([]);
 });
 
+test("a escolha do curso traz a capa dele para a frente do leque e muda a prova que abre", async ({ page }) => {
+  const errors = watchErrors(page);
+  await page.goto(ORIGIN + "/");
+  const choice = page.getByLabel("Escolha a prova pelo curso");
+  const open = page.locator(".in-open");
+  await expect(open).toHaveAttribute("href", "/enade/computacao/2095-bacharelado");
+  await expect(choice).toBeVisible();
+  // Girar o leque e escolher de novo o mesmo curso devolve a capa mais recente à frente.
+  await page.getByRole("button", { name: "Próxima capa" }).click();
+  await expect(open).not.toHaveAttribute("href", "/enade/computacao/2095-bacharelado");
+  await choice.selectOption({ index: 0 });
+  await choice.dispatchEvent("change");
+  await expect(open).toHaveAttribute("href", "/enade/computacao/2095-bacharelado");
+  await expect(page.locator(".in-pile")).toHaveAttribute("href", "/enade/computacao/2095-bacharelado");
+  await open.click();
+  await expect(page).toHaveURL(ORIGIN + "/enade/computacao/2095-bacharelado");
+  expect(errors).toEqual([]);
+});
+
 test("slow covers never display empty sheets and the front cover opens by keyboard", async ({ page }) => {
   let release!: () => void;
   const ready = new Promise<void>((resolve) => { release = resolve; });

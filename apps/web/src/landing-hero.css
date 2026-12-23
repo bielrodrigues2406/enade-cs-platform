@@ -55,16 +55,63 @@
   text-align: center;
   overflow-wrap: anywhere;
 }
-.in-browse {
+/* A resposta à pergunta do título. No primeiro acesso é um link com o mesmo desenho. */
+.in-exam, .in-exam select {
+  box-sizing: border-box;
+  display: block;
+  width: min(100%, 27rem);
+  height: 48px;
+}
+.in-exam { margin-top: var(--space-5); }
+.in-exam select, a.in-exam {
+  padding: 0 1.5em 0 0;
+  overflow: hidden;
+  border: 0;
+  border-bottom: 2px solid var(--color-study);
+  border-radius: 0;
+  background: transparent url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23184ac2' stroke-width='2'%3E%3Cpath d='m3 6 5 5 5-5'/%3E%3C/svg%3E") no-repeat right 4px center / 16px;
+  appearance: none;
+  color: var(--color-study-ink);
+  font: 480 1.25rem/46px var(--font-reading);
+  letter-spacing: -.015em;
+  text-decoration: none;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.in-exam option, .in-exam optgroup { font: 400 var(--text-base)/1.4 var(--font-ui); color: var(--color-text); }
+.in-exam optgroup { font-weight: var(--weight-semibold); }
+.in-go {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2) var(--space-5);
+  margin-top: var(--space-4);
+}
+.in-open, .in-browse {
   display: inline-flex;
   align-items: center;
-  gap: var(--space-3);
-  margin-top: var(--space-5);
+  gap: var(--space-2);
   min-height: 48px;
+  font: var(--weight-semibold) var(--text-md)/1.4 var(--font-ui);
+  letter-spacing: .005em;
+}
+.in-open {
   padding-inline: var(--space-5);
+  border-radius: var(--radius-pill);
   background: var(--color-study);
   color: var(--color-paper);
+  text-decoration: none;
 }
+.in-open:hover { background: var(--color-study-ink); color: var(--color-paper); }
+.in-browse {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--color-study);
+  text-decoration: none;
+}
+.in-browse:hover { background: none; text-decoration: underline; text-underline-offset: .22em; }
 .in-browse span { font-size: 1.2em; }
 @media (max-width: 1024px) {
   .in-hero {
