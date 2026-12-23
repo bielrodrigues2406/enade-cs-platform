@@ -22,6 +22,7 @@
     "build:admin": "esbuild scripts/curator-role.ts scripts/seed.ts scripts/publish-assisted.ts scripts/admin-role.ts scripts/bootstrap-content.ts scripts/publish-generated.ts scripts/publish-readings.ts --bundle --platform=node --format=esm --packages=external --outdir=dist/admin --out-extension:.js=.mjs",
     "extract:questions": "node scripts/extract-questions.mjs",
     "render:covers": "node scripts/render-exam-covers.mjs",
+    "build:page-maps": "node scripts/build-page-maps.mjs",
     "import:questions": "tsx scripts/import-questions.ts",
     "publish:assisted": "tsx scripts/publish-assisted.ts",
     "crop:readings": "tsx scripts/crop-reading-figures.ts",
