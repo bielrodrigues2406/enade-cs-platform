@@ -21,15 +21,29 @@ export type Paragraph = {
   indent: number;
   /** Recuo das linhas seguintes ao marcador ("I.", "A)"). Zero quando não há marcador. */
   hanging: number;
+  /** Linha de código ou de esquema: o recuo impresso tem significado e não pode ser encurtado. */
+  nested: boolean;
   words: Piece[];
 };
-export type Figure = Box & { kind: "figure"; before: number };
+export type Figure = Box & {
+  kind: "figure"; before: number;
+  /** Só para a linha inteira no meio de código, que acompanha o recuo das vizinhas. */
+  indent: number;
+};
 export type CropLayout = { width: number; height: number; xHeight: number; blocks: (Paragraph | Figure)[] };
 
 /** Espaço entre palavras, em alturas de minúscula. */
 const WORD_SPACE = 0.72;
 /** Palavra mais larga que isto, em alturas de linha, não cabe em 320 px: a linha fica inteira. */
 const WIDEST_WORD = 14;
+/** Razão mínima entre as minúsculas de duas linhas do mesmo parágrafo. */
+const SAME_BODY = 0.86;
+/** A mesma razão para a altura da linha inteira. */
+const SAME_LINE = 0.88;
+/** Linhas curtas seguidas, com recuos diferentes, a partir das quais o recuo é tratado como código. */
+const NESTED_LINES = 3;
+/** Linhas soltas que o recorte pode ter e ainda ser recomposto. */
+const MAX_SCRAPS = 3;
 
 type Heading = { kind: "heading"; lines: PrintedLine[] };
 type LineKind = "heading" | "text" | "loose" | "art";
@@ -43,9 +57,13 @@ export function cropLayout(gray: Uint8Array, width: number, height: number): Cro
   const { page, metrics, lines } = measured;
   const margins = pageMargins(lines);
   const runs = groupLines(lines, classify(measured, margins), listItems(lines, margins, metrics), margins, metrics);
+  const body = runs.filter(isBody);
+  // Muitas linhas que não se encaixam em parágrafo: a leitura não é segura, e o recorte aparece como foi impresso.
+  if (body.filter(run => isScrap(run, metrics)).length > MAX_SCRAPS) return null;
+  const nested = nestedRuns(body, margins, metrics);
   const layout: CropLayout = {
     width, height, xHeight: metrics.xHeight,
-    blocks: runs.filter(isBody).map((run, index, body) => toBlock(run, body[index - 1], margins, metrics)),
+    blocks: body.map((run, index) => toBlock(run, body[index - 1], nested.has(run), margins, metrics)),
   };
   const pieces = layout.blocks.flatMap((block): Box[] => block.kind === "figure" ? [block] : block.words);
   // O número e o fio do título são a única tinta que pode sair: a página já mostra o número da questão.
@@ -81,7 +99,7 @@ function classify({ lines, metrics }: MeasuredPage, margins: Margins): LineKind[
     if (columns) return continuesJustified(line, lines[index - 1], reachesMargin, metrics) ? "text" : "loose";
     return aligned(line.left) || (reachesMargin && line.words.length > 5) ? "text" : "loose";
   });
-  return figureLabels(lines, kinds, margins, metrics);
+  return figureLabels(lines, figureRows(lines, kinds, metrics), margins, metrics);
 }
 
 /** Frase com fração, raiz ou matriz: a maioria das palavras tem altura comum e se apoia na mesma linha de base. */
@@ -107,12 +125,44 @@ function continuesJustified(line: PrintedLine, previous: PrintedLine | undefined
   return Math.abs(previous.left - line.left) <= xHeight * 0.5 && line.top - previous.bottom < lineHeight;
 }
 
+/**
+ * Fileira de marcas soltas encostada num desenho: valores de um eixo, inclusive girados, ou a numeração de
+ * uma fita. Em outra largura ela perderia a correspondência com o desenho, então entra nele. Um rótulo
+ * girado ocupa mais de uma fileira: a busca segue a partir do desenho enquanto houver marcas.
+ */
+function figureRows(lines: PrintedLine[], kinds: LineKind[], metrics: PageMetrics): LineKind[] {
+  const joined = [...kinds];
+  lines.forEach((line, index) => {
+    if (kinds[index] !== "art" || !isDrawing(line, metrics)) return;
+    for (const step of [-1, 1]) {
+      for (let row = index + step; joined[row] === "text" && isRowOfMarks(lines[row], metrics); row += step) {
+        if (distance(lines[row], lines[row - step]) >= metrics.lineHeight * 1.2) break;
+        joined[row] = "loose";
+      }
+    }
+  });
+  return joined;
+}
+
+/** Um fio sozinho, como o de "Área livre", é baixo: não leva para si a última alternativa. */
+function isDrawing({ top, bottom, widestInk }: PrintedLine, { lineHeight }: PageMetrics): boolean {
+  const height = bottom - top;
+  return height > lineHeight * 3.2 || (height > lineHeight * 1.25 && widestInk >= lineHeight * 4.5);
+}
+
+function isRowOfMarks({ words }: PrintedLine, { lineHeight }: PageMetrics): boolean {
+  return words.length >= 4 && words.every(({ left, right }) => right - left < lineHeight * 1.6);
+}
+
+const distance = (a: Box, b: Box) => Math.max(a.top, b.top) - Math.min(a.bottom, b.bottom);
+
+const isDrawn = (kind?: LineKind) => kind === "art" || kind === "loose";
+
 /** Um rótulo curto cercado por desenho pertence ao desenho. */
 function figureLabels(lines: PrintedLine[], kinds: LineKind[], margins: Margins, { lineHeight }: PageMetrics): LineKind[] {
-  const drawn = (kind?: LineKind) => kind === "art" || kind === "loose";
   return kinds.map((kind, index) => {
     const [above, line, below] = [lines[index - 1], lines[index], lines[index + 1]];
-    if (kind !== "text" || !above || !below || !drawn(kinds[index - 1]) || !drawn(kinds[index + 1])) return kind;
+    if (kind !== "text" || !above || !below || !isDrawn(kinds[index - 1]) || !isDrawn(kinds[index + 1])) return kind;
     const close = line.top - above.bottom < lineHeight && below.top - line.bottom < lineHeight;
     return close && line.words.length < 6 && line.right < margins.right - lineHeight * 3 ? "loose" : kind;
   });
@@ -177,9 +227,30 @@ function continues(run: TextRun, line: PrintedLine, margins: Margins, metrics: P
   const previous = run.lines.at(-1)!;
   const tall = Math.max(0, line.bottom - line.top - lineHeight) + Math.max(0, previous.bottom - previous.top - lineHeight);
   if (!isFull(previous, line, margins, metrics) || line.base - previous.base > leading * 1.25 + tall) return false;
+  if (!sameBody(previous, line)) return false;
   const near = (x: number) => Math.abs(line.left - x) <= xHeight * 0.5;
   if (run.lines.length > 1) return near(run.body);
-  return near(run.left) || line.left < run.left || near(run.lines[0].words[1]?.left ?? run.left);
+  if (nextItem(run.lines[0], line, metrics)) return false;
+  // O marcador "( )" são duas marcas: o texto começa na terceira.
+  return near(run.left) || line.left < run.left || run.lines[0].words.slice(1, 3).some(({ left }) => near(left));
+}
+
+/**
+ * A referência em corpo menor, alinhada à direita, sempre parece cheia: o tamanho da letra a separa do enunciado.
+ * Números e maiúsculas enganam a medida da minúscula, então a altura da linha precisa confirmar.
+ */
+function sameBody(a: PrintedLine, b: PrintedLine): boolean {
+  const smaller = (one: PrintedLine, other: PrintedLine) => one.base - one.xTop < (other.base - other.xTop) * SAME_BODY
+    && one.bottom - one.top < (other.bottom - other.top) * SAME_LINE;
+  return !smaller(a, b) && !smaller(b, a);
+}
+
+/** "II." e "III." têm larguras diferentes, mas o texto depois deles começa na mesma coluna. */
+function nextItem(item: PrintedLine, line: PrintedLine, { xHeight }: PageMetrics): boolean {
+  const marked = ({ words: [first, second], gaps }: PrintedLine) =>
+    second && first.right - first.left < xHeight * 3.2 && gaps[0] > Math.min(...gaps.slice(1)) * 1.4;
+  return !!marked(item) && !!marked(line) && Math.abs(item.left - line.left) <= xHeight * 0.4
+    && Math.abs(item.words[1].left - line.words[1].left) <= xHeight * 0.25;
 }
 
 function append(run: TextRun, line: PrintedLine, { xHeight }: PageMetrics) {
@@ -196,15 +267,52 @@ function isBody(run: Run): run is BodyRun {
   return run.kind !== "heading";
 }
 
-function toBlock(run: BodyRun, previous: BodyRun | undefined, margins: Margins, metrics: PageMetrics): Paragraph | Figure {
+/** Linha solta no meio do texto, que não é desenho nem se deixou ler como parágrafo. */
+function isScrap({ kind, lines }: BodyRun, metrics: PageMetrics): boolean {
+  return kind === "art" && lines.length === 1 && !isDrawing(lines[0], metrics) && lines[0].widestInk < metrics.lineHeight * 4.5;
+}
+
+/** Linhas curtas e próximas, com recuos diferentes: código, pseudocódigo ou esquema. Citações encostam na margem direita. */
+function nestedRuns(runs: BodyRun[], margins: Margins, { xHeight, lineHeight, leading }: PageMetrics): Set<BodyRun> {
+  const short = ({ lines: [line, ...others] }: BodyRun) =>
+    !others.length && line.right < margins.right - lineHeight && line.bottom - line.top < lineHeight * 2;
+  const nested = new Set<BodyRun>();
+  let group: BodyRun[] = [];
+  const close = () => {
+    const lefts = group.map(({ lines: [line] }) => line.left);
+    if (group.length >= NESTED_LINES && Math.max(...lefts) - Math.min(...lefts) > xHeight) group.forEach(run => nested.add(run));
+    group = [];
+  };
+  for (const run of runs) {
+    const last = group.at(-1);
+    if (last && (!short(run) || run.lines[0].base - last.lines[0].base > leading * 2.2)) close();
+    if (short(run)) group.push(run);
+  }
+  close();
+  return nested;
+}
+
+function toBlock(run: BodyRun, previous: BodyRun | undefined, nested: boolean, margins: Margins, metrics: PageMetrics): Paragraph | Figure {
   const before = previous ? run.lines[0].top - previous.lines.at(-1)!.bottom : 0;
-  if (run.kind === "art") return { kind: "figure", before, ...bounds(run.lines) };
+  if (run.kind === "art") {
+    const box = bounds(run.lines);
+    return { kind: "figure", before, indent: nested ? box.left - margins.left : 0, ...box };
+  }
   return {
-    kind: "paragraph", before,
+    kind: "paragraph", before, nested,
     indent: run.left - margins.left,
     hanging: run.hanging ? run.body - run.left : 0,
-    words: run.lines.flatMap((line, index) => lineWords(line, index === run.lines.length - 1, metrics)),
+    words: joinMarker(run, run.lines.flatMap((line, index) => lineWords(line, index === run.lines.length - 1, metrics)), metrics),
   };
+}
+
+/** Tudo o que vem antes da coluna do texto é o marcador: "( )" não pode se abrir para ocupar o recuo. */
+function joinMarker({ hanging, body }: TextRun, words: Piece[], { xHeight }: PageMetrics): Piece[] {
+  const [open, close] = words;
+  if (!hanging || !close || close.right > body - xHeight * 0.2) return words;
+  const marker = union(open, close);
+  const base = open.bottom - open.descent;
+  return [{ ...marker, descent: marker.bottom - base, gap: close.gap }, ...words.slice(2)];
 }
 
 function bounds(lines: PrintedLine[]): Box {
