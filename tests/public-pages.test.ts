@@ -22,6 +22,8 @@ const assetDir = mkdtempSync(join(tmpdir(), "public-pages-assets-"));
 process.env.QUESTION_ASSET_DIR = assetDir;
 const coverDir = mkdtempSync(join(tmpdir(), "public-pages-covers-"));
 process.env.EXAM_COVER_DIR = coverDir;
+const mapDir = mkdtempSync(join(tmpdir(), "public-pages-maps-"));
+process.env.PAGE_MAP_DIR = mapDir;
 const { createApp, db } = await import("../apps/api/src/main.js");
 const { storeAsset } = await import("../apps/api/src/question-images.js");
 
@@ -59,6 +61,10 @@ async function writeCovers(exams: Record<keyof typeof covers, string>) {
   writeFileSync(join(coverDir, "manifest.json"), JSON.stringify({ covers: entries }));
 }
 
+/** Mapa da página de cada recorte (ADR-024), como scripts/build-page-maps.mjs grava. */
+const pageMapOf = (crop: string) => ({ question: "Q3", crop, width: 8, height: 8, xHeight: 2, blocks: [{ kind: "figure", box: [0, 0, 8, 8] }] });
+const pageMapUrl = (crop: string) => `/api/page-maps/${sha256(JSON.stringify(pageMapOf(crop)))}.json`;
+
 /** Recorte com bytes únicos: o mesmo arquivo publicado por outra suíte não deixa este público. */
 async function uniqueWebp(): Promise<Buffer> {
   const fixture = await readFile("tests/fixtures/test-only-question.webp");
@@ -95,6 +101,7 @@ before(async () => {
     const poscomp = await exam("POSCOMP");
     await insertOfficial(client, poscomp, 1, AREA, "TEST ONLY PUBLIC POSCOMP", { imageSha: images.disabled });
     await writeCovers({ published: bach.id, disabled: poscomp.id });
+    writeFileSync(join(mapDir, "test-only.json"), JSON.stringify({ pages: Object.values(images).map(pageMapOf) }));
     await client.query("COMMIT");
   } catch (error) { await client.query("ROLLBACK"); throw error; }
   finally { client.release(); }
@@ -109,7 +116,7 @@ after(async () => {
   } finally {
     await app?.close(); await db.end();
     rmSync(web, { recursive: true, force: true }); rmSync(assetDir, { recursive: true, force: true });
-    rmSync(coverDir, { recursive: true, force: true });
+    rmSync(coverDir, { recursive: true, force: true }); rmSync(mapDir, { recursive: true, force: true });
   }
 });
 
@@ -219,6 +226,19 @@ test("an image question shows the official crop, and only published official cro
     assert.equal((await fetch(`${base}/api/question-images/${sha}.webp`)).status, 401, "rascunho e família desligada pedem sessão");
 });
 
+test("the page map follows the access rules and the cache of the crop it describes", async () => {
+  const map = await fetch(base + pageMapUrl(images.published));
+  assert.equal(map.status, 200);
+  assert.equal(map.headers.get("content-type"), "application/json; charset=utf-8");
+  assert.equal(map.headers.get("cache-control"), "public, max-age=86400");
+  assert.equal(map.headers.get("set-cookie"), null);
+  assert.deepEqual(await map.json(), pageMapOf(images.published));
+  for (const crop of [images.draft, images.disabled])
+    assert.equal((await fetch(base + pageMapUrl(crop))).status, 401, "o mapa de um recorte restrito pede sessão, como o recorte");
+  for (const name of [`${"0".repeat(64)}.json`, `${images.published}.json`, "..%2Ftest-only.json"])
+    assert.equal((await fetch(`${base}/api/page-maps/${name}`)).status, 404, name);
+});
+
 test("addresses under an available track that are not pages answer 404 outside the index", async () => {
   const missing = [`${BACH}/q4`, `${BACH}/q99`, `${BACH}/q01`, `/enade/computacao/${YEAR}`,
     `/enade/computacao/${YEAR}-BACHARELADO`, "/enade/computacao/extra", `/pnd/computacao/${YEAR}`];
@@ -266,6 +286,7 @@ test("the public API reads editions and questions without a session and never re
   assert.equal(image.presentation, "IMAGE");
   assert.equal(image.images[0].byteSize, (await (await fetch(base + image.images[0].url)).arrayBuffer()).byteLength);
   assert.deepEqual(image.images.map((item: any) => item.url), [`/api/question-images/${images.published}.webp`]);
+  assert.deepEqual(image.images.map((item: any) => item.map), [pageMapUrl(images.published)]);
 
   const missing = [`enade-computacao/editions/${YEAR}`, `ENADE/editions/${YEAR}-bacharelado`, `poscomp/editions/${YEAR}-bacharelado`,
     `pnd-computacao/editions/${YEAR}`, `enade-computacao/editions/${YEAR}-bacharelado/questions/4`,

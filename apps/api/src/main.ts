@@ -66,6 +66,7 @@ import { existsSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { ExamFamiliesController } from "./exam-families-api.js";
 import { TracksController } from "./tracks-api.js";
+import { optionNotesEnabled, optionNotesSample } from "./option-notes-sample.js";
 import { publicExplanationCredit } from "./public-explanation-credit.js";
 import { allowsExplanation, enabledFamilies, familyEnabledSql } from "./exam-families.js";
 
@@ -124,7 +125,15 @@ async function feedback(
     correct: answer.optionId === q.correctOptionId,
     correctOptionId: q.correctOptionId,
     explanation: comment ? q.explanation : "",
+    ...(comment && (await optionNotes(q))),
   };
+}
+/** Notas de amostra do protótipo, só em desenvolvimento e só com a resposta (ADR-024). */
+async function optionNotes(q: Question) {
+  if (!q.examSourceId || !optionNotesEnabled()) return {};
+  const { sha256 } = await sourceById(q.examSourceId);
+  const notes = optionNotesSample(sha256, q.sourceQuestionNumber);
+  return notes ? { optionNotes: notes } : {};
 }
 @Controller("api")
 class StudyController {

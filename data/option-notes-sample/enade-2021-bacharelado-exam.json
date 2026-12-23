@@ -1,0 +1,51 @@
+{
+  "credit": "Amostra · escrita por IA, ainda sem conferência",
+  "examSha256": "0254b274cc4adddbb503cf18553ee70c26014cbb0848fe3c5b787c80137b11e8",
+  "items": [
+    {
+      "question": 9,
+      "notes": {
+        "A": "A sigla engana: parece FIFO, mas está escrito “primeiro a chegar, último a sair”, que é uma pilha. O escalonamento que existe é primeiro a chegar, primeiro a ser servido, próprio de sistemas em lote. Em tempo real ele não serve, porque ignora prazos.",
+        "B": "O algoritmo existe, o ambiente está trocado. Taxas monotônicas dão prioridade fixa à tarefa que se repete com mais frequência, e isso só faz sentido em sistemas de tempo real, com tarefas periódicas e prazos.",
+        "C": "Tarefa mais curta primeiro reduz a espera média quando a duração de cada tarefa é conhecida, o que acontece em lotes. Num sistema interativo não se sabe quanto o usuário vai usar da CPU, e uma tarefa longa poderia ficar sempre para depois.",
+        "D": "Round-robin é o algoritmo típico dos sistemas interativos: cada processo ganha uma fatia de tempo e todos avançam um pouco. Ele não olha prazos, então não garante o que um sistema de tempo real exige."
+      }
+    },
+    {
+      "question": 27,
+      "notes": {
+        "A": "O número é conhecido, mas de outro intervalo. 34,13% é a área entre a média e um desvio, só de um lado: de 171 a 181. O intervalo [141, 201] vai três desvios para cada lado e reúne cerca de 99,74% dos servidores.",
+        "B": "O intervalo está certo para um desvio de cada lado, de 171 − 10 a 171 + 10. O que falta é contar os dois lados: 34,13% à esquerda da média e 34,13% à direita, cerca de 68,27% no total.",
+        "C": "O intervalo começa na média e só avança para a direita, até dois desvios. Ele guarda metade dos 95,44%, cerca de 47,72%. O valor 76,68% não corresponde a nenhuma faixa da regra.",
+        "E": "99,74% é a área de três desvios para cada lado, que aqui seria [141, 201]. O intervalo da alternativa, [161, 181], tem só um desvio de cada lado: cerca de 68,27%."
+      }
+    },
+    {
+      "question": 28,
+      "notes": {
+        "A": "A I está certa, mas a II não. Pular o S3 quando não há operandos parece uma economia natural, só que neste pipeline toda instrução passa pelos cinco estágios. Ela atravessa o S3 mesmo sem nada a buscar.",
+        "C": "A IV está certa; a III troca os papéis. O estágio S1 busca instruções, e só elas. Separar a cache de dados da de instruções serve justamente para que outro estágio, o S3, busque operandos ao mesmo tempo sem disputa.",
+        "D": "Só a I se sustenta aqui. A II supõe que uma instrução possa saltar do S2 para o S4, e a III põe a busca de dados no S1. No modelo da figura 1, nenhuma das duas acontece.",
+        "E": "Reúne as duas falsas à IV, que é verdadeira. Se você aceitou a II, reveja a figura 2: cada instrução ocupa os cinco estágios, um por ciclo. Se aceitou a III, veja que buscar operandos é função do S3."
+      }
+    },
+    {
+      "question": 32,
+      "notes": {
+        "B": "Recursivo o algoritmo é; estável, não. A troca final de A[i] com o pivô pode passar um elemento por cima de outro igual e inverter a ordem original. E a IV também cai: trocar o último pelo primeiro como pivô apenas muda qual entrada é ruim.",
+        "C": "A III está certa. A IV engana porque a escolha do pivô importa mesmo, mas primeiro e último empatam: num vetor já ordenado, os dois geram partições vazias de um lado e custo quadrático.",
+        "D": "I e III estão certas; a II entrou junto. Para ser estável, o algoritmo teria de manter a ordem entre elementos iguais, e as trocas a distância da partição não garantem isso.",
+        "E": "Além da II, que confunde recursivo com estável, traz a IV. O primeiro elemento como pivô não é mais eficiente que o último: em média dá no mesmo, e o vetor ordenado é ruim para ambos."
+      }
+    },
+    {
+      "question": 34,
+      "notes": {
+        "A": "B = 6 e C = 10 só aparecem se E for processado com custo 5 (5 + 1 e 5 + 5). Mas o segundo a sair da fila é F, que tem a menor estimativa, 1. E, quando F sai, o arco de F para G já muda G de −1 para 2.",
+        "B": "Este é o estado depois de uma iteração, só com D processado. Falta a segunda: sai F, o vértice de menor estimativa, e os arcos dele baixam E de 5 para 4 e G de infinito para 2.",
+        "D": "E = 4 e G = 2 estão certos para duas iterações. B = 7 exige processar A (5 + 2) e C = 8 exige processar E, e nenhum dos dois saiu da fila ainda. Aqui a conta passou do ponto em que o enunciado parou.",
+        "E": "E = 3 é o custo pelo caminho D, F, G, E (1 + 1 + 1). Ele só aparece na terceira iteração, quando G sai da fila. Com duas, o melhor caminho até E passa só por F: 1 + 3 = 4."
+      }
+    }
+  ]
+}

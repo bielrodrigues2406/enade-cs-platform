@@ -7,6 +7,7 @@ import { db } from "./database.js";
 import { fail } from "./api-error.js";
 import { requireIdentity } from "./session.js";
 import { familyEnabledSql } from "./exam-families.js";
+import { pageMap, pageMapUrl } from "./page-maps.js";
 
 // Imagens de questão (CT-1, ADR-010): recortes do PDF original em WebP,
 // guardados em disco pelo SHA-256 e descritos em question_asset.
@@ -123,12 +124,16 @@ export async function versionImages(
   ).rows;
 }
 
-export const imageView = (image: QuestionImage) => ({
-  url: `/api/question-images/${image.sha256}.webp`,
-  width: image.width,
-  height: image.height,
-  page: image.page,
-});
+export function imageView(image: QuestionImage) {
+  const map = pageMapUrl(image.sha256);
+  return {
+    url: `/api/question-images/${image.sha256}.webp`,
+    width: image.width,
+    height: image.height,
+    page: image.page,
+    ...(map && { map }),
+  };
+}
 
 type StoredImage = { byteSize: number };
 /** O nome é o hash: os bytes nunca mudam. O cache público é curto para que uma retirada chegue em um dia. */
@@ -178,6 +183,13 @@ async function sessionImage(sha256: string, identityId: string): Promise<StoredI
   ).rows[0] ?? null;
 }
 
+/** Quem pode ver o recorte e por quanto tempo ele fica em cache. Vale também para o mapa que o descreve. */
+async function imageAccess(req: any, sha256: string) {
+  const shared = await publicImage(sha256);
+  const { byteSize } = shared ?? (await sessionImage(sha256, (await requireIdentity(req)).id)) ?? fail("Imagem não encontrada.", 404);
+  return { byteSize, cacheControl: shared ? PUBLIC_IMAGE_CACHE : PRIVATE_IMAGE_CACHE };
+}
+
 @Controller("api")
 export class QuestionImagesController {
   @Get("question-images/:file") async image(
@@ -186,12 +198,19 @@ export class QuestionImagesController {
     @Param("file") file: string,
   ) {
     const sha256 = /^([a-f0-9]{64})\.webp$/.exec(file)?.[1] ?? fail("Imagem não encontrada.", 404);
-    const shared = await publicImage(sha256);
-    const row = shared ?? (await sessionImage(sha256, (await requireIdentity(req)).id)) ?? fail("Imagem não encontrada.", 404);
-    const bytes = await readAsset(sha256, row.byteSize);
+    const { byteSize, cacheControl } = await imageAccess(req, sha256);
+    const bytes = await readAsset(sha256, byteSize);
     res.setHeader("Content-Type", "image/webp");
     res.setHeader("Content-Length", bytes.length);
-    res.setHeader("Cache-Control", shared ? PUBLIC_IMAGE_CACHE : PRIVATE_IMAGE_CACHE);
+    res.setHeader("Cache-Control", cacheControl);
     res.end(bytes);
+  }
+
+  @Get("page-maps/:file") async map(@Req() req: any, @Res() res: any, @Param("file") file: string) {
+    const { crop, body } = pageMap(/^([a-f0-9]{64})\.json$/.exec(file)?.[1] ?? "") ?? fail("Mapa da página não encontrado.", 404);
+    const { cacheControl } = await imageAccess(req, crop);
+    res.setHeader("Content-Type", "application/json; charset=utf-8");
+    res.setHeader("Cache-Control", cacheControl);
+    res.end(body);
   }
 }
