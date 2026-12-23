@@ -4,7 +4,7 @@ import type { Box, CropLayout, Figure, Paragraph } from "./crop-layout";
 export type SheetWord = { width: number; height: number; x: number; y: number; base: number; space: number };
 export type SheetParagraph = { kind: "paragraph"; before: number; hanging: number; inset: number; words: SheetWord[] };
 export type SheetFigure = {
-  kind: "figure"; before: number; width: number; ratio: number;
+  kind: "figure"; before: number; inset: number; width: number; ratio: number;
   /** Tamanho e posição do recorte em relação à figura, em porcentagem. */
   size: number; x: number; y: number;
   box: Box;
@@ -16,6 +16,8 @@ const X_HEIGHT_RATIO = 0.48;
 /** O limiar de tinta corta a borda suavizada da letra; um pixel de folga devolve o contorno. */
 const BLEED = 1;
 const MAX_INDENT = 1.3;
+/** Código e esquemas conservam o recuo impresso; o limite só protege a largura de 320 px. */
+const MAX_NESTED_INDENT = 8;
 const MAX_HANGING = 2;
 
 /** Corpo impresso, em pixels do recorte. */
@@ -32,10 +34,10 @@ export function cropSheet(layout: CropLayout): CropSheet {
   };
 }
 
-function sheetParagraph({ indent, hanging, words }: Paragraph, em: number, before: number): SheetParagraph {
+function sheetParagraph({ indent, hanging, nested, words }: Paragraph, em: number, before: number): SheetParagraph {
   const recess = Math.min(hanging * em, MAX_HANGING);
   return {
-    kind: "paragraph", before, hanging: recess, inset: Math.min(indent * em, MAX_INDENT) + recess,
+    kind: "paragraph", before, hanging: recess, inset: Math.min(indent * em, nested ? MAX_NESTED_INDENT : MAX_INDENT) + recess,
     words: words.map(({ left, top, right, bottom, descent, gap }, index) => ({
       width: (right - left + 2 * BLEED) * em,
       height: (bottom - top + 2 * BLEED) * em,
@@ -48,11 +50,11 @@ function sheetParagraph({ indent, hanging, words }: Paragraph, em: number, befor
   };
 }
 
-function sheetFigure({ left, top, right, bottom }: Figure, layout: CropLayout, em: number, before: number): SheetFigure {
+function sheetFigure({ left, top, right, bottom, indent }: Figure, layout: CropLayout, em: number, before: number): SheetFigure {
   const width = right - left, height = bottom - top;
   const offset = (start: number, free: number) => free > 0 ? (start / free) * 100 : 0;
   return {
-    kind: "figure", before, width: width * em, ratio: width / height,
+    kind: "figure", before, inset: Math.min(indent * em, MAX_NESTED_INDENT), width: width * em, ratio: width / height,
     size: (layout.width / width) * 100,
     x: offset(left, layout.width - width),
     y: offset(top, layout.height - height),
