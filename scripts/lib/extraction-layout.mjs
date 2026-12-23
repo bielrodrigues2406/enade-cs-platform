@@ -103,11 +103,12 @@ export function annotatePdfOptionFonts(pages, xml, expectedLetters = "ABCDE") {
     accumulated += weight;
     if (accumulated >= totalWeight / 2) { bodySize = size; break; }
   }
-  const dedicated = [...fonts.values()].filter((font) =>
-    font.size >= bodySize * 0.8 && font.texts.length >= expectedLetters.length * 3 &&
-    font.texts.every((text) => text.length === 1 && expectedLetters.includes(text)) &&
-    [...expectedLetters].every((letter) => font.texts.filter((text) => text === letter).length >= 3),
-  );
+  const onlyLetters = [...fonts.values()].filter((font) => font.size >= bodySize * 0.8 && font.texts.length &&
+    font.texts.every((text) => text.length === 1 && expectedLetters.includes(text)));
+  const proven = onlyLetters.filter((font) =>
+    [...expectedLetters].every((letter) => font.texts.filter((text) => text === letter).length >= 3));
+  // O XML separa a mesma fonte embutida por tamanho; um tamanho usado em uma ou duas questões não se prova sozinho.
+  const dedicated = onlyLetters.filter(({ family }) => proven.some((font) => font.family === family));
   const fontIds = new Set(dedicated.map((font) => font.id));
   if (!fontIds.size) return { pages: pages.map((page) => ({ ...page,
     words: page.words.map((word) => ({ ...word, pdfOptionFontChecked: true, pdfOptionFontMarker: false })),

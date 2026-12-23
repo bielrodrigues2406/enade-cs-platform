@@ -206,6 +206,16 @@ test("mixed font text, incomplete alphabets and isolated diagram labels cannot p
   }
 });
 
+test("the same embedded font in a size used by a single question is proven by the other sizes", () => {
+  const fixture = fontFixture();
+  const letters = [..."ABCDE"].map((letter, i) => ({ ...word(letter, 320, 100 + i * 18), xMax: 328, yMax: 113 + i * 18 }));
+  const pages = [{ ...fixture.pages[0], words: [...fixture.pages[0].words, ...letters] }];
+  const xmlWith = (family: string) => fixture.xml.replace("</page>", `<fontspec id="2" family="${family}" size="9"/>${letters.map((w) =>
+    `<text top="${w.yMin}" left="320" width="8" height="13" font="2">${w.text}</text>`).join("")}</page>`);
+  assert.equal(annotatePdfOptionFonts(pages, xmlWith("OpaqueFont")).markers, 20);
+  assert.equal(annotatePdfOptionFonts(pages, xmlWith("DiagramFont")).markers, 15);
+});
+
 test("small diagram fonts and ambiguous or incompatible coordinates cannot restore markers", () => {
   const fixture = fontFixture();
   const tiny = fixture.xml.replace('family="OpaqueFont" size="10"', 'family="OpaqueFont" size="5"');
