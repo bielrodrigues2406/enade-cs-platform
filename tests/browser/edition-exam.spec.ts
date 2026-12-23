@@ -111,7 +111,8 @@ test("a student takes the full edition exam with a countdown, pauses, leaves saf
   await expect(page.getByRole("heading", { name: "Prova pausada" })).toBeFocused();
   await expect(page.getByRole("navigation", { name: "Estudo", exact: true })).toBeVisible();
   await page.getByRole("button", { name: "Continuar prova" }).click();
-  await expect(page.getByText("Questão 1 de 20")).toBeVisible();
+  // O título também aparece na pausa; só o botão de pausar mostra que o servidor retomou a prova.
+  await expect(page.getByRole("button", { name: "Pausar prova" })).toBeVisible();
   // Recarregar (ou fechar) a página pede confirmação, pausa e não perde nada.
   page.on("dialog", (dialog) => void dialog.accept());
   await page.reload();
@@ -132,7 +133,7 @@ test("a student takes the full edition exam with a countdown, pauses, leaves saf
   await offer.getByRole("button", { name: "Retomar agora" }).click();
   await expect(page.getByRole("heading", { name: "Prova pausada" })).toBeVisible();
   await page.getByRole("button", { name: "Continuar prova" }).click();
-  await expect(page.getByText("Questão 1 de 20")).toBeVisible();
+  await expect(page.getByRole("button", { name: "Pausar prova" })).toBeVisible();
 
   // Pelo mapa, cada D deve carregar seu próprio conteúdo, não reaproveitar D1.
   for (let number = 1; number <= 5; number++) {
