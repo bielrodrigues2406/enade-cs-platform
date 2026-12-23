@@ -16,7 +16,8 @@ type Run = { option?: string; blocks: Block[] };
 /** Tiras com as palavras recompostas na largura disponível. */
 export const reflowedStrips = (layout: PageLayout): Strip[] => optionRuns(layout.blocks)
   .map(({ option, blocks }) => {
-    const sheet = cropSheet({ ...layout, blocks }).blocks;
+    const [first, ...others] = cropSheet({ ...layout, blocks }).blocks;
+    const sheet = [option && first.kind === "figure" ? { ...first, bubble: bubbleIn(blocks[0], first.box) } : first, ...others];
     return { option, blocks: sheet, reach: Math.max(...sheet.map(blockWidth)) };
   });
 
@@ -56,13 +57,13 @@ function optionRuns(blocks: Block[]): Run[] {
   return runs;
 }
 
-/** A letra é a primeira palavra da alternativa. */
+/** A letra é a primeira palavra da alternativa. Numa figura, quem diz onde ela está é o mapa. */
 function bubbleIn(block: Block, band: Box): Bubble | undefined {
-  if (block.kind === "figure") return undefined;
-  const [letter] = block.words;
+  const letter = block.kind === "figure" ? block.letter : block.words[0];
+  if (!letter) return undefined;
   const width = band.right - band.left, height = band.bottom - band.top;
   return {
-    left: letter.left / width * 100, top: (letter.top - band.top) / height * 100,
+    left: (letter.left - band.left) / width * 100, top: (letter.top - band.top) / height * 100,
     width: (letter.right - letter.left) / width * 100, height: (letter.bottom - letter.top) / height * 100,
   };
 }

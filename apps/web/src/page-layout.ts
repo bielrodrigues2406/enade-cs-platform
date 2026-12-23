@@ -27,6 +27,8 @@ export type Figure = Box & {
   kind: "figure"; before: number;
   /** Só para a linha inteira no meio de código, que acompanha o recuo das vizinhas. */
   indent: number;
+  /** Onde está a letra impressa, quando a alternativa inteira é uma figura. */
+  letter?: Box;
 };
 export type Block = (Paragraph | Figure) & {
   /** Letra da alternativa a que o bloco pertence. Só o mapa da página sabe (ADR-024). */

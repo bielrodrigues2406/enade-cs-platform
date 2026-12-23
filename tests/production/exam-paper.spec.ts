@@ -15,7 +15,7 @@ const QUESTION = `/enade/computacao/${YEAR}-bacharelado/q1`;
 const MAP = "/api/page-maps/" + "d".repeat(64) + ".json";
 const CROP = { url: "/api/question-images/" + "d".repeat(64) + ".webp", width: 1200, height: 760, page: 1, map: MAP };
 const NOTES = { credit: "Amostra TEST ONLY", byLetter: { B: "TEST ONLY: a B troca a causa pelo efeito." } };
-type PageMap = { width: number; height: number; xHeight: number; blocks: { option?: string }[] };
+type PageMap = { width: number; height: number; xHeight: number; blocks: { box: number[]; words?: number[][]; option?: string }[] };
 
 const pool = new Pool({ connectionString: process.env.DATABASE_URL });
 let api: ApiServer, printed: Buffer, map: PageMap;
@@ -117,6 +117,18 @@ for (const width of [390, 1440]) {
     expect(errors).toEqual([]);
   });
 }
+
+test("na alternativa que é uma figura, o círculo do aluno cai sobre a letra impressa", async ({ page }) => {
+  const figures = { ...map, blocks: map.blocks.map(({ words, ...block }) => block.option ? { ...block, kind: "figure", letter: words![0].slice(0, 4) } : { ...block, words }) };
+  await open(page, 390, figures);
+  await letter(page, "B").check({ force: true });
+  const drawn = (await paper(page).locator(".student").boundingBox())!;
+  const figure = (await paper(page).locator("app-paper-option.chosen .figure").boundingBox())!;
+  const { box, letter: [left, top, right, bottom] } = figures.blocks.find(({ option }) => option === "B")! as { box: number[]; letter: number[] };
+  const scale = figure.width / (box[2] - box[0]);
+  expect(Math.abs(drawn.x + drawn.width / 2 - (figure.x + ((left + right) / 2 - box[0]) * scale))).toBeLessThan(4);
+  expect(Math.abs(drawn.y + drawn.height / 2 - (figure.y + ((top + bottom) / 2 - box[1]) * scale))).toBeLessThan(4);
+});
 
 test("o teclado marca, risca e confirma, e o gabarito só chega com a resposta", async ({ page }) => {
   const bodies: string[] = [];

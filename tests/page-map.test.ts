@@ -63,12 +63,29 @@ test("ENADE 2017 Q9: alternativas desenhadas lado a lado não têm letra localiz
   assert.equal(locatesOptions(pages.map((page: Page) => read(page)!), 5), false);
 });
 
+test("ENADE 2014: na alternativa que é uma figura, a caneta cai sobre a letra impressa nos dois formatos da folha", () => {
+  const { pages } = documents.find(({ document }) => document === "enade-2014-bacharelado-exam");
+  for (const page of pages as Page[]) {
+    const layout = read(page)!;
+    assert.ok(locatesOptions([layout], 5), page.question);
+    for (const strips of [printedStrips(layout), reflowedStrips(layout)]) {
+      for (const { option, blocks: [figure] } of strips.filter(({ option }) => option)) {
+        assert.ok(figure.kind === "figure" && figure.bubble, `${page.question} ${option}`);
+        const { box, bubble } = figure, width = box.right - box.left, height = box.bottom - box.top;
+        const left = box.left + bubble.left / 100 * width, top = box.top + bubble.top / 100 * height;
+        const found = [left, top, left + bubble.width / 100 * width, top + bubble.height / 100 * height].map(Math.round);
+        assert.deepEqual(found, page.blocks.find(block => block.option === option).letter, `${page.question} ${option}`);
+      }
+    }
+  }
+});
+
 const valid = () => ({
   width: 100, height: 60, xHeight: 8,
   blocks: [
     { kind: "heading", box: [0, 0, 50, 10] },
     { kind: "text", box: [0, 12, 90, 24], indent: 0, hanging: 0, words: [[0, 12, 40, 22, 20, 6], [46, 12, 90, 24, 20, 0]] },
-    { kind: "figure", box: [10, 30, 90, 58], option: "A" },
+    { kind: "figure", box: [10, 30, 90, 58], option: "A", letter: [10, 40, 18, 48] },
   ],
 });
 const change = (edit: (map: any) => void) => { const map = valid(); edit(map); return readPageMap(map, { width: 100, height: 60 }); };
@@ -87,6 +104,8 @@ test("um mapa com qualquer medida impossível é recusado inteiro", () => {
     "caixa invertida": map => { map.blocks[2].box = [90, 30, 10, 58]; },
     "tipo desconhecido": map => { map.blocks[2].kind = "html"; },
     "letra desconhecida": map => { map.blocks[2].option = "F"; },
+    "letra impressa fora da página": map => { map.blocks[2].letter[2] = 101; },
+    "letra impressa sem alternativa": map => { delete map.blocks[2].option; },
     "texto sem palavras": map => { map.blocks[1].words = []; },
     "palavra com texto no lugar de medida": map => { map.blocks[1].words[0][4] = "20"; },
     "palavra sem linha de base": map => { map.blocks[1].words[0].length = 4; },

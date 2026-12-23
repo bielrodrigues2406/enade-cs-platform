@@ -11,6 +11,8 @@ fieldset { min-width: 0; margin: 0; padding: 0; border: 0; }
 .page + .page { margin-top: 1em; }
 /* As alternativas usam a margem da folha para o círculo da caneta e o destaque. */
 .reflowed app-paper-option { margin-block: 2px; }
+/* Alternativa de várias linhas não encosta na vizinha; a de uma linha já tem a altura do toque. */
+.reflowed app-paper-option app-printed-blocks { margin-block: .35em; }
 .statement { margin-bottom: .5em; }
 :host(.printed) .statement { margin-bottom: 0; }
 .page app-paper-option { margin-inline: -8px; padding-inline-start: 8px; }
