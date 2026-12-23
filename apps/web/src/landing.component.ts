@@ -124,6 +124,7 @@ export class LandingComponent implements OnInit, OnChanges, OnDestroy {
   readonly signedIn = input(false);
   /** Clique comum numa capa, numa prateleira ou num curso: a aplicação navega sem recarregar. */
   readonly navigate = output<string>();
+  readonly share = output<string>();
   /** "Abrir o banco de questões". */
   readonly start = output<void>();
   readonly resume = output<string>();

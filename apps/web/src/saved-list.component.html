@@ -52,5 +52,11 @@
       }
       <p>As marcações ficam neste navegador.</p>
     </div>
+    @if (shareable().length) {
+      <div class="share">
+        <button type="button" class="outline" (click)="shareAsList(list)">Compartilhar como lista</button>
+        @if (shareable().length > shareLimit) { <p>A lista leva até {{ shareLimit }} questões, a partir das que você salvou primeiro.</p> }
+      </div>
+    }
   }
 </dialog>

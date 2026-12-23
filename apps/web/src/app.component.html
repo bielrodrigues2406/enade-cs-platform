@@ -110,7 +110,7 @@
                 [course]="activeTrackViewId"
                 [program]="tracks.program()"
                 [signedIn]="session().mode === 'account'"
-                (navigate)="openPublicPath($event)"
+                (navigate)="openPublicPath($event)" (share)="openList($event)"
                 (settled)="publicPageSettled($event)"
                 (start)="studyFromTrack({ trackId: activeTrackViewId })"
                 (area)="studyFromTrack({ trackId: activeTrackViewId, area: $event })"
@@ -162,6 +162,13 @@
             } @placeholder {
               <p role="status">Carregando o gabarito…</p>
             }
+          } @else if (listView()) {
+            @defer (on immediate) {
+              <app-shared-list (navigate)="openPublicPath($event)" (launch)="openChosenPractice($event, 'list')"
+                (practices)="openPractice('treino')" (browse)="back()" (busy)="practiceBusy.set($event)" />
+            } @placeholder {
+              <p role="status">Abrindo a lista…</p>
+            }
           } @else if (studyView() === "conquistas") {
             @defer (on immediate) {
               <app-progress (study)="back()" />
@@ -198,7 +205,7 @@
             @defer (on immediate) {
               <app-exam
                 [section]="practiceSection()"
-                [fromBank]="catalog.fromBank()" (returnToBank)="returnToBank()"
+                [origin]="catalog.practiceOrigin()" (returnToOrigin)="returnToPracticeOrigin()"
                 [trackId]="tracks.activeTrackId()"
                 [requestedEditionId]="requestedEditionId()"
                 [attemptId]="practiceAttemptId()"
@@ -237,7 +244,7 @@
               <app-landing
                 [tracks]="tracks.tracks()"
                 (ready)="publicPageShown()"
-                (navigate)="openPublicPath($event)"
+                (navigate)="openPublicPath($event)" (share)="openList($event)"
                 (resume)="resumeEdition($event)"
                 (start)="back()"
                 (register)="openAccount('register')"
@@ -293,7 +300,7 @@
                   } @else {
                     <h1>Banco <i>de questões</i></h1>
                   }
-                  @defer (on immediate) { <app-saved-list (navigate)="openPublicPath($event)" (browse)="catalogSearch.focus()" /> }
+                  @defer (on immediate) { <app-saved-list (navigate)="openPublicPath($event)" (share)="openList($event)" (browse)="catalogSearch.focus()" /> }
                 </div>
                 <div class="catalog-reach">
                   @defer (on immediate) {
@@ -559,6 +566,7 @@
               <button type="button" class="text-button" (click)="back()">Todas as questões</button>
               <button type="button" class="text-button" (click)="openPractice('treino')">Treinos e simulados</button>
               <button type="button" class="text-button" (click)="openPractice('provas')">Provas completas</button>
+              <a href="/lista" (click)="followSection($event, 'lista')">Montar lista para a turma</a>
               <button type="button" class="text-button" (click)="openReview()">Revisar o que errei</button>
               @if (capabilities().discursive) {
                 <button type="button" class="text-button" (click)="openDiscursive()">Questões discursivas</button>

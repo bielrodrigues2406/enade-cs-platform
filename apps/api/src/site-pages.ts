@@ -1,3 +1,4 @@
+import { examCovers } from "./exam-covers.js";
 import type { PageResolver, ServerPage } from "./page-head.js";
 import type { PublicCatalog } from "./public-catalog.js";
 import { editionPage, missingPage, questionPage, trackPage } from "./public-page-html.js";
@@ -18,7 +19,7 @@ export function sitePages(
     const [available, current] = await Promise.all([tracks(), catalog()]);
     if (path === "/") return landing(available, current);
     const track = available.find((candidate) => candidate.path === normalized);
-    if (track) return trackPage(track, current.tracks.find((candidate) => candidate.id === track.id), origin);
+    if (track) return trackPage(track, current.tracks.find((candidate) => candidate.id === track.id), origin, (await examCovers()).byExam);
     const match = matchPublicPath(current, normalized);
     const page = match && await publicPage(match, origin);
     if (page) return page;
@@ -28,7 +29,7 @@ export function sitePages(
 }
 
 async function publicPage(match: PublicPageMatch, origin: string): Promise<ServerPage | null> {
-  if (match.kind === "edition") return editionPage(match, origin);
+  if (match.kind === "edition") return editionPage(match, origin, (await examCovers()).byExam);
   const question = await loadPublicQuestion(match.track, match.edition, match.index);
   return question && questionPage(question, origin);
 }

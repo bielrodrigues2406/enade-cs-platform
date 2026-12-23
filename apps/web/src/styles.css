@@ -1321,7 +1321,7 @@ fieldset:disabled .option:active {
 }
 .account-success {
   background: var(--color-accent-soft);
-  border-left: 3px solid var(--color-accent);
+  border-radius: var(--radius-md);
   padding: 12px 18px;
   margin-bottom: 25px;
   font-size: var(--text-md);
@@ -2832,7 +2832,7 @@ app-question-content { display: block; }
   max-width: var(--measure-reading);
   margin: var(--space-3) 0;
   padding: var(--space-3) var(--space-4);
-  border-left: 3px solid var(--color-warning-border);
+  border-radius: var(--radius-md);
   background: var(--color-warning-bg);
   color: var(--color-text);
   font-size: var(--text-sm);
@@ -2999,7 +2999,7 @@ app-question-content { display: block; }
 .admin-notice {
   margin: var(--space-4) 0 0;
   padding: var(--space-3) var(--space-4);
-  border-left: 3px solid var(--color-success-border);
+  border-radius: var(--radius-md);
   background: var(--color-success-bg);
 }
 .admin-pending {
@@ -3497,8 +3497,7 @@ button.danger:hover {
 
 /* 5. Cartões sobem um pouco ao passar o mouse. Treino, cronômetro, resultado
    e diálogo de finalizar animam em exam.component.css (carregado sob demanda). */
-.todo-card,
-.edition-card {
+.todo-card {
   position: relative;
   transition:
     transform var(--spring-snappy-duration) var(--spring-snappy),
@@ -3506,8 +3505,7 @@ button.danger:hover {
     background-color 200ms var(--ease-out);
 }
 @media (hover: hover) {
-  .todo-card:hover,
-  .edition-card:hover {
+  .todo-card:hover {
     z-index: 1;
     transform: translateY(-2px);
     box-shadow: 0 12px 28px -16px color-mix(in srgb, var(--color-text) 40%, transparent);
@@ -3518,8 +3516,7 @@ button.danger:hover {
   .option-row.is-wrong .option {
     animation-name: fade-only;
   }
-  .todo-card:hover,
-  .edition-card:hover {
+  .todo-card:hover {
     transform: none;
   }
 }
@@ -3566,7 +3563,7 @@ button.danger:hover {
   letter-spacing: -.05em;
   margin-block: 0 var(--space-3);
 }
-.page-intro h1 i { font: italic 470 1em/1.08 var(--font-reading); color: var(--color-study); }
+.page-intro h1 i, .catalog-intro h1 i { font: italic 470 1em/1.08 var(--font-reading); color: var(--color-study); }
 .page-intro > p:last-child { max-width: 60ch; font-size: var(--text-base); line-height: 1.5; }
 @media (prefers-reduced-motion: no-preference) {
   .page-intro, .return-home, .notebook-heading { animation: opening 220ms var(--ease-out); }

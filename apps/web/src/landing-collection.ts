@@ -132,6 +132,29 @@ export function buildShelves(tracks: readonly ExamTrack[], collection: ShelfInde
   });
 }
 
+/** Uma linha da estante: um curso da trilha, os cadernos divididos ou a trilha inteira. */
+export type ShelfLine = { id: string; name: string; detail: string | null; path: string | null; books: readonly ShelfBook[] };
+
+/**
+ * As provas de uma trilha separadas por curso, na ordem de GET /api/tracks. Os
+ * cadernos que vários cursos dividiam vêm no fim. Sem divisão por curso, a
+ * trilha é uma linha só, sem nome próprio.
+ */
+export function shelfLines({ track, books }: Shelf): ShelfLine[] {
+  const programs = track.programs ?? [];
+  if (!programs.length) return [{ id: track.id, name: "", detail: null, path: null, books }];
+  const lines: ShelfLine[] = programs.map((program) => ({
+    id: program.id,
+    name: program.name,
+    detail: program.degree,
+    path: `${track.path}?curso=${program.id}`,
+    books: books.filter((book) => program.paths.includes(book.path)),
+  }));
+  const common = books.filter((book) => !programs.some((program) => program.paths.includes(book.path)));
+  if (common.length) lines.push({ id: "comuns", name: "Cadernos comuns", detail: "Uma prova para vários cursos", path: null, books: common });
+  return lines.filter((line) => line.books.length);
+}
+
 export function collectionFacts(shelves: readonly Shelf[]): CollectionFacts | null {
   if (!shelves.length) return null;
   return {

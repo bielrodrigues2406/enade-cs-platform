@@ -1,6 +1,6 @@
 # Quadro de trabalho
 
-Atualizado em 21/12/2026. Regras em [COLLABORATION.md](COLLABORATION.md) (fluxo rápido, D34). Aqui ficam só as tarefas ativas, as reservas de migration e as decisões de Gabriel. Cada entrega fica registrada na descrição do seu PR; não há diário. O quadro e o diário até 19/12/2026 estão em [archive/WORKBOARD-ate-2026-12-19.md](archive/WORKBOARD-ate-2026-12-19.md).
+Atualizado em 22/12/2026. Regras em [COLLABORATION.md](COLLABORATION.md) (fluxo rápido, D34). Aqui ficam só as tarefas ativas, as reservas de migration e as decisões de Gabriel. Cada entrega fica registrada na descrição do seu PR; não há diário. O quadro e o diário até 19/12/2026 estão em [archive/WORKBOARD-ate-2026-12-19.md](archive/WORKBOARD-ate-2026-12-19.md).
 
 Status: `pronta` · `em andamento` · `bloqueada` · `backlog`. O PR da tarefa tira a linha do quadro; o que está em revisão aparece na lista de PRs abertos.
 
@@ -8,6 +8,8 @@ Status: `pronta` · `em andamento` · `bloqueada` · `backlog`. O PR da tarefa t
 
 | ID | Tarefa | Dono | Status | Depende de | PR / branch |
 | --- | --- | --- | --- | --- | --- |
+| DIR-1 | Direção de produto e design: visita, três formas de ler a questão, inventário de telas, fechamento de Computação e tese ([resumo](reviews/direcao/README.md)). Ordem de integração sugerida no resumo; a primeira é o PR de `codex/previa-da-questao` | Claude · revisão: Codex | em revisão | — | — |
+| DIR-2 | Telas do estudo: prévia do servidor, estante e Provas com uma linha por curso, Treino em uma frase, oficiais primeiro no Banco, Flashcards em lista e lista de questões por link ([ADR-023](ADR-023-question-list-link.md)). Concorrentes, próximas provas e e-mail em [mercado e próximas frentes](reviews/direcao/mercado-e-proximas-frentes.md) | Claude · revisão: Codex | em revisão | PR #161 | — |
 | LEIT-1a | ADR-021 (leitura em blocos de texto puro na questão lógica, figuras recortadas a 300 DPI), migration 046, publicação e API; piloto ENADE 2021 Bacharelado com 32 das 33 objetivas (a Q22 fica com o recorte), sem conferência; a conferência vai para `held/` ([plano §6](DESIGN-CLOSE-PLAN.md#6-leit-1--ler-a-questão-no-celular)) | Claude | em revisão | — | [#145](https://github.com/bielrodrigues2406/enade-cs-platform/pull/145) |
 | LEIT-1b | Conferir o piloto de leitura bloco a bloco contra o PDF (quem extrai não confere, ADR-010) | Antigravity | backlog | LEIT-1a | — |
 | LEIT-1c | Exibir os blocos conferidos como corpo de leitura abaixo de 768 px (≥ 16 px calculados), com "Ver original" a um toque e rótulo da ADR-010; desktop sem mudança | Codex · revisão: Claude | backlog | LEIT-1a; merge após LEIT-1b; D31 | — |
@@ -87,7 +89,7 @@ Decisões que mudam regra de produto ou o processo. Nenhum agente as altera; pro
 
 | ID | Decisão | Recomendação | Bloqueia |
 | --- | --- | --- | --- |
-| D2 | Provedor de e-mail para confirmação e recuperação de conta, ou seguir sem recuperação (limitação já informada no cadastro) | — | recuperação de conta; LGL-1 |
+| D2 | Provedor de e-mail para recuperar a conta, ou seguir sem recuperação (limitação já informada no cadastro). Recomendação: [Resend](reviews/direcao/mercado-e-proximas-frentes.md#e-mail-d2) | — | recuperação de conta; LGL-1 |
 | D30 | Onde ficam vídeos, PDFs e capturas pesadas | Release no próprio repositório (ex.: tag `revisoes-design`), fora do clone, ou o Drive. Depois, decidir se as branches de mídia podem ser apagadas: `git clone` baixa todas as branches | BIN-1 |
 | D31 | Leitura no celular (muda a forma de exibição da ADR-010, não a regra de fonte) | Abaixo de 768 px, com texto de leitura conferido, o texto estruturado vira o corpo de leitura e o original fica a um toque. Sem texto conferido, a questão fica como hoje. O desktop não muda | LEIT-1c |
 | D32 | Prazo do fechamento do design | Uma data-limite. O TEST-1 saiu em 18/12 e os PRs #117, #118 e #121 foram fechados em 19/12 | FECH-1 |

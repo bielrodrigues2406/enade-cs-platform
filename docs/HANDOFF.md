@@ -4,6 +4,8 @@ Leia antes: `AGENTS.md`, `docs/COLLABORATION.md` §6 (fluxo rápido), `docs/WORK
 
 ## 1. Estado atual
 
+- **22/12 · telas do estudo (DIR-2).** Provas por curso, Treino em uma frase, prévia do servidor no padrão atual e `/lista`, a lista de questões por link ([ADR-023](ADR-023-question-list-link.md)). Está em PR sobre o #161; nada foi publicado.
+- **21/12 · direção (DIR-1).** Comece pelo [resumo](reviews/direcao/README.md): o que muda na leitura no celular, a ordem dos PRs abertos e o que falta em [cada tela](reviews/direcao/telas.md). São propostas; nada foi publicado.
 - **19/12 · fluxo rápido (D34).** A pilha #128–#135 e o PERF-1 (#136) estão na `main` desde o #137 (`8a3b2dd`). Os PRs #117 a #126 foram fechados sem merge; as branches continuam no remoto. Desde esta data: PRs pequenos saídos da `main`, revisão pelo risco no próprio PR e merge com CI verde e aprovação, sem esperar Gabriel ([COLLABORATION §6](COLLABORATION.md#6-revisão-e-integração-fluxo-rápido-d34)). Deploy, publicação de conteúdo oficial, regras de produto e migrations que apagam dados continuam com Gabriel. O quadro tem só o que está ativo; o diário até 19/12 está no [arquivo](archive/WORKBOARD-ate-2026-12-19.md). O plano de fechamento do design, com o estado de cada item, está em [DESIGN-CLOSE-PLAN](DESIGN-CLOSE-PLAN.md).
 
 - [Decisão posterior a R2 e auditoria](reviews/int-1/AUDITORIA.md). No estudo livre, focar o título visível “✓ Você acertou.” ou “✕ Você errou.” acima das letras. A consulta da resposta não inicia outra tentativa. Revisão em branco pelo Caderno de erros quando a API indicar que chegou a hora.

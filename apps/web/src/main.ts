@@ -11,6 +11,7 @@ import { CatalogPreviewComponent } from "./catalog-preview.component";
 import { FamilyInk } from "./family-ink.service";
 import { SavedQuestions } from "./saved-questions";
 import { SavedListComponent } from "./saved-list.component";
+import { SharedListComponent } from "./shared-list.component";
 import { StudySession } from "./study-session";
 import { StudyResultComponent } from "./study-result.component";
 import { StudyReaderComponent } from "./study-reader.component";
@@ -55,7 +56,7 @@ import { hasPagePreview, revealApp, showPreviewRetry } from "./page-preview";
 import { TrackService } from "./track.service";
 import { supportsEnade2026Format, trackCapabilities, type ExamTrack } from "./exam-tracks";
 import { ChoiceDialogComponent, ChoiceService } from "./choice-dialog";
-import { requestPractice, type PracticeRequest } from "./practice-request";
+import { requestPractice, type PracticeOrigin, type PracticeRequest } from "./practice-request";
 import {
   ReviewComponent,
   type ReviewItem,
@@ -136,6 +137,7 @@ export type Question = Summary & {
     CatalogPracticeComponent,
     StudyReaderComponent,
     SavedListComponent,
+    SharedListComponent,
     StudyResultComponent,
     ServiceNoticeComponent,
     StudyNavigationComponent,
@@ -200,6 +202,7 @@ class App {
       case "treino": case "provas": this.openPractice(destination); break;
       case "discursivas": this.openDiscursive(); break;
       case "gabarito": this.openAnswerKey(); break;
+      case "lista": this.openList(SECTION_PATHS.lista); break;
       case "biblioteca": case "flashcards": case "conquistas": this.openStudy(destination); break;
       case "perfil": this.openProfile(); break;
       case "curadoria": this.openCuration(); break;
@@ -267,6 +270,8 @@ class App {
   discursiveView = signal(false);
   /** Gabarito do ENADE 2026: página pública, aberta também a visitantes. */
   answerKeyView = signal(false);
+  /** Lista de questões recebida por link (/lista#…). */
+  listView = signal(false);
   /** Página pública de uma trilha (/enade/computacao, /poscomp, /pnd/computacao…). */
   trackView = signal<string | null>(null);
   readonly openingTrack = computed(() => this.tracks.tracks().find(track => track.id === this.trackView()));
@@ -550,6 +555,7 @@ class App {
     if (this.trackView()) return "Trilha de exame";
     if (this.publicPage()) return "Prova oficial";
     if (this.answerKeyView()) return "Gabarito ENADE 2026";
+    if (this.listView()) return "Lista de questões";
     if (this.studyView()) return STUDY_LABELS[this.studyView()!];
     if (this.curationView()) return "Curadoria";
     if (this.practiceView()) return this.practiceSection() === "provas" ? "Provas completas" : "Treino parcial";
@@ -683,12 +689,22 @@ class App {
   }
   openCatalogPractice(id: string) {
     this.catalog.rememberFilters();
+    this.openChosenPractice(id, "bank");
+  }
+  /** Treino com questões escolhidas: guarda de onde veio, para a volta. */
+  openChosenPractice(id: string, origin: PracticeOrigin) {
     this.practiceSection.set("treino");
     this.openPracticeAttempt(id);
-    if (this.practiceAttemptId() === id) this.catalog.markPracticeFromBank();
+    if (this.practiceAttemptId() === id) this.catalog.markPracticeOrigin(origin);
   }
+  returnToPracticeOrigin() { if (this.catalog.practiceOrigin()) history.back(); else this.back(); }
 
-  returnToBank() { if (this.catalog.fromBank()) history.back(); else this.back(); }
+  /** Abre uma lista por link; as questões ficam depois do "#" (shared-list.ts). */
+  openList(address: string) {
+    if (this.navigationBusy()) return;
+    history.pushState(null, "", address);
+    void this.restoreCatalogNavigation();
+  }
 
   async restrictToArea(area: string) {
     this.catalog.area = area;
@@ -1008,6 +1024,7 @@ class App {
     this.profileView.set(destination === "perfil" && !this.accountView());
     this.discursiveView.set(destination === "discursivas");
     this.answerKeyView.set(destination === "gabarito");
+    this.listView.set(destination === "lista");
     this.studyView.set(destination === "biblioteca" || destination === "flashcards" || destination === "conquistas" ? destination : null);
     if (this.practiceView()) {
       this.practiceSection.set(destination === "provas" ? "provas" : "treino");
@@ -1202,10 +1219,11 @@ class App {
     if (location.pathname !== path) history.replaceState(null, "", path + location.search);
     this.currentAddress = location.pathname + location.search;
   }
-  /** Sai das páginas públicas (trilha, edição, questão); toda troca de tela passa por aqui. */
+  /** Sai das páginas públicas (trilha, edição, questão, lista); toda troca de tela passa por aqui. */
   private leavePublicPages() {
     // A edição libera a própria prévia ao sair, depois que open() pôde assumi-la.
     if (this.publicPage()?.kind !== "edition") this.questionLoader.reset();
+    this.listView.set(false);
     this.trackView.set(null);
     this.publicPage.set(null);
     this.publicQuestion.set(null);

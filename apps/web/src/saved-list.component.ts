@@ -3,6 +3,7 @@ import { requestJson } from "./api-request";
 import { SavedQuestions } from "./saved-questions";
 import { questionNumber, type Collection } from "./landing-collection";
 import { isPlainClick } from "./public-pages";
+import { LIST_LIMIT, listAddress } from "./shared-list";
 import { TrackService } from "./track.service";
 
 type Reference = { path: string; title: string; edition: string; label: string; number: number };
@@ -22,6 +23,8 @@ export class SavedListComponent {
   readonly canBrowse = input(true);
   readonly browse = output<void>();
   readonly navigate = output<string>();
+  /** Endereço de uma lista com as questões salvas. */
+  readonly share = output<string>();
   private readonly opened = signal(false);
   // Outra aba pode ter restaurado esta mesma versão.
   readonly removed = linkedSignal<ReadonlySet<string>, Removal | null>({
@@ -69,6 +72,16 @@ export class SavedListComponent {
     }
     return groups;
   });
+
+  /** Na ordem em que foram salvas; a mais antiga primeiro. */
+  readonly shareable = computed(() => this.groups().flatMap((group) => group.rows)
+    .flatMap((row) => row.item && !row.pending ? row.item.path : []).reverse());
+  readonly shareLimit = LIST_LIMIT;
+
+  shareAsList(dialog: HTMLDialogElement) {
+    dialog.close();
+    this.share.emit(listAddress({ title: "", questions: this.shareable() }));
+  }
 
   open(dialog: HTMLDialogElement) {
     this.saved.reload();

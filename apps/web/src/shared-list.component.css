@@ -1,0 +1,40 @@
+:host { display: block; max-width: 46rem; overflow-wrap: anywhere; }
+.start { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-4); margin-block: var(--space-5) var(--space-6); }
+.start p, .missing, .share p { margin: 0; color: var(--color-text-muted); font-size: var(--text-sm); line-height: 1.5; }
+.problem { margin-bottom: var(--space-5); padding: var(--space-3) var(--space-4); border-radius: var(--radius-md); background: var(--color-warning-bg); }
+.problem p { margin: 0; }
+.missing { margin-bottom: var(--space-4); }
+
+/* A ordem é de quem montou a lista: o número da linha é a posição, não a questão da prova. */
+.questions { counter-reset: position; margin: 0; padding: 0; list-style: none; border-top: 1px solid var(--color-border); }
+.questions li { counter-increment: position; border-bottom: 1px solid var(--color-border); }
+.questions a {
+  display: grid;
+  grid-template-columns: 2.25rem minmax(0, 1fr);
+  align-content: center;
+  min-height: 64px;
+  padding-block: var(--space-3);
+  color: var(--color-text);
+  text-decoration: none;
+}
+.questions a::before {
+  content: counter(position);
+  grid-row: span 2;
+  color: var(--color-study);
+  font: 650 var(--text-base)/1.5 var(--font-ui);
+  font-variant-numeric: tabular-nums;
+}
+.questions a:hover .title { text-decoration: underline; text-underline-offset: 3px; }
+.title { font: 540 var(--text-lg)/1.35 var(--font-reading); text-wrap: pretty; }
+.origin { grid-column: 2; color: var(--color-text-muted); font-size: var(--text-sm); line-height: 1.45; }
+
+.share { margin-top: var(--space-8); }
+.share h2 { margin: 0 0 var(--space-3); font: 670 var(--text-lg)/1.2 var(--font-ui); letter-spacing: -0.02em; }
+.share label { display: block; margin-bottom: var(--space-1); font-size: var(--text-sm); font-weight: var(--weight-semibold); }
+.share form > div { display: flex; flex-wrap: wrap; gap: var(--space-2); margin-bottom: var(--space-3); }
+.share input { flex: 1 1 14rem; min-width: 0; min-height: 44px; }
+.manual { margin-bottom: var(--space-3); }
+.manual code { user-select: all; }
+
+.steps { display: grid; gap: var(--space-3); margin: var(--space-5) 0 var(--space-6); padding-left: 1.4em; line-height: 1.5; }
+.steps ::marker { color: var(--color-study); font-weight: 650; }

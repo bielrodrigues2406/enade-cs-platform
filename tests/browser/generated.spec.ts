@@ -83,10 +83,10 @@ test("figures appear where the prompt marks them, with alt text and the AI capti
 // Treino com geradas (07/11): a origem é escolhida com aviso, e cada gerada vem com o selo.
 test("practice can be set to generated questions only, with the AI notice and badge", async ({ page }) => {
   await page.goto("/treino");
-  await page.getByRole("radio", { name: /Só geradas por IA/ }).check();
+  await page.getByLabel("Origem das questões").selectOption("GENERATED");
   await expect(page.getByRole("note")).toContainText("Questões geradas por IA são identificadas e não têm revisão humana.");
   await page.getByLabel("Área do treino").selectOption("Algoritmos");
-  await page.getByRole("radio", { name: "5 questões" }).check();
+  await page.getByLabel("Quantidade de questões").selectOption({ label: "5 questões" });
   await page.getByRole("button", { name: "Começar treino" }).click();
   await expect(page.locator(".ai-flag").first()).toContainText("Gerada por IA");
   await expect(page.locator(".ai-flag").first()).toContainText("Não é de prova oficial.");

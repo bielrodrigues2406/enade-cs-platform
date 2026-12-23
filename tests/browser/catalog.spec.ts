@@ -17,6 +17,8 @@ const questionIds = Array.from({ length: 62 }, (_, index) =>
 );
 const versions = questionIds.map((id) => `${id}-v1`);
 const title = (number: number) => `${marker} · ${String(number).padStart(3, "0")}`;
+/** Título na posição do banco: as duas provas oficiais (61 e 62) vêm antes das 60 autorais. */
+const listed = (position: number) => title(position <= 2 ? 60 + position : position - 2);
 const catalogUrl = (extra: Record<string, string> = {}) =>
   "/questoes?" + new URLSearchParams({ q: marker, ...extra });
 const pager = (page: Page) =>
@@ -136,7 +138,7 @@ test("catalog reaches beyond 50 and restores its selection through URL and brows
   }
   await expectList(page, 2);
   await expect(page.getByLabel("Buscar questão")).toHaveValue(marker);
-  await expect(page.getByRole("heading", { name: title(62), exact: true })).toBeVisible();
+  await expect(page.getByRole("heading", { name: listed(62), exact: true })).toBeVisible();
   await expect(pager(page).getByRole("button", { name: "Próxima", exact: true })).toBeDisabled();
   expect(new URL(page.url()).searchParams.get("page")).toBe("4");
   await page.reload();
@@ -232,26 +234,26 @@ test("voltar ao banco recupera a linha e o foco de teclado", async ({ page }) =>
 test("saved answer returns to its page and next question crosses the page boundary", async ({ page }) => {
   await page.goto(catalogUrl());
   await expectList(page, 20);
-  await page.getByRole("button", { name: `Resolver: ${title(20)}`, exact: true }).click();
+  await page.getByRole("button", { name: `Resolver: ${listed(20)}`, exact: true }).click();
   await expect(page.locator(".resolution-position")).toContainText("20 de 62");
   await page.getByRole("radio", { name: /^Alternativa [A-E]: TEST ONLY alternativa A$/ }).check();
   await page.getByRole("button", { name: "Confirmar resposta", exact: true }).click();
   await expect(page.locator("app-correction .letters")).toBeVisible();
   // A failed question request at the boundary must retain the previous page,
   // question and saved feedback, so a retry cannot silently skip an item.
-  const nextQuestionRoute = `**/api/questions/${versions[20]}`;
+  const nextQuestionRoute = `**/api/questions/${versions[18]}`;
   await page.route(nextQuestionRoute, route => route.fulfill({
     status: 503, contentType: "application/json",
     body: JSON.stringify({ message: "TEST ONLY falha ao abrir a próxima questão." }),
   }));
   await page.getByRole("button", { name: /Próxima questão/ }).click();
   await expect(page.getByRole("alert")).toContainText("O Caderno está temporariamente indisponível.");
-  await expect(page.getByRole("heading", { name: title(20), exact: true })).toBeVisible();
+  await expect(page.getByRole("heading", { name: listed(20), exact: true })).toBeVisible();
   await expect(page.locator(".resolution-position")).toContainText("20 de 62");
   expect(new URL(page.url()).searchParams.has("page")).toBe(false);
   await page.unroute(nextQuestionRoute);
   await page.getByRole("button", { name: /Próxima questão/ }).click();
-  await expect(page.getByRole("heading", { name: title(21), exact: true })).toBeVisible();
+  await expect(page.getByRole("heading", { name: listed(21), exact: true })).toBeVisible();
   await expect(page.locator(".resolution-position")).toContainText("21 de 62");
   expect(new URL(page.url()).searchParams.get("page")).toBe("2");
   await page.getByRole("button", { name: "Voltar ao banco", exact: true }).click();
@@ -261,7 +263,7 @@ test("saved answer returns to its page and next question crosses the page bounda
   await page.reload();
   await expect(pager(page)).toContainText("Página 2 de 4");
   await pager(page).getByRole("button", { name: "Anterior", exact: true }).click();
-  await page.getByRole("button", { name: `Revisar: ${title(20)}`, exact: true }).click();
+  await page.getByRole("button", { name: `Revisar: ${listed(20)}`, exact: true }).click();
   await expect(page.locator(".verdict")).toHaveAccessibleName("Você acertou.");
 });
 
@@ -357,5 +359,6 @@ test("home counts the full collection and suggests an unanswered item beyond the
   await expect(pager(page)).toContainText("Página 2 de 3");
   await navigateTo(page, "Início");
   await page.getByRole("button", { name: `Continuar com: ${suggested[0].title}`, exact: true }).click();
-  await expect(page.getByRole("heading", { name: "Questão 1", exact: true })).toBeVisible();
+  const heading = suggested[0].origin === "OFFICIAL" ? `Questão ${suggested[0].questionNumber}` : suggested[0].title;
+  await expect(page.getByRole("heading", { name: heading, exact: true })).toBeVisible();
 });

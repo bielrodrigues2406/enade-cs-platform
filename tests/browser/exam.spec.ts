@@ -45,9 +45,9 @@ async function start(page: Page, size = 10) {
   await page.goto("/treino");
   await expect(page.getByRole("heading", { name: "Treino parcial", exact: true })).toBeVisible();
   await expect(page.getByLabel("Área do treino")).toBeVisible();
-  await page.getByRole("radio", { name: /Oficiais e autorais/ }).check();
+  await page.getByLabel("Origem das questões").selectOption({ label: "oficiais e autorais" });
   await page.getByLabel("Área do treino").selectOption(area);
-  await page.getByRole("radio", { name: `${size} questões`, exact: true }).check();
+  await page.getByLabel("Quantidade de questões").selectOption({ label: `${size} questões` });
   const started = page.waitForResponse((response) => new URL(response.url()).pathname === "/api/practice" && response.request().method() === "POST");
   await page.getByRole("button", { name: "Começar treino", exact: true }).click();
   const response = await started;
@@ -154,8 +154,9 @@ test("treino com uma origem informa a disponibilidade sem pedir uma escolha", as
     await route.fulfill({ response, json: { ...data, ...data.officialOnly, generated: null } });
   });
   await page.goto("/treino");
-  await expect(page.locator("p.practice-source")).toHaveText(/\d+ quest(ão oficial|ões oficiais)/);
-  await expect(page.getByRole("group", { name: "Origem das questões" })).toHaveCount(0);
+  await expect(page.locator("#practice-availability")).toHaveText(/\d+ quest(ão disponível|ões disponíveis)/);
+  await expect(page.locator(".practice-sentence")).toContainText("só oficiais");
+  await expect(page.getByLabel("Origem das questões")).toHaveCount(0);
   await page.getByLabel("Área do treino").selectOption("Segurança");
   await expect(page.locator("#practice-availability")).toHaveText("Nenhuma questão disponível nesta área. Escolha outra área.");
   await expect(page.getByRole("button", { name: "Começar treino", exact: true })).toBeDisabled();
@@ -163,20 +164,20 @@ test("treino com uma origem informa a disponibilidade sem pedir uma escolha", as
 
 test("partial practice shows real availability and blocks sizes without enough published content", async ({ page }) => {
   await page.goto("/treino");
-  await expect(page.getByRole("radio", { name: "20 questões", exact: true })).toBeChecked();
+  await expect(page.getByLabel("Quantidade de questões").locator("option:checked")).toHaveText("20 questões");
   await page.getByLabel("Área do treino").selectOption("Segurança");
   // Área sem questões: nenhum tamanho é oferecido e não dá para começar.
-  await expect(page.getByRole("group", { name: "Quantidade de questões" }).getByRole("radio")).toHaveCount(0);
+  await expect(page.getByLabel("Quantidade de questões")).toHaveCount(0);
   await expect(page.getByRole("button", { name: "Começar treino", exact: true })).toBeDisabled();
   await expect(page.locator("#practice-availability")).toHaveText("Nenhuma questão disponível. Escolha outra área ou origem.");
   await expect(page.getByText(/Escolha uma quantidade menor/)).toHaveCount(0);
-  await expect(page.getByRole("radio", { name: /Só oficiais/ })).toBeChecked();
+  await expect(page.getByLabel("Origem das questões").locator("option:checked")).toHaveText("só oficiais");
   await page.getByLabel("Área do treino").selectOption(area);
   await expect(page.locator("#practice-availability")).toContainText("1 questão disponível");
   await expect(page.locator(".practice-source-notice")).toHaveCount(0);
-  await page.getByRole("radio", { name: /Oficiais e autorais/ }).check();
+  await page.getByLabel("Origem das questões").selectOption({ label: "oficiais e autorais" });
   await page.getByLabel("Área do treino").selectOption(area);
-  await expect(page.getByRole("radio", { name: "30 questões", exact: true })).toBeEnabled();
+  await expect(page.getByLabel("Quantidade de questões").getByRole("option", { name: "30 questões" })).toBeEnabled();
   await navigateTo(page, "Caderno de erros");
   await expect(page).toHaveURL(/\/caderno$/);
   await page.reload();
@@ -268,9 +269,9 @@ test("the result rebuilds a practice with the misses, and areas offer a timed si
 test("the rhythm prompt waits six active minutes and marks before advancing, once per question", async ({ page }) => {
   await page.clock.install();
   await page.goto("/treino");
-  await page.getByRole("radio", { name: /Oficiais e autorais/ }).check();
+  await page.getByLabel("Origem das questões").selectOption({ label: "oficiais e autorais" });
   await page.getByLabel("Área do treino").selectOption(area);
-  await page.getByRole("radio", { name: "10 questões", exact: true }).check();
+  await page.getByLabel("Quantidade de questões").selectOption({ label: "10 questões" });
   await page.getByRole("checkbox", { name: /Com cronômetro:/ }).check();
   await page.getByRole("button", { name: "Começar simulado", exact: true }).click();
   await expect(map(page)).toBeVisible();

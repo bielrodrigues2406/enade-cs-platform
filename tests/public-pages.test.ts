@@ -139,11 +139,16 @@ const noSecrets = (text: string, where: string) => {
   for (const secret of SECRET_TEXTS) assert.ok(!text.includes(secret), `${where}: ${secret}`);
 };
 
-test("the track page lists its public editions in the preview", async () => {
+test("the track page gives one row to each course, with a link per year", async () => {
   const html = await page("/enade/computacao");
   const preview = previewOf(html);
-  assert.ok(preview.includes(`<a href="${BACH}">ENADE Computação ${YEAR} · Bacharelado</a> <span class="pp-note">3 questões objetivas</span>`));
-  assert.ok(preview.includes(`<a href="${LIC}">ENADE Computação ${YEAR} · Licenciatura</a> <span class="pp-note">3 questões objetivas</span>`));
+  assert.match(preview, /<h1><span class="pp-family">ENADE Computação<\/span> Qual é o seu curso\?<\/h1>/);
+  const rows = preview.match(/<ul class="pp-ledger pp-courses">(.*?)<\/ul>/s)![1].split("</li>");
+  for (const [path, degree] of [[BACH, "Bacharelado"], [LIC, "Licenciatura"]]) {
+    const row = rows.find((candidate) => candidate.includes(`href="${path}"`))!;
+    assert.ok(row.includes(`<small>${degree}</small>`), degree);
+    assert.ok(row.includes(`<a href="${path}" aria-label="ENADE Computação ${YEAR} · ${degree}, 3 questões objetivas">${YEAR}</a>`), degree);
+  }
   assert.deepEqual(breadcrumbOf(html), [["Caderno", `${ORIGIN}/`], ["ENADE Computação", `${ORIGIN}/enade/computacao`]]);
   assert.match(html, /<app-root ngCspNonce="[^"]+" hidden><\/app-root>/, "a web carrega oculta, atrás da prévia");
 });
@@ -156,6 +161,9 @@ test("an edition page lists only its published official questions", async () => 
   const preview = previewOf(html);
   const questions = [...preview.matchAll(/<a href="([^"]+)"><span class="pp-number">/g)].map((match) => match[1]);
   assert.deepEqual(questions, [`${BACH}/q1`, `${BACH}/q2`, `${BACH}/q3`], "o rascunho fica fora");
+  assert.deepEqual([...preview.matchAll(/<li><a href="[^"]+" aria-label="Questão (\d+), [^"]+">/g)].map((match) => match[1]), ["1", "2", "3"],
+    "o mapa segue a numeração da prova");
+  assert.ok(preview.includes(`<a class="pp-start" href="${BACH}/q1">Começar na questão 01 →</a>`));
   assert.ok(preview.includes('<span class="pp-note">TEST ONLY PUBLIC enunciado com &lt;script&gt;alert(1)&lt;/script&gt; &amp; código: int x = 1; Qual é o valor de x?</span>'),
     "o trecho da lista tira o marcador de código e escapa o texto");
   assert.ok(preview.includes("Gabarito publicado (PDF)"), "o gabarito TEST ONLY é o único publicado");

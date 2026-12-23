@@ -1,7 +1,7 @@
 import { openEdition } from "./open-edition";
 import { Component, computed, input, output } from "@angular/core";
 import { isPlainClick } from "./public-pages";
-import { plural, shelfNote, type Shelf, type ShelfBook } from "./landing-collection";
+import { plural, shelfLines, shelfNote, type Shelf, type ShelfBook, type ShelfLine } from "./landing-collection";
 
 /** Atraso da onda que acende os traços: da esquerda para a direita, capa a capa. */
 const WAVE_BOOK_MS = 28;
@@ -9,7 +9,7 @@ const WAVE_TICK_MS = 3;
 
 /**
  * Estantes da página inicial: uma capa oficial por prova, em prateleiras por
- * trilha. A busca acende as capas que têm questões sobre o assunto, marca na
+ * trilha e, dentro dela, uma linha por curso. A busca acende as capas que têm questões sobre o assunto, marca na
  * faixa de traços onde elas estão no caderno e leva a capa à primeira delas.
  */
 @Component({
@@ -35,6 +35,7 @@ export class CoverShelfComponent {
     new Map([...(this.hits() ?? new Map()).entries()].map(([path, numbers]) => [path, new Set(numbers)])));
 
   readonly note = shelfNote;
+  readonly lines = computed(() => new Map(this.shelves().map((shelf) => [shelf, shelfLines(shelf)])));
 
   visible(shelf: Shelf): boolean {
     const scope = this.scope();
@@ -45,6 +46,11 @@ export class CoverShelfComponent {
   empty(shelf: Shelf): boolean {
     const shown = this.shelves().filter((item) => this.visible(item)).length;
     return this.searching() && shown > 1 && !shelf.books.some((book) => this.found(book).length);
+  }
+
+  /** A busca recolhe as linhas dos cursos em que o assunto não caiu. */
+  missed(line: ShelfLine): boolean {
+    return this.searching() && !line.books.some((book) => this.found(book).length);
   }
 
   found(book: ShelfBook): readonly number[] {

@@ -449,6 +449,60 @@ test("treino da busca mantém as duas provas na correção, na volta e ao refaze
   expect(errors).toEqual([]);
 });
 
+test("questões salvas viram uma lista por link, e quem recebe resolve na mesma ordem", async ({ page, browser }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  const errors = watchErrors(page);
+  await page.addInitScript(() => Object.defineProperty(navigator, "clipboard", {
+    value: { writeText: async (text: string) => { document.documentElement.dataset.copied = text; } },
+  }));
+  const chosen = ["/enade/computacao/2091-bacharelado/q2", "/poscomp/2090/q1"];
+  for (const path of chosen) {
+    await page.goto(ORIGIN + path);
+    await page.getByRole("button", { name: "Salvar questão" }).click();
+  }
+  await page.goto(ORIGIN + "/questoes");
+  await page.getByRole("button", { name: /Questões salvas/ }).click();
+  await page.getByRole("button", { name: "Compartilhar como lista" }).click();
+  await expect(page.getByRole("heading", { name: "Lista de questões", level: 1 })).toBeVisible();
+  const name = page.getByLabel("Nome da lista");
+  await name.fill("Árvores & <b>aula 3</b>");
+  await name.press("Enter");
+  await expect(page.getByRole("button", { name: "Link copiado" })).toBeVisible();
+  // O nome vem de outra pessoa: entra como texto, nunca como marcação.
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Árvores & <b>aula 3</b>");
+  const link = await page.locator("html").getAttribute("data-copied");
+  expect(link).toMatch(/\/lista#t=.+&q=enade\/computacao\/2091-bacharelado:2;poscomp\/2090:1$/);
+
+  const guest = await browser.newContext({ viewport: { width: 1440, height: 900 } });
+  try {
+    const visitor = await guest.newPage();
+    const visitorErrors = watchErrors(visitor);
+    const sent: string[] = [];
+    visitor.on("request", (request) => sent.push(request.url() + (request.postData() ?? "")));
+    await visitor.goto(link! + ",99");
+    await expect(visitor.getByText("Uma questão deste link não está mais publicada.")).toBeVisible();
+    const items = visitor.getByRole("list", { name: "Questões da lista" }).getByRole("link");
+    expect(await items.evaluateAll((links) => links.map((item) => item.getAttribute("href")))).toEqual(chosen);
+    await visitor.getByRole("button", { name: "Resolver a lista" }).click();
+    await expect(visitor.locator("#practice-position")).toHaveText("Questão 1 de 2");
+    await expect(visitor.locator(".exam-bar-kicker")).toContainText("ENADE 2091");
+    // O nome dado à lista não sai do navegador.
+    expect(sent.filter((request) => decodeURIComponent(request).includes("aula 3"))).toEqual([]);
+    await visitor.goBack();
+    await expect(visitor).toHaveURL(link! + ",99");
+    await visitor.getByRole("button", { name: "Resolver a lista" }).click();
+    await expect(visitor.getByRole("alert")).toContainText("Você já tem um treino em andamento.");
+    await visitor.getByRole("button", { name: "Ver treino em andamento" }).click();
+    await expect(visitor).toHaveURL(/\/treino/);
+    expect(visitorErrors).toEqual([]);
+  } finally {
+    await guest.close();
+  }
+  await page.goto(ORIGIN + "/lista#q=nada");
+  await expect(page.getByRole("button", { name: "Escolher questões" })).toBeVisible();
+  expect(errors).toEqual([]);
+});
+
 test("treino da busca aceita setas e permite tentar de novo se a seleção falhar", async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 568 });
   await page.route("**/api/catalog/practice?*", route => route.fulfill({ status: 503 }), { times: 1 });

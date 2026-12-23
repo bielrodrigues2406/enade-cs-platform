@@ -12,7 +12,7 @@
             <p class="metadata">Prova com tempo · {{ edition.examFamily }} {{ edition.year }} · {{ editionCourse(edition) }}</p>
             <h1 id="practice-result-title" tabindex="-1">Resultado da prova</h1>
           } @else {
-            <p class="metadata">{{ data.fromCatalog && !data.area ? "Treino da busca" : "Treino parcial · " + attemptLabel(data) }}</p>
+            <p class="metadata">{{ data.fromCatalog && !data.area ? (origin === "list" ? "Treino da lista" : "Treino da busca") : "Treino parcial · " + attemptLabel(data) }}</p>
             <h1 id="practice-result-title" tabindex="-1">Resultado do treino</h1>
           }
           @if (data.summary; as result) {
@@ -105,7 +105,7 @@
               </div>
             }
             <div class="practice-actions">
-              <button class="outline" (click)="showSelection()">{{ fromBank ? 'Voltar à busca' : section === 'provas' ? 'Voltar às provas' : 'Voltar aos treinos' }}</button>
+              <button class="outline" (click)="showSelection()">{{ origin === 'bank' ? 'Voltar à busca' : origin === 'list' ? 'Voltar à lista' : section === 'provas' ? 'Voltar às provas' : 'Voltar aos treinos' }}</button>
             </div>
           }
         </section>
@@ -356,7 +356,7 @@
         }
       }
     } @else if (section === 'provas') {
-      <!-- Provas completas: ensaio do dia da prova, uma edição por cartão. -->
+      <!-- Provas completas: ensaio do dia da prova, uma linha por edição em cada curso. -->
       <section class="page-intro editions-intro">
         @if (selection.program()) { <p class="metadata">{{ selection.programName() }}</p> }
         <h1 id="practice-setup-title" tabindex="-1">Provas <i>completas</i></h1>
@@ -384,43 +384,9 @@
                 }
               </p>
             }
-            @if (editionCourses().length > 1) {
-              <div class="edition-filter" role="radiogroup" aria-label="Filtrar por curso">
-                <label><input type="radio" name="edition-filter" value="" [checked]="!editionFilter()" (change)="editionFilter.set('')" /> Todas</label>
-                @for (course of editionCourses(); track course) {
-                  <label><input type="radio" name="edition-filter" [value]="course" [checked]="editionFilter() === course" (change)="editionFilter.set(course)" /> {{ course }}</label>
-                }
-              </div>
-            }
-            <ol class="edition-grid">
-              @for (edition of visibleEditions(); track edition.id) {
-                @let editionName = edition.examFamily + ' ' + edition.year + ' · ' + editionCourse(edition);
-                <li class="edition-card" [class.is-chosen]="chosenEdition()?.id === edition.id" [class.is-done]="edition.lastResult">
-                  @if (edition.cover; as cover) {
-                    <img [src]="cover.url" alt="" [width]="cover.width" [height]="cover.height" loading="lazy" />
-                  }
-                  <p class="edition-modality">{{ editionCourse(edition) }}</p>
-                  <strong class="edition-year"><span class="edition-kicker">{{ edition.examFamily }} </span>{{ edition.year }}</strong>
-                  <p class="edition-stats">
-                    {{ edition.objectives }} objetivas@if (edition.discursive) { · {{ edition.discursive }} {{ edition.discursive === 1 ? 'discursiva' : 'discursivas' }} }@if (durationLabel(edition.minutes); as dur) { · {{ dur }} }
-                  </p>
-                  @if (edition.missing.length) {
-                    <p class="edition-missing">{{ missingLabel(edition) }}</p>
-                  }
-                  @if (edition.lastResult; as last) {
-                    <p class="edition-last">
-                      <span>Sua última: <strong>{{ last.correct }} de {{ last.total }}</strong> · {{ shortDate(last.finishedAt) }}</span>
-                      <button type="button" class="text-button" (click)="openAttempt(last.attemptId)" [disabled]="saving()">
-                        Ver resultado<span class="visually-hidden"> {{ editionName }}</span>
-                      </button>
-                    </p>
-                  }
-                  <button [class.outline]="edition.lastResult" (click)="chosenEdition.set(edition); editionDialog.showModal()" [disabled]="saving() || !!data.active || chosenEdition()?.id === edition.id" [attr.aria-describedby]="data.active ? 'editions-active-note' : null">
-                    {{ edition.lastResult ? 'Refazer esta prova' : 'Fazer esta prova' }}<span class="visually-hidden"> {{ editionName }}</span>
-                  </button>
-                </li>
-              }
-            </ol>
+            <app-edition-list [editions]="editions()!.editions" [programs]="selection.activeTrack()?.programs ?? []"
+              [blockedNote]="data.active ? 'editions-active-note' : null" [saving]="saving()"
+              (choose)="chosenEdition.set($event); editionDialog.showModal()" (openResult)="openAttempt($event)" />
             <dialog #editionDialog class="sheet-dialog" aria-labelledby="practice-edition-confirm-title" (close)="chosenEdition.set(null)">
               @if (chosenEdition(); as edition) {
                 <div class="sheet-dialog-head"><div><p class="sheet-dialog-eyebrow">Prova com tempo · {{ edition.examFamily }} · {{ editionCourse(edition) }}</p><h2 id="practice-edition-confirm-title">Começar a prova de {{ edition.year }}?</h2></div><button type="button" class="sheet-close" (click)="editionDialog.close()" aria-label="Fechar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" /></svg></button></div>
@@ -503,36 +469,30 @@
           </section>
         } @else {
           <form class="practice-setup" (ngSubmit)="start()">
-            @let singleSource = sourceOptions().length === 1;
-            @if (singleSource) {
-              @let count = countFor(null, 'count');
-              <p class="practice-source muted">
-                @if (source === 'OFFICIAL_ONLY') {
-                  {{ count }} {{ count === 1 ? 'questão oficial' : 'questões oficiais' }}
-                } @else {
-                  {{ sourceOptions()[0].label }} · {{ count }} {{ count === 1 ? 'questão' : 'questões' }}
-                }
-              </p>
-            } @else {
-              <fieldset class="practice-source" [disabled]="saving()"><legend>Origem das questões</legend>
-                <div class="practice-source-options">
-                  @for (option of sourceOptions(); track option.value) {
-                    <label [class.is-chosen]="source === option.value">
-                      <input type="radio" name="source" [value]="option.value" [(ngModel)]="source" (ngModelChange)="source = $event; sourceChanged()" />
-                      <span><strong>{{ option.label }}</strong> <small>{{ countFor(null, 'count', option.value) }} {{ countFor(null, 'count', option.value) === 1 ? 'questão' : 'questões' }}</small></span>
-                    </label>
+            <!-- A escolha é uma frase: cada trecho em azul é um campo. -->
+            <p class="practice-sentence">
+              Quero treinar
+              @if (sizeOptions().length) {
+                <select name="size" aria-label="Quantidade de questões" aria-describedby="practice-availability" [(ngModel)]="size" [disabled]="saving()">
+                  @for (option of sizeOptions(); track option.value) {
+                    <option [ngValue]="option.value" [disabled]="eligibleCount() < option.value">{{ option.label }}</option>
                   }
-                </div>
-              </fieldset>
-            }
-            @if (source === 'GENERATED' || source === 'MIXED') {
-              <p class="practice-source-notice" role="note">
-                Questões geradas por IA são identificadas e não têm revisão humana.
-                @if (source === 'MIXED') { O resultado separa os acertos por origem. }
-              </p>
-            }
-            <div><label for="practice-area">Área do treino</label><select id="practice-area" name="area" [(ngModel)]="area" (ngModelChange)="area = $event; areaChanged()" [disabled]="saving()"><option value="">Assuntos mistos</option>@for (row of data.areas; track row.name) { <option [value]="row.name">{{ row.name }} ({{ countFor(row.name, 'count') }})</option> }</select></div>
-            <fieldset [disabled]="saving()" aria-describedby="practice-availability"><legend>Quantidade de questões</legend><div class="practice-sizes">@for (option of sizeOptions(); track option.value) { <label><input type="radio" name="size" [value]="option.value" [(ngModel)]="size" [disabled]="eligibleCount() < option.value" /> {{ option.label }}</label> }</div></fieldset>
+                </select>
+              }
+              @let singleSource = sourceOptions().length === 1;
+              @if (singleSource) {
+                <span>{{ sourceOptions()[0].label }}</span>
+              } @else {
+                <select name="source" aria-label="Origem das questões" [(ngModel)]="source" (ngModelChange)="source = $event; sourceChanged()" [disabled]="saving()">
+                  @for (option of sourceOptions(); track option.value) { <option [value]="option.value">{{ option.label }}</option> }
+                </select>
+              }
+              de
+              <select name="area" aria-label="Área do treino" [(ngModel)]="area" (ngModelChange)="area = $event; areaChanged()" [disabled]="saving()">
+                <option value="">todos os assuntos</option>
+                @for (row of data.areas; track row.name) { <option [value]="row.name">{{ row.name }} ({{ countFor(row.name, 'count') }})</option> }
+              </select>
+            </p>
             <p class="muted" id="practice-availability" aria-live="polite">
               @if (!eligibleCount()) {
                 @if (!singleSource) {
@@ -543,15 +503,12 @@
                   Ainda não há questões para treinar nesta prova.
                 }
               } @else {
-                @if (area || eligibleCount() < size) {
-                  {{ eligibleCount() }} {{ eligibleCount() === 1 ? 'questão disponível' : 'questões disponíveis' }}
-                }
+                {{ eligibleCount() }} {{ eligibleCount() === 1 ? 'questão disponível' : 'questões disponíveis' }}
                 @if (unseenCount() && unseenCount() < eligibleCount()) {
-                  @if (area || eligibleCount() < size) { · }
-                  {{ unseenCount() }} {{ unseenCount() === 1 ? 'inédita primeiro' : 'inéditas primeiro' }}
+                  · {{ unseenCount() }} {{ unseenCount() === 1 ? 'inédita primeiro' : 'inéditas primeiro' }}
                 }
                 @if (eligibleCount() < size) {
-                  @if (eligibleCount() < 3 && !area) {
+                  · @if (eligibleCount() < 3 && !area) {
                     {{ singleSource ? 'Escolha uma área para treinar.' : 'Escolha uma área ou outra origem.' }}
                   } @else {
                     Escolha uma quantidade menor.
@@ -559,6 +516,12 @@
                 }
               }
             </p>
+            @if (source === 'GENERATED' || source === 'MIXED') {
+              <p class="practice-source-notice" role="note">
+                Questões geradas por IA são identificadas e não têm revisão humana.
+                @if (source === 'MIXED') { O resultado separa os acertos por origem. }
+              </p>
+            }
             <label class="practice-timed"><input type="checkbox" name="timed" [(ngModel)]="timed" [disabled]="saving()" /> Com cronômetro: {{ timedMinutes() }} minutos ({{ data.minutesPerQuestion }} por questão). Dá para pausar.</label>
             <button type="submit" [disabled]="saving() || eligibleCount() < size">{{ saving() ? 'Preparando treino…' : timed ? 'Começar simulado' : 'Começar treino' }}</button>
           </form>
@@ -583,12 +546,14 @@
             <ol>
               @for (row of data.areas; track row.name) {
                 @if (countFor(row.name, 'count')) {
+                  @let available = simulationSize(countFor(row.name, 'count'));
+                  @let unseen = countFor(row.name, 'unseen');
                   <li>
-                    <div>
+                    <button type="button" class="practice-area" (click)="simulateArea(row)" [disabled]="saving()" [attr.aria-label]="'Simular ' + row.name">
                       <strong>{{ row.name }}</strong>
-                      <span>{{ simulationSize(countFor(row.name, 'count')) }} {{ simulationSize(countFor(row.name, 'count')) === 1 ? 'questão' : 'questões' }} · {{ simulationSize(countFor(row.name, 'count')) * data.minutesPerQuestion }} min · {{ countFor(row.name, 'unseen') }} {{ countFor(row.name, 'unseen') === 1 ? 'inédita' : 'inéditas' }}</span>
-                    </div>
-                    <button class="outline" (click)="simulateArea(row)" [disabled]="saving()" [attr.aria-label]="'Simular ' + row.name">Simular</button>
+                      <small>{{ available }} {{ available === 1 ? 'questão' : 'questões' }} · {{ available * data.minutesPerQuestion }} min · {{ unseen }} {{ unseen === 1 ? 'inédita' : 'inéditas' }}</small>
+                      <span aria-hidden="true">→</span>
+                    </button>
                   </li>
                 }
               }

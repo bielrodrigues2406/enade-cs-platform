@@ -38,8 +38,8 @@ test("the optimized build styles navigation, lazy exam and articulated Dudu unde
   expect(await page.locator(".study-sidebar a").first().evaluate(el => getComputedStyle(el).display)).toBe("flex");
   await captureResponsive(page, "bank");
   await navigateTo(page, "Provas completas");
-  await expect(page.locator(".edition-card").first()).toBeVisible();
-  expect(await page.locator(".edition-grid").evaluate(el => getComputedStyle(el).display)).toBe("grid");
+  await expect(page.locator(".edition-row").first()).toBeVisible();
+  expect(await page.locator(".edition-row").first().evaluate(el => getComputedStyle(el).display)).toBe("grid");
   expect(await page.locator(".format-structure").evaluate(el => getComputedStyle(el).display)).toBe("flex");
   await captureResponsive(page, "exams");
 

@@ -1,0 +1,32 @@
+@for (group of groups(); track group.key) {
+  <section class="edition-group">
+    <h2>{{ group.name }}@if (group.detail) { <small>{{ group.detail }}</small> }</h2>
+    <ol>
+      @for (edition of group.editions; track edition.id) {
+        <li class="edition-row">
+          @if (edition.cover; as cover) {
+            <img [src]="cover.url" alt="" [width]="cover.width" [height]="cover.height" loading="lazy" />
+          }
+          <div class="edition-text">
+            <strong><span class="visually-hidden">{{ edition.examFamily }} </span>{{ edition.year }}</strong>
+            <p>
+              {{ edition.objectives }} objetivas@if (edition.discursive) { · {{ edition.discursive }} {{ edition.discursive === 1 ? 'discursiva' : 'discursivas' }} }@if (duration(edition.minutes); as time) { · {{ time }} }
+            </p>
+            @if (missingLabel(edition); as note) { <p>{{ note }}</p> }
+            @if (edition.lastResult; as last) {
+              <p class="edition-last">
+                Sua última: <b>{{ last.correct }} de {{ last.total }}</b>, {{ shortDate(last.finishedAt) }}
+                <button type="button" class="text-button" (click)="openResult.emit(last.attemptId)" [disabled]="saving()">
+                  Ver resultado<span class="visually-hidden"> {{ fullName(edition) }}</span>
+                </button>
+              </p>
+            }
+          </div>
+          <button type="button" class="outline" (click)="choose.emit(edition)" [disabled]="saving() || !!blockedNote()" [attr.aria-describedby]="blockedNote()">
+            {{ edition.lastResult ? "Refazer" : "Fazer" }}<span class="visually-hidden"> esta prova {{ fullName(edition) }}</span>
+          </button>
+        </li>
+      }
+    </ol>
+  </section>
+}
