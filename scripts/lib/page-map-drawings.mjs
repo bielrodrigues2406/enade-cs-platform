@@ -1,8 +1,9 @@
 // Desenhos do recorte (ADR-024): a tinta que não é de nenhuma palavra do PDF e os rótulos que a acompanham.
-import { boundsOf, isInk, linesOf, union } from "./page-map-lines.mjs";
+import { boundsOf, erase, isInk, LIGHT, union } from "./page-map-ink.mjs";
+import { linesOf } from "./page-map-lines.mjs";
 
-/** Um desenho pode ser bem mais claro que a letra: grade de fundo, cor de preenchimento. */
-const LIGHT = 235;
+/** Em alturas de linha: até onde o fim do recorte ainda pode ser o rodapé do caderno ou o topo da questão seguinte. */
+const FOOTER_REACH = 2.5;
 /** Folga em torno da caixa da palavra: acentos e bordas suavizadas passam um pouco dela. */
 const WORD_MARGIN = 2;
 
@@ -87,6 +88,16 @@ export function separateDrawings(ink, words, { size }) {
   return { drawings, text, crumbs: crumbs.filter((crumb) => !drawings.some((box) => contains(box, crumb))) };
 }
 
+/** Tira o que o recorte pegou além da questão: o rodapé, a "Área livre" e a forma que a borda de baixo cortou. */
+export function withoutFooter({ ink, words }, { size }) {
+  const last = strayInk(ink, words).filter(({ top }) => top > ink.height - size * FOOTER_REACH);
+  const rule = last.find((spot) => isOrnament(spot, ink, size) && words.some(({ bottom }) => bottom <= spot.top));
+  const isAbove = ({ bottom }) => !rule || bottom <= rule.top;
+  const cut = last.filter((spot) => spot.bottom === ink.height && !words.some((word) => near(spot, word, 0)));
+  if (rule) cut.push({ left: 0, top: Math.min(rule.top, ...words.filter((word) => !isAbove(word)).map(({ top }) => top)), right: ink.width, bottom: ink.height });
+  return { ink: erase(ink, cut), words: words.filter(isAbove) };
+}
+
 /** Fio longo e isolado: o que segue o número da questão, o do rodapé, o que divide as colunas. */
 function isOrnament({ left, top, right, bottom }, { width, height }, size) {
   const [across, down] = [right - left, bottom - top];
@@ -115,11 +126,11 @@ function labelsOf(line, drawings, margin, size) {
   });
 }
 
-/** Pingos, acentos e sublinhados voltam para a palavra mais próxima. Longe de qualquer palavra, é sujeira da página. */
+/** Pingos, acentos e sublinhados voltam para a palavra a que estão colados. Longe de qualquer palavra, é sujeira da página. */
 export function returnCrumbs(words, crumbs, { size }) {
   for (const crumb of crumbs) {
     const distance = (word) => { const { x, y } = apart(word, crumb); return Math.hypot(Math.max(0, x), Math.max(0, y)); };
     const owner = words.reduce((best, word) => (distance(word) < distance(best) ? word : best), words[0]);
-    if (owner && distance(owner) < size) Object.assign(owner, boundsOf([owner, crumb]));
+    if (owner && distance(owner) < size * 0.4) Object.assign(owner, boundsOf([owner, crumb]));
   }
 }

@@ -9,9 +9,9 @@ import path from "node:path";
 import { parseArgs, promisify } from "node:util";
 import { annotatePdfOptionFonts, parseBboxHtml } from "./lib/extraction-layout.mjs";
 import { parsePgm } from "./lib/extraction-graphics.mjs";
-import { bodyMetrics, linesOf, parseFonts, wordsInCrop } from "./lib/page-map-lines.mjs";
-import { returnCrumbs, separateDrawings } from "./lib/page-map-drawings.mjs";
-import { blocksOf, tagOptions } from "./lib/page-map-blocks.mjs";
+import { withoutDivider } from "./lib/page-map-ink.mjs";
+import { bodyMetrics, parseFonts, wordsInCrop } from "./lib/page-map-words.mjs";
+import { mapPages } from "./lib/page-map.mjs";
 
 const run = promisify(execFile);
 const BUFFER = { maxBuffer: 256 * 1024 * 1024 };
@@ -40,7 +40,7 @@ async function readPdf(pdf, expectedSha256) {
 
 async function readInk(file) {
   const { stdout } = await run("convert", [file, "-colorspace", "Gray", "-depth", "8", "pgm:-"], { ...BUFFER, encoding: "buffer" });
-  return parsePgm(stdout);
+  return withoutDivider(parsePgm(stdout));
 }
 
 async function readFragment(fragment, directory, { pages, fonts }, dpi) {
@@ -48,15 +48,11 @@ async function readFragment(fragment, directory, { pages, fonts }, dpi) {
   return { ink, words: wordsInCrop(pages[fragment.page - 1], fonts[fragment.page - 1], fragment, ink, dpi) };
 }
 
-function mapBlocks({ ink, words }, metrics) {
-  const { drawings, text, crumbs } = separateDrawings(ink, words, metrics);
-  returnCrumbs(text, crumbs, metrics);
-  return blocksOf(linesOf(text), drawings, metrics);
-}
+const edges = ({ left, top, right, bottom }) => [left, top, right, bottom];
 
 /** Forma gravada: palavras em listas curtas, na ordem [esquerda, topo, direita, pé, linha de base, espaço]. */
-function record({ kind, left, top, right, bottom, words, indent = 0, hanging = 0, ...rest }) {
-  const block = { kind, box: [left, top, right, bottom], ...rest };
+function record({ kind, words, letter, indent = 0, hanging = 0, option, code, ...box }) {
+  const block = { kind, box: edges(box), option, code, letter: letter && edges(letter) };
   if (kind !== "text") return block;
   return { ...block, indent, hanging, words: words.map((w) => [w.left, w.top, w.right, w.bottom, w.base, w.space]) };
 }
@@ -65,9 +61,9 @@ function record({ kind, left, top, right, bottom, words, indent = 0, hanging = 0
 async function mapQuestion(item, directory, source, dpi) {
   const read = await Promise.all(item.fragments.map((fragment) => readFragment(fragment, directory, source, dpi)));
   const metrics = bodyMetrics(read.flatMap(({ words }) => words));
-  const tagged = tagOptions(read.map((fragment) => mapBlocks(fragment, metrics)), LETTERS);
+  const mapped = mapPages(read, metrics, LETTERS);
   return item.fragments.map(({ sha256, width, height }, index) => ({
-    question: item.key, crop: sha256, width, height, xHeight: metrics.xHeight, blocks: tagged[index].map(record),
+    question: item.key, crop: sha256, width, height, xHeight: metrics.xHeight, blocks: mapped[index].map(record),
   }));
 }
 

@@ -1,19 +1,18 @@
-// Segunda metade do mapa da página (ADR-024): linhas e desenhos viram blocos em ordem de leitura.
-import { boundsOf, union } from "./page-map-lines.mjs";
+// Blocos do mapa da página (ADR-024): linhas e desenhos viram blocos em ordem de leitura.
+import { boundsOf, union } from "./page-map-ink.mjs";
 
 /** Marcadores impressos que abrem um item. As letras A–E vêm da fonte própria delas, não do texto. */
 const ITEM = /^(?:[IVX]{1,4}[.)]|\d{1,2}[.)]|[a-e][.)]|[•●▪◦]|\()$/;
 const HEADING = /^quest[ãa]o$/i;
 
-/** Blocos do recorte, de cima para baixo. */
-export function blocksOf(lines, drawings, metrics) {
+/** Blocos de cima para baixo. `column` é a largura do texto na página, de onde se mede o recuo e a linha cheia. */
+export function blocksOf(lines, drawings, column, metrics) {
   const { rows, whole } = separateWholeRows(lines, metrics);
   const figures = [...drawings, ...whole].map((box) => ({ kind: "figure", ...pick(box) }));
-  return joinSideBySide([...paragraphsOf(rows, columnOf(rows), metrics), ...figures], metrics);
+  return joinSideBySide([...paragraphsOf(rows, column, metrics), ...figures], metrics);
 }
 
 const pick = ({ left, top, right, bottom }) => ({ left, top, right, bottom });
-const columnOf = (lines) => ({ left: Math.min(...lines.map(({ left }) => left)), right: Math.max(...lines.map(({ right }) => right)) });
 
 /**
  * O que só faz sentido na posição impressa fica inteiro: linhas que se sobrepõem (fração, matriz, sistema) e
@@ -23,8 +22,8 @@ function separateWholeRows(lines, { size, xHeight }) {
   const groups = [];
   for (const line of lines) {
     const last = groups.at(-1);
-    if (last && last.box.bottom - line.top > xHeight * 0.35) { last.lines.push(line); last.box = union(last.box, line); }
-    else groups.push({ lines: [line], box: pick(line) });
+    if (last && last.core.bottom - line.core.top > xHeight * 0.35) Object.assign(last, { lines: [...last.lines, line], box: union(last.box, line), core: union(last.core, line.core) });
+    else groups.push({ lines: [line], box: pick(line), core: line.core });
   }
   const isWhole = ({ lines: members }) => members.length > 1 || hasColumns(members[0], size);
   return { rows: groups.filter((group) => !isWhole(group)).map(({ lines: [line] }) => line), whole: groups.filter(isWhole).map(({ box }) => box) };
@@ -50,7 +49,7 @@ function startParagraph(line, { size }) {
   // "( )" são duas marcas: o texto do item começa depois da segunda.
   const start = first.text === "(" && second?.text === ")" ? 2 : 1;
   const body = isItem ? line.words[start]?.left : undefined;
-  return { lines: [line], heading, markers: body ? start : 0, body, option: first.marker ? first.text : undefined, code: line.monospaced, size };
+  return { lines: [line], heading, markers: body ? start : 0, body, code: line.monospaced, size };
 }
 
 /** "3. ed." numa referência em letra menor não é item. */
@@ -61,7 +60,7 @@ function continues(paragraph, line, column, { size, xHeight }) {
   const previous = paragraph.lines.at(-1);
   const [first] = line.words;
   if (paragraph.heading || paragraph.code || line.monospaced || opensItem(line, size)) return false;
-  if (Math.abs(line.size - previous.size) > size * 0.12 || line.base - previous.base > size * 1.7) return false;
+  if (!sharesSize(line, previous, size) || line.base - previous.base > size * 1.7) return false;
   const start = paragraph.body ?? paragraph.lines[1]?.left ?? previous.left;
   const near = (a, b) => Math.abs(a - b) <= xHeight * 0.55;
   // A primeira linha pode ter recuo; a referência em letra menor é alinhada à direita.
@@ -71,12 +70,18 @@ function continues(paragraph, line, column, { size, xHeight }) {
   return aligned && roomLeft < first.right - first.left + size * 0.6;
 }
 
-function textBlock({ lines, heading, markers, body, option, code }, column, metrics) {
+/** A mesma letra segue de uma linha para a outra, ainda que a maior parte de uma delas esteja em itálico ou em fórmula. */
+function sharesSize(line, previous, size) {
+  const has = ({ words }, wanted) => words.some(({ printed }) => Math.abs(printed.bottom - printed.top - wanted) <= size * 0.12);
+  return has(line, previous.size) || has(previous, line.size);
+}
+
+function textBlock({ lines, heading, markers, body, code }, column, metrics) {
   const [first] = lines;
   const words = lines.flatMap((line, index) => piecesOf(line, index === lines.length - 1, metrics));
   return {
     kind: heading ? "heading" : "text", ...boundsOf(lines.map(pick)),
-    ...(option && { option }), ...(code && { code }),
+    ...(code && { code }),
     indent: first.left - column.left,
     hanging: markers ? body - first.left : 0,
     words: joinMarker(words, markers),
@@ -120,24 +125,8 @@ function joinSideBySide(blocks, { size }) {
     const overlap = last ? last.bottom - block.top : -Infinity;
     const beside = overlap > Math.min(block.bottom - block.top, last?.bottom - last?.top) * 0.3;
     const stacked = last?.kind === "figure" && block.kind === "figure" && overlap > -size * 2;
-    const option = last?.option ?? block.option;
-    if (beside || stacked) joined[joined.length - 1] = { ...joinedKind(last, block), ...union(last, block), ...(option && { option }) };
+    if (beside || stacked) joined[joined.length - 1] = { ...joinedKind(last, block), ...union(last, block) };
     else joined.push(block);
   }
   return joined;
-}
-
-/**
- * Marca o que pertence a cada alternativa: do marcador até o marcador seguinte. Só vale se as cinco letras
- * (ou as que a prova usa) aparecem uma vez, em ordem, uma abaixo da outra.
- */
-export function tagOptions(pages, letters) {
-  const blocks = pages.flat();
-  const found = blocks.filter(({ option }) => option).map(({ option }) => option);
-  if (found.join("") !== letters) return pages.map((page) => page.map(({ option, ...block }) => block));
-  let current;
-  return pages.map((page) => page.map((block) => {
-    current = block.option ?? current;
-    return current ? { ...block, option: current } : block;
-  }));
 }
