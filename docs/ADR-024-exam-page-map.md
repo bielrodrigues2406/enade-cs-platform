@@ -20,11 +20,13 @@ Status: **protótipo** (23/12/2026), na branch `claude/mesa-de-prova`. Não est�
 | `xHeight` | Altura da minúscula do texto corrido |
 | `blocks[].kind` | `heading` (número da questão), `text` ou `figure` |
 | `blocks[].option` | Letra da alternativa a que o bloco pertence |
+| `blocks[].letter` | Onde está a letra impressa, quando a alternativa inteira é uma figura (fração, diagrama, código) |
 | `blocks[].words` | `[esquerda, topo, direita, pé, linha de base, espaço até a próxima]` |
 
 - **Vínculo pelo hash.** Recorte trocado fica sem mapa e a questão volta à tela anterior. Não há mapa desatualizado.
 - **Tudo ou nada.** `page-map.ts` recusa o mapa inteiro se uma medida estiver fora do recorte.
-- **Letras com prova.** `option` só é gravado se as cinco letras aparecem uma vez, em ordem.
+- **Letras com prova.** `option` só é gravado se as cinco letras aparecem uma vez, em ordem, e formam uma coluna. A folha é cortada no branco acima de cada letra, e cada faixa é lida sozinha: uma fração não se junta à da alternativa vizinha. A alternativa que subiria muito mais que as outras é cortada junto à letra, porque o branco maior está no meio da anterior.
+- **Só a questão.** O fio entre as colunas, o rodapé e a "Área livre" que o recorte pegou ficam fora do mapa.
 - **Mesmo acesso do recorte.** `GET /api/page-maps/<hash>.json` segue a permissão e o cache da imagem que descreve.
 
 ### 2. Um desenho, dois fornecedores
@@ -52,9 +54,11 @@ As duas primeiras linhas usam os mesmos componentes; o cartão troca só o desen
 
 | Arquivo | Responsabilidade |
 | --- | --- |
-| `scripts/lib/page-map-lines.mjs` | Palavras do PDF e tinta do recorte viram linhas |
-| `scripts/lib/page-map-drawings.mjs` | Separa gráficos, tabelas e os rótulos deles |
-| `scripts/lib/page-map-blocks.mjs` | Forma parágrafos e figuras e marca as alternativas |
+| `scripts/lib/page-map.mjs` | Conduz a leitura da questão, página por página |
+| `scripts/lib/page-map-ink.mjs`, `page-map-words.mjs` | Tinta do recorte e palavras do PDF ajustadas a ela |
+| `scripts/lib/page-map-options.mjs` | Corta a folha nas alternativas |
+| `scripts/lib/page-map-drawings.mjs` | Separa o rodapé, os gráficos, as tabelas e os rótulos deles |
+| `scripts/lib/page-map-lines.mjs`, `page-map-blocks.mjs` | Palavras viram linhas; linhas e desenhos viram parágrafos e figuras |
 | `apps/api/src/page-maps.ts` | Lê os mapas e dá o endereço de cada um |
 | `apps/web/src/page-map.ts`, `page-map.service.ts` | Validam e buscam o mapa |
 | `apps/web/src/exam-paper.ts` | Corta a folha em tiras: enunciado e alternativas |
@@ -73,23 +77,23 @@ Ficam dois modos: a folha, para a prova oficial, e o texto, para questões sem r
 
 ## Cobertura medida
 
-O gerador rodou sobre as 14 provas do ENADE com recorte no repositório, numa cópia de trabalho. Só o mapa de 2021 Bacharelado e o da Q9 de 2017 estão versionados.
+O gerador rodou sobre as 14 provas do ENADE com recorte no repositório, numa cópia de trabalho. Estão versionados o mapa de 2021 Bacharelado, o da Q9 de 2017 (cartão) e os da Q24 e Q27 de 2014 (alternativa em figura).
 
 | Prova | Questões | Sem A–E |
 | --- | ---: | ---: |
-| 2021 (Bacharelado, Licenciatura, SI, ADS, Redes e GTI) | 149 | 7 |
-| 2023 Engenharia de Computação | 29 | 4 |
-| 2017 (Bacharelado e Licenciatura) | 49 | 2 |
-| 2014 (Bacharelado e Licenciatura) | 52 | 11 |
-| 2011 | 34 | 4 |
-| 2008 | 35 | 14 |
-| 2005 | 35 | 8 |
-| **Total** | **383** | **50 (13%)** |
+| 2021 (Bacharelado, Licenciatura, SI, ADS, Redes e GTI) | 149 | 0 |
+| 2023 Engenharia de Computação | 29 | 0 |
+| 2017 (Bacharelado e Licenciatura) | 49 | 1 |
+| 2014 (Bacharelado e Licenciatura) | 52 | 0 |
+| 2011 | 34 | 2 |
+| 2008 | 35 | 8 |
+| 2005 | 35 | 5 |
+| **Total** | **383** | **16 (4%)** |
 
-As causas são alternativas desenhadas lado a lado (2017 Q9) e alternativas com índice, fração ou figura, que viram um bloco inteiro (2017 Q13). As segundas ainda podem ser separadas pelo gerador.
+Eram 50 (13%) antes do corte por alternativa. Nas 16 que restam as letras estão lado a lado, em linha, em duas colunas ou ao lado de um gráfico: não há uma faixa da folha para cada uma, e elas continuam no cartão.
 
 ## Limites
 
 - **POSCOMP:** as letras seguem outro padrão de impressão, que o gerador ainda não reconhece. As questões usariam o cartão até haver suporte.
 - **PDF sem camada de texto legível** (parte de 2017): as palavras são separadas pelo branco entre as letras. Funciona, mas a linha de base é estimada.
-- **Conferência visual:** as 33 questões de 2021 foram conferidas em folhas de contato. As outras provas têm só a contagem automática e precisam da mesma conferência antes de receber mapa.
+- **Conferência visual:** foram conferidas em folhas de contato as 33 questões de 2021 Bacharelado, as 34 que passaram a ter A–E e parte das que mudaram com isso. O restante das outras provas tem só a contagem automática e precisa da mesma conferência antes de receber mapa.
