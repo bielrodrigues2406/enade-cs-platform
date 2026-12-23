@@ -1,0 +1,10 @@
+@let a = answer();
+@for (paragraph of paragraphs(); track $index) { <p>{{ paragraph }}</p> }
+@if (paragraphs().length && a.explanationCredit) { <p class="credit">{{ a.explanationCredit }}</p> }
+@if (a.reviewNote) { <p class="credit"><strong>Nota da conferência:</strong> {{ a.reviewNote }}</p> }
+@if (a.answerKey; as source) {
+  <p class="credit"><a [href]="source.officialUrl" target="_blank" rel="noopener noreferrer">{{ keyLabel(source.finality) }}: {{ source.title }}</a> · página {{ source.page }}</p>
+  @if (source.finality === "ONLY_PUBLISHED") {
+    <p class="credit">Este gabarito não foi indicado como definitivo; é o único publicado para a edição.</p>
+  }
+}

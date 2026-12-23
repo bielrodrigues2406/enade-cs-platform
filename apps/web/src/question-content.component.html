@@ -13,7 +13,7 @@
 }
 
 @if (variant === "page" && !(checkedText && compact())) {
-  <p class="question-source">
+  <p class="question-source" [class.on-desk]="onPaper()">
     <span>{{ creditLine(q) }}</span>
     @if (source) {
       @if (!isImage()) { <span>{{ editionLine(source) }}</span> }
@@ -60,6 +60,7 @@
     </section>
   } @else {
     <figure class="question-sheet">
+      @if (onPaper()) { <ng-content select="app-exam-paper" /> } @else {
       <div class="question-images">
         @for (image of q.images!; track image.url; let i = $index) {
           @if (failed().includes(image.url)) {
@@ -85,6 +86,7 @@
           </span>
         }
       </div>
+      }
       <figcaption>
         @if (variant === "page") {
           <span class="visually-hidden">{{ source?.exam?.area }}</span>

@@ -1,0 +1,17 @@
+<div class="opening">
+  @if (pen().chosen) { <h2 class="verdict" [class.wrong]="!isKey()" tabindex="-1">{{ result() }}</h2> }
+  @if (isKey()) {
+    <h3 class="reason" tabindex="-1">Por que é a {{ key() }}</h3>
+    @if (!explained()) { <p>Ainda não há explicação para esta questão.</p> }
+    <app-key-explanation [question]="question()" [answer]="answer()" />
+  } @else {
+    @if (text(); as why) {
+      <h3>Por que a {{ letter() }} engana</h3>
+      <p>{{ why }}</p>
+      <p class="credit">{{ credit() }}</p>
+    }
+    @if (pen().chosen && !keyFollows()) {
+      <button type="button" (click)="seeKey.emit()">Por que é a {{ key() }}<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v16m-6-6 6 6 6-6" /></svg></button>
+    }
+  }
+</div>

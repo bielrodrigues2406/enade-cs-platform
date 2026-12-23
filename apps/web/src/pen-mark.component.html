@@ -1,0 +1,14 @@
+@let mark = pen();
+<svg viewBox="0 0 48 48">
+  @if (mark.chosen) {
+    <path class="student" pathLength="1" d="M35 8C25 2 11 6 7 19 3 32 13 43 26 43 39 42 46 30 42 18 39 8 28 3 19 6" />
+  }
+  @switch (mark.verdict) {
+    @case ("key") { <path class="teacher" pathLength="1" d="M39 1C24 -7 5 -2 0 17 -5 36 10 51 28 49 46 47 55 29 48 12 42 -1 26 -7 12 -1" /> }
+    @case ("right") { <path class="teacher beside" pathLength="1" d="M-35 25C-29 28 -24 34 -21 42 -17 28 -10 14 0 3" /> }
+    @case ("wrong") {
+      <path class="teacher beside" pathLength="1" d="M-34 10C-26 17 -16 28 -6 40" />
+      <path class="teacher beside second" pathLength="1" d="M-5 8C-14 17 -25 29 -34 40" />
+    }
+  }
+</svg>

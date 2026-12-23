@@ -63,6 +63,8 @@
   color: var(--color-text-muted);
   overflow-wrap: anywhere;
 }
+/* Sobre a mesa, a borda da folha já separa a fonte da questão. */
+.question-source.on-desk { margin-bottom: var(--space-3); padding-bottom: 0; border: 0; }
 .question-source > span:not(:last-child)::after {
   content: "·";
   margin-inline: var(--space-2);

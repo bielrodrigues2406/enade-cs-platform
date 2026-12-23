@@ -2,7 +2,7 @@ import "dotenv/config";
 import { randomUUID } from "node:crypto";
 import { Pool } from "pg";
 import { test, expect, type Browser, type Page } from "@playwright/test";
-import { insertExam, insertOfficial, removeTestExams } from "../fixtures/official-questions";
+import { insertExam, insertOfficial, inTransaction, removeTestExams } from "../fixtures/official-questions";
 import { startApiServer, type ApiServer } from "./api-server";
 
 // Questão impressa recomposta na largura do celular (ADR-022), sobre o build
@@ -18,7 +18,7 @@ let api: ApiServer;
 let printed: Buffer;
 
 test.beforeAll(async ({ browser }) => {
-  await inTransaction(async client => {
+  await inTransaction(pool, async client => {
     await removeTestExams(client, "ENADE", YEAR);
     const exam = await insertExam(client, "ENADE", YEAR, "computacao", "BACHARELADO");
     await insertOfficial(client, exam, 1, "Redes de computadores", `TEST ONLY recomposed ${randomUUID()}: enunciado sintético.`);
@@ -29,7 +29,7 @@ test.beforeAll(async ({ browser }) => {
 
 test.afterAll(async () => {
   await api?.stop();
-  await inTransaction(client => removeTestExams(client, "ENADE", YEAR));
+  await inTransaction(pool, client => removeTestExams(client, "ENADE", YEAR));
   await pool.end();
 });
 
@@ -42,20 +42,6 @@ test.beforeEach(async ({ page }) => {
   }
   await page.route("**" + CROP.url, route => route.fulfill({ body: printed, contentType: "image/png" }));
 });
-
-async function inTransaction(work: (client: Awaited<ReturnType<Pool["connect"]>>) => Promise<unknown>) {
-  const client = await pool.connect();
-  try {
-    await client.query("BEGIN");
-    await work(client);
-    await client.query("COMMIT");
-  } catch (error) {
-    await client.query("ROLLBACK");
-    throw error;
-  } finally {
-    client.release();
-  }
-}
 
 /** Dois parágrafos, uma figura e cinco alternativas, na largura e no corpo de um caderno a 200 dpi. */
 async function printPage(browser: Browser): Promise<Buffer> {

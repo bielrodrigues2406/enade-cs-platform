@@ -40,6 +40,8 @@
   --color-surface-selected: var(--paper-150);
   /* Fundo do recorte da prova: branco puro, igual à página do PDF. */
   --color-paper: var(--paper-0);
+  /* Mesa sob a folha da prova. */
+  --color-desk: oklch(0.945 0.012 262);
   --color-cover: var(--cobalt-800);
   --color-text: var(--ink-900);
   --color-text-muted: var(--ink-600);

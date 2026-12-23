@@ -1,3 +1,5 @@
+import type { Box } from "./page-layout";
+
 /**
  * Mede as linhas impressas de um recorte. Trabalha só com a luminância dos
  * pixels: não reconhece letras nem interpreta conteúdo (ADR-022).
@@ -5,8 +7,6 @@
 
 /** Trecho [início, fim) em pixels do recorte. */
 export type Span = readonly [start: number, end: number];
-
-export type Box = { left: number; top: number; right: number; bottom: number };
 
 /** Caixa justa de uma palavra. `hyphen` marca o traço que parte a palavra no fim da linha. */
 export type Word = Box & { hyphen?: boolean };

@@ -59,7 +59,7 @@ export type PublicQuestionLink = { number: number; path: string; title: string }
  */
 export type PublicQuestion = {
   presentation: "TEXT" | "IMAGE";
-  images?: { url: string; width: number; height: number; page: number; byteSize?: number }[];
+  images?: { url: string; width: number; height: number; page: number; byteSize?: number; map?: string }[];
   coverUrl?: string | null;
   path: string;
   canonicalPath: string;

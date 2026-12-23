@@ -1,6 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { cropLayout, type Box, type CropLayout, type Paragraph } from "../apps/web/src/crop-layout";
+import { cropLayout } from "../apps/web/src/crop-layout";
+import type { Box, PageLayout, Paragraph } from "../apps/web/src/page-layout";
 import { cropSheet, printedSize } from "../apps/web/src/crop-sheet";
 
 // Páginas sintéticas: letras são barras com altura de minúscula, ascendente ou descendente.
@@ -32,7 +33,7 @@ class Paper {
 }
 
 const line = (count: number) => Array<number>(count).fill(WORD);
-const paragraphs = (layout: CropLayout | null) => layout!.blocks.filter((block): block is Paragraph => block.kind === "paragraph");
+const paragraphs = (layout: PageLayout | null) => layout!.blocks.filter((block): block is Paragraph => block.kind === "paragraph");
 const inside = (x: number, y: number, box: Box) => x >= box.left && x < box.right && y >= box.top && y < box.bottom;
 
 /** Coluna de 14 palavras: 14 × 58 + 13 × 12 = 968 px, de 20 a 988. */

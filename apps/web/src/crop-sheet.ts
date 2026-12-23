@@ -1,15 +1,19 @@
-import type { Box, CropLayout, Figure, Paragraph } from "./crop-layout";
+import type { Box, Figure, PageLayout, Paragraph } from "./page-layout";
 
 /** Medidas prontas para o template, em `em`: a folha acompanha o tamanho de texto escolhido pelo aluno. */
 export type SheetWord = { width: number; height: number; x: number; y: number; base: number; space: number };
 export type SheetParagraph = { kind: "paragraph"; before: number; hanging: number; inset: number; words: SheetWord[] };
+/** Letra impressa da alternativa, em porcentagem da figura. */
+export type Bubble = { left: number; top: number; width: number; height: number };
 export type SheetFigure = {
   kind: "figure"; before: number; inset: number; width: number; ratio: number;
   /** Tamanho e posição do recorte em relação à figura, em porcentagem. */
   size: number; x: number; y: number;
   box: Box;
+  bubble?: Bubble;
 };
-export type CropSheet = { width: number; blocks: (SheetParagraph | SheetFigure)[] };
+export type SheetBlock = SheetParagraph | SheetFigure;
+export type CropSheet = { width: number; blocks: SheetBlock[] };
 
 /** Altura da minúscula em relação ao corpo do texto, próxima à das fontes usadas nas provas. */
 const X_HEIGHT_RATIO = 0.48;
@@ -21,10 +25,12 @@ const MAX_NESTED_INDENT = 8;
 const MAX_HANGING = 2;
 
 /** Corpo impresso, em pixels do recorte. */
-export const printedSize = (layout: CropLayout) => layout.xHeight / X_HEIGHT_RATIO;
+export const printedSize = (layout: PageLayout) => layout.xHeight / X_HEIGHT_RATIO;
 
-export function cropSheet(layout: CropLayout): CropSheet {
-  const em = 1 / printedSize(layout);
+export const emPerPixel = (layout: PageLayout) => 1 / printedSize(layout);
+
+export function cropSheet(layout: PageLayout): CropSheet {
+  const em = emPerPixel(layout);
   return {
     width: layout.width * em,
     blocks: layout.blocks.map((block, index) => {
@@ -50,7 +56,7 @@ function sheetParagraph({ indent, hanging, nested, words }: Paragraph, em: numbe
   };
 }
 
-function sheetFigure({ left, top, right, bottom, indent }: Figure, layout: CropLayout, em: number, before: number): SheetFigure {
+export function sheetFigure({ left, top, right, bottom, indent }: Omit<Figure, "kind" | "before">, layout: PageLayout, em: number, before: number): SheetFigure {
   const width = right - left, height = bottom - top;
   const offset = (start: number, free: number) => free > 0 ? (start / free) * 100 : 0;
   return {

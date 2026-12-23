@@ -1,5 +1,5 @@
 import { createHash, randomUUID } from "node:crypto";
-import type { PoolClient } from "pg";
+import type { Pool, PoolClient } from "pg";
 
 // Provas e questões oficiais TEST ONLY: fontes conferidas por agente, gabarito
 // final e a questão publicada com duas alternativas. Quem chama guarda os ids
@@ -14,6 +14,21 @@ const URLS: Record<Family, string> = {
   PND: "https://download.inep.gov.br/pnd/test-only/",
   POSCOMP: "https://www.sbc.org.br/test-only/",
 };
+/** Grava as fixtures de uma vez: se uma falhar, nenhuma fica no banco. */
+export async function inTransaction(pool: Pool, work: (client: PoolClient) => Promise<unknown>) {
+  const client = await pool.connect();
+  try {
+    await client.query("BEGIN");
+    await work(client);
+    await client.query("COMMIT");
+  } catch (error) {
+    await client.query("ROLLBACK");
+    throw error;
+  } finally {
+    client.release();
+  }
+}
+
 const sha = (value: string) => createHash("sha256").update(value).digest("hex");
 
 /**

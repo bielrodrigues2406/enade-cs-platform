@@ -163,3 +163,13 @@ fieldset:not(.figures) label.chosen { border-color:var(--color-study); box-shado
   padding-block: var(--space-3);
 }
 app-reading-choice + app-reading-choice { margin-top: var(--space-2); }
+
+/* Mesa de prova: a folha oficial no centro, sobre a mesa. */
+:host:has(.desk) { --column: 872px; }
+:host:has(.desk) .pages { background: var(--color-desk); }
+article.desk { padding-block: var(--space-4) var(--space-8); }
+/* A folha inteira já traz "QUESTÃO 27" impresso. */
+.desk:has(app-exam-paper.printed) h1 { position: absolute; width: 1px; height: 1px; margin: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+@media (max-width: 600px) {
+  .desk app-exam-paper { margin-inline: calc(-1 * var(--gutter)); }
+}

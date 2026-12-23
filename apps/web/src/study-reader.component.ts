@@ -5,7 +5,7 @@ import { QuestionGesturesDirective, type LetterKey } from "./question-gestures.d
 import { AnswerMarks } from "./answer-marks";
 import { NgTemplateOutlet } from "@angular/common";
 import { SavedQuestions } from "./saved-questions";
-import { Component, ElementRef, HostListener, afterNextRender, afterRenderEffect, computed, inject, input, model, output, signal, viewChild } from "@angular/core";
+import { Component, ElementRef, HostListener, afterNextRender, afterRenderEffect, computed, effect, inject, input, model, output, signal, viewChild } from "@angular/core";
 import type { Question } from "./main";
 import { PublicQuestionLoader } from "./public-question-loader.service";
 import type { PublicQuestion } from "./public-pages";
@@ -14,11 +14,17 @@ import { AnswerReflectionComponent } from "./answer-reflection.component";
 import { QuestionConceptsComponent } from "./question-concepts.component";
 import { PublicQuestionComponent } from "./public-question.component";
 import { CorrectionComponent } from "./correction.component";
+import { ExamPaperComponent } from "./exam-paper.component";
+import { PageMapService } from "./page-map.service";
+import { lessMotion } from "./reading-preferences";
 import { optionLetter, hasOptionText } from "./question-options";
+
+/** Folga entre o trecho mostrado e a borda da área de leitura. */
+const MARGIN = 20;
 
 @Component({
   selector: "app-study-reader",
-  imports: [ReadingChoiceComponent, EliminationComponent, QuestionGesturesDirective, NgTemplateOutlet, QuestionContentComponent, AnswerReflectionComponent, QuestionConceptsComponent, PublicQuestionComponent, CorrectionComponent],
+  imports: [ReadingChoiceComponent, EliminationComponent, QuestionGesturesDirective, NgTemplateOutlet, QuestionContentComponent, AnswerReflectionComponent, QuestionConceptsComponent, PublicQuestionComponent, CorrectionComponent, ExamPaperComponent],
   templateUrl: "./study-reader.component.html",
   styleUrl: "./study-reader.component.css",
 })
@@ -81,6 +87,15 @@ export class StudyReaderComponent {
   readonly letter = optionLetter;
   private readonly layout = inject(ReadingLayout);
   readonly inline = computed(() => this.layout.inline(this.question()));
+  private readonly maps = inject(PageMapService);
+  /** Questão cuja imagem não carregou na folha: volta à tela anterior, que tem o aviso e o PDF. */
+  readonly unreadable = signal("");
+  /** Mapa dos recortes. Sem ele, a questão aparece como antes da Mesa de prova (ADR-024). */
+  readonly paper = computed(() => {
+    const { id, images } = this.question();
+    return id === this.unreadable() ? null : this.maps.of(images) ?? null;
+  });
+  readonly content = viewChild(QuestionContentComponent);
   readonly text = computed(() => hasOptionText(this.question()));
   readonly answer = computed(() => this.editing() ? null : this.question().answer);
   readonly segments = computed(() => {
@@ -92,6 +107,8 @@ export class StudyReaderComponent {
     const q = this.question();
     return q.provenance ? "Questão " + q.provenance.questionNumber : q.title;
   });
+  /** Última questão exibida sem resposta: distingue responder agora de reabrir uma questão respondida. */
+  private unanswered = "";
   private readonly page = viewChild.required<ElementRef<HTMLElement>>("page");
   private readonly dock = viewChild.required<ElementRef<HTMLElement>>("dock");
   readonly dockHeight = signal(0);
@@ -112,6 +129,7 @@ export class StudyReaderComponent {
 
   constructor() {
     afterNextRender(() => this.shown.emit());
+    effect(() => void this.maps.load(this.question().images ?? []));
     afterRenderEffect(() => this.preparePreview());
     // A ação precede os links da prova na ordem de Tab. Reserve sua altura real
     // fora da rolagem, inclusive com texto ampliado ou área segura no celular.
@@ -128,15 +146,19 @@ export class StudyReaderComponent {
       const correction = this.answer();
       const changing = this.editing();
       const failure = this.error();
+      // Na folha, a correção aparece onde a pessoa marcou: a página não volta ao começo.
+      const inPlace = !!this.paper() && !!correction && !failure && this.unanswered === this.question().id;
+      if (!correction) this.unanswered = this.question().id;
       const target = failure ? "[role=alert]" : changing ? "input" : correction ? ".verdict" : "h1";
       const focus = changing && !failure ? page.querySelector<HTMLElement>("input:checked") : null;
-      page.scrollTop = 0;
+      if (!inPlace) page.scrollTop = 0;
       const element = focus ?? page.querySelector<HTMLElement>(target);
       // Deixe o navegador publicar a nova árvore acessível antes de anunciar o
       // veredito. Preserve a navegação se a pessoa já tiver movido o foco.
       const before = document.activeElement;
       const focusTarget = () => {
         if (document.activeElement === before) element?.focus({ preventScroll: !changing && !failure });
+        if (inPlace && element) this.showNote(element);
       };
       if (correction && !failure) {
         const timer = setTimeout(focusTarget, 180);
@@ -146,6 +168,22 @@ export class StudyReaderComponent {
         onCleanup(() => cancelAnimationFrame(frame));
       }
     });
+  }
+
+  reveal(target: HTMLElement) {
+    target.focus({ preventScroll: true });
+    this.showNote(target);
+  }
+
+  /** Rola o mínimo para a alternativa e a nota dela aparecerem acima do botão; se não couberem, começa pela alternativa. */
+  private showNote(target: HTMLElement) {
+    const note = target.closest("app-option-note") ?? target;
+    const start = note.previousElementSibling ?? note;
+    const page = this.page().nativeElement.getBoundingClientRect();
+    const above = start.getBoundingClientRect().top - page.top - MARGIN;
+    const below = note.getBoundingClientRect().bottom - page.bottom + MARGIN;
+    const distance = below > 0 ? Math.min(above, below) : Math.min(0, above);
+    this.page().nativeElement.scrollBy({ top: distance, behavior: lessMotion() ? "instant" : "smooth" });
   }
 
   navigateCorrection(target: HTMLElement, start: boolean) {

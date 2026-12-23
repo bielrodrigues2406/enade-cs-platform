@@ -6,7 +6,7 @@
     @if (paragraphs().length) {
       <div class="reason">
         <h2>Explicação</h2>
-        <ng-container [ngTemplateOutlet]="body" />
+        <app-key-explanation [question]="q" [answer]="a" />
       </div>
     }
   } @else {
@@ -114,20 +114,9 @@
             <h2>Por que é a {{ letter(key()) }}?</h2>
             <button type="button" class="text-button jump" (click)="navigate.emit({ target: verdict, start: true })">Voltar <span aria-hidden="true">↑</span></button>
           </div>
-          <ng-container [ngTemplateOutlet]="body" />
         }
-        @if (a.reviewNote) { <p class="credit"><strong>Nota da conferência:</strong> {{ a.reviewNote }}</p> }
-        @if (a.answerKey; as source) {
-          <p class="credit"><a [href]="source.officialUrl" target="_blank" rel="noopener noreferrer">{{ keyLabel(source.finality) }}: {{ source.title }}</a> · página {{ source.page }}</p>
-          @if (source.finality === "ONLY_PUBLISHED") {
-            <p class="credit">Este gabarito não foi indicado como definitivo; é o único publicado para a edição.</p>
-          }
-        }
+        <app-key-explanation [question]="q" [answer]="a" />
       </div>
     </div>
   }
 </section>
-<ng-template #body>
-  @for (paragraph of paragraphs(); track $index) { <p>{{ paragraph }}</p> }
-  @if (a.explanationCredit) { <p class="credit">{{ a.explanationCredit }}</p> }
-</ng-template>

@@ -1,0 +1,22 @@
+@for (block of blocks(); track $index; let first = $first) {
+  @if (block.kind === "figure") {
+    <span class="figure" [attr.tabindex]="zoomable() ? -1 : null" (click)="tap($event, block)"
+      [style.margin-top.em]="block.before" [style.--inset]="block.inset + 'em'" [style.width.em]="block.width" [style.aspect-ratio]="block.ratio"
+      [style.background-size.%]="block.size" [style.background-position]="block.x + '% ' + block.y + '%'">
+      @if (first && pen(); as mark) {
+        <span class="bubble" [style.left.%]="block.bubble?.left" [style.top.%]="block.bubble?.top"
+          [style.width.%]="block.bubble?.width" [style.height.%]="block.bubble?.height"><app-pen-mark [pen]="mark" /></span>
+      }
+    </span>
+  } @else {
+    <span class="paragraph" [style.margin-top.em]="block.before" [style.padding-left.em]="block.inset" [style.text-indent.em]="-block.hanging">
+      @for (word of block.words; track $index) {
+        <span class="word"
+          [style.--width]="word.width + 'em'" [style.--height]="word.height + 'em'" [style.--base]="word.base + 'em'"
+          [style.--space]="word.space + 'em'" [style.--x]="word.x + 'em'" [style.--y]="word.y + 'em'">
+          @if (first && $first && pen(); as mark) { <app-pen-mark [pen]="mark" /> }
+        </span>
+      }
+    </span>
+  }
+}

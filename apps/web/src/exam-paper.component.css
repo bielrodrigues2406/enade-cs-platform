@@ -1,0 +1,36 @@
+/* A folha oficial sobre a mesa. */
+:host {
+  --paper-inset: clamp(16px, 6vw, 52px);
+  display: block;
+  padding: var(--space-5) var(--paper-inset) var(--space-6);
+  background: var(--color-paper);
+  box-shadow: 0 1px 2px rgb(16 35 70 / .16), 0 10px 28px -18px rgb(16 35 70 / .32);
+}
+fieldset { min-width: 0; margin: 0; padding: 0; border: 0; }
+.reflowed { font-size: 1.0625rem; }
+.page + .page { margin-top: 1em; }
+/* As alternativas usam a margem da folha para o círculo da caneta e o destaque. */
+.reflowed app-paper-option { margin-block: 2px; }
+.statement { margin-bottom: .5em; }
+:host(.printed) .statement { margin-bottom: 0; }
+.page app-paper-option { margin-inline: -8px; padding-inline-start: 8px; }
+
+/* Cartão: as mesmas marcas quando a prova não deixa localizar as letras. */
+.card { margin-top: var(--space-5); padding-top: var(--space-4); border-top: 1px solid var(--color-border-decorative); }
+.card p { margin: 0 0 var(--space-3); font: 620 var(--text-md)/1.4 var(--font-ui); color: var(--color-text-muted); }
+.bubbles { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); place-items: start center; }
+/* As notas do cartão são uma abertura só. */
+.card app-option-note + app-option-note { margin-top: calc(-1 * var(--space-3)); box-shadow: none; }
+.bubble {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: var(--color-text);
+  color: var(--color-paper);
+  font: 700 var(--text-md)/1 var(--font-ui);
+}
+/* Riscada, a bolinha perde o preenchimento: o traço do lápis precisa aparecer. */
+.struck .bubble { background: var(--color-paper); color: var(--color-text); box-shadow: inset 0 0 0 1.5px var(--color-text); }

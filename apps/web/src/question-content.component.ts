@@ -1,7 +1,7 @@
 import { ReadingBlocksComponent } from "./reading-blocks.component";
 import { ReadingLayout, conferredReading, type QuestionReading } from "./question-reading";
 import { OriginalZoomComponent } from "./original-zoom.component";
-import { QuestionCropComponent } from "./question-crop.component";
+import { QuestionCropComponent, type CropTap } from "./question-crop.component";
 import { optionLetter } from "./question-options";
 import { afterNextRender, Component, ElementRef, inject, Injector, input, Input, OnChanges, signal, type SimpleChanges, type TemplateRef, viewChild } from "@angular/core";
 import { NgTemplateOutlet } from "@angular/common";
@@ -91,12 +91,19 @@ export class QuestionContentComponent implements OnChanges {
   @Input() variant: QuestionVariant = "page";
   /** O leitor já exibe as alternativas depois do original. */
   @Input() assistReading = false;
+  /** A folha projetada pelo leitor toma o lugar do recorte (ADR-024). */
+  readonly onPaper = input(false);
   readonly zoomAction = input<TemplateRef<unknown> | null>(null);
   readonly zoomLabel = input("Alternativas");
+  private readonly original = viewChild(OriginalZoomComponent);
   private readonly trigger = viewChild<ElementRef<HTMLButtonElement>>("originalTrigger");
 
   private readonly textTrigger = viewChild<ElementRef<HTMLButtonElement>>("textTrigger");
   private readonly injector = inject(Injector);
+
+  openOriginal({ event, point, index }: CropTap & { index: number }) {
+    this.original()?.open(event, index, point);
+  }
 
   restoreFocus() {
     afterNextRender(() => {

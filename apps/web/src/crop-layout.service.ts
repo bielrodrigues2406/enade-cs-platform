@@ -1,5 +1,6 @@
 import { Injectable } from "@angular/core";
-import { cropLayout, type CropLayout } from "./crop-layout";
+import { cropLayout } from "./crop-layout";
+import type { PageLayout } from "./page-layout";
 
 const REMEMBERED = 24;
 /** 200 dpi ≈ 1,9 px por px CSS: a escala de impressão usada em telas largas. */
@@ -8,10 +9,10 @@ export const PRINT_SCALE = 1.9;
 /** Mede cada recorte uma vez. O endereço contém o hash do arquivo, então a medida não envelhece. */
 @Injectable({ providedIn: "root" })
 export class CropLayoutService {
-  private readonly measured = new Map<string, CropLayout | null>();
+  private readonly measured = new Map<string, PageLayout | null>();
 
   /** Medida já feita. `undefined` enquanto o recorte não passou por aqui. */
-  known(url: string): CropLayout | null | undefined {
+  known(url: string): PageLayout | null | undefined {
     return this.measured.get(url);
   }
 
@@ -21,7 +22,7 @@ export class CropLayoutService {
   }
 
   /** Nulo quando o recorte deve ser exibido como foi impresso. */
-  of(image: HTMLImageElement): CropLayout | null {
+  of(image: HTMLImageElement): PageLayout | null {
     const url = image.getAttribute("src")!;
     const known = this.measured.get(url);
     if (known !== undefined) return known;
@@ -32,7 +33,7 @@ export class CropLayoutService {
   }
 }
 
-function measure(image: HTMLImageElement): CropLayout | null {
+function measure(image: HTMLImageElement): PageLayout | null {
   const { naturalWidth: width, naturalHeight: height } = image;
   try {
     const canvas = document.createElement("canvas");

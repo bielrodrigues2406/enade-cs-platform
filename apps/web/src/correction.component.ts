@@ -4,21 +4,20 @@ import { NgTemplateOutlet } from "@angular/common";
 import { QuestionContentComponent } from "./question-content.component";
 import { Component, computed, inject, input, linkedSignal, output } from "@angular/core";
 import type { Question } from "./main";
-import { keyLabel } from "./public-pages";
+import { KeyExplanationComponent, explanationParagraphs } from "./key-explanation.component";
 import { compareWording, compareValues, optionLetter, hasOptionText } from "./question-options";
 
 type ConfirmedAnswer = NonNullable<Question["answer"]>;
 
 @Component({
   selector: "app-correction",
-  imports: [NgTemplateOutlet, QuestionContentComponent, ReadingBlocksComponent],
+  imports: [NgTemplateOutlet, KeyExplanationComponent, QuestionContentComponent, ReadingBlocksComponent],
   templateUrl: "./correction.component.html",
   styleUrl: "./correction.component.css",
 })
 export class CorrectionComponent {
   readonly question = input.required<Question>();
   readonly answer = input.required<ConfirmedAnswer>();
-  readonly keyLabel = keyLabel;
   readonly letter = optionLetter;
   private readonly layout = inject(ReadingLayout);
   readonly inline = computed(() => this.layout.inline(this.question()));
@@ -57,10 +56,7 @@ export class CorrectionComponent {
     const list = new Intl.ListFormat("pt-BR").format(names);
     return names.length === 1 ? "Só " + list + " muda" : "O que muda? " + list;
   });
-  readonly paragraphs = computed(() => {
-    if (this.question().provenance?.exam.examFamily === "ENEM") return [];
-    return (this.answer().explanation ?? "").split(/\n\s*\n/).filter(text => text.trim());
-  });
+  readonly paragraphs = computed(() => explanationParagraphs(this.question(), this.answer()));
   readonly wording = computed(() => {
     const left = this.plainOption(this.comparing()), right = this.plainOption(this.key());
     return left && right ? compareWording(left, right) : null;

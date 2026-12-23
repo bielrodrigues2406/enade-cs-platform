@@ -1,36 +1,5 @@
-import { measurePage, type Box, type Word, type MeasuredPage, type Page, type PageMetrics, type PrintedLine } from "./crop-lines";
-
-export type { Box };
-
-/**
- * Recompõe um recorte oficial na largura da tela usando os próprios pixels da
- * prova. Parágrafos quebram linha; figura, tabela, fórmula alta e tudo o que
- * não parece linha de texto continuam inteiros. Nada é transcrito (ADR-022).
- */
-export type Piece = Box & {
-  /** Distância da linha de base até o pé da caixa. */
-  descent: number;
-  /** Espaço até a palavra seguinte. */
-  gap: number;
-};
-
-export type Paragraph = {
-  kind: "paragraph";
-  /** Espaço impresso acima do bloco. */
-  before: number;
-  indent: number;
-  /** Recuo das linhas seguintes ao marcador ("I.", "A)"). Zero quando não há marcador. */
-  hanging: number;
-  /** Linha de código ou de esquema: o recuo impresso tem significado e não pode ser encurtado. */
-  nested: boolean;
-  words: Piece[];
-};
-export type Figure = Box & {
-  kind: "figure"; before: number;
-  /** Só para a linha inteira no meio de código, que acompanha o recuo das vizinhas. */
-  indent: number;
-};
-export type CropLayout = { width: number; height: number; xHeight: number; blocks: (Paragraph | Figure)[] };
+import { measurePage, type Word, type MeasuredPage, type Page, type PageMetrics, type PrintedLine } from "./crop-lines";
+import type { Box, Figure, PageLayout, Paragraph, Piece } from "./page-layout";
 
 /** Espaço entre palavras, em alturas de minúscula. */
 const WORD_SPACE = 0.72;
@@ -51,7 +20,12 @@ type TextRun = { kind: "text"; lines: PrintedLine[]; left: number; body: number;
 type Run = TextRun | { kind: "art"; lines: PrintedLine[] } | Heading;
 type Margins = { left: number; right: number; width: number };
 
-export function cropLayout(gray: Uint8Array, width: number, height: number): CropLayout | null {
+/**
+ * Recompõe um recorte oficial na largura da tela usando os próprios pixels da
+ * prova. Parágrafos quebram linha; figura, tabela, fórmula alta e tudo o que
+ * não parece linha de texto continuam inteiros. Nada é transcrito (ADR-022).
+ */
+export function cropLayout(gray: Uint8Array, width: number, height: number): PageLayout | null {
   const measured = measurePage(gray, width, height);
   if (!measured) return null;
   const { page, metrics, lines } = measured;
@@ -61,7 +35,7 @@ export function cropLayout(gray: Uint8Array, width: number, height: number): Cro
   // Muitas linhas que não se encaixam em parágrafo: a leitura não é segura, e o recorte aparece como foi impresso.
   if (body.filter(run => isScrap(run, metrics)).length > MAX_SCRAPS) return null;
   const nested = nestedRuns(body, margins, metrics);
-  const layout: CropLayout = {
+  const layout: PageLayout = {
     width, height, xHeight: metrics.xHeight,
     blocks: body.map((run, index) => toBlock(run, body[index - 1], nested.has(run), margins, metrics)),
   };

@@ -1,0 +1,29 @@
+<ng-template #print>
+  <span class="print"><ng-content />
+    @if (struck()) {
+      <svg class="pencil" [style.width]="reach()" viewBox="0 0 100 10" preserveAspectRatio="none" aria-hidden="true"><path d="M0 7.6C14 6.6 31 6.3 48 5.1 66 3.9 82 3.7 100 2.6" /></svg>
+    }
+  </span>
+</ng-template>
+
+@if (!answered()) {
+  <label>
+    <input type="radio" name="answer" form="respond" [value]="letter()" [checked]="pen().chosen" [disabled]="busy()"
+      [attr.aria-label]="label()" [attr.aria-description]="description()" (change)="pick.emit()" />
+    <ng-container [ngTemplateOutlet]="print" />
+  </label>
+  <button type="button" class="strike" [disabled]="busy() || pen().chosen" [attr.aria-pressed]="struck()"
+    [attr.aria-label]="'Riscar alternativa ' + letter()" (click)="strike.emit()">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 14 9-10 5 5-9 10-6 1zM12 7l5 5M3 20h18" /></svg>
+  </button>
+} @else if (note(); as id) {
+  <button type="button" class="line" [attr.aria-label]="label()" [attr.aria-description]="description()"
+    [attr.aria-expanded]="expanded()" [attr.aria-controls]="id" (click)="toggle.emit()">
+    <ng-container [ngTemplateOutlet]="print" />
+    <svg class="fold" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg>
+  </button>
+} @else {
+  <div class="line" role="group" [attr.aria-label]="label()" [attr.aria-description]="description()">
+    <ng-container [ngTemplateOutlet]="print" />
+  </div>
+}

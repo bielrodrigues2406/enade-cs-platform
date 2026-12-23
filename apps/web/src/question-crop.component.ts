@@ -1,7 +1,8 @@
 import { Component, DestroyRef, ElementRef, afterNextRender, computed, inject, input, linkedSignal, output, signal } from "@angular/core";
 import { CropLayoutService, PRINT_SCALE } from "./crop-layout.service";
-import type { CropLayout } from "./crop-layout";
-import { cropSheet, printedSize, type SheetFigure } from "./crop-sheet";
+import type { PageLayout } from "./page-layout";
+import { cropSheet, printedSize } from "./crop-sheet";
+import { PrintedBlocksComponent, type FigureTap } from "./printed-blocks.component";
 import { ReadingPreferences } from "./reading-preferences";
 
 export type CropImage = { url: string; width: number; height: number };
@@ -10,7 +11,7 @@ export type CropPoint = { x: number; y: number };
 export type CropTap = { event: MouseEvent; point: CropPoint };
 
 /** Abaixo desta fração do texto padrão, a letra do recorte fica pequena demais para ler. */
-const READABLE = 0.8;
+export const READABLE = 0.8;
 /** Corpo da folha, em rem; igual ao de `.sheet`. */
 const SHEET_SIZE = 1.0625;
 /** Corpo impresso mais comum, em pixels do recorte: só para reservar espaço antes da medida. */
@@ -23,6 +24,7 @@ const USUAL_PRINT = 33;
  */
 @Component({
   selector: "app-question-crop",
+  imports: [PrintedBlocksComponent],
   templateUrl: "./question-crop.component.html",
   styleUrl: "./question-crop.component.css",
 })
@@ -39,7 +41,7 @@ export class QuestionCropComponent {
   private readonly reading = inject(ReadingPreferences);
   /** Começa pela janela: a questão é desenhada ainda oculta, antes de tomar o lugar da prévia do servidor. */
   private readonly available = signal(innerWidth);
-  private readonly layout = linkedSignal<string, CropLayout | null | undefined>({
+  private readonly layout = linkedSignal<string, PageLayout | null | undefined>({
     source: () => this.image().url, computation: url => this.layouts.known(url),
   });
 
@@ -80,15 +82,18 @@ export class QuestionCropComponent {
     if (this.zoomable()) this.tapped.emit({ event, point: pointIn(event) });
   }
 
-  tapFigure(event: MouseEvent, { box }: SheetFigure) {
-    if (!this.zoomable()) return;
-    const { width, height } = this.image();
-    const { x, y } = pointIn(event);
-    this.tapped.emit({ event, point: {
-      x: (box.left + x * (box.right - box.left)) / width,
-      y: (box.top + y * (box.bottom - box.top)) / height,
-    } });
+  tapFigure(tap: FigureTap) {
+    this.tapped.emit(cropTap(tap, this.image()));
   }
+}
+
+/** Leva o toque numa figura da folha para o ponto correspondente do recorte. */
+export function cropTap({ event, figure: { box } }: FigureTap, { width, height }: { width: number; height: number }): CropTap {
+  const { x, y } = pointIn(event);
+  return { event, point: {
+    x: (box.left + x * (box.right - box.left)) / width,
+    y: (box.top + y * (box.bottom - box.top)) / height,
+  } };
 }
 
 function pointIn({ currentTarget, clientX, clientY }: MouseEvent): CropPoint {
@@ -96,6 +101,6 @@ function pointIn({ currentTarget, clientX, clientY }: MouseEvent): CropPoint {
   return { x: (clientX - rect.left) / rect.width, y: (clientY - rect.top) / rect.height };
 }
 
-function rootSize() {
+export function rootSize() {
   return parseFloat(getComputedStyle(document.documentElement).fontSize) || 16;
 }

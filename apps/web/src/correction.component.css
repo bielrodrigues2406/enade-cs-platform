@@ -59,7 +59,6 @@ small { overflow-wrap: anywhere; font-size: var(--text-xs); line-height: 1.2; }
 .compare .comparison-line span, .comparison-line app-reading-blocks { color: var(--color-text); overflow-wrap: anywhere; }
 .compare b { flex: none; height: max(26px, 1.625rem); width: max(26px, 1.625rem); font-size: var(--text-sm); border-color: currentColor; }
 .reason { max-width: 64ch; font: var(--text-reading)/1.55 var(--font-reading); }
-.reason p { white-space: pre-line; margin-block: 0 var(--space-4); }
 .credit { color: var(--color-text-muted); font: var(--text-sm)/1.55 var(--font-ui); }
 mark { background: linear-gradient(transparent 50%, var(--color-highlight) 50%); color: inherit; }
 @media (prefers-reduced-motion: no-preference) {

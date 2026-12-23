@@ -1,6 +1,7 @@
 import { Injectable, Injector, inject, signal } from "@angular/core";
 import { requestJson } from "./api-request";
 import type { Question } from "./main";
+import type { MappedImage } from "./page-map.service";
 import { questionEndpoint, type PublicAddress, type PublicEdition, type PublicQuestion } from "./public-pages";
 
 type QuestionAddress = Extract<PublicAddress, { kind: "question" }>;
@@ -128,7 +129,7 @@ export class PublicQuestionLoader {
     if (!crop) return;
     crop.image.fetchPriority = "high";
     // O limite libera a troca sem cancelar a imagem. O leitor já reserva suas dimensões.
-    await Promise.race([crop.decoded, limit]);
+    await Promise.race([Promise.all([crop.decoded, this.loadMaps(question.images)]), limit]);
   }
 
   private async fetchSheet(url: string, signal: AbortSignal, phase: "open" | "start" | "next", early?: Crop): Promise<Sheet> {
@@ -137,6 +138,7 @@ export class PublicQuestionLoader {
     signal.throwIfAborted();
     const first = context.presentation === "IMAGE" ? context.images?.[0] : undefined;
     if (!first || (prefetch && !this.canPrefetch())) return { context };
+    void this.loadMaps(context.images);
     if (early?.image.getAttribute("src") === first.url) return { context, crop: early };
     if (phase === "start" && (!first.byteSize || first.byteSize > START_IMAGE_LIMIT)) return { context };
     return { context, crop: this.decode(first.url, signal, prefetch) };
@@ -154,6 +156,13 @@ export class PublicQuestionLoader {
     const decoded = image.decode().then(() => this.measure(image)).catch(() => undefined)
       .finally(() => signal.removeEventListener("abort", cancel));
     return { image, decoded };
+  }
+
+  /** Mapa da folha (ADR-024). Como o medidor, chega com o leitor, fora do pacote inicial. */
+  private async loadMaps(images: readonly MappedImage[] = []): Promise<void> {
+    if (!images.some(({ map }) => map)) return;
+    const { PageMapService } = await import("./page-map.service");
+    await this.injector.get(PageMapService).load(images);
   }
 
   /** A questão recomposta entra na primeira pintura. O medidor chega com o leitor, fora do pacote inicial. */

@@ -1,0 +1,44 @@
+@let a = answer();
+<fieldset>
+  <legend class="visually-hidden">{{ a ? "Correção na folha da prova" : "Questão e alternativas" }}</legend>
+  @for (page of pages(); track page.image.url) {
+    <div class="page" [class.reflowed]="!page.printed" [style.--crop]="page.source" [style.--crop-width]="page.width + 'em'" [style.font-size.px]="page.size">
+      <img class="visually-hidden" [src]="page.image.url" [alt]="alt(page.index)" (error)="failed.emit()" />
+      @for (strip of page.strips; track $index) {
+        @if (located() && strip.option; as letter) {
+          <ng-container [ngTemplateOutlet]="alternative" [ngTemplateOutletContext]="{ letter, blocks: strip.blocks, reach: 'min(100%, ' + strip.reach + 'em)' }" />
+          @if (isOpen(letter)) { <ng-container [ngTemplateOutlet]="note" [ngTemplateOutletContext]="{ letter }" /> }
+        } @else {
+          <app-printed-blocks class="statement" [blocks]="strip.blocks" [zoomable]="true" (tapped)="zoom($event, page.image, page.index)" />
+        }
+      }
+    </div>
+  }
+  @if (!located()) {
+    <div class="card">
+      <p>{{ a ? "Correção" : "Marque a letra da alternativa" }}</p>
+      <div class="bubbles">
+        @for (option of options(); track option.id) {
+          <ng-container [ngTemplateOutlet]="alternative" [ngTemplateOutletContext]="{ letter: option.letter }" />
+        }
+      </div>
+      @for (letter of openNotes(); track letter) { <ng-container [ngTemplateOutlet]="note" [ngTemplateOutletContext]="{ letter }" /> }
+    </div>
+  }
+</fieldset>
+
+<ng-template #alternative let-letter="letter" let-blocks="blocks" let-reach="reach">
+  @let item = option(letter);
+  @let mark = pen(letter);
+  <app-paper-option [class.as-bubble]="!blocks" [letter]="letter" [transcript]="item.text" [pen]="mark" [struck]="marks().has(item.id)" [reach]="reach ?? '100%'" [busy]="busy()"
+    [answered]="!!a" [note]="noteId(letter)" [expanded]="isOpen(letter)"
+    (pick)="pick.emit(item.id)" (strike)="marks().toggle(item.id)" (toggle)="toggle(letter)">
+    @if (blocks) { <app-printed-blocks [blocks]="blocks" [pen]="mark" /> }
+    @else { <span class="bubble" aria-hidden="true">{{ letter }}<app-pen-mark class="corner" [pen]="mark" /></span> }
+  </app-paper-option>
+</ng-template>
+
+<ng-template #note let-letter="letter">
+  <app-option-note [id]="noteId(letter)" [letter]="letter" [key]="key()" [pen]="pen(letter)" [question]="question()" [answer]="a!"
+    [keyFollows]="!located() && isOpen(key())" (seeKey)="showKey()" />
+</ng-template>

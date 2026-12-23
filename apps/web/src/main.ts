@@ -89,6 +89,8 @@ type Answer = {
   explanation: string;
   explanationCredit?: string;
   reviewNote?: string | null;
+  /** Notas de amostra do protótipo da Mesa de prova (ADR-024). */
+  optionNotes?: OptionNotes;
   answerKey?: {
     id: string;
     title: string;
@@ -98,7 +100,9 @@ type Answer = {
     finality?: KeyFinality;
   };
 };
-type QuestionImage = { url: string; width: number; height: number; page: number };
+/** "Por que a B engana", pela letra da alternativa. */
+export type OptionNotes = { credit: string; byLetter: Record<string, string> };
+type QuestionImage = { url: string; width: number; height: number; page: number; map?: string };
 export type Question = Summary & {
   authorCredit: string;
   prompt: string;

@@ -1,0 +1,12 @@
+/* Ocupa a letra impressa, com folga para o traço passar em volta dela. */
+:host { position: absolute; inset: -28%; pointer-events: none; }
+svg { display: block; width: 100%; height: 100%; overflow: visible; fill: none; stroke-linecap: round; stroke-linejoin: round; }
+.student { stroke: var(--color-study); stroke-width: 3.6; }
+.teacher { stroke: var(--color-danger-text); stroke-width: 4; }
+/* Certo e errado ficam na margem, para a letra marcada continuar legível. Sem margem, sobem para o canto da bolinha. */
+:host(.corner) .beside { transform: translate(18px, -20px) scale(.72); stroke-width: 5.4; }
+@media (prefers-reduced-motion: no-preference) {
+  :host-context(html:not([data-still])) path[pathLength] { stroke-dasharray: 1.02; animation: write 240ms var(--ease-out) backwards; }
+  :host-context(html:not([data-still])) .second { animation-delay: 150ms; }
+  @keyframes write { from { stroke-dashoffset: 1.02; } }
+}
