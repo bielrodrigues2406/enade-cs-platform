@@ -21,7 +21,10 @@ test("the account preference is acknowledged by the server and restored", async 
   await openProfile(page);
   const toggle = page.getByRole("checkbox", { name: "Mostrar o mascote Dudu" });
   await expect(toggle).toBeChecked();
+  // O controle só trava no próximo desenho da tela: espere a gravação, não o estado dele.
+  const saved = page.waitForResponse(response => response.url().endsWith("/api/me/preferences") && response.request().method() === "PUT");
   await toggle.uncheck();
+  expect((await saved).ok()).toBe(true);
   await expect(toggle).toBeEnabled();
   expect((await (await context.request.get("/api/me/preferences")).json()).mascotEnabled).toBe(false);
   await page.reload();
