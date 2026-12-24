@@ -19,6 +19,8 @@ label:has(:focus-visible), .line:focus-visible, .strike:focus-visible { outline:
 
 .line { grid-column: 1 / -1; width: 100%; padding: 0; border: 0; background: none; color: inherit; font: inherit; text-align: left; }
 button.line { cursor: pointer; }
+/* O realce é o da alternativa inteira, não o do botão azul do site. */
+button:hover:not(:disabled) { background: none; }
 .fold { flex: none; width: 44px; padding: 11px; color: var(--color-text-muted); transition: rotate 180ms var(--ease-out); }
 [aria-expanded=true] .fold { rotate: 180deg; }
 div.line { padding-right: 44px; }

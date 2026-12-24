@@ -110,6 +110,11 @@ for (const width of [390, 1440]) {
     expect(await verdict.evaluate(element => element.closest("app-option-note")!.previousElementSibling!.tagName)).toBe("APP-PAPER-OPTION");
     await expect(page.getByRole("button", { name: "Alternativa B, sua resposta, incorreta" })).toHaveAttribute("aria-expanded", "true");
 
+    // O realce é da alternativa, não o azul dos botões do site, que esconderia o texto.
+    const other = page.getByRole("button", { name: /^Alternativa A/ });
+    await other.hover();
+    await expect(other).toHaveCSS("background-color", "rgba(0, 0, 0, 0)");
+
     await page.getByRole("button", { name: "Por que é a A", exact: true }).click();
     await expect(page.getByRole("heading", { name: "Por que é a A" })).toBeFocused();
     await expect(page.getByText("TEST ONLY explicação")).toBeVisible();
