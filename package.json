@@ -23,6 +23,7 @@
     "extract:questions": "node scripts/extract-questions.mjs",
     "render:covers": "node scripts/render-exam-covers.mjs",
     "build:page-maps": "node scripts/build-page-maps.mjs",
+    "render:pages": "node scripts/render-exam-pages.mjs",
     "import:questions": "tsx scripts/import-questions.ts",
     "publish:assisted": "tsx scripts/publish-assisted.ts",
     "crop:readings": "tsx scripts/crop-reading-figures.ts",
