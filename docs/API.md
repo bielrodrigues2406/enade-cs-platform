@@ -210,6 +210,7 @@ A web usa `/treino?attempt=UUID&item=2`, sem resposta ou identidade na URL. Nave
 | --- | --- | --- |
 | GET /me/progress | cookie | `{areas:[{area,published,firstAttempts,firstCorrect}],errors:{total,ready},active}`. Conta a primeira resposta a cada questão (estudo livre ou treino/prova finalizados); `published` usa a mesma seleção do treino. Só áreas com questões |
 | GET /me/exams?track=&program= | cookie | `{exams:[{path,right,wrong}]}`: por prova publicada, os números das questões que a pessoa acertou ou errou na última resposta (estudo livre ou treino/prova finalizados). Só entram provas com resposta; o gabarito não é enviado |
+| GET /me/exams/marks?path= | cookie | Protótipo ([ADR-025](ADR-025-open-booklet.md)). `{marks:[{number,letter,answer}]}` da prova publicada em `path`: a letra marcada e a certa, só das questões que a pessoa já respondeu. 404 se a prova não tiver página pública |
 | GET /me/profile | conta | `{email,name,enrollment,createdAt}`; visitante 401 |
 | PUT /me/profile | `{name,enrollment?,email?,currentPassword?}` | `{email,name,enrollment}`; omitir `enrollment` preserva o já salvo; trocar e-mail ou alterar/remover prontuário já preenchido exige `currentPassword` (403 se errada, limite de tentativas do login); prontuário ou e-mail de outra conta 409 |
 | POST /me/password | `{currentPassword,newPassword}` | 200 `{status:"CHANGED"}`; encerra as outras sessões da conta, mantém a atual |
@@ -368,6 +369,8 @@ Leitura pública, sem sessão, como `GET /tracks`. Nenhuma das rotas cria sessã
 | GET /collection/edition | `path` exato da edição pública | 200 `{trackId, path, shortLabel, year, questionCount, cover, questions}`, 404 se ausente, repetido ou fora do catálogo |
 | GET /collection | `track` opcional, ID de uma trilha pública | 200 `{tracks:[{id, editions:[{path, shortLabel, year, questionCount, cover, questions:[{versionId, number, topic, subject, hasResolution, path}]}]}]}`: questões públicas em ordem, 404 para trilha vazia, repetida ou fora do catálogo |
 | GET /exam-covers/:sha256.webp | — | 200 `image/webp` da capa, com `Cache-Control: public, max-age=86400`; 404 "Capa não encontrada." se o nome não for de uma capa do manifesto ou se a edição dela não tiver página pública |
+| GET /exam-booklets/:examSha256 | — | Protótipo ([ADR-025](ADR-025-open-booklet.md)). `{width,height,pages,questions:[{number,path,subject,areas,letters}]}`: as páginas do caderno e a posição, em frações da página, das questões publicadas e das letras. O endereço vem em `booklet` de `GET /collection/edition`. 404 se a prova não tiver página pública ou páginas geradas |
+| GET /exam-pages/:sha256.webp | — | 200 `image/webp` de uma página do caderno, com as mesmas regras da capa |
 | GET /search | `q` (até 80 caracteres e 8 termos), `track`, `resolved=1`, `page=1` e `after` opcionais | 200 `SearchResult`, 409 se o cursor saiu do resultado; 400 com a mensagem se a busca passar dos limites ou vier repetida; 404 "Trilha não encontrada." se `track` não for uma trilha do catálogo |
 
 - A resposta de questão inclui `coverUrl` para o marcador do Fichário. É a URL pública da miniatura da edição ou `null` quando a capa falta ou a página já contém questões.

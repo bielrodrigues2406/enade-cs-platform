@@ -4,6 +4,7 @@ Leia antes: `AGENTS.md`, `docs/COLLABORATION.md` §6 (fluxo rápido), `docs/WORK
 
 ## 1. Estado atual
 
+- **24/12 · Abrir o caderno (MESA-2), protótipo.** Só na branch `claude/abrir-o-caderno`, sobre a Mesa de prova: a capa abre a prova oficial inteira, com páginas que viram, e cada questão leva à Mesa e volta com a marca no papel ([ADR-025](ADR-025-open-booklet.md)). Só o ENADE 2021 Bacharelado tem páginas. Gerar outra: `npm run render:pages -- <documento> --pdf <arquivo>`, depois do mapa conferido.
 - **23/12 · Mesa de prova (MESA-1), protótipo.** Só na branch `claude/mesa-de-prova`, atualizada com a `main` depois do #163. As alternativas são localizadas em 367 das 383 questões do ENADE com recorte; as outras usam o cartão A–E. Para ver com as notas de amostra: `npm run build` e a API com `OPTION_NOTES_SAMPLE=1` e `WEB_DIST=dist/web/browser`. Gerar mapa de outra prova: `npm run build:page-maps -- <documento> --pdf <arquivo>`, com conferência visual antes de versionar ([ADR-024](ADR-024-exam-page-map.md)).
 - **22/12 · telas do estudo (DIR-2).** Provas por curso, Treino em uma frase, prévia do servidor no padrão atual e `/lista`, a lista de questões por link ([ADR-023](ADR-023-question-list-link.md)). Está na `main` pelos #162 e #163; ainda não foi publicado.
 - **21/12 · direção (DIR-1).** Comece pelo [resumo](reviews/direcao/README.md): o que muda na leitura no celular, a ordem dos PRs abertos e o que falta em [cada tela](reviews/direcao/telas.md). São propostas; nada foi publicado.
