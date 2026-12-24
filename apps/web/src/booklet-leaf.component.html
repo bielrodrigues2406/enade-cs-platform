@@ -1,0 +1,10 @@
+<ng-template #strip let-index>
+  <div class="strip" [style.--index]="index">
+    <div class="face front"><app-booklet-page [booklet]="booklet()" [marks]="marks()" [page]="front()" /></div>
+    <div class="face back"><app-booklet-page [booklet]="booklet()" [marks]="marks()" [page]="back()" /></div>
+    @if (index + 1 < strips) {
+      <ng-container [ngTemplateOutlet]="strip" [ngTemplateOutletContext]="{ $implicit: index + 1 }" />
+    }
+  </div>
+</ng-template>
+<ng-container [ngTemplateOutlet]="strip" [ngTemplateOutletContext]="{ $implicit: 0 }" />

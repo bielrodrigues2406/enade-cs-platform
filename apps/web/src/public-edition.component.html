@@ -20,7 +20,14 @@
           <div>
             <div class="pe-intro">
               @if (index()?.cover?.images?.[0]; as cover) {
-                <img [src]="cover.url" width="60" height="85" alt="" />
+                @if (booklet(); as booklet) {
+                  <button #opener type="button" class="pe-booklet" aria-haspopup="dialog" [attr.aria-busy]="!!reading()" (click)="openBooklet(booklet, image)">
+                    <img #image [src]="cover.url" width="60" height="85" alt="" />
+                    <span>Abrir o caderno</span>
+                  </button>
+                } @else {
+                  <img [src]="cover.url" width="60" height="85" alt="" />
+                }
               }
               <div>
                 <h1>{{ data.track.name }} <span>{{ data.shortLabel }}</span></h1>
@@ -126,10 +133,18 @@
           <p role="alert" [hidden]="!paper()">Não foi possível carregar a folha. Atualize a página para tentar de novo.</p>
         }
 
+        @if (bookletFailed()) { <p role="alert">Não foi possível abrir o caderno. Tente de novo.</p> }
+
         <footer class="pe-colophon" aria-label="Créditos da prova">
           <p><strong>{{ data.family.authorCredit }}</strong> · Prova e gabarito oficiais. Classificações e comentários com auxílio de IA.</p>
         </footer>
       }
+    }
+  }
+  @if (reading(); as open) {
+    @defer (on immediate) {
+      <app-booklet-reader [booklet]="open.booklet" [question]="open.question" [cover]="open.cover" (look)="prepareQuestion($event)"
+        (solve)="solveFromBooklet($event)" (closed)="closeBooklet()" (failed)="closeBooklet(); bookletFailed.set(true)" />
     }
   }
 </article>

@@ -1,37 +1,48 @@
 import { lessMotion } from "./reading-preferences";
 
-// A edição e sua capa chegam separadamente. Nunca prender a troca numa rede lenta.
+/** A capa da estante pousa na página da prova. */
 export function openEdition(cover: HTMLImageElement | null, navigate: () => void) {
-  if (!cover?.naturalWidth || !document.startViewTransition || lessMotion()) return navigate();
-  cover.classList.add("opening-cover");
-  let target: HTMLImageElement | null = null;
+  fly(cover?.naturalWidth ? cover : null, navigate, "app-public-edition .pe-intro img", "opening-cover");
+}
+
+/** A página do caderno se aproxima e vira a folha da mesa de prova. */
+export function openQuestion(page: HTMLElement | null, navigate: () => void) {
+  fly(page, navigate, "app-exam-paper .page", "opening-page");
+}
+
+// A tela de destino e o papel chegam separadamente. Nunca prender a troca numa rede lenta.
+function fly(source: HTMLElement | null, navigate: () => void, landing: string, name: string) {
+  if (!source || !document.startViewTransition || lessMotion()) return navigate();
+  source.classList.add(name);
+  let target: HTMLElement | null = null;
   const transition = document.startViewTransition(async () => {
     navigate();
-    target = await findCover();
-    if (cover.classList.contains("opening-cover")) target?.classList.add("opening-cover");
+    target = await findLanding(landing);
+    if (source.classList.contains(name)) target?.classList.add(name);
   });
   // Girar a tela cancela só a animação. A troca da rota continua.
   void transition?.ready?.catch(() => undefined);
   const clear = () => {
-    cover.classList.remove("opening-cover");
-    target?.classList.remove("opening-cover");
+    source.classList.remove(name);
+    target?.classList.remove(name);
   };
   if (transition?.finished) void transition.finished.then(clear, clear);
   else clear();
 }
 
-function findCover() {
-  return new Promise<HTMLImageElement | null>(resolve => {
-    const finish = (image: HTMLImageElement | null) => {
+function findLanding(selector: string) {
+  return new Promise<HTMLElement | null>(resolve => {
+    const finish = (element: HTMLElement | null) => {
       clearTimeout(timer);
       observer.disconnect();
-      resolve(image);
+      resolve(element);
     };
     const check = () => {
-      const image = document.querySelector<HTMLImageElement>("app-public-edition .pe-intro img");
-      if (!image) return;
+      const element = document.querySelector<HTMLElement>(selector);
+      if (!element) return;
       observer.disconnect();
-      void image.decode().then(() => finish(image), () => finish(null));
+      if (!(element instanceof HTMLImageElement)) return finish(element);
+      void element.decode().then(() => finish(element), () => finish(null));
     };
     const observer = new MutationObserver(check);
     const timer = setTimeout(() => finish(null), 480);

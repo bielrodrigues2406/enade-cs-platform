@@ -1,0 +1,14 @@
+@if (source(); as url) {
+  <img [src]="url" [width]="booklet().width" [height]="booklet().height" [alt]="linked() ? 'Página ' + page() : ''" decoding="sync" draggable="false" />
+}
+@for (item of writing(); track $index) {
+  <span class="ink" [style]="edges(item.box)"><app-pen-mark class="dry" [pen]="item.pen" /></span>
+}
+@for (zone of zones(); track zone.question.number) {
+  <a [href]="zone.question.path" [style]="edges(zone.box)" [attr.aria-label]="label(zone.question)" [attr.tabindex]="zone.start ? null : -1" draggable="false"
+    (click)="pick.emit({ event: $event, question: zone.question })">
+    @if (zone.start) {
+      <span aria-hidden="true">{{ marks().has(zone.question.number) ? "Rever" : "Resolver" }} a {{ questionNumber(zone.question.number) }}</span>
+    }
+  </a>
+}

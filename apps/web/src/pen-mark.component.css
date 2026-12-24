@@ -8,5 +8,7 @@ svg { display: block; width: 100%; height: 100%; overflow: visible; fill: none; 
 @media (prefers-reduced-motion: no-preference) {
   :host-context(html:not([data-still])) path[pathLength] { stroke-dasharray: 1.02; animation: write 240ms var(--ease-out) backwards; }
   :host-context(html:not([data-still])) .second { animation-delay: 150ms; }
+  /* No caderno, a tinta já estava lá quando a página abriu. */
+  :host(.dry) path[pathLength] { animation: none; }
   @keyframes write { from { stroke-dashoffset: 1.02; } }
 }

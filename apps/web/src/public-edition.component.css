@@ -26,6 +26,22 @@
   box-shadow: var(--shadow-cover-lift);
   transform: rotate(-5deg);
 }
+.pe-intro .pe-booklet {
+  flex: none;
+  display: grid;
+  justify-items: center;
+  gap: var(--space-3);
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--color-study);
+  font: 640 var(--text-md)/1.2 var(--font-ui);
+}
+.pe-booklet img { width: clamp(118px, 34cqi, 168px); }
+.pe-booklet span { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 4px; }
+.pe-booklet:hover:not(:disabled) { background: transparent; color: var(--color-study-ink); }
+.pe-booklet:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 4px; }
 .pe-intro p { margin: var(--space-2) 0 0; }
 .pe h1 {
   margin: 0;
@@ -191,6 +207,9 @@
   .pe-map li:nth-child(n+16) { animation-delay: 90ms; }
   .pe-intro img { animation: settle 390ms var(--ease-out); }
   .pe-map a:active { transform: scale(0.96); }
+  /* A capa se levanta: dá para ver que ela abre. */
+  .pe-booklet img { transform-origin: 0 50%; transition: transform 320ms var(--ease-out); }
+  .pe-booklet:is(:hover, :focus-visible) img { transform: perspective(700px) rotate(-3deg) rotateY(-16deg); }
   .pe-map a { transition: transform 130ms var(--ease-out), background-color 130ms var(--ease-out); }
 }
 

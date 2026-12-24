@@ -1,0 +1,60 @@
+<dialog #dialog class="exam-desk" aria-labelledby="booklet-title" (close)="closed.emit()" (keydown)="key($event)">
+  @if (pages.booklet(); as book) {
+    <div class="bar">
+      <button type="button" class="close" (click)="close()">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19" /></svg>
+        <span>Fechar</span>
+      </button>
+      <h2 id="booklet-title">{{ booklet().title }}</h2>
+      <p role="status">{{ label() }}</p>
+    </div>
+
+    <div class="stage" [style.--ratio]="book.width / book.height" (pointerdown)="grip.press($event)" (pointermove)="grip.move($event)"
+      (pointerup)="grip.drop($event)" (pointercancel)="grip.drop($event)" (click)="tap($event)">
+      <div #book class="book" [class.spread]="pages.spread()" [style.--shift]="pages.shift()" [style.--read]="pages.read()">
+        @if (pages.still().left; as page) {
+          <app-booklet-page class="left" [booklet]="book" [marks]="marks()" [page]="page" [linked]="!pages.leaf()" (pick)="open($event)" />
+        }
+        @if (pages.still().right; as page) {
+          <app-booklet-page class="right" [booklet]="book" [marks]="marks()" [page]="page" [linked]="!pages.leaf()" (pick)="open($event)" />
+        }
+        @if (pages.stapled()) { <i class="staples" aria-hidden="true"></i> }
+        @if (pages.leaf(); as turning) {
+          <app-booklet-leaf [booklet]="book" [marks]="marks()" [front]="turning.front" [back]="turning.back" [style.--turn]="pages.turn.position()" />
+        }
+      </div>
+    </div>
+
+    <footer>
+      @if (!pages.spread()) {
+        <div class="here">
+          @for (question of visible(); track question.number) {
+            <a [href]="question.path" (click)="open({ event: $event, question })">
+              {{ marks().has(question.number) ? "Rever" : "Resolver" }} a {{ questionNumber(question.number) }}
+            </a>
+          }
+        </div>
+      }
+      <nav aria-label="Páginas do caderno">
+        <button type="button" class="turn" aria-label="Página anterior" [disabled]="!pages.previous()" (click)="pages.step(-1)">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 4l-8 8 8 8" /></svg>
+        </button>
+        <ol #index>
+          @for (question of book.questions; track question.number) {
+            @let mark = marks().get(question.number);
+            <li>
+              <button type="button" [attr.aria-current]="visible().includes(question) ? 'true' : null"
+                [class.correct]="mark && mark.letter === mark.answer" [class.missed]="mark && mark.letter !== mark.answer"
+                [attr.aria-label]="'Ir para a questão ' + question.number" (click)="goToQuestion(question.number)">
+                {{ questionNumber(question.number) }}
+              </button>
+            </li>
+          }
+        </ol>
+        <button type="button" class="turn" aria-label="Próxima página" [disabled]="!pages.next()" (click)="pages.step(1)">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4l8 8-8 8" /></svg>
+        </button>
+      </nav>
+    </footer>
+  }
+</dialog>

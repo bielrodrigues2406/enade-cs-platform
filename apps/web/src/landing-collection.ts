@@ -21,6 +21,8 @@ export type CollectionEdition = {
   year: number;
   questionCount: number | null;
   cover: { titlePage: boolean; images: CoverImage[] } | null;
+  /** Endereço do caderno para folhear, quando as páginas da prova já existem. */
+  booklet?: string | null;
   questions: CollectionQuestion[];
 };
 export type Collection = { tracks: { id: string; editions: CollectionEdition[] }[] };

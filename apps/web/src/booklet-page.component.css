@@ -1,0 +1,28 @@
+:host { display: block; background: var(--color-paper); container-type: inline-size; }
+img { display: block; width: 100%; height: 100%; user-select: none; }
+.ink { position: absolute; }
+a {
+  position: absolute;
+  border-radius: 3px;
+  color: transparent;
+  -webkit-user-drag: none;
+  transition: background-color var(--duration-fast) var(--ease-out);
+}
+/* A etiqueta cobre só o filete cinza ao lado de "QUESTÃO 05". */
+a span {
+  display: var(--question-tag, none);
+  position: absolute;
+  top: 0;
+  right: 0;
+  padding: .45em .9em;
+  border-radius: var(--radius-pill);
+  background: var(--color-study);
+  color: var(--color-on-action);
+  font: 640 clamp(.6875rem, 2.3cqi, .8125rem)/1 var(--font-ui);
+}
+a:is(:hover, :focus-visible) { background: oklch(0.55 0.18 262 / .07); }
+a:is(:hover, :focus-visible) span { background: var(--color-study-ink); }
+a:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 1px; }
+/* Página pequena: a etiqueta afina para não descer até a primeira linha. */
+@container (max-width: 520px) { a span { padding: .25em .7em; } }
+@media (prefers-reduced-motion: reduce) { a { transition: none; } }

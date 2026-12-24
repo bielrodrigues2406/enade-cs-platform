@@ -34,6 +34,7 @@ import { ProfileComponent } from "./profile.component";
 import { firstName, initials } from "./initials";
 import { EngagementService } from "./engagement.service";
 import { NewsService, type NewsDestination } from "./news.service";
+import { BookletDesk } from "./booklet-desk";
 import { ResumeService } from "./resume.service";
 import { NewsDialogComponent } from "./news-dialog.component";
 import { api, ApiRequestError } from "./api-request";
@@ -321,6 +322,7 @@ class App {
   @HostListener("window:storage")
   refreshBookmarks() { this.saved.reload(); }
   readonly resume = inject(ResumeService);
+  private readonly desk = inject(BookletDesk);
   /** "Continuar de onde parou" acompanha quem está na sessão: conta ou visitante deste navegador. */
   private readonly resumeOwner = effect(() => {
     const session = this.session();
@@ -972,6 +974,7 @@ class App {
     });
   }
   private setPath(path: string, mode: "push" | "replace" = "push") {
+    this.desk.visit(path);
     if (location.pathname !== path) {
       if (mode === "push") history.pushState(null, "", path);
       else history.replaceState(null, "", path);
@@ -988,6 +991,7 @@ class App {
   }
   /** O endereço é revalidado após obter a sessão e os papéis do servidor. */
   private readSectionAddress() {
+    this.desk.visit(location.pathname);
     const matchedTrack = this.tracks.matchPath(location.pathname);
     if (matchedTrack) {
       this.enterPublicArea(matchedTrack, matchedTrack.path);

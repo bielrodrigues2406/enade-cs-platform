@@ -2159,6 +2159,10 @@ header {
 main {
   view-transition-name: app-main;
 }
+/* Com um caderno na mesa, o site fica embaixo dele: não pode voar por cima. */
+:root:has(.exam-desk[open]) :is(header, main, .layout > aside) {
+  view-transition-name: none;
+}
 ::view-transition-group(app-main) {
   animation-duration: var(--spring-gentle-duration);
 }
@@ -3225,7 +3229,11 @@ fieldset.marking { display: none !important; }
 
 @media (prefers-reduced-motion: no-preference) {
   .opening-cover { view-transition-name: exam-cover; }
-  ::view-transition-group(exam-cover) {
+  .opening-page { view-transition-name: exam-page; }
+  /* A folha recomposta não coincide com a impressa: a de saída some antes de a outra firmar. */
+  ::view-transition-old(exam-page) { animation-duration: 110ms; }
+  ::view-transition-new(exam-page) { animation-duration: 220ms; animation-delay: 70ms; }
+  ::view-transition-group(exam-cover), ::view-transition-group(exam-page) {
     animation-duration: 440ms;
     animation-timing-function: var(--spring-gentle);
     z-index: 1;

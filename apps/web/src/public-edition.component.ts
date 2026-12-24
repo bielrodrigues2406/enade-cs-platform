@@ -1,8 +1,11 @@
-import { Component, OnChanges, OnDestroy, SimpleChanges, computed, inject, input, output, signal } from "@angular/core";
+import { Component, ElementRef, OnChanges, OnDestroy, SimpleChanges, computed, inject, input, output, signal, viewChild } from "@angular/core";
+import { BookletDesk, type BookletCover } from "./booklet-desk";
+import { BookletReaderComponent } from "./booklet-reader.component";
 import { ApiRequestError, requestJson } from "./api-request";
 import { formatMinutesLabel } from "./exam-tracks";
 import { examMap, questionNumber, editionMapUrl, type CollectionEdition, type CollectionQuestion } from "./landing-collection";
 import { PublicQuestionLoader } from "./public-question-loader.service";
+import { openQuestion } from "./open-edition";
 import { PublicMissingComponent } from "./public-missing.component";
 import {
   MISSING_PAGE_TITLE, editionEndpoint, isPlainClick, keyLabel, type PublicAddress, type PublicEdition,
@@ -14,6 +17,8 @@ import { SavedQuestions } from "./saved-questions";
 
 export type EditionAddress = Extract<PublicAddress, { kind: "edition" }>;
 type EditionState = "loading" | "ready" | "missing" | "error";
+/** O caderno na mesa: a questão em que ele abre e a capa de onde sai. */
+type Reading = { booklet: BookletCover; question: number | null; cover: HTMLElement | null };
 
 /**
  * Página pública de uma prova oficial (ADR-019): capa da edição, PDFs
@@ -21,7 +26,7 @@ type EditionState = "loading" | "ready" | "missing" | "error";
  */
 @Component({
   selector: "app-public-edition",
-  imports: [PublicTrailComponent, PublicMissingComponent, PaperSheetComponent],
+  imports: [PublicTrailComponent, PublicMissingComponent, PaperSheetComponent, BookletReaderComponent],
   templateUrl: "./public-edition.component.html",
   styleUrl: "./public-edition.component.css",
 })
@@ -61,6 +66,16 @@ export class PublicEditionComponent implements OnChanges, OnDestroy {
   readonly hasGaps = computed(() => this.slots().some((item) => !item.question));
   readonly error = signal("");
   readonly paper = signal(false);
+  private readonly desk = inject(BookletDesk);
+  /** O caderno desta prova, quando as páginas dele já foram geradas. */
+  readonly booklet = computed<BookletCover | null>(() => {
+    const edition = this.edition();
+    const source = this.index()?.booklet;
+    return edition && source ? { editionPath: edition.path, source, title: `${edition.track.name} ${edition.shortLabel}` } : null;
+  });
+  readonly reading = signal<Reading | null>(null);
+  readonly bookletFailed = signal(false);
+  private readonly opener = viewChild<ElementRef<HTMLButtonElement>>("opener");
   private request = 0;
 
   readonly crumbs = computed<Crumb[]>(() => {
@@ -88,6 +103,7 @@ export class PublicEditionComponent implements OnChanges, OnDestroy {
     this.error.set("");
     this.index.set(null);
     this.paper.set(false);
+    this.reading.set(this.leftOpen());
     this.byTopic.set(false);
     void this.loadMap(current);
     try {
@@ -102,6 +118,7 @@ export class PublicEditionComponent implements OnChanges, OnDestroy {
       if (current !== this.request) return;
       if (err instanceof ApiRequestError && err.status === 404) {
         this.state.set("missing");
+        this.reading.set(null);
         this.settled.emit(MISSING_PAGE_TITLE);
         return;
       }
@@ -114,7 +131,38 @@ export class PublicEditionComponent implements OnChanges, OnDestroy {
   private async loadMap(request: number) {
     const { path } = this.address();
     const map = await requestJson<CollectionEdition>(editionMapUrl(path)).catch(() => null);
-    if (request === this.request && map?.path === path && map.questions.length) this.index.set(map);
+    if (request !== this.request || map?.path !== path || !map.questions.length) return;
+    this.index.set(map);
+  }
+
+  /** Voltar de uma questão reabre o caderno na página dela, sem esperar a página da prova. */
+  private leftOpen(): Reading | null {
+    const { track, path } = this.address();
+    const booklet = this.desk.left(path);
+    const last = this.resume.edition(track)?.path;
+    const question = last?.startsWith(path + "/q") ? Number(last.slice(path.length + 2)) : null;
+    return booklet && { booklet, question, cover: null };
+  }
+
+  openBooklet(booklet: BookletCover, cover: HTMLElement) {
+    this.bookletFailed.set(false);
+    this.reading.set({ booklet, question: this.pending()?.number ?? null, cover });
+  }
+
+  closeBooklet() {
+    this.reading.set(null);
+    this.desk.clear();
+    this.opener()?.nativeElement.focus();
+  }
+
+  prepareQuestion(number: number) {
+    const { track, segment } = this.address();
+    this.loader.prepareQuestion(track.id, segment, number);
+  }
+
+  solveFromBooklet({ path, page }: { path: string; page: HTMLElement }) {
+    this.desk.leaveOpen(this.reading()!.booklet);
+    openQuestion(page, () => this.navigate.emit(path));
   }
 
   mapLabel(question: CollectionQuestion, marked: boolean): string {

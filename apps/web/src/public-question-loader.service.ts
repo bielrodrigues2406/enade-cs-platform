@@ -42,6 +42,14 @@ export class PublicQuestionLoader {
     this.next = this.preview(url, "start", edition.firstImage);
   }
 
+  /** No caderno aberto, a questão da página à vista é a mais provável de ser aberta. */
+  prepareQuestion(trackId: string, segment: string, number: number): void {
+    const url = questionEndpoint(trackId, segment, number);
+    if (this.next?.url === url || document.hidden || !this.canPrefetch()) return;
+    this.discardNext();
+    this.next = this.preview(url, "next");
+  }
+
   prepareNext(page: PublicQuestion, answered: boolean): void {
     if (!page.next || !this.canPrefetch() || document.hidden) return;
     const url = questionEndpoint(page.track.id, page.edition.segment, page.next.number);
