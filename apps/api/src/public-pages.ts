@@ -1,6 +1,7 @@
 import { Controller, Get, Param, Query } from "@nestjs/common";
 import { db } from "./database.js";
 import { fail } from "./api-error.js";
+import { bookletUrl } from "./exam-booklets.js";
 import { examCovers, type CoverStore } from "./exam-covers.js";
 import { EXAM_FAMILIES, familyEnabledSql, type ExamFamilyId } from "./exam-families.js";
 import { pageTitles } from "./page-head.js";
@@ -276,6 +277,6 @@ export class CollectionController {
     if (typeof path !== "string") return notFound();
     const edition = (await publicCatalog()).editionsByPath.get(path);
     if (!edition) return notFound();
-    return { trackId: edition.trackId, ...editionMap(edition, await examCovers()) };
+    return { trackId: edition.trackId, ...editionMap(edition, await examCovers()), booklet: await bookletUrl(edition) };
   }
 }

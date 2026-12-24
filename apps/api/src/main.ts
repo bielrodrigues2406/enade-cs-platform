@@ -28,6 +28,7 @@ import { publicCatalog } from "./public-catalog.js";
 import { CollectionController, PublicPagesController } from "./public-pages.js";
 import { SearchController } from "./public-search.js";
 import { ExamCoversController } from "./exam-covers.js";
+import { ExamBookletsController } from "./exam-booklets.js";
 import { sitePages } from "./site-pages.js";
 import { requireIdentity } from "./session.js";
 import { AuthController } from "./auth.js";
@@ -313,6 +314,7 @@ class StudyController {
     CollectionController,
     SearchController,
     ExamCoversController,
+    ExamBookletsController,
   ],
 })
 class AppModule {}
